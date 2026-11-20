@@ -43,6 +43,7 @@ ISO="$(ls -1 "$OBRA"/*.iso | head -1)"
 FIX="$OBRA/fix"; rm -rf "$FIX"; mkdir -p "$FIX"
 echo "--- arquivos de boot no .iso ---"
 xorriso -indev "$ISO" -find /boot/grub /isolinux -maxdepth 1 -type f 2>/dev/null | grep -E "\.(cfg|png)'?$" || true
+command -v xorriso >/dev/null || { echo "AVISO: sem xorriso, menu de boot padrão"; }
 MAPAS=()
 for DIR in /boot/grub /isolinux; do
   if xorriso -osirrox on -indev "$ISO" -extract "$DIR" "$FIX$DIR" >/dev/null 2>&1; then
