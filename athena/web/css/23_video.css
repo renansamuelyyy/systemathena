@@ -1,0 +1,88 @@
+/* ---------- Athena OS (fase 3): "vídeo ou só a música?" e o pop-up de vídeo ---------- */
+#os-escolha { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; background: rgba(1,4,7,.5); opacity: 0; transition: opacity .22s; }
+#os-escolha.on { opacity: 1; }
+.ose-caixa { position: relative; width: min(620px, calc(100vw - 32px)); box-sizing: border-box; padding: 22px 24px 20px; border-radius: 24px; overflow: hidden;
+  background: #080f15; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 40px 100px rgba(0,0,0,.6); color: var(--text); font-family: 'Rajdhani', sans-serif;
+  transform: translateY(12px) scale(.98); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+#os-escolha.on .ose-caixa { transform: none; }
+.ose-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.ose-topo > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ose-topo small { font: 11px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--muted); }
+.ose-topo b { font-size: 26px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ose-orbe { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 45%, transparent) 0, transparent 62%); animation: osePulsa 2.4s ease-in-out infinite; }
+@keyframes osePulsa { 50% { transform: scale(.92); opacity: .75; } }
+.ose-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.ose-x svg { width: 15px; height: 15px; }
+.ose-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ose-op { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; border-radius: 18px; cursor: pointer; text-align: left;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: var(--text); font-family: inherit; transition: border-color .16s, background-color .16s; }
+.ose-op:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ose-op.sug { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.ose-th { position: relative; width: 100%; height: 108px; border-radius: 12px; margin-bottom: 6px; display: grid; place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); background: linear-gradient(135deg, #12324a, #081521); }
+.ose-th-m { background: linear-gradient(135deg, #0d1c26, #070d12); border-color: rgba(255,255,255,.08); }
+.ose-th i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #04121a; }
+.ose-th-m i { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.ose-th i svg { width: 20px; height: 20px; }
+.ose-th em { position: absolute; top: 8px; right: 10px; font: normal 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: var(--accent); }
+.ose-op b { font-size: 21px; }
+.ose-op > small { font-size: 14.5px; color: #9fb6c1; }
+.ose-chips { display: flex; gap: 6px; margin-top: 2px; }
+.ose-chips span { padding: 3px 11px; border-radius: 99px; font-size: 13.5px; border: 1px solid rgba(255,255,255,.14); color: var(--text); }
+.ose-chips span[data-src]:hover { border-color: var(--accent); }
+.ose-pe { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ose-pe label { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #cfe6f0; cursor: pointer; }
+.ose-pe input { width: 17px; height: 17px; accent-color: var(--accent); }
+.ose-conta { font: 12.5px 'Share Tech Mono', monospace; color: var(--muted); }
+.ose-vai { height: 42px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--text); color: #04121a; font: 700 16px 'Rajdhani', sans-serif; cursor: pointer; }
+.ose-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.05); }
+.ose-barra i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: oseConta 6s linear forwards; }
+#os-escolha.parou .ose-barra i { animation-play-state: paused; opacity: .3; }
+@keyframes oseConta { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* pop-up de vídeo: arrasta, redimensiona; "Por cima de tudo" põe na frente dos outros apps */
+#os-video { position: fixed; top: 76px; right: 28px; z-index: 84; width: min(940px, calc(100vw - 80px)); height: min(560px, calc(100vh - 200px));
+  display: none; flex-direction: column; border-radius: 22px; overflow: hidden; box-sizing: border-box;
+  background: #070d12; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 40px 100px rgba(0,0,0,.6); color: var(--text); font-family: 'Rajdhani', sans-serif; }
+#os-video.on { display: flex; animation: osVidEntra .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes osVidEntra { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+#os-video.mexe { user-select: none; }
+#os-video.mexe iframe { pointer-events: none; }
+.osv2-topo { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 10px 0 18px; border-bottom: 1px solid rgba(255,255,255,.06); cursor: grab; flex-shrink: 0; }
+#os-video.mexe .osv2-topo { cursor: grabbing; }
+.osv2-fonte { font: 11px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--muted); }
+.osv2-tit { flex: 1; min-width: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.osv2-cima { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13.5px 'Rajdhani', sans-serif; cursor: pointer; }
+.osv2-cima:hover { border-color: var(--accent); }
+.osv2-cima svg { width: 16px; height: 16px; color: var(--accent); }
+.osv2-x { width: 34px; height: 34px; border-radius: 10px; border: 0; background: rgba(255,255,255,.06); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.osv2-x:hover { background: color-mix(in srgb, var(--danger) 25%, transparent); }
+.osv2-x svg { width: 15px; height: 15px; }
+.osv2-meio { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 230px; }
+.osv2-tela { position: relative; background: #000; }
+.osv2-tela iframe, #osv2-player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.osv2-fala { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 9px; background: rgba(4,10,16,.85); font-size: 14.5px; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; pointer-events: none; }
+.osv2-fala.on { opacity: 1; transform: none; }
+.osv2-lado { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; overflow-y: auto; border-left: 1px solid rgba(255,255,255,.06); }
+.osv2-rot { font: 11px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--muted); }
+.osv2-item { display: flex; flex-direction: column; align-items: stretch; width: 100%; flex-shrink: 0; gap: 3px; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
+.osv2-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #12324a center / cover; border: 1px solid rgba(255,255,255,.08); }
+.osv2-item:hover .osv2-thumb { border-color: var(--accent); }
+.osv2-thumb em { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(0,0,0,.75); font: normal 11px 'Share Tech Mono', monospace; }
+.osv2-item b { font-size: 14px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.osv2-item small { font-size: 12px; color: var(--muted); }
+.osv2-pe { padding: 10px 16px 12px; border-top: 1px solid rgba(255,255,255,.06); flex-shrink: 0; }
+.osv2-prog { position: relative; height: 4px; border-radius: 99px; background: rgba(255,255,255,.1); cursor: pointer; margin: 6px 0 10px; }
+.osv2-prog i { position: absolute; inset: 0; border-radius: 99px; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.osv2-prog b { position: absolute; top: 50%; left: 0; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--text); }
+.osv2-ctl { display: flex; align-items: center; gap: 12px; }
+.osv2-pp { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--text); color: #04121a; display: grid; place-items: center; cursor: pointer; }
+.osv2-pp svg { width: 15px; height: 15px; }
+.osv2-tempo { font: 14px 'Share Tech Mono', monospace; color: #cfe6f0; }
+.osv2-esp { flex: 1; }
+.osv2-audio { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: none; color: var(--text); font: 600 14px 'Rajdhani', sans-serif; cursor: pointer; }
+.osv2-audio:hover { border-color: var(--accent); }
+.osv2-audio svg { width: 15px; height: 15px; color: var(--accent); }
+.osv2-canto { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--accent) 50%, transparent) 50%); border-bottom-right-radius: 22px; }

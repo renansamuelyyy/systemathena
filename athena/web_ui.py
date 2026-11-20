@@ -1742,6 +1742,35 @@ def api_os_ocioso():
     return jsonify({"seg": athena_os.ocioso_seg()})
 
 
+@app.route("/api/os/pagina", methods=["POST"])
+def api_os_pagina():
+    """Navegador da Athena (Firefox): o Senhor pergunta sobre a página aberta. Só o texto que o painel mandou."""
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    texto = str(b.get("texto") or "")[:14000]
+    titulo, url = str(b.get("titulo") or "")[:300], str(b.get("url") or "")[:500]
+    pergunta = str(b.get("pergunta") or "").strip()[:2000]
+    hist = [m for m in (b.get("historico") or [])[-6:] if isinstance(m, dict) and m.get("role") in ("user", "assistant")]
+    if not texto.strip():
+        return jsonify({"ok": False, "erro": "não consegui ler o texto desta página"})
+    llm = _llm_atual()
+    if llm is None:
+        return jsonify({"ok": False, "erro": "modo anônimo sem IA disponível"})
+    sistema_msg = (f"Você é a {os.environ.get('AGENT_NAME', 'Athena')}, assistente pessoal do usuário, a quem chama de Senhor. Responda em português do Brasil, "
+                   "curto e direto, usando só o que está na página abaixo (se a página não disser, fale isso). "
+                   "Para resumos, use de 3 a 5 tópicos curtos começando com '• '.\n\n"
+                   f"PÁGINA: {titulo}\nENDEREÇO: {url}\n---\n{texto}\n---")
+    msgs = [{"role": "system", "content": sistema_msg}]
+    msgs += [{"role": m["role"], "content": str(m.get("content") or "")[:2000]} for m in hist]
+    msgs.append({"role": "user", "content": pergunta or "Resuma esta página para mim."})
+    try:
+        r = llm.chat(msgs, temperature=0.4)
+        return jsonify({"ok": True, "resposta": (r.get("content") or "").strip()})
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"ok": False, "erro": str(e)[:200]})
+
+
 @app.route("/api/os/painel", methods=["GET"])
 def api_os_painel():
     b, err = _os_json()

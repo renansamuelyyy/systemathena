@@ -31,7 +31,7 @@ jobs:
           sudo docker run --rm --privileged -v "$PWD:/w" -e OBRA=/w/.obra debian:trixie bash -c '
             set -e
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y live-build ca-certificates xorriso
+            DEBIAN_FRONTEND=noninteractive apt-get install -y live-build ca-certificates xorriso python3
             /w/os/build.sh
           '
           sudo chown -R "$(id -u):$(id -g)" .

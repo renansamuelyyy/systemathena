@@ -255,6 +255,8 @@ class LLMClient:
         last_error: LLMError | None = None
 
         candidates = [p for p in self.providers if (p.vision or not vision)]
+        if not self.providers:
+            raise LLMError("nenhuma chave de IA configurada ainda (coloque uma na primeira vez ou em Ajustes)", status=400)
         if not candidates:
             raise LLMError("nenhum provedor configurado enxerga imagens", status=400)
 
@@ -369,6 +371,8 @@ class LLMClient:
         Se falhar no meio da resposta, levanta LLMError."""
         last_error: LLMError | None = None
         candidates = [p for p in self.providers if (p.vision or not vision)]
+        if not self.providers:
+            raise LLMError("nenhuma chave de IA configurada ainda (coloque uma na primeira vez ou em Ajustes)", status=400)
         if not candidates:
             raise LLMError("nenhum provedor configurado enxerga imagens", status=400)
 

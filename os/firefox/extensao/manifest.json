@@ -1,0 +1,13 @@
+{
+  "manifest_version": 2,
+  "name": "Athena",
+  "version": "1.0.0",
+  "description": "A Athena ao lado do navegador: lê a página aberta, resume e responde perguntas sobre ela.",
+  "browser_specific_settings": { "gecko": { "id": "athena@athena-os", "strict_min_version": "115.0" } },
+  "permissions": ["tabs", "activeTab", "<all_urls>", "theme", "storage", "http://127.0.0.1/*"],
+  "background": { "scripts": ["fundo.js"] },
+  "sidebar_action": { "default_title": "Athena", "default_panel": "painel.html", "default_icon": "icone.svg", "open_at_install": true },
+  "browser_action": { "default_title": "Athena · perguntar sobre esta página (Ctrl+Shift+Y)", "default_icon": "icone.svg" },
+  "commands": { "_execute_sidebar_action": { "suggested_key": { "default": "Ctrl+Shift+Y" }, "description": "Abrir a Athena ao lado" } },
+  "icons": { "48": "icone.svg", "96": "icone.svg" }
+}

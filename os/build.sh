@@ -32,6 +32,11 @@ find config/includes.chroot -name '__pycache__' -prune -exec rm -rf {} +
 if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env no sistema"; exit 1; fi
 chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo
 
+# Firefox: a extensão da Athena (painel "lendo esta página" + tema escuro)
+mkdir -p config/includes.chroot/usr/share/athena-os/firefox
+( cd "$AQUI/os/firefox/extensao" && rm -f /tmp/athena.xpi && python3 -c "import zipfile,os;z=zipfile.ZipFile('/tmp/athena.xpi','w',zipfile.ZIP_DEFLATED);[z.write(f) for f in sorted(os.listdir('.'))];z.close()" )
+cp /tmp/athena.xpi config/includes.chroot/usr/share/athena-os/firefox/athena.xpi
+
 # ganchos
 cp "$AQUI"/os/ganchos/*.hook.chroot config/hooks/live/
 

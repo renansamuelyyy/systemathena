@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+  <header><span class="rot">ATHENA</span><span class="sub" id="sub">· lendo esta página</span></header>
+  <div class="pag" id="pag"></div>
+  <main id="fio">
+    <div class="vazio" id="vazio">
+      <p>Eu leio a página aberta e respondo sobre ela, Senhor.</p>
+      <button type="button" id="resumir">Resumir esta página</button>
+    </div>
+  </main>
+  <form id="form" autocomplete="off">
+    <input id="q" placeholder="Pergunte sobre esta página…" aria-label="Pergunta sobre a página">
+    <button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+  <script src="painel.js"></script>
+</body>
+</html>
