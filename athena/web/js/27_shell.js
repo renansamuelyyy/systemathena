@@ -32,7 +32,18 @@ const Shell = (() => {
     tarefas: svg('M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'),
     sessao: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'),
     conversa: svg('M4 5h16v11H9l-5 4z'),
-    voz: svg('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3')
+    voz: svg('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),
+    codigo: svg('M9 7 4 12l5 5M15 7l5 5-5 5M13 5l-2 14'),
+    musica: svg('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'),
+    fotos: svg('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01'),
+    globo: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c3 1 4 4 2 7M14 4c-1 3 2 4 5 4M10 21c0-3 2-4 4-5'),
+    noticias: svg('M5 4h12v16H5zM17 8h2v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4'),
+    galeria: svg('M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z'),
+    documentos: svg('M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'),
+    torD: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'),
+    anon: svg('M3 11h18M6 11l2-6h8l2 6M7 15a2.5 2.5 0 1 0 0 .01M17 15a2.5 2.5 0 1 0 0 .01M9.5 15h5'),
+    ajustes: svg('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'),
+    memoria: svg('M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1')
   };
   const deBotao = (id) => { const b = document.getElementById(id); const s = b && b.querySelector('svg'); return s ? s.outerHTML : IC.app; };
   const toggleSet = () => { const b = document.querySelector('#topbar .right .icon-btn[onclick="toggleSettings()"]'); return b ? b.querySelector('svg').outerHTML : IC.app; };
@@ -56,8 +67,14 @@ const Shell = (() => {
   // ================================================================ barra de cima
   const tb = $('#topbar'), brand = $('#topbar .brand'), dir = $('#topbar .right');
   const abas = document.createElement('div'); abas.id = 'os-abas'; brand.after(abas);
+  const rel = document.createElement('div'); rel.id = 'os-relogio'; $('#topbar .center').appendChild(rel);
+  const pintaRel = () => {
+    const d = new Date();
+    rel.innerHTML = '<b>' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '</b><span> · ' + d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + '</span>';
+  };
+  pintaRel(); setInterval(pintaRel, 5000);
   const mini = document.createElement('div'); mini.id = 'os-mini';
-  mini.innerHTML = '<span class="osm-bolha"></span><button type="button" class="osm-esfera" title="Athena"><canvas width="68" height="68"></canvas></button>';
+  mini.innerHTML = '<button type="button" class="osm-esfera" title="Athena: trazer para a frente"><canvas width="140" height="140"></canvas></button><div class="osm-bolha"><small>ATHENA</small><span></span></div>';
   dir.prepend(mini);
   const hora = document.createElement('span'); hora.id = 'os-hora'; mini.before(hora);
   const pintaHora = () => { hora.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
@@ -77,38 +94,41 @@ const Shell = (() => {
   });
   // mini esfera: só quando há apps abertos (a esfera grande vai para o canto)
   (function desenhaMini() {
-    const cv = $('canvas', mini), c = cv.getContext('2d'), N = 90, g = Math.PI * (3 - Math.sqrt(5));
+    const cv = $('canvas', mini), c = cv.getContext('2d'), N = 160, g = Math.PI * (3 - Math.sqrt(5));
     const cor = () => getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
     let a = 0;
     function quadro() {
       if (document.body.classList.contains('os-apps') && !document.hidden) {
-        c.clearRect(0, 0, 68, 68);
+        c.clearRect(0, 0, 140, 140);
         const fala = typeof Voz !== 'undefined' && Voz.falando, pensa = typeof athenaSphere !== 'undefined' && athenaSphere.state === 'thinking';
         a += fala ? 0.03 : pensa ? 0.02 : 0.006;
-        const R = 26 * (fala ? 1 + Math.sin(performance.now() / 120) * 0.04 : 1);
+        const R = 50 * (fala ? 1 + Math.sin(performance.now() / 120) * 0.04 : 1);
         c.fillStyle = cor();
         for (let i = 0; i < N; i++) {
           const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i + a;
           const x = Math.cos(th) * r, z = Math.sin(th) * r, k = (z + 1) / 2;
-          c.globalAlpha = 0.2 + k * 0.8; c.beginPath(); c.arc(34 + x * R, 34 + y * R, 0.6 + k * 1.1, 0, 7); c.fill();
+          c.globalAlpha = 0.2 + k * 0.8; c.beginPath(); c.arc(70 + x * R, 70 + y * R, 0.9 + k * 1.7, 0, 7); c.fill();
         }
       }
       requestAnimationFrame(quadro);
     }
     requestAnimationFrame(quadro);
   })();
-  $('.osm-esfera', mini).onclick = () => { atlasFrente = true; poeNaFrente(true); };
+  $('.osm-esfera', mini).onclick = () => { atlasFrente = true; poeNaFrente(true); atualizaJanelas(); };
   // o que ela está falando aparece ao lado da mini esfera (quando os apps estão por cima)
+  let bolhaAte = 0, ultimaBolha = '';
+  function mostraBolha(t) { if (!t) return; ultimaBolha = t; $('.osm-bolha span', mini).textContent = t; bolhaAte = Date.now() + Math.min(16000, 5000 + t.length * 60); }
+  window.addEventListener('athena:resposta', (e) => mostraBolha(String(e.detail || '')));
   setInterval(() => {
-    const b = $('.osm-bolha', mini);
     const t = (typeof Voz !== 'undefined' && Voz.falando && Voz.falandoTexto) || '';
-    b.textContent = t; b.title = t; mini.classList.toggle('fala', !!t);
+    if (t && t !== ultimaBolha) mostraBolha(t);
+    mini.classList.toggle('fala', Date.now() < bolhaAte);
   }, 400);
 
   function iconeJanela(j) { return IC[j.icone] || IC.app; }
   function pintaAbas() {
     abas.innerHTML = janelasAbertas.map(j => `<div class="osa-aba${j.ativa && j.visivel && !frente ? ' on' : ''}${j.visivel ? '' : ' min'}" data-id="${h(j.id)}" title="${h(j.titulo)}">
-      <button type="button" class="osa-b">${iconeJanela(j)}<span>${h(j.nome === 'Firefox' || j.nome === 'Navegador' ? (j.titulo.split(' — ')[0].split(' - ')[0] || j.nome) : j.nome)}</span></button>
+      <button type="button" class="osa-b"><span>${h(j.nome === 'Firefox' ? 'Navegador' : j.nome)}</span></button>
       <button type="button" class="osa-x" aria-label="Fechar ${h(j.nome)}">${IC.x}</button></div>`).join('');
     abas.querySelectorAll('.osa-aba').forEach(el => {
       const j = janelasAbertas.find(x => x.id === el.dataset.id);
@@ -135,27 +155,49 @@ const Shell = (() => {
 
   // ================================================================ dock
   const dock = document.createElement('div'); dock.id = 'os-dock';
-  dock.innerHTML = `<button type="button" class="osd-athena" title="Athena"><canvas width="88" height="88"></canvas><i></i></button><span class="osd-sep"></span><div class="osd-apps"></div><button type="button" class="osd-grade" title="Tudo: apps e coisas da Athena">${IC.grade}</button>`;
+  const FIXOS = [
+    { k: 'navegador', nome: 'Navegador', app: 'navegador' }, { k: 'arquivos', nome: 'Arquivos', app: 'arquivos' },
+    { k: 'codigo', nome: 'Código', app: 'codigo' }, { k: 'musica', nome: 'Música', f: () => musicaDock() },
+    { k: 'globo', nome: 'Globo', f: () => globoDock() }
+  ];
+  dock.innerHTML = FIXOS.map(x => `<button type="button" class="osd-app" data-k="${x.k}" title="${x.nome}">${IC[x.k]}<i></i></button>`).join('') +
+    `<span class="osd-sep"></span><button type="button" class="osd-grade" title="Tudo: apps e coisas da Athena">${IC.grade}</button>`;
   document.body.appendChild(dock);
-  (function esferaDock() {   // a esfera dentro do botão da Athena
-    const cv = $('.osd-athena canvas', dock), c = cv.getContext('2d'), N = 70, g = Math.PI * (3 - Math.sqrt(5));
-    c.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
-    for (let i = 0; i < N; i++) {
-      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i, x = Math.cos(th) * r, z = Math.sin(th) * r, k = (z + 1) / 2;
-      c.globalAlpha = 0.25 + k * 0.75; c.beginPath(); c.arc(44 + x * 28, 44 + y * 28, 0.9 + k * 1.6, 0, 7); c.fill();
-    }
-  })();
-  function pintaDock() {   // apps minimizados também aparecem no dock (um clique traz de volta)
-    const min = janelasAbertas.filter(j => !j.visivel);
-    $('.osd-apps', dock).innerHTML = min.map(j => `<button type="button" class="osd-app" data-id="${h(j.id)}" title="${h(j.titulo)}">${iconeJanela(j)}<i></i></button>`).join('');
-    dock.classList.toggle('com-apps', min.length > 0);
-    dock.querySelectorAll('.osd-app').forEach(b => b.onclick = async () => { atlasFrente = false; frente = false; await api('/api/os/janelas', { acao: 'ativar', id: b.dataset.id }); atualizaJanelas(); });
-    $('.osd-athena', dock).classList.toggle('on', !temApps() || frente);
+  function janelaDo(k) { return janelasAbertas.filter(j => j.icone === k); }
+  function pintaDock() {
+    dock.querySelectorAll('.osd-app').forEach(b => {
+      const k = b.dataset.k, js = janelaDo(k);
+      const rodando = js.length > 0 || (k === 'musica' && typeof musicActive === 'function' && musicActive()) || (k === 'globo' && typeof athenaSphere !== 'undefined' && athenaSphere.state === 'earth');
+      b.classList.toggle('roda', rodando);
+      b.classList.toggle('on', js.some(j => j.ativa && j.visivel) && !frente);
+    });
   }
-  $('.osd-athena', dock).onclick = () => {
-    if (!temApps()) return;
-    atlasFrente = !frente; poeNaFrente(!frente); atualizaJanelas();
-  };
+  async function abreApp(app) {
+    const r = await api('/api/os/app', { app });
+    if (!r.ok) logLine('err', 'não consegui abrir: ' + (r.erro || '?')); else { atlasFrente = false; frente = false; document.body.classList.remove('os-frente'); }
+    setTimeout(atualizaJanelas, 1200);
+  }
+  dock.querySelectorAll('.osd-app').forEach(b => b.onclick = async () => {
+    const x = FIXOS.find(f => f.k === b.dataset.k);
+    if (x.f) return x.f();
+    const js = janelaDo(x.k);
+    if (!js.length) return abreApp(x.app);
+    const vis = js.find(j => j.ativa && j.visivel);
+    if (vis && !frente) await api('/api/os/janelas', { acao: 'minimizar', id: vis.id });
+    else { atlasFrente = false; frente = false; await api('/api/os/janelas', { acao: 'ativar', id: (js.find(j => !j.ativa) || js[0]).id }); }
+    atualizaJanelas();
+  });
+  function athenaFrente() { if (temApps()) { atlasFrente = true; poeNaFrente(true); atualizaJanelas(); } }
+  function musicaDock() {   // Música: com algo tocando, mostra o player; sem nada, ela pergunta o que tocar
+    athenaFrente();
+    if (typeof musicActive === 'function' && musicActive()) { const f = document.getElementById('music-frame'); f && f.scrollIntoView && f.classList.add('os-pisca'); setTimeout(() => f && f.classList.remove('os-pisca'), 900); return; }
+    const i = document.getElementById('input'); i.value = 'toca '; i.focus();
+  }
+  function globoDock() {
+    athenaFrente();
+    if (typeof athenaSphere === 'undefined') return;
+    athenaSphere.earth(athenaSphere.state !== 'earth'); setTimeout(pintaDock, 300);
+  }
 
   // ================================================================ grade ("Tudo")
   const grade = document.createElement('div'); grade.id = 'os-grade';
@@ -166,20 +208,20 @@ const Shell = (() => {
       <div class="osg-nada">Nada com esse nome. <b>Enter</b> pede para a Athena.</div>
     </div>`;
   document.body.appendChild(grade);
-  const ATH = [
-    { k: 'noticias', nome: 'Notícias', ic: () => deBotao('news-btn'), f: () => openBriefing(true) },
-    { k: 'memoria', nome: 'Memória', ic: () => deBotao('mem-btn'), f: () => Memoria.open() },
-    { k: 'galeria', nome: 'Galeria', ic: () => deBotao('gallery-btn'), f: () => openGallery() },
-    { k: 'documentos', nome: 'Documentos', ic: () => deBotao('arq-btn'), f: () => Arquivos.lista() },
-    { k: 'tarefas', nome: 'Tarefas', ic: () => IC.tarefas, f: () => folha('tarefas', 'Tarefas') },
+  const ATH = [   // os 7 do desenho primeiro; depois o que a Athena já tinha na barra de cima
+    { k: 'noticias', nome: 'Notícias', ic: () => IC.noticias, f: () => openBriefing(true) },
+    { k: 'galeria', nome: 'Galeria', ic: () => IC.galeria, f: () => openGallery() },
+    { k: 'documentos', nome: 'Documentos', ic: () => IC.documentos, f: () => Arquivos.lista() },
+    { k: 'tor', nome: 'Tor', ic: () => IC.torD, f: () => Tor.alternar(), tor: true },
+    { k: 'anon', nome: 'Anônimo', ic: () => IC.anon, f: () => Anon.alternar() },
     { k: 'atividade', nome: 'Atividade', ic: () => IC.atividade, f: () => folha('atividade', 'Atividade') },
+    { k: 'ajustes', nome: 'Ajustes', ic: () => IC.ajustes, f: () => toggleSettings() },
+    { k: 'memoria', nome: 'Memória', ic: () => IC.memoria, f: () => Memoria.open() },
+    { k: 'tarefas', nome: 'Tarefas', ic: () => IC.tarefas, f: () => folha('tarefas', 'Tarefas') },
     { k: 'cotacoes', nome: 'Cotações', ic: () => IC.cotacoes, f: () => folha('cotacoes', 'Cotações') },
-    { k: 'sessao', nome: 'Sessão', ic: () => IC.sessao, f: () => folha('sessao', 'Sessão') },
-    { k: 'tor', nome: 'Modo Tor', ic: () => deBotao('tor-btn'), f: () => Tor.alternar(), tor: true },
-    { k: 'anon', nome: 'Anônimo', ic: () => deBotao('anon-btn'), f: () => Anon.alternar() },
-    { k: 'conversa', nome: 'Conversa', ic: () => IC.conversa, f: () => toggleCol('convo') },
     { k: 'voz', nome: 'Voz', ic: () => IC.voz, f: () => Voz.abrir() },
-    { k: 'ajustes', nome: 'Ajustes', ic: toggleSet, f: () => toggleSettings() }
+    { k: 'conversa', nome: 'Conversa', ic: () => IC.conversa, f: () => toggleCol('convo') },
+    { k: 'sessao', nome: 'Sessão', ic: () => IC.sessao, f: () => folha('sessao', 'Sessão') }
   ];
   let apps = [];
   api('/api/os/app').then(r => { apps = (r && r.apps) || []; });
@@ -188,15 +230,17 @@ const Shell = (() => {
     const casa = (n) => !f || n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(f);
     const ligado = (k) => { const b = document.getElementById(k === 'tor' ? 'tor-btn' : 'anon-btn'); return b && b.getAttribute('aria-pressed') === 'true'; };
     const as = apps.filter(a => casa(a.nome)), bs = ATH.filter(a => casa(a.nome));
-    $('.osg-apps', grade).innerHTML = as.map(a => `<button type="button" class="osg-i" data-app="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
+    const APPS_ATHENA = [{ id: 'musica', nome: 'Música', f: musicaDock }, { id: 'globo', nome: 'Globo', f: globoDock }];
+    const lista = [...as];
+    APPS_ATHENA.filter(a => casa(a.nome)).forEach(a => { const pos = a.id === 'musica' ? lista.findIndex(x => x.id === 'fotos') : lista.findIndex(x => x.id === 'fotos') + 1; lista.splice(pos < 0 ? lista.length : pos, 0, a); });
+    $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" ${a.f ? `data-af="${a.id}"` : `data-app="${h(a.id)}"`}><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
+    grade.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { fechaGrade(false); APPS_ATHENA.find(x => x.id === b.dataset.af).f(); });
     $('.osg-athena', grade).innerHTML = bs.map(a => `<button type="button" class="osg-i ath${a.tor ? ' tor' : ''}${(a.k === 'tor' || a.k === 'anon') && ligado(a.k) ? ' on' : ''}" data-k="${a.k}"><span class="osg-ic">${a.ic()}</span><b>${a.nome}</b></button>`).join('');
-    grade.querySelectorAll('.osg-rot')[0].hidden = !as.length; grade.querySelectorAll('.osg-rot')[1].hidden = !bs.length;
-    $('.osg-nada', grade).hidden = !!(as.length || bs.length);
+    grade.querySelectorAll('.osg-rot')[0].hidden = !lista.length; grade.querySelectorAll('.osg-rot')[1].hidden = !bs.length;
+    $('.osg-nada', grade).hidden = !!(lista.length || bs.length);
     grade.querySelectorAll('[data-app]').forEach(b => b.onclick = async () => {
       fechaGrade(true);
-      const r = await api('/api/os/app', { app: b.dataset.app });
-      if (!r.ok) logLine('err', 'não consegui abrir: ' + (r.erro || '?')); else { atlasFrente = false; frente = false; document.body.classList.remove('os-frente'); }
-      setTimeout(atualizaJanelas, 1200);
+      abreApp(b.dataset.app);
     });
     grade.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const a = ATH.find(x => x.k === b.dataset.k); if (frente) atlasFrente = true; fechaGrade(false); try { a.f(); } catch (e) { logLine('err', a.nome + ': ' + e.message); } });
   }

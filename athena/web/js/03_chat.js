@@ -427,6 +427,7 @@ async function send(e) {
         try { aplicaVisual(bubble, ev.result); } catch (e) { logLine('err', 'ação: ' + e.message); }
       } else if (ev.type === 'done') {
         finalData = ev.result;
+        try { window.dispatchEvent(new CustomEvent('athena:resposta', { detail: String((ev.result && ev.result.reply) || '').slice(0, 400) })); } catch (_) {}
       } else if (ev.type === 'error') {
         const e = new Error(ev.msg); e.modelo = ev.modelo; throw e;
       }

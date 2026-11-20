@@ -1,0 +1,10 @@
+/* Athena System: o Firefox com a cara da Athena (as cores vêm do tema da extensão da Athena) */
+#TabsToolbar { padding-left: 10px !important; }
+#TabsToolbar::before { content: "ATHENA"; align-self: center; margin: 0 18px 0 6px; font: 700 13px "Rajdhani", "Noto Sans", sans-serif; letter-spacing: 5px; color: #e3f3fa; }
+.tab-background { border-radius: 10px 10px 0 0 !important; margin-block: 4px 0 !important; }
+.tabbrowser-tab[selected] .tab-background { box-shadow: inset 0 2px 0 #4fd8ff !important; }
+#urlbar-background { border-radius: 99px !important; }
+#urlbar[focused] #urlbar-background { box-shadow: 0 0 0 1px #4fd8ff !important; }
+#nav-bar { padding-block: 6px !important; }
+#sidebar-box { border-left: 1px solid #122630 !important; }
+#sidebar-header { display: none !important; }

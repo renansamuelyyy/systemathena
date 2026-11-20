@@ -26,6 +26,7 @@ novos = "".join(f'\n    <keybind key="{k}"><action name="Execute"><command>{c}</
 s = s.replace("</keyboard>", "    <!-- Athena OS -->" + novos + "\n  </keyboard>", 1)
 regras = """
     <!-- Athena OS -->
+    <application class="AthenaArquivos"><decor>yes</decor><position force="no"><x>40</x><y>96</y></position></application>
     <application class="AthenaSystem"><decor>no</decor><layer>below</layer><skip_taskbar>yes</skip_taskbar><focus>yes</focus>
       <position force="yes"><x>0</x><y>0</y></position><size><width>100%</width><height>100%</height></size></application>
     <application class="firefox*"><maximized>true</maximized></application>
@@ -37,8 +38,12 @@ if "<applications>" in s:
 else:
     s = s.replace("</openbox_config>", "  <applications>" + regras + "\n</openbox_config>", 1)
 s = re.sub(r"(<desktops>.*?<number>)\d+(</number>)", r"\g<1>1\g<2>", s, count=1, flags=re.S)
-# os apps abrem entre a barra da Athena (56 px) e o dock (92 px)
-margens = "<margins><top>56</top><bottom>92</bottom><left>0</left><right>0</right></margins>"
+# moldura das janelas com a cara da Athena: ícone · título · minimizar · fechar
+s = re.sub(r"(<theme>\s*<name>)[^<]*(</name>)", r"\g<1>Athena\g<2>", s, count=1, flags=re.S)
+s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIC\g<2>", s, count=1, flags=re.S)
+s = re.sub(r"(<font place=\"ActiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Noto Sans\g<2>11\g<3>", s, count=1, flags=re.S)
+# os apps abrem entre a barra da Athena (52 px) e o dock (92 px)
+margens = "<margins><top>52</top><bottom>92</bottom><left>0</left><right>0</right></margins>"
 s = re.sub(r"<margins>.*?</margins>", margens, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", "  " + margens + "\n</openbox_config>", 1)
 open(p, "w", encoding="utf-8").write(s)
 PY

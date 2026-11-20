@@ -4,3 +4,5 @@ pref("browser.aboutwelcome.enabled", false);
 pref("browser.shell.checkDefaultBrowser", false);
 pref("sidebar.position_start", false);
 pref("browser.tabs.inTitlebar", 1);
+pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+pref("browser.toolbars.bookmarks.visibility", "never");

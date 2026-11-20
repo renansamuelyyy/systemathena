@@ -1,0 +1,138 @@
+/* ---------- Athena OS: área de trabalho igual ao desenho (só no Athena OS) ---------- */
+/* barra de cima */
+body.os-shell #topbar { height: 52px; padding: 0 22px; background: linear-gradient(180deg, rgba(79,216,255,.08), rgba(79,216,255,.02)); border-bottom: 1px solid rgba(79,216,255,.12); }
+body.os-shell #topbar .brand .dot { background: #4fffb0; box-shadow: 0 0 8px #4fffb0; }
+body.os-shell #topbar .brand h1 { font: 700 17px 'Rajdhani', sans-serif; letter-spacing: 7px; color: var(--accent); }
+body.os-shell #clock, body.os-shell #dateline { display: none; }
+#os-relogio { font: 15px 'Share Tech Mono', monospace; color: #9fb6c1; white-space: nowrap; }
+#os-relogio b { font-weight: 400; color: var(--text); }
+body.os-shell #os-pilula { background: transparent; border-color: transparent; gap: 14px; padding: 0 12px; height: 34px; }
+body.os-shell #os-pilula .osp-ic { color: var(--text); }
+body.os-shell #os-pilula b { font: 600 14.5px 'Rajdhani', sans-serif; margin-left: -6px; }
+body.os-shell #os-pilula:hover, body.os-shell #os-pilula.on { border-color: color-mix(in srgb, var(--accent) 30%, transparent); background: rgba(8,16,22,.6); }
+body.os-shell #os-desl { border: 0; width: 32px; height: 32px; color: #ff4d6d; }
+body.os-shell #os-desl:hover { background: rgba(255,77,109,.12); }
+/* com apps abertos: ATHENA SYSTEM · abas · relógio · esfera grande no canto */
+body.os-apps #topbar .brand h1::after { content: ' SYSTEM'; }
+body.os-apps #topbar .brand .dot { display: none; }
+body.os-apps #os-pilula, body.os-apps #os-desl { display: none; }
+body.os-apps #os-hora { font: 16px 'Share Tech Mono', monospace; color: var(--text); margin-right: 4px; }
+body.os-apps #os-mini { position: relative; width: 78px; height: 52px; }
+.osm-esfera { position: absolute !important; top: 6px; right: 0; width: 78px !important; height: 78px !important; border-radius: 50%; z-index: 3;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent) !important; background: radial-gradient(circle at 50% 45%, #0b1d26, #04090d 70%) !important; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.osm-esfera canvas { width: 70px !important; height: 70px !important; }
+.osm-bolha { position: fixed !important; top: 92px; right: 22px; width: 330px; max-width: 330px !important; box-sizing: border-box; padding: 12px 16px; border-radius: 0 0 14px 14px;
+  background: #091118; border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  white-space: normal !important; font-size: 16px !important; line-height: 1.35; z-index: 2; pointer-events: none; }
+.osm-bolha small { display: block; margin-bottom: 4px; font: 11px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--accent); }
+.osm-bolha span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+/* abas: só o nome do app */
+.osa-aba { height: 30px; border-radius: 9px; }
+.osa-aba.on { background: rgba(79,216,255,.13); border-color: transparent; }
+.osa-b { padding: 0 6px 0 12px; font: 500 15.5px 'Rajdhani', sans-serif; color: #cfe6f0; }
+.osa-aba.on .osa-b { color: var(--text); }
+.osa-x { opacity: 0 !important; width: 18px; height: 18px; }
+.osa-aba:hover .osa-x { opacity: 1 !important; }
+
+/* dock: Navegador · Arquivos · Código · Música · Globo | grade */
+#os-dock { bottom: 22px; gap: 6px; padding: 8px 10px; border-radius: 20px; background: rgba(8,15,21,.94); border-color: rgba(79,216,255,.18); }
+#os-dock .osd-app { width: 52px; height: 52px; border-radius: 14px; background: transparent; color: var(--accent); }
+#os-dock .osd-app svg { width: 22px; height: 22px; }
+#os-dock .osd-app:hover { background: rgba(255,255,255,.04); }
+#os-dock .osd-app.on { background: rgba(79,216,255,.14); }
+#os-dock .osd-app i { bottom: 4px; width: 4px; height: 4px; margin-left: -2px; opacity: 0; }
+#os-dock .osd-app.roda i { opacity: 1; }
+#os-dock .osd-sep { margin: 0 6px; height: 30px; }
+#os-dock .osd-grade { width: 52px; height: 52px; border-radius: 14px; }
+#os-dock .osd-grade.on { background: rgba(79,216,255,.16); }
+.os-pisca { animation: osPisca .9s ease; }
+@keyframes osPisca { 40% { box-shadow: 0 0 0 3px var(--accent); } }
+
+/* grade: 7 por linha, como no desenho */
+#os-grade { padding-bottom: 104px; background: rgba(1,4,7,.42); }
+.osg-caixa { width: 720px; padding: 22px 24px 26px; gap: 10px; border-radius: 22px; background: #08121a; border-color: rgba(79,216,255,.2); }
+.osg-busca { height: 48px; border-radius: 12px; border-color: rgba(79,216,255,.25); background: #050b10; }
+.osg-busca input { font-size: 16.5px; }
+.osg-rot { margin: 8px 0 2px; }
+.osg-itens { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 4px; }
+.osg-i { gap: 9px; padding: 10px 2px 8px; }
+.osg-ic { width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(79,216,255,.09); color: var(--accent); }
+.osg-ic svg { width: 20px; height: 20px; }
+.osg-i.ath .osg-ic, .osg-i.tor .osg-ic { color: #4fffb0; background: rgba(79,255,176,.08); border: 0; }
+.osg-i.on .osg-ic { box-shadow: 0 0 0 2px #4fffb0; }
+.osg-i b { font-size: 14.5px; color: #e3f3fa; }
+
+/* coluna da esquerda: os dois cartões do desenho */
+body.os-shell #left > .panel { display: none !important; }
+body.os-shell #left { padding: 20px 0 0 22px; border: 0; background: none; overflow: visible; }
+body.os-shell #handle-left, body.os-shell #handle-right { visibility: hidden; }
+#os-cartoes { display: none; }
+body.os-shell #os-cartoes { display: flex; flex-direction: column; gap: 12px; width: 280px; }
+.osc { border-radius: 16px; background: rgba(9,16,23,.78); border: 1px solid rgba(79,216,255,.13); padding: 16px 18px; }
+.osc-clima { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.osc-c-txt { display: flex; flex-direction: column; min-width: 0; }
+.osc-c-txt b { font: 700 40px/1 'Rajdhani', sans-serif; color: var(--text); }
+.osc-c-txt span { margin-top: 6px; font-size: 15.5px; color: #cfe6f0; line-height: 1.2; }
+.osc-c-ic { color: #cfe6f0; flex-shrink: 0; }
+.osc-c-ic svg { width: 42px; height: 42px; }
+.osc-stats { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+.osc-l { display: grid; grid-template-columns: 62px 1fr 40px; align-items: center; gap: 12px; font-size: 15px; color: #cfe6f0; }
+.osc-l i { height: 4px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.osc-l i b { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .6s ease; }
+.osc-l i b.verde { background: #4fffb0; }
+.osc-l em { font: normal 14px 'Share Tech Mono', monospace; color: var(--text); text-align: right; }
+
+/* centro: ATHENA · pílula de estado · conversa | microfone | voz */
+body.os-shell #orb-name { font: 700 34px 'Rajdhani', sans-serif; letter-spacing: 12px; }
+body.os-shell #orb-status, body.os-shell #mode-badge-t { display: none; }
+#os-estado { display: none; }
+body.os-shell #os-estado { display: inline-block; position: relative; z-index: 5; translate: var(--orb-shift, 0px) 0; margin-top: 10px; padding: 4px 13px; border-radius: 99px;
+  font: 12.5px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+body.os-shell #os-estado[data-e="erro"] { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+body.orb-min #os-estado, body.presenting #os-estado { opacity: 0; }
+body.os-shell #dock { align-items: center; gap: 14px; margin-top: 18px; }
+body.os-shell #dock > .dock-btn { order: 3; }
+body.os-shell #dock > #conv-btn { order: 1; width: 42px; height: 42px; }
+body.os-shell #dock > #mic-btn { order: 2; width: 62px; height: 62px; background: var(--accent); color: #04121a; border-color: var(--accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent), 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent); }
+body.os-shell #dock > #mic-btn svg { width: 22px; height: 22px; }
+body.os-shell #dock > #os-voz-btn { order: 3; width: 42px; height: 42px; }
+body.os-shell #dock > .dock-btn[onclick="focusInput()"] { display: none; }
+body.os-shell #dock > #voz-btn { display: none !important; }
+#os-voz-btn { display: none; }
+body.os-shell #os-voz-btn { display: grid; }
+#os-voz-btn .vz-x { display: none; }
+#os-voz-btn.off .vz-a, #os-voz-btn.off .vz-b { display: none; }
+#os-voz-btn.off .vz-x { display: inline; }
+
+/* conversa em cartão, com "Automático" no topo */
+body.os-shell #convo { margin: 20px 22px 112px 0; border: 1px solid rgba(79,216,255,.13); border-radius: 18px; background: rgba(9,16,23,.78); overflow: hidden; }
+body.os-shell #convo-head { border-bottom: 0; padding: 18px 18px 8px; align-items: center; }
+body.os-shell #convo-head h2 { font: 700 19px 'Rajdhani', sans-serif; letter-spacing: 0; }
+body.os-shell #convo-head .head-actions { margin-left: auto; opacity: 0; transition: opacity .2s; }
+body.os-shell #convo-head:hover .head-actions { opacity: 1; }
+body.os-shell #convo-head #model-chip { margin-left: 10px; }
+body.os-shell #model-row { display: none; }
+body.os-shell #composer { border-top: 0; }
+body.os-shell #input-row { margin: 0 14px 14px; padding: 5px 5px 5px 10px; border-radius: 26px; border: 1px solid rgba(79,216,255,.18); background: #050b10; }
+body.os-shell #input-row:focus-within { border-color: var(--accent); }
+body.os-shell #input-row #input { border: 0; background: none; }
+body.os-shell #send-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #04121a; padding: 0; }
+
+/* painel rápido: 2 colunas, como no desenho */
+body.os-shell #os-painel { width: 400px; top: 62px; right: 22px; padding: 18px; border-radius: 22px; }
+body.os-shell .osp-blocos { grid-template-columns: 1fr 1fr; gap: 10px; }
+body.os-shell .osp-b { flex-direction: row; align-items: center; gap: 12px; min-height: 64px; padding: 0 14px; border-radius: 14px; }
+body.os-shell .osp-b .osp-bic svg { width: 21px; height: 21px; }
+body.os-shell .osp-b.on { background: rgba(79,216,255,.1); border-color: rgba(79,216,255,.42); }
+body.os-shell .osp-bt b { font-size: 16px; }
+body.os-shell .osp-bt small { font-size: 13.5px; color: #9fb6c1; }
+body.os-shell .osp-b.tor { color: #a46cc4; }
+body.os-shell .osp-energia button { height: 44px; border-radius: 12px; font-size: 15.5px; }
+body.os-shell .osp-energia .perigo { background: rgba(255,0,0,.1); border-color: rgba(255,0,0,.45); color: #ff4d6d; }
+/* abas só aparecem com apps na tela */
+body.os-shell:not(.os-apps) #os-abas { display: none; }
+/* Limpar e Exportar aparecem ao passar o mouse no topo da conversa */
+body.os-shell #convo-head .head-actions { display: none; opacity: 1; }
+body.os-shell #convo-head:hover .head-actions { display: flex; }
+body.os-shell #input { font-weight: 500; }

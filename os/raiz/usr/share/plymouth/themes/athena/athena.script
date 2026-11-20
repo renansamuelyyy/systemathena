@@ -1,22 +1,29 @@
-// Athena OS: tela de boot (anel girando + ATHENA + "Acordando, Senhor…")
-Window.SetBackgroundTopColor(0.008, 0.02, 0.03);
+// Athena System: tela de boot (esfera de pontos + anéis + ATHENA / SYSTEM · v1 + barra + "Acordando, Senhor…")
+Window.SetBackgroundTopColor(0.012, 0.035, 0.05);
 Window.SetBackgroundBottomColor(0.0, 0.006, 0.01);
 W = Window.GetWidth(); H = Window.GetHeight();
-anel = Image("anel.png"); titulo = Image("titulo.png"); sub = Image("sub.png"); frase = Image("frase.png");
-cy = H * 0.42;
-sa = Sprite(anel); sa.SetX(W / 2 - anel.GetWidth() / 2); sa.SetY(cy - anel.GetHeight() / 2); sa.SetZ(1);
-st = Sprite(titulo); st.SetX(W / 2 - titulo.GetWidth() / 2); st.SetY(cy + anel.GetHeight() / 2 + 34); st.SetZ(2);
-ss = Sprite(sub); ss.SetX(W / 2 - sub.GetWidth() / 2); ss.SetY(cy + anel.GetHeight() / 2 + 34 + titulo.GetHeight() + 6); ss.SetZ(2);
-sf = Sprite(frase); sf.SetX(W / 2 - frase.GetWidth() / 2); sf.SetY(H * 0.86); sf.SetZ(2);
-ang = 0; t = 0;
+aneis = Image("aneis.png"); esfera = Image("anel.png"); titulo = Image("titulo.png"); sub = Image("sub.png"); frase = Image("frase.png");
+fundo = Image("barra-fundo.png"); barra = Image("barra.png");
+cy = H * 0.40;
+sa = Sprite(aneis); sa.SetX(W / 2 - aneis.GetWidth() / 2); sa.SetY(cy - aneis.GetHeight() / 2); sa.SetZ(1);
+se = Sprite(esfera); se.SetX(W / 2 - esfera.GetWidth() / 2); se.SetY(cy - esfera.GetHeight() / 2); se.SetZ(2);
+ty = cy + 196;
+st = Sprite(titulo); st.SetX(W / 2 - titulo.GetWidth() / 2); st.SetY(ty); st.SetZ(3);
+ss = Sprite(sub); ss.SetX(W / 2 - sub.GetWidth() / 2); ss.SetY(ty + titulo.GetHeight() + 4); ss.SetZ(3);
+by = ty + titulo.GetHeight() + sub.GetHeight() + 30;
+sf0 = Sprite(fundo); sf0.SetX(W / 2 - 210); sf0.SetY(by); sf0.SetZ(3);
+sb = Sprite(); sb.SetX(W / 2 - 210); sb.SetY(by); sb.SetZ(4);
+sfr = Sprite(frase); sfr.SetX(W / 2 - frase.GetWidth() / 2); sfr.SetY(by + 16); sfr.SetZ(3);
+ang = 0; p = 0.05;
 fun refresh() {
-  ang += 0.035;
-  sa.SetImage(anel.Rotate(ang));
-  t += 0.04;
-  sf.SetOpacity(0.55 + 0.45 * Math.Sin(t));
+  ang += 0.004;
+  se.SetImage(esfera.Rotate(ang));
+  if (p < 0.92) p += (0.92 - p) * 0.004;
+  sb.SetImage(barra.Scale(Math.Int(420 * p) + 1, 3));
 }
 Plymouth.SetRefreshFunction(refresh);
-// senha de disco (se um dia houver): pontinhos simples
+fun progresso(duracao, pct) { if (pct > p) p = pct; }
+Plymouth.SetBootProgressFunction(progresso);
 fun dp(prompt, bullets) { }
 Plymouth.SetDisplayPasswordFunction(dp);
 fun quit() { }

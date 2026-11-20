@@ -166,7 +166,7 @@ body.os-travado #os-pilula, body.os-travado #os-painel { visibility: hidden; }
 #os-bv.on { opacity: 1; }
 body.os-bv-on .sis-vivo { display: none; }
 .osv-esq { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 60vh; }
-.osv-esfera { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); opacity: .55; pointer-events: none; }
+.osv-esfera { position: absolute; left: -8px; top: -16vh; opacity: .9; pointer-events: none; }
 .osv-esfera canvas { animation: osGira 80s linear infinite; }
 .osv-rot { position: relative; font: 13px 'Share Tech Mono', monospace; letter-spacing: 5px; color: #9fb6c1; }
 .osv-esq h1 { position: relative; margin: 14px 0 12px; font: 700 clamp(36px, 4vw, 54px)/1.08 'Rajdhani', sans-serif; }
@@ -283,3 +283,27 @@ body.os-bv-on .sis-vivo { display: none; }
 .osv-voz > i { color: var(--accent); display: grid; place-items: center; }
 .osv-voz > i svg { width: 16px; height: 16px; }
 .osv-vozes .osw-vazio { grid-column: 1 / -1; }
+
+/* primeira vez · Wi‑Fi como no desenho */
+.osv-redes { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.osv-rede { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 16px; border-radius: 12px; cursor: pointer; text-align: left;
+  border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.025); color: var(--text); font-family: 'Rajdhani', sans-serif; transition: border-color .16s, background-color .16s; }
+.osv-rede:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.osv-rede.sel { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.osv-rede .osw-sinal { color: #9fb6c1; }
+.osv-rede.sel .osw-sinal { color: var(--accent); }
+.osv-rede b { flex: 1; font-size: 16.5px; }
+.osv-rede small { font-size: 13.5px; font-weight: 600; color: #6f8894; }
+.osv-senhaw { display: none; flex-direction: column; gap: 6px; margin-top: 4px; }
+.osv-senhaw.on { display: flex; }
+.osv-senhaw label { font-size: 14.5px; color: #9fb6c1; }
+.osv-senhaw input { height: 46px; padding: 0 16px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: rgba(4,10,16,.85); color: var(--text); font: 500 17px 'Rajdhani', sans-serif; outline: none; letter-spacing: 2px; }
+.osv-senhaw input:focus { border-color: var(--accent); }
+.osv-bts .txt { border: 0 !important; background: none !important; color: #9fb6c1; padding: 0 6px; }
+.osv-bts .txt:hover { color: var(--text); }
+.osv-bts .prim { height: 48px; padding: 0 28px; font-size: 17px; border-radius: 12px; }
+.osv-bts .prim:disabled { opacity: .5; }
+.osv-rot { color: var(--accent) !important; }
+
+.osb-ola b { color: var(--accent); }
+.osv-bts .prim { margin-left: auto; }

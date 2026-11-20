@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arquivos</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --c: #4fd8ff; --tx: #e3f3fa; --mu: #9fb6c1; --di: #6f8894; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: 48px minmax(0, 1fr); background: #070c11; color: var(--tx);
+    font: 500 15px 'Rajdhani', 'Noto Sans', sans-serif; user-select: none; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  header svg { width: 18px; height: 18px; color: var(--c); flex-shrink: 0; }
+  header b { font-size: 17px; }
+  .trilha { display: flex; align-items: center; gap: 6px; font: 13px 'Share Tech Mono', monospace; color: var(--di); min-width: 0; overflow: hidden; white-space: nowrap; }
+  .trilha button { border: 0; background: none; color: var(--di); font: inherit; cursor: pointer; padding: 2px 3px; border-radius: 5px; }
+  .trilha button:hover { color: var(--tx); background: rgba(255,255,255,.05); }
+  .busca { margin-left: auto; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); }
+  .busca svg { width: 14px; height: 14px; color: var(--di); }
+  .busca input { width: 180px; border: 0; background: none; color: var(--tx); font: inherit; outline: none; }
+  nav { padding: 12px 10px; border-right: 1px solid rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
+  nav button { height: 38px; padding: 0 12px; border-radius: 9px; border: 0; background: none; color: var(--mu); font: 600 15px inherit; text-align: left; cursor: pointer; }
+  nav button:hover { background: rgba(255,255,255,.04); color: var(--tx); }
+  nav button.on { background: rgba(79,216,255,.13); color: var(--tx); }
+  main { padding: 16px; overflow-y: auto; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); gap: 12px; }
+  .it { height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 10px 8px; border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.025); color: var(--tx); cursor: pointer; text-align: center; font: 500 14.5px inherit; }
+  .it:hover { border-color: rgba(79,216,255,.4); background: rgba(79,216,255,.06); }
+  .it.sel { border-color: var(--c); background: rgba(79,216,255,.12); }
+  .it span.n { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; word-break: break-word; }
+  .badge { padding: 2px 7px; border-radius: 5px; font: 700 12px 'Share Tech Mono', monospace; letter-spacing: .5px; color: #04121a; background: #e3f3fa; }
+  .pasta svg { width: 34px; height: 34px; color: var(--c); }
+  .vazio { color: var(--di); padding: 40px 0; text-align: center; }
+  .rodape { position: fixed; right: 16px; bottom: 12px; font: 12px 'Share Tech Mono', monospace; color: var(--di); }
+</style>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    <b>Arquivos</b><div class="trilha" id="trilha"></div>
+    <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="busca" placeholder="Buscar nesta pasta" aria-label="Buscar nesta pasta"></label>
+  </header>
+  <nav id="lugares"></nav>
+  <main><div class="grade" id="grade"></div></main>
+  <div class="rodape" id="rodape"></div>
+<script>
+  const COR = { pdf: '#ff6b81', doc: '#7fb4ff', docx: '#7fb4ff', odt: '#7fb4ff', xls: '#4fffb0', xlsx: '#4fffb0', ods: '#4fffb0', csv: '#4fffb0',
+    ppt: '#ff9a4f', pptx: '#ff9a4f', odp: '#ff9a4f', zip: '#e3f3fa', rar: '#e3f3fa', '7z': '#e3f3fa', gz: '#e3f3fa',
+    mp3: '#4fd8ff', ogg: '#4fd8ff', wav: '#4fd8ff', flac: '#4fd8ff', m4a: '#4fd8ff', mp4: '#9be9ff', mkv: '#9be9ff', webm: '#9be9ff',
+    png: '#a6c8ff', jpg: '#a6c8ff', jpeg: '#a6c8ff', gif: '#a6c8ff', webp: '#a6c8ff', svg: '#a6c8ff', html: '#4f7dff', js: '#4f7dff', py: '#4f7dff', txt: '#cfe6f0', md: '#cfe6f0' };
+  const PASTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let estado = { rel: '', lugar: new URLSearchParams(location.search).get('lugar') || 'downloads', itens: [] };
+  async function carrega(o) {
+    const q = new URLSearchParams(o.rel != null ? { rel: o.rel } : { lugar: o.lugar });
+    const r = await (await fetch('/api/os/pasta?' + q, { cache: 'no-store' })).json();
+    if (!r.ok) { document.getElementById('grade').innerHTML = `<div class="vazio">${h(r.erro || 'Não consegui abrir.')}</div>`; return; }
+    estado = { rel: r.rel || '', lugar: o.lugar || '', itens: r.itens, athena: !!r.athena, raiz: r.raiz };
+    document.getElementById('lugares').innerHTML = (r.lugares || []).map(l => `<button type="button" data-l="${l.id}" class="${(o.lugar === l.id) ? 'on' : ''}">${h(l.nome)}</button>`).join('');
+    document.querySelectorAll('#lugares button').forEach(b => b.onclick = () => carrega({ lugar: b.dataset.l }));
+    const partes = r.athena ? ['Feitos pela Athena'] : (estado.rel ? estado.rel.split('/') : []);
+    document.getElementById('trilha').innerHTML = '<span>/</span><button type="button" data-r="">' + h(r.raiz) + '</button>' +
+      partes.map((p, i) => `<span>/</span><button type="button" data-r="${h(r.athena ? '' : partes.slice(0, i + 1).join('/'))}">${h(p)}</button>`).join('');
+    document.querySelectorAll('#trilha button').forEach(b => b.onclick = () => carrega({ rel: b.dataset.r }));
+    document.title = 'Arquivos · ' + (partes[partes.length - 1] || r.raiz);
+    pinta();
+  }
+  function pinta() {
+    const f = document.getElementById('busca').value.trim().toLowerCase();
+    const it = estado.itens.filter(x => !f || x.nome.toLowerCase().includes(f));
+    document.getElementById('grade').innerHTML = it.length ? it.map((x, i) => `<button type="button" class="it" data-i="${estado.itens.indexOf(x)}" title="${h(x.nome)}">
+      ${x.pasta ? `<span class="pasta">${PASTA}</span>` : `<span class="badge" style="background:${COR[x.ext] || '#cfe6f0'}">${h((x.ext || 'arq').toUpperCase())}</span>`}
+      <span class="n">${h(x.pasta ? x.nome : x.nome.replace(/\.[^.]+$/, ''))}</span></button>`).join('') : '<div class="vazio">Pasta vazia.</div>';
+    document.querySelectorAll('.it').forEach(b => {
+      const x = estado.itens[+b.dataset.i];
+      b.onclick = () => { document.querySelectorAll('.it.sel').forEach(s => s.classList.remove('sel')); b.classList.add('sel'); };
+      b.ondblclick = () => abre(x);
+      b.onkeydown = (e) => { if (e.key === 'Enter') abre(x); };
+    });
+    document.getElementById('rodape').textContent = it.length + (it.length === 1 ? ' item' : ' itens');
+  }
+  async function abre(x) {
+    if (x.pasta) return carrega({ rel: x.rel });
+    await fetch('/api/os/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x.id ? { athena_id: x.id } : { rel: x.rel }) });
+  }
+  document.getElementById('busca').oninput = pinta;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT' && estado.rel) carrega({ rel: estado.rel.split('/').slice(0, -1).join('/') }); });
+  carrega({ lugar: estado.lugar });
+</script>
+</body>
+</html>

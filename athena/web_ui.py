@@ -1771,6 +1771,44 @@ def api_os_pagina():
         return jsonify({"ok": False, "erro": str(e)[:200]})
 
 
+@app.route("/os/arquivos")
+def os_arquivos_pagina():
+    """O app Arquivos da Athena (abre numa janela própria do Athena OS)."""
+    if not sistema.ativo():
+        return "fora do Athena OS", 404
+    return render_template("arquivos_os.html")
+
+
+@app.route("/api/os/pasta", methods=["GET"])
+def api_os_pasta():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    lugar = request.args.get("lugar") or ""
+    if lugar == "athena":
+        return jsonify({"ok": True, "athena": True, "raiz": "pendrive" if sistema.ao_vivo() else "este PC",
+                        "itens": [{"nome": f"{x['nome']}.{x['ext']}", "ext": x["ext"], "id": x["id"], "pasta": False,
+                                   "tamanho": x["tamanho"], "quando": int(x["atualizado"])} for x in arquivos.listar(False)],
+                        "lugares": athena_os.pasta("").get("lugares", [])})
+    rel = request.args.get("rel")
+    if rel is None and lugar:
+        rel = next((r for i, n, r in athena_os.LUGARES if i == lugar and r is not None), "")
+    return jsonify(athena_os.pasta(rel or ""))
+
+
+@app.route("/api/os/abrir", methods=["POST"])
+def api_os_abrir():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if b.get("athena_id"):
+        try:
+            return jsonify(athena_os.abrir_arquivo(os.path.relpath(arquivos.caminho(str(b["athena_id"])), athena_os._casa())))
+        except Exception:
+            return jsonify({"ok": False, "erro": "arquivo não encontrado"})
+    return jsonify(athena_os.abrir_arquivo(str(b.get("rel") or "")))
+
+
 @app.route("/api/os/painel", methods=["GET"])
 def api_os_painel():
     b, err = _os_json()

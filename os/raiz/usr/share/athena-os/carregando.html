@@ -5,48 +5,66 @@
 <title>Athena OS</title>
 <style>
   html, body { margin: 0; height: 100%; background: #020508; overflow: hidden; cursor: none; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e8fbff;
-    font-family: 'Rajdhani', 'Noto Sans', 'DejaVu Sans', sans-serif;
-    background: radial-gradient(ellipse at 50% 42%, rgba(79,216,255,.12) 0%, transparent 45%), #020508; }
-  .anel { position: relative; width: 300px; height: 300px; }
-  .anel i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(79,216,255,.18); }
-  .anel i:nth-child(2) { inset: 22px; border: 1px dashed rgba(79,216,255,.28); animation: gira 18s linear infinite reverse; }
-  .anel b { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: #4fd8ff;
-    filter: drop-shadow(0 0 10px rgba(79,216,255,.8)); animation: gira 2.4s cubic-bezier(.5,.1,.5,.9) infinite; }
+  body { color: #e8fbff; font-family: 'Rajdhani', 'Noto Sans', 'DejaVu Sans', sans-serif;
+    background: radial-gradient(ellipse at 50% 40%, rgba(79,216,255,.13) 0%, transparent 42%), radial-gradient(ellipse at 50% 40%, #06121a 0%, #010305 75%); }
+  .palco { position: absolute; left: 50%; top: 40%; width: 460px; height: 460px; transform: translate(-50%, -50%); }
+  .palco i { position: absolute; border-radius: 50%; }
+  .palco .a1 { inset: 0; border: 1px solid rgba(79,216,255,.16); }
+  .palco .a2 { inset: 30px; border: 1px dashed rgba(79,216,255,.22); animation: gira 40s linear infinite; }
+  .palco canvas { position: absolute; inset: 0; width: 460px; height: 460px; }
   @keyframes gira { to { transform: rotate(360deg); } }
-  h1 { margin: 34px 0 0; font-size: 46px; font-weight: 700; letter-spacing: 16px; padding-left: 16px; }
-  small { margin-top: 6px; font: 15px 'DejaVu Sans Mono', monospace; letter-spacing: 9px; color: #9fb6c1; padding-left: 9px; }
-  .frase { margin-top: 40px; font-size: 19px; color: #9fb6c1; animation: pisca 2.2s ease-in-out infinite; }
-  @keyframes pisca { 50% { opacity: .45; } }
+  .txt { position: absolute; left: 0; right: 0; top: calc(40% + 196px); display: flex; flex-direction: column; align-items: center; }
+  h1 { margin: 0; font-size: 48px; font-weight: 700; letter-spacing: 18px; padding-left: 18px; }
+  small { margin-top: 10px; font: 15px 'DejaVu Sans Mono', monospace; letter-spacing: 9px; color: #4fd8ff; padding-left: 9px; }
+  .barra { margin-top: 30px; width: 420px; height: 3px; border-radius: 99px; background: rgba(79,216,255,.12); overflow: hidden; }
+  .barra b { display: block; height: 100%; width: 100%; background: #4fd8ff; box-shadow: 0 0 12px #4fd8ff; transform-origin: left; transform: scaleX(.08); transition: transform .8s ease; }
+  .frase { margin-top: 14px; font-size: 19px; color: #cfe6f0; }
   .linhas { position: fixed; left: 40px; bottom: 34px; font: 13px 'DejaVu Sans Mono', monospace; color: #6f8894; line-height: 1.8; }
   .linhas b { color: #4fffb0; font-weight: 400; }
   .linhas u { color: #9fb6c1; text-decoration: none; }
 </style>
 </head>
 <body>
-  <div class="anel"><i></i><i></i><b></b></div>
-  <h1>ATHENA</h1>
-  <small>OS · v1</small>
-  <div class="frase">Acordando, Senhor…</div>
+  <div class="palco"><i class="a1"></i><i class="a2"></i><canvas id="esf" width="920" height="920"></canvas></div>
+  <div class="txt"><h1>ATHENA</h1><small>SYSTEM · v1</small><div class="barra"><b id="bar"></b></div><div class="frase">Acordando, Senhor…</div></div>
   <div class="linhas" id="l"></div>
 <script>
   const q = new URLSearchParams(location.search), porta = q.get('porta') || '8080';
   const url = 'http://127.0.0.1:' + porta + '/';
+  // esfera de pontinhos girando (a mesma da Athena)
+  (function () {
+    const cv = document.getElementById('esf'), c = cv.getContext('2d'), N = 520, g = Math.PI * (3 - Math.sqrt(5)), R = 190, tl = 0.38;
+    let a = 0;
+    function q() {
+      c.clearRect(0, 0, 920, 920); a += 0.004;
+      for (let i = 0; i < N; i++) {
+        const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i + a;
+        const x = Math.cos(th) * r, z = Math.sin(th) * r, y2 = y * Math.cos(tl) - z * Math.sin(tl), z2 = y * Math.sin(tl) + z * Math.cos(tl), k = (z2 + 1) / 2;
+        c.globalAlpha = 0.15 + k * 0.85; c.fillStyle = '#4fd8ff'; c.beginPath(); c.arc(460 + x * R * 2, 460 + y2 * R * 2, 1.2 + k * 2.6, 0, 7); c.fill();
+      }
+      requestAnimationFrame(q);
+    }
+    q();
+  })();
+  const bar = document.getElementById('bar'), passo = (p) => { bar.style.transform = 'scaleX(' + p + ')'; };
+  setTimeout(() => passo(.3), 300);
   const t0 = Date.now(), L = document.getElementById('l');
   const linhas = (xs) => { L.innerHTML = xs.map(([ok, t]) => `<div>[ ${ok === 1 ? '<b>OK</b>' : ok === 0 ? '..' : '<u>--</u>'} ] ${t}</div>`).join(''); };
-  linhas([[1, 'Athena OS v1 ligado'], [0, 'ligando a Athena']]);
+  linhas([[1, 'Athena System v1 ligado'], [0, 'ligando a Athena']]);
   const espera = (ms) => new Promise(r => setTimeout(r, ms));
   async function tenta() {
     try {
       const r = await fetch(url + 'api/os/boot', { cache: 'no-store' });
       const d = await r.json();
-      const base = [[1, 'Athena OS v1 ligado' + (d.modo === 'pendrive' ? ' · pelo pendrive' : '')]];
+      passo(.7);
+      const base = [[1, d.modo === 'pendrive' ? 'pendrive Athena' : 'Athena System no SSD']];
       linhas(base.concat([[d.rede ? 1 : 2, d.rede ? (d.cabo ? 'rede: cabo' : 'rede: Wi‑Fi conectado') : 'rede: sem internet ainda'],
         [d.memoria ? 1 : 2, d.memoria ? 'memória da Athena montada' : 'memória: começando do zero'], [0, 'carregando a voz']]));
       await espera(700);
       linhas(base.concat([[d.rede ? 1 : 2, d.rede ? (d.cabo ? 'rede: cabo' : 'rede: Wi‑Fi conectado') : 'rede: sem internet ainda'],
         [d.memoria ? 1 : 2, d.memoria ? 'memória da Athena montada' : 'memória: começando do zero'], [1, 'voz pronta']]));
-      await espera(400);
+      passo(1);
+      await espera(500);
       location.replace(url);
       return;
     } catch (_) {}

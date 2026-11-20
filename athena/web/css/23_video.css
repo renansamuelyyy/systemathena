@@ -22,9 +22,9 @@
 .ose-th { position: relative; width: 100%; height: 108px; border-radius: 12px; margin-bottom: 6px; display: grid; place-items: center;
   border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); background: linear-gradient(135deg, #12324a, #081521); }
 .ose-th-m { background: linear-gradient(135deg, #0d1c26, #070d12); border-color: rgba(255,255,255,.08); }
-.ose-th i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #04121a; }
-.ose-th-m i { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
-.ose-th i svg { width: 20px; height: 20px; }
+.ose-th > i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #04121a; }
+.ose-th-m > i { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.ose-th > i svg { width: 20px; height: 20px; }
 .ose-th em { position: absolute; top: 8px; right: 10px; font: normal 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: var(--accent); }
 .ose-op b { font-size: 21px; }
 .ose-op > small { font-size: 14.5px; color: #9fb6c1; }
@@ -86,3 +86,30 @@
 .osv2-audio svg { width: 15px; height: 15px; color: var(--accent); }
 .osv2-canto { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--accent) 50%, transparent) 50%); border-bottom-right-radius: 22px; }
+
+/* fiel ao desenho */
+.ose-topo small { color: var(--accent); }
+.ose-orbe { animation: none; background: radial-gradient(circle at 50% 45%, #0b1d26, #04090d 70%); display: grid; place-items: center; overflow: hidden; }
+.ose-orbe canvas { width: 40px; height: 40px; }
+.ose-th em { top: -10px; right: -4px; padding: 2px 9px; border-radius: 99px; background: var(--accent); color: #04121a; font-weight: 700; }
+.ose-th { overflow: visible; }
+.ose-onda { display: flex; align-items: center; gap: 4px; height: 44px; }
+.ose-onda i { width: 4px; border-radius: 2px; background: #9fb6c1; opacity: .75; }
+.ose-op.sug .ose-onda i { background: var(--accent); }
+.ose-barra { left: 24px; right: 24px; bottom: 18px; height: 2px; border-radius: 99px; }
+.ose-caixa { padding-bottom: 34px; }
+.ose-vai { background: var(--accent); color: #04121a; }
+.osv2-fonte { padding: 2px 9px; border-radius: 6px; background: var(--accent); color: #04121a; font-weight: 700; letter-spacing: 2px; }
+.osv2-b { width: 34px; height: 34px; border-radius: 10px; border: 0; background: rgba(255,255,255,.06); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.osv2-b svg { width: 16px; height: 16px; }
+.osv2-b:hover { background: rgba(255,255,255,.12); }
+.osv2-cima { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; color: var(--accent); border: 0 !important; }
+.osv2-x { background: rgba(255,0,0,.16) !important; color: #ff4d6d; }
+.osv2-ant, .osv2-prox, .osv2-vol { width: 34px; height: 34px; border: 0; background: none; color: #cfe6f0; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.osv2-ant svg, .osv2-prox svg { width: 15px; height: 15px; }
+.osv2-vol svg { width: 17px; height: 17px; }
+.osv2-pp { width: 42px; height: 42px; background: var(--accent); }
+#os-video.compacto { width: 420px !important; height: 300px !important; top: auto !important; bottom: 110px; right: 24px !important; left: auto !important; }
+#os-video.compacto .osv2-lado, #os-video.compacto .osv2-audio, #os-video.compacto .osv2-tit { display: none; }
+#os-video.compacto .osv2-meio { grid-template-columns: 1fr; }
+#os-video:fullscreen { border-radius: 0; }

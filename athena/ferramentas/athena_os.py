@@ -384,10 +384,12 @@ def painel() -> dict:
 # A Athena é a "área de trabalho": uma janela do tamanho da tela na camada de baixo. Os apps (Firefox, terminal…)
 # abrem por cima dela, entre a barra de cima e o dock (margens do Openbox). Quando o Senhor mexe na Athena
 # (grade, painel, bloqueio, descanso), ela vem para a frente; ao voltar para um app, ela volta para trás.
-APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira comando)
-    "navegador": {"nome": "Firefox", "cmd": None},
-    "arquivos": {"nome": "Arquivos", "cmd": ["pcmanfm"]},
+APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira comando). Ordem = a do desenho.
+    "navegador": {"nome": "Navegador", "cmd": None},
+    "arquivos": {"nome": "Arquivos", "cmd": "athena:/os/arquivos"},
     "terminal": {"nome": "Terminal", "cmd": ["lxterminal"]},
+    "codigo": {"nome": "Código", "cmd": ["code"]},
+    "fotos": {"nome": "Fotos", "cmd": "athena:/os/arquivos?lugar=imagens"},
     "notas": {"nome": "Bloco de notas", "cmd": ["mousepad"]},
     "som": {"nome": "Som", "cmd": ["pavucontrol"]},
     "tor": {"nome": "Tor Browser", "cmd": ["torbrowser-launcher"]},
@@ -395,11 +397,12 @@ APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira coma
 }
 NOMES_CLASSE = [  # classe da janela → nome e ícone na barra
     (r"firefox|navigator", "Firefox", "navegador"), (r"tor browser", "Tor Browser", "tor"),
+    (r"athenaarquivos", "Arquivos", "arquivos"), (r"\bcode\b|visual studio code", "Código", "codigo"),
     (r"lxterminal", "Terminal", "terminal"), (r"pcmanfm", "Arquivos", "arquivos"),
     (r"mousepad", "Bloco de notas", "notas"), (r"pavucontrol", "Som", "som"),
     (r"calamares", "Instalador", "instalar"), (r"chrom", "Navegador", "navegador"),
 ]
-POSICOES = {"embaixo": (56, 92), "em-cima": (56, 0)}       # margens (topo, base) em pixels
+POSICOES = {"embaixo": (52, 92), "em-cima": (52, 0)}       # margens (topo, base) em pixels
 _SIM_JANELAS = [
     {"id": "0x03200007", "classe": "Navigator.firefox-esr", "titulo": "Esquadro · Sites e Sistemas — Mozilla Firefox", "visivel": True},
     {"id": "0x03a00004", "classe": "pcmanfm.Pcmanfm", "titulo": "Downloads", "visivel": True},
@@ -512,6 +515,8 @@ def abrir_app(chave: str) -> dict:
     if not app:
         return {"ok": False, "erro": "app desconhecido"}
     cmd = app["cmd"] or ([sistema.navegador()] if sistema.navegador() else None)
+    if isinstance(cmd, str) and cmd.startswith("athena:"):
+        cmd = app_athena(cmd[7:], "AthenaArquivos")
     if not cmd or not cmd[0] or not shutil.which(cmd[0]):
         return {"ok": False, "erro": app["nome"] + " não está instalado"}
     camada(False)
@@ -528,6 +533,8 @@ def apps_instalados() -> list[dict]:
     out = []
     for k, a in APPS.items():
         cmd = a["cmd"] or [sistema.navegador() or ""]
+        if isinstance(cmd, str):
+            cmd = [_chrome() or ""]
         if sistema._simula() or (cmd[0] and shutil.which(cmd[0])):
             out.append({"id": k, "nome": a["nome"]})
     if sistema.ao_vivo():
@@ -575,3 +582,77 @@ def ocioso_seg() -> float | None:
     if sistema._simula():
         return None
     return sistema.ocioso()
+
+
+# ============================================================ app "Arquivos" da Athena (janela própria)
+LUGARES = [   # barra lateral: (id, nome, caminho relativo à pasta pessoal; "" = a própria pasta)
+    ("inicio", "Início", ""), ("documentos", "Documentos", "Documentos"), ("downloads", "Downloads", "Downloads"),
+    ("athena", "Feitos pela Athena", None), ("musicas", "Músicas", "Músicas"), ("imagens", "Imagens", "Imagens"),
+    ("videos", "Vídeos", "Vídeos"), ("projetos", "Projetos", "Projetos"),
+]
+
+
+def _casa() -> str:
+    return os.path.realpath(os.environ.get("ATHENA_OS_CASA") or os.path.expanduser("~"))
+
+
+def _dentro(rel: str) -> str | None:
+    """Caminho absoluto dentro da pasta pessoal (nada fora dela)."""
+    casa = _casa()
+    p = os.path.realpath(os.path.join(casa, str(rel or "").lstrip("/\\")))
+    return p if p == casa or p.startswith(casa + os.sep) else None
+
+
+def pasta(rel: str = "") -> dict:
+    p = _dentro(rel)
+    if not p or not os.path.isdir(p):
+        return {"ok": False, "erro": "pasta não encontrada"}
+    itens = []
+    try:
+        nomes = os.listdir(p)
+    except OSError as e:
+        return {"ok": False, "erro": str(e)[:200]}
+    for n in nomes:
+        if n.startswith("."):
+            continue
+        a = os.path.join(p, n)
+        try:
+            st = os.stat(a)
+        except OSError:
+            continue
+        d = os.path.isdir(a)
+        ext = "" if d else (os.path.splitext(n)[1][1:].lower()[:6])
+        itens.append({"nome": n, "pasta": d, "ext": ext, "tamanho": 0 if d else st.st_size, "quando": int(st.st_mtime),
+                      "rel": os.path.relpath(a, _casa())})
+    itens.sort(key=lambda x: (not x["pasta"], x["nome"].lower()))
+    rel_atual = os.path.relpath(p, _casa())
+    return {"ok": True, "rel": "" if rel_atual == "." else rel_atual, "itens": itens[:2000],
+            "raiz": "pendrive" if sistema.ao_vivo() else "este PC",
+            "lugares": [{"id": i, "nome": n, "rel": r} for i, n, r in LUGARES if r is None or r == "" or os.path.isdir(os.path.join(_casa(), r))]}
+
+
+def abrir_arquivo(rel: str) -> dict:
+    p = _dentro(rel)
+    if not p or not os.path.exists(p):
+        return {"ok": False, "erro": "arquivo não encontrado"}
+    if sistema._simula():
+        return {"ok": True}
+    if not shutil.which("xdg-open"):
+        return {"ok": False, "erro": "sem programa para abrir"}
+    subprocess.Popen(["xdg-open", p], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return {"ok": True}
+
+
+def _chrome() -> str | None:
+    return shutil.which("google-chrome-stable") or shutil.which("chromium")
+
+
+def app_athena(pagina: str, classe: str, tamanho: str = "1100,700") -> list[str] | None:
+    """Uma janela de app feita pela Athena (Chrome em modo app, perfil separado para a janela ter nome próprio)."""
+    nav = _chrome()
+    if not nav:
+        return None
+    porta = os.environ.get("PORT", "8080")
+    perfil = os.path.expanduser("~/.config/athena-apps")
+    return [nav, f"--app=http://127.0.0.1:{porta}{pagina}", f"--class={classe}", f"--user-data-dir={perfil}",
+            f"--window-size={tamanho}", "--no-first-run", "--no-default-browser-check", "--password-store=basic"]

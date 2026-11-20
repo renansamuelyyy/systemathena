@@ -35,6 +35,8 @@ const AthenaOS = (() => {
     volta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
     nuvem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>',
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+    mudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     sino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
     tranca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>'
@@ -134,15 +136,16 @@ const AthenaOS = (() => {
   const ligado = (id) => { const b = document.getElementById(id); return !!b && b.getAttribute('aria-pressed') === 'true'; };
   function pintaBlocos() {
     const w = pain.wifi, b = pain.bateria;
-    const blocos = [
-      { k: 'wifi', nome: 'Wi‑Fi', sub: w ? w.ssid : 'desconectado', ic: IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1), on: !!w, seta: true },
-      b ? { k: 'bat', nome: 'Bateria', sub: b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h ${String(b.resta_min % 60).padStart(2, '0')}` : ''), ic: IC.bat(b.pct, b.tomada), on: true, info: true }
-        : { k: 'ajustes', nome: 'Ajustes', sub: 'aparência e mais', ic: IC.ajustes, on: false },
-      { k: 'descanso', nome: 'Descansar', sub: 'tela de descanso', ic: IC.lua, on: false },
+    const quieta = typeof Tagarela !== 'undefined' && Tagarela.cfg && Tagarela.cfg.nivel === 'quieta';
+    const falaResp = typeof Voz !== 'undefined' && Voz.cfg && !!Voz.cfg.falar_respostas;
+    const blocos = [   // os 6 do desenho
+      { k: 'wifi', nome: 'Wi‑Fi', sub: w ? w.ssid : 'desconectado', ic: IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1), on: !!w },
+      { k: 'bat', nome: 'Bateria', sub: b ? (b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h restantes` : '')) : 'na tomada (sem bateria)', ic: IC.bat(b ? b.pct : 100, b ? b.tomada : true), on: !!b, info: true },
+      { k: 'quieta', nome: 'Athena quieta', sub: 'só fala se chamar', ic: IC.mudo, on: quieta },
+      { k: 'vozresp', nome: 'Voz da Athena', sub: 'lê as respostas', ic: IC.mic, on: falaResp },
       { k: 'tor', nome: 'Modo Tor', sub: ligado('tor-btn') ? 'ligado' : 'desligado', ic: IC.tor, on: ligado('tor-btn'), tor: true },
-      { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') },
-      b ? { k: 'ajustes', nome: 'Ajustes', sub: 'aparência e mais', ic: IC.ajustes, on: false } : null
-    ].filter(Boolean);
+      { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') }
+    ];
     const sliders = [
       pain.volume != null ? `<div class="osp-sl"><button type="button" class="osp-mudo" title="${pain.mudo ? 'Ligar o som' : 'Mudo'}" aria-label="Mudo">${IC.som(pain.volume, pain.mudo)}</button><input type="range" min="0" max="100" value="${pain.volume}" aria-label="Volume" data-k="volume"><span>${pain.mudo ? 'mudo' : pain.volume}</span></div>` : '',
       pain.brilho != null ? `<div class="osp-sl"><span class="osp-sic">${IC.sol}</span><input type="range" min="5" max="100" value="${pain.brilho}" aria-label="Brilho" data-k="brilho"><span>${pain.brilho}</span></div>` : ''
@@ -154,9 +157,9 @@ const AthenaOS = (() => {
         ${avisos.length ? avisos.slice(0, 4).map(a => `<div class="osp-av ${a.tipo}"><i></i><span><b>${h(a.titulo)}</b><small>${h(a.texto)}</small></span><em>${h(a.hora)}</em></div>`).join('') : '<div class="osp-av vazio">Nenhum aviso.</div>'}
       </div>
       <div class="osp-energia">
-        <button type="button" data-k="bloquear">${IC.cadeado}<span>${est.senha ? 'Bloquear' : 'Criar senha'}</span></button>
-        <button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button>
-        <button type="button" data-k="desligar" class="perigo">${IC.desligar}<span>Desligar</span></button>
+        <button type="button" data-k="bloquear">Bloquear</button>
+        <button type="button" data-k="reiniciar">Reiniciar</button>
+        <button type="button" data-k="desligar" class="perigo">Desligar</button>
       </div>`;
     painel.querySelectorAll('[data-k]').forEach(el => { if (el.tagName === 'BUTTON') el.onclick = () => acao(el.dataset.k); });
     painel.querySelectorAll('input[type=range]').forEach(inp => {
@@ -186,6 +189,16 @@ const AthenaOS = (() => {
     if (k === 'tor') { typeof Tor !== 'undefined' && Tor.alternar(); return setTimeout(pintaBlocos, 400); }
     if (k === 'anon') { typeof Anon !== 'undefined' && Anon.alternar(); return setTimeout(pintaBlocos, 400); }
     if (k === 'descanso') { fecha(); return typeof enterSaver === 'function' && setTimeout(enterSaver, 250); }
+    if (k === 'quieta') {
+      const agora = Tagarela.cfg && Tagarela.cfg.nivel;
+      let volta = 'atenta'; try { volta = localStorage.getItem('athena-os-nivel') || 'atenta'; } catch (_) {}
+      if (agora !== 'quieta') { try { localStorage.setItem('athena-os-nivel', agora || 'atenta'); } catch (_) {} }
+      fetch('/api/tagarela', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nivel: agora === 'quieta' ? volta : 'quieta' }) })
+        .then(() => Tagarela.carregar && Tagarela.carregar()).then(() => setTimeout(pintaBlocos, 200));
+      return;
+    }
+    if (k === 'vozresp') { Voz.setResponder(!(Voz.cfg && Voz.cfg.falar_respostas)); return setTimeout(pintaBlocos, 500); }
+    if (k === 'bat') return;
     if (k === 'ajustes') { fecha(); return typeof toggleSettings === 'function' && toggleSettings(); }
     if (k === 'bloquear') { fecha(); return est.senha ? travar() : senhaJanela(); }
     if (k === 'reiniciar' || k === 'desligar') { fecha(); return Sistema.energia({ acao: k }); }
@@ -237,7 +250,7 @@ const AthenaOS = (() => {
     try {
       const t = await (await fetch('/api/tasks', { cache: 'no-store' })).json();
       const n = Array.isArray(t) ? t.filter(x => !x.done).length : 0;
-      if (n) partes.push(`<span>${n} ${n === 1 ? 'tarefa pendente' : 'tarefas pendentes'}</span>`);
+      if (n) partes.push(`<span>${n} ${n === 1 ? 'tarefa para hoje' : 'tarefas para hoje'}</span>`);
     } catch (_) {}
     const b = pain.bateria;
     if (b) partes.push(`<span>bateria ${b.pct}%${b.tomada ? ' · na tomada' : ''}</span>`);
@@ -415,17 +428,48 @@ const AthenaOS = (() => {
     });
     $('.prim', c).onclick = () => vaiPara('wifi');
   }
-  function pWifi(c) {
-    const w = pain.wifi;
+  function pWifi(c) {   // como no desenho: lista, senha embaixo da lista, "Usar cabo ou celular" e "Conectar"
     const proximo = () => vaiPara(est.tem_chave ? 'senha' : 'memoria');
     c.innerHTML = `<h2>Em qual Wi‑Fi eu me conecto?</h2><p>Preciso da internet para pensar e para falar com o Senhor.</p>
-      ${w ? `<div class="osv-ja">${IC.ok}<span>Já estou conectada em <b>${h(w.ssid)}</b>.</span></div>` : ''}
-      <div class="osv-wifi"></div>${bts('<button type="button" class="sec osv-pula">Usar cabo ou celular</button>', `<button type="button" class="prim osv-seg">${w ? 'Continuar' : 'Pular'}</button>`)}`;
-    const seg = $('.osv-seg', c);
-    wifiLista($('.osv-wifi', c), () => { seg.textContent = 'Continuar'; setTimeout(proximo, 900); });
-    seg.onclick = proximo;
+      <div class="osv-redes"><div class="osw-vazio">Procurando redes…</div></div>
+      <div class="osv-senhaw"><label></label><input type="password" autocomplete="new-password" spellcheck="false" aria-label="Senha do Wi‑Fi"></div>
+      <div class="osv-msg"></div>
+      ${bts('<button type="button" class="txt osv-pula">Usar cabo ou celular</button>', '<button type="button" class="prim osv-con">Conectar</button>')}`;
+    const lista = $('.osv-redes', c), campo = $('.osv-senhaw', c), inp = $('input', campo), msg = $('.osv-msg', c), con = $('.osv-con', c);
+    let redes = [], sel = null;
+    const diz = (t, e) => { msg.textContent = t || ''; msg.dataset.tipo = e ? 'erro' : ''; };
+    function pinta() {
+      lista.innerHTML = redes.map((n, i) => `<button type="button" class="osv-rede${sel === i ? ' sel' : ''}" data-i="${i}">
+        <span class="osw-sinal">${IC.wifi(barras(n.sinal))}</span><b>${h(n.ssid)}</b>
+        <small>${n.conectada ? 'conectada' : /celular|iphone|android|galaxy|moto|redmi|xiaomi/i.test(n.ssid) ? 'roteador do celular' : n.segura ? 'protegida' : 'aberta'}</small></button>`).join('') || '<div class="osw-vazio">Nenhuma rede por perto.</div>';
+      lista.querySelectorAll('.osv-rede').forEach(el => el.onclick = () => { sel = +el.dataset.i; pinta(); });
+      const n = redes[sel];
+      const pede = n && n.segura && !n.salva && !n.conectada;
+      campo.classList.toggle('on', !!pede);
+      if (n) $('label', campo).textContent = `Senha de "${n.ssid}"`;
+      con.textContent = n && n.conectada ? 'Continuar' : 'Conectar';
+      con.disabled = !n;
+      if (pede) setTimeout(() => inp.focus(), 50);
+    }
+    (async () => {
+      const r = await api('/api/os/wifi').catch(() => ({ ok: false }));
+      if (!r.ok) { lista.innerHTML = `<div class="osw-vazio">${h(r.erro || 'Não consegui ver as redes.')}</div>`; return; }
+      redes = r.redes || []; const ja = redes.findIndex(x => x.conectada); sel = ja >= 0 ? ja : (redes.length ? 0 : null); pinta();
+    })();
+    const conecta = async () => {
+      const n = redes[sel]; if (!n) return;
+      if (n.conectada) return proximo();
+      con.disabled = true; diz('Conectando em "' + n.ssid + '"…');
+      const r = await api('/api/os/wifi', { ssid: n.ssid, senha: inp.value }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      inp.value = ''; con.disabled = false;
+      if (r.ok) { diz('Conectada em "' + n.ssid + '".'); aviso('Conectada', 'Wi‑Fi "' + n.ssid + '".', 'ok'); await atualizaPainel(); setTimeout(proximo, 700); }
+      else diz(r.erro === 'senha errada' ? 'Senha errada. Tente de novo.' : (r.erro || 'Não consegui conectar.'), true);
+    };
+    con.onclick = conecta;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); conecta(); } });
     $('.osv-pula', c).onclick = () => {
-      c.querySelector('.osv-wifi').innerHTML = `<div class="osv-nota"><b>Cabo de rede:</b> é só ligar, eu conecto sozinha.<br><b>Celular:</b> ligue o cabo USB e ative o "roteador USB" (ancoragem) no celular.<br>Rede escondida ou com login? <b>Ctrl+Alt+W</b> abre o Wi‑Fi completo.</div>`;
+      lista.innerHTML = `<div class="osv-nota"><b>Cabo de rede:</b> é só ligar, eu conecto sozinha.<br><b>Celular:</b> ligue o cabo USB e ative o "roteador USB" (ancoragem) no celular.<br>Rede escondida ou com login? <b>Ctrl+Alt+W</b> abre o Wi‑Fi completo.</div>`;
+      campo.classList.remove('on'); con.textContent = 'Continuar'; con.disabled = false; con.onclick = proximo;
     };
   }
   function pMemoria(c) {   // ainda no passo Wi‑Fi: com internet, trazer quem eu sou
