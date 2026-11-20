@@ -190,8 +190,8 @@ const AthenaOS = (() => {
     if (k === 'bloquear') { fecha(); return est.senha ? travar() : senhaJanela(); }
     if (k === 'reiniciar' || k === 'desligar') { fecha(); return Sistema.energia({ acao: k }); }
   }
-  function abre() { pilula.classList.remove('novo'); painel.classList.remove('vw'); pintaBlocos(); painel.classList.add('on'); pilula.classList.add('on'); atualizaPainel(); }
-  function fecha() { painel.classList.remove('on'); pilula.classList.remove('on'); }
+  function abre() { window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true })); pilula.classList.remove('novo'); painel.classList.remove('vw'); pintaBlocos(); painel.classList.add('on'); pilula.classList.add('on'); atualizaPainel(); }
+  function fecha() { if (!painel.classList.contains('on')) return; painel.classList.remove('on'); pilula.classList.remove('on'); window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false })); }
   pilula.onclick = (e) => { e.stopPropagation(); painel.classList.contains('on') ? fecha() : abre(); };
   document.addEventListener('pointerdown', (e) => { if (painel.classList.contains('on') && !painel.contains(e.target) && e.target !== pilula && !pilula.contains(e.target)) fecha(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && painel.classList.contains('on')) { fecha(); e.stopPropagation(); } }, true);
@@ -353,10 +353,16 @@ const AthenaOS = (() => {
     s.innerHTML = `<div class="osa-tit">Senha e bloqueio</div>
       ${sw('pedir_senha', est.pedir_senha, 'Pedir senha ao ligar', 'tela de bloqueio quando o PC liga')}
       ${sw('bloquear_descanso', est.bloquear_descanso, 'Bloquear depois do descanso de tela', 'pede a senha quando o Senhor volta')}
+      <div class="osa-tit" style="margin-top:6px">Posição da barra</div>
+      <div class="osa-pos"><button type="button" data-p="embaixo"${est.barra !== 'em-cima' ? ' class="on"' : ''}>Embaixo</button><button type="button" data-p="em-cima"${est.barra === 'em-cima' ? ' class="on"' : ''}>Em cima</button></div>
       <div class="osa-bts"><button type="button" class="osa-senha">${est.senha ? 'Trocar a senha' : 'Criar uma senha'}</button>${est.senha ? '<button type="button" class="osa-travar">Bloquear agora</button>' : ''}</div>
       <div class="mode-hint">Atalho para bloquear: <b>Super+L</b> ou <b>Ctrl+Alt+L</b>.</div>`;
     s.querySelectorAll('input[data-k]').forEach(i => i.onchange = async () => { const r = await api('/api/os/opcoes', { [i.dataset.k]: i.checked }); if (r.ok) Object.assign(est, r); });
     $('.osa-senha', s).onclick = senhaJanela;
+    s.querySelectorAll('.osa-pos button').forEach(b => b.onclick = async () => {
+      if (typeof Shell === 'undefined' || !Shell.mudaPosicao) return;
+      const r = await Shell.mudaPosicao(b.dataset.p); if (r && r.ok) { est.barra = r.posicao; pintaAjustes(); }
+    });
     const tv = $('.osa-travar', s); if (tv) tv.onclick = travar;
   }
 

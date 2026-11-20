@@ -135,6 +135,7 @@ def bloquear() -> dict:
     if not tem_senha():
         return {"ok": False, "erro": "sem senha: crie uma senha primeiro"}
     _BLOQ["on"] = True
+    camada(True)
     return {"ok": True}
 
 
@@ -145,6 +146,7 @@ def destravar(senha: str) -> dict:
     if not tem_senha() or _confere(str(senha or "")):
         _FALHAS.update(n=0, ate=0.0)
         _BLOQ["on"] = False
+        camada(False)
         return {"ok": True}
     _FALHAS["n"] += 1
     if _FALHAS["n"] >= 5:
@@ -370,9 +372,206 @@ def estado() -> dict:
     o = opcoes()
     return {"ativo": sistema.ativo(), "ao_vivo": sistema.ao_vivo(), "primeira_vez": not o["primeira_vez_ok"],
             "passo": o["passo"], "teclado": o.get("teclado", "br"), "senha": tem_senha(), "bloqueado": bloqueado(),
-            "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"],
+            "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"], "barra": o.get("barra", "embaixo"),
             "tem_chave": any(os.environ.get(v) for v in CHAVES.values())}
 
 
 def painel() -> dict:
     return {"wifi": wifi_atual(), "bateria": bateria(), **volume(), **brilho()}
+
+
+# ============================================================ fase 3: apps abertos, dock, barra
+# A Athena é a "área de trabalho": uma janela do tamanho da tela na camada de baixo. Os apps (Firefox, terminal…)
+# abrem por cima dela, entre a barra de cima e o dock (margens do Openbox). Quando o Senhor mexe na Athena
+# (grade, painel, bloqueio, descanso), ela vem para a frente; ao voltar para um app, ela volta para trás.
+APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira comando)
+    "navegador": {"nome": "Firefox", "cmd": None},
+    "arquivos": {"nome": "Arquivos", "cmd": ["pcmanfm"]},
+    "terminal": {"nome": "Terminal", "cmd": ["lxterminal"]},
+    "notas": {"nome": "Bloco de notas", "cmd": ["mousepad"]},
+    "som": {"nome": "Som", "cmd": ["pavucontrol"]},
+    "tor": {"nome": "Tor Browser", "cmd": ["torbrowser-launcher"]},
+    "wifi": {"nome": "Wi-Fi completo", "cmd": ["lxterminal", "--title=Wi-Fi", "--geometry=90x28", "-e", "nmtui-connect"]},
+}
+NOMES_CLASSE = [  # classe da janela → nome e ícone na barra
+    (r"firefox|navigator", "Firefox", "navegador"), (r"tor browser", "Tor Browser", "tor"),
+    (r"lxterminal", "Terminal", "terminal"), (r"pcmanfm", "Arquivos", "arquivos"),
+    (r"mousepad", "Bloco de notas", "notas"), (r"pavucontrol", "Som", "som"),
+    (r"calamares", "Instalador", "instalar"), (r"chrom", "Navegador", "navegador"),
+]
+POSICOES = {"embaixo": (56, 92), "em-cima": (56, 0)}       # margens (topo, base) em pixels
+_SIM_JANELAS = [
+    {"id": "0x03200007", "classe": "Navigator.firefox-esr", "titulo": "Esquadro · Sites e Sistemas — Mozilla Firefox", "visivel": True},
+    {"id": "0x03a00004", "classe": "pcmanfm.Pcmanfm", "titulo": "Downloads", "visivel": True},
+]
+_SIM_ESTADO = {"ativa": "0x03200007", "frente": False}
+
+
+def _x(cmd: list[str], tempo: int = 4) -> tuple[int, str]:
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=tempo)
+        return r.returncode, r.stdout or ""
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
+
+
+def _ident(classe: str, titulo: str) -> tuple[str, str]:
+    base = (classe + " " + titulo).lower()
+    for padrao, nome, icone in NOMES_CLASSE:
+        if re.search(padrao, base):
+            return nome, icone
+    return (titulo.split(" — ")[0].split(" - ")[0][:30] or "App"), "app"
+
+
+def janelas() -> dict:
+    """Os apps abertos (sem a própria Athena)."""
+    if sistema._simula():
+        lista = [dict(j, ativa=j["id"] == _SIM_ESTADO["ativa"]) for j in _SIM_JANELAS]
+    else:
+        if not shutil.which("wmctrl"):
+            return {"ok": False, "janelas": [], "frente": _CAMADA["frente"]}
+        c, s = _x(["wmctrl", "-lx"])
+        vis: set[int] = set()
+        if shutil.which("xdotool"):
+            _, v = _x(["xdotool", "search", "--onlyvisible", "--name", "."])
+            vis = {int(x) for x in v.split() if x.isdigit()}
+            _, a = _x(["xdotool", "getactivewindow"])
+            ativa = int(a.strip()) if a.strip().isdigit() else -1
+        else:
+            ativa = -1
+        lista = []
+        for ln in s.splitlines():
+            p = ln.split(None, 4)
+            if len(p) < 4 or p[1] == "-1":
+                continue
+            wid, classe = p[0], p[2]
+            titulo = p[4] if len(p) > 4 else ""
+            if "athenasystem" in classe.lower():
+                continue
+            n = int(wid, 16)
+            lista.append({"id": wid, "classe": classe, "titulo": titulo, "visivel": (n in vis) if vis else True, "ativa": n == ativa})
+    for j in lista:
+        j["nome"], j["icone"] = _ident(j["classe"], j["titulo"])
+    return {"ok": True, "janelas": lista, "frente": _CAMADA["frente"] if not sistema._simula() else _SIM_ESTADO["frente"]}
+
+
+def _id_ok(wid: str) -> bool:
+    return bool(re.fullmatch(r"0x[0-9a-fA-F]{1,10}", str(wid or "")))
+
+
+def janela(acao: str, wid: str) -> dict:
+    if not _id_ok(wid):
+        return {"ok": False, "erro": "janela inválida"}
+    if acao not in ("ativar", "minimizar", "fechar"):
+        return {"ok": False, "erro": "ação inválida"}
+    if sistema._simula():
+        if acao == "fechar":
+            _SIM_JANELAS[:] = [j for j in _SIM_JANELAS if j["id"] != wid]
+        for j in _SIM_JANELAS:
+            if j["id"] == wid:
+                j["visivel"] = acao != "minimizar"
+        _SIM_ESTADO["ativa"] = wid if acao == "ativar" else ""
+        if acao == "ativar":
+            _SIM_ESTADO["frente"] = False
+        return {"ok": True}
+    if acao == "ativar":
+        camada(False)
+        c, _ = _x(["wmctrl", "-ia", wid])
+    elif acao == "minimizar":
+        c, _ = _x(["xdotool", "windowminimize", str(int(wid, 16))])
+    else:
+        c, _ = _x(["wmctrl", "-ic", wid])
+    return {"ok": c == 0}
+
+
+_CAMADA = {"frente": False}
+
+
+def camada(frente: bool) -> dict:
+    """frente=True: a Athena fica por cima dos apps (grade, painel, bloqueio, descanso). False: volta para trás."""
+    frente = bool(frente)
+    if sistema._simula():
+        _SIM_ESTADO["frente"] = frente
+        return {"ok": True, "frente": frente}
+    _CAMADA["frente"] = frente
+    if shutil.which("wmctrl"):
+        if frente:
+            _x(["wmctrl", "-x", "-r", "AthenaSystem", "-b", "remove,below"])
+            _x(["wmctrl", "-x", "-r", "AthenaSystem", "-b", "add,above"])
+            _x(["wmctrl", "-x", "-a", "AthenaSystem"])
+        else:
+            _x(["wmctrl", "-x", "-r", "AthenaSystem", "-b", "remove,above"])
+            _x(["wmctrl", "-x", "-r", "AthenaSystem", "-b", "add,below"])
+    return {"ok": True, "frente": frente}
+
+
+def abrir_app(chave: str) -> dict:
+    app = APPS.get(str(chave or ""))
+    if not app and chave == "instalar" and sistema.ao_vivo():
+        return sistema.abrir_instalador()
+    if not app:
+        return {"ok": False, "erro": "app desconhecido"}
+    cmd = app["cmd"] or ([sistema.navegador()] if sistema.navegador() else None)
+    if not cmd or not cmd[0] or not shutil.which(cmd[0]):
+        return {"ok": False, "erro": app["nome"] + " não está instalado"}
+    camada(False)
+    if sistema._simula():
+        return {"ok": True}
+    try:
+        subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return {"ok": True, "nome": app["nome"]}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "erro": str(e)[:200]}
+
+
+def apps_instalados() -> list[dict]:
+    out = []
+    for k, a in APPS.items():
+        cmd = a["cmd"] or [sistema.navegador() or ""]
+        if sistema._simula() or (cmd[0] and shutil.which(cmd[0])):
+            out.append({"id": k, "nome": a["nome"]})
+    if sistema.ao_vivo():
+        out.append({"id": "instalar", "nome": "Instalar o Athena OS"})
+    return out
+
+
+def posicao_barra(p: str | None = None) -> dict:
+    """embaixo (dock embaixo) ou em-cima (tudo na barra de cima). Ajusta as margens do Openbox para os apps."""
+    if p is None:
+        return {"posicao": opcoes().get("barra", "embaixo")}
+    if p not in POSICOES:
+        return {"ok": False, "erro": "posição inválida"}
+    with _TRAVA:
+        d = opcoes()
+        d["barra"] = p
+        _grava("estado.json", d)
+    aplicar_margens(p)
+    return {"ok": True, "posicao": p}
+
+
+def aplicar_margens(p: str | None = None) -> None:
+    p = p or opcoes().get("barra", "embaixo")
+    topo, base = POSICOES.get(p, POSICOES["embaixo"])
+    if sistema._simula() or not shutil.which("openbox"):
+        return
+    origem = os.path.expanduser("~/.config/openbox/rc.xml")
+    if not os.path.exists(origem):
+        origem = "/etc/xdg/openbox/rc.xml"
+    try:
+        with open(origem, encoding="utf-8") as f:
+            s = f.read()
+        bloco = f"<margins><top>{topo}</top><bottom>{base}</bottom><left>0</left><right>0</right></margins>"
+        s = re.sub(r"<margins>.*?</margins>", bloco, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", f"  {bloco}\n</openbox_config>", 1)
+        destino = os.path.expanduser("~/.config/openbox/rc.xml")
+        os.makedirs(os.path.dirname(destino), exist_ok=True)
+        with open(destino, "w", encoding="utf-8") as f:
+            f.write(s)
+        _x(["openbox", "--reconfigure"])
+    except Exception:
+        pass
+
+
+def ocioso_seg() -> float | None:
+    if sistema._simula():
+        return None
+    return sistema.ocioso()

@@ -1675,6 +1675,11 @@ def _os_travado():
     return athena_os.bloqueado() and (jsonify({"ok": False, "erro": "bloqueado"}), 423)
 
 
+if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
+    import threading as _th
+    _th.Timer(6, athena_os.aplicar_margens).start()   # barra em cima ou embaixo: margens dos apps como o Senhor deixou
+
+
 @app.route("/api/os/estado", methods=["GET"])
 def api_os_estado():
     return jsonify(athena_os.estado())
@@ -1689,6 +1694,52 @@ def api_os_boot():
                  "chave": athena_os.estado()["tem_chave"], "modo": "pendrive" if sistema.ao_vivo() else "instalado"})
     r.headers["Access-Control-Allow-Origin"] = "null"     # a tela de carregar é um arquivo (file://)
     return r
+
+
+@app.route("/api/os/janelas", methods=["GET", "POST"])
+def api_os_janelas():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(athena_os.janelas())
+    return jsonify(athena_os.janela(str(b.get("acao") or ""), str(b.get("id") or "")))
+
+
+@app.route("/api/os/app", methods=["GET", "POST"])
+def api_os_app():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify({"apps": athena_os.apps_instalados()})
+    return jsonify(athena_os.abrir_app(str(b.get("app") or "")))
+
+
+@app.route("/api/os/camada", methods=["POST"])
+def api_os_camada():
+    b, err = _os_json()
+    if err:
+        return err
+    frente = bool(b.get("frente"))
+    if not frente and athena_os.bloqueado():      # bloqueada, a Athena fica sempre por cima dos apps
+        return jsonify({"ok": False, "frente": True})
+    return jsonify(athena_os.camada(frente))
+
+
+@app.route("/api/os/barra", methods=["GET", "POST"])
+def api_os_barra():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(athena_os.posicao_barra())
+    return jsonify(athena_os.posicao_barra(str(b.get("posicao") or "")))
+
+
+@app.route("/api/os/ocioso", methods=["GET"])
+def api_os_ocioso():
+    return jsonify({"seg": athena_os.ocioso_seg()})
 
 
 @app.route("/api/os/painel", methods=["GET"])

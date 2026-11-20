@@ -7,14 +7,40 @@ PERFIL="$HOME/.config/athena-tela"
 NAV="$(command -v google-chrome-stable || command -v chromium)"
 # primeira vez: abre a tela "Acordando, Senhor…" na hora e ela entra na Athena quando o servidor responder
 INICIO="file:///usr/share/athena-os/carregando.html?porta=${PORTA:-8080}"
+# a Athena é a área de trabalho: janela do tamanho da tela, sem moldura, na camada de baixo (os apps abrem por cima)
+TELA="$(xdotool getdisplaygeometry 2>/dev/null | tr ' ' ',')"; TELA="${TELA:-1920,1080}"
+ajeita() {   # garante tamanho, posição e camada (o Openbox já faz pelas regras; isto é a segunda garantia)
+  for i in $(seq 1 60); do
+    W="$(xdotool search --class AthenaSystem 2>/dev/null | tail -1)"
+    if [ -n "$W" ]; then
+      sleep 0.5
+      xdotool windowmove "$W" 0 0 windowsize "$W" 100% 100% 2>/dev/null
+      wmctrl -x -r AthenaSystem -b add,below 2>/dev/null
+      return
+    fi
+    sleep 0.5
+  done
+}
 while true; do
   P="$PERFIL/Default/Preferences"
-  [ -f "$P" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$P"
-  "$NAV" --kiosk --class=AthenaSystem --user-data-dir="$PERFIL" \
+  mkdir -p "$PERFIL/Default"
+  [ -f "$P" ] || echo '{}' > "$P"
+  sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$P"
+  # sem a moldura própria do Chrome (a janela fica limpa, só a Athena)
+  python3 - "$P" <<'PY' 2>/dev/null || true
+import json, sys
+p = sys.argv[1]
+try: d = json.load(open(p))
+except Exception: d = {}
+d.setdefault("browser", {})["custom_chrome_frame"] = False
+json.dump(d, open(p, "w"))
+PY
+  ajeita &
+  "$NAV" --app="${INICIO:-$URL}" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$TELA" \
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --disable-features=Translate,TranslateUI,MediaRouter --check-for-update-interval=31536000 \
     --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --password-store=basic \
-    --overscroll-history-navigation=0 --disable-pinch "${INICIO:-$URL}" >/dev/null 2>&1 || true
+    --overscroll-history-navigation=0 --disable-pinch >/dev/null 2>&1 || true
   INICIO=""
   for i in $(seq 1 240); do curl -fs -o /dev/null "$URL" && break; sleep 0.5; done   # se o Chrome fechou: volta direto na Athena
   sleep 1

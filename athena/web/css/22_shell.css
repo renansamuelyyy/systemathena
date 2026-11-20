@@ -1,0 +1,143 @@
+/* ---------- Athena OS (fase 3): barra nova, dock, grade, coluna enxuta, apps abertos ----------
+   Tudo aqui vale só no Athena OS (body.os-shell). A Athena do Windows não muda. */
+
+/* barra de cima: mínima (ATHENA · abas dos apps · relógio · Wi‑Fi/som/bateria · desligar) */
+body.os-shell #topbar { position: relative; height: 56px; box-sizing: border-box; padding: 0 18px 0 22px; gap: 14px; }
+body.os-shell #topbar .brand .status-pill { display: none; }
+body.os-shell #topbar .brand h1 { letter-spacing: 6px; }
+body.os-shell #topbar .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+body.os-shell #topbar .right > .icon-btn, body.os-shell #weather-pill { display: none; }
+body.os-shell #topbar .right { gap: 10px; margin-left: auto; }
+#os-desl { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); background: transparent; color: var(--danger); transition: background-color .16s, border-color .16s; }
+#os-desl:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); border-color: var(--danger); }
+#os-desl svg { width: 17px; height: 17px; }
+#os-menu-desl { position: fixed; top: 62px; right: 14px; z-index: 90; width: 210px; padding: 8px; border-radius: 16px; box-sizing: border-box;
+  background: #080f15; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; gap: 4px; opacity: 0; pointer-events: none; transform: translateY(-6px); transform-origin: top right;
+  transition: opacity .18s, transform .24s cubic-bezier(.2,.8,.2,1); }
+#os-menu-desl.on { opacity: 1; pointer-events: auto; transform: none; }
+#os-menu-desl button { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 10px; border: 0; background: none; color: var(--text); cursor: pointer; font: 600 15px 'Rajdhani', sans-serif; text-align: left; }
+#os-menu-desl button:hover { background: rgba(255,255,255,.05); }
+#os-menu-desl svg { width: 17px; height: 17px; color: var(--accent); }
+#os-menu-desl .perigo, #os-menu-desl .perigo svg { color: var(--danger); }
+
+/* abas dos apps abertos */
+#os-abas { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; margin-left: 6px; }
+.osa-aba { display: flex; align-items: center; height: 34px; border-radius: 10px; border: 1px solid transparent; flex-shrink: 1; min-width: 0;
+  transition: background-color .16s, border-color .16s, opacity .16s; }
+.osa-aba:hover { background: rgba(255,255,255,.04); }
+.osa-aba.on { background: color-mix(in srgb, var(--accent) 13%, transparent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.osa-aba.min { opacity: .55; }
+.osa-b { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 4px 0 11px; border: 0; background: none; color: var(--text); cursor: pointer; font: 600 14.5px 'Rajdhani', sans-serif; min-width: 0; }
+.osa-b svg { width: 16px; height: 16px; color: var(--accent); flex-shrink: 0; }
+.osa-b span { max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.osa-x { width: 22px; height: 22px; margin-right: 6px; border-radius: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; opacity: 0; transition: opacity .14s, background-color .14s; }
+.osa-aba:hover .osa-x, .osa-aba.on .osa-x { opacity: 1; }
+.osa-x:hover { background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger); }
+.osa-x svg { width: 13px; height: 13px; }
+
+/* mini esfera no canto (quando os apps estão por cima) + o que ela está falando */
+#os-mini, #os-hora { display: none; }
+body.os-apps #os-mini { display: flex; align-items: center; gap: 10px; }
+body.os-apps #os-hora { display: block; font: 15px 'Share Tech Mono', monospace; color: var(--text); }
+body.os-apps #topbar .center { opacity: 0; }
+.osm-esfera { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); cursor: pointer; display: grid; place-items: center; }
+.osm-esfera canvas { width: 34px; height: 34px; }
+.osm-bolha { max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: var(--text); opacity: 0; transform: translateX(8px); transition: opacity .25s, transform .3s; }
+#os-mini.fala .osm-bolha { opacity: 1; transform: none; }
+
+/* dock */
+#os-dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 86; display: flex; align-items: center; gap: 8px; padding: 8px;
+  border-radius: 22px; background: rgba(8,15,21,.94); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+#os-dock button { position: relative; border: 0; cursor: pointer; display: grid; place-items: center; padding: 0; transition: background-color .16s, transform .2s cubic-bezier(.2,.8,.2,1); }
+#os-dock button:hover { transform: translateY(-2px); }
+.osd-athena { width: 54px; height: 54px; border-radius: 16px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 22%, transparent), rgba(255,255,255,.03) 70%); }
+.osd-athena canvas { width: 44px; height: 44px; }
+.osd-athena i, .osd-app i { position: absolute; bottom: -5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.osd-athena.on i, .osd-app i { opacity: 1; }
+.osd-sep { width: 1px; height: 32px; background: rgba(255,255,255,.1); }
+.osd-apps { display: flex; gap: 6px; }
+.osd-apps:empty { display: none; }
+#os-dock:not(.com-apps) .osd-apps { display: none; }
+.osd-app { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,255,255,.04); color: var(--accent); }
+.osd-app svg { width: 21px; height: 21px; }
+.osd-grade { width: 54px; height: 54px; border-radius: 16px; background: transparent; color: var(--accent); }
+.osd-grade:hover, .osd-grade.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.osd-grade svg { width: 22px; height: 22px; }
+body.saver #os-dock, body.os-travado #os-dock, body.os-bv-on #os-dock, body.os-travado #topbar, body.os-bv-on #topbar .right { visibility: hidden; }
+/* barra em cima: o dock entra na barra */
+body.os-barra-cima #os-dock { position: static; transform: none; padding: 0; gap: 6px; background: none; border: 0; box-shadow: none; }
+body.os-barra-cima .osd-athena, body.os-barra-cima .osd-grade { width: 38px; height: 38px; border-radius: 11px; }
+body.os-barra-cima .osd-athena canvas { width: 30px; height: 30px; }
+body.os-barra-cima .osd-app { width: 36px; height: 36px; border-radius: 10px; }
+body.os-barra-cima .osd-sep { height: 22px; }
+body.os-barra-cima .osd-athena i, body.os-barra-cima .osd-app i { bottom: -3px; }
+
+/* grade ("Tudo") */
+#os-grade { position: fixed; inset: 0; z-index: 85; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 100px; box-sizing: border-box;
+  background: rgba(1,4,7,.5); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+#os-grade.on { opacity: 1; pointer-events: auto; }
+body.os-barra-cima #os-grade { align-items: flex-start; padding: 70px 0 0; }
+.osg-caixa { width: min(760px, calc(100vw - 40px)); max-height: calc(100vh - 160px); overflow-y: auto; box-sizing: border-box; padding: 22px 24px 24px; border-radius: 24px;
+  background: #080f15; border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: 0 40px 100px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; gap: 12px; transform: translateY(14px) scale(.985); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+#os-grade.on .osg-caixa { transform: none; }
+.osg-busca { display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); background: rgba(4,10,16,.8); }
+.osg-busca:focus-within { border-color: var(--accent); }
+.osg-busca svg { width: 18px; height: 18px; color: var(--muted); }
+.osg-busca input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font: 500 17px 'Rajdhani', sans-serif; }
+.osg-rot { margin-top: 4px; font: 11px 'Share Tech Mono', monospace; letter-spacing: 3px; color: var(--muted); }
+.osg-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
+.osg-i { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; border-radius: 14px; border: 1px solid transparent; background: none; cursor: pointer; color: var(--text); font-family: 'Rajdhani', sans-serif; transition: background-color .16s, border-color .16s; }
+.osg-i:hover, .osg-i:focus-visible { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.07); outline: none; }
+.osg-ic { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+.osg-ic svg { width: 22px; height: 22px; }
+.osg-i.ath .osg-ic { color: #7fb4ff; background: rgba(127,180,255,.09); border-color: rgba(127,180,255,.22); }
+.osg-i.tor .osg-ic { color: #a46cc4; background: rgba(125,70,152,.12); border-color: rgba(125,70,152,.35); }
+.osg-i.on .osg-ic { box-shadow: 0 0 0 2px var(--accent); }
+.osg-i.tor.on .osg-ic { box-shadow: 0 0 0 2px #7d4698; }
+.osg-i b { font-size: 14px; font-weight: 600; text-align: center; line-height: 1.15; }
+.osg-nada { padding: 10px 2px; color: var(--muted); font-size: 15px; }
+.osg-nada b { color: var(--text); }
+
+/* coluna esquerda enxuta (como no desenho): clima e CPU/RAM/disco; o resto mora na grade */
+body.os-shell #left > [data-panel-id="atividade"], body.os-shell #left > [data-panel-id="cotacoes"],
+body.os-shell #left > [data-panel-id="tarefas"], body.os-shell #left > [data-panel-id="sessao"] { display: none; }
+body.os-shell #left > [data-panel-id="clima"], body.os-shell #left > [data-panel-id="sistema"] { padding-top: 16px; }
+body.os-shell #left > [data-panel-id="clima"] { order: -1; }
+body.os-shell #left { display: flex; flex-direction: column; }
+body.os-shell #left > .panel > .panel-head { display: none; }
+body.os-shell #left > .panel.collapsed .panel-body { display: block; }
+body.os-shell #left [data-panel-id="clima"] .mini-stats, body.os-shell #left [data-panel-id="clima"] .forecast { display: none; }
+body.os-shell #left [data-panel-id="clima"] .weather-top { margin-bottom: 2px; }
+body.os-shell #left [data-panel-id="clima"] .weather-temp { font: 700 40px 'Rajdhani', sans-serif; }
+body.os-shell #left [data-panel-id="clima"] .weather-loc, body.os-shell #left [data-panel-id="clima"] .weather-desc { font-size: 15px; color: #9fb6c1; }
+body.os-shell #left [data-panel-id="sistema"] .mini-stats { display: none; }
+.os-disco { display: none; }
+body.os-shell .os-disco { display: flex; }
+body.os-shell .bar-track.os-disco { display: block; }
+.os-disco-fill { background: var(--ok) !important; }
+
+/* folha: Atividade, Cotações, Tarefas e Sessão abrem por cima, do jeito que são hoje */
+#os-folha { position: fixed; inset: 0; z-index: 87; display: grid; place-items: center; background: rgba(1,4,7,.55); opacity: 0; pointer-events: none; transition: opacity .2s; }
+#os-folha.on { opacity: 1; pointer-events: auto; }
+.osf-caixa { width: min(440px, calc(100vw - 40px)); max-height: 72vh; overflow-y: auto; padding: 16px; border-radius: 20px; box-sizing: border-box;
+  background: #080f15; border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: 0 40px 100px rgba(0,0,0,.6);
+  transform: translateY(10px); transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+#os-folha.on .osf-caixa { transform: none; }
+.osf-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.osf-topo b { font: 700 19px 'Rajdhani', sans-serif; color: var(--text); }
+.osf-x { width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.osf-x svg { width: 15px; height: 15px; }
+#os-folha .panel { margin: 0; border: 0; background: none; padding: 0; }
+#os-folha .panel-head { display: none; }
+#os-folha .panel .panel-body { display: block; }
+
+/* ajustes: posição da barra */
+.osa-pos { display: flex; padding: 3px; border-radius: 10px; background: rgba(4,10,16,.7); border: 1px solid var(--accent-dim); }
+.osa-pos button { flex: 1; height: 30px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: 600 14px 'Rajdhani', sans-serif; cursor: pointer; }
+.osa-pos button.on { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+
+/* com apps por cima, a área da Athena atrás fica sem desenhar nada (só a barra e o dock aparecem) */
+body.os-apps #layout, body.os-apps #briefing, body.os-apps .sis-vivo, body.os-apps #orb-canvas { visibility: hidden; }

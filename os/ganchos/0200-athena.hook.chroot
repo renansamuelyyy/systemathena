@@ -26,7 +26,8 @@ novos = "".join(f'\n    <keybind key="{k}"><action name="Execute"><command>{c}</
 s = s.replace("</keyboard>", "    <!-- Athena OS -->" + novos + "\n  </keyboard>", 1)
 regras = """
     <!-- Athena OS -->
-    <application class="AthenaSystem"><decor>no</decor><fullscreen>yes</fullscreen></application>
+    <application class="AthenaSystem"><decor>no</decor><layer>below</layer><skip_taskbar>yes</skip_taskbar><focus>yes</focus>
+      <position force="yes"><x>0</x><y>0</y></position><size><width>100%</width><height>100%</height></size></application>
     <application class="firefox*"><maximized>true</maximized></application>
     <application class="Tor Browser"><maximized>true</maximized></application>
     <application title="Wi-Fi"><focus>yes</focus><layer>above</layer><position force="yes"><x>center</x><y>center</y></position></application>
@@ -36,6 +37,9 @@ if "<applications>" in s:
 else:
     s = s.replace("</openbox_config>", "  <applications>" + regras + "\n</openbox_config>", 1)
 s = re.sub(r"(<desktops>.*?<number>)\d+(</number>)", r"\g<1>1\g<2>", s, count=1, flags=re.S)
+# os apps abrem entre a barra da Athena (56 px) e o dock (92 px)
+margens = "<margins><top>56</top><bottom>92</bottom><left>0</left><right>0</right></margins>"
+s = re.sub(r"<margins>.*?</margins>", margens, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", "  " + margens + "\n</openbox_config>", 1)
 open(p, "w", encoding="utf-8").write(s)
 PY
 grep -q 'C-A-w' /etc/xdg/openbox/rc.xml && echo "atalhos ok"

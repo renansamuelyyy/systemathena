@@ -1,0 +1,299 @@
+// Athena · Athena OS (fase 3): barra nova, dock, grade ("Tudo"), coluna enxuta e apps abertos.
+// Só no Athena OS. A Athena é a área de trabalho: os apps abrem por cima dela, entre a barra e o dock.
+// Hologramas, globo, cartões, esfera, animações e o pop-up de música não mudam.
+const Shell = (() => {
+  if (document.body.dataset.sistema !== '1') return { ativo: false };
+  document.body.classList.add('os-shell');
+  const $ = (s, r = document) => r.querySelector(s);
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function api(url, corpo) {
+    const op = corpo === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) };
+    try { const r = await fetch(url, op); return await r.json(); } catch (_) { return { ok: false }; }
+  }
+  const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}><path d="${d}"/></svg>`;
+  const IC = {
+    navegador: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'),
+    arquivos: svg('M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+    terminal: svg('M4 5h16v14H4zM8 10l3 2-3 2M13 15h3'),
+    notas: svg('M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5'),
+    som: svg('M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'),
+    tor: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'),
+    wifi: svg('M2 9a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01'),
+    instalar: svg('M3 4h18v12H3zM8 20h8M12 16v4M12 7v6M9.5 10.5 12 13l2.5-2.5'),
+    app: svg('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'),
+    grade: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.7"/><circle cx="12" cy="6" r="1.7"/><circle cx="18" cy="6" r="1.7"/><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/><circle cx="6" cy="18" r="1.7"/><circle cx="12" cy="18" r="1.7"/><circle cx="18" cy="18" r="1.7"/></svg>',
+    energia: svg('M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0'),
+    reiniciar: svg('M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'),
+    cadeado: svg('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'),
+    busca: svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5'),
+    x: svg('M6 6l12 12M18 6 6 18'),
+    atividade: svg('M3 12h4l3-8 4 16 3-8h4'),
+    cotacoes: svg('M3 17l5-5 4 4 9-9M15 7h6v6'),
+    tarefas: svg('M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'),
+    sessao: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'),
+    conversa: svg('M4 5h16v11H9l-5 4z'),
+    voz: svg('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3')
+  };
+  const deBotao = (id) => { const b = document.getElementById(id); const s = b && b.querySelector('svg'); return s ? s.outerHTML : IC.app; };
+  const toggleSet = () => { const b = document.querySelector('#topbar .right .icon-btn[onclick="toggleSettings()"]'); return b ? b.querySelector('svg').outerHTML : IC.app; };
+
+  // ================================================================ Athena na frente / atrás dos apps
+  let janelasAbertas = [], frente = false, overlays = 0;
+  const temApps = () => janelasAbertas.some(j => j.visivel);
+  function poeNaFrente(on) {
+    if (frente === on) return;
+    frente = on; document.body.classList.toggle('os-frente', on);
+    api('/api/os/camada', { frente: on });
+  }
+  function overlay(on) {   // grade, painel, menus: a Athena vem para a frente e volta quando fecham
+    overlays = Math.max(0, overlays + (on ? 1 : -1));
+    if (on && temApps()) poeNaFrente(true);
+    if (!on && overlays === 0 && frente && temApps() && !atlasFrente) poeNaFrente(false);
+  }
+  let atlasFrente = false;   // o Senhor clicou na Athena do dock: ela fica na frente até ele voltar a um app
+  window.addEventListener('athena:os-overlay', (e) => overlay(!!e.detail));
+
+  // ================================================================ barra de cima
+  const tb = $('#topbar'), brand = $('#topbar .brand'), dir = $('#topbar .right');
+  const abas = document.createElement('div'); abas.id = 'os-abas'; brand.after(abas);
+  const mini = document.createElement('div'); mini.id = 'os-mini';
+  mini.innerHTML = '<span class="osm-bolha"></span><button type="button" class="osm-esfera" title="Athena"><canvas width="68" height="68"></canvas></button>';
+  dir.prepend(mini);
+  const hora = document.createElement('span'); hora.id = 'os-hora'; mini.before(hora);
+  const pintaHora = () => { hora.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  pintaHora(); setInterval(pintaHora, 10000);
+  const desl = document.createElement('button'); desl.type = 'button'; desl.id = 'os-desl'; desl.title = 'Desligar, reiniciar ou bloquear'; desl.innerHTML = IC.energia;
+  dir.appendChild(desl);
+  const menuDesl = document.createElement('div'); menuDesl.id = 'os-menu-desl';
+  menuDesl.innerHTML = `<button type="button" data-k="bloquear">${IC.cadeado}<span>Bloquear</span></button><button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button><button type="button" data-k="desligar" class="perigo">${IC.energia}<span>Desligar</span></button>`;
+  document.body.appendChild(menuDesl);
+  function fechaMenuDesl() { if (menuDesl.classList.contains('on')) { menuDesl.classList.remove('on'); overlay(false); } }
+  desl.onclick = (e) => { e.stopPropagation(); if (menuDesl.classList.contains('on')) fechaMenuDesl(); else { menuDesl.classList.add('on'); overlay(true); } };
+  menuDesl.querySelectorAll('button').forEach(b => b.onclick = () => {
+    fechaMenuDesl();
+    const k = b.dataset.k;
+    if (k === 'bloquear') { const e = AthenaOS.estado || {}; return e.senha ? AthenaOS.travar() : AthenaOS.senhaJanela(); }
+    Sistema.energia({ acao: k });
+  });
+  // mini esfera: só quando há apps abertos (a esfera grande vai para o canto)
+  (function desenhaMini() {
+    const cv = $('canvas', mini), c = cv.getContext('2d'), N = 90, g = Math.PI * (3 - Math.sqrt(5));
+    const cor = () => getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
+    let a = 0;
+    function quadro() {
+      if (document.body.classList.contains('os-apps') && !document.hidden) {
+        c.clearRect(0, 0, 68, 68);
+        const fala = typeof Voz !== 'undefined' && Voz.falando, pensa = typeof athenaSphere !== 'undefined' && athenaSphere.state === 'thinking';
+        a += fala ? 0.03 : pensa ? 0.02 : 0.006;
+        const R = 26 * (fala ? 1 + Math.sin(performance.now() / 120) * 0.04 : 1);
+        c.fillStyle = cor();
+        for (let i = 0; i < N; i++) {
+          const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i + a;
+          const x = Math.cos(th) * r, z = Math.sin(th) * r, k = (z + 1) / 2;
+          c.globalAlpha = 0.2 + k * 0.8; c.beginPath(); c.arc(34 + x * R, 34 + y * R, 0.6 + k * 1.1, 0, 7); c.fill();
+        }
+      }
+      requestAnimationFrame(quadro);
+    }
+    requestAnimationFrame(quadro);
+  })();
+  $('.osm-esfera', mini).onclick = () => { atlasFrente = true; poeNaFrente(true); };
+  // o que ela está falando aparece ao lado da mini esfera (quando os apps estão por cima)
+  setInterval(() => {
+    const b = $('.osm-bolha', mini);
+    const t = (typeof Voz !== 'undefined' && Voz.falando && Voz.falandoTexto) || '';
+    b.textContent = t; b.title = t; mini.classList.toggle('fala', !!t);
+  }, 400);
+
+  function iconeJanela(j) { return IC[j.icone] || IC.app; }
+  function pintaAbas() {
+    abas.innerHTML = janelasAbertas.map(j => `<div class="osa-aba${j.ativa && j.visivel && !frente ? ' on' : ''}${j.visivel ? '' : ' min'}" data-id="${h(j.id)}" title="${h(j.titulo)}">
+      <button type="button" class="osa-b">${iconeJanela(j)}<span>${h(j.nome === 'Firefox' || j.nome === 'Navegador' ? (j.titulo.split(' — ')[0].split(' - ')[0] || j.nome) : j.nome)}</span></button>
+      <button type="button" class="osa-x" aria-label="Fechar ${h(j.nome)}">${IC.x}</button></div>`).join('');
+    abas.querySelectorAll('.osa-aba').forEach(el => {
+      const j = janelasAbertas.find(x => x.id === el.dataset.id);
+      $('.osa-b', el).onclick = async () => {
+        if (j.ativa && j.visivel && !frente) { await api('/api/os/janelas', { acao: 'minimizar', id: j.id }); }
+        else { atlasFrente = false; frente = false; document.body.classList.remove('os-frente'); await api('/api/os/janelas', { acao: 'ativar', id: j.id }); }
+        atualizaJanelas();
+      };
+      $('.osa-x', el).onclick = async (e) => { e.stopPropagation(); await api('/api/os/janelas', { acao: 'fechar', id: j.id }); setTimeout(atualizaJanelas, 300); };
+      el.addEventListener('auxclick', async (e) => { if (e.button === 1) { await api('/api/os/janelas', { acao: 'fechar', id: j.id }); setTimeout(atualizaJanelas, 300); } });
+    });
+  }
+  async function atualizaJanelas() {
+    if (AthenaOS.estado && AthenaOS.estado.bloqueado) return;
+    const r = await api('/api/os/janelas');
+    if (!r || !r.ok) return;
+    janelasAbertas = r.janelas || [];
+    if (typeof r.frente === 'boolean' && r.frente !== frente && overlays === 0) { frente = r.frente; document.body.classList.toggle('os-frente', frente); }
+    document.body.classList.toggle('os-apps', temApps() && !frente);
+    if (!temApps()) atlasFrente = false;
+    pintaAbas(); pintaDock();
+  }
+  setInterval(atualizaJanelas, 1500);
+
+  // ================================================================ dock
+  const dock = document.createElement('div'); dock.id = 'os-dock';
+  dock.innerHTML = `<button type="button" class="osd-athena" title="Athena"><canvas width="88" height="88"></canvas><i></i></button><span class="osd-sep"></span><div class="osd-apps"></div><button type="button" class="osd-grade" title="Tudo: apps e coisas da Athena">${IC.grade}</button>`;
+  document.body.appendChild(dock);
+  (function esferaDock() {   // a esfera dentro do botão da Athena
+    const cv = $('.osd-athena canvas', dock), c = cv.getContext('2d'), N = 70, g = Math.PI * (3 - Math.sqrt(5));
+    c.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i, x = Math.cos(th) * r, z = Math.sin(th) * r, k = (z + 1) / 2;
+      c.globalAlpha = 0.25 + k * 0.75; c.beginPath(); c.arc(44 + x * 28, 44 + y * 28, 0.9 + k * 1.6, 0, 7); c.fill();
+    }
+  })();
+  function pintaDock() {   // apps minimizados também aparecem no dock (um clique traz de volta)
+    const min = janelasAbertas.filter(j => !j.visivel);
+    $('.osd-apps', dock).innerHTML = min.map(j => `<button type="button" class="osd-app" data-id="${h(j.id)}" title="${h(j.titulo)}">${iconeJanela(j)}<i></i></button>`).join('');
+    dock.classList.toggle('com-apps', min.length > 0);
+    dock.querySelectorAll('.osd-app').forEach(b => b.onclick = async () => { atlasFrente = false; frente = false; await api('/api/os/janelas', { acao: 'ativar', id: b.dataset.id }); atualizaJanelas(); });
+    $('.osd-athena', dock).classList.toggle('on', !temApps() || frente);
+  }
+  $('.osd-athena', dock).onclick = () => {
+    if (!temApps()) return;
+    atlasFrente = !frente; poeNaFrente(!frente); atualizaJanelas();
+  };
+
+  // ================================================================ grade ("Tudo")
+  const grade = document.createElement('div'); grade.id = 'os-grade';
+  grade.innerHTML = `<div class="osg-caixa">
+      <label class="osg-busca">${IC.busca}<input type="text" placeholder="Buscar um app, ou pedir algo à Athena" aria-label="Buscar um app ou pedir algo à Athena" autocomplete="off" spellcheck="false"></label>
+      <div class="osg-rot">APPS</div><div class="osg-itens osg-apps"></div>
+      <div class="osg-rot">DA ATHENA</div><div class="osg-itens osg-athena"></div>
+      <div class="osg-nada">Nada com esse nome. <b>Enter</b> pede para a Athena.</div>
+    </div>`;
+  document.body.appendChild(grade);
+  const ATH = [
+    { k: 'noticias', nome: 'Notícias', ic: () => deBotao('news-btn'), f: () => openBriefing(true) },
+    { k: 'memoria', nome: 'Memória', ic: () => deBotao('mem-btn'), f: () => Memoria.open() },
+    { k: 'galeria', nome: 'Galeria', ic: () => deBotao('gallery-btn'), f: () => openGallery() },
+    { k: 'documentos', nome: 'Documentos', ic: () => deBotao('arq-btn'), f: () => Arquivos.lista() },
+    { k: 'tarefas', nome: 'Tarefas', ic: () => IC.tarefas, f: () => folha('tarefas', 'Tarefas') },
+    { k: 'atividade', nome: 'Atividade', ic: () => IC.atividade, f: () => folha('atividade', 'Atividade') },
+    { k: 'cotacoes', nome: 'Cotações', ic: () => IC.cotacoes, f: () => folha('cotacoes', 'Cotações') },
+    { k: 'sessao', nome: 'Sessão', ic: () => IC.sessao, f: () => folha('sessao', 'Sessão') },
+    { k: 'tor', nome: 'Modo Tor', ic: () => deBotao('tor-btn'), f: () => Tor.alternar(), tor: true },
+    { k: 'anon', nome: 'Anônimo', ic: () => deBotao('anon-btn'), f: () => Anon.alternar() },
+    { k: 'conversa', nome: 'Conversa', ic: () => IC.conversa, f: () => toggleCol('convo') },
+    { k: 'voz', nome: 'Voz', ic: () => IC.voz, f: () => Voz.abrir() },
+    { k: 'ajustes', nome: 'Ajustes', ic: toggleSet, f: () => toggleSettings() }
+  ];
+  let apps = [];
+  api('/api/os/app').then(r => { apps = (r && r.apps) || []; });
+  function pintaGrade(filtro) {
+    const f = (filtro || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const casa = (n) => !f || n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(f);
+    const ligado = (k) => { const b = document.getElementById(k === 'tor' ? 'tor-btn' : 'anon-btn'); return b && b.getAttribute('aria-pressed') === 'true'; };
+    const as = apps.filter(a => casa(a.nome)), bs = ATH.filter(a => casa(a.nome));
+    $('.osg-apps', grade).innerHTML = as.map(a => `<button type="button" class="osg-i" data-app="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
+    $('.osg-athena', grade).innerHTML = bs.map(a => `<button type="button" class="osg-i ath${a.tor ? ' tor' : ''}${(a.k === 'tor' || a.k === 'anon') && ligado(a.k) ? ' on' : ''}" data-k="${a.k}"><span class="osg-ic">${a.ic()}</span><b>${a.nome}</b></button>`).join('');
+    grade.querySelectorAll('.osg-rot')[0].hidden = !as.length; grade.querySelectorAll('.osg-rot')[1].hidden = !bs.length;
+    $('.osg-nada', grade).hidden = !!(as.length || bs.length);
+    grade.querySelectorAll('[data-app]').forEach(b => b.onclick = async () => {
+      fechaGrade(true);
+      const r = await api('/api/os/app', { app: b.dataset.app });
+      if (!r.ok) logLine('err', 'não consegui abrir: ' + (r.erro || '?')); else { atlasFrente = false; frente = false; document.body.classList.remove('os-frente'); }
+      setTimeout(atualizaJanelas, 1200);
+    });
+    grade.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const a = ATH.find(x => x.k === b.dataset.k); if (frente) atlasFrente = true; fechaGrade(false); try { a.f(); } catch (e) { logLine('err', a.nome + ': ' + e.message); } });
+  }
+  function abreGrade() {
+    if (grade.classList.contains('on')) return fechaGrade(false);
+    pintaGrade(''); grade.classList.add('on'); $('.osd-grade', dock).classList.add('on'); overlay(true);
+    const i = $('input', grade); i.value = ''; setTimeout(() => i.focus(), 60);
+  }
+  function fechaGrade(paraApp) {
+    if (!grade.classList.contains('on')) return;
+    grade.classList.remove('on'); $('.osd-grade', dock).classList.remove('on');
+    if (paraApp) { overlays = Math.max(0, overlays - 1); } else overlay(false);
+  }
+  $('.osd-grade', dock).onclick = (e) => { e.stopPropagation(); abreGrade(); };
+  const busca = $('input', grade);
+  busca.addEventListener('input', () => pintaGrade(busca.value));
+  busca.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); fechaGrade(false); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const itens = [...grade.querySelectorAll('.osg-i')], t = busca.value.trim();
+    if (!t) return;
+    const comeca = itens.find(i => i.querySelector('b').textContent.toLowerCase().startsWith(t.toLowerCase()));
+    if (itens.length === 1 || comeca) { (comeca || itens[0]).click(); return; }
+    fechaGrade(false); sendQuick(t);
+  });
+  grade.addEventListener('pointerdown', (e) => { if (e.target === grade) fechaGrade(false); });
+  document.addEventListener('keydown', (e) => {
+    if (AthenaOS.estado && (AthenaOS.estado.bloqueado || AthenaOS.estado.primeira_vez)) return;
+    if (e.key === 'Escape') { if (grade.classList.contains('on')) { fechaGrade(false); e.stopPropagation(); } fechaMenuDesl(); }
+  }, true);
+
+  // ================================================================ coluna enxuta + "folha" para o resto
+  (function enxuta() {   // Sistema: barras de CPU, RAM e disco (como no desenho)
+    const corpo = document.querySelector('[data-panel-id="sistema"] .panel-body');
+    if (!corpo || document.getElementById('os-disco-bar')) return;
+    corpo.insertAdjacentHTML('beforeend', '<div class="bar-row os-disco"><span>Disco</span><span class="val" id="os-disco-val">—</span></div><div class="bar-track os-disco"><div class="bar-fill os-disco-fill" id="os-disco-bar"></div></div>');
+    const mini = document.getElementById('disk-mini');
+    const pinta = () => {
+      const m = /([\d.,]+)\s*\/\s*([\d.,]+)/.exec((mini && mini.textContent) || '');
+      if (!m) return;
+      const p = Math.round(parseFloat(m[1].replace(',', '.')) / parseFloat(m[2].replace(',', '.')) * 100);
+      document.getElementById('os-disco-val').textContent = p + '%';
+      document.getElementById('os-disco-bar').style.width = p + '%';
+    };
+    if (mini) new MutationObserver(pinta).observe(mini, { childList: true, characterData: true, subtree: true });
+    pinta();
+  })();
+  const folhaEl = document.createElement('div'); folhaEl.id = 'os-folha';
+  folhaEl.innerHTML = '<div class="osf-caixa"><div class="osf-topo"><b></b><button type="button" class="osf-x" aria-label="Fechar">' + IC.x + '</button></div><div class="osf-corpo"></div></div>';
+  document.body.appendChild(folhaEl);
+  let emprestado = null;   // o painel original (Atividade, Cotações…) vem para a folha e volta para o lugar ao fechar
+  function folha(id, titulo) {
+    devolve();
+    const p = document.querySelector(`[data-panel-id="${id}"]`);
+    if (!p) return;
+    emprestado = { p, pai: p.parentNode, prox: p.nextSibling };
+    $('.osf-topo b', folhaEl).textContent = titulo;
+    $('.osf-corpo', folhaEl).appendChild(p);
+    p.classList.remove('collapsed');
+    folhaEl.classList.add('on'); overlay(true);
+  }
+  function devolve() {
+    if (!emprestado) return;
+    emprestado.pai.insertBefore(emprestado.p, emprestado.prox);
+    emprestado = null;
+  }
+  function fechaFolha() { if (!folhaEl.classList.contains('on')) return; folhaEl.classList.remove('on'); setTimeout(devolve, 260); overlay(false); }
+  $('.osf-x', folhaEl).onclick = fechaFolha;
+  folhaEl.addEventListener('pointerdown', (e) => { if (e.target === folhaEl) fechaFolha(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && folhaEl.classList.contains('on')) { e.stopPropagation(); fechaFolha(); } }, true);
+  document.addEventListener('pointerdown', (e) => { if (menuDesl.classList.contains('on') && !menuDesl.contains(e.target) && e.target !== desl && !desl.contains(e.target)) fechaMenuDesl(); }, true);
+
+  // ================================================================ posição da barra (embaixo / em cima)
+  function aplicaPosicao(p) {   // em cima: o dock entra na barra, logo depois de "ATHENA"
+    document.body.classList.toggle('os-barra-cima', p === 'em-cima');
+    if (p === 'em-cima') { brand.after(dock); dock.after(abas); } else document.body.appendChild(dock);
+  }
+  api('/api/os/barra').then(r => { if (r && r.posicao) aplicaPosicao(r.posicao); });
+  async function mudaPosicao(p) { const r = await api('/api/os/barra', { posicao: p }); if (r && r.ok) aplicaPosicao(r.posicao); return r; }
+
+  // ================================================================ descanso de tela: usa o "ocioso" do sistema todo
+  // (o Senhor pode estar mexendo no Firefox: para a Athena isso também conta como "tem gente aqui")
+  setInterval(async () => {
+    const r = await api('/api/os/ocioso');
+    if (r && typeof r.seg === 'number' && r.seg < 20 && typeof lastActive !== 'undefined') lastActive = Date.now();
+  }, 15000);
+  if (typeof enterSaver === 'function' && typeof exitSaver === 'function') {
+    const entra = enterSaver, sai = exitSaver;
+    enterSaver = function () { entra.apply(this, arguments); if (temApps()) api('/api/os/camada', { frente: true }); };   // eslint-disable-line no-global-assign
+    exitSaver = function () {   // eslint-disable-line no-global-assign
+      const antes = typeof saverOn !== 'undefined' && saverOn;
+      sai.apply(this, arguments);
+      if (antes && !saverOn && temApps() && !frente && !(AthenaOS.estado && AthenaOS.estado.bloqueado)) setTimeout(() => api('/api/os/camada', { frente: false }), 900);
+    };
+  }
+
+  atualizaJanelas();
+  return { ativo: true, abreGrade, fechaGrade, folha, mudaPosicao, atualizaJanelas, get janelas() { return janelasAbertas; } };
+})();
