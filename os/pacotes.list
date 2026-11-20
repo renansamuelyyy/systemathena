@@ -17,4 +17,5 @@ locales console-setup keyboard-configuration
 firmware-linux firmware-linux-nonfree firmware-misc-nonfree firmware-iwlwifi firmware-realtek firmware-atheros
 firmware-sof-signed firmware-amd-graphics intel-microcode amd64-microcode
 # instalador
+plymouth
 calamares calamares-settings-debian os-prober efibootmgr grub-efi-amd64 grub-pc-bin dosfstools exfatprogs

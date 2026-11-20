@@ -16,7 +16,7 @@ lb config \
   --chroot-squashfs-compression-type xz \
   --iso-volume "ATHENA_OS" --iso-application "Athena OS" --iso-publisher "Renan S. P" \
   --image-name athena-os \
-  --bootappend-live "boot=live components quiet splash username=athena hostname=athena-os locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
+  --bootappend-live "boot=live components quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 username=athena hostname=athena-os locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
 
 # programas
 grep -v '^\s*#' "$AQUI/os/pacotes.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/package-lists/athena.list.chroot
@@ -37,6 +37,31 @@ cp "$AQUI"/os/ganchos/*.hook.chroot config/hooks/live/
 
 lb build 2>&1 | tee "$AQUI/build.log"
 ISO="$(ls -1 "$OBRA"/*.iso | head -1)"
+
+# ---------------------------------------------------------------- menu de boot do pendrive com a cara da Athena
+# (troca os nomes "Live system"/"Debian" e o fundo, e encurta a espera; o resto do .iso fica idêntico)
+FIX="$OBRA/fix"; rm -rf "$FIX"; mkdir -p "$FIX"
+echo "--- arquivos de boot no .iso ---"
+xorriso -indev "$ISO" -find /boot/grub /isolinux -maxdepth 1 -type f 2>/dev/null | grep -E "\.(cfg|png)'?$" || true
+MAPAS=()
+for DIR in /boot/grub /isolinux; do
+  if xorriso -osirrox on -indev "$ISO" -extract "$DIR" "$FIX$DIR" >/dev/null 2>&1; then
+    chmod -R u+w "$FIX$DIR"
+    for f in "$FIX$DIR"/*.cfg; do
+      [ -f "$f" ] || continue
+      sed -i -E 's/Live system \(([a-z0-9]+)\)/Athena OS/g; s/Live system/Athena OS/g; s/Debian GNU\/Linux/Athena OS/g; s/Debian Live/Athena OS/g' "$f"
+      sed -i -E 's/^(\s*set timeout=)[0-9]+/\13/; s/^(\s*timeout )[0-9]+/\130/' "$f"
+    done
+    [ -f "$FIX$DIR/splash.png" ] && { case "$DIR" in /isolinux) cp "$AQUI/os/boot/splash-isolinux.png" "$FIX$DIR/splash.png";; *) cp "$AQUI/os/boot/splash-grub.png" "$FIX$DIR/splash.png";; esac; }
+    grep -h -E "menuentry|label|menu label|timeout" "$FIX$DIR"/*.cfg 2>/dev/null | head -20 || true
+    MAPAS+=( -map "$FIX$DIR" "$DIR" )
+  fi
+done
+if [ "${#MAPAS[@]}" -gt 0 ]; then
+  xorriso -indev "$ISO" -outdev "$OBRA/athena-os-fix.iso" -boot_image any replay "${MAPAS[@]}" -commit >/dev/null 2>&1 \
+    && mv -f "$OBRA/athena-os-fix.iso" "$ISO" && echo "menu de boot: Athena OS" \
+    || echo "AVISO: não consegui trocar o menu de boot (o .iso segue com o menu padrão)"
+fi
 mv "$ISO" "$AQUI/athena-os.iso"
 ls -lh "$AQUI/athena-os.iso"
 sha256sum "$AQUI/athena-os.iso" | tee "$AQUI/athena-os.iso.sha256"

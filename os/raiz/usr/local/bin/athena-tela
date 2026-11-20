@@ -5,7 +5,8 @@ PORTA="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut 
 URL="http://127.0.0.1:${PORTA:-8080}/"
 PERFIL="$HOME/.config/athena-tela"
 NAV="$(command -v google-chrome-stable || command -v chromium)"
-for i in $(seq 1 240); do curl -fs -o /dev/null "$URL" && break; sleep 0.5; done
+# primeira vez: abre a tela "Acordando, Senhor…" na hora e ela entra na Athena quando o servidor responder
+INICIO="file:///usr/share/athena-os/carregando.html?porta=${PORTA:-8080}"
 while true; do
   P="$PERFIL/Default/Preferences"
   [ -f "$P" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$P"
@@ -13,6 +14,8 @@ while true; do
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --disable-features=Translate,TranslateUI,MediaRouter --check-for-update-interval=31536000 \
     --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --password-store=basic \
-    --overscroll-history-navigation=0 --disable-pinch "$URL" >/dev/null 2>&1 || true
+    --overscroll-history-navigation=0 --disable-pinch "${INICIO:-$URL}" >/dev/null 2>&1 || true
+  INICIO=""
+  for i in $(seq 1 240); do curl -fs -o /dev/null "$URL" && break; sleep 0.5; done   # se o Chrome fechou: volta direto na Athena
   sleep 1
 done

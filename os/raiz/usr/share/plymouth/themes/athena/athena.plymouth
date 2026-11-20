@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Athena OS
+Description=Athena OS: o anel da Athena acordando
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/athena
+ScriptFile=/usr/share/plymouth/themes/athena/athena.script

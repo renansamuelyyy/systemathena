@@ -1,0 +1,445 @@
+// Athena · Athena OS (fase 2): primeira vez, tela de bloqueio e painel rápido (Wi‑Fi, som, brilho, bateria).
+// Só age no Athena OS (body com data-sistema="1"). Senhas (do Wi‑Fi e do sistema) vão direto para o servidor
+// local: nunca para a conversa, para a IA ou para o registro de atividade.
+const AthenaOS = (() => {
+  if (document.body.dataset.sistema !== '1') return { ativo: false };
+  const $ = (s, r = document) => r.querySelector(s);
+  const h = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  async function api(url, corpo) {
+    const op = corpo === undefined ? { cache: 'no-store' }
+      : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) };
+    const r = await fetch(url, op);
+    try { return await r.json(); } catch (_) { return { ok: false, erro: 'resposta inválida (' + r.status + ')' }; }
+  }
+  const IC = {
+    wifi: (n) => {   // n = 0..3 barras acesas (-1 = sem rede)
+      const arcos = ['M8.5 16a6 6 0 0 1 7 0', 'M5 12.5a11 11 0 0 1 14 0', 'M2 9a16 16 0 0 1 20 0'];
+      let s = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">';
+      arcos.forEach((d, i) => { s += `<path d="${d}" opacity="${n > i ? 1 : .25}"/>`; });
+      s += `<path d="M12 19.5h.01" stroke-width="3" opacity="${n >= 0 ? 1 : .25}"/>`;
+      if (n < 0) s += '<path d="M4 4l16 16" stroke-width="2"/>';
+      return s + '</svg>';
+    },
+    som: (v, mudo) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>' +
+      (mudo || v === 0 ? '<path d="M17 9l5 6M22 9l-5 6"/>' : (v > 0 ? '<path d="M16.5 8.5a5 5 0 0 1 0 7"/>' : '') + (v > 50 ? '<path d="M19 6a8.5 8.5 0 0 1 0 12"/>' : '')) + '</svg>',
+    bat: (p, tomada) => `<svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="7" width="19" height="10" rx="2.5"/><path d="M23.5 10.5v3" stroke-linecap="round"/><rect x="4.2" y="9.2" width="${Math.max(1, 14.6 * p / 100).toFixed(1)}" height="5.6" rx="1" fill="currentColor" stroke="none" opacity=".9"/>${tomada ? '<path d="M12.5 8.5 9.5 12.5h3l-1 3 3-4h-3z" fill="#04121a" stroke="none"/>' : ''}</svg>`,
+    sol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    cadeado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    reiniciar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+    desligar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg>',
+    tor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+    anon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.2c3.1-1.5 6.3-1.4 9.4.5 3.1-1.9 6.3-2 9.4-.5-.2 4.6-2 8-5.1 8-2.1 0-3-1.8-4.3-1.8s-2.2 1.8-4.3 1.8c-3.1 0-4.9-3.4-5.1-8z"/></svg>',
+    lua: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6"/></svg>',
+    seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    volta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+    tranca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>'
+  };
+  const barras = (s) => s >= 70 ? 3 : s >= 45 ? 2 : s >= 15 ? 1 : 0;
+  let est = {}, pain = {};
+
+  // ================================================================ Wi‑Fi (usado no painel e na primeira vez)
+  function wifiLista(caixa, aoConectar) {
+    caixa.innerHTML = '<div class="osw-lista"><div class="osw-vazio">Procurando redes…</div></div><div class="osw-msg"></div>';
+    const lista = $('.osw-lista', caixa), msg = $('.osw-msg', caixa);
+    const diz = (t, tipo) => { msg.textContent = t || ''; msg.dataset.tipo = tipo || ''; };
+    let aberta = null;
+    async function carrega(rescan) {
+      const r = await api('/api/os/wifi' + (rescan ? '?rescan=1' : '')).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      if (!r.ok) { lista.innerHTML = `<div class="osw-vazio">${h(r.erro || 'Não consegui ver as redes.')}</div>`; return; }
+      if (!r.ligado) { lista.innerHTML = '<div class="osw-vazio">O Wi‑Fi está desligado. <button type="button" class="osw-ligar">Ligar</button></div>';
+        $('.osw-ligar', lista).onclick = async () => { await api('/api/os/wifi', { ligar: true }); setTimeout(() => carrega(true), 1500); }; return; }
+      if (!r.redes.length) { lista.innerHTML = '<div class="osw-vazio">Nenhuma rede por perto.</div>'; return; }
+      lista.innerHTML = r.redes.map((n, i) => `
+        <div class="osw-rede${n.conectada ? ' on' : ''}" data-i="${i}">
+          <button type="button" class="osw-linha">
+            <span class="osw-sinal">${IC.wifi(barras(n.sinal))}</span>
+            <span class="osw-nome">${h(n.ssid)}<small>${n.conectada ? 'conectada' : n.salva ? 'salva' : n.segura ? 'protegida' : 'aberta'}</small></span>
+            ${n.segura && !n.conectada ? `<span class="osw-tr">${IC.tranca}</span>` : ''}${n.conectada ? `<span class="osw-ok">${IC.ok}</span>` : ''}
+          </button>
+          <form class="osw-senha" autocomplete="off"><input type="password" placeholder="Senha de &quot;${h(n.ssid)}&quot;" aria-label="Senha do Wi‑Fi" autocomplete="new-password" spellcheck="false"><button type="submit">Conectar</button></form>
+        </div>`).join('');
+      lista.querySelectorAll('.osw-rede').forEach(el => {
+        const n = r.redes[+el.dataset.i];
+        $('.osw-linha', el).onclick = () => {
+          if (n.conectada) return;
+          if (n.segura && !n.salva) {
+            if (aberta && aberta !== el) aberta.classList.remove('abre');
+            el.classList.toggle('abre'); aberta = el;
+            if (el.classList.contains('abre')) setTimeout(() => $('input', el).focus(), 60);
+          } else conecta(n.ssid, '', el);
+        };
+        $('form', el).onsubmit = (e) => { e.preventDefault(); const i = $('input', el); conecta(n.ssid, i.value, el); };
+      });
+    }
+    async function conecta(ssid, senha, el) {
+      diz('Conectando em "' + ssid + '"…'); el.classList.add('carrega');
+      const r = await api('/api/os/wifi', { ssid, senha }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      el.classList.remove('carrega');
+      const inp = $('input', el); if (inp) inp.value = '';
+      if (r.ok) { diz('Conectada em "' + ssid + '".', 'ok'); await carrega(false); atualizaPainel(); aoConectar && aoConectar(ssid); }
+      else { diz(r.erro === 'senha errada' ? 'Senha errada. Tente de novo.' : (r.erro || 'Não consegui conectar.'), 'erro');
+        if (r.pede_senha) { el.classList.add('abre'); setTimeout(() => inp && inp.focus(), 60); } }
+    }
+    carrega(false);
+    return { recarregar: () => carrega(true) };
+  }
+
+  // ================================================================ painel rápido
+  const pilula = document.createElement('button');
+  pilula.type = 'button'; pilula.id = 'os-pilula'; pilula.title = 'Painel rápido: Wi‑Fi, som, brilho e bateria';
+  const dir = $('#topbar .right'); if (dir) dir.prepend(pilula);
+  const painel = document.createElement('div');
+  painel.id = 'os-painel'; painel.setAttribute('role', 'dialog'); painel.setAttribute('aria-label', 'Painel rápido');
+  document.body.appendChild(painel);
+
+  function pintaPilula() {
+    const w = pain.wifi, b = pain.bateria;
+    pilula.innerHTML = `<span class="osp-ic">${IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1)}</span>` +
+      (pain.volume != null ? `<span class="osp-ic">${IC.som(pain.volume, pain.mudo)}</span>` : '') +
+      (b ? `<span class="osp-ic osp-bat${b.pct <= 15 && !b.tomada ? ' baixa' : ''}">${IC.bat(b.pct, b.tomada)}</span><b>${b.pct}%</b>` : '');
+  }
+  async function atualizaPainel() {
+    if (est.bloqueado) return;
+    const r = await api('/api/os/painel').catch(() => null);
+    if (!r || r.ok === false) return;
+    pain = r; pintaPilula();
+    if (painel.classList.contains('on') && !painel.classList.contains('vw')) pintaBlocos();
+  }
+  const ligado = (id) => { const b = document.getElementById(id); return !!b && b.getAttribute('aria-pressed') === 'true'; };
+  function pintaBlocos() {
+    const w = pain.wifi, b = pain.bateria;
+    const blocos = [
+      { k: 'wifi', nome: 'Wi‑Fi', sub: w ? w.ssid : 'desconectado', ic: IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1), on: !!w, seta: true },
+      b ? { k: 'bat', nome: 'Bateria', sub: b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h ${String(b.resta_min % 60).padStart(2, '0')}` : ''), ic: IC.bat(b.pct, b.tomada), on: true, info: true }
+        : { k: 'ajustes', nome: 'Ajustes', sub: 'aparência e mais', ic: IC.ajustes, on: false },
+      { k: 'descanso', nome: 'Descansar', sub: 'tela de descanso', ic: IC.lua, on: false },
+      { k: 'tor', nome: 'Modo Tor', sub: ligado('tor-btn') ? 'ligado' : 'desligado', ic: IC.tor, on: ligado('tor-btn'), tor: true },
+      { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') },
+      b ? { k: 'ajustes', nome: 'Ajustes', sub: 'aparência e mais', ic: IC.ajustes, on: false } : null
+    ].filter(Boolean);
+    const sliders = [
+      pain.volume != null ? `<div class="osp-sl"><button type="button" class="osp-mudo" title="${pain.mudo ? 'Ligar o som' : 'Mudo'}" aria-label="Mudo">${IC.som(pain.volume, pain.mudo)}</button><input type="range" min="0" max="100" value="${pain.volume}" aria-label="Volume" data-k="volume"><span>${pain.mudo ? 'mudo' : pain.volume}</span></div>` : '',
+      pain.brilho != null ? `<div class="osp-sl"><span class="osp-sic">${IC.sol}</span><input type="range" min="5" max="100" value="${pain.brilho}" aria-label="Brilho" data-k="brilho"><span>${pain.brilho}</span></div>` : ''
+    ].join('');
+    painel.innerHTML = `
+      <div class="osp-blocos">${blocos.map(x => `<button type="button" class="osp-b${x.on ? ' on' : ''}${x.tor ? ' tor' : ''}${x.info ? ' info' : ''}" data-k="${x.k}"><span class="osp-bic">${x.ic}</span><span class="osp-bt"><b>${x.nome}</b><small>${h(x.sub)}</small></span></button>`).join('')}</div>
+      ${sliders ? `<div class="osp-sls">${sliders}</div>` : ''}
+      <div class="osp-energia">
+        <button type="button" data-k="bloquear">${IC.cadeado}<span>${est.senha ? 'Bloquear' : 'Criar senha'}</span></button>
+        <button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button>
+        <button type="button" data-k="desligar" class="perigo">${IC.desligar}<span>Desligar</span></button>
+      </div>`;
+    painel.querySelectorAll('[data-k]').forEach(el => { if (el.tagName === 'BUTTON') el.onclick = () => acao(el.dataset.k); });
+    painel.querySelectorAll('input[type=range]').forEach(inp => {
+      let t = 0;
+      inp.oninput = () => {
+        inp.nextElementSibling.textContent = inp.value; inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%');
+        clearTimeout(t); t = setTimeout(() => api(inp.dataset.k === 'volume' ? '/api/os/som' : '/api/os/brilho', { [inp.dataset.k]: +inp.value, ...(inp.dataset.k === 'volume' ? { mudo: false } : {}) })
+          .then(r => { if (r && r.ok) { Object.assign(pain, r); pintaPilula(); } }), 70);
+      };
+      inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%');
+    });
+    const m = $('.osp-mudo', painel);
+    if (m) m.onclick = async () => { const r = await api('/api/os/som', { mudo: !pain.mudo }); if (r.ok) { Object.assign(pain, r); pintaPilula(); pintaBlocos(); } };
+  }
+  function vistaWifi() {
+    painel.classList.add('vw');
+    painel.innerHTML = `<div class="osp-topo"><button type="button" class="osp-volta" aria-label="Voltar">${IC.volta}</button><b>Wi‑Fi</b><button type="button" class="osp-atual">Atualizar</button></div><div class="osp-wifi"></div>
+      <div class="osp-dica">Sem a sua rede? <b>Ctrl+Alt+W</b> abre o Wi‑Fi completo (rede escondida, cabo).</div>`;
+    const w = wifiLista($('.osp-wifi', painel));
+    $('.osp-volta', painel).onclick = () => { painel.classList.remove('vw'); pintaBlocos(); };
+    $('.osp-atual', painel).onclick = () => w.recarregar();
+  }
+  function acao(k) {
+    if (k === 'wifi') return vistaWifi();
+    if (k === 'tor') { typeof Tor !== 'undefined' && Tor.alternar(); return setTimeout(pintaBlocos, 400); }
+    if (k === 'anon') { typeof Anon !== 'undefined' && Anon.alternar(); return setTimeout(pintaBlocos, 400); }
+    if (k === 'descanso') { fecha(); return typeof enterSaver === 'function' && setTimeout(enterSaver, 250); }
+    if (k === 'ajustes') { fecha(); return typeof toggleSettings === 'function' && toggleSettings(); }
+    if (k === 'bloquear') { fecha(); return est.senha ? travar() : senhaJanela(); }
+    if (k === 'reiniciar' || k === 'desligar') { fecha(); return Sistema.energia({ acao: k }); }
+  }
+  function abre() { painel.classList.remove('vw'); pintaBlocos(); painel.classList.add('on'); pilula.classList.add('on'); atualizaPainel(); }
+  function fecha() { painel.classList.remove('on'); pilula.classList.remove('on'); }
+  pilula.onclick = (e) => { e.stopPropagation(); painel.classList.contains('on') ? fecha() : abre(); };
+  document.addEventListener('pointerdown', (e) => { if (painel.classList.contains('on') && !painel.contains(e.target) && e.target !== pilula && !pilula.contains(e.target)) fecha(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && painel.classList.contains('on')) { fecha(); e.stopPropagation(); } }, true);
+
+  // ================================================================ esfera de pontinhos (bloqueio e primeira vez)
+  function esfera(cv, n, raio) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), S = raio * 2 + 20;
+    cv.width = S * dpr; cv.height = S * dpr; cv.style.width = S + 'px'; cv.style.height = S + 'px';
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    const cor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
+    const g = Math.PI * (3 - Math.sqrt(5)), tl = 0.42, ct = Math.cos(tl), st = Math.sin(tl);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i;
+      const x = Math.cos(th) * r, z = Math.sin(th) * r, y2 = y * ct - z * st, z2 = y * st + z * ct, k = (z2 + 1) / 2;
+      c.globalAlpha = 0.18 + k * 0.82; c.fillStyle = cor;
+      c.beginPath(); c.arc(S / 2 + x * raio, S / 2 + y2 * raio, 0.7 + k * 1.3, 0, 7); c.fill();
+    }
+  }
+
+  // ================================================================ tela de bloqueio
+  const bloq = document.createElement('div');
+  bloq.id = 'os-bloq'; bloq.setAttribute('role', 'dialog'); bloq.setAttribute('aria-label', 'Tela de bloqueio');
+  bloq.innerHTML = `
+    <div class="osb-topo"><div class="osb-hora">--:--</div><div class="osb-data">—</div><div class="osb-info"></div></div>
+    <div class="osb-esfera"><canvas></canvas></div>
+    <form class="osb-form" autocomplete="off">
+      <div class="osb-ola">Bem-vindo de volta, <b>Senhor</b>.</div>
+      <div class="osb-campo">${IC.cadeado}<input type="password" placeholder="Senha" aria-label="Senha do Athena OS" autocomplete="current-password" spellcheck="false"><button type="submit" aria-label="Entrar">${IC.seta}</button></div>
+      <div class="osb-msg" aria-live="polite"></div>
+    </form>`;
+  document.body.appendChild(bloq);
+  let relogioBloq = 0, conversaAntes = false, travarAoSair = false;
+  function pintaBloqRelogio() {
+    const d = new Date();
+    $('.osb-hora', bloq).textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    $('.osb-data', bloq).textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function mostraBloq() {
+    if (typeof Conversa !== 'undefined' && Conversa.ligado) { conversaAntes = true; Conversa.desligar(); }
+    try { typeof Voz !== 'undefined' && Voz.parar && Voz.parar(); } catch (_) {}
+    fecha();
+    const clima = ($('#weather-pill') || {}).textContent || '';
+    $('.osb-info', bloq).textContent = clima && clima !== '—' ? clima.trim() : '';
+    pintaBloqRelogio(); clearInterval(relogioBloq); relogioBloq = setInterval(pintaBloqRelogio, 5000);
+    if (!bloq.dataset.esfera) { esfera($('canvas', bloq), 360, 95); bloq.dataset.esfera = '1'; }
+    document.body.classList.add('os-travado');
+    bloq.classList.add('on');
+    setTimeout(() => $('input', bloq).focus(), 80);
+  }
+  async function travar() {
+    const r = await api('/api/os/bloquear', {});
+    if (r.ok) { est.bloqueado = true; mostraBloq(); }
+  }
+  $('form', bloq).onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = $('input', bloq), msg = $('.osb-msg', bloq);
+    if (!inp.value) return;
+    const r = await api('/api/os/destravar', { senha: inp.value }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+    inp.value = '';
+    if (r.ok) {
+      est.bloqueado = false; msg.textContent = '';
+      bloq.classList.remove('on'); document.body.classList.remove('os-travado'); clearInterval(relogioBloq);
+      if (conversaAntes && typeof Conversa !== 'undefined') { conversaAntes = false; Conversa.ligar(); }
+      atualizaPainel();
+      return;
+    }
+    msg.textContent = r.espera ? `Muitas tentativas. Espere ${r.espera} s.` : 'Senha errada.';
+    const f = $('.osb-campo', bloq); f.classList.remove('treme'); void f.offsetWidth; f.classList.add('treme');
+    inp.focus();
+  };
+  // travado: nenhuma tecla chega na Athena por trás (só o campo de senha)
+  ['keydown', 'keyup', 'keypress'].forEach(t => window.addEventListener(t, (e) => {
+    if (!est.bloqueado || !bloq.classList.contains('on')) return;
+    const inp = $('input', bloq);
+    if (e.target !== inp) { e.stopPropagation(); if (t === 'keydown' && e.key.length === 1) inp.focus(); else e.preventDefault(); }
+    else if (t === 'keydown') e.stopPropagation();
+  }, true));
+  // atalhos: Super+L ou Ctrl+Alt+L bloqueia
+  window.addEventListener('keydown', (e) => {
+    if (est.bloqueado || est.primeira_vez) return;
+    if ((e.key === 'l' || e.key === 'L') && (e.metaKey || (e.ctrlKey && e.altKey))) { e.preventDefault(); est.senha ? travar() : senhaJanela(); }
+  }, true);
+  // descanso de tela: ao entrar, já trava (se o Senhor pediu); ao sair, aparece a senha
+  if (typeof enterSaver === 'function' && typeof exitSaver === 'function') {
+    const entra = enterSaver, sai = exitSaver;
+    enterSaver = function () {   // eslint-disable-line no-global-assign
+      const estava = typeof saverOn !== 'undefined' && saverOn;
+      entra.apply(this, arguments);
+      if (!estava && est.senha && est.bloquear_descanso && !est.primeira_vez && !est.bloqueado) {
+        travarAoSair = true; api('/api/os/bloquear', {}).then(r => { if (r.ok) est.bloqueado = true; });
+      }
+    };
+    exitSaver = function () {    // eslint-disable-line no-global-assign
+      const antes = typeof saverOn !== 'undefined' && saverOn;
+      sai.apply(this, arguments);
+      const depois = typeof saverOn !== 'undefined' && saverOn;
+      if (antes && !depois && travarAoSair) { travarAoSair = false; mostraBloq(); }
+    };
+  }
+
+  // ================================================================ criar / trocar a senha (janela pequena)
+  function senhaJanela() {
+    const j = document.createElement('div');
+    j.className = 'os-janela';
+    j.innerHTML = `<form class="osj-caixa" autocomplete="off">
+      <b>${est.senha ? 'Trocar a senha' : 'Criar uma senha'}</b>
+      <small>Ela aparece na tela de bloqueio. Fica só neste PC.</small>
+      ${est.senha ? '<input type="password" name="atual" placeholder="Senha atual" autocomplete="current-password">' : ''}
+      <input type="password" name="nova" placeholder="Senha nova (4 ou mais)" autocomplete="new-password">
+      <input type="password" name="conf" placeholder="Repita a senha" autocomplete="new-password">
+      <div class="osj-msg"></div>
+      <div class="osj-bts">${est.senha ? '<button type="button" class="osj-tira">Tirar a senha</button>' : ''}<span></span><button type="button" class="osj-cancela">Cancelar</button><button type="submit" class="prim">Salvar</button></div>
+    </form>`;
+    document.body.appendChild(j);
+    requestAnimationFrame(() => j.classList.add('on'));
+    const f = $('form', j), msg = $('.osj-msg', j);
+    const some = () => { j.classList.remove('on'); setTimeout(() => j.remove(), 260); };
+    $('.osj-cancela', j).onclick = some;
+    j.addEventListener('pointerdown', (e) => { if (e.target === j) some(); });
+    j.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); some(); } });
+    const manda = async (nova) => {
+      const r = await api('/api/os/senha', { nova, atual: f.atual ? f.atual.value : '' });
+      if (r.ok) { est.senha = !!r.senha; some(); logLine('ok', r.senha ? 'senha do Athena OS salva' : 'senha do Athena OS removida'); pintaAjustes(); }
+      else msg.textContent = r.erro || 'Não consegui.';
+    };
+    f.onsubmit = (e) => { e.preventDefault(); if (f.nova.value !== f.conf.value) { msg.textContent = 'As duas senhas não são iguais.'; return; } manda(f.nova.value); };
+    const t = $('.osj-tira', j); if (t) t.onclick = () => manda('');
+    setTimeout(() => (f.atual || f.nova).focus(), 60);
+  }
+
+  // ================================================================ Ajustes → Athena System: senha e bloqueio
+  function pintaAjustes() {
+    const lugar = document.querySelector('.sis-atalhos');
+    if (!lugar) return;
+    let s = document.getElementById('os-aj');
+    if (!s) { s = document.createElement('div'); s.id = 'os-aj'; lugar.after(s); }
+    const sw = (k, on, nome, sub) => `<label class="osa-l"><span><b>${nome}</b><small>${sub}</small></span><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''}${est.senha ? '' : ' disabled'}></label>`;
+    s.innerHTML = `<div class="osa-tit">Senha e bloqueio</div>
+      ${sw('pedir_senha', est.pedir_senha, 'Pedir senha ao ligar', 'tela de bloqueio quando o PC liga')}
+      ${sw('bloquear_descanso', est.bloquear_descanso, 'Bloquear depois do descanso de tela', 'pede a senha quando o Senhor volta')}
+      <div class="osa-bts"><button type="button" class="osa-senha">${est.senha ? 'Trocar a senha' : 'Criar uma senha'}</button>${est.senha ? '<button type="button" class="osa-travar">Bloquear agora</button>' : ''}</div>
+      <div class="mode-hint">Atalho para bloquear: <b>Super+L</b> ou <b>Ctrl+Alt+L</b>.</div>`;
+    s.querySelectorAll('input[data-k]').forEach(i => i.onchange = async () => { const r = await api('/api/os/opcoes', { [i.dataset.k]: i.checked }); if (r.ok) Object.assign(est, r); });
+    $('.osa-senha', s).onclick = senhaJanela;
+    const tv = $('.osa-travar', s); if (tv) tv.onclick = travar;
+  }
+
+  // ================================================================ primeira vez
+  const PASSOS = [['wifi', 'Wi‑Fi'], ['memoria', 'Memória'], ['senha', 'Senha'], ['pronto', 'Pronto']];
+  let bv = null;
+  function primeiraVez() {
+    bv = document.createElement('div');
+    bv.id = 'os-bv';
+    bv.innerHTML = `
+      <div class="osv-esq">
+        <div class="osv-esfera"><canvas></canvas></div>
+        <span class="osv-rot">ATHENA OS · PRIMEIRA VEZ</span>
+        <h1>Olá, Senhor.<br>Eu sou a Athena.</h1>
+        <p>Este PC agora é meu, e eu sou sua. Três coisas rápidas e já começamos.</p>
+      </div>
+      <div class="osv-cartao">
+        <div class="osv-passos">${PASSOS.map(([k, n]) => `<span data-p="${k}"><i></i>${n}</span>`).join('')}</div>
+        <div class="osv-corpo"></div>
+      </div>`;
+    document.body.appendChild(bv);
+    document.body.classList.add('os-bv-on');
+    esfera($('canvas', bv), 420, 120);
+    requestAnimationFrame(() => bv.classList.add('on'));
+    vaiPara(PASSOS.some(p => p[0] === est.passo) ? est.passo : 'wifi', true);
+  }
+  function vaiPara(p, inicio) {
+    if (!inicio) api('/api/os/opcoes', { passo: p });
+    est.passo = p;
+    const idx = PASSOS.findIndex(x => x[0] === p);
+    bv.querySelectorAll('.osv-passos span').forEach((s, i) => { s.classList.toggle('feito', i < idx); s.classList.toggle('agora', i === idx); });
+    const corpo = $('.osv-corpo', bv);
+    corpo.classList.remove('entra'); void corpo.offsetWidth; corpo.classList.add('entra');
+    ({ wifi: pWifi, memoria: pMemoria, senha: pSenha, pronto: pPronto })[p](corpo);
+  }
+  const bts = (esq, dir) => `<div class="osv-bts">${esq || '<span></span>'}${dir || ''}</div>`;
+  function pWifi(c) {
+    const w = pain.wifi;
+    c.innerHTML = `<h2>Em qual Wi‑Fi eu me conecto?</h2><p>Preciso da internet para pensar e para falar com o Senhor.</p>
+      ${w ? `<div class="osv-ja">${IC.ok}<span>Já estou conectada em <b>${h(w.ssid)}</b>.</span></div>` : ''}
+      <div class="osv-wifi"></div>${bts('<button type="button" class="sec osv-pula">Usar cabo ou celular</button>', `<button type="button" class="prim osv-seg">${w ? 'Continuar' : 'Pular'}</button>`)}`;
+    const seg = $('.osv-seg', c);
+    wifiLista($('.osv-wifi', c), (ssid) => { seg.textContent = 'Continuar'; setTimeout(() => vaiPara('memoria'), 900); });
+    seg.onclick = () => vaiPara('memoria');
+    $('.osv-pula', c).onclick = () => {
+      c.querySelector('.osv-wifi').innerHTML = `<div class="osv-nota"><b>Cabo de rede:</b> é só ligar, eu conecto sozinha.<br><b>Celular:</b> ligue o cabo USB e ative o "roteador USB" (ancoragem) no celular.<br>Rede escondida ou com login? <b>Ctrl+Alt+W</b> abre o Wi‑Fi completo.</div>`;
+    };
+  }
+  function pMemoria(c) {
+    if (est.tem_chave) {
+      c.innerHTML = `<h2>Minha memória já está aqui.</h2><p>As chaves e o que eu sei sobre o Senhor vieram junto. Já consigo pensar.</p>
+        <div class="osv-ja">${IC.ok}<span>Memória e chaves prontas.</span></div>${bts('', '<button type="button" class="prim">Continuar</button>')}`;
+      $('.prim', c).onclick = () => vaiPara('senha');
+      return;
+    }
+    c.innerHTML = `<h2>Trago a minha memória?</h2><p>Se este PC tinha a Athena no Windows, eu trago o que já sei sobre o Senhor e as chaves que me fazem pensar.</p>
+      <div class="osv-ops">
+        ${est.ao_vivo ? `<button type="button" class="osv-op" data-k="win"><b>Trazer do Windows</b><small>leio a pasta da Athena no Windows, sem mudar nada lá</small></button>` : ''}
+        <button type="button" class="osv-op" data-k="chave"><b>Colar uma chave</b><small>Groq, Gemini ou OpenRouter (grátis)</small></button>
+      </div>
+      <form class="osv-chave" autocomplete="off">
+        <select aria-label="Provedor"><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option></select>
+        <input type="password" placeholder="Cole a chave aqui" aria-label="Chave" autocomplete="off" spellcheck="false"><button type="submit" class="prim">Salvar</button>
+      </form>
+      <div class="osv-msg"></div>
+      ${bts('<button type="button" class="sec osv-zero">Começar do zero</button>', '')}`;
+    const msg = $('.osv-msg', c);
+    const diz = (t, e) => { msg.textContent = t; msg.dataset.tipo = e ? 'erro' : ''; };
+    const win = c.querySelector('[data-k="win"]');
+    if (win) win.onclick = async () => {
+      win.disabled = true; diz('Procurando a Athena no Windows…');
+      await api('/api/os/opcoes', { passo: 'senha' });
+      const r = await api('/api/sistema/importar', {}).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      if (r.ok) { diz((r.mensagem || 'Memória trazida.') + ' Religando…'); setTimeout(() => location.reload(), 4500); }
+      else { win.disabled = false; diz(r.erro || 'Não consegui.', true); api('/api/os/opcoes', { passo: 'memoria' }); }
+    };
+    c.querySelector('[data-k="chave"]').onclick = () => { c.querySelector('.osv-chave').classList.add('on'); setTimeout(() => c.querySelector('.osv-chave input').focus(), 60); };
+    c.querySelector('.osv-chave').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target, chave = f.querySelector('input').value.trim();
+      if (!chave) return;
+      await api('/api/os/opcoes', { passo: 'senha' });
+      const r = await api('/api/os/chave', { provedor: f.querySelector('select').value, chave }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      f.querySelector('input').value = '';
+      if (r.ok) { diz(`Chave salva (termina em ${r.final}). Religando…`); setTimeout(() => location.reload(), 4500); }
+      else { diz(r.erro || 'Não consegui.', true); api('/api/os/opcoes', { passo: 'memoria' }); }
+    };
+    $('.osv-zero', c).onclick = () => { diz('Sem chave eu não consigo pensar. Dá para colocar depois em Ajustes.', true); setTimeout(() => vaiPara('senha'), 1800); };
+  }
+  function pSenha(c) {
+    c.innerHTML = `<h2>Uma senha para este PC?</h2><p>Ela aparece na tela de bloqueio. Fica só neste PC.${est.ao_vivo ? ' No modo Experimentar, some quando desligar.' : ''}</p>
+      <form class="osv-senha" autocomplete="off">
+        <input type="password" name="nova" placeholder="Senha (4 ou mais)" autocomplete="new-password" aria-label="Senha">
+        <input type="password" name="conf" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha">
+        <div class="osv-msg"></div>
+        ${bts('<button type="button" class="sec osv-sem">Sem senha</button>', '<button type="submit" class="prim">Criar senha</button>')}
+      </form>`;
+    const f = $('form', c), msg = $('.osv-msg', c);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (f.nova.value !== f.conf.value) { msg.textContent = 'As duas senhas não são iguais.'; return; }
+      const r = await api('/api/os/senha', { nova: f.nova.value });
+      if (r.ok) { est.senha = true; vaiPara('pronto'); } else msg.textContent = r.erro || 'Não consegui.';
+    };
+    $('.osv-sem', c).onclick = () => vaiPara('pronto');
+    setTimeout(() => f.nova.focus(), 80);
+  }
+  function pPronto(c) {
+    const w = pain.wifi;
+    const item = (ok, t) => `<li class="${ok ? 'ok' : ''}">${ok ? IC.ok : '<i></i>'}${t}</li>`;
+    c.innerHTML = `<h2>Tudo pronto, Senhor.</h2><p>Qualquer coisa é só me chamar: "Athena".</p>
+      <ul class="osv-res">${item(!!w, w ? 'Internet: ' + h(w.ssid) : 'Sem internet por enquanto')}${item(est.tem_chave, est.tem_chave ? 'Memória e chaves prontas' : 'Sem chave (Ajustes depois)')}${item(est.senha, est.senha ? 'Senha criada' : 'Sem senha')}</ul>
+      ${bts(est.ao_vivo ? '<button type="button" class="sec osv-inst">Instalar o Athena OS</button>' : '', '<button type="button" class="prim osv-vai">Começar</button>')}`;
+    $('.osv-vai', c).onclick = termina;
+    const i = $('.osv-inst', c); if (i) i.onclick = async () => { await termina(); api('/api/sistema/instalar', {}); };
+  }
+  async function termina() {
+    await api('/api/os/opcoes', { primeira_vez_ok: true });
+    est.primeira_vez = false;
+    bv.classList.remove('on'); document.body.classList.remove('os-bv-on');
+    setTimeout(() => { bv.remove(); bv = null; }, 700);
+    pintaAjustes();
+    window.dispatchEvent(new CustomEvent('athena:os-pronto'));
+  }
+
+  // ================================================================ começo
+  (async () => {
+    est = await api('/api/os/estado').catch(() => ({}));
+    if (est.bloqueado) mostraBloq();
+    else await atualizaPainel();
+    if (est.primeira_vez) primeiraVez();
+    pintaAjustes();
+    setInterval(atualizaPainel, 20000);
+  })();
+  return { ativo: true, abre, fecha, travar, senhaJanela, get estado() { return est; } };
+})();

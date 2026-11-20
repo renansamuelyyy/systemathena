@@ -70,6 +70,7 @@ import web_search
 import tor
 import arquivos
 import sistema
+import athena_os
 import arquivos_formatos
 import threading
 import queue
@@ -1658,6 +1659,107 @@ def api_sistema_importar():
         # a memória e as chaves novas entram ao religar: o athena-servidor liga a Athena de novo em 2 s
         import threading
         threading.Timer(1.5, lambda: os._exit(0)).start()
+    return jsonify(r)
+
+
+# ------------------------------------------------------------ Athena OS: primeira vez, bloqueio e painel rápido
+def _os_json():
+    if not sistema.ativo():
+        return None, (jsonify({"ok": False, "erro": "fora do Athena OS"}), 400)
+    if request.method == "POST" and not request.is_json:
+        return None, (jsonify({"ok": False, "erro": "pedido inválido"}), 400)
+    return (request.get_json(silent=True) or {}), None
+
+
+def _os_travado():
+    return athena_os.bloqueado() and (jsonify({"ok": False, "erro": "bloqueado"}), 423)
+
+
+@app.route("/api/os/estado", methods=["GET"])
+def api_os_estado():
+    return jsonify(athena_os.estado())
+
+
+@app.route("/api/os/painel", methods=["GET"])
+def api_os_painel():
+    b, err = _os_json()
+    return err or _os_travado() or jsonify(athena_os.painel())
+
+
+@app.route("/api/os/wifi", methods=["GET", "POST"])
+def api_os_wifi():
+    b, err = _os_json()
+    if err:
+        return err
+    if athena_os.bloqueado() and not athena_os.estado()["primeira_vez"]:
+        return _os_travado()
+    if request.method == "GET":
+        return jsonify(athena_os.wifi_lista(request.args.get("rescan") == "1"))
+    if "ligar" in b:
+        return jsonify(athena_os.wifi_ligar(bool(b.get("ligar"))))
+    return jsonify(athena_os.wifi_conectar(str(b.get("ssid") or ""), str(b.get("senha") or "")))
+
+
+@app.route("/api/os/som", methods=["POST"])
+def api_os_som():
+    b, err = _os_json()
+    return err or _os_travado() or jsonify(athena_os.mudar_volume(b.get("volume"), b.get("mudo")))
+
+
+@app.route("/api/os/brilho", methods=["POST"])
+def api_os_brilho():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    try:
+        return jsonify(athena_os.mudar_brilho(int(b.get("brilho"))))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "erro": "valor inválido"}), 400
+
+
+@app.route("/api/os/senha", methods=["POST"])
+def api_os_senha():
+    b, err = _os_json()
+    if err:
+        return err
+    primeira = athena_os.estado()["primeira_vez"]
+    if not primeira and athena_os.bloqueado():
+        return _os_travado()
+    return jsonify(athena_os.definir_senha(str(b.get("nova") or ""), str(b.get("atual") or "")))
+
+
+@app.route("/api/os/bloquear", methods=["POST"])
+def api_os_bloquear():
+    b, err = _os_json()
+    return err or jsonify(athena_os.bloquear())
+
+
+@app.route("/api/os/destravar", methods=["POST"])
+def api_os_destravar():
+    b, err = _os_json()
+    return err or jsonify(athena_os.destravar(str(b.get("senha") or "")))
+
+
+@app.route("/api/os/opcoes", methods=["POST"])
+def api_os_opcoes():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    k = {n: b[n] for n in ("pedir_senha", "bloquear_descanso", "primeira_vez_ok", "passo") if n in b}
+    return jsonify({"ok": True, **athena_os.mudar(**k)})
+
+
+@app.route("/api/os/chave", methods=["POST"])
+def api_os_chave():
+    b, err = _os_json()
+    if err:
+        return err
+    if not athena_os.estado()["primeira_vez"]:
+        return jsonify({"ok": False, "erro": "use Ajustes → IA e chaves"}), 400
+    r = athena_os.salvar_chave(str(b.get("provedor") or ""), str(b.get("chave") or ""), _RAIZ)
+    if r.get("ok") and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
+        import threading
+        threading.Timer(1.5, lambda: os._exit(0)).start()   # religa com a chave nova (o athena-servidor liga de novo)
     return jsonify(r)
 
 

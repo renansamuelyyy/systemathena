@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Athena OS</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #020508; overflow: hidden; cursor: none; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e8fbff;
+    font-family: 'Rajdhani', 'Noto Sans', 'DejaVu Sans', sans-serif;
+    background: radial-gradient(ellipse at 50% 42%, rgba(79,216,255,.12) 0%, transparent 45%), #020508; }
+  .anel { position: relative; width: 300px; height: 300px; }
+  .anel i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(79,216,255,.18); }
+  .anel i:nth-child(2) { inset: 22px; border: 1px dashed rgba(79,216,255,.28); animation: gira 18s linear infinite reverse; }
+  .anel b { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: #4fd8ff;
+    filter: drop-shadow(0 0 10px rgba(79,216,255,.8)); animation: gira 2.4s cubic-bezier(.5,.1,.5,.9) infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  h1 { margin: 34px 0 0; font-size: 46px; font-weight: 700; letter-spacing: 16px; padding-left: 16px; }
+  small { margin-top: 6px; font: 15px 'DejaVu Sans Mono', monospace; letter-spacing: 9px; color: #9fb6c1; padding-left: 9px; }
+  .frase { margin-top: 40px; font-size: 19px; color: #9fb6c1; animation: pisca 2.2s ease-in-out infinite; }
+  @keyframes pisca { 50% { opacity: .45; } }
+  .linhas { position: fixed; left: 40px; bottom: 34px; font: 13px 'DejaVu Sans Mono', monospace; color: #6f8894; line-height: 1.8; }
+  .linhas b { color: #4fffb0; font-weight: 400; }
+</style>
+</head>
+<body>
+  <div class="anel"><i></i><i></i><b></b></div>
+  <h1>ATHENA</h1>
+  <small>OS</small>
+  <div class="frase">Acordando, Senhor…</div>
+  <div class="linhas" id="l"><div>[ <b>OK</b> ] sistema ligado</div><div>[ .. ] ligando a Athena</div></div>
+<script>
+  const q = new URLSearchParams(location.search), porta = q.get('porta') || '8080';
+  const url = 'http://127.0.0.1:' + porta + '/';
+  const t0 = Date.now();
+  async function tenta() {
+    try {
+      await fetch(url + 'api/sistema', { mode: 'no-cors', cache: 'no-store' });
+      document.getElementById('l').innerHTML = '<div>[ <b>OK</b> ] sistema ligado</div><div>[ <b>OK</b> ] Athena pronta</div>';
+      setTimeout(() => location.replace(url), 350);
+      return;
+    } catch (_) {}
+    if (Date.now() - t0 > 120000) { location.replace(url); return; }
+    setTimeout(tenta, 500);
+  }
+  tenta();
+</script>
+</body>
+</html>

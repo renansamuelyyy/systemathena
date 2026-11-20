@@ -1,0 +1,23 @@
+// Athena OS: tela de boot (anel girando + ATHENA + "Acordando, Senhor…")
+Window.SetBackgroundTopColor(0.008, 0.02, 0.03);
+Window.SetBackgroundBottomColor(0.0, 0.006, 0.01);
+W = Window.GetWidth(); H = Window.GetHeight();
+anel = Image("anel.png"); titulo = Image("titulo.png"); sub = Image("sub.png"); frase = Image("frase.png");
+cy = H * 0.42;
+sa = Sprite(anel); sa.SetX(W / 2 - anel.GetWidth() / 2); sa.SetY(cy - anel.GetHeight() / 2); sa.SetZ(1);
+st = Sprite(titulo); st.SetX(W / 2 - titulo.GetWidth() / 2); st.SetY(cy + anel.GetHeight() / 2 + 34); st.SetZ(2);
+ss = Sprite(sub); ss.SetX(W / 2 - sub.GetWidth() / 2); ss.SetY(cy + anel.GetHeight() / 2 + 34 + titulo.GetHeight() + 6); ss.SetZ(2);
+sf = Sprite(frase); sf.SetX(W / 2 - frase.GetWidth() / 2); sf.SetY(H * 0.86); sf.SetZ(2);
+ang = 0; t = 0;
+fun refresh() {
+  ang += 0.035;
+  sa.SetImage(anel.Rotate(ang));
+  t += 0.04;
+  sf.SetOpacity(0.55 + 0.45 * Math.Sin(t));
+}
+Plymouth.SetRefreshFunction(refresh);
+// senha de disco (se um dia houver): pontinhos simples
+fun dp(prompt, bullets) { }
+Plymouth.SetDisplayPasswordFunction(dp);
+fun quit() { }
+Plymouth.SetQuitFunction(quit);

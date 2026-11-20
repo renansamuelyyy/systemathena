@@ -12,14 +12,33 @@ sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen
 echo 'LANG=pt_BR.UTF-8' > /etc/default/locale
 printf 'XKBMODEL="pc105"\nXKBLAYOUT="br"\nXKBVARIANT=""\nXKBOPTIONS=""\n' > /etc/default/keyboard
 echo athena-os > /etc/hostname
-# atalhos do teclado (Openbox): Ctrl+Alt+T = terminal, Ctrl+Alt+W = Wi-Fi
+# Openbox: atalhos, a Athena sem moldura em tela cheia, Firefox maximizado, uma área de trabalho só
 python3 - <<'PY'
+import re
 p = "/etc/xdg/openbox/rc.xml"
-s = open(p).read()
-k = ('<keybind key="C-A-t"><action name="Execute"><command>lxterminal</command></action></keybind>\n'
-     '<keybind key="C-A-w"><action name="Execute"><command>lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect</command></action></keybind>\n')
-if "C-A-w" not in s:
-    s = s.replace("</keyboard>", k + "</keyboard>", 1)
-open(p, "w").write(s)
+s = open(p, encoding="utf-8").read()
+atalhos = {"W-a": "wmctrl -x -a AthenaSystem", "W-b": "firefox-esr", "W-t": "lxterminal", "C-A-t": "lxterminal",
+           "W-e": "pcmanfm", "W-v": "pavucontrol",
+           "C-A-w": "lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect"}
+for k in atalhos:
+    s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)
+novos = "".join(f'\n    <keybind key="{k}"><action name="Execute"><command>{c}</command></action></keybind>' for k, c in atalhos.items())
+s = s.replace("</keyboard>", "    <!-- Athena OS -->" + novos + "\n  </keyboard>", 1)
+regras = """
+    <!-- Athena OS -->
+    <application class="AthenaSystem"><decor>no</decor><fullscreen>yes</fullscreen></application>
+    <application class="firefox*"><maximized>true</maximized></application>
+    <application class="Tor Browser"><maximized>true</maximized></application>
+    <application title="Wi-Fi"><focus>yes</focus><layer>above</layer><position force="yes"><x>center</x><y>center</y></position></application>
+  </applications>"""
+if "<applications>" in s:
+    s = s.replace("</applications>", regras, 1)
+else:
+    s = s.replace("</openbox_config>", "  <applications>" + regras + "\n</openbox_config>", 1)
+s = re.sub(r"(<desktops>.*?<number>)\d+(</number>)", r"\g<1>1\g<2>", s, count=1, flags=re.S)
+open(p, "w", encoding="utf-8").write(s)
 PY
 grep -q 'C-A-w' /etc/xdg/openbox/rc.xml && echo "atalhos ok"
+# nome do sistema
+sed -i -E 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS (Debian 13)"/' /usr/lib/os-release
+printf 'Athena OS \\n \\l\n\n' > /etc/issue

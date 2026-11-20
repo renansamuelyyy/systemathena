@@ -211,5 +211,10 @@ const Sistema = (() => {
       catch (e) { diz('Não consegui: ' + e.message, true); }
     };
   }
-  fetch('/api/sistema').then(r => r.json()).then(s => { if (s.ao_vivo) monta(); }).catch(() => {});
+  Promise.all([fetch('/api/sistema').then(r => r.json()), fetch('/api/os/estado').then(r => r.json()).catch(() => ({}))])
+    .then(([s, o]) => {
+      if (!s.ao_vivo) return;
+      if (o.primeira_vez) window.addEventListener('athena:os-pronto', monta, { once: true });   // depois das boas-vindas
+      else monta();
+    }).catch(() => {});
 })();

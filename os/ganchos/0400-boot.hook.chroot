@@ -1,0 +1,6 @@
+#!/bin/sh
+# Tela de boot da Athena (Plymouth) no lugar das letrinhas do Debian
+set -e
+plymouth-set-default-theme athena
+update-initramfs -u -k all
+echo "plymouth: $(plymouth-set-default-theme)"
