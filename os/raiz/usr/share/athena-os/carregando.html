@@ -20,23 +20,34 @@
   @keyframes pisca { 50% { opacity: .45; } }
   .linhas { position: fixed; left: 40px; bottom: 34px; font: 13px 'DejaVu Sans Mono', monospace; color: #6f8894; line-height: 1.8; }
   .linhas b { color: #4fffb0; font-weight: 400; }
+  .linhas u { color: #9fb6c1; text-decoration: none; }
 </style>
 </head>
 <body>
   <div class="anel"><i></i><i></i><b></b></div>
   <h1>ATHENA</h1>
-  <small>OS</small>
+  <small>OS · v1</small>
   <div class="frase">Acordando, Senhor…</div>
-  <div class="linhas" id="l"><div>[ <b>OK</b> ] sistema ligado</div><div>[ .. ] ligando a Athena</div></div>
+  <div class="linhas" id="l"></div>
 <script>
   const q = new URLSearchParams(location.search), porta = q.get('porta') || '8080';
   const url = 'http://127.0.0.1:' + porta + '/';
-  const t0 = Date.now();
+  const t0 = Date.now(), L = document.getElementById('l');
+  const linhas = (xs) => { L.innerHTML = xs.map(([ok, t]) => `<div>[ ${ok === 1 ? '<b>OK</b>' : ok === 0 ? '..' : '<u>--</u>'} ] ${t}</div>`).join(''); };
+  linhas([[1, 'Athena OS v1 ligado'], [0, 'ligando a Athena']]);
+  const espera = (ms) => new Promise(r => setTimeout(r, ms));
   async function tenta() {
     try {
-      await fetch(url + 'api/sistema', { mode: 'no-cors', cache: 'no-store' });
-      document.getElementById('l').innerHTML = '<div>[ <b>OK</b> ] sistema ligado</div><div>[ <b>OK</b> ] Athena pronta</div>';
-      setTimeout(() => location.replace(url), 350);
+      const r = await fetch(url + 'api/os/boot', { cache: 'no-store' });
+      const d = await r.json();
+      const base = [[1, 'Athena OS v1 ligado' + (d.modo === 'pendrive' ? ' · pelo pendrive' : '')]];
+      linhas(base.concat([[d.rede ? 1 : 2, d.rede ? (d.cabo ? 'rede: cabo' : 'rede: Wi‑Fi conectado') : 'rede: sem internet ainda'],
+        [d.memoria ? 1 : 2, d.memoria ? 'memória da Athena montada' : 'memória: começando do zero'], [0, 'carregando a voz']]));
+      await espera(700);
+      linhas(base.concat([[d.rede ? 1 : 2, d.rede ? (d.cabo ? 'rede: cabo' : 'rede: Wi‑Fi conectado') : 'rede: sem internet ainda'],
+        [d.memoria ? 1 : 2, d.memoria ? 'memória da Athena montada' : 'memória: começando do zero'], [1, 'voz pronta']]));
+      await espera(400);
+      location.replace(url);
       return;
     } catch (_) {}
     if (Date.now() - t0 > 120000) { location.replace(url); return; }

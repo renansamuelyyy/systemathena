@@ -1680,6 +1680,17 @@ def api_os_estado():
     return jsonify(athena_os.estado())
 
 
+@app.route("/api/os/boot", methods=["GET"])
+def api_os_boot():
+    """Para a tela "Acordando, Senhor…" (arquivo local do sistema): só sim/não, nada pessoal
+    (a resposta é aberta para a origem "null", então não leva nem o nome do Wi-Fi)."""
+    w = athena_os.wifi_atual() if sistema.ativo() else None
+    r = jsonify({"rede": bool(w), "cabo": bool(w and w.get("cabo")), "memoria": os.path.isdir(caminhos.DADOS),
+                 "chave": athena_os.estado()["tem_chave"], "modo": "pendrive" if sistema.ao_vivo() else "instalado"})
+    r.headers["Access-Control-Allow-Origin"] = "null"     # a tela de carregar é um arquivo (file://)
+    return r
+
+
 @app.route("/api/os/painel", methods=["GET"])
 def api_os_painel():
     b, err = _os_json()
@@ -1745,6 +1756,8 @@ def api_os_opcoes():
     b, err = _os_json()
     if err or _os_travado():
         return err or _os_travado()
+    if "teclado" in b:
+        return jsonify(athena_os.mudar_teclado(str(b.get("teclado") or "")))
     k = {n: b[n] for n in ("pedir_senha", "bloquear_descanso", "primeira_vez_ok", "passo") if n in b}
     return jsonify({"ok": True, **athena_os.mudar(**k)})
 

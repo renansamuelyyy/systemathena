@@ -6,7 +6,9 @@ mkdir -p "$HOME/.cache"
 # a Athena mora em ~/athena (o código vem do sistema; memória e .env ficam só com o Senhor)
 [ -f "$HOME/athena/web_ui.py" ] || { mkdir -p "$HOME/athena"; cp -rn /usr/share/athena/. "$HOME/athena/"; }
 xset s off; xset s noblank; xset -dpms
-setxkbmap br 2>/dev/null || true
+# teclado escolhido na primeira vez (ABNT2 por padrão)
+TEC="$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.config/athena-os/estado.json"))).get("teclado","br"))' 2>/dev/null || echo br)"
+case "$TEC" in us-intl) setxkbmap us -variant intl 2>/dev/null ;; *) setxkbmap br 2>/dev/null ;; esac
 unclutter --timeout 4 &
 /usr/local/bin/athena-servidor &
 /usr/local/bin/athena-tela &

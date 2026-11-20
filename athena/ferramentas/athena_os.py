@@ -32,7 +32,8 @@ _FALHAS = {"n": 0, "ate": 0.0}            # senha errada: depois de 5 erros, esp
 _SIM = {"vol": 70, "mudo": False, "brilho": 85, "wifi": "Casa 5G",
         "salvas": {"Casa 5G"}, "redes": [("Casa 5G", 92, "WPA2"), ("Casa 2.4G", 80, "WPA2"),
                                           ("Celular do Renan", 55, "WPA2"), ("Rede_Visitantes", 30, "")]}
-PASSOS = ("wifi", "memoria", "senha", "pronto")
+PASSOS = ("idioma", "wifi", "memoria", "senha", "voz")
+TECLADOS = {"br": ["br"], "us-intl": ["us", "-variant", "intl"]}
 CHAVES = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 
 
@@ -64,7 +65,7 @@ def _grava(nome: str, d: dict) -> None:
     os.replace(tmp, _arq(nome))
 
 
-_PADRAO = {"primeira_vez_ok": False, "passo": "wifi", "pedir_senha": True, "bloquear_descanso": True}
+_PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True}
 
 
 def opcoes() -> dict:
@@ -78,6 +79,8 @@ def mudar(**k) -> dict:
             if n in ("pedir_senha", "bloquear_descanso", "primeira_vez_ok"):
                 d[n] = bool(v)
             elif n == "passo" and v in PASSOS:
+                d[n] = v
+            elif n == "teclado" and v in TECLADOS:
                 d[n] = v
         _grava("estado.json", d)
         return d
@@ -328,6 +331,16 @@ def wifi_atual() -> dict | None:
     return None
 
 
+# ------------------------------------------------------------ teclado
+def mudar_teclado(t: str) -> dict:
+    if t not in TECLADOS:
+        return {"ok": False, "erro": "teclado desconhecido"}
+    mudar(teclado=t)
+    if not sistema._simula() and shutil.which("setxkbmap"):
+        _roda(["setxkbmap", *TECLADOS[t]])
+    return {"ok": True, "teclado": t}
+
+
 # ------------------------------------------------------------ chave colada na primeira vez
 def salvar_chave(provedor: str, chave: str, raiz: str) -> dict:
     """Grava uma chave no .env da Athena (só o necessário; a chave não volta para a tela nem vai para o log)."""
@@ -356,7 +369,7 @@ def salvar_chave(provedor: str, chave: str, raiz: str) -> dict:
 def estado() -> dict:
     o = opcoes()
     return {"ativo": sistema.ativo(), "ao_vivo": sistema.ao_vivo(), "primeira_vez": not o["primeira_vez_ok"],
-            "passo": o["passo"], "senha": tem_senha(), "bloqueado": bloqueado(),
+            "passo": o["passo"], "teclado": o.get("teclado", "br"), "senha": tem_senha(), "bloqueado": bloqueado(),
             "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"],
             "tem_chave": any(os.environ.get(v) for v in CHAVES.values())}
 
