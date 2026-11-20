@@ -12,3 +12,14 @@ sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen
 echo 'LANG=pt_BR.UTF-8' > /etc/default/locale
 printf 'XKBMODEL="pc105"\nXKBLAYOUT="br"\nXKBVARIANT=""\nXKBOPTIONS=""\n' > /etc/default/keyboard
 echo athena-os > /etc/hostname
+# atalhos do teclado (Openbox): Ctrl+Alt+T = terminal, Ctrl+Alt+W = Wi-Fi
+python3 - <<'PY'
+p = "/etc/xdg/openbox/rc.xml"
+s = open(p).read()
+k = ('<keybind key="C-A-t"><action name="Execute"><command>lxterminal</command></action></keybind>\n'
+     '<keybind key="C-A-w"><action name="Execute"><command>lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect</command></action></keybind>\n')
+if "C-A-w" not in s:
+    s = s.replace("</keyboard>", k + "</keyboard>", 1)
+open(p, "w").write(s)
+PY
+grep -q 'C-A-w' /etc/xdg/openbox/rc.xml && echo "atalhos ok"

@@ -1661,6 +1661,13 @@ def api_sistema_importar():
     return jsonify(r)
 
 
+@app.route("/api/sistema/wifi", methods=["POST"])
+def api_sistema_wifi():
+    if not request.is_json:
+        return jsonify({"ok": False, "erro": "pedido inválido"}), 400
+    return jsonify(sistema.abrir_wifi())
+
+
 @app.route("/api/sistema/instalar", methods=["POST"])
 def api_sistema_instalar():
     if not request.is_json:

@@ -181,6 +181,18 @@ def importar_windows() -> dict:
     return {"ok": r.returncode == 0, "mensagem" if r.returncode == 0 else "erro": msg}
 
 
+def abrir_wifi() -> dict:
+    """Abre a janela de Wi-Fi (nmtui num terminal) por cima da Athena."""
+    if not ativo():
+        return {"ok": False, "erro": "fora do Athena System"}
+    term = shutil.which("lxterminal") or shutil.which("x-terminal-emulator")
+    if not term or not shutil.which("nmtui"):
+        return {"ok": False, "erro": "programa de Wi-Fi não encontrado"}
+    ok, err = _roda([term, "--title=Wi-Fi", "--geometry=90x28", "-e", "nmtui-connect"] if term.endswith("lxterminal")
+                    else [term, "-e", "nmtui-connect"], esperar=False)
+    return {"ok": ok, **({} if ok else {"erro": err})}
+
+
 def abrir_instalador() -> dict:
     if not ao_vivo():
         return {"ok": False, "erro": "só funciona no Athena OS ao vivo"}

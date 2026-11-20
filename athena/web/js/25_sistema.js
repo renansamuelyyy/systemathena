@@ -169,6 +169,7 @@ const Sistema = (() => {
 (() => {
   if (document.body.dataset.sistema !== '1') return;
   const IC_IMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>';
+  const IC_WIFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01"/></svg>';
   const IC_INS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
   async function post(url) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
@@ -179,9 +180,10 @@ const Sistema = (() => {
     el.className = 'sis-vivo';
     el.innerHTML =
       '<div class="sis-v-tit"><span class="sis-v-pt"></span>ATHENA OS // MODO EXPERIMENTAR</div>' +
-      '<p>Rodando do pendrive. Nada no PC foi mudado.</p>' +
-      '<div class="sis-v-bts"><button class="sis-v-imp">' + IC_IMP + 'Trazer memória do Windows</button>' +
-      '<button class="sis-v-ins">' + IC_INS + 'Instalar o Athena OS</button></div>' +
+      '<p>Rodando do pendrive, nada no PC foi mudado. Comece pelo Wi‑Fi e depois traga a memória do Windows.</p>' +
+      '<div class="sis-v-bts"><button class="sis-v-wifi">' + IC_WIFI + 'Wi‑Fi</button>' +
+      '<button class="sis-v-imp">' + IC_IMP + 'Trazer memória</button>' +
+      '<button class="sis-v-ins">' + IC_INS + 'Instalar</button></div>' +
       '<small class="sis-v-msg"></small><button class="sis-v-x" title="Esconder">×</button>';
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
@@ -196,6 +198,11 @@ const Sistema = (() => {
         if (r.ok) { diz((r.mensagem || 'Memória trazida.') + ' Religando a Athena…'); setTimeout(() => location.reload(), 4500); }
         else { diz(r.erro || 'Não consegui.', true); bImp.disabled = false; }
       } catch (e) { diz('Não consegui: ' + e.message, true); bImp.disabled = false; }
+    };
+    el.querySelector('.sis-v-wifi').onclick = async () => {
+      diz('Abrindo o Wi‑Fi… (setas para escolher, Enter para conectar, Esc para fechar)');
+      try { const r = await post('/api/sistema/wifi'); if (!r.ok) diz(r.erro || 'Não consegui.', true); }
+      catch (e) { diz('Não consegui: ' + e.message, true); }
     };
     const bIns = el.querySelector('.sis-v-ins');
     bIns.onclick = async () => {
