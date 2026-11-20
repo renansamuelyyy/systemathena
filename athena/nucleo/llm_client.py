@@ -194,7 +194,7 @@ class LLMClient:
 
     def __init__(self):
         self.providers = load_providers()
-        if not self.providers:
+        if not self.providers and os.environ.get("ATHENA_SISTEMA") != "1":
             raise RuntimeError(
                 "Nenhum provedor de IA configurado. Coloque pelo menos uma chave no .env "
                 "(GROQ_API_KEY, GEMINI_API_KEY ou OPENROUTER_API_KEY).")

@@ -62,12 +62,12 @@ body.lite .sis-a-ponto { animation: none; }
 
 /* Athena OS ao vivo: cartão "Experimentar" (trazer memória do Windows / instalar) */
 .sis-vivo {
-  position: fixed; right: 22px; bottom: 96px; z-index: 66; width: min(380px, calc(100vw - 32px)); box-sizing: border-box;
+  position: fixed; left: 50%; bottom: 28px; z-index: 66; width: min(400px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 16px 16px 14px; border-radius: 16px; border: 1px solid var(--accent-dim);
   background: rgba(8,16,22,.92); box-shadow: 0 24px 70px rgba(0,0,0,.55); color: var(--text); font-family: 'Rajdhani', sans-serif;
-  opacity: 0; transform: translateY(16px); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+  opacity: 0; transform: translate(-50%, 16px); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1);
 }
-.sis-vivo.on { opacity: 1; transform: none; }
+.sis-vivo.on { opacity: 1; transform: translate(-50%, 0); }
 .sis-v-tit { font: 13px 'Share Tech Mono', monospace; letter-spacing: .12em; color: var(--accent); display: flex; align-items: center; gap: 8px; }
 .sis-v-pt { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: sisPulso 1.6s ease-in-out infinite; }
 @keyframes sisPulso { 50% { opacity: .35; transform: scale(.8); } }
@@ -81,7 +81,8 @@ body.lite .sis-a-ponto { animation: none; }
 .sis-v-bts button svg { width: 18px; height: 18px; color: var(--accent); }
 .sis-v-bts button:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .sis-v-bts button:disabled { opacity: .5; cursor: progress; }
-.sis-v-msg { display: block; min-height: 18px; margin-top: 10px; font-size: 14px; color: var(--accent); }
+.sis-v-msg { display: block; margin-top: 8px; font-size: 14px; color: var(--accent); }
+.sis-v-msg:empty { display: none; }
 .sis-v-msg.erro { color: var(--danger); }
 .sis-v-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
 .sis-v-x:hover { color: var(--text); }
