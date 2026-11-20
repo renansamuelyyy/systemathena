@@ -1,6 +1,6 @@
 # Athena OS — programas do sistema
 # tela
-xserver-xorg xinit openbox lightdm x11-xserver-utils xdotool wmctrl xprintidle unclutter-xfixes
+xserver-xorg xserver-xorg-input-libinput xinit openbox lightdm x11-xserver-utils xdotool wmctrl xprintidle unclutter-xfixes
 # navegadores (o Google Chrome entra pelo gancho 0100)
 firefox-esr firefox-esr-l10n-pt-br tor torbrowser-launcher
 # Athena
