@@ -1,0 +1,87 @@
+/* ---------- Athena System: desligar/reiniciar e o aviso de agendado ---------- */
+.sis-energia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.sis-energia button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--accent-dim); background: rgba(255,255,255,.03); color: var(--text); font: 600 14px 'Rajdhani', sans-serif;
+  transition: border-color .2s, background-color .2s;
+}
+.sis-energia button svg { width: 16px; height: 16px; color: var(--accent); }
+.sis-energia button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sis-energia .sis-deslig svg { color: var(--danger); }
+.sis-energia .sis-deslig:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.sis-atalhos { margin-top: 10px; line-height: 1.7; }
+.sis-atalhos b { color: var(--text); font-weight: 600; }
+
+/* cartão com contagem */
+.sis-cartao {
+  position: fixed; left: 50%; bottom: 96px; z-index: 70; width: min(400px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 18px 18px 16px; border-radius: 18px; border: 1px solid var(--accent-dim);
+  background: rgba(8,16,22,.94); box-shadow: 0 24px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03) inset;
+  color: var(--text); font-family: 'Rajdhani', sans-serif;
+  opacity: 0; transform: translate(-50%, 18px) scale(.97); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+}
+.sis-cartao.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.sis-c-topo { display: flex; align-items: center; gap: 14px; }
+.sis-c-topo b { display: block; font-size: 20px; font-weight: 700; }
+.sis-c-topo small { display: block; font-size: 15px; color: var(--muted); }
+.sis-c-topo small i { font-style: normal; font-family: 'Share Tech Mono', monospace; color: var(--text); }
+.sis-c-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid var(--accent-dim); color: var(--accent); }
+.sis-cartao[data-acao="desligar"] .sis-c-ic { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.sis-c-ic svg { width: 22px; height: 22px; }
+.sis-c-barra { height: 3px; margin: 16px 0 14px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.sis-c-barra i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; animation: sisConta linear forwards; will-change: transform; }
+.sis-cartao[data-acao="desligar"] .sis-c-barra i { background: var(--danger); }
+.sis-cartao.indo .sis-c-barra i { animation: none; transform: scaleX(0); }
+@keyframes sisConta { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.sis-c-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sis-c-bts button { height: 40px; border-radius: 11px; cursor: pointer; font: 700 15px 'Rajdhani', sans-serif; transition: background-color .2s, border-color .2s, opacity .2s; }
+.sis-c-cancel { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+.sis-c-cancel kbd { font: 11px 'Share Tech Mono', monospace; color: var(--muted); margin-left: 6px; }
+.sis-c-ja { border: 1px solid rgba(255,255,255,.1); background: transparent; color: var(--muted); }
+.sis-c-ja:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
+.sis-c-bts button:disabled { opacity: .4; cursor: default; }
+
+/* aviso fixo de desligamento agendado */
+.sis-aviso {
+  position: fixed; left: 50%; top: 66px; z-index: 66; display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 6px 0 14px;
+  border-radius: 99px; border: 1px solid var(--accent-dim); background: rgba(8,16,22,.92); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  font: 500 15px 'Rajdhani', sans-serif; color: var(--text); white-space: nowrap;
+  opacity: 0; transform: translate(-50%, -10px); transition: opacity .28s ease, transform .3s cubic-bezier(.2,.8,.2,1);
+}
+.sis-aviso.on { opacity: 1; transform: translate(-50%, 0); }
+.sis-aviso b { font-family: 'Share Tech Mono', monospace; font-weight: 400; }
+.sis-aviso i { font-style: normal; color: var(--muted); }
+.sis-a-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--warn, #ffb547); animation: sisPisca 1.6s ease-in-out infinite; }
+@keyframes sisPisca { 50% { opacity: .35; } }
+.sis-aviso button { height: 28px; padding: 0 12px; border-radius: 99px; cursor: pointer; border: 1px solid var(--accent-dim);
+  background: transparent; color: var(--text); font: 600 13px 'Rajdhani', sans-serif; }
+.sis-aviso button:hover { border-color: var(--accent); }
+body.lite .sis-a-ponto { animation: none; }
+
+/* Athena OS ao vivo: cartão "Experimentar" (trazer memória do Windows / instalar) */
+.sis-vivo {
+  position: fixed; right: 22px; bottom: 96px; z-index: 66; width: min(380px, calc(100vw - 32px)); box-sizing: border-box;
+  padding: 16px 16px 14px; border-radius: 16px; border: 1px solid var(--accent-dim);
+  background: rgba(8,16,22,.92); box-shadow: 0 24px 70px rgba(0,0,0,.55); color: var(--text); font-family: 'Rajdhani', sans-serif;
+  opacity: 0; transform: translateY(16px); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+}
+.sis-vivo.on { opacity: 1; transform: none; }
+.sis-v-tit { font: 13px 'Share Tech Mono', monospace; letter-spacing: .12em; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.sis-v-pt { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: sisPulso 1.6s ease-in-out infinite; }
+@keyframes sisPulso { 50% { opacity: .35; transform: scale(.8); } }
+.sis-vivo p { margin: 8px 0 12px; font-size: 15px; color: var(--muted); }
+.sis-v-bts { display: grid; gap: 8px; }
+.sis-v-bts button {
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--accent-dim); background: rgba(255,255,255,.03); color: var(--text); font: 600 15px 'Rajdhani', sans-serif;
+  transition: border-color .2s, background-color .2s;
+}
+.sis-v-bts button svg { width: 18px; height: 18px; color: var(--accent); }
+.sis-v-bts button:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sis-v-bts button:disabled { opacity: .5; cursor: progress; }
+.sis-v-msg { display: block; min-height: 18px; margin-top: 10px; font-size: 14px; color: var(--accent); }
+.sis-v-msg.erro { color: var(--danger); }
+.sis-v-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+.sis-v-x:hover { color: var(--text); }

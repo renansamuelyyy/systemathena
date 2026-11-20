@@ -1,0 +1,11 @@
+/* Athena · Agente: a etiqueta "FEITO / NÃO DEU" embaixo da resposta — o que ela fez de verdade com as ferramentas.
+   Entra com transform/opacity (144 Hz). */
+.a-tag { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 7px; margin-top: 8px; padding: 3px 10px 3px 7px; border-radius: 10px;
+  font: 10px 'Share Tech Mono', monospace; letter-spacing: .6px; color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.a-tag svg { width: 12px; height: 12px; flex: none; color: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.a-tag b { color: var(--accent); font-weight: 400; letter-spacing: 1.6px; flex: none; }
+.a-tag i { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.a-tag.falhou { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 7%, transparent); }
+.a-tag.falhou svg, .a-tag.falhou b { color: var(--warn); }
+.a-tag.falhou svg { filter: none; }

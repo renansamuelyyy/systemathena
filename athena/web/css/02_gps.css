@@ -1,0 +1,97 @@
+/* Athena · GPS no globo e botão de visual do mapa */
+
+/* ---------- 🗺️ GPS no globo ---------- */
+.gps-stage { position: absolute; inset: 0; z-index: 5; overflow: hidden; opacity: 0; pointer-events: auto; }
+.gps-stage canvas { position: absolute; left: 0; display: block; }
+/* botão de visual do mapa (como o de camadas do Google Maps) */
+.gps-look { position: absolute; left: 14px; bottom: 74px; z-index: 4; display: flex; align-items: center; gap: 0; height: 40px; padding: 0 0 0 0; border-radius: 20px;
+  background: rgba(32,34,37,.94); border: 1px solid rgba(255,255,255,.08); color: #e8eaed; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.6); overflow: hidden; transition: background .2s, border-color .2s; }
+.gps-look i { width: 40px; text-align: center; font-style: normal; font-size: 19px; line-height: 40px; }
+.gps-look span { max-width: 0; opacity: 0; white-space: nowrap; font: 600 10.5px 'Share Tech Mono', monospace; letter-spacing: 1.4px; transition: max-width .3s, opacity .3s, padding .3s; }
+.gps-look:hover span { max-width: 120px; opacity: 1; padding-right: 14px; }
+.gps-look:hover { border-color: rgba(255,255,255,.22); }
+.gps-look.holo { background: rgba(3,14,20,.92); border-color: var(--accent-dim); color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+.gps-map { will-change: transform; }
+.gps-hud { top: 0; cursor: grab; touch-action: none; }
+.gps-hud:active { cursor: grabbing; }
+.img-pop.gps-card { cursor: default; display: flex; flex-direction: column; overflow: hidden; }
+.gps-card.gp-busy { filter: saturate(.6); }
+.gps-card.gp-busy .gp-sum::after { content: 'CALCULANDO…'; position: absolute; right: 10px; top: 6px; font-size: 9px; letter-spacing: 1.4px; color: var(--warn); animation: blink 0.8s steps(1) infinite; }
+.gp-od { position: relative; margin: 8px 8px 4px; padding: 2px 0; }
+.gp-pt { display: flex; gap: 10px; align-items: flex-start; padding: 5px 40px 5px 4px; }
+.gp-pt i { flex: 0 0 auto; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.gp-pt.a i { background: #4fffb0; color: #4fffb0; } .gp-pt.b i { background: #ff5b7a; color: #ff5b7a; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.gp-pt small { display: block; font-size: 8.5px; letter-spacing: 1.6px; color: var(--muted); }
+.gp-pt b { display: block; font: 700 15px/1.15 'Rajdhani', sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-pt span { display: block; font: 500 11.5px/1.2 'Rajdhani', sans-serif; color: #8fa9b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-od::before { content: ''; position: absolute; left: 9.5px; top: 22px; bottom: 26px; border-left: 2px dotted var(--accent-dim); }
+.gp-swap { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; cursor: pointer; font-size: 15px;
+  background: rgba(0,0,0,.45); color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 50%; transition: transform .3s, border-color .2s; }
+.gp-swap:hover { border-color: var(--accent); transform: translateY(-50%) rotate(180deg); }
+.gp-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 2px 8px 6px; }
+.gp-modes button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; cursor: pointer; background: rgba(0,0,0,.4);
+  border: 1px solid var(--accent-dim); color: var(--muted); font-size: 15px; transition: background-color .16s, border-color .16s, color .16s, box-shadow .16s, transform .16s, opacity .16s; }
+.gp-modes button small { font: 8.5px 'Share Tech Mono', monospace; letter-spacing: 1.2px; }
+.gp-modes button:hover { border-color: var(--accent); color: var(--text); }
+.gp-modes button.on { background: var(--accent-glow); border-color: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow) inset; }
+.gp-sum { position: relative; display: flex; align-items: center; gap: 12px; margin: 2px 8px 4px; padding: 8px 10px; border: 1px solid var(--accent-dim); background: linear-gradient(90deg, var(--accent-glow), transparent 70%); }
+.gp-time { text-align: center; line-height: 1; }
+.gp-time b { display: block; font: 700 34px 'Orbitron', sans-serif; color: #fff; text-shadow: 0 0 16px var(--accent-glow); }
+.gp-time small { font-size: 9px; letter-spacing: 2px; color: var(--accent); }
+.gp-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; font: 600 13px 'Rajdhani', sans-serif; color: var(--text); }
+.gp-meta b { color: var(--ok); }
+.gp-via { color: #8fa9b5; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-alts { display: flex; gap: 4px; margin: 0 8px 4px; }
+.gp-alts:empty { display: none; }
+.gp-alt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 7px; cursor: pointer; text-align: left;
+  background: rgba(0,0,0,.4); border: 1px solid var(--accent-dim); color: var(--muted); }
+.gp-alt i { width: 18px; height: 3px; border-radius: 2px; }
+.gp-alt b { font: 700 13px 'Rajdhani', sans-serif; color: var(--text); }
+.gp-alt small { font: 9px 'Share Tech Mono', monospace; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.gp-alt.on { border-color: var(--accent); background: var(--accent-glow); }
+.gp-acts { display: grid; grid-template-columns: 1.3fr 1.2fr .5fr; gap: 4px; margin: 2px 8px 6px; }
+.gp-acts button { font: 10px 'Share Tech Mono', monospace; letter-spacing: 1px; padding: 7px 4px; cursor: pointer; background: rgba(0,0,0,.4); border: 1px solid var(--accent-dim); color: var(--text); white-space: nowrap; }
+.gp-acts button:hover { border-color: var(--accent); }
+.gp-acts .gp-go { background: var(--accent); color: #04121a; border-color: var(--accent); font-weight: 700; box-shadow: 0 0 14px var(--accent-glow); }
+.gp-acts .gp-3d.on { color: var(--accent); border-color: var(--accent); }
+.gp-steps-h { display: flex; justify-content: space-between; margin: 2px 10px 3px; font-size: 9px; letter-spacing: 1.6px; color: var(--accent); }
+.gp-steps-h span:last-child { color: var(--muted); }
+.gp-steps { flex: 1 1 auto; min-height: 70px; overflow-y: auto; margin: 0 6px 6px; border-top: 1px solid var(--accent-dim); scrollbar-width: thin; scrollbar-color: var(--accent-dim) transparent; }
+.gp-step { display: grid; grid-template-columns: 16px 24px 1fr auto; align-items: center; gap: 6px; padding: 5px 4px; cursor: pointer; border-bottom: 1px dashed rgba(255,255,255,.06); transition: background .2s; }
+.gp-step:hover { background: rgba(255,255,255,.04); }
+.gp-step .gs-n { font-size: 9px; color: var(--muted); text-align: right; }
+.gp-step .gs-ic { width: 22px; height: 22px; color: var(--accent); }
+.gp-step .gs-ic svg { width: 100%; height: 100%; }
+.gp-step .gs-t { font: 600 12.5px/1.2 'Rajdhani', sans-serif; color: var(--text); }
+.gp-step .gs-d { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.gp-step.on { background: var(--accent-glow); box-shadow: inset 3px 0 0 var(--accent); }
+.gp-step.on .gs-t { color: #fff; }
+.gp-step.done { opacity: .4; }
+.gp-qr { display: flex; gap: 10px; align-items: center; margin: 0 8px 6px; padding: 7px; border: 1px solid var(--accent-dim); background: rgba(0,0,0,.35); }
+.gp-qr img { width: 78px; height: 78px; flex: 0 0 auto; image-rendering: pixelated; border-radius: 3px; box-shadow: 0 0 14px var(--accent-glow); background: #e8fbff; }
+.gp-qr b { display: block; font-size: 10px; letter-spacing: 1.4px; color: var(--accent); }
+.gp-qr span { display: block; margin: 3px 0 6px; font: 500 12px/1.2 'Rajdhani', sans-serif; color: var(--text); }
+.gp-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.gp-links a { font-size: 9px; letter-spacing: 1px; padding: 3px 6px; color: var(--accent); border: 1px solid var(--accent-dim); text-decoration: none; }
+.gp-links a:hover { border-color: var(--accent); }
+.gps-banner { position: absolute; left: 16px; top: 14px; z-index: 3; width: min(440px, calc(100% - 420px)); min-width: 300px; display: grid; grid-template-columns: 56px 1fr auto; gap: 10px;
+  align-items: center; padding: 10px 12px 8px; background: rgba(3,12,18,.92); border: 1px solid var(--accent); box-shadow: 0 0 24px var(--accent-glow);
+  opacity: 0; transform: translateY(-12px); transition: opacity .4s, transform .4s; pointer-events: auto; font-family: 'Share Tech Mono', monospace; }
+.gps-banner.show { opacity: 1; transform: none; }
+.gps-banner .gb-ic { width: 52px; height: 52px; color: #04121a; background: var(--accent); border-radius: 10px; padding: 7px; box-shadow: 0 0 16px var(--accent-glow); }
+.gps-banner .gb-ic svg { width: 100%; height: 100%; }
+.gps-banner .gb-tx b { display: block; font: 700 24px/1 'Orbitron', sans-serif; color: #fff; }
+.gps-banner .gb-tx span { display: block; margin-top: 4px; font: 600 15px/1.2 'Rajdhani', sans-serif; color: var(--text); }
+.gps-banner .gb-ctl { display: flex; flex-direction: column; gap: 3px; }
+.gps-banner .gb-ctl button { width: 34px; height: 22px; cursor: pointer; font: 11px 'Share Tech Mono', monospace; background: rgba(0,0,0,.45); border: 1px solid var(--accent-dim); color: var(--accent); }
+.gps-banner .gb-ctl button:hover { border-color: var(--accent); }
+.gps-banner .gb-bar { grid-column: 1 / -1; height: 3px; background: var(--accent-dim); }
+.gps-banner .gb-bar { overflow: hidden; }
+.gps-banner .gb-bar i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: transform .3s linear; }
+.gps-banner .gb-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 1px; color: var(--muted); }
+.gps-loc-row { display: flex; gap: 6px; }
+.gps-loc-row button, .gps-loc-br, .gps-loc-x { cursor: pointer; border-radius: 8px; border: 1px solid var(--accent-dim); background: rgba(0,0,0,.3); color: var(--accent);
+  font: 700 12px 'Rajdhani', sans-serif; padding: 6px 12px; }
+.gps-loc-br { width: 100%; margin-top: 6px; }
+.gps-loc-x { margin-top: 4px; padding: 2px 8px; font-size: 10.5px; color: var(--muted); }
+#gps-loc-now.on { color: var(--ok); }

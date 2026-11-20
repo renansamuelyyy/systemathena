@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Athena OS: abre o instalador (Calamares com a cara da Athena) por cima da tela.
+exec sudo -E calamares -D 6 >"$HOME/.cache/athena-instalador.log" 2>&1

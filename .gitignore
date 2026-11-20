@@ -1,0 +1,9 @@
+.env
+*.env
+dados/
+.venv/
+__pycache__/
+*.pyc
+.obra/
+athena-os.iso*
+build.log

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Athena OS: a sessão gráfica. Liga a Athena (servidor + tela) e o Openbox por baixo.
+export ATHENA_SISTEMA=1
+export ATHENA_NAVEGADOR="${ATHENA_NAVEGADOR:-firefox-esr}"
+mkdir -p "$HOME/.cache"
+# a Athena mora em ~/athena (o código vem do sistema; memória e .env ficam só com o Senhor)
+[ -f "$HOME/athena/web_ui.py" ] || { mkdir -p "$HOME/athena"; cp -rn /usr/share/athena/. "$HOME/athena/"; }
+xset s off; xset s noblank; xset -dpms
+setxkbmap br 2>/dev/null || true
+unclutter --timeout 4 &
+/usr/local/bin/athena-servidor &
+/usr/local/bin/athena-tela &
+# boot com "athena-instalar": abre o instalador direto
+grep -qw athena-instalar /proc/cmdline && [ -d /run/live/medium ] && (sleep 6; /usr/local/bin/athena-instalar) &
+exec openbox-session

@@ -1,0 +1,37 @@
+#!/bin/sh
+# O instalador (Calamares) com a cara da Athena + o passo que leva a memória para o sistema instalado.
+set -e
+C=/etc/calamares
+B=$C/branding
+[ -d $B/debian ] || { echo "branding debian do Calamares não encontrado"; ls -R $C; exit 1; }
+rm -rf $B/athena && cp -a /usr/share/athena-os/calamares/branding/athena $B/athena
+sed -i -E 's/^branding:.*/branding: athena/' $C/settings.conf
+# passo extra: shellprocess@athena (antes de desmontar)
+cp /usr/share/athena-os/calamares/shellprocess_athena.conf $C/modules/shellprocess_athena.conf
+python3 - <<'PY'
+import re
+p = "/etc/calamares/settings.conf"
+s = open(p).read()
+inst = "  - id: athena\n    module: shellprocess\n    config: shellprocess_athena.conf\n"
+if re.search(r"^instances:\s*$", s, re.M):
+    s = re.sub(r"^instances:\s*\n", "instances:\n" + inst, s, count=1, flags=re.M)
+else:
+    s = "instances:\n" + inst + "\n" + s
+# coloca antes do umount da fase exec
+s = re.sub(r"^(\s*)- umount\s*$", r"\1- shellprocess@athena\n\1- umount", s, count=1, flags=re.M)
+open(p, "w").write(s)
+PY
+grep -q 'shellprocess@athena' $C/settings.conf || { echo "não consegui pôr o passo da Athena"; cat $C/settings.conf; exit 1; }
+# login automático na Athena depois de instalar
+if [ -f $C/modules/users.conf ]; then
+  grep -q '^doAutologin' $C/modules/users.conf && sed -i 's/^doAutologin:.*/doAutologin: true/' $C/modules/users.conf || echo 'doAutologin: true' >> $C/modules/users.conf
+fi
+cat > $C/modules/displaymanager.conf <<'DM'
+displaymanagers:
+  - lightdm
+defaultDesktopEnvironment:
+  executable: "athena-sessao"
+  desktopFile: "athena"
+basicSetup: false
+DM
+echo "--- settings.conf final ---"; cat $C/settings.conf

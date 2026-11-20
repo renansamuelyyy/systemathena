@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Athena OS: traz a memória (dados/) e o .env da Athena que está no Windows deste PC.
+# Só LÊ o Windows (monta somente-leitura). Uso: athena-importar /home/USUARIO
+set -u
+DEST="${1:-}"; [ -d "$DEST" ] || { echo "pasta de destino inválida"; exit 2; }
+DONO="$(stat -c %U "$DEST")"
+MNT=/run/athena-win; mkdir -p "$MNT"
+achou=""; melhor=0; travado=0
+for dev in $(lsblk -nrpo NAME,FSTYPE | awk '$2=="ntfs"{print $1}'); do
+  m="$MNT/$(basename "$dev")"; mkdir -p "$m"
+  mountpoint -q "$m" || mount -t ntfs3 -o ro "$dev" "$m" 2>/dev/null || mount -t ntfs-3g -o ro "$dev" "$m" 2>/dev/null || { rmdir "$m"; continue; }
+  [ -d "$m/Users" ] || continue
+  while IFS= read -r w; do
+    d="$(dirname "$w")"
+    [ -d "$d/dados" ] || [ -f "$d/.env" ] || continue
+    t="$(find "$d/dados" "$d/.env" -maxdepth 3 -printf '%T@\n' 2>/dev/null | sort -n | tail -1 | cut -d. -f1)"
+    [ "${t:-0}" -gt "$melhor" ] && { melhor="${t:-0}"; achou="$d"; }
+  done < <(find "$m/Users" -maxdepth 7 -name web_ui.py -path '*thena*' 2>/dev/null)
+done
+lsblk -nrpo FSTYPE | grep -q '^BitLocker$' && travado=1
+if [ -z "$achou" ]; then
+  [ "$travado" = 1 ] && echo "O disco do Windows está travado com BitLocker. Desative o BitLocker no Windows e tente de novo." \
+                     || echo "Não achei a pasta da Athena no Windows (procurei em C:\\Users)."
+  exit 1
+fi
+A="$DEST/athena"; mkdir -p "$A"
+[ -d "$A/dados" ] && mv "$A/dados" "$A/dados.antes-$(date +%s)"
+[ -d "$achou/dados" ] && cp -a "$achou/dados" "$A/dados"
+[ -f "$achou/.env" ] && { cp "$achou/.env" "$A/.env"; sed -i 's/\r$//' "$A/.env"; chmod 600 "$A/.env"; }
+chown -R "$DONO:" "$A"
+for m in "$MNT"/*; do umount "$m" 2>/dev/null; rmdir "$m" 2>/dev/null; done
+n="$(find "$A/dados" -type f 2>/dev/null | wc -l)"
+echo "Memória trazida do Windows: $n arquivos$( [ -f "$A/.env" ] && echo ' + chaves (.env)')."

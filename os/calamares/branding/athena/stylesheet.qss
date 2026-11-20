@@ -1,0 +1,13 @@
+/* Athena OS — instalador nas cores da Athena (ciano no escuro) */
+QWidget { background-color: #050b10; color: #cfefff; font-family: "Noto Sans"; font-size: 11pt; }
+QPushButton { background: #0b1a22; border: 1px solid #0e5866; border-radius: 8px; padding: 6px 16px; color: #e8fbff; }
+QPushButton:hover { border-color: #00e5ff; background: #0b2a33; }
+QPushButton:disabled { color: #4b6670; border-color: #16303a; }
+QLineEdit, QComboBox, QSpinBox, QListView, QTreeView, QTextBrowser, QPlainTextEdit {
+  background: #08141b; border: 1px solid #0e5866; border-radius: 6px; color: #e8fbff; selection-background-color: #00a8c0; }
+QLineEdit:focus, QComboBox:focus { border-color: #00e5ff; }
+QRadioButton::indicator:checked, QCheckBox::indicator:checked { background: #00e5ff; border: 1px solid #00e5ff; }
+QProgressBar { background: #08141b; border: 1px solid #0e5866; border-radius: 6px; text-align: center; color: #e8fbff; }
+QProgressBar::chunk { background: #00e5ff; border-radius: 5px; }
+#sidebarApp, #sidebarMenuApp { background: #050b10; }
+#debugButton, #aboutButton { background: transparent; border: none; }

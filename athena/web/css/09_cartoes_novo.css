@@ -1,0 +1,87 @@
+/* Athena · visual novo dos cartões (Configurações → Aparência) */
+
+/* ============ CARTÕES · VISUAL NOVO (Configurações → Aparência → Estilo dos cartões) ============
+   Só vale com body.pop-novo; sem a classe, tudo acima continua igual (visual clássico). */
+:where(body.pop-novo .img-pop) { overflow: hidden; }
+body.pop-novo .img-pop {
+  border-radius: 16px;
+  background:
+    radial-gradient(130% 150px at 50% -40px, var(--accent-glow), transparent 70%),
+    linear-gradient(180deg, rgba(11,18,25,.93), rgba(3,7,11,.96));
+  border: 1px solid var(--accent-dim);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 26px var(--accent-glow), 0 18px 46px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15);
+  clip-path: none; transform-origin: 50% 60%;
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+body.lite.pop-novo .img-pop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* linha de luz no topo */
+body.pop-novo .img-pop::before {
+  content: ""; position: absolute; left: 14%; right: 14%; top: 0; height: 1px; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent), #fff, var(--accent), transparent); box-shadow: 0 0 12px var(--accent);
+  animation: popLine 4.2s ease-in-out infinite;
+}
+@keyframes popLine { 0%, 100% { opacity: .55; transform: scaleX(.7); } 50% { opacity: 1; transform: scaleX(1); } }
+/* entrada e saída suaves (só transform/opacity: acompanham o monitor, até 144 Hz) */
+/* entrada do visual novo: quem anima é o JavaScript (enterNovo), direto na placa de vídeo, com mola de verdade */
+body.pop-novo .img-pop.show { animation: none; clip-path: none; opacity: 1; }
+body.pop-novo .img-pop.entering { will-change: transform, opacity; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.pop-novo .img-pop.entering::before { animation-play-state: paused; }
+/* saída do visual novo: quem anima é o JavaScript (exitNovo), direto na placa de vídeo */
+body.pop-novo .img-pop.leaving { will-change: transform, opacity; pointer-events: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.pop-novo .img-pop.hide { animation: none; pointer-events: none; }
+body.pop-novo .img-pop.hide::before { animation: none; opacity: 0; }
+body.pop-novo .img-pop.corpo-card.show.cp-away { animation: none; }
+@keyframes popIn {
+  0%   { clip-path: none; opacity: 0; transform: translate3d(0, 16px, 0) scale(.93); filter: blur(7px) brightness(1.6); }
+  55%  { opacity: 1; filter: blur(0) brightness(1.15); }
+  100% { clip-path: none; opacity: 1; transform: none; filter: none; }
+}
+/* saída: o cartão dá um brilho, recolhe numa faixa de luz e a faixa se fecha no centro (como uma tela desligando) */
+@keyframes popOut {
+  0%   { clip-path: none; opacity: 1; transform: none; filter: none; animation-timing-function: cubic-bezier(.3,0,.6,1); }
+  22%  { clip-path: none; opacity: 1; transform: scale(1.025); filter: brightness(1.35); animation-timing-function: cubic-bezier(.55,0,.25,1); }
+  62%  { clip-path: none; opacity: 1; transform: scale(1.04, .035); filter: brightness(2.6) saturate(1.4); animation-timing-function: cubic-bezier(.5,0,.2,1); }
+  100% { clip-path: none; opacity: 0; transform: scale(0, .02); filter: brightness(3) saturate(1.4); }
+}
+body.pop-novo .img-pop:hover { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(0,0,0,.45), 0 0 34px var(--accent-glow), 0 20px 50px rgba(0,0,0,.66), inset 0 1px 0 rgba(255,255,255,.1); }
+body.pop-novo .img-pop.dragging { box-shadow: 0 0 44px var(--accent-glow), 0 26px 64px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.1); }
+/* cabeçalho e rodapé */
+body.pop-novo .pop-head { padding: 9px 12px 8px; border-bottom: 0; position: relative; letter-spacing: 1.5px; }
+body.pop-novo .pop-foot { padding: 7px 12px 9px; border-top: 0; position: relative; }
+body.pop-novo .pop-head::after, body.pop-novo .pop-foot::before {
+  content: ""; position: absolute; left: 10px; right: 10px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-dim) 18%, var(--accent-dim) 82%, transparent);
+}
+body.pop-novo .pop-head::after { bottom: 0; } body.pop-novo .pop-foot::before { top: 0; }
+body.pop-novo .pop-close { width: 20px; height: 20px; border-radius: 50%; font-size: 12px; background: rgba(255,255,255,.04);
+  transition: transform .18s cubic-bezier(.2,.9,.3,1.4), color .15s, border-color .15s, background .15s; }
+body.pop-novo .pop-close:hover { transform: rotate(90deg) scale(1.12); background: rgba(255,80,80,.14); }
+body.pop-novo .pop-lock { padding: 1px 7px; border-radius: 99px; background: rgba(77,255,154,.08); }
+/* o que fica dentro: molduras, botões e campos arredondados */
+body.pop-novo .pop-view { border-radius: 11px; margin: 8px; box-shadow: 0 0 0 1px var(--accent-dim), 0 6px 18px rgba(0,0,0,.5); }
+body.pop-novo .img-pop.gen .pop-view { margin: 8px; }
+body.pop-novo .img-pop.news .pop-head { padding: 7px 10px 6px; } body.pop-novo .img-pop.news .pop-foot { padding: 5px 10px 7px; } body.pop-novo .img-pop.news .pop-view { margin: 6px; }
+body.pop-novo .img-pop :is(.gp-sum, .gp-qr, .iss-grid, .iss-map, .iss-next, .cl-alert, .ft-map, .ft-sel, .q-near, .q-tabs, .qc-tabs, .qc-box, .qc-stats,
+  .q-mag, .hc-facts, .hc-img, .map-style, .cp-ecg, .dc-opt, .ht-anat, .map-view, .gp-alt, .cl-layers, .ft-zoom) { border-radius: 11px; }
+body.pop-novo .img-pop :is(.iss-grid, .iss-map, .ft-map, .qc-stats, .hc-facts, .hc-img, .q-tabs, .qc-tabs, .map-view) { overflow: hidden; }
+body.pop-novo .img-pop :is(button, input, select, .gp-links a, .map-chips a, .map-chips span, .hc-places span, .pop-cat):not(.pop-close):not(.gp-swap) { border-radius: 9px; }
+body.pop-novo .img-pop :is(.q-tabs, .qc-tabs, .cl-layers, .ft-zoom) button { border-radius: 0; }
+body.pop-novo .img-pop [class*="-actions"] a, body.pop-novo .img-pop a[class*="btn"] { border-radius: 9px; }
+body.pop-novo .img-pop [class*="tabs"]:not(.q-tabs):not(.qc-tabs) button { border-radius: 9px 9px 0 0; }
+body.pop-novo .img-pop.news .pop-cat, body.pop-novo .hc-places span, body.pop-novo .map-chips :is(a, span) { border-radius: 99px; padding-left: 8px; padding-right: 8px; }
+body.pop-novo .img-pop button:not(.pop-close) { transition: transform .14s cubic-bezier(.2,.9,.3,1.3), background .18s, border-color .18s, box-shadow .18s, color .18s; }
+body.pop-novo .img-pop button:not(.pop-close):not(.gp-swap):active { transform: scale(.95); }
+body.pop-novo .gp-sum { background: linear-gradient(135deg, rgba(79,216,255,.1), rgba(0,0,0,.25)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+body.pop-novo .gp-qr img { border-radius: 9px; }
+body.pop-novo .gp-step { border-radius: 9px; transition: background .15s; }
+body.pop-novo .gp-steps { margin-bottom: 8px; }
+body.pop-novo .img-pop ::-webkit-scrollbar { width: 6px; } body.pop-novo .img-pop ::-webkit-scrollbar-thumb { border-radius: 99px; }
+/* linhas que ligam os cartões ao globo: mais suaves */
+body.pop-novo #popup-links line { stroke-linecap: round; stroke-dasharray: 1 6; stroke-width: 1.6; opacity: .55; }
+
+
+body.lite .panel { background: rgba(12,18,25,0.97); }
+body.lite #settings { background: rgba(10,16,22,0.99); }
+body.lite .pop-view::after, body.lite .pop-lock, body.lite #popup-links line,
+body.lite .dot, body.lite .log-cursor { animation: none; }
+body.lite .pop-view::after { display: none; }

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>{{ agent_name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- o visual fica separado em web/css/ (01_base.css … 10_memoria.css); o servidor entrega tudo junto, na ordem -->
+<link rel="stylesheet" href="/css/athena.css?v={{ v }}">
+</head>
+<body data-sistema="{{ 1 if sistema else 0 }}">
+<!-- modo anônimo: moldura na tela inteira (sempre visível, inclusive no "só a esfera") -->
+<div id="anon-frame" aria-hidden="true"><i class="af-c tl"></i><i class="af-c tr"></i><i class="af-c bl"></i><i class="af-c br"></i>
+  <div class="af-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.2c3.1-1.5 6.3-1.4 9.4.5 3.1-1.9 6.3-2 9.4-.5-.2 4.6-2 8-5.1 8-2.1 0-3-1.8-4.3-1.8s-2.2 1.8-4.3 1.8c-3.1 0-4.9-3.4-5.1-8z"/><path d="M6.6 11.2c.9-.8 2.3-.8 3.2 0M14.2 11.2c.9-.8 2.3-.8 3.2 0"/></svg><b>MODO ANÔNIMO</b><span>nada do Senhor sai daqui</span></div></div>
+<div id="anon-sweep" aria-hidden="true"></div>
+<!-- menus do seletor de modelo (ficam por cima de tudo) -->
+<div id="model-menu" class="mm" role="menu" aria-label="Modelo"></div>
+<div id="model-sub" class="mm mm-sub" role="menu"></div>
+
+<script>
+  if (location.protocol === 'file:') {
+    document.write(
+      '<div style="position:fixed;top:0;left:0;right:0;z-index:9999;' +
+      'background:#ff5b6e;color:#04121a;padding:14px 20px;' +
+      'font-family:sans-serif;font-weight:700;text-align:center;font-size:13px;">' +
+      '⚠️ Esta página precisa rodar pelo servidor. Abra um terminal na pasta do projeto, ' +
+      'rode <code>python web_ui.py</code> e acesse http://127.0.0.1:8080 — não abra este ' +
+      'arquivo .html diretamente.</div>'
+    );
+  }
+</script>
+
+<div id="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <h1 id="brand-title"></h1>
+    <span class="status-pill">Online</span>
+  </div>
+  <div class="center">
+    <span id="clock">--:--:--</span>
+    <span id="dateline">--</span>
+  </div>
+  <div class="right">
+    <div id="music-bar-slot"></div>
+    <button id="party-chip" onclick="setParty(false)" title="Encerrar o protocolo festa"><i></i>PROTOCOLO FESTA <b>[ENCERRAR]</b></button>
+    <span id="weather-pill">—</span>
+    <button class="icon-btn" id="news-btn" onclick="openBriefing(true)" title="Notícias de hoje">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+    </button>
+    <button class="icon-btn" id="toggle-left-btn" onclick="toggleCol('left')" title="Mostrar/ocultar painel esquerdo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+    </button>
+    <button class="icon-btn" id="toggle-right-btn" onclick="toggleCol('convo')" title="Mostrar/ocultar conversa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+    </button>
+    <button class="icon-btn" id="tor-btn" onclick="Tor.alternar()" title="Modo Tor: pesquisar e ler sites .onion" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2c0 2.6-6.2 4.6-6.2 9.9a6.2 6.2 0 0 0 12.4 0c0-5.3-6.2-7.3-6.2-9.9z"/><path d="M12 9.2c0 1.9-3 3.1-3 5.6a3 3 0 0 0 6 0c0-2.5-3-3.7-3-5.6z"/><path d="M12 4.2V2.2"/></svg>
+    </button>
+    <button class="icon-btn" id="anon-btn" onclick="Anon.alternar()" title="Modo anônimo: nada do Senhor sai daqui (Ctrl+Shift+X)" aria-pressed="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.2c3.1-1.5 6.3-1.4 9.4.5 3.1-1.9 6.3-2 9.4-.5-.2 4.6-2 8-5.1 8-2.1 0-3-1.8-4.3-1.8s-2.2 1.8-4.3 1.8c-3.1 0-4.9-3.4-5.1-8z"/><path d="M6.6 11.2c.9-.8 2.3-.8 3.2 0M14.2 11.2c.9-.8 2.3-.8 3.2 0"/></svg>
+    </button>
+    <button class="icon-btn" id="mem-btn" onclick="Memoria.open()" title="Memória: o que a Athena sabe sobre o Senhor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M9.5 3a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 9.2a3 3 0 0 0 .7 1.9A3 3 0 0 0 4 13a3 3 0 0 0 2.5 3A3 3 0 0 0 9.5 21a2.5 2.5 0 0 0 2.5-2.5V5.5A2.5 2.5 0 0 0 9.5 3z"/><path d="M14.5 3a3 3 0 0 1 3 3v.2a3 3 0 0 1 2.5 3 3 3 0 0 1-.7 1.9A3 3 0 0 1 20 13a3 3 0 0 1-2.5 3 3 3 0 0 1-3 5 2.5 2.5 0 0 1-2.5-2.5"/></svg>
+    </button>
+    <button class="icon-btn" id="arq-btn" onclick="Arquivos.lista()" title="Arquivos que a Athena criou">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+    </button>
+    <button class="icon-btn" id="gallery-btn" onclick="openGallery()" title="Galeria de imagens (G)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    </button>
+    <button class="icon-btn" onclick="toggleSettings()" title="Aparência">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="saver" aria-hidden="true">
+    <div id="sv-rings">
+    <svg viewBox="-260 -260 520 520" class="r1"><circle r="188" stroke-width="1" stroke-dasharray="2 6" opacity=".55"/></svg>
+    <svg viewBox="-260 -260 520 520" class="r2">
+      <path d="M 0 -206 A 206 206 0 0 1 178.4 -103" stroke-width="2.5" opacity=".9"/>
+      <path d="M 178.4 103 A 206 206 0 0 1 103 178.4" stroke-width="2.5" opacity=".6"/>
+      <path d="M -103 178.4 A 206 206 0 0 1 -206 0" stroke-width="2.5" opacity=".9"/>
+      <path d="M -178.4 -103 A 206 206 0 0 1 -103 -178.4" stroke-width="2.5" opacity=".45"/>
+    </svg>
+    <svg viewBox="-260 -260 520 520" class="r3" id="sv-ticks"></svg>
+    <svg viewBox="-260 -260 520 520" class="r4"><path d="M 0 -172 A 172 172 0 0 1 60 -161" stroke-width="3" opacity=".9"/><circle r="172" stroke-width=".6" opacity=".25"/></svg>
+  </div>
+  <div id="sv-drift">
+    <div class="sv-corner tl">ATHENA // STANDBY</div>
+    <div class="sv-corner tr" id="sv-sys"></div>
+    <div class="sv-corner bl" id="sv-music"></div>
+    <div class="sv-corner br sv-hint">MOVA O MOUSE PARA VOLTAR</div>
+    <div class="sv-panel left"><h4><span>PREVISÃO</span><span id="sv-city"></span></h4><div id="sv-fc"></div></div>
+    <div class="sv-panel right"><h4><span>TAREFAS</span><span id="sv-tcount"></span></h4><div id="sv-tasks"></div></div>
+    <div class="sv-center">
+      <div class="sv-greet" id="sv-greet"></div>
+      <div class="sv-clock" id="sv-clock">--:--</div>
+      <div class="sv-date" id="sv-date"></div>
+      <div class="sv-info" id="sv-info"></div>
+    </div>
+    <div class="sv-ticker" id="sv-ticker"></div>
+  </div>
+</div>
+
+<div id="bf-strip">
+  <div class="st-main">
+    <div class="st-top"><i></i><span id="st-date">BRIEFING</span></div>
+    <h2 id="st-hello"></h2>
+    <div class="st-sub" id="st-sub"></div>
+  </div>
+  <button class="st-all" onclick="openBriefing(true)">[ TODAS AS NOTÍCIAS ]</button>
+  <button class="st-x" onclick="closeStrip(true)" title="Fechar">✕</button>
+</div>
+
+<div id="briefing" role="dialog" aria-label="Notícias de hoje">
+  <i class="bf-corner tl"></i><i class="bf-corner tr"></i><i class="bf-corner bl"></i><i class="bf-corner br"></i>
+  <div class="bf-head"><span class="bf-live"><i></i><span id="bf-date">BRIEFING</span></span><button onclick="closeBriefing()" title="Fechar (Esc)">✕</button></div>
+  <div class="bf-greet"><h2 id="bf-hello"></h2><div class="bf-sub" id="bf-sub"></div></div>
+  <div class="bf-tabs" id="bf-tabs"></div>
+  <div class="bf-list" id="bf-list"><div class="bf-msg">CARREGANDO MANCHETES...</div></div>
+  <div class="bf-foot"><span id="bf-via"></span><button onclick="loadNews(true)">[ ATUALIZAR ]</button></div>
+</div>
+
+<div id="layout">
+
+  <!-- ===== left column ===== -->
+  <div class="col" id="left">
+    <div class="panel" data-panel-id="sistema">
+      <div class="panel-head">
+        <span>Sistema</span>
+        <div class="ph-actions">
+          <button onclick="loadStats()">⟳</button>
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="bar-row"><span>CPU</span><span class="val" id="cpu-val">—</span></div>
+        <div class="bar-track"><div class="bar-fill" id="cpu-bar"></div></div>
+        <div class="bar-row"><span>RAM</span><span class="val" id="ram-val">—</span></div>
+        <div class="bar-track"><div class="bar-fill" id="ram-bar"></div></div>
+        <div class="mini-stats">
+          <div class="mini-stat">CPU<b id="cpu-mini">—</b></div>
+          <div class="mini-stat">Memória<b id="ram-mini">—</b></div>
+          <div class="mini-stat">Disco<b id="disk-mini">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel-id="clima">
+      <div class="panel-head">
+        <span>Clima</span>
+        <div class="ph-actions">
+          <button onclick="loadWeather()">⟳</button>
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="weather-top">
+          <div>
+            <div class="weather-temp" id="w-temp">—</div>
+            <div class="weather-loc" id="w-loc">{{ weather_city or 'não configurado' }}</div>
+          </div>
+          <div class="weather-icon" id="w-icon">🌡️</div>
+        </div>
+        <div class="weather-desc" id="w-desc">—</div>
+        <div class="mini-stats" style="margin-top:10px">
+          <div class="mini-stat">Umidade<b id="w-hum">—</b></div>
+          <div class="mini-stat">Vento<b id="w-wind">—</b></div>
+          <div class="mini-stat">Sensação<b id="w-feels">—</b></div>
+        </div>
+        <div class="forecast" id="w-forecast"></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel-id="atividade">
+      <div class="panel-head">
+        <span>Atividade</span>
+        <div class="ph-actions">
+          <button onclick="clearLog()" title="Limpar log">⌫</button>
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="activity-log"><div class="log-line" id="log-cursor-line"><span class="log-cursor">▌</span></div></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel-id="cotacoes">
+      <div class="panel-head">
+        <span>Cotações</span>
+        <div class="ph-actions">
+          <button onclick="qTab === 'b3' ? loadStocks(true) : qTab === 'econ' ? loadEconomy(true) : loadQuotes(true)">⟳</button>
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="q-tabs"><button data-t="fx">MOEDAS</button><button data-t="b3">BOLSA</button><button data-t="econ">ECONOMIA</button></div>
+        <div id="quotes-list"><div class="q-foot" style="text-align:left">carregando...</div></div>
+        <div id="stocks-list" style="display:none"></div>
+        <div id="econ-list" style="display:none"></div>
+        <div class="q-foot" id="quotes-foot"></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel-id="tarefas">
+      <div class="panel-head">
+        <span>Tarefas<span class="ph-count" id="task-count" hidden></span></span>
+        <div class="ph-actions">
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form class="task-add" onsubmit="event.preventDefault(); addTaskFromInput();">
+          <input id="task-input" placeholder="Nova tarefa..." maxlength="200" autocomplete="off" />
+          <button type="submit" title="Adicionar">+</button>
+        </form>
+        <div id="task-list"><div class="task-empty">carregando...</div></div>
+        <div class="task-foot" id="task-foot" hidden><span id="task-summary"></span><button onclick="clearDoneTasks()">limpar concluídas</button></div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel-id="sessao">
+      <div class="panel-head">
+        <span>Sessão</span>
+        <div class="ph-actions">
+          <button class="collapse-btn" onclick="togglePanel(this)">⌄</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="mini-stats">
+          <div class="mini-stat">Uptime<b id="uptime-val">—</b></div>
+          <div class="mini-stat">Comandos<b id="cmd-val">0</b></div>
+          <div class="mini-stat">Shell<b id="shell-val">{{ 'ON' if allow_shell else 'OFF' }}</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="resize-handle" id="handle-left"></div>
+
+  <!-- ===== center column ===== -->
+  <div class="col" id="center">
+    <div id="orb-wrap">
+      <canvas id="orb-canvas" width="460" height="460"></canvas>
+    </div>
+    <div id="orb-name"></div>
+    <div id="orb-status">Pronta</div>
+    <div id="mode-badge"><span id="mode-badge-t">Modo: Bom</span><span id="anon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8.2c3.1-1.5 6.3-1.4 9.4.5 3.1-1.9 6.3-2 9.4-.5-.2 4.6-2 8-5.1 8-2.1 0-3-1.8-4.3-1.8s-2.2 1.8-4.3 1.8c-3.1 0-4.9-3.4-5.1-8z"/><path d="M6.6 11.2c.9-.8 2.3-.8 3.2 0M14.2 11.2c.9-.8 2.3-.8 3.2 0"/></svg>Anônimo</span><span id="tor-badge" onclick="Tor.painel()" title="Modo Tor"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2c0 2.6-6.2 4.6-6.2 9.9a6.2 6.2 0 0 0 12.4 0c0-5.3-6.2-7.3-6.2-9.9z"/><path d="M12 9.2c0 1.9-3 3.1-3 5.6a3 3 0 0 0 6 0c0-2.5-3-3.7-3-5.6z"/><path d="M12 4.2V2.2"/></svg><b id="tor-badge-t">Tor</b><i id="tor-badge-bar"></i></span></div>
+
+    <div id="popup-layer"></div>
+
+    <div id="dock">
+      <button class="dock-btn" id="mic-btn" onclick="toggleMic()" title="Falar (atalho: Ctrl+Espaço)">
+        <span class="mic-ring"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button class="dock-btn" id="conv-btn" onclick="Conversa.alternar()" title="Modo conversa: falar com ela sem apertar nada · Ctrl+Shift+Espaço" aria-pressed="false">
+        <span class="conv-ring"></span><span class="conv-ring r2"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M4 12.5c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5-3.6 7.5-8 7.5c-1.2 0-2.3-.2-3.3-.6L5 20.5l1.1-3.4C4.8 15.8 4 14.2 4 12.5z"/><path class="cv-o" d="M9 11v3"/><path class="cv-o o2" d="M12 9.5v6"/><path class="cv-o o3" d="M15 11v3"/></svg>
+      </button>
+      <button class="dock-btn" onclick="focusInput()" title="Digitar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><rect x="2" y="6" width="20" height="12" rx="2.5"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/><line x1="7" y1="14" x2="17" y2="14"/></svg>
+      </button>
+      <button class="dock-btn" id="voz-btn" hidden title="Parar de falar (Esc)"><span class="voz-btn-ring"></span>
+        <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+      </button>
+    </div>
+    <div id="mic-hint"></div>
+  </div>
+
+  <div class="resize-handle" id="handle-right"></div>
+
+  <!-- ===== right column: conversation ===== -->
+  <div id="convo">
+    <div id="convo-head">
+      <h2>Conversa</h2>
+      <div class="head-actions">
+        <button onclick="resetChat()">Limpar</button>
+        <button onclick="extractConversation()">Exportar</button>
+      </div>
+    </div>
+    <div id="chat"></div>
+    <div id="composer">
+      <div id="attach-bar"></div>
+      <div id="input-row">
+        <input type="file" id="file-input" multiple hidden onchange="handleFiles(this.files); this.value='';" />
+        <button class="tool-btn" title="Anexar arquivo" onclick="document.getElementById('file-input').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <button class="tool-btn" id="web-btn" title="Pesquisar na web" onclick="toggleWeb()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </button>
+        <input id="input" autocomplete="off" placeholder="Digite uma mensagem..." onkeydown="if(event.key==='Enter')send(event)" />
+        <button id="send-btn" onclick="send(event)">➤</button>
+      </div>
+      <!-- seletor de modelo: o chip abre o menu (estilo Claude) -->
+      <div id="model-row">
+        <span class="mr-nota">A {{ agent_name }} pode cometer erros.</span>
+        <button id="model-chip" type="button" aria-haspopup="menu" aria-expanded="false" title="Escolher o modelo">
+          <span class="mc-nome" id="mc-nome">Automático</span><span class="mc-esf" id="mc-esf"></span>
+          <svg class="mc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== player de música (o player fica sempre aqui; só a posição acompanha cada formato) ===== -->
+<div id="music-frame"></div>
+<div class="drop-zone" id="dz-left">Soltar: painel</div>
+<div class="drop-zone" id="dz-top">Soltar: barra</div>
+
+<!-- ===== lightbox das imagens ===== -->
+<div id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <div class="lb-card">
+    <div class="lb-head"><span id="lb-id">IMG_00 // VISUALIZAÇÃO</span><span id="lb-dim"></span></div>
+    <img id="lb-img" alt="" />
+    <div class="lb-info">
+      <span class="lb-title" id="lb-title"></span>
+      <a id="lb-link" href="#" target="_blank" rel="noopener noreferrer">[ ABRIR FONTE ]</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== galeria de imagens ===== -->
+<div id="gallery" onclick="if(event.target===this)closeGallery()">
+  <div class="gal-box" id="gal-box">
+    <div class="gal-head">
+      <div class="gal-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="6.5" width="23" height="19" rx="3.5"/><path d="M4.8 21.5l6.4-6.2a2 2 0 0 1 2.8 0l5.6 5.5"/><path d="M17.5 19l2.6-2.5a2 2 0 0 1 2.8 0l4.4 4.2"/>
+        <circle class="nd" cx="21.5" cy="11.8" r="1.9" fill="currentColor" stroke="none"/></svg></div>
+      <div class="gal-title"><h2>Galeria</h2><small id="gal-sub">IMAGENS CRIADAS PELA ATHENA</small></div>
+      <div class="gal-sp"></div>
+      <label class="gal-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input id="gal-search" placeholder="Buscar pela descrição…" autocomplete="off" spellcheck="false" /><kbd>/</kbd></label>
+      <button class="gal-x" onclick="closeGallery()" title="Fechar (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="gal-bar">
+      <div class="gal-tabs" id="gal-tabs"><i class="gal-pill"></i>
+        <button class="gal-tab on" data-f="all">Todas<em data-n="all">0</em></button>
+        <button class="gal-tab" data-f="gerada"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Geradas<em data-n="gerada">0</em></button>
+        <button class="gal-tab" data-f="editada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>Editadas<em data-n="editada">0</em></button>
+        <button class="gal-tab" data-f="fav"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.3l2.55 5.35 5.85.75-4.3 4.05 1.08 5.8L12 16.4l-5.18 2.85 1.08-5.8L3.6 9.4l5.85-.75z"/></svg>Favoritas<em data-n="fav">0</em></button>
+      </div>
+      <span class="gal-count" id="gal-count"></span>
+      <div class="gal-dens" id="gal-dens" title="Tamanho das miniaturas">
+        <button data-d="0" title="Miniaturas pequenas"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1.2"/><rect x="9.5" y="3" width="5" height="5" rx="1.2"/><rect x="16" y="3" width="5" height="5" rx="1.2"/><rect x="3" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="16" y="9.5" width="5" height="5" rx="1.2"/><rect x="3" y="16" width="5" height="5" rx="1.2"/><rect x="9.5" y="16" width="5" height="5" rx="1.2"/><rect x="16" y="16" width="5" height="5" rx="1.2"/></svg></button>
+        <button data-d="1" title="Miniaturas grandes"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.8"/></svg></button>
+      </div>
+    </div>
+    <div class="gal-grid" id="gal-grid"></div>
+  </div>
+
+  <!-- visualizador: a imagem grande, setas, tira de miniaturas e os detalhes ao lado -->
+  <div class="gal-view" id="gv">
+    <div class="gv-shade"></div>
+    <div class="gv-stage" id="gv-stage">
+      <canvas class="gv-bg" id="gv-bg1" width="36" height="24"></canvas><canvas class="gv-bg" id="gv-bg2" width="36" height="24"></canvas>
+      <div class="gv-top"><span class="gv-num" id="gv-num">01 / 01</span><span class="gv-hint" id="gv-hint">CLIQUE NA IMAGEM PARA AMPLIAR</span></div>
+      <div class="gv-frame" id="gv-frame"><div class="gv-zoom" id="gv-zoom"><img id="gv-lo" alt="" /><img id="gv-hi" alt="" /></div></div>
+      <button class="gv-nav prev" id="gv-prev" title="Anterior (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="gv-nav next" id="gv-next" title="Próxima (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="gv-strip" id="gv-strip"></div>
+    </div>
+    <aside class="gv-side" id="gv-side">
+      <div class="gv-shead"><span class="gal-tag" id="gv-tag"></span><time id="gv-when"></time>
+        <button class="gal-x gv-x" id="gv-x" title="Voltar para a galeria (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="gv-body" id="gv-body">
+        <div class="gv-lbl">DESCRIÇÃO</div>
+        <p class="gv-prompt" id="gv-prompt"></p>
+        <div class="gv-lbl">DETALHES</div>
+        <dl class="gv-meta" id="gv-meta"></dl>
+        <div class="gv-acts">
+          <button class="gv-act" data-a="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.3l2.55 5.35 5.85.75-4.3 4.05 1.08 5.8L12 16.4l-5.18 2.85 1.08-5.8L3.6 9.4l5.85-.75z"/></svg><span>Favoritar</span><kbd>F</kbd></button>
+          <button class="gv-act" data-a="editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg><span>Editar esta foto</span><kbd>E</kbd></button>
+          <button class="gv-act" data-a="usar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Gerar outra com esta descrição</span></button>
+          <button class="gv-act" data-a="copiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg><span>Copiar descrição</span></button>
+          <button class="gv-act" data-a="baixar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg><span>Baixar imagem</span></button>
+          <button class="gv-act danger" data-a="apagar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.5 7l.9 12a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9l.9-12"/></svg><span>Apagar</span></button>
+        </div>
+      </div>
+      <div class="gv-keys"><kbd>←</kbd><kbd>→</kbd> navegar <i></i> <kbd>F</kbd> favoritar <i></i> <kbd>Esc</kbd> voltar</div>
+    </aside>
+  </div>
+</div>
+
+<div id="memoria" onclick="if(event.target===this)Memoria.close()">
+  <div class="mem-box">
+    <div class="mem-head">
+      <div class="mem-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12.5 5a4 4 0 0 0-4 4v.3A4 4 0 0 0 5.3 13a4 4 0 0 0 .9 2.5A4 4 0 0 0 5.3 18a4 4 0 0 0 3.2 3.9A4 4 0 0 0 12.5 27 3.3 3.3 0 0 0 16 23.7V8.3A3.3 3.3 0 0 0 12.5 5z"/>
+        <path d="M19.5 5a4 4 0 0 1 4 4v.3a4 4 0 0 1 3.2 3.7 4 4 0 0 1-.9 2.5 4 4 0 0 1 .9 2.5 4 4 0 0 1-3.2 3.9 4 4 0 0 1-4 5.1 3.3 3.3 0 0 1-3.5-3.3"/>
+        <circle class="nd" cx="10.5" cy="12" r="1.3" fill="currentColor"/><circle class="nd" cx="21.5" cy="11.5" r="1.3" fill="currentColor"/>
+        <circle class="nd" cx="11" cy="19.5" r="1.3" fill="currentColor"/><circle class="nd" cx="21" cy="19" r="1.3" fill="currentColor"/></svg></div>
+      <div class="mem-title"><h2>Memória</h2><small>O QUE A ATHENA SABE SOBRE O SENHOR</small></div>
+      <div class="mem-sp"></div>
+      <div class="mem-learn" id="mem-learn" onclick="Memoria.toggleLearn()" title="Aprender sozinha com as conversas"><span>Aprendendo</span><b id="mem-learn-st">LIGADO</b><div class="switch on" id="sw-mem"></div></div>
+      <button class="mem-x" onclick="Memoria.close()" title="Fechar (Esc)">✕</button>
+    </div>
+    <div class="mem-stats">
+      <div class="mem-stat"><b id="mem-n-f">0</b><span>detalhes</span></div>
+      <div class="mem-stat"><b id="mem-n-d">0</b><span>lembranças</span></div>
+      <div class="mem-stat"><b id="mem-n-s">—</b><span>conhece o Senhor há</span></div>
+      <div class="mem-stat mem-mix"><div class="mem-mixbar" id="mem-mix"></div><div class="mem-mixleg" id="mem-mixleg">—</div></div>
+    </div>
+    <div class="mem-bar">
+      <div class="mem-tabs" id="mem-tabs"><span class="mem-pill"></span><button class="on" data-t="fatos">Detalhes</button><button data-t="habitos">Hábitos</button><button data-t="padroes">Padrões</button><button data-t="diario">Diário</button></div>
+      <label class="mem-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="mem-q" placeholder="Procurar no que ela sabe..." autocomplete="off" /></label>
+    </div>
+    <div class="mem-chips" id="mem-chips"></div>
+    <div class="mem-body" id="mem-body"></div>
+    <div class="mem-undo" id="mem-undo"><span id="mem-undo-t"></span><button onclick="Memoria.undo()">DESFAZER</button></div>
+    <div class="mem-add">
+      <input id="mem-new" maxlength="220" placeholder="Ensinar algo novo à Athena (ex.: odeio café frio)" autocomplete="off" />
+      <select id="mem-new-cat"></select>
+      <button onclick="Memoria.add()">Ensinar</button>
+    </div>
+    <div class="mem-foot"><span id="mem-foot-t">Tudo fica guardado só no seu PC.</span><span class="sp"></span>
+      <button onclick="location.href='/api/memoria/exportar'">⤓ EXPORTAR</button>
+      <button class="danger" id="mem-wipe" onclick="Memoria.wipe(this)">APAGAR TUDO</button></div>
+  </div>
+</div>
+<div id="mem-toast"><div class="ic" id="mem-toast-ic">🧠</div><div style="min-width:0"><small id="mem-toast-s">A ATHENA APRENDEU</small><p id="mem-toast-t"></p></div><button class="tb" id="mem-toast-b" hidden></button></div>
+
+<div id="voz" onclick="if(event.target===this)Voz.fechar()">
+  <div class="voz-box">
+    <div class="voz-head">
+      <div class="voz-ic"><span class="voz-eq"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="voz-title"><h2>Voz da Athena</h2><small>ESCOLHA COMO ELA FALA COM O SENHOR</small></div>
+      <div class="voz-sp"></div>
+      <button class="voz-x" onclick="Voz.fechar()" title="Fechar (Esc)">✕</button>
+    </div>
+    <div class="voz-corpo">
+      <div class="voz-lista" id="voz-lista"></div>
+      <div class="voz-lado">
+        <div class="voz-palco">
+          <canvas id="voz-orbe" width="200" height="200"></canvas>
+          <div class="voz-escolhida"><b id="voz-n">—</b><small id="voz-d"></small></div>
+        </div>
+        <div class="voz-fr">
+          <input id="voz-frase" maxlength="300" autocomplete="off" placeholder="Escreva o que ela deve falar..." />
+          <button id="voz-sorte" title="Outra frase">↻</button>
+        </div>
+        <div class="voz-sl">
+          <label><span>Tom</span><em id="voz-tom-v">0</em></label>
+          <input type="range" id="voz-tom" min="-5" max="5" step="1" />
+          <div class="voz-sl-l"><span>mais grave</span><span>mais agudo</span></div>
+        </div>
+        <div class="voz-sl">
+          <label><span>Velocidade</span><em id="voz-vel-v">100%</em></label>
+          <input type="range" id="voz-vel" min="70" max="140" step="2" />
+          <div class="voz-sl-l"><span>calma</span><span>rápida</span></div>
+        </div>
+        <div class="voz-sl" id="voz-filtro-l">
+          <label><span>Filtro IA</span><em id="voz-filtro-v">0%</em></label>
+          <input type="range" id="voz-filtro" min="0" max="100" step="1" />
+          <div class="voz-sl-l"><span>humana</span><span>IA total</span></div>
+        </div>
+        <div class="switch-row voz-resp" onclick="Voz.setResponder(!Voz.cfg.falar_respostas)">
+          <div><div class="sw-text">Falar as respostas no chat</div><div class="sw-sub">a esfera pulsa com a voz · Esc ou ⏹ para calar</div></div>
+          <div class="switch" id="sw-voz-resp2"></div>
+        </div>
+        <div class="voz-acoes">
+          <button class="voz-ouvir" id="voz-ouvir"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>OUVIR</button>
+          <button class="voz-usar" id="voz-usar">USAR ESTA VOZ</button>
+        </div>
+        <div class="voz-erro" id="voz-erro"></div>
+      </div>
+    </div>
+    <div class="voz-foot"><span id="voz-atual"></span><span class="sp"></span><button id="voz-restaurar">↺ TOM, VELOCIDADE E FILTRO PADRÃO</button></div>
+  </div>
+</div>
+
+<div id="settings">
+  <button class="close-settings" onclick="toggleSettings()">✕</button>
+  {% if sistema %}
+  <h3>Athena System</h3>
+  <div class="mode-hint">A {{ agent_name }} é o sistema deste PC. Também por voz: "desliga o PC", "reinicia daqui a 10 minutos".</div>
+  <div class="sis-energia">
+    <button type="button" onclick="Sistema.energia({acao:'reiniciar'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Reiniciar</span></button>
+    <button type="button" class="sis-deslig" onclick="Sistema.energia({acao:'desligar'})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg><span>Desligar</span></button>
+  </div>
+  <div class="mode-hint sis-atalhos">Atalhos: <b>Alt+Tab</b> troca de janela · <b>Super+A</b> volta para a {{ agent_name }} · <b>Super+B</b> Firefox · <b>Super+T</b> terminal · <b>Super+E</b> arquivos</div>
+  <h3 style="margin-top:22px">Modo</h3>
+  {% else %}
+  <h3>Modo</h3>
+  {% endif %}
+  <div class="mode-row">
+    <button class="mode-btn" data-mode="bom" onclick="setMode('bom')">Bom</button>
+    <button class="mode-btn" data-mode="medio" onclick="setMode('medio')">Médio</button>
+    <button class="mode-btn" data-mode="evil" onclick="setMode('evil')">Evil</button>
+  </div>
+  <div class="mode-hint">Cada modo muda a cor, a esfera e o jeito de falar da {{ agent_name }}. Ela continua te ajudando do mesmo jeito em todos.</div>
+
+  <h3 style="margin-top:22px">Imagens</h3>
+  <div class="set-field">
+    <label for="img-gerador">Gerador de imagens</label>
+    <div class="sw-sub" id="img-gerador-sub">Carregando…</div>
+    <select id="img-gerador" onchange="Imagens.ajustar(this.value)"></select>
+  </div>
+  <div class="mode-hint">Edição de fotos: no modo Evil, os 11 estilos; nos outros modos, "Melhorar nitidez" e "Ampliar 2K". Anexe, arraste ou cole (Ctrl+V) uma foto para abrir o editor.</div>
+
+  <h3 style="margin-top:22px" id="set-tor">Modo Tor</h3>
+  <div class="switch-row" onclick="Tor.alternar()">
+    <div><div class="sw-text">Modo Tor</div><div class="sw-sub">A {{ agent_name }} pesquisa e lê sites .onion sem o Tor Browser. Só texto; imagens só com o seu clique</div></div>
+    <div class="switch" id="sw-tor"></div>
+  </div>
+  <div class="tor-est" id="tor-est"><div class="te-l"><b id="tor-est-t">Desligado</b><span id="tor-est-d">Na primeira vez, baixa o Tor oficial (uns 20 MB) para dados/tor/.</span></div><div class="te-bar"><i id="tor-est-bar"></i></div></div>
+  <div class="set-field">
+    <label>Buscadores e sites salvos</label>
+    <div class="sw-sub">Guarde um link com um nome e peça "pesquisa tal coisa no torch". O Ahmia já vem pronto.</div>
+    <div id="tor-favs"></div>
+    <div class="tor-fav-novo"><input id="tor-fav-nome" placeholder="nome (ex.: torch)" maxlength="30" autocomplete="off"><input id="tor-fav-link" placeholder="link .onion" autocomplete="off"><button type="button" onclick="Tor.salvarFav()">Salvar</button></div>
+  </div>
+  <div class="set-field">
+    <label>Logins abertos e downloads</label>
+    <div class="sw-sub">Os cookies de login ficam só na memória e somem ao desligar o Modo Tor. Os arquivos que o Senhor confirmar vão para dados/tor/downloads.</div>
+    <div id="tor-sess"></div>
+    <div class="tor-fav-novo tor-acoes"><button type="button" onclick="Tor.esquecerTudo()">Esquecer logins</button><button type="button" onclick="Tor.abrePasta()">Abrir downloads</button></div>
+  </div>
+  <div class="anon-lista">
+    <div class="al-t">Como funciona</div>
+    <ul class="al-ok">
+      <li>O site .onion vê a rede Tor, não o seu IP</li>
+      <li>Login, captcha e formulários: o Senhor preenche no leitor e vai direto para o site; a IA nunca vê o que o Senhor digita</li>
+      <li>Downloads só com a sua confirmação; a {{ agent_name }} nunca abre os arquivos baixados</li>
+      <li>Só texto: nenhum script das páginas roda aqui</li>
+      <li>Imagens ficam trancadas: só baixam com o seu clique, para a memória (nada no disco, nada na galeria)</li>
+      <li>Site lento ou caminho ruim: ela espera e tenta por outro caminho antes de desistir</li>
+    </ul>
+    <div class="al-t">O que o Tor não esconde</div>
+    <ul class="al-no">
+      <li>A IA que responde (Groq, OpenRouter…) lê o seu pedido e o texto das páginas</li>
+      <li>O seu provedor de internet vê que o Senhor usa o Tor (não o que acessa)</li>
+      <li>Os endereços de abuso infantil da lista pública do Ahmia nunca são abertos. Os outros filtros são seus: dados/tor/filtros.py</li>
+    </ul>
+  </div>
+
+  <h3 style="margin-top:22px">Modo anônimo</h3>
+  <div class="switch-row" onclick="Anon.alternar()">
+    <div><div class="sw-text">Modo anônimo</div><div class="sw-sub">A {{ agent_name }} conversa sem entregar nada do que sabe sobre o Senhor (atalho: Ctrl+Shift+X)</div></div>
+    <div class="switch" id="sw-anon"></div>
+  </div>
+  <div class="set-field">
+    <label for="anon-prov">Cérebro do modo anônimo</label>
+    <div class="sw-sub" id="anon-prov-sub">Carregando…</div>
+    <select id="anon-prov" onchange="Anon.ajustar({ provedor: this.value })"></select>
+  </div>
+  <div class="set-field">
+    <label for="anon-ini">Ao abrir a {{ agent_name }}</label>
+    <select id="anon-ini" onchange="Anon.ajustar({ iniciar: this.value })">
+      <option value="desligado">Começa desligado</option>
+      <option value="ligado">Começa sempre ligado</option>
+      <option value="lembrar">Lembra como estava</option>
+    </select>
+  </div>
+  <div class="anon-lista">
+    <div class="al-t">Com ele ligado, nada disso sai</div>
+    <ul class="al-ok">
+      <li>A memória: fatos, hábitos e padrões</li>
+      <li>O seu nome, a sua cidade e o perfil</li>
+      <li>As conversas de antes (a anônima tem um histórico só dela)</li>
+      <li>O aprendizado: a memória e os padrões ficam pausados</li>
+      <li>Nada fica guardado: a conversa some ao desligar, o áudio das respostas não vai para o cache e as imagens geradas não vão para a galeria</li>
+    </ul>
+    <div class="al-t">O que ainda sai</div>
+    <ul class="al-no">
+      <li>O que o Senhor digitar ou falar: se escrever o próprio nome, ele vai junto</li>
+      <li>O seu IP: o provedor vê de onde veio o pedido</li>
+      <li>As vozes online (Microsoft) recebem o texto da resposta, e a transcrição do microfone recebe o áudio</li>
+    </ul>
+  </div>
+
+  <h3 style="margin-top:22px">Desempenho</h3>
+  <div class="switch-row" onclick="setLite(!liteOn)">
+    <div><div class="sw-text">Modo leve</div><div class="sw-sub">Menos efeitos e animações a 30 quadros por segundo</div></div>
+    <div class="switch" id="sw-lite"></div>
+  </div>
+  <div class="set-field">
+    <label for="anim-fps">Fluidez das animações</label>
+    <div class="sw-sub" id="anim-fps-sub">Medindo o monitor…</div>
+    <select id="anim-fps" onchange="Fluid.set(this.value)">
+      <option value="auto">Automática · acompanha o monitor (até 144 Hz)</option>
+      <option value="60">No máximo 60 quadros por segundo</option>
+    </select>
+  </div>
+
+  <h3 style="margin-top:22px">Notícias</h3>
+  <div class="switch-row" onclick="setBriefingAuto(!briefingAuto)">
+    <div><div class="sw-text">Briefing ao abrir</div><div class="sw-sub">6 segundos depois de abrir a Athena, ela te cumprimenta e mostra os destaques do dia em cartões ao redor da esfera</div></div>
+    <div class="switch" id="sw-briefing"></div>
+  </div>
+
+  <h3 style="margin-top:22px">Cérebro Athena</h3>
+  <div class="set-field">
+    <label for="brain-mode">Animações no globo</label>
+    <div class="sw-sub">Quando a pergunta fica melhor no globo (lugares, rotas, rankings, história...), a Athena monta sozinha uma apresentação</div>
+    <select id="brain-mode" onchange="setBrainMode(this.value)">
+      <option value="auto">Automático (ela decide)</option>
+      <option value="ask">Só quando eu pedir ("mostra no globo")</option>
+      <option value="off">Desligado</option>
+    </select>
+  </div>
+  <div class="switch-row" onclick="setNarrate(!narrOn())">
+    <div><div class="sw-text">Narração por voz</div><div class="sw-sub">A Athena lê as legendas da apresentação em voz alta (atalho: V)</div></div>
+    <div class="switch" id="sw-narrate"></div>
+  </div>
+  <div class="sw-sub" id="narr-engine" style="margin-top:8px;font-size:10px"></div>
+
+  <h3 style="margin-top:22px">Voz da Athena</h3>
+  <div class="voz-set" onclick="Voz.abrir()">
+    <div class="voz-set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 8v8"/><path d="M20 11v2"/></svg></div>
+    <div class="voz-set-t"><b id="voz-set-nome">—</b><small id="voz-set-det"></small></div>
+    <span class="voz-set-go">PROVADOR ›</span>
+  </div>
+  <div class="switch-row" onclick="Voz.setResponder(!Voz.cfg.falar_respostas)">
+    <div><div class="sw-text">Falar as respostas</div><div class="sw-sub">Ela lê em voz alta o que responde no chat, e a esfera pulsa com a voz (Esc ou ⏹ para calar)</div></div>
+    <div class="switch" id="sw-voz-resp"></div>
+  </div>
+
+  <h3 style="margin-top:22px" id="set-jeito">Jeito da Athena</h3>
+  <div class="set-field">
+    <label>Quanto ela puxa conversa</label>
+    <div class="sw-sub">Ela fala sozinha, por voz, quando tem um motivo de verdade. Nunca por cima do Senhor e nada aparece no chat. "Fica quieta" e "pode falar" funcionam a qualquer hora.</div>
+    <div class="tg-niveis" id="tg-niveis" role="radiogroup" aria-label="Quanto ela puxa conversa"></div>
+    <div class="tg-desc" id="tg-desc"></div>
+  </div>
+  <div class="switch-row" id="tg-sil-row">
+    <div><div class="sw-text">Horário de silêncio</div><div class="sw-sub">Nesse horário ela não puxa assunto (nem os avisos)</div></div>
+    <div class="switch" id="sw-tg-sil"></div>
+  </div>
+  <div class="tg-horas" id="tg-horas"><span>das</span><select id="tg-de" aria-label="Começo do silêncio"></select><span>às</span><select id="tg-ate" aria-label="Fim do silêncio"></select></div>
+  <div class="set-field">
+    <label>Assuntos que ela pode puxar</label>
+    <div class="tg-assuntos" id="tg-assuntos"></div>
+  </div>
+  <button type="button" class="tg-teste" id="tg-teste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 8v8"/><path d="M20 11v2"/></svg><span>Ouvir ela puxar assunto agora</span></button>
+
+  <h3 style="margin-top:22px">Gerente</h3>
+  <div class="switch-row" onclick="setGerente(!gerenteOn())">
+    <div><div class="sw-text">Entender pedidos de qualquer jeito</div><div class="sw-sub">Quando a frase foge do padrão ("que avião tá em cima de Manaus?"), o Gerente descobre a ferramenta certa. Na dúvida, pergunta com botões</div></div>
+    <div class="switch" id="sw-gerente"></div>
+  </div>
+
+  <h3 style="margin-top:22px">Clima</h3>
+  <div class="switch-row" onclick="setRainAlert(!rainAlertOn())">
+    <div><div class="sw-text">Alerta de chuva</div><div class="sw-sub">Avisa antes de chover na sua cidade (WEATHER_CITY), com o tempo que falta e se vem com raios</div></div>
+    <div class="switch" id="sw-rain"></div>
+  </div>
+
+  <h3 style="margin-top:22px">Voos ao vivo</h3>
+  <div class="set-field">
+    <label for="flights-view">Visão dos aviões</label>
+    <select id="flights-view" onchange="setFlightsView(this.value)">
+      <option value="ask">Perguntar no chat</option>
+      <option value="globe">🌍 Globo gigante</option>
+      <option value="map">🗺️ Mapa + globo (estilo ISS)</option>
+    </select>
+  </div>
+
+  <h3 style="margin-top:22px">GPS</h3>
+  <div class="set-field">
+    <label for="gps-loc-in">📍 Minha localização</label>
+    <div class="sw-sub">De onde as rotas saem quando você não diz a partida ("como chego no shopping?"). Fica salva só neste computador.</div>
+    <div class="gps-loc-row"><input id="gps-loc-in" placeholder="Ex.: Rua do Futuro, 77, Graças, Recife" onkeydown="if (event.key === 'Enter') gpsSetAddress()"><button onclick="gpsSetAddress()">Salvar</button></div>
+    <button class="gps-loc-br" onclick="gpsUseBrowser()">◎ Usar a localização do navegador</button>
+    <div class="sw-sub" id="gps-loc-now"></div>
+    <button class="gps-loc-x" onclick="gpsSaveLoc(null)">apagar a localização</button>
+  </div>
+
+  <div class="set-field" id="mapa-cfg" style="margin-top:18px"></div>
+
+  <h3 style="margin-top:22px">Música</h3>
+  <div class="set-field">
+    <label for="music-src">Tocar músicas no</label>
+    <div class="sw-sub" id="music-src-sub">Quando você pede uma música sem dizer onde ("toca Numb")</div>
+    <select id="music-src" onchange="setMusicSource(this.value)">
+      <option value="ask">Perguntar sempre (YouTube ou Spotify)</option>
+      <option value="youtube">YouTube</option>
+      <option value="spotify">Spotify</option>
+    </select>
+  </div>
+
+  <h3 style="margin-top:22px">Protocolos</h3>
+  <div class="set-field">
+    <label for="party-query">Música da festa</label>
+    <div class="sw-sub">O que tocar no "protocolo festa" (nome de música, artista ou playlist)</div>
+    <input id="party-query" maxlength="80" onchange="setPartyQuery(this.value)" />
+  </div>
+  <div class="set-field">
+    <label for="saver-min">Descanso de tela</label>
+    <div class="sw-sub">Depois de quanto tempo parado a esfera toma a tela (ou diga "descanso de tela")</div>
+    <select id="saver-min" onchange="setSaverMin(+this.value)">
+      <option value="0">Desligado</option><option value="1">1 minuto</option><option value="2">2 minutos</option>
+      <option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option>
+    </select>
+  </div>
+
+  <h3 style="margin-top:22px">Voz</h3>
+  <div class="switch-row" onclick="setVoiceAuto(!voiceAuto)">
+    <div><div class="sw-text">Enviar sozinho</div><div class="sw-sub">Quando você para de falar, a mensagem já vai (desligado: o texto fica na caixa para revisar)</div></div>
+    <div class="switch" id="sw-voice-auto"></div>
+  </div>
+  <div class="sw-sub" id="voice-engine" style="margin-top:8px;font-size:10px"></div>
+
+  <h3 style="margin-top:22px">Memória</h3>
+  <div class="switch-row" onclick="Memoria.toggleLearn()">
+    <div><div class="sw-text">Aprender sobre o Senhor</div><div class="sw-sub" id="mem-set-sub">Ela guarda os detalhes das conversas, até os pequenos</div></div>
+    <div class="switch on" id="sw-mem2"></div>
+  </div>
+  <div class="set-field"><button class="mem-open-btn" onclick="toggleSettings(); Memoria.open()">🧠 Ver o que a Athena sabe sobre mim</button></div>
+  <h3 style="margin-top:22px">Aparência</h3>
+  <div class="set-field">
+    <label for="pop-style">Estilo dos cartões</label>
+    <div class="sw-sub">Os cartões que abrem sobre o globo: fotos, notícias, clima, GPS, voos, ISS…</div>
+    <select id="pop-style" onchange="setPopStyle(this.value)">
+      <option value="novo">Novo · cantos arredondados e entrada suave</option>
+      <option value="classico">Clássico · cantos retos com marcadores</option>
+    </select>
+  </div>
+  <div class="set-field">
+    <label for="orb-visual">Centro da tela</label>
+    <div class="sw-sub">Só a esfera: sem o nome, o status e os botões. Clique na esfera para falar com ela (ou Ctrl+Espaço); clique de novo enquanto ela fala para calar</div>
+    <select id="orb-visual" onchange="setOrbVisual(this.value)">
+      <option value="completo">Completo · nome, status e botões</option>
+      <option value="esfera">Só a esfera</option>
+    </select>
+  </div>
+  <span class="settings-label">Cor de destaque</span>
+  <div class="swatches" id="swatches"></div>
+  <span class="settings-label">Cor personalizada</span>
+  <input type="color" id="custom-color" value="#4fd8ff" onchange="setAccent(this.value)" />
+
+  <span class="settings-label">Status</span>
+  <div class="mini-stats" style="margin-top:8px">
+    <div class="mini-stat">Backend<b id="settings-agent-name"></b></div>
+    <div class="mini-stat">Shell<b>{{ 'ON' if allow_shell else 'OFF' }}</b></div>
+  </div>
+</div>
+
+<script>
+  // valores que vêm do servidor (.env); todo o resto do código fica em web/js/
+  const allowShell = {{ 'true' if allow_shell else 'false' }};
+  const agentName = "{{ agent_name }}";
+  const weatherCity = "{{ weather_city }}";
+  const SPOTIFY_ON = {{ 'true' if spotify_enabled else 'false' }};
+  const CARTO_KEY = "{{ carto_key }}";
+</script>
+<!-- o código fica separado em web/js/ (01_base.js … 15_extras.js); o servidor entrega tudo junto, na ordem -->
+<script src="/js/athena.js?v={{ v }}"></script>
+<script src="/static/js/athena_mapa.js?v={{ v }}" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Athena OS: o servidor da Athena (se cair, liga de novo).
+exec 9>"$HOME/.cache/athena-servidor.trava"; flock -n 9 || exit 0
+cd "$HOME/athena" || exit 1
+LOG="$HOME/.cache/athena.log"
+while true; do
+  [ -f "$LOG" ] && [ "$(stat -c%s "$LOG")" -gt 5000000 ] && mv -f "$LOG" "$LOG.1"
+  echo "=== $(date '+%d/%m %H:%M:%S') ligando a Athena" >>"$LOG"
+  /opt/athena-venv/bin/python web_ui.py >>"$LOG" 2>&1 || true
+  echo "=== $(date '+%d/%m %H:%M:%S') a Athena parou; religando em 2 s" >>"$LOG"
+  sleep 2
+done

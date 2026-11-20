@@ -1,0 +1,163 @@
+/* Athena · voz: Provador de vozes, botão "falando" e o cartão nas Configurações */
+
+/* ================= PROVADOR DE VOZES ================= */
+#voz { position: fixed; inset: 0; z-index: 63; display: none; align-items: center; justify-content: center;
+  background: rgba(2,7,11,.86); will-change: opacity; }
+#voz.open { display: flex; }
+body.lite #voz { background: rgba(1,4,7,.92); }
+/* com o Provador aberto, as animações da página por trás ficam paradas (ninguém está vendo) */
+body.voz-aberta *:not(#voz):not(#voz *):not(#settings):not(#settings *) { animation-play-state: paused !important; }
+.voz-box { position: relative; width: min(1000px, calc(100% - 40px)); height: min(720px, calc(100% - 48px)); display: flex; flex-direction: column;
+  border-radius: 22px; overflow: hidden; border: 1px solid var(--accent-dim); will-change: transform, opacity; contain: layout paint;
+  background: radial-gradient(120% 220px at 50% -70px, var(--accent-glow), transparent 70%), linear-gradient(180deg, rgba(11,18,25,.97), rgba(3,7,11,.98));
+  box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 40px var(--accent-glow), 0 30px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.07); }
+.voz-box::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent), #fff, var(--accent), transparent); box-shadow: 0 0 14px var(--accent); }
+
+.voz-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px 14px; }
+.voz-ic { position: relative; width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 25%, transparent), rgba(0,0,0,.2) 70%); box-shadow: 0 0 0 1px var(--accent-dim), 0 0 22px var(--accent-glow); }
+.voz-eq { display: flex; align-items: center; gap: 3px; height: 24px; filter: drop-shadow(0 0 5px var(--accent)); }
+/* barrinhas do equalizador: só transform (a placa de vídeo anima, sem recalcular a página) */
+.voz-eq i { display: block; width: 3px; height: 22px; border-radius: 3px; background: var(--accent); transform: scaleY(.5);
+  animation: vozBar 1.1s ease-in-out infinite; will-change: transform; }
+.voz-eq i:nth-child(1) { height: 8px; animation-delay: -.9s; } .voz-eq i:nth-child(2) { height: 15px; animation-delay: -.25s; }
+.voz-eq i:nth-child(3) { animation-delay: -.5s; } .voz-eq i:nth-child(4) { height: 14px; animation-delay: -.75s; }
+.voz-eq i:nth-child(5) { height: 7px; animation-delay: -.1s; }
+@keyframes vozBar { 0%, 100% { transform: scaleY(.5); } 50% { transform: scaleY(1); } }
+body.lite .voz-eq i { animation: none; }
+.voz-title h2 { margin: 0; font: 700 23px 'Rajdhani', sans-serif; letter-spacing: 1px; color: var(--text); }
+.voz-title small { display: block; font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2.2px; color: var(--accent); margin-top: 1px; }
+.voz-sp { flex: 1; }
+.voz-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: var(--muted); cursor: pointer;
+  font-size: 15px; display: grid; place-items: center; transition: transform .2s cubic-bezier(.3,1.5,.5,1), color .15s, background-color .15s; }
+.voz-x:hover { transform: rotate(90deg) scale(1.08); color: #fff; background: rgba(255,80,80,.16); }
+
+.voz-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; padding: 0 22px 14px; }
+
+/* ---- lista de vozes */
+.voz-lista { min-height: 0; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--accent-dim) transparent; contain: content; }
+.voz-grupo { margin-bottom: 14px; }
+.voz-gt { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 6px; }
+.voz-gt b { font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; white-space: nowrap; }
+.voz-gt span { font: 600 11px 'Rajdhani', sans-serif; color: var(--muted); letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voz-gt::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent-dim), transparent); align-self: center; min-width: 20px; }
+.voz-item { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 12px; margin: 6px 0; border-radius: 13px; cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent), rgba(255,255,255,.015) 60%); border: 1px solid rgba(255,255,255,.06);
+  transition: border-color .18s, background-color .18s, box-shadow .2s; }
+.voz-item:hover { border-color: var(--accent-dim); }
+.voz-item.on { border-color: var(--accent); background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 3%, transparent) 70%); box-shadow: 0 0 18px var(--accent-glow); }
+.voz-item.off { opacity: .42; cursor: not-allowed; }
+.voz-item.in { animation: vozIn .5s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(var(--i) * 28ms); }
+@keyframes vozIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+.voz-radio { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--muted); position: relative; transition: border-color .2s; }
+.voz-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent);
+  transform: scale(0); transition: transform .32s cubic-bezier(.3,1.6,.5,1); }
+.voz-item.on .voz-radio { border-color: var(--accent); }
+.voz-item.on .voz-radio::after { transform: scale(1); }
+.voz-txt { flex: 1; min-width: 0; }
+.voz-txt b { display: block; font: 700 15.5px 'Rajdhani', sans-serif; color: var(--text); letter-spacing: .3px; }
+.voz-txt b i { font-style: normal; font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 2px; }
+.voz-txt small { display: block; font: 600 11.5px 'Rajdhani', sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voz-item em { flex: none; font: 9.5px 'Share Tech Mono', monospace; font-style: normal; letter-spacing: 1.2px; padding: 2px 7px; border-radius: 99px; }
+.voz-item em.t-j { color: color-mix(in srgb, var(--accent) 60%, #fff); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); }
+.voz-item em.t-a { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.voz-play { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid var(--accent-dim); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent);
+  display: grid; place-items: center; cursor: pointer; transition: transform .2s cubic-bezier(.3,1.5,.5,1), background-color .15s, box-shadow .2s; }
+.voz-play svg { width: 14px; height: 14px; fill: currentColor; margin-left: 2px; }
+.voz-play:hover { transform: scale(1.1); background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 0 14px var(--accent-glow); }
+.voz-play:disabled { opacity: .4; pointer-events: none; }
+.voz-aviso { font: 600 12px 'Rajdhani', sans-serif; color: var(--warn); padding: 8px 12px; border-radius: 11px; background: rgba(255,209,102,.07); border: 1px solid rgba(255,209,102,.25); margin: 4px 0; }
+
+/* ---- cartão de instalação da Kokoro */
+.voz-k { display: flex; align-items: center; gap: 12px; padding: 12px; margin: 6px 0 8px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, transparent), color-mix(in srgb, var(--accent) 3%, transparent)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.voz-k-ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1px var(--accent-dim); }
+.voz-k-ic svg { width: 20px; height: 20px; }
+.voz-k-t { flex: 1; min-width: 0; }
+.voz-k-t b { display: block; font: 700 14.5px 'Rajdhani', sans-serif; color: var(--text); }
+.voz-k-t small { display: block; font: 600 11px 'Rajdhani', sans-serif; color: var(--muted); }
+.voz-k-bar { height: 4px; margin-top: 7px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.06); }
+.voz-k-bar i { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); box-shadow: 0 0 8px var(--accent);
+  transition: transform .6s cubic-bezier(.2,.8,.3,1); will-change: transform; }
+.voz-k-f { display: block; font: 10px 'Share Tech Mono', monospace; color: var(--accent); margin-top: 4px; letter-spacing: .5px; min-height: 12px; }
+.voz-k-erro { font: 600 11px 'Rajdhani', sans-serif; color: var(--danger); margin-top: 4px; word-break: break-word; }
+.voz-k-btn { flex: none; border: 0; border-radius: 99px; padding: 8px 16px; cursor: pointer; font: 700 12px 'Rajdhani', sans-serif; letter-spacing: 1.2px;
+  color: #04121a; background: var(--accent); box-shadow: 0 0 16px var(--accent-glow); transition: transform .2s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.voz-k-btn:hover { transform: scale(1.05); }
+.voz-k-btn:disabled { opacity: .6; cursor: progress; transform: none; }
+
+/* ---- lado direito: palco, frase, ajustes */
+.voz-lado { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 2px; }
+.voz-palco { position: relative; display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 18px;
+  background: radial-gradient(160px 160px at 100px 50%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), rgba(255,255,255,.02); border: 1px solid rgba(255,255,255,.06); }
+#voz-orbe { width: 150px; height: 150px; flex: none; }
+.voz-escolhida { min-width: 0; }
+.voz-escolhida b { display: block; font: 700 28px 'Orbitron', sans-serif; color: #fff; letter-spacing: 1.5px; text-shadow: 0 0 18px var(--accent-glow);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voz-escolhida small { display: block; margin-top: 4px; font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 1.4px; color: var(--accent); text-transform: uppercase; }
+.voz-fr { display: flex; gap: 8px; }
+.voz-fr input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.28);
+  color: var(--text); font: 500 14.5px 'Rajdhani', sans-serif; outline: none; transition: border-color .2s, box-shadow .2s; }
+.voz-fr input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.voz-fr button { width: 40px; flex: none; border-radius: 12px; border: 1px solid var(--accent-dim); background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--accent); font-size: 18px; cursor: pointer;
+  transition: transform .3s cubic-bezier(.3,1.5,.5,1), background-color .15s; }
+.voz-fr button:hover { transform: rotate(-120deg); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.voz-sl label { display: flex; justify-content: space-between; align-items: baseline; font: 700 12.5px 'Rajdhani', sans-serif; letter-spacing: 1px; color: var(--text); text-transform: uppercase; }
+.voz-sl label em { font: 12px 'Share Tech Mono', monospace; font-style: normal; color: var(--accent); }
+.voz-sl-l { display: flex; justify-content: space-between; font: 600 10.5px 'Rajdhani', sans-serif; color: var(--muted); letter-spacing: .4px; margin-top: 1px; }
+.voz-sl.off { opacity: .4; pointer-events: none; }
+.voz-sl input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 4px 0 0; background: transparent; cursor: pointer; --p: 50%; }
+.voz-sl input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent) 0 var(--p), rgba(255,255,255,.08) var(--p) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+.voz-sl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 17px; height: 17px; margin-top: -6px; border-radius: 50%; background: #fff;
+  border: 3px solid var(--accent); box-shadow: 0 0 12px var(--accent); transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+.voz-sl input[type=range]:active::-webkit-slider-thumb { transform: scale(1.25); }
+.voz-sl input[type=range]::-moz-range-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,.08); }
+.voz-sl input[type=range]::-moz-range-progress { height: 5px; border-radius: 99px; background: var(--accent); }
+.voz-sl input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
+.voz-resp { margin-top: auto; padding: 10px 12px; border-radius: 13px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.06); }
+.voz-resp .sw-text { font: 700 13.5px 'Rajdhani', sans-serif; color: var(--text); }
+.voz-resp .sw-sub { font: 600 11px 'Rajdhani', sans-serif; color: var(--muted); }
+.voz-acoes { display: flex; gap: 10px; }
+.voz-ouvir, .voz-usar { flex: 1; height: 44px; border-radius: 14px; cursor: pointer; font: 700 14px 'Rajdhani', sans-serif; letter-spacing: 1.6px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .2s cubic-bezier(.3,1.5,.5,1), box-shadow .2s, opacity .2s, background-color .2s; }
+.voz-ouvir { border: 1px solid var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.voz-ouvir svg { width: 15px; height: 15px; fill: currentColor; }
+.voz-ouvir:hover { box-shadow: 0 0 18px var(--accent-glow); transform: translate3d(0,-1px,0); }
+.voz-ouvir.busy svg { animation: vozPulse .7s ease-in-out infinite; }
+@keyframes vozPulse { 50% { opacity: .25; } }
+.voz-usar { border: 0; color: #04121a; background: var(--accent); box-shadow: 0 0 18px var(--accent-glow); }
+.voz-usar:hover { transform: translate3d(0,-1px,0); box-shadow: 0 0 26px var(--accent-glow); }
+.voz-usar:disabled { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); box-shadow: none; cursor: default; transform: none; border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); }
+.voz-erro { min-height: 16px; font: 600 12px 'Rajdhani', sans-serif; color: var(--warn); opacity: 0; }
+.voz-foot { display: flex; align-items: center; gap: 10px; padding: 10px 22px 14px; border-top: 1px solid rgba(255,255,255,.05);
+  font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 1px; color: var(--muted); }
+.voz-foot .sp { flex: 1; }
+.voz-foot button { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: var(--muted); border-radius: 99px; padding: 5px 12px; cursor: pointer;
+  font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 1px; transition: color .15s, border-color .15s; }
+.voz-foot button:hover { color: var(--text); border-color: var(--accent-dim); }
+
+@media (max-width: 760px) {
+  .voz-corpo { grid-template-columns: 1fr; overflow-y: auto; }
+  .voz-lista { overflow: visible; }
+}
+
+/* ================= cartão nas Configurações ================= */
+.voz-set { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 12px; border-radius: 14px; cursor: pointer;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent), rgba(0,0,0,.15)); border: 1px solid var(--accent-dim);
+  transition: border-color .2s, box-shadow .2s, transform .2s cubic-bezier(.3,1.5,.5,1); }
+.voz-set:hover { border-color: var(--accent); box-shadow: 0 0 16px var(--accent-glow); transform: translate3d(0,-1px,0); }
+.voz-set-ic { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.voz-set-ic svg { width: 20px; height: 20px; }
+.voz-set-t { flex: 1; min-width: 0; }
+.voz-set-t b { display: block; font: 700 15px 'Rajdhani', sans-serif; color: var(--text); }
+.voz-set-t small { display: block; font: 600 10px 'Rajdhani', sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voz-set-go { font: 10px 'Share Tech Mono', monospace; letter-spacing: 1px; color: var(--accent); white-space: nowrap; }
+
+/* ================= botão "falando" (aparece ao lado do microfone) ================= */
+#voz-btn { position: absolute; left: calc(100% + 12px); top: 0; color: var(--accent); border-color: var(--accent); --lv: 0; }
+#voz-btn[hidden] { display: none; }
+#voz-btn .voz-btn-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none;
+  transform: scale(calc(1 + var(--lv) * .45)); opacity: calc(.25 + var(--lv) * .75); will-change: transform, opacity; }
+#voz-btn:hover { color: var(--danger); border-color: var(--danger); }

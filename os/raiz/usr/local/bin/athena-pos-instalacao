@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Athena OS: roda no fim da instalação (Calamares). Leva a memória e o .env do modo Experimentar
+# para o usuário criado no sistema instalado. $1 = raiz do sistema instalado.
+R="${1:?}"
+ORIG=""; for h in /home/*/athena; do [ -d "$h/dados" ] || [ -f "$h/.env" ] && ORIG="$h"; done
+for casa in "$R"/home/*; do
+  [ -d "$casa" ] || continue
+  dono="$(stat -c %u:%g "$casa")"
+  mkdir -p "$casa/athena"
+  cp -rn "$R/usr/share/athena/." "$casa/athena/"
+  if [ -n "$ORIG" ]; then
+    [ -d "$ORIG/dados" ] && cp -a "$ORIG/dados" "$casa/athena/"
+    [ -f "$ORIG/.env" ] && install -m 600 "$ORIG/.env" "$casa/athena/.env"
+  fi
+  chown -R "$dono" "$casa/athena"
+done
+# sem o atalho de sudo sem senha do modo Experimentar
+rm -f "$R/etc/sudoers.d/athena-ao-vivo"
+exit 0

@@ -1,0 +1,32 @@
+---
+componentName: athena
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: fullscreen
+windowSize: 100%,100%
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         "Athena OS"
+    shortProductName:    "Athena OS"
+    version:             "1"
+    shortVersion:        "1"
+    versionedName:       "Athena OS"
+    shortVersionedName:  "Athena OS"
+    bootloaderEntryName: "Athena OS"
+    productUrl:          "https://github.com/esquadrositescontato-tech/athena-os"
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "boasvindas.png"
+slideshow:               "show.qml"
+slideshowAPI:            2
+style:
+   SidebarBackground:        "#050b10"
+   SidebarText:              "#cfefff"
+   SidebarTextCurrent:       "#00e5ff"
+   SidebarBackgroundCurrent: "#0b2a33"

@@ -1,0 +1,14 @@
+#!/bin/sh
+# A Athena: código em /usr/share/athena (cada usuário recebe uma cópia em ~/athena) e programas Python em /opt/athena-venv.
+set -e
+python3 -m venv /opt/athena-venv
+/opt/athena-venv/bin/pip install --no-cache-dir --upgrade pip
+/opt/athena-venv/bin/pip install --no-cache-dir -r /usr/share/athena/requirements.txt
+/opt/athena-venv/bin/python -c "import flask, dotenv, psutil, edge_tts; print('athena venv ok')"
+# a sessão Athena é a padrão
+update-alternatives --install /usr/bin/x-session-manager x-session-manager /usr/local/bin/athena-sessao 90 || true
+# idioma e teclado do Brasil
+sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen
+echo 'LANG=pt_BR.UTF-8' > /etc/default/locale
+printf 'XKBMODEL="pc105"\nXKBLAYOUT="br"\nXKBVARIANT=""\nXKBOPTIONS=""\n' > /etc/default/keyboard
+echo athena-os > /etc/hostname

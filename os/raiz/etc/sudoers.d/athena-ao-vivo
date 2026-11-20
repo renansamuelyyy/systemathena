@@ -1,0 +1,2 @@
+# só no modo Experimentar (apagado na instalação)
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-importar

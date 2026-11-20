@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Athena OS
+Comment=Athena em tela cheia
+Exec=/usr/local/bin/athena-sessao
+Type=Application

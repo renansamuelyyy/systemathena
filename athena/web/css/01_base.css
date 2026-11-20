@@ -1,0 +1,20 @@
+/* Athena · cores do tema, fontes e regras gerais */
+
+:root {
+  --accent: #4fd8ff; --accent-dim: #1d4a5c; --accent-glow: rgba(79,216,255,0.25);
+  --bg: #04070b; --panel: rgba(16,24,32,0.55); --panel-border: rgba(79,216,255,0.12);
+  --text: #e3f3fa; --muted: #6f8894; --ok: #4fffb0; --danger: #ff5b6e; --warn: #ffd166;
+  --radius: 16px; --left-width: 290px; --right-width: 360px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: 'Rajdhani', sans-serif; font-weight: 500;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--accent-glow) 0%, transparent 55%),
+    var(--bg);
+  color: var(--text); height: 100vh; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.mono { font-family: 'Share Tech Mono', monospace; }
+svg { display: block; }
