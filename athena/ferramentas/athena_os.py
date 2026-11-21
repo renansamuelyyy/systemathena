@@ -402,7 +402,7 @@ NOMES_CLASSE = [  # classe da janela → nome e ícone na barra
     (r"mousepad", "Bloco de notas", "notas"), (r"pavucontrol", "Som", "som"),
     (r"calamares", "Instalador", "instalar"), (r"chrom", "Navegador", "navegador"),
 ]
-POSICOES = {"embaixo": (52, 92), "em-cima": (52, 0)}       # margens (topo, base) em pixels
+POSICOES = {"embaixo": (52, 100), "em-cima": (52, 0)}      # margens (topo, base) em pixels; embaixo: dock (22 + 70) e 8 px de folga
 _SIM_JANELAS = [
     {"id": "0x03200007", "classe": "Navigator.firefox-esr", "titulo": "Esquadro · Sites e Sistemas — Mozilla Firefox", "visivel": True},
     {"id": "0x03a00004", "classe": "pcmanfm.Pcmanfm", "titulo": "Downloads", "visivel": True},
