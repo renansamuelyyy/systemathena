@@ -203,3 +203,19 @@ body.os-barra-cima #os-toasts { bottom: 24px; }
 body.os-apps #os-mini:not(.fala) .osm-bolha { display: none; }
 body.os-barra-cima #os-toasts { bottom: 96px; }
 body.os-shell:has(#mem-toast.show) #os-toasts { bottom: 172px; }
+
+/* ================= fase 4: moldura nova dos cartões (desenho "PopCartoes") =================
+   Os cartões que abrem em volta da esfera (notícias, clima, voos, GPS, fotos…): cantos de 20 px, fundo liso,
+   borda fina e sombra funda. Sem desfoque atrás (fica mais leve para a placa de vídeo). Os hologramas não mudam. */
+body.os-shell.pop-novo .img-pop {
+  border-radius: 20px; background: rgba(9,16,23,.96); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body.os-shell.pop-novo .img-pop::before { display: none; }
+body.os-shell.pop-novo .img-pop:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent); }
+body.os-shell.pop-novo .img-pop.dragging { box-shadow: 0 36px 90px rgba(0,0,0,.7); }
+body.os-shell.pop-novo .pop-head::after, body.os-shell.pop-novo .pop-foot::before { opacity: .35; }
+body.os-shell.pop-novo .pop-view { border-radius: 14px; box-shadow: 0 0 0 1px rgba(79,216,255,.14); }
+body.os-shell.pop-novo .pop-close { width: 28px; height: 28px; border-radius: 9px; background: rgba(4,10,16,.7); }
+body.os-shell #bf-strip { border-radius: 18px; background: rgba(9,16,23,.96); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.os-shell #bf-strip .st-all, body.os-shell #bf-strip button { border-radius: 9px; }

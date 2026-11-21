@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Athena System: instala a versão nova (Configurações → Geral → Atualizar agora) ou volta para a anterior.
+#
+# Roda como root (sudoers: só este script, sem senha). Por segurança ele NÃO aceita arquivo nem endereço de fora:
+# ele mesmo pergunta ao GitHub (repositório fixo abaixo) qual é a última versão, baixa o pacote e confere o sha256.
+# A chave do GitHub (só leitura) chega pela entrada padrão: não aparece na lista de processos nem no log.
+#
+#   athena-atualizar            → instala a última versão
+#   athena-atualizar --voltar   → volta para a versão de antes da última atualização
+#
+# Saída para a tela: linhas "PASSO <0-100> <texto>" e, se der errado, "ERRO <texto>".
+set -u
+REPO="esquadrositescontato-tech/athena-os"
+GUARDA=/var/lib/athena-os
+ANTERIOR="$GUARDA/anterior.tar.gz"
+TMP=$(mktemp -d /tmp/athena-atualizar.XXXXXX)
+trap 'rm -rf "$TMP"' EXIT
+passo() { echo "PASSO $1 $2"; }
+erro() { echo "ERRO $1"; exit 1; }
+mkdir -p "$GUARDA"; chmod 700 "$GUARDA"
+
+# o que a atualização troca (e o que a volta restaura)
+ALVOS="usr/share/athena usr/share/athena-os usr/local/bin etc/sudoers.d etc/firefox etc/firefox-esr usr/share/plymouth/themes/athena usr/share/themes/Athena"
+
+guarda_agora() {
+  passo 50 "Guardando a versão de agora (para poder voltar atrás)"
+  ( cd / && tar -czf "$ANTERIOR.tmp" --ignore-failed-read $(for a in $ALVOS; do [ -e "/$a" ] && echo "$a"; done) 2>/dev/null ) \
+    && mv -f "$ANTERIOR.tmp" "$ANTERIOR" || erro "não consegui guardar a versão de agora (nada foi mudado)"
+}
+
+if [ "${1:-}" = "--voltar" ]; then
+  [ -f "$ANTERIOR" ] || erro "não há versão anterior guardada"
+  passo 30 "Voltando para a versão anterior"
+  for a in $ALVOS; do case "$a" in usr/share/athena) rm -rf /usr/share/athena ;; esac; done
+  ( cd / && tar -xzf "$ANTERIOR" ) || erro "não consegui voltar"
+  passo 100 "Pronto: versão anterior de volta"
+  exit 0
+fi
+
+# ---------------------------------------------------------------- 1) qual é a última versão
+IFS= read -r TOKEN || true
+[ -n "${TOKEN:-}" ] || erro "falta a chave do GitHub"
+printf 'Authorization: Bearer %s\n' "$TOKEN" > "$TMP/h"; chmod 600 "$TMP/h"
+passo 5 "Procurando a versão nova"
+curl -fsS --max-time 20 -H @"$TMP/h" -H "Accept: application/vnd.github+json" \
+  "https://api.github.com/repos/$REPO/releases/latest" -o "$TMP/rel.json" || erro "não consegui falar com o GitHub (internet? chave?)"
+read -r TAG PAC SHA < <(python3 - "$TMP/rel.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+a = {x["name"]: x["url"] for x in d.get("assets", [])}
+print(d.get("tag_name", ""), a.get("athena-atualizacao.tar.gz", ""), a.get("athena-atualizacao.tar.gz.sha256", ""))
+PY
+)
+[ -n "$PAC" ] && [ -n "$SHA" ] || erro "essa versão não tem pacote de atualização"
+case "$PAC$SHA" in *"api.github.com/repos/$REPO/releases/assets/"*) ;; *) erro "endereço inesperado";; esac
+
+# ---------------------------------------------------------------- 2) baixar e conferir
+passo 10 "Baixando a versão $TAG"
+# o curl não manda a chave para outro endereço quando o GitHub redireciona para o armazenamento dele
+curl -fsSL --max-time 900 -H @"$TMP/h" -H "Accept: application/octet-stream" "$PAC" -o "$TMP/p.tar.gz" || erro "o download falhou"
+curl -fsSL --max-time 60 -H @"$TMP/h" -H "Accept: application/octet-stream" "$SHA" -o "$TMP/p.sha256" || erro "o download falhou"
+rm -f "$TMP/h"
+passo 40 "Conferindo o pacote"
+[ "$(sha256sum "$TMP/p.tar.gz" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$TMP/p.sha256")" ] || erro "o pacote veio corrompido (nada foi mudado)"
+mkdir -p "$TMP/x" && tar -xzf "$TMP/p.tar.gz" -C "$TMP/x" || erro "pacote inválido"
+[ -d "$TMP/x/athena" ] && [ -d "$TMP/x/raiz" ] && [ -f "$TMP/x/versao" ] || erro "pacote incompleto"
+
+# ---------------------------------------------------------------- 3) guardar a de agora e instalar
+guarda_agora
+passo 65 "Instalando"
+rm -rf /usr/share/athena.nova && cp -a "$TMP/x/athena" /usr/share/athena.nova \
+  && rm -rf /usr/share/athena && mv /usr/share/athena.nova /usr/share/athena || erro "não consegui copiar a Athena"
+rm -rf /usr/share/athena/{.env,dados,.venv}
+cp -a "$TMP/x/raiz/." / || erro "não consegui copiar os arquivos do sistema"
+chmod 440 /etc/sudoers.d/athena-* 2>/dev/null; chmod 755 /usr/local/bin/athena-* 2>/dev/null
+visudo -c >/dev/null 2>&1 || { ( cd / && tar -xzf "$ANTERIOR" ); erro "permissões inválidas no pacote: voltei para a versão de antes"; }
+[ -f "$TMP/x/athena.xpi" ] && mkdir -p /usr/share/athena-os/firefox && cp -f "$TMP/x/athena.xpi" /usr/share/athena-os/firefox/athena.xpi
+cp -f "$TMP/x/versao" /usr/share/athena-os/versao
+
+# ---------------------------------------------------------------- 4) programas novos (se precisar)
+if [ -f "$TMP/x/pacotes.list" ]; then
+  FALTAM=$(grep -vE '^\s*(#|$)' "$TMP/x/pacotes.list" | while read -r p; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done | tr '\n' ' ')
+  if [ -n "$FALTAM" ]; then
+    passo 80 "Instalando programas novos"
+    DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $FALTAM >/dev/null 2>&1 || echo "aviso: alguns programas não instalaram"
+  fi
+fi
+passo 90 "Atualizando os componentes da Athena"
+/opt/athena-venv/bin/pip install -q --disable-pip-version-check -r /usr/share/athena/requirements.txt >/dev/null 2>&1 || true
+passo 100 "Pronto: versão $TAG instalada"
+exit 0

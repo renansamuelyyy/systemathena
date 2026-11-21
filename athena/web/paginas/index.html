@@ -744,7 +744,7 @@
   // valores que vêm do servidor (.env); todo o resto do código fica em web/js/
   const allowShell = {{ 'true' if allow_shell else 'false' }};
   const agentName = "{{ agent_name }}";
-  const weatherCity = "{{ weather_city }}";
+  let weatherCity = "{{ weather_city }}";   // let: as Configurações do Athena System trocam a cidade
   const SPOTIFY_ON = {{ 'true' if spotify_enabled else 'false' }};
   const CARTO_KEY = "{{ carto_key }}";
 </script>

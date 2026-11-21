@@ -73,6 +73,7 @@ import tor
 import arquivos
 import sistema
 import athena_os
+import ajustes_os
 import arquivos_formatos
 import threading
 import queue
@@ -1683,6 +1684,8 @@ def _os_travado():
 if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
     import threading as _th
     _th.Timer(6, athena_os.aplicar_margens).start()   # barra em cima ou embaixo: margens dos apps como o Senhor deixou
+if sistema.ativo():
+    ajustes_os.liga_vigia()                            # backup da memória toda noite; atualização de madrugada
 
 
 @app.route("/api/os/estado", methods=["GET"])
@@ -1872,6 +1875,88 @@ def api_os_bloquear():
 def api_os_destravar():
     b, err = _os_json()
     return err or jsonify(athena_os.destravar(str(b.get("senha") or "")))
+
+
+# ---------------------------------------------------------------- Athena System · fase 4: Configurações
+@app.route("/api/os/ajustes", methods=["GET", "POST"])
+def api_os_ajustes():
+    """Geral: versão/atualização, armazenamento, data/hora/idioma, Windows; e as ações dessas linhas."""
+    global WEATHER_CITY
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(ajustes_os.geral())
+    acao = str(b.get("acao") or "")
+    if acao == "cidade":
+        r = ajustes_os.mudar_cidade(str(b.get("cidade") or ""))
+        if r.get("ok"):
+            WEATHER_CITY = r["cidade"]
+        return jsonify(r)
+    if acao == "opcoes":
+        return jsonify({"ok": True, **ajustes_os.mudar(**{k: b[k] for k in ("atualizar", "backup") if k in b})})
+    if acao == "backup":
+        return jsonify(ajustes_os.backup_agora())
+    if acao == "windows":
+        return jsonify(ajustes_os.voltar_windows())
+    return jsonify({"ok": False, "erro": "ação desconhecida"}), 400
+
+
+@app.route("/api/os/atualizar", methods=["GET", "POST"])
+def api_os_atualizar():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(ajustes_os.atualizacao())
+    acao = str(b.get("acao") or "")
+    if acao == "token":
+        return jsonify(ajustes_os.guardar_token(str(b.get("token") or "")))
+    if acao == "buscar":
+        return jsonify(ajustes_os.buscar())
+    if acao == "instalar":
+        return jsonify(ajustes_os.atualizar())
+    if acao == "voltar":
+        return jsonify(ajustes_os.voltar())
+    return jsonify({"ok": False, "erro": "ação desconhecida"}), 400
+
+
+@app.route("/api/os/ia", methods=["GET", "POST"])
+def api_os_ia():
+    """IA e chaves: a corrente de provedores. A chave nunca volta para a tela (só os 4 últimos caracteres)."""
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(ajustes_os.ia_estado(agent.llm))
+    r = ajustes_os.ia_acao(agent.llm, b)
+    return jsonify({**r, **ajustes_os.ia_estado(agent.llm)})
+
+
+@app.route("/api/os/guardia", methods=["GET", "POST"])
+def api_os_guardia():
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(ajustes_os.guardia_estado())
+    return jsonify(ajustes_os.guardia())
+
+
+@app.route("/api/os/rede", methods=["GET", "POST"])
+def api_os_rede():
+    """Wi‑Fi na página das Configurações: detalhes da rede atual, desconectar e rede escondida."""
+    b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    if request.method == "GET":
+        return jsonify(ajustes_os.wifi_detalhe())
+    acao = str(b.get("acao") or "")
+    if acao == "desconectar":
+        return jsonify(ajustes_os.wifi_desconectar())
+    if acao == "escondida":
+        return jsonify(ajustes_os.wifi_escondida(str(b.get("ssid") or ""), str(b.get("senha") or "")))
+    return jsonify({"ok": False, "erro": "ação desconhecida"}), 400
 
 
 @app.route("/api/os/opcoes", methods=["POST"])

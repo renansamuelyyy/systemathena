@@ -28,7 +28,7 @@ jobs:
 
       - name: Montar o sistema (Debian 13 + Athena)
         run: |
-          sudo docker run --rm --privileged -v "$PWD:/w" -e OBRA=/w/.obra debian:trixie bash -c '
+          sudo docker run --rm --privileged -v "$PWD:/w" -e OBRA=/w/.obra -e VERSAO=v${{ github.run_number }} debian:trixie bash -c '
             set -e
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y live-build ca-certificates xorriso python3
@@ -52,6 +52,8 @@ jobs:
           path: |
             athena-os.iso
             athena-os.iso.sha256
+            athena-atualizacao.tar.gz
+            athena-atualizacao.tar.gz.sha256
           compression-level: 0
           retention-days: 30
 
@@ -60,6 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           T=$(stat -c%s athena-os.iso)
-          if [ "$T" -ge 2147483648 ]; then echo "ISO passou de 2 GB: fica só no artefato"; exit 0; fi
-          gh release create "v${{ github.run_number }}" athena-os.iso athena-os.iso.sha256 \
-            --title "Athena OS v${{ github.run_number }}" --notes "Montado automaticamente a partir de ${{ github.sha }}." --latest
+          ARQS="athena-atualizacao.tar.gz athena-atualizacao.tar.gz.sha256"
+          if [ "$T" -lt 2147483648 ]; then ARQS="athena-os.iso athena-os.iso.sha256 $ARQS"; else echo "ISO passou de 2 GB: o .iso fica só no artefato (a atualização vai na release)"; fi
+          gh release create "v${{ github.run_number }}" $ARQS \
+            --title "Athena System v${{ github.run_number }}" --notes "Montado automaticamente a partir de ${{ github.sha }}." --latest

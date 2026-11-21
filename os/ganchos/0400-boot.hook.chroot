@@ -4,3 +4,8 @@ set -e
 plymouth-set-default-theme athena
 update-initramfs -u -k all
 echo "plymouth: $(plymouth-set-default-theme)"
+# Depois de instalado: o menu de inicialização acha o Windows (se tiver) e o "Voltar ao Windows" das Configurações funciona
+if [ -f /etc/default/grub ]; then
+  sed -i -E 's/^#?GRUB_DEFAULT=.*/GRUB_DEFAULT=saved/' /etc/default/grub
+  grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub && sed -i -E 's/^GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub || echo 'GRUB_DISABLE_OS_PROBER=false' >> /etc/default/grub
+fi

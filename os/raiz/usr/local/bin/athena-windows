@@ -1,0 +1,7 @@
+#!/bin/sh
+# Athena System: reinicia direto no Windows (só nesta vez; depois o PC volta a ligar no Athena System).
+set -e
+E=$(grep -oE "menuentry '[^']*Windows[^']*'" /boot/grub/grub.cfg | head -1 | sed -E "s/^menuentry '(.*)'$/\1/")
+[ -n "$E" ] || { echo "sem Windows no menu"; exit 1; }
+grub-reboot "$E"
+systemctl reboot

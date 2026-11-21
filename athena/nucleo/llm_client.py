@@ -77,6 +77,14 @@ class Provider:
         # Pausas por modelo: no Groq e no Gemini a cota é de cada modelo, então
         # quando um esgota os outros do mesmo provedor continuam valendo.
         self.model_pauses: dict[str, tuple[float, str]] = {}
+        self.hoje = ("", 0)            # (dia, pedidos enviados nesse dia) → Configurações · IA e chaves
+
+    def conta(self):
+        dia = time.strftime("%Y-%m-%d")
+        self.hoje = (dia, (self.hoje[1] if self.hoje[0] == dia else 0) + 1)
+
+    def pedidos_hoje(self) -> int:
+        return self.hoje[1] if self.hoje[0] == time.strftime("%Y-%m-%d") else 0
 
     def available(self) -> bool:
         return time.time() >= self.cooldown_until
@@ -223,6 +231,7 @@ class LLMClient:
         if p.key:
             headers["Authorization"] = f"Bearer {p.key}"
         try:
+            p.conta()
             resp = requests.post(f"{p.base}/chat/completions", headers=headers, json=payload, timeout=120)
         except requests.exceptions.RequestException as e:
             raise LLMError(f"sem conexão ({e.__class__.__name__})", status=503)
@@ -325,6 +334,7 @@ class LLMClient:
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream", "User-Agent": "Athena/1.0"}
         if p.key:
             headers["Authorization"] = f"Bearer {p.key}"
+        p.conta()
         try:
             resp = requests.post(f"{p.base}/chat/completions", headers=headers,
                                  json={**payload, "stream": True}, timeout=(15, 120), stream=True)

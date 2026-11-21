@@ -31,6 +31,8 @@ rm -rf config/includes.chroot/usr/share/athena/{.env,dados,.venv}
 find config/includes.chroot -name '__pycache__' -prune -exec rm -rf {} +
 if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env no sistema"; exit 1; fi
 chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps
+# versão (Configurações → Geral; o botão Atualizar compara com a última do GitHub)
+echo "${VERSAO:-dev}" > config/includes.chroot/usr/share/athena-os/versao
 
 # Firefox: a extensão da Athena (painel "lendo esta página" + tema escuro)
 mkdir -p config/includes.chroot/usr/share/athena-os/firefox
@@ -39,6 +41,20 @@ cp /tmp/athena.xpi config/includes.chroot/usr/share/athena-os/firefox/athena.xpi
 
 # ganchos
 cp "$AQUI"/os/ganchos/*.hook.chroot config/hooks/live/
+
+# ---------------------------------------------------------------- pacote de atualização (para quem já instalou no SSD)
+# o athena-atualizar (root) baixa este pacote do GitHub, confere o sha256 e copia: athena/ → /usr/share/athena e raiz/ → /
+PAC="$OBRA/pacote"; rm -rf "$PAC"; mkdir -p "$PAC"
+cp -a "$AQUI/athena" "$PAC/athena"; rm -rf "$PAC/athena"/{.env,dados,.venv}
+cp -a "$AQUI/os/raiz" "$PAC/raiz"
+cp /tmp/athena.xpi "$PAC/athena.xpi"
+grep -v '^\s*#' "$AQUI/os/pacotes.list" | tr ' ' '\n' | sed '/^\s*$/d' > "$PAC/pacotes.list"
+echo "${VERSAO:-dev}" > "$PAC/versao"
+find "$PAC" -name '__pycache__' -prune -exec rm -rf {} +
+if find "$PAC" -name '.env' | grep -q .; then echo "ERRO: .env no pacote"; exit 1; fi
+tar -czf "$AQUI/athena-atualizacao.tar.gz" -C "$PAC" .
+sha256sum "$AQUI/athena-atualizacao.tar.gz" | sed 's#  .*/#  #' > "$AQUI/athena-atualizacao.tar.gz.sha256"
+ls -lh "$AQUI/athena-atualizacao.tar.gz"
 
 lb build 2>&1 | tee "$AQUI/build.log"
 ISO="$(ls -1 "$OBRA"/*.iso | head -1)"

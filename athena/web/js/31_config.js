@@ -1,0 +1,756 @@
+// Athena · Athena System (fase 4): as Configurações novas, iguais ao desenho (11 páginas).
+// A engrenagem da grade (e qualquer "toggleSettings()") abre esta janela no lugar da gaveta antiga.
+// Tudo o que já existia na Athena continua sendo feito pelo mesmo código de antes: esta tela só mostra e aciona
+// (os controles antigos ficam escondidos e continuam sendo a "fonte da verdade"). O que é do sistema
+// (Wi‑Fi, atualização, chaves, Guardiã…) fala com /api/os/*.
+const Cfg = (() => {
+  if (document.body.dataset.sistema !== '1') return { ativo: false };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const api = async (url, corpo) => {
+    const r = await fetch(url, corpo === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    try { return await r.json(); } catch (_) { return { ok: false, erro: 'sem resposta' }; }
+  };
+  const sv = (d, w = 20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = {
+    eng: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+    busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5',
+    att: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4', disco: 'M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+    som: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12', relogio: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    cadeado: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4', reini: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7', janela: 'M6 3h12v18H6zM10 12h.01',
+    desl: 'M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0', wifi: 'M2 9a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01',
+    wifi1: 'M8.5 16a6 6 0 0 1 7 0M12 19.5h.01', wifi2: 'M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01',
+    cel: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 17h.01', mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+    balao: 'M4 5h16v11H9l-5 4z', lua: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
+    escudo: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4', escudo0: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
+    play: 'M8 5v14l11-7z', ajuste: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6', livro: 'M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z',
+    orelha: 'M8 9a4 4 0 1 1 8 0c0 3-3 3.5-3 6.5a2.5 2.5 0 0 1-5 0M12 9.5a1 1 0 0 1 1 1', aviao: 'M22 3 2 11l8 3 3 8z', enviar: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+    chave: 'M15 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12.5 11.5 4 20M6 18l2 2M8 16l2 2', cartao: 'M3 5h18v14H3zM3 9h18', globo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    tela: 'M3 4h18v12H3zM8 20h8M12 16v4', paleta: 'M12 3a9 9 0 0 0 0 18c1 0 1.5-.8 1.5-1.5 0-.9-.8-1.2-.8-2.1 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 11h.01M10 7h.01M15 7h.01',
+    raio: 'M13 2 4 14h7l-1 8 9-12h-7z', pena: 'M20 4C10 4 5 9 4 20M4 20c4-1 8-4 9-8', nuvem: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z',
+    jornal: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3', mapa: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+    nota: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', festa: 'M4 20l4-12 8 8zM14 4h.01M18 6h.01M20 10h.01M15 8c1-1 2-1 3-1',
+    imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01', lapis: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', cerebro: 'M12 4a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 1 5 3 3 0 0 0 5 2zM12 4a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1-1 5 3 3 0 0 1-5 2zM12 4v16',
+    tendencia: 'M3 17l6-6 4 4 8-8M15 7h6v6', diario: 'M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM5 17h14', tor: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+    mascara: 'M3 10c3-2 15-2 18 0-1 5-4 6-6 4-1-1-2-1-3 0-2 2-5 1-6-4zM8 11h.01M16 11h.01', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    mao: 'M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-1.5-3a1.5 1.5 0 0 1 2.6-1.5L8 15',
+    ok: 'M5 12l5 5L20 7', x: 'M6 6l12 12M18 6 6 18', mais: 'M12 5v14M5 12h14', arrasta: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+    pasta: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', setaB: 'M12 4v12M6 10l6 6 6-6M5 20h14', voltar: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+  };
+  const ic = (k, w) => sv(I[k] || I.eng, w);
+  const CHEV = (cor = '#4b6470', rot = false) => `<svg class="cfg-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="${rot ? 'transform:rotate(90deg)' : ''}" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+
+  // ---------------------------------------------------------------- peças (iguais às do desenho)
+  const tog = (id, on, rot, extra = '') => `<button type="button" class="cfg-tog${on ? ' on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${h(rot)}" data-tog="${id}" ${extra}><i></i></button>`;
+  const seg = (id, ops, atual) => `<div class="cfg-seg" role="radiogroup" data-seg="${id}">${ops.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === atual}" class="${v === atual ? 'on' : ''}" data-v="${h(v)}">${h(t)}</button>`).join('')}</div>`;
+  const breve = '<span class="cfg-breve">EM BREVE</span>';
+  // linha: { id, ic, t, s, dir (html à direita), chev, exp (html de dentro: vira sanfona), cls, perigo, icCor }
+  function linha(o) {
+    const aberta = o.exp && P.abertas[o.id];
+    const cab = `<div class="cfg-l-cab"${o.exp || o.clique ? ` role="button" tabindex="0" data-abre="${o.id}"` : ''}>
+      <span class="cfg-ic${aberta ? ' viva' : ''}"${o.icCor ? ` style="color:${o.icCor}"` : ''}>${ic(o.ic)}</span>
+      <span class="cfg-tx"><b>${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>
+      ${o.dir || ''}${o.exp ? CHEV(aberta ? 'var(--cfg-ac)' : '#4b6470', aberta) : o.chev ? CHEV() : ''}</div>`;
+    if (!o.exp) return `<div class="cfg-l${o.cls ? ' ' + o.cls : ''}" data-l="${o.id}">${cab}</div>`;
+    return `<div class="cfg-l cfg-sanf${aberta ? ' aberta' : ''}${o.cls ? ' ' + o.cls : ''}" data-l="${o.id}">${cab}<div class="cfg-dentro">${aberta ? o.exp : ''}</div></div>`;
+  }
+  const grupo = (linhas) => `<div class="cfg-grupo">${linhas.filter(Boolean).join('')}</div>`;
+  function banner(o) {
+    return `<div class="cfg-ban${o.cor ? ' ' + o.cor : ''}"${o.id ? ` data-ban="${o.id}"` : ''}>${o.esq || `<span class="cfg-ban-ic">${ic(o.ic, 26)}</span>`}
+      <span class="cfg-tx"><b class="g">${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>${o.meio || ''}${o.dir || ''}</div>`;
+  }
+  const bt = (t, a, cls = '') => `<button type="button" class="cfg-bt ${cls}" data-a="${a}">${t}</button>`;
+  const nota = (icone, t) => `<div class="cfg-nota">${ic(icone, 14)}<span>${t}</span></div>`;
+  const val = (t) => `<span class="cfg-val">${t}</span>`;
+  const barra = (pct, w = 90) => `<span class="cfg-barra" style="width:${w}px"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`;
+  function slider(id, rot, v, min, max, txt) {
+    const p = ((v - min) / (max - min) * 100).toFixed(1);
+    return `<label class="cfg-sl"><span class="cfg-sl-t"><span>${rot}</span><span class="cfg-mono" data-slv="${id}">${txt}</span></span>
+      <input type="range" min="${min}" max="${max}" value="${v}" data-sl="${id}" style="--p:${p}%"></label>`;
+  }
+
+  // ---------------------------------------------------------------- controles antigos (fonte da verdade)
+  const velho = {
+    sw: (id) => { const e = document.getElementById(id); return !!(e && e.classList.contains('on')); },
+    toca: (id) => { const e = document.getElementById(id); const r = e && e.closest('.switch-row'); (r || e) && (r || e).click(); },
+    v: (id) => { const e = document.getElementById(id); return e ? e.value : ''; },
+    muda: (id, v) => { const e = document.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); },
+    ops: (id) => { const e = document.getElementById(id); return e ? [...e.options].map(o => [o.value, o.textContent.trim()]) : []; },
+  };
+  const try_ = (f, d) => { try { return f(); } catch (_) { return d; } };
+
+  // ---------------------------------------------------------------- janela
+  const P = { pag: 'geral', abertas: {}, dados: {}, montada: false, emprestados: [] };
+  const raiz = document.createElement('div'); raiz.id = 'os-cfg'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Configurações');
+  raiz.innerHTML = `<div class="cfg-fundo"></div><section class="cfg-win">
+    <nav class="cfg-nav" aria-label="Seções dos ajustes">
+      <div class="cfg-marca">${sv(I.eng, 18)}<span>AJUSTES</span></div>
+      <label class="cfg-busca">${sv(I.busca, 14)}<input type="text" placeholder="Buscar ajuste…" aria-label="Buscar ajuste" autocomplete="off" spellcheck="false"></label>
+      <div class="cfg-nav-itens"></div>
+    </nav>
+    <div class="cfg-main"><button type="button" class="cfg-fecha" aria-label="Fechar as configurações">${sv(I.x, 16)}</button><div class="cfg-pagina"></div></div>
+  </section>`;
+  document.body.appendChild(raiz);
+  const GRUPOS = [
+    ['SISTEMA', [['geral', 'Geral'], ['rede', 'Wi-Fi e rede']]],
+    ['ATHENA', [['personalidade', 'Personalidade'], ['voz', 'Voz'], ['ia', 'IA e chaves'], ['aparencia', 'Aparência']]],
+    ['MUNDO', [['mundo', 'Mundo e globo'], ['midia', 'Música e imagens']]],
+    ['PRIVACIDADE', [['memoria', 'Memória'], ['privacidade', 'Tor e anônimo'], ['seguranca', 'Segurança']]],
+  ];
+  const NOME = Object.fromEntries(GRUPOS.flatMap(([g, its]) => its.map(([k, n]) => [k, { n, g }])));
+  function pintaNav(filtro) {
+    const box = $('.cfg-nav-itens', raiz);
+    if (filtro) {
+      const f = sem(filtro), achou = BUSCA.filter(b => sem(b.t + ' ' + (b.k || '')).includes(f)).slice(0, 14);
+      box.innerHTML = `<span class="cfg-nav-g">RESULTADOS</span>` + (achou.length ? achou.map(b => `<button type="button" class="cfg-nav-i res" data-p="${b.p}" data-l="${b.l || ''}"><span></span><span class="cfg-res"><b>${h(b.t)}</b><small>${h(NOME[b.p].n)}</small></span></button>`).join('') : '<span class="cfg-nada">Nada com esse nome.</span>');
+    } else {
+      box.innerHTML = GRUPOS.map(([g, its]) => `<span class="cfg-nav-g">${g}</span>` + its.map(([k, n]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span></span>${n}</button>`).join('')).join('');
+    }
+    $$('.cfg-nav-i', box).forEach(b => b.onclick = () => { const l = b.dataset.l; if (l) P.abertas[l] = true; if (filtro) { $('.cfg-busca input', raiz).value = ''; } vai(b.dataset.p, l); });
+  }
+  const sem = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const BUSCA = [
+    ['geral', 'Atualizar a Athena', 'atu', 'versão nova github chave'], ['geral', 'Armazenamento', 'arm', 'disco espaço gb'], ['geral', 'Volume', 'som', 'som'], ['geral', 'Brilho', 'som', 'tela'],
+    ['geral', 'Backup da memória', 'atu', 'cópia'], ['geral', 'Cidade', 'data', 'clima onde moro'], ['geral', 'Teclado', 'data', 'abnt2 idioma'], ['geral', 'Desligar e reiniciar', '', 'energia'],
+    ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
+    ['personalidade', 'Modo Bom, Médio e Evil', '', 'personalidade jeito'], ['personalidade', 'Quanto ela puxa conversa', 'puxa', 'tagarela quieta'], ['personalidade', 'Horário de silêncio', 'sil', 'noite'],
+    ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
+    ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
+    ['ia', 'Chaves de IA', '', 'groq gemini openrouter provedor modelo'], ['ia', 'Adicionar provedor', '', 'chave'],
+    ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
+    ['aparencia', 'Fluidez das animações', 'flu', 'fps hz'], ['aparencia', 'Modo leve', '', 'desempenho bateria'], ['aparencia', 'Descanso de tela', 'desc', 'protetor'],
+    ['mundo', 'Clima e alerta de chuva', 'clima', 'cidade'], ['mundo', 'Notícias', 'noti', 'briefing'], ['mundo', 'Globo e Cérebro Athena', 'globo', 'narração'], ['mundo', 'Voos ao vivo', 'voos', 'avião'], ['mundo', 'GPS e mapa offline', 'gps', 'localização'],
+    ['midia', 'Tocar músicas no', 'onde', 'youtube spotify'], ['midia', 'Protocolo festa', 'festa', ''], ['midia', 'Gerador de imagens', 'ger', 'flux'], ['midia', 'Edição de fotos', 'edi', ''],
+    ['memoria', 'Memória', 'det', 'detalhes o que ela sabe'], ['memoria', 'Ensinar algo', '', 'lembrar'], ['memoria', 'Apagar tudo', '', 'memória'], ['memoria', 'Exportar a memória', '', ''],
+    ['privacidade', 'Modo Tor', 'tor', 'onion'], ['privacidade', 'Modo anônimo', '', 'privado'], ['privacidade', 'Cérebro do modo anônimo', 'anoncer', ''],
+    ['seguranca', 'Protocolo Guardiã', '', 'vírus verificar'], ['seguranca', 'Senha do sistema', '', 'trocar senha bloqueio'], ['seguranca', 'Pedir senha ao ligar', '', ''], ['seguranca', 'O que a Athena pode fazer sozinha', 'pode', 'permissões'],
+  ].map(([p, t, l, k]) => ({ p, t, l, k }));
+
+  let aberta = false;
+  function abrir(pag) {
+    if (pag && NOME[pag]) P.pag = pag;
+    if (!aberta) {
+      aberta = true; raiz.classList.add('on');
+      window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true }));
+    }
+    pintaNav(''); vai(P.pag);
+    setTimeout(() => { const b = $('.cfg-nav-i.on', raiz); b && b.focus({ preventScroll: true }); }, 60);
+  }
+  function fechar() {
+    if (!aberta) return;
+    aberta = false; raiz.classList.remove('on'); devolve();
+    clearInterval(P.tick); P.tick = 0;
+    window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));
+  }
+  $('.cfg-fecha', raiz).onclick = fechar;
+  $('.cfg-fundo', raiz).onclick = fechar;
+  raiz.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } });
+  $('.cfg-busca input', raiz).addEventListener('input', (e) => pintaNav(e.target.value.trim()));
+  $('.cfg-busca input', raiz).addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('.cfg-nav-i', raiz); b && b.click(); } });
+
+  // empresta um pedaço da gaveta antiga (ex.: o mapa offline) e devolve ao fechar/trocar de página
+  function empresta(id, onde) {
+    const e = document.getElementById(id); if (!e || !onde) return;
+    if (!P.emprestados.find(x => x.e === e)) P.emprestados.push({ e, pai: e.parentNode, prox: e.nextSibling });
+    onde.appendChild(e);
+  }
+  function devolve() { P.emprestados.forEach(({ e, pai, prox }) => { try { pai.insertBefore(e, prox); } catch (_) {} }); P.emprestados = []; }
+
+  async function vai(pag, linhaId) {
+    devolve(); clearInterval(P.tick); P.tick = 0;
+    const mudou = pag !== P.pag; P.pag = pag;
+    if (mudou || !P.abertas.__pag || P.abertas.__pag !== pag) P.abertas = { __pag: pag, ...(PAGS[pag].abertas || {}) };
+    if (linhaId) P.abertas[linhaId] = true;
+    $$('.cfg-nav-i', raiz).forEach(b => { const on = b.dataset.p === pag && !b.classList.contains('res'); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    const pg = PAGS[pag];
+    if (pg.carrega) { try { await pg.carrega(); } catch (_) {} }
+    pinta();
+    $('.cfg-pagina', raiz).scrollTop = 0;
+    if (linhaId) { const l = $(`[data-l="${linhaId}"]`, raiz); l && l.scrollIntoView({ block: 'nearest' }); l && l.classList.add('cfg-pisca'); setTimeout(() => l && l.classList.remove('cfg-pisca'), 1200); }
+    if (pg.tick) P.tick = setInterval(async () => { if (aberta && P.pag === pag) { const mudouAlgo = await pg.tick(); if (mudouAlgo) pinta(); } }, pg.tickMs || 1500);
+  }
+  function pinta() {
+    const pg = PAGS[P.pag], nm = NOME[P.pag];
+    const foco = document.activeElement && raiz.contains(document.activeElement) ? (document.activeElement.dataset.foco || '') : '';
+    devolve();
+    const box = $('.cfg-pagina', raiz), rolagem = box.scrollTop;
+    box.innerHTML = `<header class="cfg-cab"><div><span class="cfg-crumb">AJUSTES // ${nm.g}</span><h1>${pg.titulo || nm.n}</h1><span class="cfg-sub">${pg.sub}</span></div>${pg.cabDir ? pg.cabDir() : ''}</header>
+      <div class="cfg-corpo">${pg.corpo()}</div>${pg.nota ? pg.nota() : ''}`;
+    box.scrollTop = rolagem;
+    liga(box); pg.liga && pg.liga(box);
+    if (foco) { const f = box.querySelector(`[data-foco="${foco}"]`); f && f.focus(); }
+  }
+  // sanfonas, botões de ligar e segmentos: comportamentos comuns
+  function liga(box) {
+    $$('[data-abre]', box).forEach(c => {
+      const go = (e) => {
+        if (e.target.closest('button, input, select, a, label, .cfg-seg, .cfg-sw')) return;
+        const id = c.dataset.abre, pg = PAGS[P.pag];
+        if (pg.clique && pg.clique[id]) { pg.clique[id](); return; }
+        const ja = !!P.abertas[id];
+        Object.keys(P.abertas).forEach(k => { if (k !== '__pag') P.abertas[k] = false; });   // uma aberta por vez
+        P.abertas[id] = !ja; pinta();
+      };
+      c.onclick = go; c.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } };
+    });
+    $$('[data-sl]', box).forEach(r => r.addEventListener('input', () => {
+      r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%');
+    }));
+  }
+  let salvoT = 0;
+  function salvo() {
+    const s = $('.cfg-salvo', raiz); if (!s) return;
+    s.classList.add('on'); clearTimeout(salvoT); salvoT = setTimeout(() => s.classList.remove('on'), 1800);
+  }
+  const quando = (iso) => {
+    if (!iso) return '';
+    const d = new Date(typeof iso === 'number' ? iso * 1000 : iso); if (isNaN(d)) return '';
+    const hoje = new Date(), ontem = new Date(Date.now() - 864e5), hh = d.toTimeString().slice(0, 5);
+    if (d.toDateString() === hoje.toDateString()) return 'hoje às ' + hh;
+    if (d.toDateString() === ontem.toDateString()) return 'ontem às ' + hh;
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + hh;
+  };
+  const avisa = (t, erro) => { try { logLine(erro ? 'err' : 'warn', t); } catch (_) {} };
+
+  // ================================================================ 1) GERAL
+  const geral = {
+    sub: 'O básico do sistema.',
+    abertas: { som: true },
+    async carrega() { const [g, p] = await Promise.all([api('/api/os/ajustes'), api('/api/os/painel')]); P.dados.g = g; P.dados.p = p; },
+    tickMs: 1000,
+    async tick() { const a = P.dados.g && P.dados.g.atualizacao; if (!a || !(a.rodando || a.fase === 'baixando')) return false; P.dados.g.atualizacao = await api('/api/os/atualizar'); return true; },
+    corpo() {
+      const g = P.dados.g || {}, a = g.atualizacao || {}, arm = g.armazenamento || {}, dh = g.data_hora || {}, p = P.dados.p || {};
+      let ban;
+      if (g.ao_vivo) ban = banner({ ic: 'att', t: 'Rodando do pendrive', s: 'Para atualizar, baixe o ISO novo · ou instale no SSD e atualize por aqui', dir: bt('Instalar no SSD', 'instalar', 'prim') });
+      else if (a.rodando) ban = banner({ ic: 'att', t: 'Atualizando a Athena…', s: h(a.texto || 'começando'), meio: `<span class="cfg-prog"><i style="width:${a.progresso || 0}%"></i></span><span class="cfg-mono cfg-pct">${a.progresso || 0}%</span>` });
+      else if (a.fase === 'pronto') ban = banner({ ic: 'ok', t: 'Atualizada!', s: 'A Athena está reiniciando com a versão nova', cor: 'verde' });
+      else if (a.erro && a.token) ban = banner({ ic: 'att', t: 'A atualização não deu certo', s: h(a.erro), cor: 'erro', dir: bt('Tentar de novo', 'buscar') });
+      else if (!a.token) ban = banner({ ic: 'att', t: 'Ligar as atualizações', s: 'Falta a chave do GitHub (só leitura) · é uma vez só', dir: bt('Configurar', 'cfg-token', 'prim') });
+      else if (a.nova) ban = banner({ ic: 'att', t: 'Nova versão da Athena disponível', s: `${h(a.nova)} · sua memória fica do jeito que está · dá para voltar atrás`, dir: bt('Atualizar agora', 'atualizar', 'prim') });
+      else ban = banner({ ic: 'ok', t: 'A Athena está em dia', s: `versão ${h(a.versao || '')}${a.ultima_busca ? ' · procurei ' + quando(a.ultima_busca) : ''}`, cor: 'verde', dir: bt('Procurar agora', 'buscar') });
+      const partes = (arm.partes || []).map(x => `<div class="cfg-parte"><span>${h(x.nome)}</span>${barra(arm.total ? x.gb / arm.total * 100 : 0, 160)}<span class="cfg-mono">${String(x.gb).replace('.', ',')} GB</span></div>`).join('');
+      const vol = p.volume != null ? p.volume : 50, bri = p.brilho != null ? p.brilho : null;
+      const atuDentro = `
+        <div class="cfg-campo"><span class="cfg-campo-t">Quando tem versão nova</span>${seg('atu-modo', [['auto', 'Instala de madrugada'], ['avisar', 'Só avisa']], a.modo || 'auto')}</div>
+        <div class="cfg-campo"><span class="cfg-campo-t">Chave do GitHub ${a.token ? '<em class="cfg-ok">guardada</em>' : ''}</span>
+          <div class="cfg-in-linha"><input type="password" data-foco="token" placeholder="${a.token ? 'trocar a chave (github_pat_…)' : 'cole aqui a chave (github_pat_…)'}" autocomplete="off" spellcheck="false">${bt('Salvar', 'token')}${a.token ? bt('Apagar', 'token-x', 'fraco') : ''}</div>
+          <small class="cfg-ajuda">No GitHub: Settings → Developer settings → Fine-grained tokens → só o repositório <b>athena-os</b> → Contents: <b>Read-only</b>. Ela fica só neste PC.</small></div>
+        <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Backup da memória toda noite</b><small>${a.backup && a.backup.ultimo ? 'último: ' + quando(a.backup.ultimo) + ' · ' + a.backup.quantos + ' guardado(s), 7 dias' : 'ainda não fez nenhum'} · ${h((a.backup || {}).pasta || '')}</small></span>${bt('Fazer agora', 'backup')}</div>
+        <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Versão ${h(a.versao || '')}</b><small>${a.anterior ? 'a versão de antes da última atualização está guardada' : 'nenhuma versão anterior guardada ainda'}</small></span>${a.anterior ? bt('Voltar à versão anterior', 'voltar') : ''}</div>`;
+      return ban + grupo([
+        linha({ id: 'arm', ic: 'disco', t: 'Armazenamento', s: 'sistema, Athena e vozes, mapa offline, seus arquivos', dir: `<span class="cfg-arm">${val(`${String(arm.usado || 0).replace('.', ',')} de ${Math.round(arm.total || 0)} GB`)}${barra(arm.pct || 0)}</span>`, exp: partes }),
+        linha({ id: 'som', ic: 'som', t: 'Som e tela', s: 'volume e brilho', exp: `<div class="cfg-2col">${slider('vol', 'Volume', vol, 0, 100, vol + '%')}${bri == null ? '<div class="cfg-ajuda">Brilho: esta tela não deixa mudar por aqui.</div>' : slider('bri', 'Brilho', bri, 5, 100, bri + '%')}</div><div class="cfg-ajuda">Também por voz: "Athena, abaixa o volume".</div>` }),
+        linha({ id: 'atu', ic: 'att', t: 'Atualização e backup', s: 'backup da memória toda noite · ' + (a.modo === 'avisar' ? 'avisa quando sai versão nova' : 'atualiza de madrugada'), dir: val(g.ao_vivo ? 'No pendrive' : a.modo === 'avisar' ? 'Só avisa' : 'Automático'), exp: atuDentro }),
+        linha({ id: 'data', ic: 'relogio', t: 'Data, hora e idioma', s: `${h(dh.cidade || 'cidade não definida')} · português do Brasil · teclado ${dh.teclado === 'br' ? 'ABNT2' : 'americano'}`, exp: `
+          <div class="cfg-campo"><span class="cfg-campo-t">Cidade (clima, alerta de chuva, ISS)</span><div class="cfg-in-linha"><input type="text" data-foco="cidade" value="${h(dh.cidade || '')}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>
+          <div class="cfg-campo"><span class="cfg-campo-t">Teclado</span>${seg('teclado', [['br', 'ABNT2 (Brasil)'], ['us-intl', 'Americano internacional']], dh.teclado || 'br')}</div>
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Hora certa pela internet</b><small>fuso ${h(dh.fuso || '')} · idioma: ${h(dh.idioma || 'Português do Brasil')}</small></span></div>` }),
+      ]) + `<div class="cfg-bts">${bt(ic('cadeado', 18) + 'Bloquear', 'bloquear')}${bt(ic('reini', 18) + 'Reiniciar', 'reiniciar')}${g.windows && g.windows.tem ? bt(ic('janela', 18) + 'Voltar ao Windows', 'windows') : ''}${bt(ic('desl', 18) + 'Desligar', 'desligar', 'perigo')}</div>`;
+    },
+    liga(box) {
+      const A = {
+        instalar: () => api('/api/sistema/instalar', {}),
+        'cfg-token': () => { P.abertas = { __pag: 'geral', atu: true }; pinta(); const i = $('[data-foco="token"]', box); setTimeout(() => $('[data-foco="token"]', raiz) && $('[data-foco="token"]', raiz).focus(), 30); },
+        atualizar: async () => { const r = await api('/api/os/atualizar', { acao: 'instalar' }); if (!r.ok) avisa(r.erro, true); P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta(); },
+        buscar: async (b) => { b.disabled = true; b.textContent = 'Procurando…'; const r = await api('/api/os/atualizar', { acao: 'buscar' }); if (!r.ok) avisa(r.erro, true); P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta(); },
+        token: async () => { const i = $('[data-foco="token"]', raiz); const r = await api('/api/os/atualizar', { acao: 'token', token: i.value }); if (!r.ok && r.erro) avisa(r.erro, true); i.value = ''; P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta(); },
+        'token-x': async () => { await api('/api/os/atualizar', { acao: 'token', token: '' }); P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta(); },
+        backup: async (b) => { b.disabled = true; b.textContent = 'Guardando…'; const r = await api('/api/os/ajustes', { acao: 'backup' }); if (!r.ok) avisa(r.erro, true); P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta(); },
+        voltar: async (b) => {
+          if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Clique de novo para voltar'; setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Voltar à versão anterior'; }, 3500); return; }
+          await api('/api/os/atualizar', { acao: 'voltar' }); P.dados.g.atualizacao = await api('/api/os/atualizar'); pinta();
+        },
+        cidade: async () => { const i = $('[data-foco="cidade"]', raiz); const r = await api('/api/os/ajustes', { acao: 'cidade', cidade: i.value }); if (!r.ok) { avisa(r.erro, true); return; } try { weatherCity = r.cidade; loadWeather(); } catch (_) {} await geral.carrega(); pinta(); },
+        bloquear: () => { fechar(); try { (AthenaOS.estado && AthenaOS.estado.senha) ? AthenaOS.travar() : AthenaOS.senhaJanela(); } catch (_) {} },
+        reiniciar: () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
+        desligar: () => { fechar(); Sistema.energia({ acao: 'desligar' }); },
+        windows: async (b) => {
+          if (!b.classList.contains('arm')) { b.classList.add('arm'); b.lastChild.textContent = 'Clique de novo: reinicia no Windows'; setTimeout(() => { b.classList.remove('arm'); b.lastChild.textContent = 'Voltar ao Windows'; }, 4000); return; }
+          const r = await api('/api/os/ajustes', { acao: 'windows' }); if (!r.ok) avisa(r.erro, true);
+        },
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = () => A[b.dataset.a] && A[b.dataset.a](b));
+      const ti = $('[data-foco="token"]', box); ti && ti.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.token(); });
+      const ci = $('[data-foco="cidade"]', box); ci && ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.cidade(); });
+      $$('[data-sl]', box).forEach(r => {
+        let t = 0;
+        r.addEventListener('input', () => {
+          $(`[data-slv="${r.dataset.sl}"]`, box).textContent = r.value + '%';
+          clearTimeout(t); t = setTimeout(() => api(r.dataset.sl === 'vol' ? '/api/os/som' : '/api/os/brilho', r.dataset.sl === 'vol' ? { volume: +r.value } : { brilho: +r.value }).then(() => { if (P.dados.p) P.dados.p[r.dataset.sl === 'vol' ? 'volume' : 'brilho'] = +r.value; }), 120);
+        });
+      });
+      segs(box, {
+        'atu-modo': async (v) => { await api('/api/os/ajustes', { acao: 'opcoes', atualizar: v }); P.dados.g.atualizacao.modo = v; pinta(); },
+        teclado: async (v) => { await api('/api/os/opcoes', { teclado: v }); P.dados.g.data_hora.teclado = v; pinta(); },
+      });
+    },
+  };
+  function segs(box, mapa) {
+    $$('[data-seg]', box).forEach(s => $$('button', s).forEach(b => b.onclick = (e) => { e.stopPropagation(); const f = mapa[s.dataset.seg]; f && f(b.dataset.v); }));
+  }
+  function togs(box, mapa) {
+    $$('[data-tog]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); if (b.disabled) return; const f = mapa[b.dataset.tog]; if (f) { f(!b.classList.contains('on'), b); } });
+  }
+
+  // ================================================================ 2) WI‑FI E REDE
+  const rede = {
+    sub: 'Internet do sistema.',
+    abertas: { outras: true },
+    async carrega() { const [d, l] = await Promise.all([api('/api/os/rede'), api('/api/os/wifi')]); P.dados.r = { atual: d.atual, redes: (l.redes || []), ligado: l.ligado !== false, pede: P.dados.r ? P.dados.r.pede : '' }; },
+    corpo() {
+      const r = P.dados.r || {}, a = r.atual;
+      const sinal = (s) => s >= 70 ? 'ótimo' : s >= 45 ? 'bom' : s >= 25 ? 'fraco' : 'muito fraco';
+      const ban = a ? banner({ esq: `<span class="cfg-ban-ic verde">${ic('wifi', 26)}</span>`, t: h(a.ssid), s: a.cabo ? 'conectado pelo cabo' : `conectado · sinal ${sinal(a.sinal)}${a.faixa ? ' · ' + a.faixa : ''}`, cor: 'verde', dir: a.cabo ? '' : bt('Desconectar', 'desc') })
+        : banner({ ic: 'wifi', t: 'Sem internet', s: r.ligado ? 'escolha uma rede abaixo' : 'o Wi‑Fi está desligado', dir: r.ligado ? '' : bt('Ligar o Wi‑Fi', 'ligar', 'prim') });
+      const outras = (r.redes || []).filter(x => !x.conectada);
+      const lista = outras.map(x => {
+        const k = x.ssid, aberto = r.pede === k;
+        return `<div class="cfg-rede" data-ssid="${h(k)}"><span class="cfg-rede-ic" style="opacity:${x.sinal >= 45 ? 1 : .7}">${ic(x.sinal >= 70 ? 'wifi' : x.sinal >= 40 ? 'wifi2' : 'wifi1', 18)}</span>
+          <span class="cfg-tx"><b class="m">${h(k)}</b><small>${x.salva ? 'salva' : x.segura ? 'protegida' : 'aberta'}</small></span>
+          ${aberto ? `<input type="password" class="cfg-senha" data-foco="senha-${h(k)}" placeholder="senha do Wi‑Fi" autocomplete="off">` : ''}${bt(aberto ? 'Entrar' : 'Conectar', 'con')}</div>`;
+      }).join('');
+      const esc = r.pede === '__escondida';
+      return ban + grupo([
+        linha({ id: 'outras', ic: 'wifi', t: 'Outras redes', s: `${outras.length} encontrada${outras.length === 1 ? '' : 's'} por perto`, dir: `<button type="button" class="cfg-mini" data-a="rescan" title="Procurar de novo" aria-label="Procurar redes de novo">${sv(I.att, 15)}</button>`,
+          exp: (lista || '<div class="cfg-ajuda">Nenhuma outra rede por perto.</div>') + (r.erro ? `<div class="cfg-erro">${h(r.erro)}</div>` : '') +
+            (esc ? `<div class="cfg-rede"><span class="cfg-rede-ic">${ic('wifi', 18)}</span><input type="text" class="cfg-senha" data-foco="esc-nome" placeholder="nome da rede" autocomplete="off"><input type="password" class="cfg-senha" data-foco="esc-senha" placeholder="senha (se tiver)" autocomplete="off">${bt('Conectar', 'esc-con')}</div>`
+              : `<button type="button" class="cfg-link" data-a="esc">+ Rede escondida (digitar o nome)</button>`) }),
+        linha({ id: 'usb', ic: 'cel', t: 'Celular roteando (cabo USB)', s: 'ligue o "roteador USB" no celular: a Athena conecta sozinha', dir: val('Pronto'), exp: '<div class="cfg-ajuda">No Android: Configurações → Rede → Ponto de acesso → <b>Roteador USB</b>. No iPhone: Ajustes → Acesso Pessoal. Ligue o cabo e pronto: a internet chega sem precisar de nada aqui.</div>' }),
+        linha({ id: 'voz', ic: 'mic', t: 'Também por voz', s: '"Athena, conecta no Wi‑Fi da sala" · "como está a internet?"' }),
+      ]);
+    },
+    nota: () => nota('cadeado', 'As senhas do Wi‑Fi ficam guardadas só neste PC.'),
+    liga(box) {
+      const r = P.dados.r;
+      const conecta = async (ssid, senha) => {
+        r.erro = ''; const row = $(`.cfg-rede[data-ssid="${CSS.escape(ssid)}"]`, box); const b = row && $('[data-a="con"]', row); if (b) { b.disabled = true; b.textContent = 'Conectando…'; }
+        const res = await api('/api/os/wifi', { ssid, senha: senha || '' });
+        if (res.ok) { r.pede = ''; await rede.carrega(); }
+        else if (res.pede_senha) { r.pede = ssid; r.erro = senha ? 'Senha errada.' : ''; }
+        else r.erro = res.erro || 'Não consegui conectar.';
+        pinta(); if (r.pede) { const i = $(`[data-foco="senha-${CSS.escape(ssid)}"]`, raiz); i && i.focus(); }
+      };
+      $$('.cfg-rede[data-ssid]', box).forEach(row => {
+        const ssid = row.dataset.ssid, x = r.redes.find(n => n.ssid === ssid) || {}, b = $('[data-a="con"]', row), i = $('.cfg-senha', row);
+        const go = () => { if (i) conecta(ssid, i.value); else if (x.segura && !x.salva) { r.pede = ssid; r.erro = ''; pinta(); const j = $(`[data-foco="senha-${CSS.escape(ssid)}"]`, raiz); j && j.focus(); } else conecta(ssid, ''); };
+        b.onclick = go; i && i.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { e.stopPropagation(); r.pede = ''; pinta(); } });
+      });
+      const A = {
+        desc: async () => { await api('/api/os/rede', { acao: 'desconectar' }); await rede.carrega(); pinta(); },
+        ligar: async () => { await api('/api/os/wifi', { ligar: true }); setTimeout(async () => { await rede.carrega(); pinta(); }, 2500); },
+        rescan: async (b) => { b.classList.add('gira'); const l = await api('/api/os/wifi?rescan=1'); r.redes = l.redes || r.redes; pinta(); },
+        esc: () => { r.pede = '__escondida'; pinta(); const i = $('[data-foco="esc-nome"]', raiz); i && i.focus(); },
+        'esc-con': async () => {
+          const n = $('[data-foco="esc-nome"]', raiz).value, s = $('[data-foco="esc-senha"]', raiz).value;
+          const res = await api('/api/os/rede', { acao: 'escondida', ssid: n, senha: s });
+          if (res.ok) { r.pede = ''; await rede.carrega(); } else r.erro = res.erro || 'Não consegui.';
+          pinta();
+        },
+      };
+      $$('[data-a]', box).forEach(b => { if (b.dataset.a !== 'con') b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); }; });
+    },
+  };
+
+  // ================================================================ 3) PERSONALIDADE
+  const MODOS = [['bom', 'BOM', 'gentil e prestativa', '#4fd8ff'], ['medio', 'MÉDIO', 'direta e irônica', '#00FF41'], ['evil', 'EVIL', 'sem filtro', '#FF0000']];
+  const NIVEIS = [['quieta', 'Quieta', 'só responde', 1], ['atenta', 'Atenta', 'só o que importa', 2], ['companheira', 'Companheira', 'comenta às vezes', 3], ['tagarela', 'Tagarela', 'conversa bastante', 4]];
+  const barrinhas = (n) => `<span class="cfg-nv" aria-hidden="true">${[1, 2, 3, 4].map(k => `<i style="height:${4 + k * 3}px" class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const personalidade = {
+    sub: 'O jeito dela falar com o Senhor.',
+    abertas: { puxa: true },
+    async carrega() { try { await Tagarela.carregar(); } catch (_) {} },
+    corpo() {
+      const modo = try_(() => currentMode, 'bom'), c = try_(() => Tagarela.cfg, null) || { nivel: 'companheira', silencio: {}, assuntos: {}, assuntos_nomes: {} };
+      const sil = c.silencio || {}, nomes = c.assuntos_nomes || {}, ks = Object.keys(nomes), liga = ks.filter(k => (c.assuntos || {})[k]).length;
+      const horas = []; for (let x = 0; x < 24; x++) for (const m of ['00', '30']) horas.push(String(x).padStart(2, '0') + ':' + m);
+      const sel = (id, v) => `<select class="cfg-sel" data-sel="${id}">${horas.map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
+      return `<div class="cfg-modos" role="radiogroup" aria-label="Modo">${MODOS.map(([k, n, d, cor]) => `<button type="button" role="radio" aria-checked="${k === modo}" class="cfg-modo${k === modo ? ' on' : ''}" data-modo="${k}" style="--mc:${cor}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>` + grupo([
+        linha({ id: 'puxa', ic: 'balao', t: 'Quanto ela puxa conversa', s: 'quando ela fala sem o Senhor chamar', exp: `<div class="cfg-4">${NIVEIS.map(([k, n, d, b]) => `<button type="button" class="cfg-card${c.nivel === k ? ' on' : ''}" data-nivel="${k}">${barrinhas(b)}<span class="cfg-tx"><b class="m">${n}</b><small>${d}</small></span></button>`).join('')}</div>${bt('Ouvir ela agora', 'ouvir')}` }),
+        linha({ id: 'sil', ic: 'lua', t: 'Horário de silêncio', s: 'nesse horário ela não puxa assunto (nem os avisos)', dir: val(sil.ligado ? `${sil.de} → ${sil.ate}` : 'Desligado'), exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Silêncio ligado</b></span>${tog('sil', !!sil.ligado, 'Horário de silêncio')}</div>
+          <div class="cfg-campo cfg-flex${sil.ligado ? '' : ' off'}"><span>das</span>${sel('de', sil.de || '23:00')}<span>às</span>${sel('ate', sil.ate || '07:00')}</div>` }),
+        linha({ id: 'assu', ic: 'tag', t: 'Assuntos que ela pode puxar', s: ks.map(k => (nomes[k] || '').toLowerCase()).slice(0, 5).join(', '), dir: val(`${liga} de ${ks.length}`), exp: `<div class="cfg-chips">${ks.map(k => `<button type="button" class="cfg-chip${(c.assuntos || {})[k] ? ' on' : ''}" data-assu="${k}" title="${h((c.assuntos_dicas || {})[k] || '')}">${(c.assuntos || {})[k] ? sv(I.ok, 12) : ''}${h(nomes[k])}</button>`).join('')}</div>` }),
+        linha({ id: 'ger', ic: 'escudo0', t: 'Gerente', s: 'entende pedidos de qualquer jeito e confirma antes de abrir uma ferramenta', dir: tog('ger', try_(() => gerenteOn(), true), 'Gerente') }),
+      ]);
+    },
+    nota: () => nota('escudo0', 'Exemplo do Gerente: "bota aquela do linkin park" → tocar música · Linkin Park'),
+    liga(box) {
+      $$('[data-modo]', box).forEach(b => b.onclick = () => { setMode(b.dataset.modo); pinta(); });
+      $$('[data-nivel]', box).forEach(b => b.onclick = () => { const v = $(`#tg-niveis button[data-n="${b.dataset.nivel}"]`); v && v.click(); setTimeout(pinta, 400); });
+      $$('[data-assu]', box).forEach(b => b.onclick = () => { const v = $(`#tg-assuntos button[data-a="${b.dataset.assu}"]`); v && v.click(); setTimeout(pinta, 400); });
+      $$('[data-sel]', box).forEach(s => s.onchange = () => { velho.muda(s.dataset.sel === 'de' ? 'tg-de' : 'tg-ate', s.value); setTimeout(pinta, 400); });
+      const o = $('[data-a="ouvir"]', box); o && (o.onclick = () => { o.disabled = true; o.textContent = 'Pensando…'; const t = $('#tg-teste'); t && t.click(); setTimeout(() => { o.disabled = false; o.textContent = 'Ouvir ela agora'; }, 4000); });
+      togs(box, { sil: () => { const r = $('#tg-sil-row'); r && r.click(); setTimeout(pinta, 400); }, ger: (on) => { setGerente(on); pinta(); } });
+    },
+  };
+
+  // ================================================================ 4) VOZ
+  const voz = {
+    sub: 'Como ela fala e como ela ouve.',
+    abertas: { vozes: true },
+    async carrega() { try { P.dados.v = await api('/api/voz/vozes'); } catch (_) { P.dados.v = null; } },
+    corpo() {
+      const c = try_(() => Voz.cfg, {}) || {}, gr = (P.dados.v && P.dados.v.grupos) || [];
+      const todas = gr.flatMap(g => g.vozes.map(v => ({ ...v, motor: g.id, pronta: g.id !== 'kokoro' || !!(g.estado && g.estado.pronta) })));
+      const atual = todas.find(v => v.id === c.voz) || { nome: try_(() => Voz.nomeVoz(c.voz), 'Athena'), desc: '' };
+      const semNet = todas.filter(v => v.motor === 'kokoro' && v.pronta).length;
+      const ordem = [...todas].sort((a, b) => (b.id === c.voz) - (a.id === c.voz));
+      const tagV = (v) => v.id === c.voz ? '<span class="cfg-pill verde">EM USO</span>' : v.motor === 'kokoro' ? (v.pronta ? '<span class="cfg-pill verde2">NO PC</span>' : '<span class="cfg-pill">BAIXAR</span>') : v.motor === 'nav' ? '<span class="cfg-pill">NO PC</span>' : '<span class="cfg-pill">ONLINE</span>';
+      const onda = Array.from({ length: 42 }, (_, i) => `<i style="height:${Math.round(6 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * .45)) * 18)}px"></i>`).join('');
+      return banner({ esq: `<button type="button" class="cfg-play" data-a="ouvir" aria-label="Ouvir a voz atual">${sv(I.play, 18)}</button>`, t: h(atual.nome), s: h([atual.desc, 'português do Brasil'].filter(Boolean).join(' · ')), meio: `<span class="cfg-onda" aria-hidden="true">${onda}</span>`, dir: bt('Trocar', 'trocar') }) + grupo([
+        linha({ id: 'vozes', ic: 'mic', t: 'Vozes', s: `${todas.length} vozes · ${semNet} funciona${semNet === 1 ? '' : 'm'} sem internet`, exp: `<div class="cfg-2g">${ordem.slice(0, 6).map(v => `<button type="button" class="cfg-card cfg-vz${v.id === c.voz ? ' on' : ''}" data-voz="${h(v.id)}" data-pronta="${v.pronta ? 1 : 0}"><span class="cfg-tx"><b class="m">${h(v.nome)}</b><small>${h(v.desc || '')}</small></span>${tagV(v)}</button>`).join('')}</div>${todas.length > 6 ? `<button type="button" class="cfg-link" data-a="trocar">Ver as ${todas.length} vozes no provador</button>` : ''}` }),
+        linha({ id: 'tom', ic: 'ajuste', t: 'Tom, velocidade e Filtro IA', s: 'o quanto ela soa humana ou robótica', dir: val(`${c.tom > 0 ? '+' : ''}${c.tom || 0} · ${c.velocidade || 100}% · ${c.filtro || 0}%`), exp: `<div class="cfg-3col">${slider('tom', 'Tom', c.tom || 0, -10, 10, (c.tom > 0 ? '+' : '') + (c.tom || 0))}${slider('velocidade', 'Velocidade', c.velocidade || 100, 60, 160, (c.velocidade || 100) + '%')}${slider('filtro', 'Filtro IA', c.filtro || 0, 0, 100, (c.filtro || 0) + '%')}</div>${bt('Ouvir', 'ouvir')}` }),
+        linha({ id: 'ler', ic: 'livro', t: 'Ler as respostas em voz alta', s: 'tudo o que ela responde no chat', dir: tog('ler', !!c.falar_respostas, 'Ler em voz alta') }),
+        linha({ id: 'acordar', ic: 'orelha', t: 'Acordar com "Athena"', s: 'ouvir o nome dela a qualquer momento', dir: breve + tog('acordar', false, 'Acordar com Athena', 'disabled') }),
+        linha({ id: 'envia', ic: 'enviar', t: 'Enviar sozinho', s: 'quando o Senhor para de falar, a mensagem já vai', dir: tog('envia', try_(() => voiceAuto, true), 'Enviar sozinho') }),
+      ]);
+    },
+    liga(box) {
+      const A = {
+        ouvir: () => { try { Voz.amostra2(); } catch (_) {} },
+        trocar: () => { fechar(); try { Voz.abrir(); } catch (_) {} },
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      $$('[data-voz]', box).forEach(b => b.onclick = async () => {
+        if (b.dataset.pronta !== '1') { fechar(); try { Voz.abrir(); } catch (_) {} return; }
+        await Voz.salvar({ voz: b.dataset.voz }); pinta(); try { Voz.amostra2(b.dataset.voz, 'Pronto, Senhor. A partir de agora, esta é a minha voz.'); } catch (_) {}
+      });
+      $$('[data-sl]', box).forEach(r => {
+        const fmt = (k, v) => k === 'tom' ? (v > 0 ? '+' : '') + v : v + '%';
+        r.addEventListener('input', () => { $(`[data-slv="${r.dataset.sl}"]`, box).textContent = fmt(r.dataset.sl, +r.value); });
+        r.addEventListener('change', async () => { await Voz.salvar({ [r.dataset.sl]: +r.value }); pinta(); });
+      });
+      togs(box, { ler: (on) => { Voz.setResponder(on); setTimeout(pinta, 300); }, envia: (on) => { setVoiceAuto(on); pinta(); } });
+    },
+  };
+
+  // ================================================================ 5) IA E CHAVES
+  const LIMITE = { groq: 1000, gemini: 250, openrouter: 50 };
+  const ia = {
+    sub: 'De onde vem o cérebro dela. Se o primeiro falhar, ela passa para o próximo sozinha.',
+    async carrega() { P.dados.ia = await api('/api/os/ia'); },
+    cabDir: () => (P.dados.ia && P.dados.ia.faltam && P.dados.ia.faltam.length) ? `<button type="button" class="cfg-bt prim" data-a="add">+ Adicionar provedor</button>` : '',
+    corpo() {
+      const d = P.dados.ia || { provedores: [], faltam: [] }, ps = d.provedores || [];
+      const cor = { ok: '#4fffb0', pausado: '#e3f3fa', invalida: '#FF3B3B' };
+      const add = P.dados.add ? `<div class="cfg-ban cfg-add"><span class="cfg-tx"><b class="g">Novo provedor</b><small>Escolha um, pegue a chave grátis no site dele e cole aqui.</small></span></div>
+        <div class="cfg-grupo cfg-pad">${seg('add-p', d.faltam.map(f => [f.id, f.nome]), P.dados.add)}
+          <div class="cfg-ajuda">${h((d.faltam.find(f => f.id === P.dados.add) || {}).dica || '')} · chave em <b>${h((d.faltam.find(f => f.id === P.dados.add) || {}).onde || '')}</b> <button type="button" class="cfg-link" data-a="site">abrir no Firefox</button></div>
+          <div class="cfg-in-linha"><input type="password" data-foco="nova-chave" placeholder="cole a chave aqui" autocomplete="off" spellcheck="false">${bt('Salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}</div>` : '';
+      const vazio = !ps.length && !P.dados.add ? banner({ ic: 'chave', t: 'Sem IA: a Athena não consegue pensar', s: 'Coloque pelo menos uma chave grátis (Groq é a mais rápida de pegar).', cor: 'erro', dir: bt('+ Adicionar provedor', 'add', 'prim') }) : '';
+      return vazio + add + (ps.length ? `<div class="cfg-grupo" data-arrasta="ia">${ps.map((p, i) => {
+        const lim = LIMITE[p.id], sub = p.st === 'ok' ? `${p.modelos.filter(m => m.ativo).length} modelo${p.modelos.filter(m => m.ativo).length === 1 ? '' : 's'} · ${p.hoje}${lim ? ' de ' + lim.toLocaleString('pt-BR') : ''} pedidos hoje` : h(p.motivo || '');
+        const aberta = !!P.abertas['p-' + p.id];
+        const dentro = aberta ? `${p.modelos.map(m => `<div class="cfg-mod${m.ativo ? '' : ' off'}"><span class="cfg-mono">${h(m.id)}</span>${m.tags.map(t => `<span class="cfg-pill ${t === 'padrão' ? 'ac' : t === 'visão' || t === 'pensa mais' || t === 'texto' ? 'azul' : 'ac'}">${t}</span>`).join('')}${tog('m:' + p.id + ':' + m.id, m.ativo, m.id)}</div>`).join('')}
+          ${P.dados.troca === p.id ? `<div class="cfg-in-linha"><input type="password" data-foco="troca-${p.id}" placeholder="a chave nova" autocomplete="off" spellcheck="false">${bt('Salvar', 'troca-salvar')}${bt('Cancelar', 'troca-x', 'fraco')}</div>` : ''}
+          ${P.dados.teste && P.dados.teste.id === p.id ? `<div class="${P.dados.teste.ok ? 'cfg-okmsg' : 'cfg-erro'}">${P.dados.teste.ok ? `✓ respondeu em ${P.dados.teste.ms} ms (${h(P.dados.teste.modelo)})` : h(P.dados.teste.erro)}</div>` : ''}
+          <div class="cfg-acoes">${bt('Testar', 'testar')}${p.conhecido ? bt('Trocar chave', 'trocar') : ''}${bt(p.total ? `Ver os ${p.total} modelos` : 'Ver mais modelos', 'listar')}<span class="cfg-esp"></span>${p.conhecido ? bt('Remover', 'remover', 'perigo') : ''}</div>` : '';
+        return `<div class="cfg-l cfg-sanf cfg-prov${aberta ? ' aberta' : ''}" data-l="p-${p.id}" data-prov="${p.id}" draggable="true">
+          <div class="cfg-l-cab" role="button" tabindex="0" data-abre="p-${p.id}"><span class="cfg-ic${aberta ? ' viva' : ''}" style="color:${p.st === 'invalida' ? '#FF3B3B' : i === 0 ? 'var(--cfg-ac)' : '#7fb4ff'}">${ic('chave')}</span>
+            <span class="cfg-tx"><span class="cfg-prov-n"><b>${h(p.nome)}</b>${p.final ? `<span class="cfg-mono cfg-fim">••••${h(p.final)}</span>` : ''}</span><small>${sub}</small>${lim ? `<span class="cfg-uso"><i style="width:${Math.min(100, p.hoje / lim * 100)}%"></i></span>` : ''}</span>
+            <span class="cfg-st" style="color:${cor[p.st]}"><i style="background:${cor[p.st]}"></i>${p.txt}</span>${CHEV(aberta ? 'var(--cfg-ac)' : '#4b6470', aberta)}</div>
+          <div class="cfg-dentro">${dentro}</div></div>`;
+      }).join('')}</div>` : '');
+    },
+    nota: () => nota('cadeado', 'As chaves ficam só neste PC (.env). A Athena nunca mostra a chave inteira e nunca a coloca na conversa. Arraste uma linha para mudar a ordem.'),
+    liga(box) {
+      const d = P.dados.ia;
+      const recebe = (r) => { if (r && r.provedores) { P.dados.ia = { provedores: r.provedores, faltam: r.faltam, erro: r.ok ? '' : r.erro }; } };
+      const doProv = (el) => el.closest('[data-prov]') && el.closest('[data-prov]').dataset.prov;
+      const A = {
+        add: () => { P.dados.add = (d.faltam[0] || {}).id; pinta(); const i = $('[data-foco="nova-chave"]', raiz); i && i.focus(); },
+        'add-x': () => { P.dados.add = ''; pinta(); },
+        site: () => { const f = d.faltam.find(x => x.id === P.dados.add); f && Sistema.abrir(f.onde); },
+        'add-salvar': async () => { const i = $('[data-foco="nova-chave"]', raiz); const r = await api('/api/os/ia', { acao: 'chave', provedor: P.dados.add, chave: i.value }); recebe(r); if (r.ok) { P.dados.add = ''; P.abertas = { __pag: 'ia' }; } pinta(); },
+        testar: async (b) => { const id = doProv(b); b.disabled = true; b.textContent = 'Testando…'; const r = await api('/api/os/ia', { acao: 'testar', provedor: id }); P.dados.teste = { id, ok: r.ok, ms: r.ms, modelo: r.modelo, erro: r.erro }; recebe(r); pinta(); },
+        trocar: (b) => { P.dados.troca = doProv(b); pinta(); const i = $(`[data-foco="troca-${P.dados.troca}"]`, raiz); i && i.focus(); },
+        'troca-x': () => { P.dados.troca = ''; pinta(); },
+        'troca-salvar': async (b) => { const id = doProv(b); const i = $(`[data-foco="troca-${id}"]`, raiz); const r = await api('/api/os/ia', { acao: 'chave', provedor: id, chave: i.value }); recebe(r); if (r.ok) P.dados.troca = ''; else P.dados.teste = { id, ok: false, erro: r.erro }; pinta(); },
+        listar: async (b) => { const id = doProv(b); b.disabled = true; b.textContent = 'Procurando…'; const r = await api('/api/os/ia', { acao: 'listar', provedor: id }); if (!r.ok) P.dados.teste = { id, ok: false, erro: r.erro }; recebe(r); pinta(); },
+        remover: async (b) => {
+          if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Clique de novo'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = 'Remover'; } }, 3000); return; }
+          const r = await api('/api/os/ia', { acao: 'remover', provedor: doProv(b) }); recebe(r); pinta();
+        },
+      };
+      $$('[data-a]', raiz.querySelector('.cfg-pagina')).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      const ni = $('[data-foco="nova-chave"]', box); ni && ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') A['add-salvar'](); });
+      $$('[data-foco^="troca-"]', box).forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') A['troca-salvar'](i); }));
+      segs(box, { 'add-p': (v) => { P.dados.add = v; pinta(); } });
+      $$('[data-tog^="m:"]', box).forEach(b => b.onclick = async (e) => {
+        e.stopPropagation();
+        const [, pid, ...mm] = b.dataset.tog.split(':'), mid = mm.join(':'), p = d.provedores.find(x => x.id === pid);
+        const lista = p.modelos.filter(m => (m.id === mid ? !m.ativo : m.ativo)).map(m => m.id);
+        const r = await api('/api/os/ia', { acao: 'modelos', provedor: pid, modelos: lista }); if (!r.ok) P.dados.teste = { id: pid, ok: false, erro: r.erro }; recebe(r); pinta();
+      });
+      // arrastar para mudar a ordem
+      let arr = null;
+      $$('[data-prov]', box).forEach(row => {
+        row.addEventListener('dragstart', (e) => { arr = row; row.classList.add('arrastando'); e.dataTransfer.effectAllowed = 'move'; });
+        row.addEventListener('dragend', () => { row.classList.remove('arrastando'); arr = null; });
+        row.addEventListener('dragover', (e) => { if (!arr || arr === row) return; e.preventDefault(); const r = row.getBoundingClientRect(); row.parentNode.insertBefore(arr, e.clientY < r.top + r.height / 2 ? row : row.nextSibling); });
+        row.addEventListener('drop', async (e) => { e.preventDefault(); const ordem = $$('[data-prov]', box).map(x => x.dataset.prov); const r = await api('/api/os/ia', { acao: 'ordem', ordem }); recebe(r); pinta(); });
+      });
+    },
+  };
+
+  // ================================================================ 6) APARÊNCIA
+  const CORES = ['#4fd8ff', '#4fffb0', '#00ff41', '#ffffff', '#ff0000'];
+  const SAVER = [[0, 'Desligado'], [1, '1 min'], [2, '2 min'], [5, '5 minutos'], [10, '10 min'], [15, '15 min'], [30, '30 min']];
+  const aparencia = {
+    sub: 'Como a Athena aparece na tela.',
+    abertas: { cart: true },
+    cabDir: () => `<span class="cfg-salvo" aria-live="polite"><i></i>SALVO</span>`,
+    corpo() {
+      const pop = velho.v('pop-style') || 'novo', orb = velho.v('orb-visual') || 'completo', barra = try_(() => AthenaOS.estado.barra, 'embaixo') || 'embaixo';
+      const acc = (try_(() => localStorage.getItem('athena_accent'), '') || '#4fd8ff').toLowerCase();
+      const fps = velho.v('anim-fps') || 'auto', hz = try_(() => Fluid.hz, 60), leve = try_(() => liteOn, false), sm = try_(() => saverMin, 5);
+      const bloq = try_(() => AthenaOS.estado.bloquear_descanso, true);
+      return grupo([
+        linha({ id: 'cart', ic: 'cartao', t: 'Estilo dos cartões', s: 'fotos, notícias, clima, GPS, voos… (os hologramas não mudam)', exp: `<div class="cfg-estilos">
+          <button type="button" class="cfg-card cfg-est${pop === 'novo' ? ' on' : ''}" data-pop="novo"><span class="cfg-prev novo"></span><span><b>Novo</b> · arredondado</span></button>
+          <button type="button" class="cfg-card cfg-est${pop === 'classico' ? ' on' : ''}" data-pop="classico"><span class="cfg-prev classico"><i></i><i></i><i></i><i></i></span><span><b>Clássico</b> · marcadores</span></button></div>` }),
+        linha({ id: 'centro', ic: 'globo', t: 'Centro da tela', s: 'o que fica no meio quando ninguém fala', dir: val(orb === 'esfera' ? 'Só a esfera' : 'Completo'), exp: seg('orb', [['completo', 'Completo · nome, status e botões'], ['esfera', 'Só a esfera']], orb) }),
+        linha({ id: 'barra', ic: 'tela', t: 'Posição da barra', s: 'os apps e a grade: embaixo (como no celular) ou em cima', dir: `<span style="width:200px">${seg('barra', [['embaixo', 'Embaixo'], ['em-cima', 'Em cima']], barra)}</span>` }),
+        linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
+        linha({ id: 'flu', ic: 'raio', t: 'Fluidez das animações', s: `monitor de ${hz} Hz encontrado`, dir: val(fps === '60' ? 'Até 60 quadros' : `Automática · até ${Math.min(hz, 144)} Hz`), exp: seg('fps', [['auto', 'Automática · acompanha o monitor'], ['60', 'No máximo 60 quadros']], fps) }),
+        linha({ id: 'leve', ic: 'pena', t: 'Modo leve', s: 'menos efeitos, 30 quadros por segundo (liga sozinho com a bateria fraca)', dir: tog('leve', leve, 'Modo leve') }),
+        linha({ id: 'desc', ic: 'tela', t: 'Descanso de tela', s: 'relógio e "ATHENA SYSTEM // STANDBY"', dir: val((SAVER.find(x => x[0] === sm) || [0, sm + ' min'])[1]), exp: `<div class="cfg-chips">${SAVER.map(([v, t]) => `<button type="button" class="cfg-chip${v === sm ? ' on' : ''}" data-saver="${v}">${t}</button>`).join('')}</div>` }),
+        linha({ id: 'bloq', ic: 'cadeado', t: 'Bloquear ao sair do descanso', s: 'pede a senha quando o Senhor volta', dir: tog('bloq', !!bloq, 'Bloquear ao sair do descanso') }),
+      ]);
+    },
+    liga(box) {
+      $$('[data-pop]', box).forEach(b => b.onclick = () => { setPopStyle(b.dataset.pop); pinta(); salvo(); });
+      $$('[data-cor]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); setAccent(b.dataset.cor); pinta(); salvo(); });
+      const ci = $('.cfg-corin', box); ci && ci.addEventListener('change', () => { setAccent(ci.value); pinta(); salvo(); });
+      $$('[data-saver]', box).forEach(b => b.onclick = () => { velho.muda('saver-min', b.dataset.saver); try { setSaverMin(+b.dataset.saver); } catch (_) {} pinta(); salvo(); });
+      segs(box, {
+        orb: (v) => { velho.muda('orb-visual', v); pinta(); salvo(); },
+        barra: async (v) => { const r = await Shell.mudaPosicao(v); if (r && r.ok && AthenaOS.estado) AthenaOS.estado.barra = r.posicao; pinta(); salvo(); },
+        fps: (v) => { velho.muda('anim-fps', v); pinta(); salvo(); },
+      });
+      togs(box, {
+        leve: (on) => { setLite(on); try { localStorage.setItem('athena_lite_auto', '0'); } catch (_) {} pinta(); salvo(); },
+        bloq: async (on) => { await api('/api/os/opcoes', { bloquear_descanso: on }); if (AthenaOS.estado) AthenaOS.estado.bloquear_descanso = on; pinta(); salvo(); },
+      });
+    },
+  };
+
+  // ================================================================ 7) MUNDO E GLOBO
+  const mundo = {
+    sub: 'Clima, notícias, globo, voos e mapas.',
+    abertas: { clima: true },
+    corpo() {
+      const cid = try_(() => weatherCity, '') || '', chuva = try_(() => rainAlertOn(), true), bri = try_(() => briefingAuto, true);
+      const bm = try_(() => brainMode(), 'auto'), nar = try_(() => narrOn(), true), fv = try_(() => flightsView(), 'ask'), L = try_(() => gpsLoc(), null);
+      const BM = { auto: 'Automático', ask: 'Só quando eu pedir', off: 'Desligado' }, FV = { ask: 'Perguntar', globe: 'Globo gigante', map: 'Mapa + globo' };
+      return grupo([
+        linha({ id: 'clima', ic: 'nuvem', t: 'Clima', s: 'cidade e alertas de chuva', dir: val(h(cid || 'sem cidade')), exp: `
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Alerta de chuva</b><small>avisa antes, com o tempo que falta e se vem com raios</small></span>${tog('chuva', chuva, 'Alerta de chuva')}</div>
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Cidade</b></span><div class="cfg-in-linha curta"><input type="text" data-foco="cidade2" value="${h(cid)}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>` }),
+        linha({ id: 'noti', ic: 'jornal', t: 'Notícias', s: 'briefing ao ligar · faixa no descanso de tela', dir: val(bri ? 'Ligado' : 'Desligado'), exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Briefing ao abrir</b><small>ela cumprimenta e mostra os destaques do dia em cartões em volta da esfera</small></span>${tog('bri', bri, 'Briefing ao abrir')}</div>` }),
+        linha({ id: 'globo', ic: 'globo', t: 'Globo e Cérebro Athena', s: 'animações no globo · narração das apresentações (atalho V)', dir: val(BM[bm] || 'Automático'), exp: `<div class="cfg-campo"><span class="cfg-campo-t">Animações no globo</span>${seg('brain', [['auto', 'Automático'], ['ask', 'Só quando eu pedir'], ['off', 'Desligado']], bm)}</div>
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Narração por voz</b><small>ela lê as legendas da apresentação em voz alta</small></span>${tog('nar', nar, 'Narração')}</div>` }),
+        linha({ id: 'voos', ic: 'aviao', t: 'Voos ao vivo', s: 'como os aviões aparecem', dir: val(FV[fv] || 'Perguntar'), exp: seg('voos', [['ask', 'Perguntar no chat'], ['globe', 'Globo gigante'], ['map', 'Mapa + globo (estilo ISS)']], fv) }),
+        linha({ id: 'gps', ic: 'mapa', t: 'GPS e mapa offline', s: 'minha localização: ' + h(L ? (L.label || 'definida') : 'não definida'), exp: `
+          <div class="cfg-campo"><span class="cfg-campo-t">Minha localização (de onde as rotas saem)</span><div class="cfg-in-linha"><input type="text" data-foco="gpsend" placeholder="Ex.: Rua do Futuro, 77, Graças, Recife" autocomplete="off">${bt('Salvar', 'gps')}${L ? bt('Apagar', 'gps-x', 'fraco') : ''}</div><small class="cfg-ajuda" data-gpsmsg>${h(L ? '📍 ' + (L.label || '') : 'Ainda não definida: o GPS sai do centro da sua cidade.')}</small></div>
+          <div class="cfg-campo cfg-mapa" data-mapa></div>` }),
+      ]);
+    },
+    liga(box) {
+      const A = {
+        cidade: async () => { const i = $('[data-foco="cidade2"]', raiz); const r = await api('/api/os/ajustes', { acao: 'cidade', cidade: i.value }); if (!r.ok) { avisa(r.erro, true); return; } try { weatherCity = r.cidade; loadWeather(); } catch (_) {} pinta(); },
+        gps: async () => { const i = $('[data-foco="gpsend"]', raiz), v = i.value.trim(); if (!v) return; const m = $('[data-gpsmsg]', raiz); m.textContent = 'Procurando…'; const old = document.getElementById('gps-loc-in'); old.value = v; await gpsSetAddress(); pinta(); },
+        'gps-x': () => { gpsSaveLoc(null); pinta(); },
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      const ci = $('[data-foco="cidade2"]', box); ci && ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.cidade(); });
+      const gi = $('[data-foco="gpsend"]', box); gi && gi.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.gps(); });
+      togs(box, {
+        chuva: (on) => { setRainAlert(on); pinta(); }, bri: (on) => { setBriefingAuto(on); pinta(); }, nar: (on) => { setNarrate(on); pinta(); },
+      });
+      segs(box, { brain: (v) => { setBrainMode(v); velho.muda('brain-mode', v); pinta(); }, voos: (v) => { setFlightsView(v); velho.muda('flights-view', v); pinta(); } });
+      empresta('mapa-cfg', $('[data-mapa]', box));
+    },
+  };
+
+  // ================================================================ 8) MÚSICA E IMAGENS
+  const midia = {
+    sub: 'Onde ela toca música e como faz imagens.',
+    abertas: { onde: true },
+    async carrega() { try { P.dados.img = await api('/api/imagens/config'); } catch (_) {} },
+    tick: async () => { const k = try_(() => JSON.stringify(musicActive() && musicNow()), ''); const m = k !== P.dados.mk; P.dados.mk = k; return m; }, tickMs: 3000,
+    corpo() {
+      P.dados.mk = try_(() => JSON.stringify(musicActive() && musicNow()), '');
+      const n = try_(() => musicActive() && musicNow(), null), src = try_(() => musicSource, 'ask'), festa = try_(() => partyQuery, '');
+      const img = P.dados.img || { opcoes: [], gerador: 'auto' }, gAt = (img.opcoes || []).find(o => o.id === img.gerador) || { nome: 'Automático' };
+      const fonte = try_(() => (M.source || '').toUpperCase(), '') || 'YOUTUBE';
+      const eq = `<span class="cfg-eq${n ? ' on' : ''}" aria-hidden="true">${[10, 16, 8, 18, 12, 15, 9].map((x, i) => `<i style="height:${x}px;--d:${i * 90}ms"></i>`).join('')}</span>`;
+      const ban = banner({ esq: eq, t: n ? `${h(n.titulo || '')}${n.artista ? ` <span class="cfg-fraco">· ${h(n.artista)}</span>` : ''}` : 'Nada tocando agora', s: n ? `<span class="cfg-crumb">TOCANDO AGORA · ${h(fonte)}</span>` : 'diga "toca Chopin" ou peça uma playlist', dir: bt(n ? 'Abrir player' : 'Tocar algo', 'player') });
+      return ban.replace('<span class="cfg-tx"><b class="g">', n ? '<span class="cfg-tx inv"><b class="g">' : '<span class="cfg-tx"><b class="g">') + grupo([
+        linha({ id: 'onde', ic: 'nota', t: 'Tocar músicas no', s: 'quando o Senhor não diz onde: "toca Numb"', exp: `<div class="cfg-3c">${[['ask', 'Perguntar', 'YouTube ou Spotify'], ['youtube', 'YouTube', 'sempre'], ['spotify', 'Spotify', 'sempre']].map(([v, t, d]) => `<button type="button" class="cfg-card${src === v ? ' on' : ''}" data-src="${v}"><span class="cfg-tx"><b class="m">${t}</b><small>${d}</small></span></button>`).join('')}</div>` }),
+        linha({ id: 'festa', ic: 'festa', t: 'Protocolo festa', s: 'o que tocar quando o Senhor diz "protocolo festa"', dir: val(h(festa || '—')), exp: `<div class="cfg-in-linha"><input type="text" data-foco="festa" value="${h(festa)}" maxlength="80" placeholder="música, artista ou playlist">${bt('Salvar', 'festa')}</div>` }),
+        linha({ id: 'ger', ic: 'imagem', t: 'Gerador de imagens', s: 'ordem: Z-Image Turbo → FLUX → Qwen-Image', dir: val(h(gAt.nome)), exp: `<div class="cfg-2g">${(img.opcoes || []).map(o => `<button type="button" class="cfg-card${o.id === img.gerador ? ' on' : ''}" data-ger="${h(o.id)}"><span class="cfg-tx"><b class="m">${h(o.nome)}</b><small>${h(o.desc || '')}</small></span></button>`).join('')}</div>` }),
+        linha({ id: 'edi', ic: 'lapis', t: 'Edição de fotos', s: 'Evil: os 11 estilos · outros modos: nitidez e ampliar 2K', exp: '<div class="cfg-ajuda">Anexe, arraste ou cole (Ctrl+V) uma foto na conversa para abrir o editor. No modo Evil aparecem os 11 estilos; nos outros, "Melhorar nitidez" e "Ampliar 2K".</div>' }),
+      ]);
+    },
+    nota: () => nota('imagem', 'Para editar uma foto: anexe, arraste ou cole na conversa.'),
+    liga(box) {
+      const A = {
+        player: () => { fechar(); try { if (musicActive()) { setMusicMode('popup'); } else { const i = document.getElementById('input'); i.value = 'toca '; i.focus(); } } catch (_) {} },
+        festa: () => { const i = $('[data-foco="festa"]', raiz); setPartyQuery(i.value); velho.muda('party-query', i.value); pinta(); },
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      const fi = $('[data-foco="festa"]', box); fi && fi.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.festa(); });
+      $$('[data-src]', box).forEach(b => b.onclick = () => { setMusicSource(b.dataset.src); velho.muda('music-src', b.dataset.src); pinta(); });
+      $$('[data-ger]', box).forEach(b => b.onclick = async () => { try { await Imagens.ajustar(b.dataset.ger); } catch (_) {} await midia.carrega(); pinta(); });
+    },
+  };
+
+  // ================================================================ 9) MEMÓRIA
+  const memoria = {
+    sub: 'O que a Athena sabe sobre o Senhor.',
+    abertas: { det: true },
+    async carrega() { const [m, hb, pd] = await Promise.all([api('/api/memoria'), api('/api/habitos'), api('/api/padroes')]); P.dados.m = m; P.dados.hb = hb; P.dados.pd = pd; P.dados.mcat = P.dados.mcat || 'all'; },
+    cabDir() {
+      const m = P.dados.m || {}, r = m.resumo || {}, hb = P.dados.hb || {};
+      const desde = r.desde || hb.desde, dias = desde ? Math.max(1, Math.round((Date.now() / 1000 - (typeof desde === 'number' ? desde : Date.parse(desde) / 1000)) / 86400)) : 0;
+      return `<div class="cfg-stats"><span><b>${(m.fatos || []).length}</b> detalhes</span><span><b>${hb.eventos || 0}</b> hábitos</span><span><b>${dias}</b> dia${dias === 1 ? '' : 's'}</span><span class="cfg-div"></span><span class="cfg-apr">Aprendendo ${tog('apr', r.aprender !== false, 'Aprendendo')}</span></div>`;
+    },
+    corpo() {
+      const m = P.dados.m || { fatos: [], categorias: {}, diario: [] }, cats = m.categorias || {}, fatos = (m.fatos || []).slice().sort((a, b) => String(b.criado || b.quando || '').localeCompare(String(a.criado || a.quando || '')));
+      const q = sem(P.dados.mq || ''), cat = P.dados.mcat || 'all';
+      const cont = {}; fatos.forEach(f => { cont[f.cat] = (cont[f.cat] || 0) + 1; });
+      const ordemCats = Object.keys(cont).sort((a, b) => cont[b] - cont[a]);
+      const mostra = P.dados.mtodas ? ordemCats : ordemCats.slice(0, 5);
+      const lista = fatos.filter(f => (cat === 'all' || f.cat === cat) && (!q || sem(f.texto).includes(q))).slice(0, 6);
+      const quandoF = (f) => { const t = f.criado || f.quando; if (!t) return ''; const d = new Date(t), dd = Math.floor((Date.now() - d) / 864e5); return dd <= 0 ? 'hoje' : dd === 1 ? 'ontem' : dd + ' dias'; };
+      const pd = P.dados.pd || {}, hb = P.dados.hb || {};
+      return `<label class="cfg-ensina">${sv(I.busca, 16)}<input type="text" data-foco="mq" value="${h(P.dados.mq || '')}" placeholder='Buscar ou ensinar algo: "eu gosto de café sem açúcar"' autocomplete="off" spellcheck="false"><span class="cfg-crumb">ENTER = ENSINAR</span></label>` + grupo([
+        linha({ id: 'det', ic: 'cerebro', t: 'Detalhes', s: 'o que o Senhor contou: gostos, projetos, pessoas, datas', dir: val(fatos.length), exp: `<div class="cfg-chips">
+            <button type="button" class="cfg-chip${cat === 'all' ? ' on' : ''}" data-mcat="all">Todas <em>${fatos.length}</em></button>
+            ${mostra.map(k => `<button type="button" class="cfg-chip${cat === k ? ' on' : ''}" data-mcat="${h(k)}">${h((cats[k] || {}).rotulo || k)} <em>${cont[k]}</em></button>`).join('')}
+            ${ordemCats.length > 5 && !P.dados.mtodas ? `<button type="button" class="cfg-chip" data-a="mtodas">+ ${ordemCats.length - 5}</button>` : ''}</div>
+          ${lista.length ? lista.map(f => `<div class="cfg-fato" data-fato="${h(f.id)}"><span>${h(f.texto)}</span><span class="cfg-mono">${quandoF(f)}</span></div>`).join('') : `<div class="cfg-ajuda">${q ? 'Nada com isso. Aperte Enter para ensinar.' : 'Ela ainda não guardou nenhum detalhe. Converse, ou ensine algo aqui em cima.'}</div>`}` }),
+        linha({ id: 'hab', ic: 'relogio', t: 'Hábitos', s: 'o que o Senhor costuma fazer e quando', dir: val(hb.eventos || 0), chev: true, clique: true }),
+        linha({ id: 'pad', ic: 'tendencia', t: 'Padrões', s: 'o que ela percebeu e já se adianta', dir: val((pd.confirmados || []).length + (pd.pendentes || []).length), chev: true, clique: true }),
+        linha({ id: 'dia', ic: 'diario', t: 'Diário', s: 'um resumo de cada dia juntos', dir: val((m.diario || []).length), chev: true, clique: true }),
+      ]) + `<div class="cfg-bts esq">${bt('Desfazer a última', 'desfazer')}${bt('Exportar', 'exportar')}<span class="cfg-esp"></span>${bt('Apagar tudo', 'apagar', 'perigo')}</div>`;
+    },
+    nota: () => nota('cadeado', 'Tudo fica guardado só no seu PC. No modo anônimo ela não aprende nada.'),
+    clique: { hab: () => { fechar(); Memoria.open(); }, pad: () => { fechar(); Memoria.open(); }, dia: () => { fechar(); Memoria.open(); } },
+    liga(box) {
+      const qi = $('[data-foco="mq"]', box);
+      qi.addEventListener('input', () => { P.dados.mq = qi.value; const pos = qi.selectionStart; pinta(); const j = $('[data-foco="mq"]', raiz); j.focus(); j.setSelectionRange(pos, pos); });
+      qi.addEventListener('keydown', async (e) => {
+        if (e.key !== 'Enter' || !qi.value.trim()) return;
+        const r = await api('/api/memoria/fato', { texto: qi.value.trim() });
+        if (r.fato) { P.dados.mq = ''; logLine('ok', 'memória: ensinado — ' + r.fato.texto); } else avisa(r.error || 'não guardei', true);
+        await memoria.carrega(); pinta();
+      });
+      $$('[data-mcat]', box).forEach(b => b.onclick = () => { P.dados.mcat = b.dataset.mcat; pinta(); });
+      $$('[data-fato]', box).forEach(b => b.onclick = () => { fechar(); Memoria.open(); });
+      const A = {
+        mtodas: () => { P.dados.mtodas = true; pinta(); },
+        desfazer: async (b) => {
+          const f = (P.dados.m.fatos || []).slice().sort((a, c) => String(c.criado || '').localeCompare(String(a.criado || '')))[0];
+          if (!f) { avisa('não há nada para desfazer'); return; }
+          if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Esquecer "' + f.texto.slice(0, 28) + (f.texto.length > 28 ? '…' : '') + '"?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = 'Desfazer a última'; } }, 4000); return; }
+          await fetch('/api/memoria/fato/' + encodeURIComponent(f.id), { method: 'DELETE' }); logLine('ok', 'memória: esquecido — ' + f.texto); await memoria.carrega(); pinta();
+        },
+        exportar: () => { const a = document.createElement('a'); a.href = '/api/memoria/exportar'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); },
+        apagar: async (b) => {
+          if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Clique de novo: apaga TUDO'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = 'Apagar tudo'; } }, 3500); return; }
+          await api('/api/memoria/apagar', { confirma: 'APAGAR' }); logLine('warn', 'memória: tudo apagado'); await memoria.carrega(); pinta();
+        },
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      $$('[data-tog="apr"]', raiz).forEach(b => b.onclick = async () => { await Memoria.toggleLearn(); await memoria.carrega(); pinta(); });
+    },
+  };
+
+  // ================================================================ 10) TOR E ANÔNIMO
+  const privacidade = {
+    titulo: 'Tor e modo anônimo',
+    sub: 'Navegar sem deixar rastro.',
+    abertas: { tor: true },
+    async carrega() { P.dados.an = await api('/api/anonimo'); },
+    tick: async () => { const t = try_(() => Tor._est(), {}) || {}; const k = JSON.stringify([t.fase, t.ligado, t.detalhe, t.erro, Math.round(t.progresso || 0), (t.favoritos || []).length, try_(() => Anon.on, false)]); const m = k !== P.dados.tk; P.dados.tk = k; return m; }, tickMs: 1500,
+    corpo() {
+      const t = try_(() => Tor._est(), {}) || {}, an = P.dados.an || {}, anOn = try_(() => Anon.on, false);
+      const fase = t.fase || 'desligado', lig = !!t.ligado;
+      const st = fase === 'pronto' ? `<span class="cfg-torst ok"><i></i>CONECTADO${t.detalhe ? ' · ' + h(t.detalhe).toUpperCase() : ''}</span>` : lig ? `<span class="cfg-torst"><i></i>${h((t.detalhe || fase || 'ligando').toUpperCase())}${t.progresso ? ' · ' + Math.round(t.progresso) + '%' : ''}</span>` : t.erro ? `<span class="cfg-torst erro"><i></i>${h(t.erro).toUpperCase()}</span>` : '<span class="cfg-torst des"><i></i>DESLIGADO</span>';
+      const favs = (t.favoritos || []);
+      const op = (an.opcoes || []).find(o => o.id === an.provedor) || {};
+      const INI = { desligado: 'Desligado', ligado: 'Sempre ligado', lembrar: 'Lembra como estava' };
+      return grupo([
+        linha({ id: 'tor', ic: 'tor', icCor: '#b07ad8', t: 'Modo Tor', s: st, dir: tog('tor', lig, 'Modo Tor', 'data-roxo="1"'), exp: `
+          <div class="cfg-ajuda claro">Ela pesquisa e lê sites .onion sem o Tor Browser. Só texto; imagens só com o seu clique.</div>
+          <div class="cfg-flex cfg-torlinha"><span class="cfg-chips"><span class="cfg-chip roxo"><b>ahmia</b> já vem pronto</span>${favs.map(f => `<span class="cfg-chip roxo"><b>${h(f.nome)}</b> ${h(f.tipo || 'salvo')}</span>`).join('')}
+            ${P.dados.tfav ? `<input type="text" class="cfg-senha" data-foco="fav-nome" placeholder="nome (ex.: torch)" maxlength="30"><input type="text" class="cfg-senha" data-foco="fav-link" placeholder="link .onion">${bt('Salvar', 'fav')}` : '<button type="button" class="cfg-chip trac" data-a="tfav">+ salvar</button>'}</span>
+            ${bt('Esquecer logins', 'esquecer')}${bt('Abrir downloads', 'downloads')}</div>
+          <div class="cfg-checks"><span>${sv(I.ok, 13)} o site .onion vê a rede Tor, não o seu IP</span><span>${sv(I.ok, 13)} downloads só com a sua confirmação</span><span>${sv(I.ok, 13)} nenhum script das páginas roda aqui</span><span class="aviso"><b>!</b> a IA que responde lê o pedido e o texto das páginas</span></div>` }),
+        linha({ id: 'anon', ic: 'mascara', t: 'Modo anônimo', s: 'atalho Ctrl+Shift+X · não usa a memória e não aprende', dir: tog('anon', anOn, 'Modo anônimo') }),
+        linha({ id: 'anoncer', ic: 'cerebro', t: 'Cérebro do modo anônimo', s: 'a IA que responde quando ele está ligado', dir: val(h(op.rotulo || 'Automático')), exp: `<div class="cfg-2g">${(an.opcoes || []).map(o => `<button type="button" class="cfg-card${o.id === an.provedor ? ' on' : ''}${o.ok ? '' : ' off'}" data-anp="${h(o.id)}"><span class="cfg-tx"><b class="m">${h(o.rotulo)}</b><small>${h(o.nota || (o.ok ? 'pronto' : ''))}</small></span></button>`).join('')}</div>${an.erro ? `<div class="cfg-erro">${h(an.erro)}</div>` : ''}` }),
+        linha({ id: 'anonini', ic: 'desl', t: 'Ao ligar o sistema', s: 'como o modo anônimo começa', dir: val(INI[an.iniciar] || 'Desligado'), exp: seg('anini', [['desligado', 'Começa desligado'], ['ligado', 'Sempre ligado'], ['lembrar', 'Lembra como estava']], an.iniciar || 'desligado') }),
+        linha({ id: 'sai', ic: 'olho', t: 'O que sai e o que não sai', s: 'não sai: memória, perfil, conversas · ainda sai: o que o Senhor digita, o IP, as vozes', exp: `<div class="cfg-2col"><div><div class="cfg-campo-t">Com ele ligado, nada disso sai</div><ul class="cfg-ul ok"><li>A memória: fatos, hábitos e padrões</li><li>O seu nome, a sua cidade e o perfil</li><li>As conversas de antes</li><li>O aprendizado (fica pausado)</li><li>Nada fica guardado ao desligar</li></ul></div><div><div class="cfg-campo-t">O que ainda sai</div><ul class="cfg-ul no"><li>O que o Senhor digitar ou falar</li><li>O seu IP (o provedor vê de onde veio)</li><li>As vozes online recebem o texto da resposta</li></ul></div></div>` }),
+      ]);
+    },
+    liga(box) {
+      const A = {
+        tfav: () => { P.dados.tfav = true; pinta(); const i = $('[data-foco="fav-nome"]', raiz); i && i.focus(); },
+        fav: () => { document.getElementById('tor-fav-nome').value = $('[data-foco="fav-nome"]', raiz).value; document.getElementById('tor-fav-link').value = $('[data-foco="fav-link"]', raiz).value; Tor.salvarFav(); P.dados.tfav = false; setTimeout(pinta, 600); },
+        esquecer: () => Tor.esquecerTudo(), downloads: () => Tor.abrePasta(),
+      };
+      $$('[data-a]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
+      togs(box, { tor: () => { Tor.alternar(); setTimeout(pinta, 500); }, anon: () => { Anon.alternar(); setTimeout(pinta, 700); } });
+      $$('[data-anp]', box).forEach(b => b.onclick = async () => { await Anon.ajustar({ provedor: b.dataset.anp }); await privacidade.carrega(); pinta(); });
+      segs(box, { anini: async (v) => { await Anon.ajustar({ iniciar: v }); await privacidade.carrega(); pinta(); } });
+    },
+  };
+
+  // ================================================================ 11) SEGURANÇA
+  const seguranca = {
+    sub: 'Quem entra e o que a Athena pode fazer.',
+    abertas: { pode: true },
+    async carrega() { const [gd, g] = await Promise.all([api('/api/os/guardia'), api('/api/os/ajustes')]); P.dados.gd = gd; P.dados.sg = g; },
+    corpo() {
+      const gd = P.dados.gd || {}, est = try_(() => AthenaOS.estado, {}) || {}, shell = (P.dados.sg || {}).allow_shell;
+      const n = (gd.olhados || 0).toLocaleString('pt-BR'), ach = gd.achados || [];
+      const ban = gd.rodando ? banner({ ic: 'escudo0', t: 'Protocolo Guardiã: olhando…', s: 'os lugares onde um programa ruim se esconderia', cor: 'verde' })
+        : !gd.quando ? banner({ ic: 'escudo0', t: 'Protocolo Guardiã', s: 'ainda não verificou este PC', dir: bt('Verificar agora', 'guardia', 'verde') })
+        : ach.length ? banner({ ic: 'escudo0', t: `Protocolo Guardiã: ${ach.length} coisa${ach.length === 1 ? '' : 's'} para olhar`, s: `${quando(gd.quando)} · ${n} itens olhados`, cor: 'erro', dir: bt('Verificar de novo', 'guardia') })
+        : banner({ ic: 'escudo', t: 'Protocolo Guardiã: tudo limpo', s: `${quando(gd.quando)} · ${n} itens olhados · nada suspeito`, cor: 'verde', dir: bt('Verificar agora', 'guardia', 'verde') });
+      const achados = ach.length ? `<div class="cfg-grupo cfg-pad cfg-achados">${ach.map(a => `<div class="cfg-achado">${sv(I.escudo0, 14)}<span>${h(a)}</span></div>`).join('')}</div>` : '';
+      const PODE = [['Abrir sites e programas', 'sozinha'], ['Criar e organizar arquivos', 'sozinha'], ['Rodar comandos no terminal', shell ? 'pede antes' : 'nunca'], ['Apagar arquivos e pastas', 'pede antes'], ['Mexer no disco do Windows', 'nunca']];
+      const so = PODE.filter(x => x[1] === 'sozinha').length, pa = PODE.filter(x => x[1] === 'pede antes').length, nu = PODE.length - so - pa;
+      const senha = !!est.senha, saver = try_(() => saverMin, 5);
+      return ban + achados + grupo([
+        linha({ id: 'pode', ic: 'mao', t: 'O que a Athena pode fazer sozinha', s: `${so} sozinha · ${pa} pede antes · ${nu} nunca`, exp: PODE.map(([t, k]) => `<div class="cfg-pode"><span>${t}</span><span class="cfg-pill ${k === 'sozinha' ? 'verde' : k === 'nunca' ? 'verm' : 'branco'}">${k}</span></div>`).join('') }),
+        linha({ id: 'pedir', ic: 'cadeado', t: 'Pedir senha ao ligar', s: senha ? 'tela de bloqueio' : 'primeiro crie uma senha (em "Trocar a senha")', dir: tog('pedir', senha && est.pedir_senha !== false, 'Pedir senha ao ligar') }),
+        linha({ id: 'vozd', ic: 'mic', t: 'Destravar pela voz', s: '"Athena, sou eu"', dir: breve + tog('vozd', false, 'Destravar pela voz', 'disabled') }),
+        linha({ id: 'bdesc', ic: 'tela', t: 'Bloquear depois do descanso de tela', s: saver ? `quando ninguém mexe por ${saver} min` : 'o descanso de tela está desligado (Aparência)', dir: tog('bdesc', !!est.bloquear_descanso && senha, 'Bloquear depois do descanso') }),
+        linha({ id: 'senha', ic: 'chave', t: senha ? 'Trocar a senha' : 'Criar uma senha', s: 'a senha do sistema', chev: true, clique: true }),
+      ]);
+    },
+    nota: () => nota('cadeado', 'O disco do Windows fica só para leitura: a Athena olha, mas nunca muda nada nele.'),
+    clique: { senha: () => { fechar(); try { AthenaOS.senhaJanela(); } catch (_) {} } },
+    tick: async () => { if (!(P.dados.gd && P.dados.gd.rodando)) return false; P.dados.gd = await api('/api/os/guardia'); return true; }, tickMs: 800,
+    liga(box) {
+      $$('[data-a="guardia"]', box).forEach(b => b.onclick = async () => { P.dados.gd = { ...(P.dados.gd || {}), rodando: true }; pinta(); P.dados.gd = await api('/api/os/guardia', {}); pinta(); });
+      const est = try_(() => AthenaOS.estado, {}) || {};
+      togs(box, {
+        pedir: async (on) => { if (!est.senha) { fechar(); AthenaOS.senhaJanela(); return; } await api('/api/os/opcoes', { pedir_senha: on }); est.pedir_senha = on; pinta(); },
+        bdesc: async (on) => { if (!est.senha) { fechar(); AthenaOS.senhaJanela(); return; } await api('/api/os/opcoes', { bloquear_descanso: on }); est.bloquear_descanso = on; pinta(); },
+      });
+    },
+  };
+
+  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, mundo, midia, memoria, privacidade, seguranca };
+
+  // a engrenagem, o "Ajustes" do painel rápido e qualquer toggleSettings() abrem esta janela
+  window.toggleSettings = () => (aberta ? fechar() : abrir());
+  try { toggleSettings = window.toggleSettings; } catch (_) {}     // eslint-disable-line no-global-assign
+  document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === ',') { e.preventDefault(); aberta ? fechar() : abrir(); } });
+  return { ativo: true, abrir, fechar, vai, get aberta() { return aberta; }, _P: P };
+})();

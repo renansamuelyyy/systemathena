@@ -843,7 +843,12 @@ const Voz = (() => {
   // diagnóstico (testes): onde está o som agora e quando começou o pedaço atual
   const _analise = (buf) => envelope(buf), _amostra = (an, tt, dur) => amostra(an, tt, dur, { v: 0, lo: 0, mi: 0, hi: 0, r: new Float32Array(6), nr: 0 });
   const _diag = () => ({ t: A ? agoraNoFalante() : 0, ctx: A ? A.ctx.currentTime : 0, seg: trilha.map(x => [x.ini, x.dur]) });
-  return { abrir, fechar, resposta, dizer, fluxo, terminou, _diag, _analise, _amostra, falaEstado, parar, stop: parar, nivel, ligar, setResponder, aplicarFiltro, vozNav,
+  // Configurações do Athena System: ouvir uma voz sem abrir o provador
+  function amostra2(id, frase) {
+    parar(); const minha = geracao;
+    return falar(frase || 'Olá, Senhor. É assim que eu falo.', { voz: id || cfg.voz, tom: cfg.tom, velocidade: cfg.velocidade, filtro: cfg.filtro }, minha).catch(e => logLine('warn', 'voz: ' + e.message));
+  }
+  return { abrir, fechar, resposta, dizer, fluxo, terminou, salvar, amostra2, nomeVoz, _diag, _analise, _amostra, falaEstado, parar, stop: parar, nivel, ligar, setResponder, aplicarFiltro, vozNav,
            prepararReacoes, arquivoTocou: (nome) => { if (nome) { arqDe.set('narr|' + nome, nome); arquivoTocou('narr|' + nome); } },
            get cfg() { return cfg; }, get falando() { return tocandoAgora() || fila.length > 0; }, get falandoTexto() { return falandoTxt; } };
 })();
