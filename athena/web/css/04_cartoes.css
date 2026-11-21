@@ -366,8 +366,9 @@ body.gps-on #quake-toast, body.gps-on #rain-toast { top: auto; bottom: 26px; }  
 #rain-toast { --gc: #4fb8ff; }
 #rain-toast.storm { --gc: #ffb020; }
 #rain-toast.show, #quake-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-#quake-toast.show { animation: qtPulse 1.6s ease-in-out 3; }
-@keyframes qtPulse { 50% { box-shadow: 0 0 34px var(--gcd), inset 0 0 18px var(--gcg); } }
+#quake-toast.show::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 34px var(--gcd), inset 0 0 18px var(--gcg); animation: qtPulse 1.6s ease-in-out 3; will-change: opacity; }
+@keyframes qtPulse { 50% { opacity: 1; } }   /* o brilho vem do ::after (só a opacidade anima) */
 .qt-big { font: 600 19px 'Orbitron', sans-serif; color: var(--gc); text-shadow: 0 0 12px var(--gcd); margin-right: 7px; white-space: nowrap; }
 #quake-toast .g-what, #rain-toast .g-what { padding-right: 18px; }
 .qt-head .qt-live { width: 6px; height: 6px; border-radius: 50%; background: var(--gc); box-shadow: 0 0 8px var(--gc); animation: blink 1.1s steps(1) infinite; flex: none; }
@@ -638,8 +639,9 @@ body.lite .hu-cap { backdrop-filter: none; }
   background: radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 70%); padding: 14px 6px; }
 .dc-foot { text-align: center; font: 11px 'Share Tech Mono', monospace; letter-spacing: 2px; color: var(--muted); padding: 0 8px 10px; min-height: 14px; }
 .dc-foot b { color: var(--accent); font-weight: 400; font-size: 13px; }
-.img-pop.decide.done .dc-stage { animation: dcFlash .6s ease-out; }
-@keyframes dcFlash { 0% { box-shadow: inset 0 0 0 2px #fff, 0 0 30px var(--accent); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+.img-pop.decide.done .dc-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 2px #fff, 0 0 30px var(--accent); animation: dcFlash .6s ease-out; }
+@keyframes dcFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
 /* arena: plataforma holográfica onde dado e moeda caem */
 .dc-stage.arena { min-height: 196px; padding: 0; perspective: 900px; overflow: hidden; align-items: flex-end; padding-bottom: 44px; box-sizing: border-box; }
 .dc-floor { position: absolute; left: 8%; right: 8%; bottom: 14px; height: 46px; border-radius: 50%; pointer-events: none;

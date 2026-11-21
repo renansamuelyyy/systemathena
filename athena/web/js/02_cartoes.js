@@ -122,6 +122,16 @@ function removePopup(card, delay) {
   setTimeout(bye, 560);
 }
 
+// Athena System, coluna do meio estreita: até onde um cartão pode descer sem cobrir os botões do
+// microfone (#dock). Se o cartão não fica em cima deles, pode usar a altura toda (H).
+function fundoLivre(left, width, H) {
+  if (!document.body.classList.contains('os-shell')) return H;
+  const d = document.getElementById('dock'); if (!d || !d.offsetWidth) return H;
+  const lay = popupLayer.getBoundingClientRect(), r = d.getBoundingClientRect();
+  const x0 = lay.left + left, x1 = x0 + width;
+  if (x1 <= r.left - 8 || x0 >= r.right + 8) return H;
+  return Math.max(260, Math.min(H, r.top - lay.top - 10));
+}
 // Linha tracejada da esfera até a borda mais próxima do cartão.
 function updateLink(card) {
   if (!card._line) return;
@@ -136,10 +146,13 @@ function updateLink(card) {
   const ex = cx + dx * k, ey = cy + dy * k;
   // começa na borda da esfera, não no centro
   const len = Math.hypot(ex - ox, ey - oy) || 1, r = orb.width * 0.4;
-  card._line.setAttribute('x1', ox + (ex - ox) / len * r);
-  card._line.setAttribute('y1', oy + (ey - oy) / len * r);
-  card._line.setAttribute('x2', ex); card._line.setAttribute('y2', ey);
-  card._dot.setAttribute('cx', ex); card._dot.setAttribute('cy', ey);
+  const x1 = (ox + (ex - ox) / len * r).toFixed(1), y1 = (oy + (ey - oy) / len * r).toFixed(1), x2 = ex.toFixed(1), y2 = ey.toFixed(1);
+  const chave = x1 + ',' + y1 + ',' + x2 + ',' + y2;
+  if (card._lkChave === chave) return;   // nada mudou: não mexe no SVG (os cartões ao vivo chamam isto a cada quadro)
+  card._lkChave = chave;
+  card._line.setAttribute('x1', x1); card._line.setAttribute('y1', y1);
+  card._line.setAttribute('x2', x2); card._line.setAttribute('y2', y2);
+  card._dot.setAttribute('cx', x2); card._dot.setAttribute('cy', y2);
 }
 // Quando a área central muda de tamanho (janela, colunas escondidas ou
 // redimensionadas), reposiciona os painéis proporcionalmente e tira de cima

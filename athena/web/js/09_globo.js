@@ -379,7 +379,7 @@ function showIssPopup(payload) {
     }
     cx.globalAlpha = 1;
     // Sol
-    cx.fillStyle = '#ffcf6b'; cx.shadowColor = '#ffcf6b'; cx.shadowBlur = 10;
+    { const sol = document.body.dataset.sistema === '1' ? '#ffffff' : '#ffcf6b'; cx.fillStyle = sol; cx.shadowColor = sol; } cx.shadowBlur = 10;
     cx.beginPath(); cx.arc(X(sunLon), Y(snap.sun.lat), 3.5, 0, Math.PI * 2); cx.fill(); cx.shadowBlur = 0;
     // rastro (quebra quando cruza a linha de data)
     const path = (t0, t1, dash, color, alpha) => {
@@ -428,10 +428,11 @@ function showIssPopup(payload) {
   // posição: à direita do globo, centralizado na altura da esfera
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   renderStatic(); renderPanel(); paint();
-  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
+  const cx0 = Math.max(12, Math.min(W - cw - 12, globeRight + 18)), Hb = fundoLivre(cx0, cw, H);   // não cobre o microfone
+  card.style.maxHeight = (Hb - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
-  card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
-  card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';
+  card.style.left = cx0 + 'px';
+  card.style.top = Math.max(12, Math.min(Hb - ch2 - 12, oy - ch2 / 2)) + 'px';
   card.style.visibility = '';
   drawTrack();
   makeDraggable(card);
@@ -484,7 +485,9 @@ const dirOf = (az) => DIRS[Math.floor(((az + 22.5) % 360) / 45)];
 /* =====================================================================
    VOOS AO VIVO (ADS-B): aviões de verdade no globo, atualizados a cada 15 s
    ===================================================================== */
-const ftAltCol = (m) => m < 1500 ? '#ffd84a' : m < 6000 ? '#ff9a3c' : m < 10000 ? '#4fe6ff' : '#c49bff';
+// no Athena System: sem amarelo e sem roxo (roxo lá é só do Tor)
+const FT_COR = document.body.dataset.sistema === '1' ? ['#ffffff', '#ff8f8f', '#4fe6ff', '#4fffb0'] : ['#ffd84a', '#ff9a3c', '#4fe6ff', '#c49bff'];
+const ftAltCol = (m) => m < 1500 ? FT_COR[0] : m < 6000 ? FT_COR[1] : m < 10000 ? FT_COR[2] : FT_COR[3];
 function ftMove(lat, lon, trk, km) {   // anda "km" na direção "trk" sobre a esfera
   const d = km / 6371, b = trk * Math.PI / 180, la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
   const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
@@ -504,7 +507,7 @@ function showFlightsGlobe(payload) {   // versão "globo gigante": o próprio gl
       <span style="display:flex;gap:8px;align-items:center"><span class="pop-lock">● AO VIVO</span><button class="pop-close" title="Fechar (Esc)">×</button></span></div>
     <div class="iss-top"><div class="iss-kicker"></div><div class="st-big"><span data-k="n"></span><small data-k="city"></small></div></div>
     <div class="iss-grid"><div><b>MAIS PERTO</b><span data-k="near"></span></div><div><b>MAIS ALTO</b><span data-k="high"></span></div><div><b>MAIS RÁPIDO</b><span data-k="fast"></span></div></div>
-    <div class="ft-legend"><span><i style="background:#ffd84a"></i>&lt;1,5 KM</span><span><i style="background:#ff9a3c"></i>&lt;6 KM</span><span><i style="background:#4fe6ff"></i>&lt;10 KM</span><span><i style="background:#c49bff"></i>CRUZEIRO</span></div>
+    <div class="ft-legend"><span><i style="background:${FT_COR[0]}"></i>&lt;1,5 KM</span><span><i style="background:${FT_COR[1]}"></i>&lt;6 KM</span><span><i style="background:${FT_COR[2]}"></i>&lt;10 KM</span><span><i style="background:${FT_COR[3]}"></i>CRUZEIRO</span></div>
     <div class="ft-sel"></div>
     <div class="ft-head"><span></span><span>VOO</span><span>ALT</span><span>VELOC.</span><span>DIST.</span></div>
     <div class="ft-list"></div>
@@ -699,7 +702,7 @@ function showFlightsGlobe(payload) {   // versão "globo gigante": o próprio gl
    para continuar no celular.
    ===================================================================== */
 const GPS_MODES = { car: ['🚗', 'CARRO'], moto: ['🏍️', 'MOTO'], foot: ['🚶', 'A PÉ'], bike: ['🚲', 'BIKE'] };
-const GPS_ALT_COL = ['#ffd166', '#c49bff'];   // cores das rotas alternativas (visual holograma)
+const GPS_ALT_COL = document.body.dataset.sistema === '1' ? ['#ffffff', '#4fffb0'] : ['#ffd166', '#c49bff'];   // cores das rotas alternativas (visual holograma)
 // visual do mapa: 'escuro' (cinza sóbrio, estilo Google Maps à noite) ou 'holo' (pintado na cor do tema)
 let gpsLook = (() => { try { return localStorage.getItem('athena_gps_look') === 'holo' ? 'holo' : 'escuro'; } catch (_) { return 'escuro'; } })();
 const gpsShade = (hex, f) => {                     // escurece uma cor (f = quanto sobra: 0..1)

@@ -256,6 +256,7 @@ function weatherLine() {
 // O Senhor já está usando a Athena (pediu algo há pouco, ou tem holograma/apresentação/cartão na tela):
 // as notícias de boas-vindas não entram por cima. Elas continuam no botão do briefing.
 function palcoOcupado(desde) {
+  if (window.__fluidezTeste) return false;   // o teste de fluidez abre cartões de mentira de propósito
   const pedido = window.__ultimoPedido || 0;
   return pedido > desde || Date.now() - pedido < 30000 || Holo.active || (typeof Holo3D !== 'undefined' && Holo3D.active)
     || cards().some(c => !c.classList.contains('news'));

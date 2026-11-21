@@ -6,6 +6,8 @@ const MODES = {
   medio: { color: '#ffb347', label: 'Médio', speed: 0.004 },
   evil:  { color: '#ff0000', label: 'Evil',  speed: 0.0065 },
 };
+// no Athena System o modo Médio é verde (#00FF41), como no desenho: lá não tem amarelo
+if (document.body && document.body.dataset.sistema === '1') MODES.medio.color = '#00ff41';
 let sphereSpeed = MODES.bom.speed;
 let currentMode = 'bom';
 function setMode(key) {
@@ -242,6 +244,10 @@ const athenaSphere = (function initSphere() {
   const FS = { v: 0, lo: 0, mi: 0, hi: 0, r: new Float32Array(6), nr: 0 };   // fala neste quadro: volume, graves, médios, agudos, sílabas
   // protocolo festa (dança no ritmo e muda de cor) e descanso de tela (esfera grande no centro)
   let party = false, partyW = 0, partyHue = 0, saver = false, zoom = 1;
+  // Athena System: a festa usa o arco-íris sem o amarelo e sem o roxo (roxo lá é só do Tor). Espreme o círculo de cores
+  // nas faixas permitidas, então a passagem continua contínua.
+  const SEM_AMARELO = document.body && document.body.dataset.sistema === '1';
+  const matiz = (h) => { if (!SEM_AMARELO) return h; const t = ((h % 360) + 360) % 360 * (264 / 360); return t < 32 ? t : t < 216 ? t + 46 : t + 96; };
   const BPM = 124, PARTY_SHAPES = ['rings', 'waves', 'torus', 'pulse', 'vortex', 'sphere', 'cube'];
   // globo: alvo da rotação, marcadores e deslocamento para o lado (abre espaço para o mapa)
   let earthW = 0, earthAim = null, earthMarks = [], shiftX = 0, shiftTarget = 0, landLoading = false;
@@ -480,7 +486,7 @@ const athenaSphere = (function initSphere() {
     const rgb = `rgb(${sphereRGB.r},${sphereRGB.g},${sphereRGB.b})`;
     ctx.fillStyle = rgb;
     if (nTr) {                                                 // os rastros vão por baixo dos pontos
-      ctx.strokeStyle = colorful ? `hsl(${partyHue.toFixed(0)},100%,70%)` : rgb; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * dotK; ctx.globalAlpha = 0.24;
+      ctx.strokeStyle = colorful ? `hsl(${matiz(partyHue).toFixed(0)},100%,70%)` : rgb; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * dotK; ctx.globalAlpha = 0.24;
       ctx.beginPath(); for (let j = 0; j < nTr; j += 4) { ctx.moveTo(TR[j], TR[j + 1]); ctx.lineTo(TR[j + 2], TR[j + 3]); } ctx.stroke();
     }
     if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
@@ -493,7 +499,7 @@ const athenaSphere = (function initSphere() {
       ctx.globalAlpha = Math.max(0.04, (b + 0.5) / NB);
       if (colorful) {                                          // festa: cada ponto com a sua cor (48 tons prontos, pintados em grupos)
         const lum = Math.round(70 - 12 * partyW);
-        if (HUES.lum !== lum) { HUES.lum = lum; for (let h = 0; h < 48; h++) HUES[h] = `hsl(${(h * 7.5).toFixed(1)},100%,${lum}%)`; }
+        if (HUES.lum !== lum) { HUES.lum = lum; for (let h = 0; h < 48; h++) HUES[h] = `hsl(${matiz(h * 7.5).toFixed(1)},100%,${lum}%)`; }
         for (let i = 0; i < n; i++) if (BK[i] === b) HC[i] = (((partyHue + pts[i].rnd * 150 + HY[i] * 70 + 720) % 360) / 7.5) | 0;
         for (let h = 0; h < 48; h++) {
           let any = false;

@@ -338,7 +338,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && flightsC
    ===================================================================== */
 const CL_KIND = (c) => c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : c >= 2 ? 'cloud' : 'clear';
 const CL_ICON = { clear: '☀️', cloud: '☁️', rain: '🌧️', storm: '⛈️', snow: '🌨️', fog: '🌫️', drizzle: '🌦️' };
-const clRainCol = (p) => p >= 4 ? '#ff4d6a' : p >= 1.5 ? '#ffb020' : p >= 0.5 ? '#3fd47a' : p >= 0.1 ? '#4fb8ff' : 'rgba(255,255,255,.12)';
+const clRainCol = (p) => p >= 4 ? '#ff4d6a' : p >= 1.5 ? (document.body.dataset.sistema === '1' ? '#ff9aa8' : '#ffb020') : p >= 0.5 ? '#3fd47a' : p >= 0.1 ? '#4fb8ff' : 'rgba(255,255,255,.12)';
 // "carimbos" de nuvem prontos (desenhar uma imagem é bem mais leve que um gradiente por quadro)
 const CL_SPR = {};
 function clSprite(kind) {
@@ -815,10 +815,11 @@ function showSatsPopup(payload) {
 
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   renderStatic();
-  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
+  const cx0 = Math.max(12, Math.min(W - cw - 12, globeRight + 18)), Hb = fundoLivre(cx0, cw, H);   // não cobre o microfone
+  card.style.maxHeight = (Hb - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
-  card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
-  card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';
+  card.style.left = cx0 + 'px';
+  card.style.top = Math.max(12, Math.min(Hb - ch2 - 12, oy - ch2 / 2)) + 'px';
   card.style.visibility = '';
   makeDraggable(card);
   const line = document.createElementNS(SVGNS, 'line');
@@ -1006,10 +1007,11 @@ async function showQuakesPopup(payload) {
 
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   render();
-  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
+  const cx0 = Math.max(12, Math.min(W - cw - 12, globeRight + 18)), Hb = fundoLivre(cx0, cw, H);   // não cobre o microfone
+  card.style.maxHeight = (Hb - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
-  card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
-  card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';
+  card.style.left = cx0 + 'px';
+  card.style.top = Math.max(12, Math.min(Hb - ch2 - 12, oy - ch2 / 2)) + 'px';
   card.style.visibility = '';
   makeDraggable(card);
   const line = document.createElementNS(SVGNS, 'line');

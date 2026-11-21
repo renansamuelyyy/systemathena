@@ -14,6 +14,7 @@ function hslHex(h, s2, l) {
 }
 function paintAccent(hex) {   // muda a cor do HUD sem salvar como tema
   const st = document.documentElement.style;
+  if (typeof trocaCorSemTransicao === 'function') trocaCorSemTransicao();
   st.setProperty('--accent', hex); st.setProperty('--accent-glow', hexToRgba(hex, 0.25)); st.setProperty('--accent-dim', hexToRgba(hex, 0.35));
 }
 function setParty(on) {
@@ -25,7 +26,12 @@ function setParty(on) {
   if (on) {
     let hue = 0;
     // o HUD inteiro vai trocando de cor (menos vezes por segundo no modo leve)
-    partyTimer = setInterval(() => { hue = (hue + (liteOn ? 24 : 8)) % 360; paintAccent(hslHex(hue, 100, 58)); }, liteOn ? 300 : 110);
+    partyTimer = setInterval(() => {
+      hue = (hue + (liteOn ? 24 : 8)) % 360;
+      // no Athena System a festa pula o amarelo e o roxo (roxo lá é só do Tor)
+      if (document.body.dataset.sistema === '1') { if (hue >= 32 && hue < 78) hue = 78; else if (hue >= 262 && hue < 312) hue = 312; }
+      paintAccent(hslHex(hue, 100, 58));
+    }, liteOn ? 300 : 110);
     if (!musicActive()) { partyMusic = true; musicPlay('youtube', partyQuery); }
     logLine('ok', 'PROTOCOLO FESTA ativado' + (partyMusic ? ' · tocando "' + partyQuery + '"' : ''));
   } else {

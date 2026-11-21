@@ -7,24 +7,32 @@
   document.body.appendChild(caixa);
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   // o que é só "andamento" (o Senhor já vê acontecer) não vira aviso
-  const RUIDO = /^alerta:|^\$ |^buscando |^abrindo a playlist|^lendo anexo|^GPS: calculando|^fila acabou|^🧠|^mapa: |^fluidez|^vídeo bloqueado|^versão \d+ não pode/i;
+  const RUIDO = /^alerta:|^provedor pulado|^\$ |^buscando |^abrindo a playlist|^lendo anexo|^GPS: calculando|^fila acabou|^🧠|^mapa: |^fluidez|^vídeo bloqueado|^versão \d+ não pode/i;
   const IMPORTA = /instalando na primeira vez|não consegui|sem internet|desligamento|reinício|reiniciando|desligando/i;
+  // erros que a própria conversa já mostra no balão da resposta (não precisam de um aviso a mais)
+  const DA_CONVERSA = /provedor(es)? de llm|provedores falharam|provedor pulado|todos os provedores/i;
+  const chave = (m) => m.replace(/\s*\(.*$/, '').toLowerCase().slice(0, 60);   // "…falharam (último erro: x)" = "…falharam"
   let ultimo = '', ultimoEm = 0;
   function mostra(msg, erro) {
-    const agora = Date.now();
-    if (msg === ultimo && agora - ultimoEm < 4000) return;
-    ultimo = msg; ultimoEm = agora;
+    const agora = Date.now(), k = chave(msg);
+    if (k === ultimo && agora - ultimoEm < 6000) return;
+    ultimo = k; ultimoEm = agora;
     // com apps abertos, só a barra de cima aparece: o aviso vai para lá
     if (typeof Shell !== 'undefined' && Shell.ativo && Shell.temApps && Shell.temApps()) { Shell.mostraBolha(msg, erro); return; }
-    const el = document.createElement('div'); el.className = 'ost' + (erro ? ' erro' : '');
+    if (DA_CONVERSA.test(msg)) { const cv = document.getElementById('convo'); if (cv && cv.offsetWidth > 0 && !document.body.classList.contains('os-apps')) return; }
+    // o mesmo aviso ainda na tela: só renova (não empilha dois iguais)
+    const igual = [...caixa.children].find((c) => c._k === k);
+    if (igual) { igual.querySelector('span').textContent = msg; clearTimeout(igual._t); igual._t = setTimeout(igual._tira, erro ? 8000 : 5500); return; }
+    const el = document.createElement('div'); el.className = 'ost' + (erro ? ' erro' : ''); el._k = k;
     el.innerHTML = '<i></i><span></span><button type="button" aria-label="Fechar aviso">' + X + '</button>';
     el.querySelector('span').textContent = msg; el.title = msg;
     const tira = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 320); };
+    el._tira = tira;
     el.querySelector('button').onclick = tira;
     caixa.appendChild(el);
     while (caixa.children.length > 3) caixa.firstChild.remove();
     requestAnimationFrame(() => el.classList.add('on'));
-    setTimeout(tira, erro ? 8000 : 5500);
+    el._t = setTimeout(tira, erro ? 8000 : 5500);
   }
   const orig = logLine;
   logLine = function (tipo, msg) {   // eslint-disable-line no-global-assign

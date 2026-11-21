@@ -59,7 +59,7 @@
 #os-cfg .cfg-ban.erro .cfg-ban-ic { color: var(--cfg-err); }
 #os-cfg .cfg-ban .cfg-tx small { white-space: normal; }
 #os-cfg .cfg-prog { width: 220px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; flex: none; }
-#os-cfg .cfg-prog i { display: block; height: 100%; background: var(--cfg-ac); border-radius: 99px; transition: width .4s ease; }
+#os-cfg .cfg-prog i { display: block; height: 100%; background: var(--cfg-ac); transform-origin: 0 50%; transition: transform .4s ease; }   /* a barra cresce por transform (placa de vídeo) */
 #os-cfg .cfg-pct { color: var(--cfg-ac); font-size: 14px; width: 44px; text-align: right; }
 
 /* grupo de linhas */
@@ -312,3 +312,24 @@ body.lite #os-cfg .cfg-win { box-shadow: 0 20px 50px rgba(0,0,0,.6); }
 #os-cfg #mapa-cfg .mp-reg { font-size: 12.5px; border-radius: 9px; padding: 7px 10px; border-color: rgba(79,216,255,.14); background: rgba(4,10,16,.5); }
 #os-cfg #mapa-cfg button { height: 34px; border-radius: 9px; font: 600 14px Rajdhani, sans-serif; letter-spacing: 0; border-color: color-mix(in srgb, var(--cfg-ac) 28%, transparent); background: transparent; }
 #os-cfg #mapa-cfg button.go { background: var(--cfg-ac); color: #04121a; border: 0; box-shadow: none; }
+
+/* ---------- teste de fluidez (Aparência → Fluidez das animações) ---------- */
+#os-cfg .cfg-flu-top { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.06); }
+#os-cfg .cfg-flu-top .cfg-tx { flex: 1; min-width: 0; }
+#os-cfg .cfg-flu { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.06); }
+#os-cfg .cfg-flu-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 12.5px 'Rajdhani', sans-serif; color: var(--cfg-mu, #7f95a0); letter-spacing: .3px; }
+#os-cfg .cfg-flu-cab .cfg-bt { height: 28px; padding: 0 12px; font-size: 13px; }
+#os-cfg .cfg-flu-l { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(80px, 1fr) 64px 96px; align-items: center; gap: 12px; padding: 6px 0; }
+#os-cfg .cfg-flu-l + .cfg-flu-l { border-top: 1px solid rgba(255,255,255,.04); }
+#os-cfg .cfg-flu-n { font: 500 14px 'Rajdhani', sans-serif; color: var(--cfg-tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#os-cfg .cfg-flu-b { height: 6px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+#os-cfg .cfg-flu-b i { display: block; height: 100%; transform-origin: 0 50%; background: var(--cfg-ac); }
+#os-cfg .cfg-flu-b i.meio { background: #e8f4f8; }
+#os-cfg .cfg-flu-b i.ruim { background: #ff2a2a; }
+#os-cfg .cfg-flu-q { font: 600 15px 'Share Tech Mono', monospace; color: var(--cfg-tx); text-align: right; }
+#os-cfg .cfg-flu-q small { font-size: 11px; color: var(--cfg-mu, #7f95a0); }
+#os-cfg .cfg-flu-t { justify-self: end; padding: 3px 10px; border-radius: 99px; font: 700 11px 'Rajdhani', sans-serif; letter-spacing: 1px; text-transform: uppercase;
+  border: 1px solid currentColor; }
+#os-cfg .cfg-flu-t.ok { color: var(--cfg-ac); }
+#os-cfg .cfg-flu-t.meio { color: #e8f4f8; }
+#os-cfg .cfg-flu-t.ruim { color: #ff4d4d; }

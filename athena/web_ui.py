@@ -1688,6 +1688,38 @@ if sistema.ativo():
     ajustes_os.liga_vigia()                            # backup da memória toda noite; atualização de madrugada
 
 
+@app.route("/api/fluidez", methods=["GET", "POST"])
+def api_fluidez():
+    """Teste de fluidez (Configurações → Aparência): guarda o último relatório para comparar depois de cada ajuste.
+    Só números de quadros por segundo, tamanho da tela e versão do navegador: nada pessoal."""
+    arq = os.path.join(caminhos.DADOS, "fluidez.json")
+    if request.method == "GET":
+        try:
+            with open(arq, encoding="utf-8") as f:
+                return jsonify(json.load(f))
+        except Exception:
+            return jsonify({})
+    if not request.is_json or (request.content_length or 0) > 65536:
+        return jsonify({"ok": False, "erro": "pedido inválido"}), 400
+    d = request.get_json(silent=True)
+    if not isinstance(d, dict) or not isinstance(d.get("cenas"), list):
+        return jsonify({"ok": False, "erro": "pedido inválido"}), 400
+    try:
+        os.makedirs(caminhos.DADOS, exist_ok=True)
+        hist = []
+        try:
+            with open(arq, encoding="utf-8") as f:
+                hist = (json.load(f) or {}).get("historico", [])[-9:]
+        except Exception:
+            pass
+        d["historico"] = hist + [{k: d.get(k) for k in ("quando", "monitor_hz", "cenas")}]
+        with open(arq, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)
+        return jsonify({"ok": True})
+    except Exception as e:
+        return jsonify({"ok": False, "erro": str(e)[:120]}), 500
+
+
 @app.route("/api/os/estado", methods=["GET"])
 def api_os_estado():
     return jsonify(athena_os.estado())

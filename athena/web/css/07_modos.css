@@ -169,3 +169,9 @@ body.lite #sv-rings svg { animation: none !important; }
   .sv-clock { font-size: 76px; }
   .sv-panel { top: calc(36vh - 130px); }
 }
+/* Na festa a cor do HUD troca ~9 vezes por segundo. Sem isto, cada troca reiniciava centenas de transições de
+   cor (bordas, sombras) em toda a tela, e o navegador recalculava tudo a cada quadro. A cor já troca em passos
+   pequenos (8° de matiz), então o efeito continua igual. */
+body.party *, body.party *::before, body.party *::after { transition-property: transform, opacity, translate, scale, rotate !important; }
+/* troca de cor do HUD (modo, tema): sem transições de cor nesses 2 quadros (ver setAccent em 04_interface.js) */
+html.troca-cor *, html.troca-cor *::before, html.troca-cor *::after { transition-property: transform, opacity, translate, scale, rotate !important; }

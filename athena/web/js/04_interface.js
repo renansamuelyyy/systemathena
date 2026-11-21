@@ -95,7 +95,16 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 let sphereRGB = {r:79, g:216, b:255};
+// Troca da cor do HUD: por 2 quadros as transições de cor ficam desligadas. Sem isto, cada troca de modo
+// disparava centenas de transições de borda/sombra ao mesmo tempo (o navegador recalculava a tela toda por
+// ~160 ms). A cor muda no mesmo instante; a esfera continua fazendo a passagem suave dela.
+function trocaCorSemTransicao() {
+  if (document.body.classList.contains('party')) return;   // na festa as transições de cor já estão desligadas (07_modos.css)
+  const h = document.documentElement; h.classList.add('troca-cor');
+  clearTimeout(h._tcT); h._tcT = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('troca-cor'))), 0);
+}
 function setAccent(hex) {
+  trocaCorSemTransicao();
   document.documentElement.style.setProperty('--accent', hex);
   document.documentElement.style.setProperty('--accent-glow', hexToRgba(hex, 0.25));
   document.documentElement.style.setProperty('--accent-dim', hexToRgba(hex, 0.35));

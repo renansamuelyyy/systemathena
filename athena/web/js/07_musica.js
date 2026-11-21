@@ -305,7 +305,7 @@ function musicStop(silent) {
   M.source = null; M.items = []; M.playing = false; M.queue = []; M.qi = 0; M.embedMode = false; M.listName = '';
   removeMusicUI();
   cancelAnimationFrame(M.raf); M.raf = 0;
-  musicFrame.style.left = '-10000px';
+  musicFrame.style.left = '-10000px'; M.syncChave = 'fora';
   if (silent !== true) logLine('info', 'player de música fechado');
 }
 function setPlaying(on) {
@@ -817,7 +817,7 @@ function syncLoop(now) {
   const slot = M.slot;
   let r = slot && slot.isConnected ? slot.getBoundingClientRect() : null;
   if (!r || r.width < 2 || r.height < 2) {      // barra, painel recolhido ou coluna escondida
-    musicFrame.style.left = '-10000px'; musicFrame.style.clipPath = ''; return;
+    if (M.syncChave !== 'fora') { M.syncChave = 'fora'; musicFrame.style.left = '-10000px'; musicFrame.style.clipPath = ''; } return;
   }
   // recorta a parte que sair da coluna (quando o painel rola para fora da vista)
   let clip = '';
@@ -826,6 +826,9 @@ function syncLoop(now) {
     const t = Math.max(0, c.top - r.top), b = Math.max(0, r.bottom - c.bottom);
     if (t || b) clip = `inset(${t}px 0 ${b}px 0)`;
   }
+  const chave = r.left + ',' + r.top + ',' + r.width + ',' + r.height + ',' + clip;
+  if (chave === M.syncChave) return;   // parado no lugar: não mexe no estilo (isto roda a cada quadro enquanto toca)
+  M.syncChave = chave;
   const st = musicFrame.style;
   st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = r.width + 'px'; st.height = r.height + 'px';
   st.clipPath = clip;

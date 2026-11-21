@@ -187,7 +187,7 @@ body.os-apps .osm-bolha span { display: block; -webkit-line-clamp: unset; white-
 body.os-apps .osm-bolha.erro { border-color: rgba(255,0,0,.5); }
 body.os-apps .osm-bolha.erro small { color: #ff4d6d; }
 /* avisos (erros, instalações…) aparecem flutuando acima do dock; antes iam para um painel que não existe no Athena System */
-#os-toasts { position: fixed; left: 22px; bottom: 22px; z-index: 94; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px;
+#os-toasts { position: fixed; left: 22px; bottom: 22px; z-index: 84; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px;
   pointer-events: none; width: min(420px, calc(100vw - 44px)); }
 .ost { display: flex; align-items: center; gap: 12px; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 12px; border-radius: 16px; pointer-events: auto;
   background: #08121a; border: 1px solid rgba(79,216,255,.28); box-shadow: 0 18px 50px rgba(0,0,0,.55); color: var(--text); font: 500 15px 'Rajdhani', sans-serif;
@@ -246,9 +246,63 @@ body.os-shell .img-pop.news .pop-close { flex-shrink: 0; }
 body.os-shell #rain-toast, body.os-shell #quake-toast,
 body.os-shell.gps-on #rain-toast, body.os-shell.gps-on #quake-toast,
 body.os-shell:not(.os-barra-cima).gps-on #rain-toast, body.os-shell:not(.os-barra-cima).gps-on #quake-toast {
-  top: auto; left: 22px; bottom: 22px; width: min(420px, calc(100vw - 44px)); transform: translateY(16px); z-index: 93; }
+  top: auto; left: 22px; bottom: 22px; width: min(420px, calc(100vw - 44px)); transform: translateY(16px); z-index: 84; }
 body.os-shell #rain-toast.show, body.os-shell #quake-toast.show { transform: none; }
 body.os-shell:has(#mem-toast.show) #rain-toast, body.os-shell:has(#mem-toast.show) #quake-toast { bottom: 104px; }
 body.os-shell:has(.sis-vivo.on) #rain-toast, body.os-shell:has(.sis-vivo.on) #quake-toast { bottom: 290px; }
 /* os avisos comuns sobem para cima do alerta enquanto ele está na tela */
 body.os-shell:has(#rain-toast.show) #os-toasts, body.os-shell:has(#quake-toast.show) #os-toasts { bottom: calc(22px + var(--alerta-h, 160px) + 10px); }
+
+/* aviso do teste de fluidez (fica em cima de tudo, no topo, enquanto o teste roda) */
+#flu-aviso { position: fixed; left: 50%; top: 64px; z-index: 300; display: flex; align-items: center; gap: 12px; padding: 9px 16px; border-radius: 99px;
+  background: #08121a; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 16px 40px rgba(0,0,0,.5);
+  color: var(--text); font: 600 14px 'Rajdhani', sans-serif; letter-spacing: .3px; pointer-events: none;
+  opacity: 0; transform: translate(-50%, -8px); transition: opacity .25s, transform .3s cubic-bezier(.2,.8,.2,1); }
+#flu-aviso.on { opacity: 1; transform: translate(-50%, 0); }
+#flu-aviso i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 1s ease-in-out infinite; }
+#flu-aviso small { color: var(--muted); font-weight: 500; font-size: 12px; }
+
+/* avisos e alertas ficam ABAIXO das janelas (grade de apps, Ajustes, Memória, briefing…): antes cobriam a busca da
+   grade, a lateral dos Ajustes e o campo "ensinar" da Memória. Fechou a janela, eles continuam ali. */
+/* e ficam na largura da coluna da esquerda: assim não cobrem os cartões nem o briefing do meio */
+body.os-shell #os-toasts { width: 280px; }
+body.os-shell #rain-toast, body.os-shell #quake-toast,
+body.os-shell.gps-on #rain-toast, body.os-shell.gps-on #quake-toast,
+body.os-shell:not(.os-barra-cima).gps-on #rain-toast, body.os-shell:not(.os-barra-cima).gps-on #quake-toast { width: 280px; box-sizing: border-box; }
+body.os-shell #rain-toast .choice-row, body.os-shell #quake-toast .choice-row { flex-wrap: wrap; }
+
+/* Sem amarelo no Athena System: "atenção" vira branco forte; tempestade e alertas quentes viram vermelho claro */
+body.os-shell { --warn: #f2fbff; }
+body.os-shell #rain-toast.storm { --gc: #ff6b6b; }
+body.os-shell .cl-alert.storm { --cc: #ff6b6b; background: linear-gradient(90deg, rgba(255,107,107,.16), rgba(0,0,0,.2)); }
+body.os-shell .st-row.star span:first-child { color: #ffffff; }
+body.os-shell .q-chips span.pager-yellow { color: #04121a; background: #f2fbff; border-color: #f2fbff; }
+body.os-shell .q-chips span.pager-orange { color: #1a0505; background: #ff8f8f; border-color: #ff8f8f; }
+body.os-shell .q-legend i.pl { border-top-color: #ff8f8f; }
+body.os-shell .pd-forca i { background: var(--accent); }
+body.os-shell .pd-ask small { color: var(--accent); }
+body.os-shell .mem-learn.off b { color: #f2fbff; }
+body.os-shell .sv-fc .bar i { background: linear-gradient(90deg, #4fb4ff, var(--accent), #ff8f8f); }
+/* alerta de chuva estreito (coluna da esquerda): o cabeçalho não passa por baixo do × */
+body.os-shell #rain-toast .g-head, body.os-shell #quake-toast .g-head { padding-right: 26px; white-space: nowrap; overflow: hidden; }
+body.os-shell #rain-toast .g-tagt, body.os-shell #quake-toast .g-tagt { flex: none; }
+
+/* Janelas grandes (Memória, Voz, Galeria) com a mesma moldura das Configurações e dos cartões:
+   cantos de 20 px, borda fina da cor de destaque e sombra funda, sem o halo ciano em volta
+   (o brilho de cima, que é a assinatura delas, fica mais discreto). */
+body.os-shell .mem-box, body.os-shell .voz-box, body.os-shell .gal-box {
+  border-radius: 20px; border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  background: radial-gradient(120% 200px at 50% -80px, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), #091017;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05); }
+body.os-shell .mem-box::before, body.os-shell .voz-box::before { opacity: .55; }
+
+/* conversa mais larga em telas grandes (se o Senhor já ajustou a largura no puxador, vale a dele) */
+@media (min-width: 1580px) { :root:has(body.os-shell) { --right-width: 400px; } }
+@media (min-width: 1860px) { :root:has(body.os-shell) { --right-width: 440px; } }
+/* festa sem amarelo no Athena System: o arco-íris da borda pula o amarelo e o roxo (roxo é do Tor) */
+body.os-shell #party-chip { background-image: linear-gradient(rgba(4,8,12,.92), rgba(4,8,12,.92)), linear-gradient(90deg, #ff004c, #ff5fd2, #3dff8a, #00c8ff, #4f6bff, #ff004c); }
+/* briefing: as categorias numa linha só (antes "Esportes" caía sozinho para a segunda linha); se não couber, rola de lado */
+body.os-shell .bf-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; flex: none; scrollbar-width: none; gap: 5px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+body.os-shell .bf-tabs::-webkit-scrollbar { display: none; }
+body.os-shell .bf-tabs button { flex: none; padding-left: 11px; padding-right: 11px; }

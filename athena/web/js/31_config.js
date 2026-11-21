@@ -236,7 +236,7 @@ const Cfg = (() => {
       const g = P.dados.g || {}, a = g.atualizacao || {}, arm = g.armazenamento || {}, dh = g.data_hora || {}, p = P.dados.p || {};
       let ban;
       if (g.ao_vivo) ban = banner({ ic: 'att', t: 'Rodando do pendrive', s: 'Para atualizar, baixe o ISO novo · ou instale no SSD e atualize por aqui', dir: bt('Instalar no SSD', 'instalar', 'prim') });
-      else if (a.rodando) ban = banner({ ic: 'att', t: 'Atualizando a Athena…', s: h(a.texto || 'começando'), meio: `<span class="cfg-prog"><i style="width:${a.progresso || 0}%"></i></span><span class="cfg-mono cfg-pct">${a.progresso || 0}%</span>` });
+      else if (a.rodando) ban = banner({ ic: 'att', t: 'Atualizando a Athena…', s: h(a.texto || 'começando'), meio: `<span class="cfg-prog"><i style="transform:scaleX(${Math.max(0, Math.min(100, a.progresso || 0)) / 100})"></i></span><span class="cfg-mono cfg-pct">${a.progresso || 0}%</span>` });
       else if (a.fase === 'pronto') ban = banner({ ic: 'ok', t: 'Atualizada!', s: 'A Athena está reiniciando com a versão nova', cor: 'verde' });
       else if (a.erro && a.token) ban = banner({ ic: 'att', t: 'A atualização não deu certo', s: h(a.erro), cor: 'erro', dir: bt('Tentar de novo', 'buscar') });
       else if (!a.token) ban = banner({ ic: 'att', t: 'Ligar as atualizações', s: 'Falta a chave do GitHub (só leitura) · é uma vez só', dir: bt('Configurar', 'cfg-token', 'prim') });
@@ -509,6 +509,20 @@ const Cfg = (() => {
   // ================================================================ 6) APARÊNCIA
   const CORES = ['#4fd8ff', '#4fffb0', '#00ff41', '#ffffff', '#ff0000'];
   const SAVER = [[0, 'Desligado'], [1, '1 min'], [2, '2 min'], [5, '5 minutos'], [10, '10 min'], [15, '15 min'], [30, '30 min']];
+  // teste de fluidez (32_fluidez.js): botão, e o último resultado cena por cena
+  const NOTA = { liso: ['Liso', 'ok'], quase: ['Quase', 'meio'], trava: ['Travando', 'ruim'] };
+  function fluTeste() {
+    const rel = try_(() => Fluidez.ultimo(), null), rod = try_(() => Fluidez.rodando, false);
+    const lista = rel && rel.cenas && rel.cenas.length ? `<div class="cfg-flu">
+        <div class="cfg-flu-cab"><span>Último teste · ${h(new Date(rel.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))} · monitor de ${rel.monitor_hz} Hz${rel.cancelado ? ' · cancelado' : ''}</span>
+          <button type="button" class="cfg-bt" data-flu="copiar">Copiar relatório</button></div>
+        ${rel.cenas.map(c => { const n = NOTA[Fluidez.nota(c)]; const pct = Math.max(4, Math.min(100, c.fps / Math.min(c.monitor || 60, 144) * 100));
+          return `<div class="cfg-flu-l"><span class="cfg-flu-n">${h(c.cena)}</span><span class="cfg-flu-b"><i class="${n[1]}" style="transform:scaleX(${(pct / 100).toFixed(3)})"></i></span>
+            <span class="cfg-flu-q">${Math.round(c.fps)} <small>qps</small></span><span class="cfg-flu-t ${n[1]}">${n[0]}</span></div>`; }).join('')}
+      </div>` : '';
+    return `<div class="cfg-flu-top"><span class="cfg-tx"><b>Teste de fluidez</b><small>roda cada animação por uns segundos e mede os quadros de verdade neste monitor (uns 35 s, Esc cancela)</small></span>
+      <button type="button" class="cfg-bt prim" data-flu="rodar"${rod ? ' disabled' : ''}>${rod ? 'Testando…' : rel ? 'Testar de novo' : 'Testar agora'}</button></div>${lista}`;
+  }
   const aparencia = {
     sub: 'Como a Athena aparece na tela.',
     abertas: { cart: true },
@@ -525,7 +539,7 @@ const Cfg = (() => {
         linha({ id: 'centro', ic: 'globo', t: 'Centro da tela', s: 'o que fica no meio quando ninguém fala', dir: val(orb === 'esfera' ? 'Só a esfera' : 'Completo'), exp: seg('orb', [['completo', 'Completo · nome, status e botões'], ['esfera', 'Só a esfera']], orb) }),
         linha({ id: 'barra', ic: 'tela', t: 'Posição da barra', s: 'os apps e a grade: embaixo (como no celular) ou em cima', dir: `<span style="width:200px">${seg('barra', [['embaixo', 'Embaixo'], ['em-cima', 'Em cima']], barra)}</span>` }),
         linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
-        linha({ id: 'flu', ic: 'raio', t: 'Fluidez das animações', s: `monitor de ${hz} Hz encontrado`, dir: val(fps === '60' ? 'Até 60 quadros' : `Automática · até ${Math.min(hz, 144)} Hz`), exp: seg('fps', [['auto', 'Automática · acompanha o monitor'], ['60', 'No máximo 60 quadros']], fps) }),
+        linha({ id: 'flu', ic: 'raio', t: 'Fluidez das animações', s: `monitor de ${hz} Hz encontrado`, dir: val(fps === '60' ? 'Até 60 quadros' : `Automática · até ${Math.min(hz, 144)} Hz`), exp: seg('fps', [['auto', 'Automática · acompanha o monitor'], ['60', 'No máximo 60 quadros']], fps) + fluTeste() }),
         linha({ id: 'leve', ic: 'pena', t: 'Modo leve', s: 'menos efeitos, 30 quadros por segundo (liga sozinho com a bateria fraca)', dir: tog('leve', leve, 'Modo leve') }),
         linha({ id: 'desc', ic: 'tela', t: 'Descanso de tela', s: 'relógio e "ATHENA SYSTEM // STANDBY"', dir: val((SAVER.find(x => x[0] === sm) || [0, sm + ' min'])[1]), exp: `<div class="cfg-chips">${SAVER.map(([v, t]) => `<button type="button" class="cfg-chip${v === sm ? ' on' : ''}" data-saver="${v}">${t}</button>`).join('')}</div>` }),
         linha({ id: 'bloq', ic: 'cadeado', t: 'Bloquear ao sair do descanso', s: 'pede a senha quando o Senhor volta', dir: tog('bloq', !!bloq, 'Bloquear ao sair do descanso') }),
@@ -540,6 +554,16 @@ const Cfg = (() => {
         orb: (v) => { velho.muda('orb-visual', v); pinta(); salvo(); },
         barra: async (v) => { const r = await Shell.mudaPosicao(v); if (r && r.ok && AthenaOS.estado) AthenaOS.estado.barra = r.posicao; pinta(); salvo(); },
         fps: (v) => { velho.muda('anim-fps', v); pinta(); salvo(); },
+      });
+      $$('[data-flu]', box).forEach(b => b.onclick = async (e) => {
+        e.stopPropagation();
+        if (b.dataset.flu === 'rodar') { b.disabled = true; b.textContent = 'Testando…'; Fluidez.rodar(() => pinta()); }
+        else if (b.dataset.flu === 'copiar') {
+          const rel = Fluidez.ultimo(); if (!rel) return;
+          try { await navigator.clipboard.writeText(Fluidez.texto(rel)); b.textContent = 'Copiado ✓'; }
+          catch (_) { b.textContent = 'Não deu para copiar'; }
+          setTimeout(() => { if (b.isConnected) b.textContent = 'Copiar relatório'; }, 1800);
+        }
       });
       togs(box, {
         leve: (on) => { setLite(on); try { localStorage.setItem('athena_lite_auto', '0'); } catch (_) {} pinta(); salvo(); },

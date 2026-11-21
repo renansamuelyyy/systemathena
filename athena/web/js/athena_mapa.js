@@ -521,7 +521,7 @@ const CSS = `
 #mapa-cfg .mp-reg.ok i { background: #4fffb0; box-shadow: 0 0 7px #4fffb0; }
 #mapa-cfg .mp-reg b { color: var(--text); font-weight: 600; flex: 1; }
 #mapa-cfg .mp-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.07); overflow: hidden; margin: 8px 0 4px; display: none; }
-#mapa-cfg .mp-bar i { display: block; height: 100%; width: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); transition: width .35s; }
+#mapa-cfg .mp-bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); transition: transform .35s; }
 #mapa-cfg .mp-fase { font: 10.5px 'Share Tech Mono', monospace; color: var(--accent); min-height: 14px; margin-bottom: 6px; display: none; }
 #mapa-cfg.busy .mp-bar, #mapa-cfg.busy .mp-fase { display: block; }
 #mapa-cfg .mp-conf { display: none; border: 1px solid var(--accent); border-radius: 6px; padding: 9px 10px; margin: 8px 0; background: rgba(79,216,255,.05); font-size: 12px; color: var(--text); line-height: 1.4; }
@@ -576,7 +576,7 @@ A.painel = function (el) {
     job = id; el.classList.add('busy'); $('.mp-baixar').disabled = true; clearInterval(timer);
     timer = setInterval(async () => {
       let s; try { s = await (await fetch('/api/mapa/job/' + id)).json(); } catch (_) { return; }
-      $('.mp-bar i').style.width = Math.round((s.pct || 0) * 100) + '%'; $('.mp-fase').textContent = s.fase || '';
+      $('.mp-bar i').style.transform = 'scaleX(' + Math.max(0, Math.min(1, s.pct || 0)).toFixed(3) + ')'; $('.mp-fase').textContent = s.fase || '';
       const c = s.confirmar;
       if (c && !$('.mp-conf').classList.contains('show')) {
         $('.mp-ct').innerHTML = c.regioes.map(r => `${r.nome}: <b>${mbTxt(r.mb)}</b>`).join(' · ') + `<br>Total: <b>${mbTxt(c.total_mb)}</b> · espaço livre no disco: ${mbTxt(c.livre_mb)}` +
