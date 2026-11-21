@@ -546,7 +546,7 @@ def apps_instalados() -> list[dict]:
         if sistema._simula() or (cmd[0] and shutil.which(cmd[0])):
             out.append({"id": k, "nome": a["nome"]})
     if sistema.ao_vivo():
-        out.append({"id": "instalar", "nome": "Instalar o Athena OS"})
+        out.append({"id": "instalar", "nome": "Instalar o Athena System"})
     return out
 
 

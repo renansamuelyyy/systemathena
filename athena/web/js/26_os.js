@@ -233,7 +233,7 @@ const AthenaOS = (() => {
     <form class="osb-form" autocomplete="off">
       <div class="osb-ola">Bem-vindo de volta, <b>Senhor</b>.</div>
       <button type="button" class="osb-usar">${IC.cadeado}<span>Usar senha</span></button>
-      <div class="osb-campo">${IC.cadeado}<input type="password" placeholder="Senha" aria-label="Senha do Athena OS" autocomplete="current-password" spellcheck="false"><button type="submit" aria-label="Entrar">${IC.seta}</button></div>
+      <div class="osb-campo">${IC.cadeado}<input type="password" placeholder="Senha" aria-label="Senha do Athena System" autocomplete="current-password" spellcheck="false"><button type="submit" aria-label="Entrar">${IC.seta}</button></div>
       <div class="osb-msg" aria-live="polite"></div>
     </form>`;
   document.body.appendChild(bloq);
@@ -348,7 +348,7 @@ const AthenaOS = (() => {
     j.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); some(); } });
     const manda = async (nova) => {
       const r = await api('/api/os/senha', { nova, atual: f.atual ? f.atual.value : '' });
-      if (r.ok) { est.senha = !!r.senha; some(); logLine('ok', r.senha ? 'senha do Athena OS salva' : 'senha do Athena OS removida'); aviso(r.senha ? 'Senha salva' : 'Senha removida', r.senha ? 'Ela aparece na tela de bloqueio.' : 'O PC não pede mais senha.', 'ok'); pintaAjustes(); }
+      if (r.ok) { est.senha = !!r.senha; some(); logLine('ok', r.senha ? 'senha do Athena System salva' : 'senha do Athena System removida'); aviso(r.senha ? 'Senha salva' : 'Senha removida', r.senha ? 'Ela aparece na tela de bloqueio.' : 'O PC não pede mais senha.', 'ok'); pintaAjustes(); }
       else msg.textContent = r.erro || 'Não consegui.';
     };
     f.onsubmit = (e) => { e.preventDefault(); if (f.nova.value !== f.conf.value) { msg.textContent = 'As duas senhas não são iguais.'; return; } manda(f.nova.value); };
@@ -389,7 +389,7 @@ const AthenaOS = (() => {
     bv.innerHTML = `
       <div class="osv-esq">
         <div class="osv-esfera"><canvas></canvas></div>
-        <span class="osv-rot">ATHENA OS · PRIMEIRA VEZ</span>
+        <span class="osv-rot">ATHENA SYSTEM · PRIMEIRA VEZ</span>
         <h1>Olá, Senhor.<br>Eu sou a Athena.</h1>
         <p>Este PC agora é meu, e eu sou sua. Três coisas rápidas e já começamos.</p>
       </div>
@@ -527,7 +527,7 @@ const AthenaOS = (() => {
   }
   async function pVoz(c) {
     c.innerHTML = `<h2>Que voz eu uso?</h2><p>Toque para ouvir. Dá para trocar depois em Ajustes → Voz.</p><div class="osv-vozes"><div class="osw-vazio">Carregando as vozes…</div></div>
-      <div class="osv-msg"></div>${bts(est.ao_vivo ? '<button type="button" class="sec osv-inst">Instalar o Athena OS</button>' : '', '<button type="button" class="prim osv-vai">Começar</button>')}`;
+      <div class="osv-msg"></div>${bts(est.ao_vivo ? '<button type="button" class="sec osv-inst">Instalar o Athena System</button>' : '', '<button type="button" class="prim osv-vai">Começar</button>')}`;
     let atual = '';
     try { atual = ((await (await fetch('/api/voz')).json()) || {}).voz || ''; } catch (_) {}
     let lista = [];
@@ -590,5 +590,5 @@ const AthenaOS = (() => {
     pintaAjustes();
     setInterval(atualizaPainel, 20000);
   })();
-  return { ativo: true, abre, fecha, travar, senhaJanela, get estado() { return est; } };
+  return { ativo: true, abre, fecha, travar, senhaJanela, aviso, get estado() { return est; } };
 })();

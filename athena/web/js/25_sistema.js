@@ -19,7 +19,7 @@ const Sistema = (() => {
   async function abrir(url) {
     try {
       const r = await (await fetch('/api/sistema/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })).json();
-      if (r.ok) logLine('info', 'abrindo no ' + (r.navegador || 'Firefox') + ': ' + url);
+      if (r.ok) { logLine('info', 'abrindo no ' + (r.navegador || 'Firefox') + ': ' + url); if (typeof Shell !== 'undefined' && Shell.paraApps) setTimeout(Shell.paraApps, 50); }
       else logLine('err', 'não consegui abrir no Firefox: ' + (r.erro || '?'));
       return !!r.ok;
     } catch (e) { logLine('err', 'não consegui abrir no Firefox: ' + e.message); return false; }
@@ -179,7 +179,7 @@ const Sistema = (() => {
     const el = document.createElement('div');
     el.className = 'sis-vivo';
     el.innerHTML =
-      '<div class="sis-v-tit"><span class="sis-v-pt"></span>ATHENA OS // MODO EXPERIMENTAR</div>' +
+      '<div class="sis-v-tit"><span class="sis-v-pt"></span>MODO EXPERIMENTAR</div>' +
       '<p>Rodando do pendrive, nada no PC foi mudado. Comece pelo Wi‑Fi e depois traga a memória do Windows.</p>' +
       '<div class="sis-v-bts"><button class="sis-v-wifi">' + IC_WIFI + 'Wi‑Fi</button>' +
       '<button class="sis-v-imp">' + IC_IMP + 'Trazer memória</button>' +

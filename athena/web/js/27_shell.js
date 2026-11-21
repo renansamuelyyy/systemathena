@@ -117,7 +117,12 @@ const Shell = (() => {
   $('.osm-esfera', mini).onclick = () => { atlasFrente = true; poeNaFrente(true); atualizaJanelas(); };
   // o que ela está falando aparece ao lado da mini esfera (quando os apps estão por cima)
   let bolhaAte = 0, ultimaBolha = '';
-  function mostraBolha(t) { if (!t) return; ultimaBolha = t; $('.osm-bolha span', mini).textContent = t; bolhaAte = Date.now() + Math.min(16000, 5000 + t.length * 60); }
+  function mostraBolha(t, erro) {
+    if (!t) return; ultimaBolha = t;
+    const b = $('.osm-bolha', mini); b.classList.toggle('erro', !!erro); b.title = t;
+    $('small', b).textContent = erro ? 'AVISO' : 'ATHENA'; $('span', b).textContent = t;
+    bolhaAte = Date.now() + Math.min(16000, 5000 + t.length * 60);
+  }
   window.addEventListener('athena:resposta', (e) => mostraBolha(String(e.detail || '')));
   setInterval(() => {
     const t = (typeof Voz !== 'undefined' && Voz.falando && Voz.falandoTexto) || '';
@@ -339,6 +344,31 @@ const Shell = (() => {
     };
   }
 
+  // ================================================================ algo para ver (GPS, holograma, galeria…) com apps por cima
+  // A Athena fica atrás dos apps; se ela abre algo para o Senhor ver, vem para a frente sozinha,
+  // e quando aquilo fecha os apps voltam (se foi ela que veio sozinha).
+  let veioSozinha = false;
+  const algoParaVer = () => {
+    const b = document.body.classList;
+    if (b.contains('gps-on') || b.contains('gal-aberta') || b.contains('mem-aberta') || b.contains('voz-aberta') || b.contains('doc-aberto') || b.contains('presenting')) return true;
+    const s = document.getElementById('settings'); if (s && s.classList.contains('open')) return true;
+    const br = document.getElementById('briefing'); if (br && br.classList.contains('show')) return true;
+    const q = document.getElementById('qchart'); if (q && getComputedStyle(q).display !== 'none') return true;
+    return !!document.querySelector('#center .img-pop');
+  };
+  let viaAntes = false;
+  setInterval(() => {
+    if (AthenaOS.estado && (AthenaOS.estado.bloqueado || AthenaOS.estado.primeira_vez)) return;
+    const ve = algoParaVer();
+    if (ve && !viaAntes && temApps() && !frente) { veioSozinha = true; atlasFrente = true; poeNaFrente(true); atualizaJanelas(); }
+    if (!ve && viaAntes && veioSozinha) {
+      veioSozinha = false;
+      if (frente && temApps() && overlays === 0) { atlasFrente = false; poeNaFrente(false); atualizaJanelas(); }
+    }
+    viaAntes = ve;
+  }, 400);
+
   atualizaJanelas();
-  return { ativo: true, abreGrade, fechaGrade, folha, mudaPosicao, atualizaJanelas, get janelas() { return janelasAbertas; } };
+  function paraApps() { atlasFrente = false; veioSozinha = false; frente = false; document.body.classList.remove('os-frente'); setTimeout(atualizaJanelas, 1200); }
+  return { ativo: true, mostraBolha, paraApps, temApps: () => temApps() && !frente, abreGrade, fechaGrade, folha, mudaPosicao, atualizaJanelas, get janelas() { return janelasAbertas; } };
 })();

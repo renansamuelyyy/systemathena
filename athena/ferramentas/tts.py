@@ -409,7 +409,8 @@ def _instalar():
                 raise RuntimeError("a Kokoro precisa do Python 3.10 a 3.13, e o da Athena é o %d.%d" % sys.version_info[:2])
             _inst.update(fase="instalando o programa da voz (pip)", progresso=0.02)
             flags = 0x08000000 if os.name == "nt" else 0      # sem janela preta no Windows
-            r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "kokoro-onnx"],
+            import pip_extra
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *pip_extra.args(), "kokoro-onnx"],
                                capture_output=True, text=True, timeout=1800, creationflags=flags)
             if r.returncode != 0:
                 fim = (r.stderr or r.stdout or "").strip().splitlines()[-3:]

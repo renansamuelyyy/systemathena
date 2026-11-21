@@ -425,7 +425,8 @@ def instalar(pacotes: list[str]) -> dict:
     def roda():
         _inst.update(fase="instalando " + ", ".join(pacotes), erro="", rodando=True)
         try:
-            r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *pacotes],
+            import pip_extra
+            r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", *pip_extra.args(), *pacotes],
                                capture_output=True, text=True, timeout=600, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if r.returncode != 0:
                 raise RuntimeError(" | ".join((r.stderr or r.stdout).strip().splitlines()[-3:])[:400])

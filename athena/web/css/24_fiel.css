@@ -147,3 +147,59 @@ body.os-shell.anon .af-tab { transform: translate3d(-50%, 0, 0); }
 /* GPS na tela: o mapa vai de ponta a ponta (os cartões da esquerda saem enquanto ele está aberto) */
 body.os-shell.gps-on #layout { grid-template-columns: 0 0 1fr 6px var(--right-width) !important; }
 body.os-shell.gps-on #left { visibility: hidden; }
+
+/* ================= pente fino (Athena System) ================= */
+/* Aparência/Ajustes: a gaveta abre embaixo da barra de cima (não cobre o desligar nem o Wi‑Fi) */
+body.os-shell #settings { top: 62px; height: calc(100% - 72px); }
+/* telas cheias da Athena (Memória, Voz, Galeria, gráfico de cotação) ficam por cima do dock */
+body.os-shell #memoria, body.os-shell #voz, body.os-shell #gallery, body.os-shell #qchart { z-index: 89; }
+/* avisos que moravam no rodapé sobem para cima do dock */
+body.os-shell:not(.os-barra-cima) #mem-toast { bottom: 106px; }
+/* "modo experimentar" (pendrive): mora no canto de baixo da coluna da esquerda, sem cobrir o microfone nem o dock */
+body.os-shell .sis-vivo { left: 22px; bottom: 22px; width: 280px; transform: translateY(16px); }
+body.os-shell .sis-vivo.on { transform: none; }
+body.os-shell .sis-vivo p { font-size: 14.5px; }
+body.os-shell .sis-v-bts { grid-template-columns: 1fr; }
+body.os-shell .sis-v-bts button { justify-content: flex-start; padding: 0 14px; }
+body.os-shell:not(.os-barra-cima).gps-on #quake-toast, body.os-shell:not(.os-barra-cima).gps-on #rain-toast { bottom: 106px; }
+/* música "encaixada na esquerda": aparece embaixo dos cartões (antes sumia) */
+body.os-shell #left > .panel.music-dock { display: block !important; order: 2; width: 280px; box-sizing: border-box; margin: 12px 0 0; padding: 14px 16px;
+  border-radius: 16px; background: rgba(9,16,23,.78); border: 1px solid rgba(79,216,255,.13); }
+body.os-shell #left > .panel.music-dock > .panel-head { display: flex; }
+body.os-shell #os-cartoes { order: 1; }
+/* GPS: a conversa desce até o fim (sem a faixa escura embaixo dela, ao lado do mapa) */
+body.os-shell.gps-on #convo { margin-bottom: 22px; }
+/* modo anônimo: a notícia do topo desce um pouco para não ficar embaixo da etiqueta */
+body.os-shell.anon #bf-strip { translate: 0 22px; }
+/* barra em cima: o relógio sai do meio e vai para a direita (o dock ocupa a esquerda) */
+body.os-barra-cima #topbar .center { position: static; transform: none; margin-left: auto; }
+body.os-barra-cima #topbar .right { margin-left: 18px; }
+/* com apps abertos, os apps cobrem tudo abaixo da barra: a esfera e o que ela fala ficam DENTRO da barra */
+body.os-apps #os-mini { display: contents; }
+body.os-apps .osm-esfera { position: relative !important; top: 0; order: 3; width: 44px !important; height: 44px !important; box-shadow: none; }
+body.os-apps .osm-esfera canvas { width: 40px !important; height: 40px !important; }
+body.os-apps #os-hora { order: 2; }
+body.os-apps .osm-bolha { position: static !important; order: 1; width: auto; max-width: min(520px, 38vw) !important; padding: 0 14px; height: 34px; border-radius: 17px;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap !important; font-size: 15px !important; box-shadow: none; pointer-events: auto; cursor: default; }
+body.os-apps .osm-bolha small { display: inline; margin: 0; flex: none; }
+body.os-apps .osm-bolha span { display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body.os-apps .osm-bolha.erro { border-color: rgba(255,0,0,.5); }
+body.os-apps .osm-bolha.erro small { color: #ff4d6d; }
+/* avisos (erros, instalações…) aparecem flutuando acima do dock; antes iam para um painel que não existe no Athena System */
+#os-toasts { position: fixed; left: 50%; bottom: 106px; z-index: 92; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
+  transform: translateX(-50%); pointer-events: none; width: min(640px, calc(100vw - 40px)); }
+body.os-barra-cima #os-toasts { bottom: 24px; }
+.ost { display: flex; align-items: center; gap: 12px; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 12px; border-radius: 16px; pointer-events: auto;
+  background: #08121a; border: 1px solid rgba(79,216,255,.28); box-shadow: 0 18px 50px rgba(0,0,0,.55); color: var(--text); font: 500 15px 'Rajdhani', sans-serif;
+  opacity: 0; transform: translateY(8px); transition: opacity .22s, transform .3s cubic-bezier(.2,.8,.2,1); }
+.ost.on { opacity: 1; transform: none; }
+.ost i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.ost.erro { border-color: rgba(255,0,0,.45); }
+.ost.erro i { background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; }
+.ost span { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ost button { flex: none; margin-left: 4px; width: 22px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.ost button:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.ost button svg { width: 12px; height: 12px; }
+body.os-apps #os-mini:not(.fala) .osm-bolha { display: none; }
+body.os-barra-cima #os-toasts { bottom: 96px; }
+body.os-shell:has(#mem-toast.show) #os-toasts { bottom: 172px; }

@@ -168,7 +168,7 @@ def ao_vivo() -> bool:
 def importar_windows() -> dict:
     """Procura a pasta da Athena no Windows deste PC e traz a memória (dados/) e o .env. Só lê o Windows."""
     if not ao_vivo():
-        return {"ok": False, "erro": "só funciona no Athena OS ao vivo"}
+        return {"ok": False, "erro": "só funciona no Athena System rodando do pendrive"}
     exe = shutil.which("athena-importar")
     if not exe:
         return {"ok": False, "erro": "athena-importar não encontrado"}
@@ -195,7 +195,7 @@ def abrir_wifi() -> dict:
 
 def abrir_instalador() -> dict:
     if not ao_vivo():
-        return {"ok": False, "erro": "só funciona no Athena OS ao vivo"}
+        return {"ok": False, "erro": "só funciona no Athena System rodando do pendrive"}
     exe = shutil.which("athena-instalar")
     if not exe:
         return {"ok": False, "erro": "instalador não encontrado"}

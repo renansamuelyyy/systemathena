@@ -19,6 +19,8 @@ _RAIZ = os.path.dirname(os.path.abspath(__file__))
 for _p in (os.path.join(_RAIZ, "ferramentas"), os.path.join(_RAIZ, "nucleo")):
     if _p not in sys.path:
         sys.path.insert(0, _p)   # na frente de tudo: nenhum arquivo velho com o mesmo nome é carregado no lugar
+import pip_extra  # noqa: E402
+pip_extra.ativa()   # componentes que a própria Athena instalou (no Athena System: ~/.local/share/athena-pip)
 from dotenv import load_dotenv  # noqa: E402
 load_dotenv(os.path.join(_RAIZ, ".env") if os.path.exists(os.path.join(_RAIZ, ".env")) else None)
 import caminhos  # noqa: E402
@@ -1639,7 +1641,10 @@ def api_sistema_abrir():
     if not sistema.ativo():
         return jsonify({"ok": False, "erro": "fora do Athena System"}), 400
     b = request.get_json(silent=True) or {}
-    return jsonify(sistema.abrir_url(str(b.get("url") or "")))
+    r = sistema.abrir_url(str(b.get("url") or ""))
+    if r.get("ok"):
+        athena_os.camada(False)   # se a Athena estava na frente, ela sai da frente: o site abre por cima dela
+    return jsonify(r)
 
 
 @app.route("/api/sistema/energia", methods=["POST"])
