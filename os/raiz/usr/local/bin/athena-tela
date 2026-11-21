@@ -38,6 +38,7 @@ PY
   ajeita &
   "$NAV" --app="${INICIO:-$URL}" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$TELA" \
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
+    --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy \
     --disable-features=Translate,TranslateUI,MediaRouter --check-for-update-interval=31536000 \
     --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --password-store=basic \
     --overscroll-history-navigation=0 --disable-pinch >/dev/null 2>&1 || true

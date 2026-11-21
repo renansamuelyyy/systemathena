@@ -35,6 +35,7 @@ const Shell = (() => {
     voz: svg('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),
     codigo: svg('M9 7 4 12l5 5M15 7l5 5-5 5M13 5l-2 14'),
     musica: svg('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'),
+    config: svg('M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z'),
     fotos: svg('M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01'),
     globo: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c3 1 4 4 2 7M14 4c-1 3 2 4 5 4M10 21c0-3 2-4 4-5'),
     noticias: svg('M5 4h12v16H5zM17 8h2v10a2 2 0 0 1-2 2M8 8h6M8 12h6M8 16h4'),
@@ -208,47 +209,33 @@ const Shell = (() => {
   // ================================================================ grade ("Tudo")
   const grade = document.createElement('div'); grade.id = 'os-grade';
   grade.innerHTML = `<div class="osg-caixa">
-      <label class="osg-busca">${IC.busca}<input type="text" placeholder="Buscar um app, ou pedir algo à Athena" aria-label="Buscar um app ou pedir algo à Athena" autocomplete="off" spellcheck="false"></label>
-      <div class="osg-rot">APPS</div><div class="osg-itens osg-apps"></div>
-      <div class="osg-rot">DA ATHENA</div><div class="osg-itens osg-athena"></div>
-      <div class="osg-nada">Nada com esse nome. <b>Enter</b> pede para a Athena.</div>
+      <label class="osg-busca">${IC.busca}<input type="text" placeholder="Buscar app" aria-label="Buscar um app (Enter pede para a Athena)" autocomplete="off" spellcheck="false"></label>
+      <div class="osg-itens osg-apps"></div>
+      <div class="osg-nada">Nenhum app com esse nome. <b>Enter</b> pede para a Athena.</div>
     </div>`;
   document.body.appendChild(grade);
-  const ATH = [   // os 7 do desenho primeiro; depois o que a Athena já tinha na barra de cima
-    { k: 'noticias', nome: 'Notícias', ic: () => IC.noticias, f: () => openBriefing(true) },
-    { k: 'galeria', nome: 'Galeria', ic: () => IC.galeria, f: () => openGallery() },
-    { k: 'documentos', nome: 'Documentos', ic: () => IC.documentos, f: () => Arquivos.lista() },
-    { k: 'tor', nome: 'Tor', ic: () => IC.torD, f: () => Tor.alternar(), tor: true },
-    { k: 'anon', nome: 'Anônimo', ic: () => IC.anon, f: () => Anon.alternar() },
-    { k: 'atividade', nome: 'Atividade', ic: () => IC.atividade, f: () => folha('atividade', 'Atividade') },
-    { k: 'ajustes', nome: 'Ajustes', ic: () => IC.ajustes, f: () => toggleSettings() },
-    { k: 'memoria', nome: 'Memória', ic: () => IC.memoria, f: () => Memoria.open() },
-    { k: 'tarefas', nome: 'Tarefas', ic: () => IC.tarefas, f: () => folha('tarefas', 'Tarefas') },
-    { k: 'cotacoes', nome: 'Cotações', ic: () => IC.cotacoes, f: () => folha('cotacoes', 'Cotações') },
-    { k: 'voz', nome: 'Voz', ic: () => IC.voz, f: () => Voz.abrir() },
-    { k: 'conversa', nome: 'Conversa', ic: () => IC.conversa, f: () => toggleCol('convo') },
-    { k: 'sessao', nome: 'Sessão', ic: () => IC.sessao, f: () => folha('sessao', 'Sessão') }
+  // Só os apps, simples e direto. As funções da Athena (memória, voz, notícias, Tor, anônimo…) continuam
+  // por voz/conversa e no painel rápido; não entram aqui.
+  const GRADE = [
+    { id: 'config', nome: 'Configurações', f: () => { if (frente) atlasFrente = true; toggleSettings(); } },
+    { id: 'navegador' }, { id: 'arquivos' }, { id: 'fotos' },
+    { id: 'musica', nome: 'Música', f: musicaDock },
+    { id: 'codigo' }, { id: 'terminal' }, { id: 'notas', nome: 'Notas' }, { id: 'tor' }
   ];
   let apps = [];
   api('/api/os/app').then(r => { apps = (r && r.apps) || []; });
   function pintaGrade(filtro) {
-    const f = (filtro || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const casa = (n) => !f || n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(f);
-    const ligado = (k) => { const b = document.getElementById(k === 'tor' ? 'tor-btn' : 'anon-btn'); return b && b.getAttribute('aria-pressed') === 'true'; };
-    const as = apps.filter(a => casa(a.nome)), bs = ATH.filter(a => casa(a.nome));
-    const APPS_ATHENA = [{ id: 'musica', nome: 'Música', f: musicaDock }, { id: 'globo', nome: 'Globo', f: globoDock }];
-    const lista = [...as];
-    APPS_ATHENA.filter(a => casa(a.nome)).forEach(a => { const pos = a.id === 'musica' ? lista.findIndex(x => x.id === 'fotos') : lista.findIndex(x => x.id === 'fotos') + 1; lista.splice(pos < 0 ? lista.length : pos, 0, a); });
-    $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" ${a.f ? `data-af="${a.id}"` : `data-app="${h(a.id)}"`}><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
-    grade.querySelectorAll('[data-af]').forEach(b => b.onclick = () => { fechaGrade(false); APPS_ATHENA.find(x => x.id === b.dataset.af).f(); });
-    $('.osg-athena', grade).innerHTML = bs.map(a => `<button type="button" class="osg-i ath${a.tor ? ' tor' : ''}${(a.k === 'tor' || a.k === 'anon') && ligado(a.k) ? ' on' : ''}" data-k="${a.k}"><span class="osg-ic">${a.ic()}</span><b>${a.nome}</b></button>`).join('');
-    grade.querySelectorAll('.osg-rot')[0].hidden = !lista.length; grade.querySelectorAll('.osg-rot')[1].hidden = !bs.length;
-    $('.osg-nada', grade).hidden = !!(lista.length || bs.length);
-    grade.querySelectorAll('[data-app]').forEach(b => b.onclick = async () => {
-      fechaGrade(true);
-      abreApp(b.dataset.app);
+    const sem = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const f = sem(filtro || '');
+    const lista = GRADE.map(g => g.f ? g : (() => { const a = apps.find(x => x.id === g.id); return a && { id: a.id, nome: g.nome || a.nome }; })())
+      .filter(a => a && (!f || sem(a.nome).includes(f)));
+    $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" data-id="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
+    $('.osg-nada', grade).hidden = !!lista.length;
+    grade.querySelectorAll('.osg-i').forEach(b => b.onclick = () => {
+      const g = GRADE.find(x => x.id === b.dataset.id);
+      if (g && g.f) { fechaGrade(false); try { g.f(); } catch (e) { logLine('err', b.textContent + ': ' + e.message); } return; }
+      fechaGrade(true); abreApp(b.dataset.id);
     });
-    grade.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const a = ATH.find(x => x.k === b.dataset.k); if (frente) atlasFrente = true; fechaGrade(false); try { a.f(); } catch (e) { logLine('err', a.nome + ': ' + e.message); } });
   }
   function abreGrade() {
     if (grade.classList.contains('on')) return fechaGrade(false);

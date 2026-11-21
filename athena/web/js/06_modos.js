@@ -270,7 +270,7 @@ const athenaSphere = (function initSphere() {
   function frame(ts) {
     requestAnimationFrame(frame);
     if (asleep) { last = ts; return; }                       // escondida atrás de outra tela (ex.: o mapa do GPS): não gasta nada
-    if (ts - last < targetFrameMs() - 2) return;
+    if (ts - last < (window.__athenaRolando ? Math.max(33, targetFrameMs()) : targetFrameMs()) - 2) return;   // rolando a conversa: a esfera cede a vez
     const t0f = performance.now();
     const dtMs = Math.min(100, ts - (last || ts)); last = ts;
     const dt = dtMs / 1000, k60 = dtMs / (1000 / 60);

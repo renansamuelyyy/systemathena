@@ -40,3 +40,27 @@
     } catch (_) {}
   };
 })();
+
+// Athena System · fluidez: rolar a conversa sempre liso.
+// Enquanto o Senhor rola uma lista (conversa, notícias…), a esfera desenha a 30 quadros e deixa o processador para a rolagem.
+// Com a bateria fraca (20% ou menos, fora da tomada), ela entra sozinha no modo leve e sai quando volta para a tomada.
+(() => {
+  if (document.body.dataset.sistema !== '1') return;
+  let t = 0;
+  const rolou = () => { window.__athenaRolando = true; clearTimeout(t); t = setTimeout(() => { window.__athenaRolando = false; }, 350); };
+  document.addEventListener('scroll', rolou, { passive: true, capture: true });
+  document.addEventListener('wheel', rolou, { passive: true, capture: true });
+  let autoLeve = false; try { autoLeve = localStorage.getItem('athena_lite_auto') === '1'; } catch (_) {}
+  const marca = (v) => { autoLeve = v; try { localStorage.setItem('athena_lite_auto', v ? '1' : '0'); } catch (_) {} };
+  async function bateria() {
+    try {
+      const r = await (await fetch('/api/os/painel')).json();
+      const b = r && r.bateria; if (!b || typeof setLite !== 'function') return;
+      if (!b.tomada && b.pct <= 20 && !liteOn) {
+        marca(true); setLite(true);
+        if (typeof AthenaOS !== 'undefined' && AthenaOS.aviso) AthenaOS.aviso('Bateria fraca', 'Modo leve ligado para economizar. Volta ao normal na tomada.', 'info');
+      } else if (autoLeve && (b.tomada || b.pct > 25)) { marca(false); if (liteOn) setLite(false); }
+    } catch (_) {}
+  }
+  setTimeout(bateria, 8000); setInterval(bateria, 60000);
+})();
