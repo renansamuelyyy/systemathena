@@ -65,7 +65,12 @@ body.os-apps #os-mini { position: relative; width: 78px; height: 52px; }
 /* coluna da esquerda: os dois cartões do desenho */
 body.os-shell #left > .panel { display: none !important; }
 body.os-shell #left { padding: 20px 0 0 22px; border: 0; background: none; overflow: visible; }
-body.os-shell #handle-left, body.os-shell #handle-right { visibility: hidden; }
+body.os-shell #handle-left { visibility: hidden; }
+/* puxador da conversa: invisível, mas dá para pegar a borda e arrastar (a linha acende em ciano) */
+body.os-shell #handle-right { z-index: 6; margin: 20px -8px 112px 0; width: 14px; justify-self: end; }
+body.os-shell #handle-right::after { left: auto; right: 7px; width: 2px; border-radius: 2px; background: transparent; transition: background .15s, box-shadow .15s; }
+body.os-shell #handle-right:hover::after, body.os-shell.os-puxando #handle-right::after { background: #4fd8ff; box-shadow: 0 0 10px rgba(79,216,255,.6); }
+body.os-shell.os-puxando, body.os-shell.os-puxando * { cursor: col-resize !important; user-select: none; }
 #os-cartoes { display: none; }
 body.os-shell #os-cartoes { display: flex; flex-direction: column; gap: 12px; width: 280px; }
 .osc { border-radius: 16px; background: rgba(9,16,23,.78); border: 1px solid rgba(79,216,255,.13); padding: 16px 18px; }
@@ -140,5 +145,5 @@ body.os-shell #input { font-weight: 500; }
 body.os-shell .af-tab { bottom: auto; top: 52px; border-radius: 0 0 12px 12px; }
 body.os-shell.anon .af-tab { transform: translate3d(-50%, 0, 0); }
 /* GPS na tela: o mapa vai de ponta a ponta (os cartões da esquerda saem enquanto ele está aberto) */
-body.os-shell.gps-on #layout { grid-template-columns: 0 0 1fr 6px var(--right-width); }
+body.os-shell.gps-on #layout { grid-template-columns: 0 0 1fr 6px var(--right-width) !important; }
 body.os-shell.gps-on #left { visibility: hidden; }

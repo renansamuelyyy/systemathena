@@ -51,7 +51,7 @@ applyGridColumns();
 
   let resizing = null;
   document.getElementById('handle-left').addEventListener('mousedown', (e) => { resizing = 'left'; e.preventDefault(); });
-  document.getElementById('handle-right').addEventListener('mousedown', (e) => { resizing = 'right'; e.preventDefault(); });
+  document.getElementById('handle-right').addEventListener('mousedown', (e) => { resizing = 'right'; e.preventDefault(); document.body.classList.add('os-puxando'); });
   window.addEventListener('mousemove', (e) => {
     if (!resizing) return;
     const rect = layout.getBoundingClientRect();
@@ -59,7 +59,9 @@ applyGridColumns();
       const w = Math.min(460, Math.max(220, e.clientX - rect.left));
       document.documentElement.style.setProperty('--left-width', w + 'px');
     } else {
-      const w = Math.min(520, Math.max(280, rect.right - e.clientX));
+      // no Athena System a conversa pode crescer até quase metade da tela
+      const max = document.body.dataset.sistema === '1' ? Math.max(520, Math.round(rect.width * 0.55)) : 520;
+      const w = Math.min(max, Math.max(280, rect.right - e.clientX));
       document.documentElement.style.setProperty('--right-width', w + 'px');
     }
     applyGridColumns();
@@ -70,6 +72,7 @@ applyGridColumns();
       localStorage.setItem('athena_right_w', document.documentElement.style.getPropertyValue('--right-width'));
     }
     resizing = null;
+    document.body.classList.remove('os-puxando');
   });
 })();
 
