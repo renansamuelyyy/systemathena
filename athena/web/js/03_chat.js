@@ -393,6 +393,7 @@ async function send(e) {
     view.start();
   };
 
+  window.__ultimoPedido = Date.now();   // as notícias de boas-vindas não aparecem por cima do que o Senhor acabou de pedir
   try {
     const res = await fetch('/chat/stream', {
       method: 'POST', headers: {'Content-Type':'application/json'},

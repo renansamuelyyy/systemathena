@@ -1353,7 +1353,7 @@ const Corpo = (function () {
   // ---------------------------------------------------------------- abrir / fechar
   async function open(startLayer) {
     if (Holo3D.active && Holo3D.phase !== 'exit') { if (startLayer) goto(startLayer); else Holo3D.reset(); return; }
-    if (Holo.active) Holo.stop(); clearPopups(true);
+    if (Holo.active) Holo.stop(); clearPopups(); try { closeStrip(false); } catch (_) {}   // o corpo ocupa o centro: cartões ao vivo (ISS, céu, terremotos) não ficam por baixo dele
     setOrbStatus('Montando o holograma...', true);
     const m = await getModel();
     setOrbStatus('Pronta');
@@ -1978,6 +1978,7 @@ const HoloThing = (function () {
   // ---------------------------------------------------------------- cartão
   function makeCard(m, res) {
     if (card) { const c = card; card = null; c._onRemove = null; removePopup(c); }
+    clearPopups(); try { closeStrip(false); } catch (_) {}   // pronto: cartões ao vivo que sobraram saem (antes ficavam por baixo do holograma)
     const src = res.source || {}, ic = TIPO_IC[res.tipo] || '🧊';
     const named = m.centers.filter(c => c.name).sort((a, b) => b.n - a.n);
     const dims = m.raw.dims || [1, 1, 1], prop = dims.map(v => (v / Math.max(...dims) * 100).toFixed(0)).join(' × ');

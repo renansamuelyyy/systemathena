@@ -253,6 +253,13 @@ function weatherLine() {
   const w = document.getElementById('w-temp').textContent, desc = document.getElementById('w-desc').textContent;
   return w && w !== '—' ? (document.getElementById('w-loc').textContent.split(',')[0] + ' · ' + w + ' · ' + desc).toUpperCase() : '';
 }
+// O Senhor já está usando a Athena (pediu algo há pouco, ou tem holograma/apresentação/cartão na tela):
+// as notícias de boas-vindas não entram por cima. Elas continuam no botão do briefing.
+function palcoOcupado(desde) {
+  const pedido = window.__ultimoPedido || 0;
+  return pedido > desde || Date.now() - pedido < 30000 || Holo.active || (typeof Holo3D !== 'undefined' && Holo3D.active)
+    || cards().some(c => !c.classList.contains('news'));
+}
 async function welcome() {
   const d = new Date();
   document.getElementById('st-date').textContent = 'BRIEFING // ' + d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase().replace(/\./g, '');
@@ -263,6 +270,7 @@ async function welcome() {
   typeInto(document.getElementById('st-hello'), helloText());
   logLine('info', 'briefing: buscando os destaques do dia');
   athenaSphere.think();
+  const tPedido = Date.now();
   try {
     const r = await fetch('/api/news/highlights');
     const data = await r.json();
@@ -270,7 +278,8 @@ async function welcome() {
     if (!data.items || !data.items.length) { logLine('err', 'briefing: notícias indisponíveis agora'); document.getElementById('st-sub').textContent = 'NOTÍCIAS INDISPONÍVEIS AGORA'; return; }
     logLine('ok', 'briefing: ' + data.items.length + ' destaques (' + data.items.filter(i => i.image).length + ' com foto)');
     if (stripDismissed) return;   // o Senhor já fechou as boas-vindas
-    if (Holo.active || (typeof Holo3D !== 'undefined' && Holo3D.active)) { closeStrip(false); return; }   // uma apresentação (ou um holograma) já está na tela: as notícias ficam para depois
+    if (Holo.active || (typeof Holo3D !== 'undefined' && Holo3D.active)) { closeStrip(false); return; }
+    if (palcoOcupado(tPedido)) { closeStrip(false); return; }   // o Senhor já pediu/abriu outra coisa (ISS, holograma…) enquanto as notícias carregavam: não cobre nem apaga   // uma apresentação (ou um holograma) já está na tela: as notícias ficam para depois
     placeStrip();
     showNewsPopups(data.items);
   } catch (e) {
@@ -307,8 +316,10 @@ function showNewsPopups(items) {
   clearPopups();
   const spots = newsLayout(items.length);
   newsTimers = [];
+  const tNews = Date.now();
   items.forEach((it, i) => {
     const t = setTimeout(() => {
+      if (palcoOcupado(tNews)) return;   // o Senhor pediu outra coisa no meio: os cartões que faltavam não aparecem
       const sp = spots[i], cw = sp.cw;
       const spot = { x: sp.x, y: sp.y };
       const label = 'NEWS_' + String(i + 1).padStart(2, '0');

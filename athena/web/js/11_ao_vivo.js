@@ -105,7 +105,7 @@ function showFlightsMap(payload) {   // versão "mapa + globo", no estilo da ISS
   $('.pop-close').onclick = (e) => { e.stopPropagation(); removePopup(card); };
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   const ox = orb.left - lay.left + orb.width / 2 + shift;
-  card.style.left = Math.max(ox + 130, PW - cw - 16) + 'px'; card.style.top = '14px';
+  card.style.left = Math.max(8, Math.min(Math.max(ox + 130, PW - cw - 16), PW - cw - 8)) + 'px'; card.style.top = '14px';   // nunca passa da coluna (telas estreitas)
   card.style.maxHeight = (popupLayer.clientHeight - 28) + 'px';
   card.style.visibility = ''; requestAnimationFrame(() => card.classList.add('show'));
   makeDraggable(card); saveFrac(card); card._dragged = true;
@@ -815,6 +815,7 @@ function showSatsPopup(payload) {
 
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   renderStatic();
+  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
   card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
   card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';
@@ -1005,6 +1006,7 @@ async function showQuakesPopup(payload) {
 
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   render();
+  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
   card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
   card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';

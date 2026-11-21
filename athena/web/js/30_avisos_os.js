@@ -7,7 +7,7 @@
   document.body.appendChild(caixa);
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   // o que é só "andamento" (o Senhor já vê acontecer) não vira aviso
-  const RUIDO = /^\$ |^buscando |^abrindo a playlist|^lendo anexo|^GPS: calculando|^fila acabou|^🧠|^mapa: |^fluidez|^vídeo bloqueado|^versão \d+ não pode/i;
+  const RUIDO = /^alerta:|^\$ |^buscando |^abrindo a playlist|^lendo anexo|^GPS: calculando|^fila acabou|^🧠|^mapa: |^fluidez|^vídeo bloqueado|^versão \d+ não pode/i;
   const IMPORTA = /instalando na primeira vez|não consegui|sem internet|desligamento|reinício|reiniciando|desligando/i;
   let ultimo = '', ultimoEm = 0;
   function mostra(msg, erro) {

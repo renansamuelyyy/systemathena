@@ -224,3 +224,31 @@ body.os-shell #bf-strip .st-all, body.os-shell #bf-strip button { border-radius:
 body.os-shell #orb-wrap { width: var(--orb-s, 260px); height: var(--orb-s, 260px); }
 body.os-shell #mem-toast:not(.show) { transform: translate3d(0, 24px, 0) scale(.96); }
 body.os-shell #mem-toast { z-index: 60; }
+/* cartões e painéis em volta da esfera não entram embaixo do dock */
+body.os-shell:not(.os-barra-cima) #popup-layer { bottom: 96px; }
+body.os-shell:not(.os-barra-cima) #briefing { max-height: min(620px, calc(100vh - 76px - 108px)); }
+body.os-shell #briefing { border-radius: 20px; background: rgba(9,16,23,.97); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
+
+/* Aviso "montando o holograma" / erro: fica acima do dock em telas baixas */
+body.os-shell:not(.os-barra-cima) #holo-build { bottom: max(13%, 108px); }
+
+/* Cartões de notícia estreitos (1280 px): o × maior do sistema não pode sair do cartão */
+body.os-shell .img-pop.news .pop-head { gap: 6px; }
+body.os-shell .img-pop.news .pop-head > .pop-id { flex: none; white-space: nowrap; letter-spacing: 1px; }
+body.os-shell .img-pop.news .pop-head > span:last-child { gap: 5px !important; min-width: 0; flex-shrink: 1; }
+body.os-shell .img-pop.news .pop-cat { min-width: 0; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .5px; }
+body.os-shell .img-pop.news .pop-close { width: 24px; height: 24px; }
+body.os-shell .img-pop.news .pop-close { flex-shrink: 0; }
+
+/* Alertas de chuva e de terremoto: no sistema saem do canto de baixo à esquerda, como uma notificação.
+   No meio do topo eles cobriam o cabeçalho (e o ×) dos cartões abertos em volta da esfera. */
+body.os-shell #rain-toast, body.os-shell #quake-toast,
+body.os-shell.gps-on #rain-toast, body.os-shell.gps-on #quake-toast,
+body.os-shell:not(.os-barra-cima).gps-on #rain-toast, body.os-shell:not(.os-barra-cima).gps-on #quake-toast {
+  top: auto; left: 22px; bottom: 22px; width: min(420px, calc(100vw - 44px)); transform: translateY(16px); z-index: 93; }
+body.os-shell #rain-toast.show, body.os-shell #quake-toast.show { transform: none; }
+body.os-shell:has(#mem-toast.show) #rain-toast, body.os-shell:has(#mem-toast.show) #quake-toast { bottom: 104px; }
+body.os-shell:has(.sis-vivo.on) #rain-toast, body.os-shell:has(.sis-vivo.on) #quake-toast { bottom: 290px; }
+/* os avisos comuns sobem para cima do alerta enquanto ele está na tela */
+body.os-shell:has(#rain-toast.show) #os-toasts, body.os-shell:has(#quake-toast.show) #os-toasts { bottom: calc(22px + var(--alerta-h, 160px) + 10px); }

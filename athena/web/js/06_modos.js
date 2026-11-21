@@ -39,7 +39,8 @@ const athenaSphere = (function initSphere() {
   const canvas = document.getElementById('orb-canvas');
   document.body.appendChild(canvas);            // sai da coluna: nada pode cortar
   const ctx = canvas.getContext('2d');
-  let size = 480;                                // área de desenho (raio útil 240 px; cresce no modo apresentação)
+  let BASE = 480;                                // área de desenho normal (raio útil 240 px); maior quando a esfera é maior
+  let size = BASE;                               // (cresce no modo apresentação)
   const SPHERE = 260;
   let R = SPHERE * 0.37;                         // raio visual da esfera (~96 px)
   // Athena System: a esfera é maior, como no desenho (~280 px de diâmetro numa tela de 900 px de altura).
@@ -48,6 +49,7 @@ const athenaSphere = (function initSphere() {
     if (document.body.dataset.sistema !== '1') return;
     const hh = window.innerHeight, esc = hh >= 860 ? 1.45 : hh >= 740 ? 1.3 : hh >= 660 ? 1.15 : 1;
     R = SPHERE * 0.37 * esc;
+    BASE = Math.ceil(480 * (window.__orbBase || esc) / 8) * 8;   // as formas (anéis, pulso, vórtice) não podem bater na borda
     document.documentElement.style.setProperty('--orb-s', Math.round(SPHERE * esc) + 'px');
   }
   escalaSistema(); window.addEventListener('resize', escalaSistema);
@@ -298,10 +300,10 @@ const athenaSphere = (function initSphere() {
     presentW += ((presentO ? 1 : 0) - presentW) * Math.min(1, dt * 2.6);
     presentS += (presentW - presentS) * Math.min(1, dt * 7);   // a ida para o centro (e a volta) começa suave
     camZoom += (camZoomT - camZoom) * Math.min(1, dt * 1.8);
-    const zt = saver ? (innerHeight < 820 ? 1.24 : 1.5) : presentO ? presentO.zoom * camZoom : 1;
+    const zt = saver ? (innerHeight < 820 ? 1.24 : 1.5) * (SPHERE * 0.37) / R : presentO ? presentO.zoom * camZoom : 1;   // descanso: mesmo tamanho de sempre
     zoom += (zt - zoom) * Math.min(1, dt * (presentO ? 2.2 : 3));
     dotK = 1 + Math.max(0, Math.min(1.6, zoom - 1)) * 0.32;
-    if (!presentO && presentW < 0.01 && size !== 480 && Math.abs(zoom - 1) < 0.02) setCanvasSize(480);
+    if (!presentO && presentW < 0.01 && size !== BASE && Math.abs(zoom - 1) < 0.02) setCanvasSize(BASE);
     const beatPh = (clock * BPM / 60) % 1, kick = Math.pow(1 - beatPh, 5) * partyW;   // batida "bate" e some
     partyHue = (partyHue + dt * 70) % 360;
     const earthOn = state === 'earth';
@@ -866,8 +868,10 @@ const athenaSphere = (function initSphere() {
         lastPresent = { x: o.x, y: o.y, clip: o.clip };
         // a área de desenho cobre a coluna do meio inteira (o globo pode ficar maior que ela quando a câmera aproxima)
         const c = o.clip, half = c ? Math.max(o.x - c.l, c.r - o.x, o.y - c.t, c.b - o.y) : o.zoom * R * 2.2;
-        setCanvasSize(Math.min(2400, Math.max(480, Math.ceil(half) * 2 + 8)));   // 2400: cobre a coluna inteira mesmo em tela cheia 1920 sem as abas
+        setCanvasSize(Math.min(2400, Math.max(BASE, Math.ceil(half) * 2 + 8)));   // 2400: cobre a coluna inteira mesmo em tela cheia 1920 sem as abas
       }
+      // quem chama calcula o zoom para a esfera de sempre (raio 96); com a esfera maior do Athena System, compensa
+      if (o && R !== SPHERE * 0.37) o = { ...o, zoom: o.zoom * (SPHERE * 0.37) / R };
       presentO = o;
       if (o && pts.length !== o.points) build(o.points);
       if (!o) { camZoomT = 1; if (pts.length !== normalN) setTimeout(() => { if (!presentO) build(normalN); }, 900); }

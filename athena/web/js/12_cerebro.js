@@ -1484,7 +1484,8 @@ const Holo = (() => {
     const x = col.left + 20 + freeW / 2, y = col.top + Math.max(r + 92, col.height * 0.42);
     athenaSphere.present({ x, y, zoom: r / (260 * 0.37), points: liteOn ? 900 : 1500, clip: { l: col.left, t: col.top, r: col.right, b: col.bottom } });
     if (ui) { ui.style.setProperty('--hx', (x - col.left) + 'px'); ui.style.setProperty('--hw', Math.min(freeW, r * 2.9) + 'px'); ui.style.setProperty('--hy', (y - col.top + r * 1.12) + 'px'); }
-    if (card) { card.style.width = cardW + 'px'; card.style.left = (col.width - cardW - 14) + 'px'; card.style.top = '14px'; card.style.maxHeight = (col.height - 28) + 'px'; }
+    const altura = (typeof popupLayer !== 'undefined' && popupLayer.clientHeight) || col.height;   // no Athena System o dock ocupa o pé da coluna
+    if (card) { card.style.width = cardW + 'px'; card.style.left = (col.width - cardW - 14) + 'px'; card.style.top = '14px'; card.style.maxHeight = (altura - 28) + 'px'; }
   }
   function buildUI() {
     const center = document.getElementById('center');

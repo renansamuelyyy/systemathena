@@ -428,6 +428,7 @@ function showIssPopup(payload) {
   // posição: à direita do globo, centralizado na altura da esfera
   card.style.visibility = 'hidden'; popupLayer.appendChild(card);
   renderStatic(); renderPanel(); paint();
+  card.style.maxHeight = (H - 24) + 'px'; card.style.overflowY = 'auto';   // tela baixa: rola por dentro em vez de passar da coluna
   const ch2 = card.offsetHeight, oy = orb.top - lay.top + orb.height / 2;
   card.style.left = Math.max(12, Math.min(W - cw - 12, globeRight + 18)) + 'px';
   card.style.top = Math.max(12, Math.min(H - ch2 - 12, oy - ch2 / 2)) + 'px';
