@@ -263,7 +263,7 @@
 #os-cfg .cfg-torst.ok { color: var(--cfg-ok); }
 #os-cfg .cfg-torst.erro { color: var(--cfg-err); }
 #os-cfg .cfg-torst.des { color: var(--cfg-fr); }
-#os-cfg .cfg-torlinha { flex-wrap: nowrap; gap: 6px; }
+#os-cfg .cfg-torlinha { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; }
 #os-cfg .cfg-torlinha .cfg-chips { flex: 1; min-width: 0; }
 #os-cfg .cfg-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 14px; color: var(--cfg-mu); }
 #os-cfg .cfg-checks span { display: flex; align-items: center; gap: 6px; }
@@ -303,3 +303,12 @@
 }
 body.lite #os-cfg .cfg-win { box-shadow: 0 20px 50px rgba(0,0,0,.6); }
 #os-cfg .cfg-campo > .cfg-seg { max-width: 520px; }
+
+/* o mapa offline (vem da Athena de sempre) com a cara das Configurações */
+#os-cfg #mapa-cfg { margin-top: 4px; font-family: Rajdhani, sans-serif; }
+#os-cfg #mapa-cfg label, #os-cfg #mapa-cfg > b, #os-cfg #mapa-cfg .mp-t { font: 600 14.5px Rajdhani, sans-serif; color: var(--cfg-tx); letter-spacing: 0; text-transform: none; }
+#os-cfg #mapa-cfg .sw-sub { font-size: 13.5px; color: var(--cfg-fr); }
+#os-cfg #mapa-cfg .mp-st { font-size: 14px; }
+#os-cfg #mapa-cfg .mp-reg { font-size: 12.5px; border-radius: 9px; padding: 7px 10px; border-color: rgba(79,216,255,.14); background: rgba(4,10,16,.5); }
+#os-cfg #mapa-cfg button { height: 34px; border-radius: 9px; font: 600 14px Rajdhani, sans-serif; letter-spacing: 0; border-color: color-mix(in srgb, var(--cfg-ac) 28%, transparent); background: transparent; }
+#os-cfg #mapa-cfg button.go { background: var(--cfg-ac); color: #04121a; border: 0; box-shadow: none; }

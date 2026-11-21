@@ -72,6 +72,7 @@ rm -rf /usr/share/athena.nova && cp -a "$TMP/x/athena" /usr/share/athena.nova \
   && rm -rf /usr/share/athena && mv /usr/share/athena.nova /usr/share/athena || erro "não consegui copiar a Athena"
 rm -rf /usr/share/athena/{.env,dados,.venv}
 cp -a "$TMP/x/raiz/." / || erro "não consegui copiar os arquivos do sistema"
+rm -f /etc/sudoers.d/athena-ao-vivo      # essa permissão é só do pendrive (a instalação apaga; a atualização não pode trazer de volta)
 chmod 440 /etc/sudoers.d/athena-* 2>/dev/null; chmod 755 /usr/local/bin/athena-* 2>/dev/null
 visudo -c >/dev/null 2>&1 || { ( cd / && tar -xzf "$ANTERIOR" ); erro "permissões inválidas no pacote: voltei para a versão de antes"; }
 [ -f "$TMP/x/athena.xpi" ] && mkdir -p /usr/share/athena-os/firefox && cp -f "$TMP/x/athena.xpi" /usr/share/athena-os/firefox/athena.xpi

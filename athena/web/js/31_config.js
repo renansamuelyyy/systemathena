@@ -145,7 +145,19 @@ const Cfg = (() => {
   }
   $('.cfg-fecha', raiz).onclick = fechar;
   $('.cfg-fundo', raiz).onclick = fechar;
-  raiz.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } });
+  document.addEventListener('keydown', (e) => {   // Esc fecha mesmo com o foco fora da janela
+    if (aberta && e.key === 'Escape' && !raiz.contains(document.activeElement)) { e.stopPropagation(); fechar(); }
+  }, true);
+  raiz.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); fechar(); return; }
+    if (e.key === 'Tab') {        // o foco não sai da janela (é um diálogo)
+      const f = $$('button:not([disabled]), input:not([disabled]), select, [tabindex="0"]', $('.cfg-win', raiz)).filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
   $('.cfg-busca input', raiz).addEventListener('input', (e) => pintaNav(e.target.value.trim()));
   $('.cfg-busca input', raiz).addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('.cfg-nav-i', raiz); b && b.click(); } });
 
@@ -638,7 +650,7 @@ const Cfg = (() => {
       ]) + `<div class="cfg-bts esq">${bt('Desfazer a última', 'desfazer')}${bt('Exportar', 'exportar')}<span class="cfg-esp"></span>${bt('Apagar tudo', 'apagar', 'perigo')}</div>`;
     },
     nota: () => nota('cadeado', 'Tudo fica guardado só no seu PC. No modo anônimo ela não aprende nada.'),
-    clique: { hab: () => { fechar(); Memoria.open(); }, pad: () => { fechar(); Memoria.open(); }, dia: () => { fechar(); Memoria.open(); } },
+    clique: { hab: () => { fechar(); Memoria.open(false, 'habitos'); }, pad: () => { fechar(); Memoria.open(false, 'padroes'); }, dia: () => { fechar(); Memoria.open(false, 'diario'); } },
     liga(box) {
       const qi = $('[data-foco="mq"]', box);
       qi.addEventListener('input', () => { P.dados.mq = qi.value; const pos = qi.selectionStart; pinta(); const j = $('[data-foco="mq"]', raiz); j.focus(); j.setSelectionRange(pos, pos); });
@@ -747,6 +759,18 @@ const Cfg = (() => {
   };
 
   const PAGS = { geral, rede, personalidade, voz, ia, aparencia, mundo, midia, memoria, privacidade, seguranca };
+
+  // avisos do painel rápido (como no desenho): "Atualização da Athena" e "Backup feito"
+  async function avisosDeFundo() {
+    try {
+      const a = await api('/api/os/atualizar'); if (!a || a.ok === false) return;
+      const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (_) { return ''; } };
+      if (a.nova && ls('athena_aviso_versao') !== a.nova) { ls('athena_aviso_versao', a.nova); AthenaOS.aviso('Atualização da Athena', `Versão nova (${a.nova}) pronta para instalar.`, 'info'); }
+      const b = a.backup && a.backup.ultimo;
+      if (b && ls('athena_aviso_backup') !== b) { const primeira = !ls('athena_aviso_backup'); ls('athena_aviso_backup', b); if (!primeira) AthenaOS.aviso('Backup feito', 'Memória da Athena guardada neste PC.', 'ok'); }
+    } catch (_) {}
+  }
+  setTimeout(avisosDeFundo, 15000); setInterval(avisosDeFundo, 20 * 60 * 1000);
 
   // a engrenagem, o "Ajustes" do painel rápido e qualquer toggleSettings() abrem esta janela
   window.toggleSettings = () => (aberta ? fechar() : abrir());
