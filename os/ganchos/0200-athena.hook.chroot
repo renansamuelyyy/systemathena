@@ -21,6 +21,11 @@ atalhos = {"W-a": "wmctrl -x -a AthenaSystem", "W-b": "firefox-esr", "W-t": "lxt
            "W-e": "thunar", "W-v": "pavucontrol",
            "Print": "xfce4-screenshooter -f", "S-Print": "xfce4-screenshooter -r", "W-S-s": "xfce4-screenshooter -r",
            "A-Print": "xfce4-screenshooter -w",
+           # teclas especiais do notebook (Fn + F1…F12)
+           "XF86AudioMute": "athena-tecla mudo", "XF86AudioLowerVolume": "athena-tecla vol-", "XF86AudioRaiseVolume": "athena-tecla vol+",
+           "XF86AudioMicMute": "athena-tecla mic", "XF86MonBrightnessDown": "athena-tecla brilho-", "XF86MonBrightnessUp": "athena-tecla brilho+",
+           "XF86TouchpadToggle": "athena-tecla touchpad", "XF86Display": "athena-tecla telas", "W-p": "athena-tecla telas",
+           "W-l": "athena-tecla bloquear", "XF86ScreenSaver": "athena-tecla bloquear", "XF86Launch1": "athena-tecla athena",
            "C-A-w": "lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect"}
 for k in atalhos:
     s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)

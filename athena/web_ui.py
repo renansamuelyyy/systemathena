@@ -1769,7 +1769,7 @@ def api_os_anexar():
         with _ANEXOS_OS_TRAVA:
             itens = [x for x in _ANEXOS_OS if time.time() - x["t"] < 120]
             _ANEXOS_OS.clear()
-        return jsonify({"ok": True, "anexos": [x["a"] for x in itens]})
+        return jsonify({"ok": True, "anexos": [x["a"] for x in itens], "bloqueado": athena_os.bloqueado()})   # bloqueado: tecla Win+L
     b, err = _os_json()                              # só JSON (um site não consegue mandar isto) e só com a Athena destravada
     if err or _os_travado():
         return err or _os_travado()

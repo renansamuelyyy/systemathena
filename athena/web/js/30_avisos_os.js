@@ -101,6 +101,8 @@
     if (original !== null && inp0 && !pending.length) { inp0.placeholder = original; original = null; }   // pergunta enviada: volta o texto de sempre
     try {
       const r = await (await fetch('/api/os/anexar')).json();
+      // bloqueada por fora (tecla Win+L / Fn+F9): mostra a tela de bloqueio
+      if (r && r.bloqueado && typeof AthenaOS !== 'undefined' && AthenaOS.travar && !(AthenaOS.estado && AthenaOS.estado.bloqueado)) AthenaOS.travar();
       const novos = (r && r.anexos) || [];
       if (!novos.length) return;
       for (const a of novos) { pending.push({ key: Math.random(), ...a, loading: false }); logLine('ok', 'anexo pronto: ' + a.name); }

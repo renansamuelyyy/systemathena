@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Athena OS: as teclas especiais do notebook (volume, brilho, touchpad, bloquear, telas).
+case "$1" in
+  mudo)        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+  vol-)        wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
+  vol+)        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
+  mic)         wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle ;;
+  brilho-)     brightnessctl -q -c backlight set 5%- ;;
+  brilho+)     brightnessctl -q -c backlight set +5% ;;
+  touchpad)    # liga/desliga o touchpad
+    ID="$(xinput list --id-only 2>/dev/null | while read -r i; do xinput list-props "$i" 2>/dev/null | grep -q 'libinput Tapping Enabled' && { xinput list --name-only "$i" | grep -qi 'touchpad' && echo "$i"; }; done | head -1)"
+    [ -n "$ID" ] || ID="$(xinput list 2>/dev/null | grep -i touchpad | grep -o 'id=[0-9]*' | head -1 | cut -d= -f2)"
+    [ -n "$ID" ] || exit 0
+    if [ "$(xinput list-props "$ID" | awk -F: '/Device Enabled/{gsub(/[ \t]/,"",$2);print $2}')" = "1" ]; then xinput disable "$ID"; else xinput enable "$ID"; fi ;;
+  bloquear)    # a tela de bloqueio da Athena (precisa da senha do sistema definida nos Ajustes)
+    PORTA="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r"'"'")"
+    curl -s -m 5 -X POST -H 'Content-Type: application/json' --data '{}' "http://127.0.0.1:${PORTA:-8080}/api/os/bloquear" >/dev/null ;;
+  telas)       # segunda tela, projetor, TV pelo HDMI
+    command -v arandr >/dev/null && exec arandr ;;
+  athena)      wmctrl -x -a AthenaSystem ;;
+esac
+exit 0

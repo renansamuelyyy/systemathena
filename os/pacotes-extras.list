@@ -8,3 +8,5 @@ gdebi lxpolkit zenity
 xarchiver 7zip 7zip-rar zip ristretto mpv
 # print da tela (tecla Print Screen; Shift+Print ou Win+Shift+S escolhe um pedaço; Alt+Print só a janela)
 xfce4-screenshooter
+# teclas do notebook: liga/desliga o touchpad, segunda tela / projetor / TV pelo HDMI
+xinput arandr
