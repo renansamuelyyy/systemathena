@@ -175,6 +175,7 @@ const Shell = (() => {
   async function abreApp(app) {
     const r = await api('/api/os/app', { app });
     if (!r.ok) logLine('err', 'não consegui abrir: ' + (r.erro || '?')); else { atlasFrente = false; frente = false; document.body.classList.remove('os-frente'); }
+    if (r.instalando) logLine('info', r.nome + ': instalando na primeira vez (1 a 3 minutos com internet); ele abre sozinho');
     setTimeout(atualizaJanelas, 1200);
   }
   dock.querySelectorAll('.osd-app').forEach(b => b.onclick = async () => {

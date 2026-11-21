@@ -517,6 +517,12 @@ def abrir_app(chave: str) -> dict:
     cmd = app["cmd"] or ([sistema.navegador()] if sistema.navegador() else None)
     if isinstance(cmd, str) and cmd.startswith("athena:"):
         cmd = app_athena(cmd[7:], "AthenaArquivos")
+    if chave == "codigo" and not shutil.which("code") and shutil.which("athena-instalar-code") and not sistema._simula():
+        # o VS Code não vem no .iso (para caber no download): instala na primeira vez e já abre
+        camada(False)
+        subprocess.Popen(["sh", "-c", "sudo -n /usr/local/bin/athena-instalar-code && exec code"], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return {"ok": True, "nome": app["nome"], "instalando": True}
     if not cmd or not cmd[0] or not shutil.which(cmd[0]):
         return {"ok": False, "erro": app["nome"] + " não está instalado"}
     camada(False)
@@ -535,6 +541,8 @@ def apps_instalados() -> list[dict]:
         cmd = a["cmd"] or [sistema.navegador() or ""]
         if isinstance(cmd, str):
             cmd = [_chrome() or ""]
+        if k == "codigo" and shutil.which("athena-instalar-code"):
+            cmd = ["athena-instalar-code"]
         if sistema._simula() or (cmd[0] and shutil.which(cmd[0])):
             out.append({"id": k, "nome": a["nome"]})
     if sistema.ao_vivo():

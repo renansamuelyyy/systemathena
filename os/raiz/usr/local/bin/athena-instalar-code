@@ -1,0 +1,9 @@
+#!/bin/sh
+# Athena System: instala o Visual Studio Code na primeira vez que o Senhor abre "Código" (repositório oficial da Microsoft).
+# Fica fora do .iso para ele caber no download do GitHub.
+set -e
+command -v code >/dev/null 2>&1 && exit 0
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc -o /usr/share/keyrings/microsoft.asc
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.asc] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list
+apt-get update -q
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q code

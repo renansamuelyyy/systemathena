@@ -30,7 +30,7 @@ cp -a "$AQUI/os/calamares" config/includes.chroot/usr/share/athena-os/
 rm -rf config/includes.chroot/usr/share/athena/{.env,dados,.venv}
 find config/includes.chroot -name '__pycache__' -prune -exec rm -rf {} +
 if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env no sistema"; exit 1; fi
-chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo
+chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps
 
 # Firefox: a extensão da Athena (painel "lendo esta página" + tema escuro)
 mkdir -p config/includes.chroot/usr/share/athena-os/firefox

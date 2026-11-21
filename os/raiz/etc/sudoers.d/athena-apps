@@ -1,0 +1,2 @@
+# Athena System: instalar o VS Code pelo botão "Código" (só este script, sem senha)
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-code
