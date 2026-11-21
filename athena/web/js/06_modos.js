@@ -49,9 +49,12 @@ const athenaSphere = (function initSphere() {
   // Em telas mais baixas ela cresce menos, para o nome, o status e o microfone caberem acima do dock.
   function escalaSistema() {
     if (document.body.dataset.sistema !== '1') return;
-    const hh = window.innerHeight, esc = hh >= 860 ? 1.45 : hh >= 740 ? 1.3 : hh >= 660 ? 1.15 : 1;
-    R = SPHERE * 0.37 * esc;
-    BASE = Math.ceil(480 * (window.__orbBase || esc) / 8) * 8;   // as formas (anéis, pulso, vórtice) não podem bater na borda
+    const hh = window.innerHeight, esc = hh >= 1000 ? 1.62 : hh >= 860 ? 1.45 : hh >= 740 ? 1.3 : hh >= 660 ? 1.15 : 1;
+    // A esfera ocupa mais do quadro dela (10% maior que antes) sem mexer no espaço da tela: nome, status, microfone e
+    // cartões ficam onde estavam (os cartões se posicionam pelo quadro #orb-wrap, não pela esfera).
+    const MAIOR = window.__orbMaior || 1.1;
+    R = SPHERE * 0.37 * esc * MAIOR;
+    BASE = Math.ceil(480 * (window.__orbBase || esc * MAIOR) / 8) * 8;   // as formas (anéis, pulso, vórtice) não podem bater na borda
     document.documentElement.style.setProperty('--orb-s', Math.round(SPHERE * esc) + 'px');
   }
   escalaSistema(); window.addEventListener('resize', escalaSistema);
