@@ -6,3 +6,5 @@ thunar thunar-volman thunar-archive-plugin tumbler ffmpegthumbnailer gvfs gvfs-b
 gdebi lxpolkit zenity
 # compactados (zip, 7z, rar, tar), imagens, vídeo e música (PDF abre no Firefox)
 xarchiver 7zip 7zip-rar zip ristretto mpv
+# print da tela (tecla Print Screen; Shift+Print ou Win+Shift+S escolhe um pedaço; Alt+Print só a janela)
+xfce4-screenshooter

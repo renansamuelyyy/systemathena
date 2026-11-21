@@ -399,6 +399,7 @@ APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira coma
 NOMES_CLASSE = [  # classe da janela → nome e ícone na barra (as ferramentas do Linux primeiro: o título pode ter qualquer nome de pasta)
     (r"^thunar|^pcmanfm", "Arquivos", "arquivos"), (r"^ristretto", "Imagens", "fotos"), (r"^mpv", "Vídeo", "musica"),
     (r"^gdebi", "Instalar programa", "instalar"), (r"^xarchiver", "Compactados", "arquivos"),
+    (r"screenshooter", "Print da tela", "fotos"),
     (r"firefox|navigator", "Firefox", "navegador"), (r"tor browser", "Tor Browser", "tor"),
     (r"athenaarquivos", "Arquivos", "arquivos"), (r"\bcode\b|visual studio code", "Código", "codigo"),
     (r"lxterminal", "Terminal", "terminal"),

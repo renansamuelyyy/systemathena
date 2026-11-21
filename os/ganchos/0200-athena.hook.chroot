@@ -19,6 +19,8 @@ p = "/etc/xdg/openbox/rc.xml"
 s = open(p, encoding="utf-8").read()
 atalhos = {"W-a": "wmctrl -x -a AthenaSystem", "W-b": "firefox-esr", "W-t": "lxterminal", "C-A-t": "lxterminal",
            "W-e": "thunar", "W-v": "pavucontrol",
+           "Print": "xfce4-screenshooter -f", "S-Print": "xfce4-screenshooter -r", "W-S-s": "xfce4-screenshooter -r",
+           "A-Print": "xfce4-screenshooter -w",
            "C-A-w": "lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect"}
 for k in atalhos:
     s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)
