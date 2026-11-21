@@ -10,7 +10,7 @@ pipewire-audio wireplumber alsa-utils pavucontrol
 # rede
 network-manager network-manager-gnome
 # utilidades
-lxterminal pcmanfm mousepad fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core
+lxterminal mousepad fonts-noto-core fonts-noto-color-emoji fonts-dejavu-core
 xdg-utils ntfs-3g rsync curl wget ca-certificates unzip sudo brightnessctl upower zram-tools
 locales console-setup keyboard-configuration
 # drivers e firmware (Wi‑Fi, vídeo, som)

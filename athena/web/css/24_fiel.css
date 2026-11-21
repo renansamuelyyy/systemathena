@@ -88,7 +88,10 @@ body.os-shell #os-cartoes { display: flex; flex-direction: column; gap: 12px; wi
 .osc-l em { font: normal 14px 'Share Tech Mono', monospace; color: var(--text); text-align: right; }
 
 /* centro: ATHENA · pílula de estado · conversa | microfone | voz */
-body.os-shell #orb-name { font: 700 34px 'Rajdhani', sans-serif; letter-spacing: 12px; }
+/* nome ATHENA: a mesma Orbitron da Athena Web (um pouco maior, a esfera aqui é maior). Sem internet a Orbitron não
+   carrega: aí entra a reserva, a Rajdhani (que vem dentro do sistema), no estilo dos desenhos. */
+body.os-shell #orb-name { font-family: 'Orbitron', 'Rajdhani', sans-serif; font-weight: 500; font-size: 31px; letter-spacing: 7px; }
+body.os-shell.sem-orbitron #orb-name { font: 700 34px 'Rajdhani', sans-serif; letter-spacing: 12px; }
 body.os-shell #orb-status, body.os-shell #mode-badge-t { display: none; }
 #os-estado { display: none; }
 body.os-shell #os-estado { display: inline-block; position: relative; z-index: 5; translate: var(--orb-shift, 0px) 0; margin-top: 10px; padding: 4px 13px; border-radius: 99px;

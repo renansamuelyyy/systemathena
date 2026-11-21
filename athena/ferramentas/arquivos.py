@@ -273,7 +273,70 @@ def guardar(ext: str, nome: str, fonte: str, pedido: str, anon: bool, aid: str |
             with open(os.path.join(p, f"v{n}.fonte"), "w", encoding="utf-8") as f:
                 f.write(fonte)
             _salva_meta(m)
+            _espelha(m)
     return _publico(m)
+
+
+# ================================================================== Athena System: "Feitos pela Athena" de verdade
+# No sistema, cada arquivo que a Athena faz também aparece como arquivo comum em ~/Feitos pela Athena (a versão atual),
+# para o Senhor achar no gerenciador de arquivos do Linux, abrir em qualquer programa, anexar, copiar para o pendrive.
+# É uma cópia: as versões e o histórico continuam guardados na Athena.
+def pasta_feitos() -> str | None:
+    if os.environ.get("ATHENA_SISTEMA") != "1":
+        return None
+    casa = os.environ.get("ATHENA_OS_CASA") or os.path.expanduser("~")
+    return os.path.join(casa, "Feitos pela Athena")
+
+
+def _espelha(m: dict) -> None:
+    d = pasta_feitos()
+    if not d or m.get("anonimo") or m.get("id") in _mem:
+        return
+    try:
+        os.makedirs(d, exist_ok=True)
+        nome = m.get("espelho")
+        if not nome:
+            base, ext = os.path.splitext(m["nome"] if "." in m["nome"] else f"{m['nome']}.{m['ext']}")
+            ext = ext or "." + m["ext"]
+            nome, i = base + ext, 2
+            usados = {x.get("espelho") for x in (meta(a) for a in _ids_salvos() if a != m["id"]) if x.get("espelho")}
+            while nome in usados or os.path.exists(os.path.join(d, nome)):
+                nome, i = f"{base} ({i}){ext}", i + 1
+            m["espelho"] = nome
+            _salva_meta(m)
+        shutil.copyfile(os.path.join(_pasta(m["id"]), f"v{m['atual']}.{m['ext']}"), os.path.join(d, nome))
+    except Exception:
+        pass
+
+
+def _desespelha(m: dict) -> None:
+    d = pasta_feitos()
+    if d and m.get("espelho"):
+        try:
+            os.remove(os.path.join(d, m["espelho"]))
+        except OSError:
+            pass
+
+
+def sincroniza_feitos() -> None:
+    """Na partida do sistema: o que a Athena já tinha feito antes também aparece em ~/Feitos pela Athena."""
+    if not pasta_feitos():
+        return
+    with _lock:
+        for aid in _ids_salvos():
+            try:
+                m = meta(aid)
+                if not m.get("espelho") or not os.path.exists(os.path.join(pasta_feitos(), m["espelho"])):
+                    _espelha(m)
+            except Exception:
+                continue
+
+
+def _ids_salvos() -> list[str]:
+    try:
+        return [x for x in os.listdir(DIR) if re.fullmatch(r"[0-9a-f]{12}", x)]
+    except OSError:
+        return []
 
 
 def _versao(aid: str, v: int | None = None) -> tuple[dict, int]:
@@ -313,6 +376,7 @@ def usar_versao(aid: str, v: int) -> dict:
         m["atual"] = n
         if aid not in _mem:
             _salva_meta(m)
+            _espelha(m)
     return _publico(m)
 
 
@@ -343,6 +407,10 @@ def apagar(aid: str) -> bool:
         p = _pasta(aid)
         if not os.path.isdir(p):
             return False
+        try:
+            _desespelha(meta(aid))
+        except Exception:
+            pass
         os.makedirs(LIXEIRA, exist_ok=True)
         destino = os.path.join(LIXEIRA, aid)
         if os.path.exists(destino):
@@ -357,6 +425,10 @@ def restaurar(aid: str) -> bool:
         if not re.fullmatch(r"[0-9a-f]{12}", aid or "") or not os.path.isdir(src):
             return False
         shutil.move(src, os.path.join(DIR, aid))
+        try:
+            _espelha(meta(aid))
+        except Exception:
+            pass
         return True
 
 
@@ -383,6 +455,8 @@ def caminho(aid: str) -> str:
 
 def abrir_pasta(aid: str = "") -> bool:
     alvo = _pasta(aid) if aid and aid not in _mem else DIR
+    if pasta_feitos() and aid not in _mem:   # no sistema: a pasta de verdade, no gerenciador de arquivos do Linux
+        alvo = pasta_feitos()
     os.makedirs(alvo, exist_ok=True)
     try:
         if os.name == "nt":

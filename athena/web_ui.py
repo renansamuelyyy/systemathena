@@ -1686,6 +1686,8 @@ if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
     _th.Timer(6, athena_os.aplicar_margens).start()   # barra em cima ou embaixo: margens dos apps como o Senhor deixou
 if sistema.ativo():
     ajustes_os.liga_vigia()                            # backup da memória toda noite; atualização de madrugada
+    import threading as _th2
+    _th2.Thread(target=arquivos.sincroniza_feitos, daemon=True).start()   # ~/Feitos pela Athena (gerenciador de arquivos do Linux)
 
 
 @app.route("/api/fluidez", methods=["GET", "POST"])

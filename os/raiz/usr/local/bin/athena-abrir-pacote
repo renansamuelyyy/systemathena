@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Athena OS: dois cliques num programa .deb. Usa o instalador do Debian (GDebi): ele mostra o que vai instalar,
+# baixa o que faltar e pede a senha de administrador. Sem o GDebi, instala pelo apt num terminal.
+DEB="$1"
+[ -f "$DEB" ] || exit 1
+if command -v gdebi-gtk >/dev/null; then exec gdebi-gtk "$DEB"; fi
+exec lxterminal --title="Instalar programa" -e bash -c 'echo "Instalando: $1"; echo; sudo apt-get install -y "$1" && echo && echo "Pronto, Senhor." || echo "Não consegui instalar."; echo; read -rp "Enter para fechar"' _ "$(realpath "$DEB")"

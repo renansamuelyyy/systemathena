@@ -72,3 +72,21 @@
   }
   setTimeout(bateria, 8000); setInterval(bateria, 60000);
 })();
+
+// Athena System · fontes. As fontes da Athena vêm do Google (internet). O sistema traz uma cópia da Rajdhani e da
+// Share Tech Mono (baixadas na montagem da ISO): sem internet a tela continua com as letras certas. O nome ATHENA usa a
+// Orbitron (igual à Athena Web); se ela não carregar, entra a reserva no estilo dos desenhos (classe sem-orbitron).
+(() => {
+  if (document.body.dataset.sistema !== '1') return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/static/fontes/fontes.css'; document.head.appendChild(l);
+  const temOrbitron = () => [...document.fonts].some(f => f.family.replace(/["']/g, '') === 'Orbitron' && f.status === 'loaded');
+  const confere = () => document.body.classList.toggle('sem-orbitron', !temOrbitron());
+  document.fonts.ready.then(() => setTimeout(confere, 300));
+  setTimeout(confere, 6000);
+  window.addEventListener('online', () => {   // a internet voltou: tenta a Orbitron de novo
+    if (!document.body.classList.contains('sem-orbitron')) return;
+    const g = document.querySelector('link[href*="fonts.googleapis"]'); if (!g) return;
+    const n = g.cloneNode(); n.href = g.href.replace(/&_=\d+$/, '') + '&_=' + Date.now(); g.after(n);
+    n.onload = () => document.fonts.load('500 31px Orbitron').then(() => setTimeout(confere, 200)).catch(() => {});
+  });
+})();

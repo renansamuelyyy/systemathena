@@ -386,19 +386,22 @@ def painel() -> dict:
 # (grade, painel, bloqueio, descanso), ela vem para a frente; ao voltar para um app, ela volta para trás.
 APPS = {   # o que a grade pode abrir (só isto: nada vindo da página vira comando). Ordem = a do desenho.
     "navegador": {"nome": "Navegador", "cmd": None},
-    "arquivos": {"nome": "Arquivos", "cmd": "athena:/os/arquivos"},
+    # arquivos e fotos: as ferramentas do próprio Linux (Thunar); se não estiverem instaladas, o app de arquivos da Athena
+    "arquivos": {"nome": "Arquivos", "cmd": ["thunar"], "reserva": "athena:/os/arquivos"},
     "terminal": {"nome": "Terminal", "cmd": ["lxterminal"]},
     "codigo": {"nome": "Código", "cmd": ["code"]},
-    "fotos": {"nome": "Fotos", "cmd": "athena:/os/arquivos?lugar=imagens"},
+    "fotos": {"nome": "Fotos", "cmd": ["thunar", "~/Imagens"], "reserva": "athena:/os/arquivos?lugar=imagens"},
     "notas": {"nome": "Bloco de notas", "cmd": ["mousepad"]},
     "som": {"nome": "Som", "cmd": ["pavucontrol"]},
     "tor": {"nome": "Tor Browser", "cmd": ["torbrowser-launcher"]},
     "wifi": {"nome": "Wi-Fi completo", "cmd": ["lxterminal", "--title=Wi-Fi", "--geometry=90x28", "-e", "nmtui-connect"]},
 }
-NOMES_CLASSE = [  # classe da janela → nome e ícone na barra
+NOMES_CLASSE = [  # classe da janela → nome e ícone na barra (as ferramentas do Linux primeiro: o título pode ter qualquer nome de pasta)
+    (r"^thunar|^pcmanfm", "Arquivos", "arquivos"), (r"^ristretto", "Imagens", "fotos"), (r"^mpv", "Vídeo", "musica"),
+    (r"^gdebi", "Instalar programa", "instalar"), (r"^xarchiver", "Compactados", "arquivos"),
     (r"firefox|navigator", "Firefox", "navegador"), (r"tor browser", "Tor Browser", "tor"),
     (r"athenaarquivos", "Arquivos", "arquivos"), (r"\bcode\b|visual studio code", "Código", "codigo"),
-    (r"lxterminal", "Terminal", "terminal"), (r"pcmanfm", "Arquivos", "arquivos"),
+    (r"lxterminal", "Terminal", "terminal"),
     (r"mousepad", "Bloco de notas", "notas"), (r"pavucontrol", "Som", "som"),
     (r"calamares", "Instalador", "instalar"), (r"chrom", "Navegador", "navegador"),
 ]
@@ -515,6 +518,12 @@ def abrir_app(chave: str) -> dict:
     if not app:
         return {"ok": False, "erro": "app desconhecido"}
     cmd = app["cmd"] or ([sistema.navegador()] if sistema.navegador() else None)
+    if isinstance(cmd, list) and app.get("reserva") and not shutil.which(cmd[0]) and not sistema._simula():
+        cmd = app["reserva"]   # a ferramenta do Linux não está instalada: usa a da Athena
+    if isinstance(cmd, list):
+        cmd = [os.path.expanduser(c) if c.startswith("~") else c for c in cmd]
+        if len(cmd) > 1 and cmd[1].startswith(os.path.expanduser("~") + os.sep) and not sistema._simula():
+            os.makedirs(cmd[1], exist_ok=True)   # ex.: ~/Imagens ainda não existe
     if isinstance(cmd, str) and cmd.startswith("athena:"):
         cmd = app_athena(cmd[7:], "AthenaArquivos")
     if chave == "codigo" and not shutil.which("code") and shutil.which("athena-instalar-code") and not sistema._simula():
@@ -539,6 +548,8 @@ def apps_instalados() -> list[dict]:
     out = []
     for k, a in APPS.items():
         cmd = a["cmd"] or [sistema.navegador() or ""]
+        if isinstance(cmd, list) and a.get("reserva") and not shutil.which(cmd[0]):
+            cmd = a["reserva"]
         if isinstance(cmd, str):
             cmd = [_chrome() or ""]
         if k == "codigo" and shutil.which("athena-instalar-code"):
@@ -595,7 +606,7 @@ def ocioso_seg() -> float | None:
 # ============================================================ app "Arquivos" da Athena (janela própria)
 LUGARES = [   # barra lateral: (id, nome, caminho relativo à pasta pessoal; "" = a própria pasta)
     ("inicio", "Início", ""), ("documentos", "Documentos", "Documentos"), ("downloads", "Downloads", "Downloads"),
-    ("athena", "Feitos pela Athena", None), ("musicas", "Músicas", "Músicas"), ("imagens", "Imagens", "Imagens"),
+    ("athena", "Feitos pela Athena", None), ("musicas", "Música", "Música"), ("imagens", "Imagens", "Imagens"),
     ("videos", "Vídeos", "Vídeos"), ("projetos", "Projetos", "Projetos"),
 ]
 

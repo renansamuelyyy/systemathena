@@ -16,4 +16,5 @@ for casa in "$R"/home/*; do
 done
 # sem o atalho de sudo sem senha do modo Experimentar
 rm -f "$R/etc/sudoers.d/athena-ao-vivo"
+rm -f "$R/etc/polkit-1/rules.d/49-athena-ao-vivo.rules"   # instalado: instalar programas pede a senha
 exit 0

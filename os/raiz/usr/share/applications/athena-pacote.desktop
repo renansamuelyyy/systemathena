@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar programa
+Comment=Instala um programa .deb (pede a senha de administrador)
+Exec=/usr/local/bin/athena-abrir-pacote %f
+Icon=system-software-install
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-debian-package;
+Categories=System;PackageManager;

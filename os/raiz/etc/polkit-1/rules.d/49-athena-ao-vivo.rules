@@ -1,0 +1,5 @@
+// Athena OS no pendrive (modo experimentar): o usuário do pendrive não tem senha, então instalar um programa
+// ou montar um disco não pede senha. A instalação no SSD e a atualização apagam este arquivo (lá pede a senha).
+polkit.addRule(function (action, subject) {
+  if (subject.user == "athena" && subject.local && subject.active) return polkit.Result.YES;
+});

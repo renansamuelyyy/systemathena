@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Athena OS: cada tipo de arquivo abre no programa certo do Linux (pasta no Thunar, .deb no instalador,
+zip no Xarchiver, foto no Ristretto, PDF no Atril, vídeo e música no mpv, texto no Mousepad).
+Escolhe só programas que estão instalados e grava em /etc/xdg/mimeapps.list (o padrão de todos os usuários)."""
+import os
+import shutil
+import subprocess
+
+APPS = "/usr/share/applications"
+
+
+def primeiro(*nomes):
+    return next((n for n in nomes if os.path.exists(os.path.join(APPS, n))), None)
+
+
+pasta = primeiro("thunar.desktop", "Thunar.desktop", "pcmanfm.desktop")
+pacote = primeiro("athena-pacote.desktop", "gdebi.desktop")
+compactado = primeiro("xarchiver.desktop", "org.gnome.FileRoller.desktop")
+imagem = primeiro("org.xfce.ristretto.desktop", "ristretto.desktop")
+pdf = primeiro("atril.desktop", "org.gnome.Evince.desktop", "firefox-esr.desktop")
+midia = primeiro("mpv.desktop", "vlc.desktop")
+texto = primeiro("org.xfce.mousepad.desktop", "mousepad.desktop")
+web = primeiro("firefox-esr.desktop", "firefox.desktop")
+
+TIPOS = {
+    pasta: ["inode/directory"],
+    pacote: ["application/vnd.debian.binary-package", "application/x-deb", "application/x-debian-package"],
+    compactado: ["application/zip", "application/x-7z-compressed", "application/x-rar", "application/vnd.rar", "application/x-rar-compressed",
+                 "application/x-tar", "application/x-compressed-tar", "application/gzip", "application/x-gzip", "application/x-bzip2-compressed-tar",
+                 "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar", "application/x-xz", "application/zstd"],
+    imagem: ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/avif", "image/heic"],
+    pdf: ["application/pdf"],
+    midia: ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg", "video/ogg", "video/3gpp",
+            "audio/mpeg", "audio/mp4", "audio/ogg", "audio/flac", "audio/x-wav", "audio/wav", "audio/aac", "audio/webm", "audio/x-m4a", "audio/opus"],
+    texto: ["text/plain", "text/markdown", "text/x-log", "text/csv", "application/json", "text/x-python", "application/x-shellscript", "text/x-csrc"],
+    web: ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https", "image/svg+xml"],
+}
+linhas = ["[Default Applications]"]
+for app, tipos in TIPOS.items():
+    if app:
+        linhas += [f"{t}={app}" for t in tipos]
+os.makedirs("/etc/xdg", exist_ok=True)
+with open("/etc/xdg/mimeapps.list", "w", encoding="utf-8") as f:
+    f.write("\n".join(linhas) + "\n")
+if shutil.which("update-desktop-database"):
+    subprocess.run(["update-desktop-database", "-q", APPS], check=False, stderr=subprocess.DEVNULL)
+print(f"athena-apps-padrao: {len(linhas) - 1} tipos de arquivo")

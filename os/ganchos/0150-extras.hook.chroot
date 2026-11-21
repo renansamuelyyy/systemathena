@@ -1,0 +1,17 @@
+#!/bin/sh
+# Ferramentas do próprio Linux (lista em /usr/share/athena-os/pacotes-extras.list): uma de cada vez,
+# para um nome que não exista nesta versão do Debian não derrubar a montagem inteira.
+LISTA=/usr/share/athena-os/pacotes-extras.list
+[ -f "$LISTA" ] || exit 0
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq || true
+FALTOU=""
+for p in $(cat "$LISTA"); do
+  dpkg -s "$p" >/dev/null 2>&1 && continue
+  apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1 || FALTOU="$FALTOU $p"
+done
+[ -n "$FALTOU" ] && echo "AVISO: não instalaram:$FALTOU" || echo "ferramentas do Linux: todas instaladas"
+# cada tipo de arquivo abre no programa certo
+[ -x /usr/local/bin/athena-apps-padrao ] && /usr/local/bin/athena-apps-padrao || true
+apt-get clean
+exit 0

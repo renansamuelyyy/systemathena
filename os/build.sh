@@ -22,6 +22,20 @@ lb config \
 grep -v '^\s*#' "$AQUI/os/pacotes.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/package-lists/athena.list.chroot
 echo "live-boot live-config live-config-systemd" | tr ' ' '\n' >> config/package-lists/athena.list.chroot
 
+# fontes de reserva (sem internet a Athena continua com as letras certas): Rajdhani e Share Tech Mono, licença OFL
+FON="$AQUI/athena/web/fontes"; mkdir -p "$FON"; GF="https://raw.githubusercontent.com/google/fonts/main/ofl"
+baixa_fonte() { curl -fsSL --retry 3 -o "$FON/$2" "$GF/$1/$2" || { echo "aviso: fonte $2 não baixou"; rm -f "$FON/$2"; }; }
+for p in Regular Medium SemiBold Bold; do baixa_fonte rajdhani "Rajdhani-$p.ttf"; done
+baixa_fonte sharetechmono ShareTechMono-Regular.ttf
+curl -fsSL --retry 3 -o "$FON/OFL-Rajdhani.txt" "$GF/rajdhani/OFL.txt" || true
+{ for par in Regular:400 Medium:500 SemiBold:600 Bold:700; do n="${par%%:*}"; w="${par##*:}"
+    [ -f "$FON/Rajdhani-$n.ttf" ] && echo "@font-face { font-family: 'Rajdhani'; font-style: normal; font-weight: $w; font-display: swap; src: url(/static/fontes/Rajdhani-$n.ttf) format('truetype'); }"
+  done
+  [ -f "$FON/ShareTechMono-Regular.ttf" ] && echo "@font-face { font-family: 'Share Tech Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(/static/fontes/ShareTechMono-Regular.ttf) format('truetype'); }"
+  true
+} > "$FON/fontes.css"
+ls -l "$FON"
+
 # arquivos do sistema + Athena (sem .env e sem memória: essas vêm do Senhor, nunca do GitHub)
 mkdir -p config/includes.chroot/usr/share/athena config/includes.chroot/usr/share/athena-os
 cp -a "$AQUI/os/raiz/." config/includes.chroot/
@@ -31,6 +45,8 @@ rm -rf config/includes.chroot/usr/share/athena/{.env,dados,.venv}
 find config/includes.chroot -name '__pycache__' -prune -exec rm -rf {} +
 if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env no sistema"; exit 1; fi
 chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps
+# ferramentas do Linux (instaladas uma a uma pelo gancho 0150, sem derrubar a montagem se faltar alguma)
+grep -v '^\s*#' "$AQUI/os/pacotes-extras.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/includes.chroot/usr/share/athena-os/pacotes-extras.list
 # versão (Configurações → Geral; o botão Atualizar compara com a última do GitHub)
 echo "${VERSAO:-dev}" > config/includes.chroot/usr/share/athena-os/versao
 
@@ -49,6 +65,7 @@ cp -a "$AQUI/athena" "$PAC/athena"; rm -rf "$PAC/athena"/{.env,dados,.venv}
 cp -a "$AQUI/os/raiz" "$PAC/raiz"
 cp /tmp/athena.xpi "$PAC/athena.xpi"
 grep -v '^\s*#' "$AQUI/os/pacotes.list" | tr ' ' '\n' | sed '/^\s*$/d' > "$PAC/pacotes.list"
+grep -v '^\s*#' "$AQUI/os/pacotes-extras.list" | tr ' ' '\n' | sed '/^\s*$/d' > "$PAC/pacotes-extras.list"
 echo "${VERSAO:-dev}" > "$PAC/versao"
 find "$PAC" -name '__pycache__' -prune -exec rm -rf {} +
 if find "$PAC" -name '.env' | grep -q .; then echo "ERRO: .env no pacote"; exit 1; fi

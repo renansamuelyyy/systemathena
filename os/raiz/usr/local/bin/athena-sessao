@@ -11,6 +11,20 @@ xsetroot -solid '#020508' 2>/dev/null || true
 TEC="$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.config/athena-os/estado.json"))).get("teclado","br"))' 2>/dev/null || echo br)"
 case "$TEC" in us-intl) setxkbmap us -variant intl 2>/dev/null ;; *) setxkbmap br 2>/dev/null ;; esac
 unclutter --timeout 4 &
+# ferramentas do Linux: pastas padrão (Documentos, Downloads, Imagens, Música, Vídeos), a pasta "Feitos pela Athena",
+# os atalhos da lateral do gerenciador de arquivos e o agente que pede a senha de administrador na tela
+LANG=pt_BR.UTF-8 xdg-user-dirs-update 2>/dev/null || true
+mkdir -p "$HOME/Feitos pela Athena" "$HOME/Downloads"
+BM="$HOME/.config/gtk-3.0/bookmarks"
+if [ ! -f "$BM" ]; then
+  mkdir -p "$(dirname "$BM")"
+  for d in Downloads Documentos Imagens Música Vídeos "Feitos pela Athena"; do
+    [ -d "$HOME/$d" ] && printf 'file://%s %s\n' "$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$HOME/$d")" "$d" >> "$BM"
+  done
+fi
+for a in /usr/bin/lxpolkit /usr/lib/x86_64-linux-gnu/polkit-mate/polkit-mate-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do
+  [ -x "$a" ] && { "$a" >/dev/null 2>&1 & break; }
+done
 /usr/local/bin/athena-servidor &
 /usr/local/bin/athena-tela &
 # boot com "athena-instalar": abre o instalador direto

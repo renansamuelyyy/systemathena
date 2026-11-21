@@ -480,7 +480,7 @@ def armazenamento() -> dict:
         mapas = _tamanho(os.path.join(dados, "mapas")) if os.path.isdir(os.path.join(dados, "mapas")) else 0
         athena = _tamanho(raiz(), 0) - mapas
         seus = 0
-        for n in ("Documentos", "Downloads", "Imagens", "Músicas", "Vídeos", "Área de trabalho", "Documents", "Pictures", "Music", "Videos", "Desktop"):
+        for n in ("Documentos", "Downloads", "Imagens", "Música", "Músicas", "Vídeos", "Área de trabalho", "Documents", "Pictures", "Music", "Videos", "Desktop"):
             c = os.path.join(casa, n)
             if os.path.isdir(c):
                 seus += _tamanho(c, 50 * 1024 ** 3)

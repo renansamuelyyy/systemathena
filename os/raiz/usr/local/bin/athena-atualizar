@@ -73,6 +73,7 @@ rm -rf /usr/share/athena.nova && cp -a "$TMP/x/athena" /usr/share/athena.nova \
 rm -rf /usr/share/athena/{.env,dados,.venv}
 cp -a "$TMP/x/raiz/." / || erro "não consegui copiar os arquivos do sistema"
 rm -f /etc/sudoers.d/athena-ao-vivo      # essa permissão é só do pendrive (a instalação apaga; a atualização não pode trazer de volta)
+rm -f /etc/polkit-1/rules.d/49-athena-ao-vivo.rules   # idem
 chmod 440 /etc/sudoers.d/athena-* 2>/dev/null; chmod 755 /usr/local/bin/athena-* 2>/dev/null
 visudo -c >/dev/null 2>&1 || { ( cd / && tar -xzf "$ANTERIOR" ); erro "permissões inválidas no pacote: voltei para a versão de antes"; }
 [ -f "$TMP/x/athena.xpi" ] && mkdir -p /usr/share/athena-os/firefox && cp -f "$TMP/x/athena.xpi" /usr/share/athena-os/firefox/athena.xpi
@@ -87,6 +88,17 @@ if [ -f "$TMP/x/pacotes.list" ]; then
     DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $FALTAM >/dev/null 2>&1 || echo "aviso: alguns programas não instalaram"
   fi
 fi
+# ferramentas do Linux (Thunar, instalador de .deb, visualizadores): uma de cada vez, sem travar se faltar alguma
+if [ -f "$TMP/x/pacotes-extras.list" ]; then
+  EXTRAS=$(grep -vE '^\s*(#|$)' "$TMP/x/pacotes-extras.list" | while read -r p; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done)
+  if [ -n "$EXTRAS" ]; then
+    passo 85 "Instalando as ferramentas do Linux"
+    [ -n "${FALTAM:-}" ] || DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1
+    for p in $EXTRAS; do DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$p" >/dev/null 2>&1 || echo "aviso: $p não instalou"; done
+  fi
+  cp -f "$TMP/x/pacotes-extras.list" /usr/share/athena-os/pacotes-extras.list 2>/dev/null || true
+fi
+[ -x /usr/local/bin/athena-apps-padrao ] && /usr/local/bin/athena-apps-padrao >/dev/null 2>&1 || true
 passo 90 "Atualizando os componentes da Athena"
 /opt/athena-venv/bin/pip install -q --disable-pip-version-check -r /usr/share/athena/requirements.txt >/dev/null 2>&1 || true
 passo 100 "Pronto: versão $TAG instalada"
