@@ -9,16 +9,16 @@ NAV="$(command -v google-chrome-stable || command -v chromium)"
 INICIO="file:///usr/share/athena-os/carregando.html?porta=${PORTA:-8080}"
 # a Athena é a área de trabalho: janela do tamanho da tela, sem moldura, na camada de baixo (os apps abrem por cima)
 TELA="$(xdotool getdisplaygeometry 2>/dev/null | tr ' ' ',')"; TELA="${TELA:-1920,1080}"
-ajeita() {   # garante tamanho, posição e camada (o Openbox já faz pelas regras; isto é a segunda garantia)
-  for i in $(seq 1 60); do
-    W="$(xdotool search --class AthenaSystem 2>/dev/null | tail -1)"
-    if [ -n "$W" ]; then
-      sleep 0.5
-      xdotool windowmove "$W" 0 0 windowsize "$W" 100% 100% 2>/dev/null
-      wmctrl -x -r AthenaSystem -b add,below 2>/dev/null
-      return
-    fi
-    sleep 0.5
+ajeita() {   # a Athena ocupa a tela inteira (as margens do Openbox são só para os apps) e fica na camada de baixo
+  L="${TELA%,*}"; A="${TELA#*,}"
+  for t in 2 3 5 8 12 20; do
+    sleep "$t"
+    for W in $(xdotool search --onlyvisible --class AthenaSystem 2>/dev/null); do
+      xdotool windowmove "$W" 0 0 windowsize "$W" "$L" "$A" 2>/dev/null
+    done
+    wmctrl -x -r AthenaSystem -b remove,maximized_vert,maximized_horz 2>/dev/null
+    wmctrl -x -r AthenaSystem -e "0,0,0,$L,$A" 2>/dev/null
+    wmctrl -x -r AthenaSystem -b add,below 2>/dev/null
   done
 }
 while true; do

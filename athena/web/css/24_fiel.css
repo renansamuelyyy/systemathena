@@ -136,3 +136,6 @@ body.os-shell:not(.os-apps) #os-abas { display: none; }
 body.os-shell #convo-head .head-actions { display: none; opacity: 1; }
 body.os-shell #convo-head:hover .head-actions { display: flex; }
 body.os-shell #input { font-weight: 500; }
+/* modo anônimo: a etiqueta vai para cima (embaixo fica o dock) */
+body.os-shell .af-tab { bottom: auto; top: 52px; border-radius: 0 0 12px 12px; }
+body.os-shell.anon .af-tab { transform: translate3d(-50%, 0, 0); }
