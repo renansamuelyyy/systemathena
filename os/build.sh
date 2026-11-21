@@ -24,10 +24,14 @@ echo "live-boot live-config live-config-systemd" | tr ' ' '\n' >> config/package
 
 # fontes de reserva (sem internet a Athena continua com as letras certas): Rajdhani e Share Tech Mono, licença OFL
 FON="$AQUI/athena/web/fontes"; mkdir -p "$FON"; GF="https://raw.githubusercontent.com/google/fonts/main/ofl"
-baixa_fonte() { curl -fsSL --retry 3 -o "$FON/$2" "$GF/$1/$2" || { echo "aviso: fonte $2 não baixou"; rm -f "$FON/$2"; }; }
+baixa() {   # curl ou, sem ele, o Python
+  if command -v curl >/dev/null; then curl -fsSL --retry 3 -o "$2" "$1"
+  else python3 -c 'import sys,urllib.request;open(sys.argv[2],"wb").write(urllib.request.urlopen(sys.argv[1],timeout=60).read())' "$1" "$2"; fi
+}
+baixa_fonte() { baixa "$GF/$1/$2" "$FON/$2" || { echo "aviso: fonte $2 não baixou"; rm -f "$FON/$2"; }; }
 for p in Regular Medium SemiBold Bold; do baixa_fonte rajdhani "Rajdhani-$p.ttf"; done
 baixa_fonte sharetechmono ShareTechMono-Regular.ttf
-curl -fsSL --retry 3 -o "$FON/OFL-Rajdhani.txt" "$GF/rajdhani/OFL.txt" || true
+baixa "$GF/rajdhani/OFL.txt" "$FON/OFL-Rajdhani.txt" || true
 { for par in Regular:400 Medium:500 SemiBold:600 Bold:700; do n="${par%%:*}"; w="${par##*:}"
     [ -f "$FON/Rajdhani-$n.ttf" ] && echo "@font-face { font-family: 'Rajdhani'; font-style: normal; font-weight: $w; font-display: swap; src: url(/static/fontes/Rajdhani-$n.ttf) format('truetype'); }"
   done
