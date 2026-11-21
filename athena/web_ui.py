@@ -1763,9 +1763,20 @@ _ANEXOS_OS: list[dict] = []
 _ANEXOS_OS_TRAVA = threading.Lock()
 
 
+_BATIDA = {"t": 0.0}
+
+
+@app.route("/api/os/vivo")
+def api_os_vivo():
+    """Para o vigia da tela (athena-tela): há quantos segundos a tela da Athena não dá sinal de vida."""
+    t = _BATIDA["t"]
+    return jsonify({"ok": True, "idade": round(time.time() - t, 1) if t else None})
+
+
 @app.route("/api/os/anexar", methods=["GET", "POST"])
 def api_os_anexar():
-    if request.method == "GET":                     # a tela da Athena busca o que chegou
+    if request.method == "GET":                     # a tela da Athena busca o que chegou (a cada 1,5 s: também é a "batida" dela)
+        _BATIDA["t"] = time.time()
         with _ANEXOS_OS_TRAVA:
             itens = [x for x in _ANEXOS_OS if time.time() - x["t"] < 120]
             _ANEXOS_OS.clear()
@@ -1793,6 +1804,69 @@ def api_os_anexar():
         except Exception as e:  # noqa: BLE001
             erros.append(os.path.basename(p) + ": " + str(e)[:120])
     return jsonify({"ok": bool(feitos), "anexados": feitos, "erros": erros})
+
+
+@app.route("/api/os/baixar", methods=["POST"])
+def api_os_baixar():
+    """Downloads da tela da Athena (exportar conversa, baixar da galeria, backup…): direto em ~/Downloads, sem a janela do Chrome.
+    Só aceita pedido da própria tela (cabeçalho X-Athena: um site não consegue mandar sem a Athena deixar)."""
+    if request.headers.get("X-Athena") != "1" or not sistema.ativo():
+        return jsonify({"ok": False, "erro": "pedido recusado"}), 403
+    if _os_travado():
+        return _os_travado()
+    f = request.files.get("arquivo")
+    if not f:
+        return jsonify({"ok": False, "erro": "sem arquivo"}), 400
+    nome = re.sub(r"[\x00-\x1f/\\:*?\"<>|]+", "_", os.path.basename(f.filename or "arquivo")).strip(" .") or "arquivo"
+    pasta = os.path.join(athena_os._casa(), "Downloads")
+    os.makedirs(pasta, exist_ok=True)
+    base, ext = os.path.splitext(nome)
+    destino, i = os.path.join(pasta, nome), 2
+    while os.path.exists(destino):
+        destino, i = os.path.join(pasta, f"{base} ({i}){ext}"), i + 1
+    f.save(destino)
+    if os.path.getsize(destino) > 500 * 1024 * 1024:
+        os.remove(destino)
+        return jsonify({"ok": False, "erro": "grande demais"}), 413
+    return jsonify({"ok": True, "nome": os.path.basename(destino)})
+
+
+_SW = """// Athena System · reserva: se a tela recarregar com o servidor reiniciando, aparece "Reconectando…" (nunca o erro do Chrome)
+const PAG = '/reconectando';
+self.addEventListener('install', (e) => {
+  if (e.addRoutes) { try { e.addRoutes([{ condition: { not: { requestMode: 'navigate' } }, source: 'network' }]).catch(() => {}); } catch (_) {} }
+  e.waitUntil(caches.open('athena-reserva-1').then((c) => c.add(PAG)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(fetch(e.request).catch(() => caches.match(PAG)));
+});
+"""
+
+_RECONECTANDO = """<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Athena</title>
+<style>html,body{margin:0;height:100%;background:#03070a;color:#e3f3fa;font-family:Rajdhani,'Noto Sans',sans-serif;overflow:hidden}
+.c{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+background:radial-gradient(ellipse at 50% 40%,rgba(79,216,255,.10),transparent 60%)}
+.o{width:84px;height:84px;border-radius:50%;border:2px solid rgba(79,216,255,.18);border-top-color:#4fd8ff;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+h1{margin:0;font:600 28px Orbitron,Rajdhani,sans-serif;letter-spacing:9px;color:#fff}
+p{margin:0;font:13px 'Share Tech Mono',monospace;letter-spacing:3px;color:#4fd8ff;text-transform:uppercase}</style></head>
+<body><div class="c"><div class="o"></div><h1>ATHENA</h1><p>Reconectando…</p></div>
+<script>setInterval(()=>fetch('/',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)location.reload()}).catch(()=>{}),1000)</script></body></html>"""
+
+
+@app.route("/sw.js")
+def sw_js():
+    r = app.response_class(_SW, mimetype="application/javascript")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
+@app.route("/reconectando")
+def pagina_reconectando():
+    return app.response_class(_RECONECTANDO, mimetype="text/html")
 
 
 @app.route("/api/os/camada", methods=["POST"])

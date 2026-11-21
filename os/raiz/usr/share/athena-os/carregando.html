@@ -68,7 +68,8 @@
       location.replace(url);
       return;
     } catch (_) {}
-    if (Date.now() - t0 > 120000) { location.replace(url); return; }
+    // sem servidor ainda: continua aqui esperando (ir para a Athena antes da hora mostraria a página de erro do Chrome)
+    if (Date.now() - t0 > 60000) linhas([[1, 'Athena System v1 ligado'], [0, 'ligando a Athena (está demorando mais que o normal…)']]);
     setTimeout(tenta, 500);
   }
   tenta();

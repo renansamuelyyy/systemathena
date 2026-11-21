@@ -1,0 +1,44 @@
+/* Athena System · blindagem (ver web/js/33_blindagem.js): o que antes era desenhado pelo Chrome agora tem a cara da Athena */
+
+/* links sem href (o Chrome não mostra o endereço no canto): continuam com cara e cursor de link */
+body[data-sistema="1"] a.ath-link { cursor: pointer; }
+body[data-sistema="1"] a.ath-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* dicas */
+#ath-dica { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; max-width: 320px; padding: 6px 10px; border-radius: 9px;
+  background: #091017; color: #e3f3fa; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  font: 500 12.5px/1.35 'Rajdhani', 'Noto Sans', sans-serif; letter-spacing: .2px; opacity: 0; transition: opacity .12s ease; will-change: transform, opacity; }
+#ath-dica.on { opacity: 1; }
+
+/* listas de opções (<select>): a lista abre dentro da tela da Athena, com as cores dela (Chrome 135+) */
+body[data-sistema="1"] select, body[data-sistema="1"] ::picker(select) { appearance: base-select; }
+body[data-sistema="1"] select { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text, #e3f3fa); }
+body[data-sistema="1"] select::picker-icon { color: var(--accent); transition: rotate .15s ease; }
+body[data-sistema="1"] select:open::picker-icon { rotate: 180deg; }
+body[data-sistema="1"] ::picker(select) { background: #091017; color: #e3f3fa; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 12px; padding: 5px; margin-top: 4px; box-shadow: 0 18px 50px rgba(0,0,0,.6); max-height: min(360px, 60vh); }
+body[data-sistema="1"] select option { padding: 7px 12px; border-radius: 8px; font: inherit; color: #e3f3fa; background: transparent; }
+body[data-sistema="1"] select option:hover, body[data-sistema="1"] select option:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
+body[data-sistema="1"] select option:checked { background: color-mix(in srgb, var(--accent) 24%, #091017); color: #fff; }
+body[data-sistema="1"] select option::checkmark { color: var(--accent); }
+body[data-sistema="1"] select option:disabled { opacity: .45; }
+
+/* paleta de cores */
+#ath-paleta { position: fixed; z-index: 2147482000; padding: 12px; border-radius: 14px; background: #091017; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  box-shadow: 0 20px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 10px; animation: apEntra .14s ease-out; }
+@keyframes apEntra { from { opacity: 0; transform: translateY(-4px); } }
+#ath-paleta .ap-grade { display: grid; grid-template-columns: repeat(6, 28px); gap: 8px; }
+#ath-paleta .ap-cor { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.14); background: var(--c); cursor: pointer; padding: 0; transition: transform .12s ease; }
+#ath-paleta .ap-cor:hover, #ath-paleta .ap-cor:focus-visible { transform: scale(1.12); border-color: #fff; outline: none; }
+#ath-paleta .ap-hex { display: flex; align-items: center; gap: 4px; color: #8fa9b5; font: 13px 'Share Tech Mono', monospace; }
+#ath-paleta .ap-hex input { flex: 1; min-width: 0; background: #04090d; color: #e3f3fa; border: 1px solid #16303b; border-radius: 8px; padding: 6px 8px; font: inherit; text-transform: lowercase; }
+#ath-paleta .ap-hex input:focus { outline: none; border-color: var(--accent); }
+
+/* tela cheia própria (vídeo): ocupa a tela toda por cima de tudo, sem o aviso do Chrome */
+.ath-tela-cheia { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important; z-index: 2147481000 !important; transform: none !important; translate: none !important; }
+
+/* barras de rolagem: nunca a cinza do Chrome */
+body[data-sistema="1"] * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 35%, transparent) transparent; }
+/* seleção de texto na cor da Athena */
+body[data-sistema="1"] ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: #fff; }

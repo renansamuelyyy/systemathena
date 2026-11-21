@@ -455,11 +455,28 @@ def janelas() -> dict:
             titulo = p[4] if len(p) > 4 else ""
             if "athenasystem" in classe.lower():
                 continue
+            if _chrome_solto(wid, classe):          # janela comum do Chrome (Ctrl+N, Ctrl+T…): não é da Athena, fecha
+                continue
             n = int(wid, 16)
             lista.append({"id": wid, "classe": classe, "titulo": titulo, "visivel": (n in vis) if vis else True, "ativa": n == ativa})
     for j in lista:
         j["nome"], j["icone"] = _ident(j["classe"], j["titulo"])
     return {"ok": True, "janelas": lista, "frente": _CAMADA["frente"] if not sistema._simula() else _SIM_ESTADO["frente"]}
+
+
+def _chrome_solto(wid: str, classe: str) -> bool:
+    """Blindagem: o Chrome só desenha a Athena. Uma janela comum dele (nova janela, nova aba, histórico…) fecha sozinha.
+    Diálogos que a Athena usa (escolher arquivo para anexar) são do tipo diálogo e ficam."""
+    cl = classe.lower()
+    if not (cl.endswith(".google-chrome") or cl.endswith(".chromium") or cl.endswith(".chromium-browser")):
+        return False
+    if not shutil.which("xprop"):
+        return False
+    c, tipo = _x(["xprop", "-id", wid, "_NET_WM_WINDOW_TYPE", "WM_TRANSIENT_FOR"])
+    if c != 0 or "_NET_WM_WINDOW_TYPE_NORMAL" not in tipo or "window id #" in tipo:
+        return False
+    _x(["wmctrl", "-ic", wid])
+    return True
 
 
 def _id_ok(wid: str) -> bool:

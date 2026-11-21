@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Athena OS: Alt+F4 fecha o app da frente, mas nunca a tela da Athena (ela é o sistema, não uma janela).
+W="$(xdotool getactivewindow 2>/dev/null)" || exit 0
+xprop -id "$W" WM_CLASS 2>/dev/null | grep -qi 'AthenaSystem' && exit 0
+exec wmctrl -ic "$W"

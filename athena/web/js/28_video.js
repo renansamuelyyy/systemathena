@@ -178,7 +178,7 @@ const Video = (() => {
       await loadYT();
       if (yt && yt.loadVideoById) { yt.loadVideoById(v.id); return; }
       yt = new YT.Player('osv2-player', { videoId: v.id, width: '100%', height: '100%',
-        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 },
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, ...(document.body.dataset.sistema === '1' ? { fs: 0 } : {}) },   // no sistema: tela cheia é a da Athena (botão ⛶), não a do YouTube/Chrome
         events: {
           onStateChange: (e) => { $('.osv2-pp', win).innerHTML = e.data === 1 ? ICV.pause : ICV.play; if (e.data === 0 && idx + 1 < itens.length) toca(idx + 1); },
           onError: () => { logLine('warn', 'vídeo bloqueado fora do YouTube; indo para o próximo'); if (idx + 1 < itens.length) toca(idx + 1); }

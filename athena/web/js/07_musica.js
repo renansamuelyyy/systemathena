@@ -136,7 +136,7 @@ async function startItem() {
       // controls: 0 → esconde os controles do YouTube; a Athena desenha os dela
       // controls: 1 → no player novo do YouTube (2026), controls: 0 deixa o botão de pausa fixo no meio;
       // com 1, a barra dele fica na faixa preta cortada e some sozinha
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, disablekb: 1,
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, controls: 1, disablekb: 1, ...(document.body.dataset.sistema === '1' ? { fs: 0 } : {}),
                     fs: 0, iv_load_policy: 3, cc_load_policy: 0, ...(ytList ? { listType: 'playlist', list: it.list } : {}) },
       events: {
         onReady: (e) => { e.target.setVolume(M.volume); if (M.muted) e.target.mute(); e.target.playVideo(); },

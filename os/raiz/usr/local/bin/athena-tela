@@ -42,13 +42,28 @@ af = d.setdefault("autofill", {}); af["enabled"] = False; af["profile_enabled"] 
 json.dump(d, open(p, "w"))
 PY
   ajeita &
-  "$NAV" --app="${INICIO:-$URL}" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$TELA" \
+  # vigia: se a tela travar ou a aba do Chrome morrer ("Ah, não!"), a página para de dar sinal de vida;
+  # aí o Chrome é reaberto (com a tela de carregamento da Athena) em vez de o Senhor ver a página de erro dele
+  ( sleep 60
+    while sleep 10; do
+      I="$(curl -fs -m 3 "${URL}api/os/vivo" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("idade") or 0)
+except Exception: print(0)' 2>/dev/null)"
+      I="${I%.*}"
+      if [ "${I:-0}" -gt 40 ]; then RUIM=$(( ${RUIM:-0} + 1 )); else RUIM=0; fi   # duas leituras seguidas (depois de suspender o PC a primeira pode enganar)
+      if [ "${RUIM:-0}" -ge 2 ]; then pkill -f -- "--user-data-dir=$PERFIL"; break; fi
+    done ) &
+  VIGIA=$!
+  "$NAV" --app="$INICIO" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$TELA" \
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy \
-    --disable-features=Translate,TranslateUI,MediaRouter --check-for-update-interval=31536000 \
+    --check-for-update-interval=31536000 \
     --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --password-store=basic \
-    --overscroll-history-navigation=0 --disable-pinch >/dev/null 2>&1 || true
-  INICIO=""
+    --overscroll-history-navigation=0 --disable-pinch \
+    --disable-hang-monitor --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \
+    --disable-features=Translate,TranslateUI,MediaRouter,GlobalMediaControls,HardwareMediaKeyHandling,DownloadBubble,DownloadBubbleV2,PrivacySandboxSettings4,AutofillServerCommunication \
+    >/dev/null 2>&1 || true
+  kill "$VIGIA" 2>/dev/null
   for i in $(seq 1 240); do curl -fs -o /dev/null "$URL" && break; sleep 0.5; done   # se o Chrome fechou: volta direto na Athena
   sleep 1
 done

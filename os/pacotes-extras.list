@@ -10,3 +10,5 @@ xarchiver 7zip 7zip-rar zip ristretto mpv
 xfce4-screenshooter
 # teclas do notebook: liga/desliga o touchpad, segunda tela / projetor / TV pelo HDMI
 xinput arandr
+# blindagem: saber se uma janela do Chrome é diálogo (fica) ou janela solta (fecha)
+x11-utils
