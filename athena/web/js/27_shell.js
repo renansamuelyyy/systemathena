@@ -96,15 +96,18 @@ const Shell = (() => {
   // mini esfera: só quando há apps abertos (a esfera grande vai para o canto)
   (function desenhaMini() {
     const cv = $('canvas', mini), c = cv.getContext('2d'), N = 160, g = Math.PI * (3 - Math.sqrt(5));
-    const cor = () => getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff';
+    let corV = '#4fd8ff', corT = 0, antes = 0;
+    const cor = (ts) => { if (ts - corT > 500) { corT = ts; corV = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4fd8ff'; } return corV; };
     let a = 0;
-    function quadro() {
-      if (document.body.classList.contains('os-apps') && !document.hidden) {
+    function quadro(ts = 0) {
+      // 30 quadros bastam para a bolinha de 50 px da barra: o resto do processador fica para o app que o Senhor está usando
+      if (ts - antes >= 32 && document.body.classList.contains('os-apps') && !document.hidden) {
+        const passo = Math.min(4, (ts - (antes || ts)) / (1000 / 60)) || 1; antes = ts;   // gira na mesma velocidade de antes
         c.clearRect(0, 0, 140, 140);
         const fala = typeof Voz !== 'undefined' && Voz.falando, pensa = typeof athenaSphere !== 'undefined' && athenaSphere.state === 'thinking';
-        a += fala ? 0.03 : pensa ? 0.02 : 0.006;
+        a += (fala ? 0.03 : pensa ? 0.02 : 0.006) * passo;
         const R = 50 * (fala ? 1 + Math.sin(performance.now() / 120) * 0.04 : 1);
-        c.fillStyle = cor();
+        c.fillStyle = cor(ts);
         for (let i = 0; i < N; i++) {
           const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = g * i + a;
           const x = Math.cos(th) * r, z = Math.sin(th) * r, k = (z + 1) / 2;

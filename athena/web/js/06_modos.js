@@ -62,6 +62,39 @@ const athenaSphere = (function initSphere() {
   ctx.scale(dpr, dpr);
   const wrap = document.getElementById('orb-wrap');
 
+  // Athena System · brilho em volta da esfera. Antes era um filtro drop-shadow(26px) na camada inteira, recalculado
+  // a cada quadro pela placa de vídeo (a 144 Hz, numa placa fraca, isso deixava até a rolagem das listas travando).
+  // Agora o brilho é a própria esfera reduzida a 1/4, borrada e pintada na cor do tema, numa camada logo atrás,
+  // refeita a cada 2 quadros: mesma aparência, uma fração do custo.
+  const brilho = (() => {
+    if (document.body.dataset.sistema !== '1') return null;
+    const g = document.createElement('canvas'); g.id = 'orb-glow'; g.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(g, canvas);
+    const gx = g.getContext('2d');
+    let n = 0, lado = 0, cor = '', corT = 0, tr = '', clip = '', vis = '';
+    return {
+      el: g,
+      desenha(ts) {
+        const b = document.body.classList;
+        const fora = b.contains('lite') || b.contains('presenting') || canvas.style.visibility === 'hidden';
+        const v = fora ? 'hidden' : 'visible';
+        if (v !== vis) { vis = v; g.style.visibility = v; }
+        if (fora || (n++ & 1)) return;
+        const q = Math.max(132, Math.ceil(size / 4));   // 132+: o Chrome mantém a camada na placa de vídeo (menor que isso iria para o processador)
+        if (q !== lado) { lado = q; g.width = q; g.height = q; g.style.width = size + 'px'; g.style.height = size + 'px'; }
+        if (ts - corT > 250) { corT = ts; cor = getComputedStyle(document.documentElement).getPropertyValue('--accent-glow').trim() || 'rgba(79,216,255,.25)'; }
+        gx.globalCompositeOperation = 'copy';
+        gx.filter = `blur(${((b.contains('party') ? 15 : 13) * q / size).toFixed(2)}px)`;   // drop-shadow de 26 px (30 na festa) = desvio de 13 px, na escala reduzida
+        gx.drawImage(canvas, 0, 0, q, q);
+        gx.filter = 'none'; gx.globalCompositeOperation = 'source-in';
+        gx.fillStyle = cor; gx.fillRect(0, 0, q, q);
+        if (canvas.style.transform !== tr) { tr = canvas.style.transform; g.style.transform = tr; }
+        if ((canvas.style.clipPath || '') !== clip) { clip = canvas.style.clipPath || ''; g.style.clipPath = clip; }
+      },
+      some() { vis = 'hidden'; g.style.visibility = 'hidden'; },
+    };
+  })();
+
   const NB = 14, CNT = new Uint16Array(NB);                   // "baldes" de brilho do desenho
   let SX = new Float32Array(0), SY = SX, HY = SX, RD = SX, EN = SX, PX = SX, PY = SX, FK = SX, BK = new Uint8Array(0), HC = BK, TR = SX, blurSkip = 3;
   const HUES = [];
@@ -283,10 +316,12 @@ const athenaSphere = (function initSphere() {
   }
   const style = () => STYLE[typeof currentMode !== 'undefined' ? currentMode : 'bom'] || STYLE.bom;
 
+  const OS_APPS = () => document.body.classList.contains('os-apps') && !saver;
   let last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);
     if (asleep) { last = ts; return; }                       // escondida atrás de outra tela (ex.: o mapa do GPS): não gasta nada
+    if (OS_APPS()) { last = ts; if (brilho) brilho.some(); return; }   // Athena System com apps na frente: a esfera grande está escondida, não desenha (o processador fica para o app)
     if (ts - last < (window.__athenaRolando ? Math.max(33, targetFrameMs()) : targetFrameMs()) - 2) return;   // rolando a conversa: a esfera cede a vez
     const t0f = performance.now();
     const dtMs = Math.min(100, ts - (last || ts)); last = ts;
@@ -536,6 +571,7 @@ const athenaSphere = (function initSphere() {
       try { overlayFn(ctx, P, { RR, size, clock, W: earthW * presentW, dt, rotY, rotX }); } catch (e) { console.error('[holo]', e); }
       ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-over';
     }
+    if (brilho) brilho.desenha(ts);
     Fluid.note(performance.now() - t0f, ts);
   }
   let lastPresent = null;
@@ -883,7 +919,7 @@ const athenaSphere = (function initSphere() {
       if (!o) { camZoomT = 1; if (pts.length !== normalN) setTimeout(() => { if (!presentO) build(normalN); }, 900); }
     },
     camera(zoomK) { camZoomT = Math.max(0.6, Math.min(64, zoomK)); },
-    sleep(on) { asleep = !!on; canvas.style.visibility = asleep ? 'hidden' : ''; },
+    sleep(on) { asleep = !!on; canvas.style.visibility = asleep ? 'hidden' : ''; if (asleep && brilho) brilho.some(); },
     aim(lat, lon, tilt = 0.75) { earthAim = { lat: -lat * tilt * Math.PI / 180, lon: lon * Math.PI / 180 }; },
     free() { earthAim = null; },
     overlay(fn) { overlayFn = fn; },

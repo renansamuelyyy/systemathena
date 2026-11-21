@@ -135,6 +135,7 @@ const Fluidez = (() => {
       tela: `${screen.width}×${screen.height} @${(devicePixelRatio || 1).toFixed(2)}x`, janela: `${innerWidth}×${innerHeight}`,
       modo_leve: typeof liteOn !== 'undefined' && liteOn, preferencia: (typeof Fluid !== 'undefined' && Fluid.pref) || 'auto',
       navegador: (navigator.userAgent.match(/Chrom(e|ium)\/[\d.]+/) || [''])[0],
+      placa: placaDeVideo(), nucleos: navigator.hardwareConcurrency || 0, memoria_gb: navigator.deviceMemory || 0,
       sistema: document.body.dataset.sistema === '1', cenas: res,
     };
     try { localStorage.setItem('athena_fluidez_ultimo', JSON.stringify(rel)); } catch (_) {}
@@ -158,9 +159,20 @@ const Fluidez = (() => {
     return `${n.liso} lisas, ${n.quase} quase, ${n.trava} travando (monitor de ${rel.monitor_hz} Hz)`;
   }
   // texto para copiar e mandar
+  // qual placa de vídeo o Chrome está usando: "SwiftShader"/"llvmpipe" quer dizer sem aceleração (tudo no processador)
+  function placaDeVideo() {
+    try {
+      const g = document.createElement('canvas').getContext('webgl'); if (!g) return 'sem WebGL';
+      const d = g.getExtension('WEBGL_debug_renderer_info');
+      const nome = String(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).replace(/^ANGLE \((.*)\)$/, '$1');
+      g.getExtension('WEBGL_lose_context')?.loseContext();
+      return /swiftshader|llvmpipe|softpipe|software/i.test(nome) ? nome + ' (SEM ACELERAÇÃO: tudo no processador)' : nome;
+    } catch (_) { return 'desconhecida'; }
+  }
   function texto(rel) {
     const L = [`Teste de fluidez da Athena · ${new Date(rel.quando).toLocaleString('pt-BR')}`,
-      `Monitor ${rel.monitor_hz} Hz · tela ${rel.tela} · janela ${rel.janela} · ${rel.navegador}${rel.modo_leve ? ' · MODO LEVE' : ''}${rel.preferencia === '60' ? ' · limite 60' : ''}`, ''];
+      `Monitor ${rel.monitor_hz} Hz · tela ${rel.tela} · janela ${rel.janela} · ${rel.navegador}${rel.modo_leve ? ' · MODO LEVE' : ''}${rel.preferencia === '60' ? ' · limite 60' : ''}`,
+      ...(rel.placa ? [`Placa de vídeo: ${rel.placa} · ${rel.nucleos || '?'} núcleos · ${rel.memoria_gb ? rel.memoria_gb + ' GB' : '? GB'} de memória`] : []), ''];
     for (const c of rel.cenas || []) {
       L.push(`${c.cena}: ${c.fps} qps (${nota(c)}) · atrasados ${c.atrasados_pct}% · pior ${c.pior_ms} ms · Athena a ${c.athena_fps}${c.reduzido ? ' (reduziu)' : ''}` +
         (c.longos ? ` · ${c.longos} quadros longos (script ${c.script_ms} ms, estilo/layout ${c.estilo_layout_ms} ms)` : '') + (c.culpados.length ? ' · ' + c.culpados.join(', ') : ''));

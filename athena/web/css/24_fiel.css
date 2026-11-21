@@ -310,3 +310,15 @@ body.os-shell .bf-tabs button { flex: none; padding-left: 11px; padding-right: 1
 /* Senhas do sistema (Wi‑Fi, login, chaves): campo de texto mascarado em vez de type=password.
    Assim o Chrome não oferece "Salvar senha?" nem guarda nada no gerenciador de senhas. */
 input[data-senha] { -webkit-text-security: disc; text-security: disc; }
+
+/* Esfera: o brilho em volta agora é a camada #orb-glow (ver 06_modos.js), sem filtro na placa de vídeo a cada quadro */
+body[data-sistema="1"] #orb-canvas, body[data-sistema="1"].party #orb-canvas { filter: none; }
+#orb-glow { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; visibility: hidden; }
+body.saver #orb-glow { z-index: 60; }
+body.doc-aberto #orb-glow { z-index: 46; transition: opacity .3s; }
+body.dv-cheio #orb-glow, body.os-apps #orb-glow { opacity: 0; visibility: hidden !important; }
+
+/* Tela de bloqueio fechada: sai da composição (antes ficava invisível por cima de tudo, com a esfera dela girando
+   sem parar, e a placa de vídeo desenhava quadros a 144 Hz mesmo com tudo parado) */
+#os-bloq:not(.on) { visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
+#os-bloq:not(.on) .osb-esfera canvas { animation-play-state: paused; }
