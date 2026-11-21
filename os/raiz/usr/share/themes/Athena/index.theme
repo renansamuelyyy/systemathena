@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Athena
+Comment=Os programas do Linux com a cara da Athena (escuro, azul-petróleo, ciano)
+
+[X-GNOME-Metatheme]
+GtkTheme=Athena
+IconTheme=Papirus-Dark

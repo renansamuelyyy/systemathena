@@ -90,3 +90,25 @@
     n.onload = () => document.fonts.load('500 31px Orbitron').then(() => setTimeout(confere, 200)).catch(() => {});
   });
 })();
+
+// Athena System · "Perguntar à Athena sobre este arquivo" (botão direito no gerenciador de arquivos do Linux):
+// o arquivo chega como anexo no chat, a Athena vem para a frente e o cursor já fica na caixa de mensagem.
+(() => {
+  if (document.body.dataset.sistema !== '1') return;
+  let original = null;
+  async function confere() {
+    const inp0 = document.getElementById('input');
+    if (original !== null && inp0 && !pending.length) { inp0.placeholder = original; original = null; }   // pergunta enviada: volta o texto de sempre
+    try {
+      const r = await (await fetch('/api/os/anexar')).json();
+      const novos = (r && r.anexos) || [];
+      if (!novos.length) return;
+      for (const a of novos) { pending.push({ key: Math.random(), ...a, loading: false }); logLine('ok', 'anexo pronto: ' + a.name); }
+      renderChips();
+      if (typeof Shell !== 'undefined' && Shell.paraAthena) Shell.paraAthena();
+      const inp = document.getElementById('input');
+      if (inp) { if (original === null) original = inp.placeholder; inp.placeholder = novos.length > 1 ? 'Pergunte sobre os arquivos…' : 'Pergunte sobre o arquivo…'; setTimeout(() => inp.focus(), 150); }
+    } catch (_) {}
+  }
+  setInterval(confere, 1500);
+})();

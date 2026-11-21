@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Athena OS: "Perguntar à Athena sobre este arquivo" (botão direito no gerenciador de arquivos).
+# Manda os arquivos para o chat da Athena como anexo (só arquivos da pasta pessoal, até 20 MB cada).
+PORTA="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r"'"'")"
+[ $# -gt 0 ] || exit 0
+JSON="$(python3 -c 'import json,os,sys;print(json.dumps({"caminhos":[os.path.abspath(a) for a in sys.argv[1:]]}))' "$@")"
+R="$(curl -s -m 30 -X POST -H 'Content-Type: application/json' --data "$JSON" "http://127.0.0.1:${PORTA:-8080}/api/os/anexar")"
+ERRO="$(printf '%s' "$R" | python3 -c 'import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print("A Athena não respondeu."); sys.exit()
+e=d.get("erros") or []
+if e: print("\n".join(e))' 2>/dev/null)"
+if [ -n "$ERRO" ] && command -v zenity >/dev/null; then zenity --warning --title="Athena" --text="$ERRO" 2>/dev/null; fi
+exit 0

@@ -53,9 +53,9 @@ const Shell = (() => {
   let janelasAbertas = [], frente = false, overlays = 0;
   const temApps = () => janelasAbertas.some(j => j.visivel);
   function poeNaFrente(on) {
-    if (frente === on) return;
+    if (frente === on) return Promise.resolve();
     frente = on; document.body.classList.toggle('os-frente', on);
-    api('/api/os/camada', { frente: on });
+    return api('/api/os/camada', { frente: on });
   }
   function overlay(on) {   // grade, painel, menus: a Athena vem para a frente e volta quando fecham
     overlays = Math.max(0, overlays + (on ? 1 : -1));
@@ -360,5 +360,6 @@ const Shell = (() => {
 
   atualizaJanelas();
   function paraApps() { atlasFrente = false; veioSozinha = false; frente = false; document.body.classList.remove('os-frente'); setTimeout(atualizaJanelas, 1200); }
-  return { ativo: true, mostraBolha, paraApps, temApps: () => temApps() && !frente, abreGrade, fechaGrade, folha, mudaPosicao, atualizaJanelas, get janelas() { return janelasAbertas; } };
+  const paraAthena = async () => { atlasFrente = true; veioSozinha = false; await poeNaFrente(true); atualizaJanelas(); };   // fica na frente até o Senhor voltar a um app   // traz a Athena para a frente dos apps
+  return { ativo: true, mostraBolha, paraApps, paraAthena, temApps: () => temApps() && !frente, abreGrade, fechaGrade, folha, mudaPosicao, atualizaJanelas, get janelas() { return janelasAbertas; } };
 })();

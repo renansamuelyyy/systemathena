@@ -1,8 +1,8 @@
 # Athena OS — ferramentas do próprio Linux (arquivos, programas, mídia).
 # Cada uma instala separada: se alguma não existir nesta versão do Debian, a montagem segue e o log avisa.
 # gerenciador de arquivos: pendrives, HDs e celular (MTP) aparecem sozinhos, miniaturas, lixeira, compactar/descompactar
-thunar thunar-volman thunar-archive-plugin tumbler ffmpegthumbnailer gvfs gvfs-backends udisks2 xdg-user-dirs adwaita-icon-theme
+thunar thunar-volman thunar-archive-plugin tumbler ffmpegthumbnailer gvfs gvfs-backends udisks2 xdg-user-dirs adwaita-icon-theme papirus-icon-theme tumbler-plugins-extra
 # instalar programas .deb com dois cliques (resolve o que faltar) e pedir a senha de administrador na tela
-gdebi lxpolkit
+gdebi lxpolkit zenity
 # compactados (zip, 7z, rar, tar), imagens, vídeo e música (PDF abre no Firefox)
 xarchiver 7zip 7zip-rar zip ristretto mpv

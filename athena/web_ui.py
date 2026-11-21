@@ -1758,6 +1758,43 @@ def api_os_app():
     return jsonify(athena_os.abrir_app(str(b.get("app") or "")))
 
 
+# "Perguntar à Athena sobre este arquivo" (botão direito no gerenciador de arquivos): o arquivo entra como anexo no chat.
+_ANEXOS_OS: list[dict] = []
+_ANEXOS_OS_TRAVA = threading.Lock()
+
+
+@app.route("/api/os/anexar", methods=["GET", "POST"])
+def api_os_anexar():
+    if request.method == "GET":                     # a tela da Athena busca o que chegou
+        with _ANEXOS_OS_TRAVA:
+            itens = [x for x in _ANEXOS_OS if time.time() - x["t"] < 120]
+            _ANEXOS_OS.clear()
+        return jsonify({"ok": True, "anexos": [x["a"] for x in itens]})
+    b, err = _os_json()                              # só JSON (um site não consegue mandar isto) e só com a Athena destravada
+    if err or _os_travado():
+        return err or _os_travado()
+    caminhos_ = [str(c) for c in (b.get("caminhos") or [])][:10]
+    feitos, erros = [], []
+    for c in caminhos_:
+        rel = os.path.relpath(os.path.realpath(c), athena_os._casa()) if os.path.isabs(c) else c
+        p = athena_os._dentro(rel)
+        if not p or not os.path.isfile(p):
+            erros.append(os.path.basename(c) + ": fora da pasta pessoal ou não é um arquivo")
+            continue
+        if os.path.getsize(p) > 20 * 1024 * 1024:
+            erros.append(os.path.basename(p) + ": grande demais (limite de 20 MB)")
+            continue
+        try:
+            with open(p, "rb") as f:
+                a = attachments.save_upload(os.path.basename(p), f.read())
+            with _ANEXOS_OS_TRAVA:
+                _ANEXOS_OS.append({"t": time.time(), "a": {**a, "name": os.path.basename(p)}})
+            feitos.append(os.path.basename(p))
+        except Exception as e:  # noqa: BLE001
+            erros.append(os.path.basename(p) + ": " + str(e)[:120])
+    return jsonify({"ok": bool(feitos), "anexados": feitos, "erros": erros})
+
+
 @app.route("/api/os/camada", methods=["POST"])
 def api_os_camada():
     b, err = _os_json()

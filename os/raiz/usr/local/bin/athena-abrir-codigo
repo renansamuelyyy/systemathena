@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Athena OS: "Abrir no Código" (botão direito no gerenciador de arquivos). O VS Code instala na primeira vez.
+if ! command -v code >/dev/null && [ -x /usr/local/bin/athena-instalar-code ]; then sudo -n /usr/local/bin/athena-instalar-code >/dev/null 2>&1; fi
+command -v code >/dev/null && exec code "$@"
+exec mousepad "$@"

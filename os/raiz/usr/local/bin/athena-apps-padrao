@@ -44,4 +44,48 @@ with open("/etc/xdg/mimeapps.list", "w", encoding="utf-8") as f:
     f.write("\n".join(linhas) + "\n")
 if shutil.which("update-desktop-database"):
     subprocess.run(["update-desktop-database", "-q", APPS], check=False, stderr=subprocess.DEVNULL)
-print(f"athena-apps-padrao: {len(linhas) - 1} tipos de arquivo")
+
+# ---- gerenciador de arquivos: atalhos do botão direito (Perguntar à Athena, Instalar programa, Terminal, Código)
+try:
+    os.makedirs("/etc/xdg/Thunar", exist_ok=True)
+    shutil.copyfile("/usr/share/athena-os/thunar-uca.xml", "/etc/xdg/Thunar/uca.xml")
+except OSError:
+    pass
+
+# ---- ícones: Papirus escuro com as pastas em ciano (a cor da Athena). Sem o Papirus, fica o Adwaita.
+pastas_trocadas = 0
+for tema in ("Papirus", "Papirus-Dark"):
+    raiz = os.path.join("/usr/share/icons", tema)
+    if not os.path.isdir(raiz):
+        continue
+    for tam in os.listdir(raiz):
+        lugares = os.path.join(raiz, tam, "places")
+        if not os.path.isdir(lugares):
+            continue
+        for nome in os.listdir(lugares):
+            cam = os.path.join(lugares, nome)
+            if not os.path.islink(cam):
+                continue
+            alvo = os.readlink(cam)
+            if "-blue" not in os.path.basename(alvo):      # o Papirus vem com as pastas azuis (links para *-blue*)
+                continue
+            novo = os.path.join(os.path.dirname(alvo), os.path.basename(alvo).replace("-blue", "-cyan"))
+            if os.path.exists(os.path.join(lugares, novo)):
+                os.remove(cam)
+                os.symlink(novo, cam)
+                pastas_trocadas += 1
+icones = "Papirus-Dark" if os.path.isdir("/usr/share/icons/Papirus-Dark") else "Adwaita"
+try:
+    cfg = "/etc/gtk-3.0/settings.ini"
+    t = open(cfg, encoding="utf-8").read() if os.path.exists(cfg) else "[Settings]\n"
+    import re
+    t = re.sub(r"(?m)^gtk-icon-theme-name=.*$", f"gtk-icon-theme-name={icones}", t) if "gtk-icon-theme-name=" in t else t.rstrip("\n") + f"\ngtk-icon-theme-name={icones}\n"
+    os.makedirs("/etc/gtk-3.0", exist_ok=True)
+    open(cfg, "w", encoding="utf-8").write(t)
+except OSError:
+    pass
+if shutil.which("gtk-update-icon-cache"):
+    for tema in ("hicolor", "Papirus", "Papirus-Dark"):
+        if os.path.isdir(f"/usr/share/icons/{tema}"):
+            subprocess.run(["gtk-update-icon-cache", "-q", "-f", f"/usr/share/icons/{tema}"], check=False, stderr=subprocess.DEVNULL)
+print(f"athena-apps-padrao: {len(linhas) - 1} tipos de arquivo, ícones {icones}, {pastas_trocadas} pastas em ciano")

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Athena OS: atalhos do botão direito no gerenciador de arquivos -->
+<actions>
+<action>
+	<icon>athena</icon>
+	<name>Perguntar à Athena sobre este arquivo</name>
+	<submenu></submenu>
+	<unique-id>athena-perguntar</unique-id>
+	<command>/usr/local/bin/athena-perguntar %F</command>
+	<description>Manda o arquivo para o chat da Athena</description>
+	<range></range>
+	<patterns>*</patterns>
+	<other-files/>
+	<text-files/>
+	<image-files/>
+	<audio-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>system-software-install</icon>
+	<name>Instalar programa</name>
+	<submenu></submenu>
+	<unique-id>athena-instalar-deb</unique-id>
+	<command>/usr/local/bin/athena-abrir-pacote %f</command>
+	<description>Instala este programa .deb (pede a senha de administrador)</description>
+	<range>1</range>
+	<patterns>*.deb</patterns>
+	<other-files/>
+</action>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Abrir terminal aqui</name>
+	<submenu></submenu>
+	<unique-id>athena-terminal</unique-id>
+	<command>lxterminal --working-directory=%f</command>
+	<description>Abre o terminal nesta pasta</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>code</icon>
+	<name>Abrir no Código</name>
+	<submenu></submenu>
+	<unique-id>athena-codigo</unique-id>
+	<command>/usr/local/bin/athena-abrir-codigo %F</command>
+	<description>Abre no editor de código</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<text-files/>
+</action>
+</actions>

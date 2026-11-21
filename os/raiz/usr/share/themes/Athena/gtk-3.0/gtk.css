@@ -1,0 +1,85 @@
+/* Athena OS · tema dos programas do Linux (Thunar, instalador, fotos, terminal, bloco de notas…).
+   Base: o Adwaita escuro que já vem no GTK. Por cima: as cores e os cantos da Athena. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color athena_fundo #070d12;
+@define-color athena_painel #0b141b;
+@define-color athena_campo #04090d;
+@define-color athena_borda #16303b;
+@define-color athena_texto #e3f3fa;
+@define-color athena_apagado #8fa9b5;
+@define-color athena_ciano #4fd8ff;
+@define-color athena_sel #0f3644;
+
+/* nomes que os programas usam */
+@define-color theme_bg_color @athena_fundo;
+@define-color theme_base_color @athena_painel;
+@define-color theme_fg_color @athena_texto;
+@define-color theme_text_color @athena_texto;
+@define-color theme_selected_bg_color @athena_sel;
+@define-color theme_selected_fg_color #ffffff;
+@define-color accent_color @athena_ciano;
+@define-color accent_bg_color @athena_sel;
+@define-color borders @athena_borda;
+
+/* janelas e áreas */
+window, window.background, .background, dialog { background-color: @athena_fundo; color: @athena_texto; }
+.view, iconview, treeview.view, textview text, .content-view, scrolledwindow viewport, list, row { background-color: @athena_painel; color: @athena_texto; }
+.sidebar, placessidebar, placessidebar list, placessidebar row, .shortcuts-pane, stacksidebar { background-color: @athena_fundo; color: @athena_texto; }
+placessidebar row { border-radius: 10px; margin: 1px 6px; min-height: 32px; }
+placessidebar row:hover { background-color: alpha(@athena_ciano, 0.08); }
+placessidebar row:selected, placessidebar row:selected:hover { background-color: @athena_sel; color: #ffffff; box-shadow: inset 3px 0 0 @athena_ciano; }
+placessidebar row image, .sidebar image { color: @athena_ciano; }
+
+/* seleção: ciano escuro, como na Athena */
+*:selected, .view:selected, iconview:selected, treeview.view:selected, row:selected, flowboxchild:selected { background-color: @athena_sel; color: #ffffff; }
+iconview:selected, .thunar iconview:selected { border-radius: 10px; }
+selection, text selection, entry selection { background-color: alpha(@athena_ciano, 0.35); color: #ffffff; }
+.view:hover, iconview:hover { background-color: alpha(@athena_ciano, 0.06); }
+
+/* barras de cima */
+headerbar, .titlebar, toolbar, .toolbar, menubar, .primary-toolbar { background-color: @athena_fundo; background-image: none; border-color: @athena_borda; color: @athena_texto; box-shadow: none; }
+menubar > menuitem { padding: 4px 10px; }
+menubar > menuitem:hover { background-color: alpha(@athena_ciano, 0.10); border-radius: 8px; }
+
+/* campos de texto (endereço, busca) */
+entry, spinbutton, .path-bar entry { background-color: @athena_campo; color: @athena_texto; border: 1px solid @athena_borda; border-radius: 10px; box-shadow: none; }
+entry:focus, spinbutton:focus { border-color: @athena_ciano; box-shadow: 0 0 0 1px alpha(@athena_ciano, 0.5); }
+
+/* botões */
+button { background-image: none; background-color: alpha(#ffffff, 0.04); border: 1px solid @athena_borda; border-radius: 10px; color: @athena_texto; box-shadow: none; text-shadow: none; }
+button:hover { background-color: alpha(@athena_ciano, 0.12); border-color: alpha(@athena_ciano, 0.45); }
+button:active, button:checked { background-color: @athena_sel; border-color: @athena_ciano; color: #ffffff; }
+button.suggested-action, button.default { background-color: @athena_ciano; border-color: @athena_ciano; color: #04121a; font-weight: bold; }
+button.suggested-action:hover { background-color: #7de4ff; }
+button.destructive-action { background-color: #c0202a; border-color: #c0202a; color: #ffffff; }
+button.flat, toolbar button, .path-bar button, headerbar button { background-color: transparent; border-color: transparent; }
+toolbar button:hover, .path-bar button:hover, headerbar button:hover { background-color: alpha(@athena_ciano, 0.10); }
+.path-bar button:checked { background-color: @athena_sel; color: #ffffff; }
+
+/* menus e dicas */
+menu, .menu, .context-menu, popover, popover.background { background-color: #091017; color: @athena_texto; border: 1px solid @athena_borda; border-radius: 12px; }
+menu menuitem { padding: 6px 12px; border-radius: 8px; }
+menu menuitem:hover, popover modelbutton:hover { background-color: @athena_sel; color: #ffffff; }
+tooltip, tooltip.background { background-color: #091017; color: @athena_texto; border: 1px solid @athena_borda; border-radius: 8px; }
+
+/* abas */
+notebook > header { background-color: @athena_fundo; border-color: @athena_borda; }
+notebook > header tab { border-radius: 10px 10px 0 0; padding: 6px 14px; color: @athena_apagado; }
+notebook > header tab:checked { color: #ffffff; box-shadow: inset 0 -2px 0 @athena_ciano; background-color: alpha(@athena_ciano, 0.06); }
+
+/* barras de rolagem finas, ciano ao passar o mouse */
+scrollbar { background-color: transparent; border: 0; }
+scrollbar slider { background-color: alpha(@athena_texto, 0.22); border-radius: 99px; min-width: 6px; min-height: 6px; border: 2px solid transparent; }
+scrollbar slider:hover { background-color: alpha(@athena_ciano, 0.6); }
+
+/* caixas de seleção, chaves e barras de progresso */
+check:checked, radio:checked { background-color: @athena_ciano; border-color: @athena_ciano; color: #04121a; background-image: none; }
+switch:checked { background-color: @athena_ciano; border-color: @athena_ciano; }
+progressbar progress, levelbar block.filled, scale highlight { background-color: @athena_ciano; border-color: @athena_ciano; background-image: none; }
+progressbar trough, scale trough { background-color: alpha(#ffffff, 0.08); }
+
+/* separadores, barra de status, rótulos fracos */
+separator { background-color: @athena_borda; }
+statusbar, .statusbar { color: @athena_apagado; }
+.dim-label, label.dim-label { color: @athena_apagado; }
