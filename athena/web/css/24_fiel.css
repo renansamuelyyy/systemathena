@@ -154,7 +154,8 @@ body.os-shell #settings { top: 62px; height: calc(100% - 72px); }
 /* telas cheias da Athena (Memória, Voz, Galeria, gráfico de cotação) ficam por cima do dock */
 body.os-shell #memoria, body.os-shell #voz, body.os-shell #gallery, body.os-shell #qchart { z-index: 89; }
 /* avisos que moravam no rodapé sobem para cima do dock */
-body.os-shell:not(.os-barra-cima) #mem-toast { bottom: 106px; }
+body.os-shell #mem-toast { left: 22px; bottom: 22px; max-width: 300px; transform: none; }
+body.os-shell #mem-toast.show { transform: none; }
 /* "modo experimentar" (pendrive): mora no canto de baixo da coluna da esquerda, sem cobrir o microfone nem o dock */
 body.os-shell .sis-vivo { left: 22px; bottom: 22px; width: 280px; transform: translateY(16px); }
 body.os-shell .sis-vivo.on { transform: none; }
@@ -186,9 +187,8 @@ body.os-apps .osm-bolha span { display: block; -webkit-line-clamp: unset; white-
 body.os-apps .osm-bolha.erro { border-color: rgba(255,0,0,.5); }
 body.os-apps .osm-bolha.erro small { color: #ff4d6d; }
 /* avisos (erros, instalações…) aparecem flutuando acima do dock; antes iam para um painel que não existe no Athena System */
-#os-toasts { position: fixed; left: 50%; bottom: 106px; z-index: 92; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px;
-  transform: translateX(-50%); pointer-events: none; width: min(640px, calc(100vw - 40px)); }
-body.os-barra-cima #os-toasts { bottom: 24px; }
+#os-toasts { position: fixed; left: 22px; bottom: 22px; z-index: 94; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px;
+  pointer-events: none; width: min(420px, calc(100vw - 44px)); }
 .ost { display: flex; align-items: center; gap: 12px; max-width: 100%; box-sizing: border-box; padding: 10px 16px 10px 12px; border-radius: 16px; pointer-events: auto;
   background: #08121a; border: 1px solid rgba(79,216,255,.28); box-shadow: 0 18px 50px rgba(0,0,0,.55); color: var(--text); font: 500 15px 'Rajdhani', sans-serif;
   opacity: 0; transform: translateY(8px); transition: opacity .22s, transform .3s cubic-bezier(.2,.8,.2,1); }
@@ -201,8 +201,9 @@ body.os-barra-cima #os-toasts { bottom: 24px; }
 .ost button:hover { color: var(--text); background: rgba(255,255,255,.06); }
 .ost button svg { width: 12px; height: 12px; }
 body.os-apps #os-mini:not(.fala) .osm-bolha { display: none; }
-body.os-barra-cima #os-toasts { bottom: 96px; }
-body.os-shell:has(#mem-toast.show) #os-toasts { bottom: 172px; }
+body.os-shell:has(#mem-toast.show) #os-toasts { bottom: 104px; }
+body.os-shell:has(.sis-vivo.on) #os-toasts { bottom: 290px; }
+body.os-shell:has(.sis-vivo.on) #mem-toast { bottom: 290px; }
 
 /* ================= fase 4: moldura nova dos cartões (desenho "PopCartoes") =================
    Os cartões que abrem em volta da esfera (notícias, clima, voos, GPS, fotos…): cantos de 20 px, fundo liso,
@@ -219,3 +220,7 @@ body.os-shell.pop-novo .pop-view { border-radius: 14px; box-shadow: 0 0 0 1px rg
 body.os-shell.pop-novo .pop-close { width: 28px; height: 28px; border-radius: 9px; background: rgba(4,10,16,.7); }
 body.os-shell #bf-strip { border-radius: 18px; background: rgba(9,16,23,.96); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.os-shell #bf-strip .st-all, body.os-shell #bf-strip button { border-radius: 9px; }
+/* esfera maior, como no desenho (o tamanho vem do 06_modos.js, conforme a altura da tela) */
+body.os-shell #orb-wrap { width: var(--orb-s, 260px); height: var(--orb-s, 260px); }
+body.os-shell #mem-toast:not(.show) { transform: translate3d(0, 24px, 0) scale(.96); }
+body.os-shell #mem-toast { z-index: 60; }

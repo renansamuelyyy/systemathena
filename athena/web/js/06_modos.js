@@ -41,7 +41,16 @@ const athenaSphere = (function initSphere() {
   const ctx = canvas.getContext('2d');
   let size = 480;                                // área de desenho (raio útil 240 px; cresce no modo apresentação)
   const SPHERE = 260;
-  const R = SPHERE * 0.37;                       // raio visual da esfera (~96 px)
+  let R = SPHERE * 0.37;                         // raio visual da esfera (~96 px)
+  // Athena System: a esfera é maior, como no desenho (~280 px de diâmetro numa tela de 900 px de altura).
+  // Em telas mais baixas ela cresce menos, para o nome, o status e o microfone caberem acima do dock.
+  function escalaSistema() {
+    if (document.body.dataset.sistema !== '1') return;
+    const hh = window.innerHeight, esc = hh >= 860 ? 1.45 : hh >= 740 ? 1.3 : hh >= 660 ? 1.15 : 1;
+    R = SPHERE * 0.37 * esc;
+    document.documentElement.style.setProperty('--orb-s', Math.round(SPHERE * esc) + 'px');
+  }
+  escalaSistema(); window.addEventListener('resize', escalaSistema);
   const FALA_R = 0.14;                           // quanto a esfera cresce no pico da voz (14% do raio, mais as ondas)
   const dpr = window.devicePixelRatio || 1;
   canvas.width = size * dpr; canvas.height = size * dpr;
