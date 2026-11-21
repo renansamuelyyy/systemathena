@@ -139,3 +139,6 @@ body.os-shell #input { font-weight: 500; }
 /* modo anônimo: a etiqueta vai para cima (embaixo fica o dock) */
 body.os-shell .af-tab { bottom: auto; top: 52px; border-radius: 0 0 12px 12px; }
 body.os-shell.anon .af-tab { transform: translate3d(-50%, 0, 0); }
+/* GPS na tela: o mapa vai de ponta a ponta (os cartões da esquerda saem enquanto ele está aberto) */
+body.os-shell.gps-on #layout { grid-template-columns: 0 0 1fr 6px var(--right-width); }
+body.os-shell.gps-on #left { visibility: hidden; }
