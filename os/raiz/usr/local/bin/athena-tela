@@ -25,6 +25,7 @@ while true; do
   P="$PERFIL/Default/Preferences"
   mkdir -p "$PERFIL/Default"
   [ -f "$P" ] || echo '{}' > "$P"
+  rm -f "$PERFIL/Default/Login Data" "$PERFIL/Default/Login Data-journal" "$PERFIL/Default/Login Data For Account" "$PERFIL/Default/Login Data For Account-journal"   # este perfil é só da Athena: nenhuma senha fica guardada nele
   sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$P"
   # sem a moldura própria do Chrome (a janela fica limpa, só a Athena)
   python3 - "$P" <<'PY' 2>/dev/null || true
@@ -33,6 +34,11 @@ p = sys.argv[1]
 try: d = json.load(open(p))
 except Exception: d = {}
 d.setdefault("browser", {})["custom_chrome_frame"] = False
+# senhas (Wi‑Fi, login, chaves) nunca vão para o gerenciador de senhas nem para o preenchimento automático do Chrome
+d["credentials_enable_service"] = False
+d["credentials_enable_autosignin"] = False
+d.setdefault("profile", {})["password_manager_enabled"] = False
+af = d.setdefault("autofill", {}); af["enabled"] = False; af["profile_enabled"] = False; af["credit_card_enabled"] = False
 json.dump(d, open(p, "w"))
 PY
   ajeita &

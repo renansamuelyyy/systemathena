@@ -63,7 +63,7 @@ const AthenaOS = (() => {
             <span class="osw-nome">${h(n.ssid)}<small>${n.conectada ? 'conectada' : n.salva ? 'salva' : n.segura ? 'protegida' : 'aberta'}</small></span>
             ${n.segura && !n.conectada ? `<span class="osw-tr">${IC.tranca}</span>` : ''}${n.conectada ? `<span class="osw-ok">${IC.ok}</span>` : ''}
           </button>
-          <form class="osw-senha" autocomplete="off"><input type="password" placeholder="Senha de &quot;${h(n.ssid)}&quot;" aria-label="Senha do Wi‑Fi" autocomplete="new-password" spellcheck="false"><button type="submit">Conectar</button></form>
+          <form class="osw-senha" autocomplete="off"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Senha de &quot;${h(n.ssid)}&quot;" aria-label="Senha do Wi‑Fi"><button type="submit">Conectar</button></form>
         </div>`).join('');
       lista.querySelectorAll('.osw-rede').forEach(el => {
         const n = r.redes[+el.dataset.i];
@@ -233,7 +233,7 @@ const AthenaOS = (() => {
     <form class="osb-form" autocomplete="off">
       <div class="osb-ola">Bem-vindo de volta, <b>Senhor</b>.</div>
       <button type="button" class="osb-usar">${IC.cadeado}<span>Usar senha</span></button>
-      <div class="osb-campo">${IC.cadeado}<input type="password" placeholder="Senha" aria-label="Senha do Athena System" autocomplete="current-password" spellcheck="false"><button type="submit" aria-label="Entrar">${IC.seta}</button></div>
+      <div class="osb-campo">${IC.cadeado}<input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Senha" aria-label="Senha do Athena System"><button type="submit" aria-label="Entrar">${IC.seta}</button></div>
       <div class="osb-msg" aria-live="polite"></div>
     </form>`;
   document.body.appendChild(bloq);
@@ -333,9 +333,9 @@ const AthenaOS = (() => {
     j.innerHTML = `<form class="osj-caixa" autocomplete="off">
       <b>${est.senha ? 'Trocar a senha' : 'Criar uma senha'}</b>
       <small>Ela aparece na tela de bloqueio. Fica só neste PC.</small>
-      ${est.senha ? '<input type="password" name="atual" placeholder="Senha atual" autocomplete="current-password">' : ''}
-      <input type="password" name="nova" placeholder="Senha nova (4 ou mais)" autocomplete="new-password">
-      <input type="password" name="conf" placeholder="Repita a senha" autocomplete="new-password">
+      ${est.senha ? '<input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" name="atual" placeholder="Senha atual">' : ''}
+      <input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" name="nova" placeholder="Senha nova (4 ou mais)">
+      <input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" name="conf" placeholder="Repita a senha">
       <div class="osj-msg"></div>
       <div class="osj-bts">${est.senha ? '<button type="button" class="osj-tira">Tirar a senha</button>' : ''}<span></span><button type="button" class="osj-cancela">Cancelar</button><button type="submit" class="prim">Salvar</button></div>
     </form>`;
@@ -432,7 +432,7 @@ const AthenaOS = (() => {
     const proximo = () => vaiPara(est.tem_chave ? 'senha' : 'memoria');
     c.innerHTML = `<h2>Em qual Wi‑Fi eu me conecto?</h2><p>Preciso da internet para pensar e para falar com o Senhor.</p>
       <div class="osv-redes"><div class="osw-vazio">Procurando redes…</div></div>
-      <div class="osv-senhaw"><label></label><input type="password" autocomplete="new-password" spellcheck="false" aria-label="Senha do Wi‑Fi"></div>
+      <div class="osv-senhaw"><label></label><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Senha do Wi‑Fi"></div>
       <div class="osv-msg"></div>
       ${bts('<button type="button" class="txt osv-pula">Usar cabo ou celular</button>', '<button type="button" class="prim osv-con">Conectar</button>')}`;
     const lista = $('.osv-redes', c), campo = $('.osv-senhaw', c), inp = $('input', campo), msg = $('.osv-msg', c), con = $('.osv-con', c);
@@ -480,7 +480,7 @@ const AthenaOS = (() => {
       </div>
       <form class="osv-chave" autocomplete="off">
         <select aria-label="Provedor"><option value="groq">Groq</option><option value="gemini">Gemini</option><option value="openrouter">OpenRouter</option></select>
-        <input type="password" placeholder="Cole a chave aqui" aria-label="Chave" autocomplete="off" spellcheck="false"><button type="submit" class="prim">Salvar</button>
+        <input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole a chave aqui" aria-label="Chave"><button type="submit" class="prim">Salvar</button>
       </form>
       <div class="osv-msg"></div>
       ${bts('<button type="button" class="sec osv-zero">Depois</button>', '')}`;
@@ -510,8 +510,8 @@ const AthenaOS = (() => {
   function pSenha(c) {
     c.innerHTML = `<h2>Uma senha para este PC?</h2><p>Ela aparece na tela de bloqueio. Fica só neste PC.${est.ao_vivo ? ' No modo Experimentar, some quando desligar.' : ''}</p>
       <form class="osv-senha" autocomplete="off">
-        <input type="password" name="nova" placeholder="Senha (4 ou mais)" autocomplete="new-password" aria-label="Senha">
-        <input type="password" name="conf" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha">
+        <input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" name="nova" placeholder="Senha (4 ou mais)" aria-label="Senha">
+        <input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" name="conf" placeholder="Repita a senha" aria-label="Repita a senha">
         <div class="osv-msg"></div>
         ${bts('<button type="button" class="sec osv-sem">Sem senha</button>', '<button type="submit" class="prim">Criar senha</button>')}
       </form>`;
@@ -592,3 +592,6 @@ const AthenaOS = (() => {
   })();
   return { ativo: true, abre, fecha, travar, senhaJanela, aviso, get estado() { return est; } };
 })();
+
+// campos de senha mascarados (data-senha): não deixam copiar/recortar o que foi digitado, como um campo de senha de verdade
+['copy', 'cut'].forEach(ev => document.addEventListener(ev, (e) => { if (e.target && e.target.matches && e.target.matches('input[data-senha]')) e.preventDefault(); }, true));

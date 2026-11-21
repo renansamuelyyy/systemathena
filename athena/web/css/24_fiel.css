@@ -306,3 +306,7 @@ body.os-shell .bf-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
 body.os-shell .bf-tabs::-webkit-scrollbar { display: none; }
 body.os-shell .bf-tabs button { flex: none; padding-left: 11px; padding-right: 11px; }
+
+/* Senhas do sistema (Wi‑Fi, login, chaves): campo de texto mascarado em vez de type=password.
+   Assim o Chrome não oferece "Salvar senha?" nem guarda nada no gerenciador de senhas. */
+input[data-senha] { -webkit-text-security: disc; text-security: disc; }

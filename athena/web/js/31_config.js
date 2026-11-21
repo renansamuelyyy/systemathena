@@ -247,7 +247,7 @@ const Cfg = (() => {
       const atuDentro = `
         <div class="cfg-campo"><span class="cfg-campo-t">Quando tem versão nova</span>${seg('atu-modo', [['auto', 'Instala de madrugada'], ['avisar', 'Só avisa']], a.modo || 'auto')}</div>
         <div class="cfg-campo"><span class="cfg-campo-t">Chave do GitHub ${a.token ? '<em class="cfg-ok">guardada</em>' : ''}</span>
-          <div class="cfg-in-linha"><input type="password" data-foco="token" placeholder="${a.token ? 'trocar a chave (github_pat_…)' : 'cole aqui a chave (github_pat_…)'}" autocomplete="off" spellcheck="false">${bt('Salvar', 'token')}${a.token ? bt('Apagar', 'token-x', 'fraco') : ''}</div>
+          <div class="cfg-in-linha"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco="token" placeholder="${a.token ? 'trocar a chave (github_pat_…)' : 'cole aqui a chave (github_pat_…)'}">${bt('Salvar', 'token')}${a.token ? bt('Apagar', 'token-x', 'fraco') : ''}</div>
           <small class="cfg-ajuda">No GitHub: Settings → Developer settings → Fine-grained tokens → só o repositório <b>athena-os</b> → Contents: <b>Read-only</b>. Ela fica só neste PC.</small></div>
         <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Backup da memória toda noite</b><small>${a.backup && a.backup.ultimo ? 'último: ' + quando(a.backup.ultimo) + ' · ' + a.backup.quantos + ' guardado(s), 7 dias' : 'ainda não fez nenhum'} · ${h((a.backup || {}).pasta || '')}</small></span>${bt('Fazer agora', 'backup')}</div>
         <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Versão ${h(a.versao || '')}</b><small>${a.anterior ? 'a versão de antes da última atualização está guardada' : 'nenhuma versão anterior guardada ainda'}</small></span>${a.anterior ? bt('Voltar à versão anterior', 'voltar') : ''}</div>`;
@@ -321,13 +321,13 @@ const Cfg = (() => {
         const k = x.ssid, aberto = r.pede === k;
         return `<div class="cfg-rede" data-ssid="${h(k)}"><span class="cfg-rede-ic" style="opacity:${x.sinal >= 45 ? 1 : .7}">${ic(x.sinal >= 70 ? 'wifi' : x.sinal >= 40 ? 'wifi2' : 'wifi1', 18)}</span>
           <span class="cfg-tx"><b class="m">${h(k)}</b><small>${x.salva ? 'salva' : x.segura ? 'protegida' : 'aberta'}</small></span>
-          ${aberto ? `<input type="password" class="cfg-senha" data-foco="senha-${h(k)}" placeholder="senha do Wi‑Fi" autocomplete="off">` : ''}${bt(aberto ? 'Entrar' : 'Conectar', 'con')}</div>`;
+          ${aberto ? `<input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" class="cfg-senha" data-foco="senha-${h(k)}" placeholder="senha do Wi‑Fi">` : ''}${bt(aberto ? 'Entrar' : 'Conectar', 'con')}</div>`;
       }).join('');
       const esc = r.pede === '__escondida';
       return ban + grupo([
         linha({ id: 'outras', ic: 'wifi', t: 'Outras redes', s: `${outras.length} encontrada${outras.length === 1 ? '' : 's'} por perto`, dir: `<button type="button" class="cfg-mini" data-a="rescan" title="Procurar de novo" aria-label="Procurar redes de novo">${sv(I.att, 15)}</button>`,
           exp: (lista || '<div class="cfg-ajuda">Nenhuma outra rede por perto.</div>') + (r.erro ? `<div class="cfg-erro">${h(r.erro)}</div>` : '') +
-            (esc ? `<div class="cfg-rede"><span class="cfg-rede-ic">${ic('wifi', 18)}</span><input type="text" class="cfg-senha" data-foco="esc-nome" placeholder="nome da rede" autocomplete="off"><input type="password" class="cfg-senha" data-foco="esc-senha" placeholder="senha (se tiver)" autocomplete="off">${bt('Conectar', 'esc-con')}</div>`
+            (esc ? `<div class="cfg-rede"><span class="cfg-rede-ic">${ic('wifi', 18)}</span><input type="text" class="cfg-senha" data-foco="esc-nome" placeholder="nome da rede" autocomplete="off"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" class="cfg-senha" data-foco="esc-senha" placeholder="senha (se tiver)">${bt('Conectar', 'esc-con')}</div>`
               : `<button type="button" class="cfg-link" data-a="esc">+ Rede escondida (digitar o nome)</button>`) }),
         linha({ id: 'usb', ic: 'cel', t: 'Celular roteando (cabo USB)', s: 'ligue o "roteador USB" no celular: a Athena conecta sozinha', dir: val('Pronto'), exp: '<div class="cfg-ajuda">No Android: Configurações → Rede → Ponto de acesso → <b>Roteador USB</b>. No iPhone: Ajustes → Acesso Pessoal. Ligue o cabo e pronto: a internet chega sem precisar de nada aqui.</div>' }),
         linha({ id: 'voz', ic: 'mic', t: 'Também por voz', s: '"Athena, conecta no Wi‑Fi da sala" · "como está a internet?"' }),
@@ -449,13 +449,13 @@ const Cfg = (() => {
       const add = P.dados.add ? `<div class="cfg-ban cfg-add"><span class="cfg-tx"><b class="g">Novo provedor</b><small>Escolha um, pegue a chave grátis no site dele e cole aqui.</small></span></div>
         <div class="cfg-grupo cfg-pad">${seg('add-p', d.faltam.map(f => [f.id, f.nome]), P.dados.add)}
           <div class="cfg-ajuda">${h((d.faltam.find(f => f.id === P.dados.add) || {}).dica || '')} · chave em <b>${h((d.faltam.find(f => f.id === P.dados.add) || {}).onde || '')}</b> <button type="button" class="cfg-link" data-a="site">abrir no Firefox</button></div>
-          <div class="cfg-in-linha"><input type="password" data-foco="nova-chave" placeholder="cole a chave aqui" autocomplete="off" spellcheck="false">${bt('Salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}</div>` : '';
+          <div class="cfg-in-linha"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco="nova-chave" placeholder="cole a chave aqui">${bt('Salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}</div>` : '';
       const vazio = !ps.length && !P.dados.add ? banner({ ic: 'chave', t: 'Sem IA: a Athena não consegue pensar', s: 'Coloque pelo menos uma chave grátis (Groq é a mais rápida de pegar).', cor: 'erro', dir: bt('+ Adicionar provedor', 'add', 'prim') }) : '';
       return vazio + add + (ps.length ? `<div class="cfg-grupo" data-arrasta="ia">${ps.map((p, i) => {
         const lim = LIMITE[p.id], sub = p.st === 'ok' ? `${p.modelos.filter(m => m.ativo).length} modelo${p.modelos.filter(m => m.ativo).length === 1 ? '' : 's'} · ${p.hoje}${lim ? ' de ' + lim.toLocaleString('pt-BR') : ''} pedidos hoje` : h(p.motivo || '');
         const aberta = !!P.abertas['p-' + p.id];
         const dentro = aberta ? `${p.modelos.map(m => `<div class="cfg-mod${m.ativo ? '' : ' off'}"><span class="cfg-mono">${h(m.id)}</span>${m.tags.map(t => `<span class="cfg-pill ${t === 'padrão' ? 'ac' : t === 'visão' || t === 'pensa mais' || t === 'texto' ? 'azul' : 'ac'}">${t}</span>`).join('')}${tog('m:' + p.id + ':' + m.id, m.ativo, m.id)}</div>`).join('')}
-          ${P.dados.troca === p.id ? `<div class="cfg-in-linha"><input type="password" data-foco="troca-${p.id}" placeholder="a chave nova" autocomplete="off" spellcheck="false">${bt('Salvar', 'troca-salvar')}${bt('Cancelar', 'troca-x', 'fraco')}</div>` : ''}
+          ${P.dados.troca === p.id ? `<div class="cfg-in-linha"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco="troca-${p.id}" placeholder="a chave nova">${bt('Salvar', 'troca-salvar')}${bt('Cancelar', 'troca-x', 'fraco')}</div>` : ''}
           ${P.dados.teste && P.dados.teste.id === p.id ? `<div class="${P.dados.teste.ok ? 'cfg-okmsg' : 'cfg-erro'}">${P.dados.teste.ok ? `✓ respondeu em ${P.dados.teste.ms} ms (${h(P.dados.teste.modelo)})` : h(P.dados.teste.erro)}</div>` : ''}
           <div class="cfg-acoes">${bt('Testar', 'testar')}${p.conhecido ? bt('Trocar chave', 'trocar') : ''}${bt(p.total ? `Ver os ${p.total} modelos` : 'Ver mais modelos', 'listar')}<span class="cfg-esp"></span>${p.conhecido ? bt('Remover', 'remover', 'perigo') : ''}</div>` : '';
         return `<div class="cfg-l cfg-sanf cfg-prov${aberta ? ' aberta' : ''}" data-l="p-${p.id}" data-prov="${p.id}" draggable="true">
