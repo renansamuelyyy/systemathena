@@ -55,7 +55,13 @@
 (() => {
   if (document.body.dataset.sistema !== '1') return;
   let t = 0;
-  const rolou = () => { window.__athenaRolando = true; clearTimeout(t); t = setTimeout(() => { window.__athenaRolando = false; }, 350); };
+  // e o brilho da esfera troca o filtro (caro a cada quadro) pela camada pronta enquanto rola; para a rolagem, o filtro volta
+  const esf = () => [document.getElementById('orb-canvas'), document.getElementById('orb-glow')];
+  const rolou = () => {
+    if (!window.__athenaRolando) esf().forEach(e => e && e.classList.add('rolando'));
+    window.__athenaRolando = true; clearTimeout(t);
+    t = setTimeout(() => { window.__athenaRolando = false; esf().forEach(e => e && e.classList.remove('rolando')); }, 350);
+  };
   document.addEventListener('scroll', rolou, { passive: true, capture: true });
   document.addEventListener('wheel', rolou, { passive: true, capture: true });
   let autoLeve = false; try { autoLeve = localStorage.getItem('athena_lite_auto') === '1'; } catch (_) {}

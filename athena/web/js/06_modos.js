@@ -80,7 +80,7 @@ const athenaSphere = (function initSphere() {
       desenha(ts) {
         const b = document.body.classList;
         const fora = b.contains('lite') || b.contains('presenting') || canvas.style.visibility === 'hidden' || window.__semBrilho;
-        const v = fora ? 'hidden' : 'visible';
+        const v = fora || !canvas.classList.contains('rolando') ? 'hidden' : 'visible';   // só aparece no lugar do filtro durante a rolagem
         if (v !== vis) { vis = v; g.style.visibility = v; }
         if (fora || ts - n < 50) return;   // um borrão: refazer 20x por segundo não se nota (PC ocupado: 10x)
         n = ts;

@@ -327,8 +327,9 @@ body.os-shell .bf-tabs button { flex: none; padding-left: 11px; padding-right: 1
    Assim o Chrome não oferece "Salvar senha?" nem guarda nada no gerenciador de senhas. */
 input[data-senha] { -webkit-text-security: disc; text-security: disc; }
 
-/* Esfera: o brilho em volta agora é a camada #orb-glow (ver 06_modos.js), sem filtro na placa de vídeo a cada quadro */
-body[data-sistema="1"] #orb-canvas, body[data-sistema="1"].party #orb-canvas { filter: none; }
+/* Esfera: o brilho de sempre (drop-shadow em cada pontinho) voltou. Só enquanto o Senhor rola uma lista ele troca, sem dar
+   para notar, pela camada #orb-glow (a mesma aparência, quase sem custo) — e volta assim que a rolagem para. */
+body[data-sistema="1"] #orb-canvas.rolando, body[data-sistema="1"].party #orb-canvas.rolando { filter: none; }
 #orb-glow { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; visibility: hidden; }
 body.saver #orb-glow { z-index: 60; }
 body.doc-aberto #orb-glow { z-index: 46; transition: opacity .3s; }
