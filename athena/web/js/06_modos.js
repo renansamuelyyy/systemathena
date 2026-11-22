@@ -63,16 +63,6 @@ const athenaSphere = (function initSphere() {
   canvas.width = size * dpr; canvas.height = size * dpr;
   canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
   ctx.scale(dpr, dpr);
-  // sprite das estrelinhas: miolo branco, halo na cor da esfera, borda transparente (refeito só quando a cor muda)
-  const SPR = document.createElement('canvas'); SPR.width = SPR.height = 64; let sprCor = '';
-  function brilhoSprite(c) {
-    const k = c.r + ',' + c.g + ',' + c.b; if (k === sprCor) return SPR;
-    sprCor = k; const g = SPR.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,255,255,.9)');
-    gr.addColorStop(0.28, `rgba(${k},.55)`); gr.addColorStop(0.6, `rgba(${k},.14)`); gr.addColorStop(1, `rgba(${k},0)`);
-    g.clearRect(0, 0, 64, 64); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-    return SPR;
-  }
   const wrap = document.getElementById('orb-wrap');
 
   // Athena System · brilho em volta da esfera. Antes era um filtro drop-shadow(26px) na camada inteira, recalculado
@@ -92,7 +82,7 @@ const athenaSphere = (function initSphere() {
         const fora = b.contains('lite') || b.contains('presenting') || canvas.style.visibility === 'hidden' || window.__semBrilho;
         const v = fora ? 'hidden' : 'visible';
         if (v !== vis) { vis = v; g.style.visibility = v; }
-        if (fora || ts - n < (Fluid.qualidade >= 2 ? 100 : 50)) return;   // um borrão: refazer 20x por segundo não se nota (PC ocupado: 10x)
+        if (fora || ts - n < 50) return;   // um borrão: refazer 20x por segundo não se nota (PC ocupado: 10x)
         n = ts;
         const q = Math.max(132, Math.ceil(size / 4));   // 132+: o Chrome mantém a camada na placa de vídeo (menor que isso iria para o processador)
         if (q !== lado) { lado = q; g.width = q; g.height = q; g.style.width = size + 'px'; g.style.height = size + 'px'; }
@@ -471,7 +461,7 @@ const athenaSphere = (function initSphere() {
     // fala: ondas na superfície (médios), anéis que saem da frente a cada sílaba e faíscas nos agudos
     const fOn = falaGate > 0.01 && (FS.v + FS.mi + FS.hi > 0.003 || FS.nr > 0), fMi = FS.mi * falaGate, fHi = FS.hi * falaGate, fNr = FS.nr;
     const fCa = Math.cos(clock * 0.37), fSa = Math.sin(clock * 0.37), falaRt = falaG / falaGprev;
-    const QL = Fluid.qualidade;                               // PC ocupado: 1 = sem rastro de movimento; 2 = sem halo também
+    const QL = window.__QL != null ? window.__QL : Fluid.qualidade;                               // PC ocupado: 1 = sem rastro de movimento; 2 = sem halo também
     const blurOk = blurSkip <= 0 && QL < 1, bk = Math.min(3.4, 0.022 / Math.max(0.004, dt)); if (blurSkip > 0) blurSkip--;
     let nTr = 0, front = 0, nHot = 0;
     for (let b = 0; b < NB; b++) CNT[b] = 0;
@@ -539,7 +529,8 @@ const athenaSphere = (function initSphere() {
       ctx.strokeStyle = colorful ? `hsl(${matiz(partyHue).toFixed(0)},100%,70%)` : rgb; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * dotK; ctx.globalAlpha = 0.24;
       ctx.beginPath(); for (let j = 0; j < nTr; j += 4) { ctx.moveTo(TR[j], TR[j + 1]); ctx.lineTo(TR[j + 2], TR[j + 3]); } ctx.stroke();
     }
-    if (life > 0.25 && !presentO && !colorful && (front || nHot) && QL < 2) {   // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
+    if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // (sempre: é o brilho dos pontinhos que o Senhor gosta; custa pouco)
+        // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.055 * life; ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] !== 255 && (BK[i] >= NB - 3 || EN[i] > 0.4)) { const r = RD[i] * (3.1 + 1.6 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); } }
       ctx.fill(); ctx.globalCompositeOperation = 'source-over';
@@ -566,23 +557,6 @@ const athenaSphere = (function initSphere() {
       ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.62; ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] === 255 || EN[i] <= 0.4) continue; const r = RD[i] * (0.3 + 0.32 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); }
       ctx.fill();
-    }
-    // estrelinhas: de vez em quando um pontinho da frente acende e brilha (com halo), e apaga devagar. Era o efeito que o
-    // filtro de brilho antigo dava "de graça"; aqui é um sprite pronto por ponto aceso (poucos por quadro), quase sem custo.
-    if (life > 0.3 && !colorful && !presentO) {
-      const spr = brilhoSprite(sphereRGB), cs = spr.width, lf = life * (1 - 0.35 * falaK);
-      let nS = 0;
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < n && nS < 28; i++) {
-        if (BK[i] === 255 || BK[i] < NB - 6) continue;                   // só os da frente
-        const p = pts[i], sn = Math.sin(clock * (0.35 + p.rnd * 0.55) + p.rnd * 97.3);
-        if (sn < 0.945) continue;                                         // cada ponto acende raramente, em momentos diferentes
-        const k = (sn - 0.945) / 0.055, tw = k * k * (3 - 2 * k) * lf;    // sobe e desce suave
-        const r = RD[i] * (5 + 4 * tw);
-        ctx.globalAlpha = 0.85 * tw; ctx.drawImage(spr, SX[i] - r, SY[i] - r, r * 2, r * 2);
-        nS++;
-      }
-      ctx.globalCompositeOperation = 'source-over';
     }
     ctx.globalAlpha = 1;
     if (earthW > 0.02) drawEarthOverlay(cosY, sinY, cosX, sinX, RR);
