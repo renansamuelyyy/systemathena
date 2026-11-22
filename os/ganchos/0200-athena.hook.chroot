@@ -34,6 +34,7 @@ novos = "".join(f'\n    <keybind key="{k}"><action name="Execute"><command>{c}</
 s = s.replace("</keyboard>", "    <!-- Athena OS -->" + novos + "\n  </keyboard>", 1)
 regras = """
     <!--athena-janelas--><application type="normal" class="*"><maximized>false</maximized><position force="no"><x>center</x><y>center</y></position></application>
+    <application type="normal" class="Thunar"><size><width>70%</width><height>70%</height></size></application>
     <application class="firefox*"><size><width>82%</width><height>78%</height></size></application>
     <application class="Tor Browser"><size><width>82%</width><height>78%</height></size></application><!--/athena-janelas-->
     <!-- Athena OS -->

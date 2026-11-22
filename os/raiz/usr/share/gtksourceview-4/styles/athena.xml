@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Athena System: cores do bloco de notas (Mousepad) e de outros editores GTK — fundo escuro da Athena, ciano, verde -->
+<style-scheme id="athena" name="Athena" version="1.0">
+  <author>Athena System</author>
+  <description>Escuro, ciano e verde, como a Athena</description>
+  <color name="fundo" value="#08111a"/>
+  <color name="linha" value="#0c1a24"/>
+  <color name="texto" value="#e3f3fa"/>
+  <color name="apagado" value="#5f7b88"/>
+  <color name="ciano" value="#4fd8ff"/>
+  <color name="ciano2" value="#00b4ff"/>
+  <color name="verde" value="#4fffb0"/>
+  <color name="branco" value="#ffffff"/>
+  <color name="vermelho" value="#ff3b5c"/>
+  <color name="rosa" value="#ff5fd2"/>
+  <color name="sel" value="#145a70"/>
+
+  <style name="text" foreground="texto" background="fundo"/>
+  <style name="selection" foreground="branco" background="sel"/>
+  <style name="selection-unfocused" foreground="texto" background="#0f3644"/>
+  <style name="cursor" foreground="ciano"/>
+  <style name="secondary-cursor" foreground="ciano2"/>
+  <style name="current-line" background="linha"/>
+  <style name="current-line-number" foreground="ciano" background="linha" bold="true"/>
+  <style name="line-numbers" foreground="apagado" background="fundo"/>
+  <style name="right-margin" foreground="#16303b" background="#0a141c"/>
+  <style name="draw-spaces" foreground="#1d4a5c"/>
+  <style name="bracket-match" foreground="branco" background="#1d4a5c" bold="true"/>
+  <style name="bracket-mismatch" foreground="branco" background="vermelho"/>
+  <style name="search-match" foreground="#03141c" background="ciano"/>
+
+  <style name="def:comment" foreground="apagado" italic="true"/>
+  <style name="def:shebang" foreground="apagado" bold="true"/>
+  <style name="def:doc-comment-element" foreground="apagado" bold="true"/>
+  <style name="def:keyword" foreground="ciano" bold="true"/>
+  <style name="def:statement" foreground="ciano"/>
+  <style name="def:type" foreground="ciano2" bold="true"/>
+  <style name="def:builtin" foreground="ciano2"/>
+  <style name="def:function" foreground="branco" bold="true"/>
+  <style name="def:identifier" foreground="texto"/>
+  <style name="def:string" foreground="verde"/>
+  <style name="def:special-char" foreground="rosa"/>
+  <style name="def:number" foreground="rosa"/>
+  <style name="def:floating-point" foreground="rosa"/>
+  <style name="def:decimal" foreground="rosa"/>
+  <style name="def:base-n-integer" foreground="rosa"/>
+  <style name="def:boolean" foreground="rosa" bold="true"/>
+  <style name="def:constant" foreground="rosa"/>
+  <style name="def:preprocessor" foreground="ciano2"/>
+  <style name="def:operator" foreground="#9fdcf0"/>
+  <style name="def:heading" foreground="ciano" bold="true"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:strong-emphasis" bold="true"/>
+  <style name="def:link-text" foreground="ciano" underline="single"/>
+  <style name="def:net-address" foreground="ciano" underline="single"/>
+  <style name="def:error" foreground="vermelho" underline="error"/>
+  <style name="def:warning" foreground="rosa"/>
+  <style name="def:note" foreground="#03141c" background="ciano" bold="true"/>
+  <style name="diff:added-line" foreground="verde"/>
+  <style name="diff:removed-line" foreground="vermelho"/>
+  <style name="diff:changed-line" foreground="ciano"/>
+  <style name="diff:location" foreground="apagado" bold="true"/>
+</style-scheme>

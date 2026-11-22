@@ -10,7 +10,8 @@ mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml && cp "$R/etc/xdg/xfce4/xfcon
 mkdir -p /usr/share/athena-os /usr/share/athena/web && cp "$R/usr/share/athena-os/"{thunar-uca.xml,picom.conf} /usr/share/athena-os/
 cp -r "$AQUI/athena/web/fontes" /usr/share/athena/web/
 cp "$R"/usr/local/bin/athena-* /usr/local/bin/; chmod +x /usr/local/bin/athena-*
-python3 /usr/local/bin/athena-apps-padrao
+mkdir -p /usr/share/gtksourceview-4/styles /usr/share/glib-2.0/schemas; cp "$R/usr/share/gtksourceview-4/styles/athena.xml" /usr/share/gtksourceview-4/styles/; cp "$R/usr/share/glib-2.0/schemas/90_athena.gschema.override" /usr/share/glib-2.0/schemas/
+python3 /usr/local/bin/athena-apps-padrao; gsettings get org.xfce.mousepad.preferences.view color-scheme 2>&1 || true
 # o rc.xml do Openbox como o gancho da ISO monta (atalhos, regras da Athena, tema)
 sed -n "/^python3 - <<'PY'/,/^PY$/p" "$AQUI/os/ganchos/0200-athena.hook.chroot" | sed '1d;$d' > /tmp/gancho_rc.py
 python3 /tmp/gancho_rc.py || echo "AVISO: gancho do rc.xml falhou"
@@ -40,7 +41,7 @@ athena-efeitos liga; echo "estado: $(cat $HOME/.cache/athena-efeitos)"; tail -20
 cd "$ATHENA" && python3 -c "
 import sys; sys.path[:0]=['ferramentas','nucleo','.']
 import athena_os as A; A.aplicar_openbox(); print('rc ok')" ; cd "$HOME"
-grep -o '<name>Athena[^<]*</name>' .config/openbox/rc.xml | head -2; grep -c 'athena-janelas' .config/openbox/rc.xml
+grep -o '<name>Athena[^<]*</name>' .config/openbox/rc.xml | head -2; grep -c 'athena-janelas' .config/openbox/rc.xml; grep -o "<margins>.*</margins>" .config/openbox/rc.xml; xprop -root _NET_WORKAREA; gsettings get org.xfce.mousepad.preferences.view color-scheme
 sleep 1
 # 5) o filme: abrir, segundo app, menu, minimizar para o dock, voltar, encaixar, fechar, maximizar
 ffmpeg -loglevel error -f x11grab -framerate 30 -video_size 1366x768 -i :99 -t 17 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 26 "$F/filme.mp4" &

@@ -620,6 +620,7 @@ def posicao_barra(p: str | None = None) -> dict:
 _BLOCO_JANELAS = {
     # soltas: centralizadas, do tamanho que o app gosta (o navegador num tamanho bom), nada forçado em tela cheia
     "flutuantes": ('<application type="normal" class="*"><maximized>false</maximized><position force="no"><x>center</x><y>center</y></position></application>'
+                   '<application type="normal" class="Thunar"><size><width>70%</width><height>70%</height></size></application>'
                    '<application class="firefox*"><size><width>82%</width><height>78%</height></size></application>'
                    '<application class="Tor Browser"><size><width>82%</width><height>78%</height></size></application>'),
     # tela cheia: cada app ocupa o espaço entre a barra de cima e o dock

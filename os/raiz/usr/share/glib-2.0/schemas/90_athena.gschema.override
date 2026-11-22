@@ -1,0 +1,7 @@
+# Athena System: o bloco de notas já abre com as cores da Athena e uma letra boa para ler
+[org.xfce.mousepad.preferences.view]
+color-scheme='athena'
+font-name='Share Tech Mono 12'
+use-default-monospace-font=false
+highlight-current-line=true
+show-line-numbers=true

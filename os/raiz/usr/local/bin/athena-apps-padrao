@@ -99,6 +99,9 @@ try:
     open(cfg, "w", encoding="utf-8").write(t)
 except OSError:
     pass
+# o bloco de notas com as cores da Athena (90_athena.gschema.override)
+if shutil.which("glib-compile-schemas") and os.path.isdir("/usr/share/glib-2.0/schemas"):
+    subprocess.run(["glib-compile-schemas", "/usr/share/glib-2.0/schemas"], check=False)
 if shutil.which("gtk-update-icon-cache"):
     for tema in ("hicolor", "Papirus", "Papirus-Dark"):
         if os.path.isdir(f"/usr/share/icons/{tema}"):
