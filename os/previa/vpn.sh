@@ -32,10 +32,13 @@ iptables -t nat -A POSTROUTING -s 10.99.0.0/24 ! -o v-pc-h -j MASQUERADE
 iptables -I FORWARD 1 -j ACCEPT
 mkdir -p /etc/netns/pc; echo "nameserver 1.1.1.1" > /etc/netns/pc/resolv.conf     # o "DNS do Wi-Fi" (fora do túnel)
 # servidor WireGuard
-K=/run/vpnteste; mkdir -p $K; chmod 700 $K
+K=/etc/wireguard; mkdir -p $K; chmod 700 $K
+(aa-status 2>/dev/null | grep -iE 'wg|wireguard') && echo '^ perfis do AppArmor para o wg'
 (umask 077; wg genkey > $K/s.key; wg genkey > $K/c.key); wg pubkey < $K/s.key > $K/s.pub; wg pubkey < $K/c.key > $K/c.pub
 srv ip link add wg0 type wireguard
 srv wg set wg0 listen-port 51820 private-key $K/s.key peer "$(cat $K/c.pub)" allowed-ips 10.2.0.2/32
+srv wg show wg0 private-key >/dev/null 2>&1 || { echo "(chave por arquivo negada: usando a entrada padrão)"; srv wg set wg0 listen-port 51820 private-key /dev/stdin peer "$(cat $K/c.pub)" allowed-ips 10.2.0.2/32 < $K/s.key; }
+srv wg show wg0 | head -3
 srv ip addr add 10.2.0.1/24 dev wg0; srv ip link set wg0 up
 srv sysctl -qw net.ipv4.ip_forward=1
 srv iptables -t nat -A POSTROUTING -s 10.2.0.0/24 -o v-srv -j MASQUERADE
@@ -45,6 +48,7 @@ sleep 1
 tunel_sobe() {
   pc ip link add athena-vpn type wireguard
   pc wg set athena-vpn private-key $K/c.key peer "$(cat $K/s.pub)" endpoint 10.98.0.2:51820 allowed-ips 0.0.0.0/0 persistent-keepalive 25
+  pc wg show athena-vpn private-key >/dev/null 2>&1 || pc wg set athena-vpn private-key /dev/stdin peer "$(cat $K/s.pub)" endpoint 10.98.0.2:51820 allowed-ips 0.0.0.0/0 persistent-keepalive 25 < $K/c.key
   pc ip addr add 10.2.0.2/32 dev athena-vpn; pc ip link set athena-vpn up
   pc ip route replace 10.98.0.2/32 via 10.99.0.1
   pc ip route replace default dev athena-vpn
