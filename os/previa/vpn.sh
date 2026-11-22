@@ -14,7 +14,7 @@ pc() { ip netns exec pc "$@"; }
 srv() { ip netns exec srv "$@"; }
 net() { pc curl -s -m 6 -o /dev/null -w '%{http_code}' https://www.google.com/generate_204 2>/dev/null; }
 escuta() {   # $1 = segundos; conta pacotes que saem do PC e NÃO são o WireGuard
-  timeout "$1" tcpdump -i v-pc-h -n -l "ip and not (udp port 51820) and src host 10.99.0.2" 2>/dev/null | tee -a /tmp/fio.log | wc -l
+  timeout "$1" tcpdump -i v-pc-h -n -l "ip and not (udp port 51820) and src host 10.99.0.2" 2>/dev/null | tee -a /tmp/fio.log | grep -c . || true
 }
 
 echo "================ montando o PC isolado e o servidor WireGuard"
@@ -32,9 +32,10 @@ iptables -t nat -A POSTROUTING -s 10.99.0.0/24 ! -o v-pc-h -j MASQUERADE
 iptables -I FORWARD 1 -j ACCEPT
 mkdir -p /etc/netns/pc; echo "nameserver 1.1.1.1" > /etc/netns/pc/resolv.conf     # o "DNS do Wi-Fi" (fora do túnel)
 # servidor WireGuard
-wg genkey | tee /tmp/s.key | wg pubkey > /tmp/s.pub; wg genkey | tee /tmp/c.key | wg pubkey > /tmp/c.pub
+K=/run/vpnteste; mkdir -p $K; chmod 700 $K
+(umask 077; wg genkey > $K/s.key; wg genkey > $K/c.key); wg pubkey < $K/s.key > $K/s.pub; wg pubkey < $K/c.key > $K/c.pub
 srv ip link add wg0 type wireguard
-srv wg set wg0 listen-port 51820 private-key /tmp/s.key peer "$(cat /tmp/c.pub)" allowed-ips 10.2.0.2/32
+srv wg set wg0 listen-port 51820 private-key $K/s.key peer "$(cat $K/c.pub)" allowed-ips 10.2.0.2/32
 srv ip addr add 10.2.0.1/24 dev wg0; srv ip link set wg0 up
 srv sysctl -qw net.ipv4.ip_forward=1
 srv iptables -t nat -A POSTROUTING -s 10.2.0.0/24 -o v-srv -j MASQUERADE
@@ -43,9 +44,9 @@ ip netns exec srv dnsmasq --keep-in-foreground --listen-address=10.2.0.1 --bind-
 sleep 1
 tunel_sobe() {
   pc ip link add athena-vpn type wireguard
-  pc wg set athena-vpn private-key /tmp/c.key peer "$(cat /tmp/s.pub)" endpoint 10.98.0.2:51820 allowed-ips 0.0.0.0/0 persistent-keepalive 25
+  pc wg set athena-vpn private-key $K/c.key peer "$(cat $K/s.pub)" endpoint 10.98.0.2:51820 allowed-ips 0.0.0.0/0 persistent-keepalive 25
   pc ip addr add 10.2.0.2/32 dev athena-vpn; pc ip link set athena-vpn up
-  pc ip route add 10.98.0.2/32 via 10.99.0.1
+  pc ip route replace 10.98.0.2/32 via 10.99.0.1
   pc ip route replace default dev athena-vpn
   echo "nameserver 10.2.0.1" > /etc/netns/pc/resolv.conf   # o DNS da VPN (como o NetworkManager faz)
 }
