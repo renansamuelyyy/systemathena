@@ -1510,7 +1510,10 @@ def api_arquivo(aid):
             if b.get("restaurar"):
                 return jsonify({"ok": arquivos.restaurar(aid)})
             if b.get("pasta"):
-                return jsonify({"ok": arquivos.abrir_pasta(aid), "pasta": arquivos.DIR})
+                ok = arquivos.abrir_pasta(aid)
+                if ok:
+                    _para_os_apps()
+                return jsonify({"ok": ok, "pasta": arquivos.pasta_feitos() or arquivos.DIR})
             if b.get("aberto"):                       # o Senhor abriu este no visualizador: "muda o título" vale para ele
                 _ARQ_ULT[anonimo.ativo()] = aid
                 return jsonify({"ok": True})
@@ -1786,9 +1789,15 @@ def api_os_anexar():
         return err or _os_travado()
     caminhos_ = [str(c) for c in (b.get("caminhos") or [])][:10]
     feitos, erros = [], []
+    usuario = os.path.basename(athena_os._casa().rstrip("/"))
+    pendrives = tuple(os.path.join(r, usuario) + os.sep for r in ("/media", "/run/media"))
     for c in caminhos_:
-        rel = os.path.relpath(os.path.realpath(c), athena_os._casa()) if os.path.isabs(c) else c
-        p = athena_os._dentro(rel)
+        real = os.path.realpath(c) if os.path.isabs(c) else ""
+        if real and real.startswith(pendrives):   # um pendrive ou HD externo montado pelo Senhor também vale
+            p = real
+        else:
+            rel = os.path.relpath(real, athena_os._casa()) if real else c
+            p = athena_os._dentro(rel)
         if not p or not os.path.isfile(p):
             erros.append(os.path.basename(c) + ": fora da pasta pessoal ou não é um arquivo")
             continue
@@ -1949,6 +1958,16 @@ def api_os_pasta():
     return jsonify(athena_os.pasta(rel or ""))
 
 
+def _para_os_apps() -> None:
+    """Athena System: abriu uma pasta ou um arquivo num programa do Linux → a Athena vai para trás, senão a janela nova
+    abre escondida atrás dela (o Senhor clicava em "Abrir a pasta" e nada parecia acontecer)."""
+    if sistema.ativo():
+        try:
+            athena_os.camada(False)
+        except Exception:
+            pass
+
+
 @app.route("/api/os/abrir", methods=["POST"])
 def api_os_abrir():
     b, err = _os_json()
@@ -1956,10 +1975,14 @@ def api_os_abrir():
         return err or _os_travado()
     if b.get("athena_id"):
         try:
-            return jsonify(athena_os.abrir_arquivo(os.path.relpath(arquivos.caminho(str(b["athena_id"])), athena_os._casa())))
+            r = athena_os.abrir_arquivo(os.path.relpath(arquivos.caminho(str(b["athena_id"])), athena_os._casa()))
         except Exception:
             return jsonify({"ok": False, "erro": "arquivo não encontrado"})
-    return jsonify(athena_os.abrir_arquivo(str(b.get("rel") or "")))
+    else:
+        r = athena_os.abrir_arquivo(str(b.get("rel") or ""))
+    if r.get("ok"):
+        _para_os_apps()
+    return jsonify(r)
 
 
 @app.route("/api/os/painel", methods=["GET"])
@@ -2183,7 +2206,10 @@ def api_tor_download():
             tor.cancelar_download(str(b["cancelar"]))
             return jsonify(tor.estado_download(str(b["cancelar"])) or {})
         if b.get("pasta"):
-            return jsonify({"ok": tor.abrir_pasta(), "pasta": tor.pasta_downloads()})
+            ok = tor.abrir_pasta()
+            if ok:
+                _para_os_apps()
+            return jsonify({"ok": ok, "pasta": tor.pasta_downloads()})
         if b.get("link"):
             return jsonify(tor.preparar_download(str(b["link"]), str(b.get("pagina") or "")))
     except tor.TorErro as e:

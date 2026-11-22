@@ -425,7 +425,7 @@ const Arquivos = (() => {
   }
   async function pasta(a) {
     try { const r = await fetch('/api/arquivos/' + (a ? a.id : '000000000000'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pasta: true }) });
-      const d = await r.json(); logLine(d.ok ? 'info' : 'warn', d.ok ? 'pasta dos arquivos aberta' : 'os arquivos ficam em ' + (d.pasta || 'dados/arquivos')); } catch (_) {}
+      const d = await r.json(); if (d.ok && typeof Shell !== 'undefined' && Shell.paraApps) setTimeout(Shell.paraApps, 50); logLine(d.ok ? 'info' : 'warn', d.ok ? 'pasta dos arquivos aberta' : 'os arquivos ficam em ' + (d.pasta || 'dados/arquivos')); } catch (_) {}
   }
   async function copia() {
     if (!atual) return;

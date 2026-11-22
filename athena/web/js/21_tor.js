@@ -538,7 +538,7 @@ const Tor = (() => {
     }, 450);
   }
   async function abrePasta() {
-    try { const r = await fetch('/api/tor/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pasta: true }) }); const d = await r.json(); logLine(d.ok ? 'info' : 'warn', d.ok ? 'Tor: pasta de downloads aberta' : 'Tor: não abri a pasta; ela fica em ' + d.pasta); } catch (_) {}
+    try { const r = await fetch('/api/tor/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pasta: true }) }); const d = await r.json(); if (d.ok && typeof Shell !== 'undefined' && Shell.paraApps) setTimeout(Shell.paraApps, 50); logLine(d.ok ? 'info' : 'warn', d.ok ? 'Tor: pasta de downloads aberta' : 'Tor: não abri a pasta; ela fica em ' + d.pasta); } catch (_) {}
   }
 
   function limpar() {

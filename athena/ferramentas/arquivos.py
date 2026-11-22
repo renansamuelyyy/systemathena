@@ -296,7 +296,8 @@ def _espelha(m: dict) -> None:
         os.makedirs(d, exist_ok=True)
         nome = m.get("espelho")
         if not nome:
-            base, ext = os.path.splitext(m["nome"] if "." in m["nome"] else f"{m['nome']}.{m['ext']}")
+            limpo = re.sub(r'[\\/\x00-\x1f:*?"<>|]+', " ", str(m.get("nome") or "arquivo")).strip(" .") or "arquivo"
+            base, ext = os.path.splitext(limpo if "." in limpo else f"{limpo}.{m['ext']}")
             ext = ext or "." + m["ext"]
             nome, i = base + ext, 2
             usados = {x.get("espelho") for x in (meta(a) for a in _ids_salvos() if a != m["id"]) if x.get("espelho")}
@@ -326,7 +327,8 @@ def sincroniza_feitos() -> None:
         for aid in _ids_salvos():
             try:
                 m = meta(aid)
-                if not m.get("espelho") or not os.path.exists(os.path.join(pasta_feitos(), m["espelho"])):
+                # só os que nunca foram copiados: se o Senhor apagou um na pasta, ele não volta sozinho a cada partida
+                if not m.get("espelho"):
                     _espelha(m)
             except Exception:
                 continue

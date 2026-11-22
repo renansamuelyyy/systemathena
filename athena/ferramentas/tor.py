@@ -1347,6 +1347,11 @@ def _nome_seguro(nome: str) -> str:
 
 
 def pasta_downloads() -> str:
+    # no Athena System os downloads do Tor ficam onde o Senhor procura: Downloads/Tor (antes: escondidos nos dados da Athena)
+    if os.environ.get("ATHENA_SISTEMA") == "1":
+        d = os.path.join(os.environ.get("ATHENA_OS_CASA") or os.path.expanduser("~"), "Downloads", "Tor")
+        os.makedirs(d, exist_ok=True)
+        return d
     d = _dir("downloads")
     os.makedirs(d, exist_ok=True)
     return d
