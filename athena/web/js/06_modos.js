@@ -69,8 +69,7 @@ const athenaSphere = (function initSphere() {
   // a cada quadro pela placa de vídeo (a 144 Hz, numa placa fraca, isso deixava até a rolagem das listas travando).
   // Agora o brilho é a própria esfera reduzida a 1/4, borrada e pintada na cor do tema, numa camada logo atrás,
   // refeita a cada 2 quadros: mesma aparência, uma fração do custo.
-  const brilho = (() => {
-    if (document.body.dataset.sistema !== '1') return null;
+  const brilho = (() => {   // (no Athena System e na Athena web do Windows: o mesmo brilho)
     const g = document.createElement('canvas'); g.id = 'orb-glow'; g.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(g, canvas);
     const gx = g.getContext('2d');
@@ -534,7 +533,7 @@ const athenaSphere = (function initSphere() {
     }
     if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // (sempre: é o brilho dos pontinhos que o Senhor gosta; custa pouco)
         // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.055 * life * (window.__haloK || (document.body.dataset.sistema === '1' ? 1.3 : 1))); ctx.beginPath();
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.055 * life * (window.__haloK || 1.3)); ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] !== 255 && (BK[i] >= NB - 3 || EN[i] > 0.4)) { const r = RD[i] * (3.1 + 1.6 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); } }
       ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     }

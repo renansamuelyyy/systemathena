@@ -52,10 +52,10 @@
 // Athena System · fluidez: rolar a conversa sempre liso.
 // Enquanto o Senhor rola uma lista (conversa, notícias…), a esfera desenha a 30 quadros e deixa o processador para a rolagem.
 // Com a bateria fraca (20% ou menos, fora da tomada), ela entra sozinha no modo leve e sai quando volta para a tomada.
+// (rolagem: igual no Athena System e na Athena web do Windows)
 (() => {
-  if (document.body.dataset.sistema !== '1') return;
   let t = 0;
-  // e o brilho da esfera troca o filtro (caro a cada quadro) pela camada pronta enquanto rola; para a rolagem, o filtro volta
+  // o brilho da esfera troca o filtro (caro a cada quadro) pela camada pronta enquanto rola; para a rolagem, o filtro volta
   const esf = () => [document.getElementById('orb-canvas'), document.getElementById('orb-glow')];
   const rolou = () => {
     if (!window.__athenaRolando) esf().forEach(e => e && e.classList.add('rolando'));
@@ -64,6 +64,9 @@
   };
   document.addEventListener('scroll', rolou, { passive: true, capture: true });
   document.addEventListener('wheel', rolou, { passive: true, capture: true });
+})();
+(() => {
+  if (document.body.dataset.sistema !== '1') return;
   let autoLeve = false; try { autoLeve = localStorage.getItem('athena_lite_auto') === '1'; } catch (_) {}
   const marca = (v) => { autoLeve = v; try { localStorage.setItem('athena_lite_auto', v ? '1' : '0'); } catch (_) {} };
   async function bateria() {
