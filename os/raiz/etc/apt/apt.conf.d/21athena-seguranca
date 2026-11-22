@@ -1,0 +1,9 @@
+// Athena System: correções de segurança sozinhas (Configurações → Geral → Segurança do sistema).
+// Só as correções de segurança do Debian (o padrão do unattended-upgrades) e as do Google Chrome.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+Unattended-Upgrade::Origins-Pattern { "origin=Google LLC,suite=stable"; };
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::OnlyOnACPower "true";

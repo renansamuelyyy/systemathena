@@ -139,6 +139,12 @@ const Sistema = (() => {
   function energia(d) {
     if (!d) return;
     if (d.acao === 'cancelar') { fechaCartao(); tiraAviso(); return; }
+    if (d.acao === 'tarefas') { if (typeof Tarefas !== 'undefined') Tarefas.abrir(); return; }
+    if (d.acao === 'suspender') {   // espera a Athena terminar de falar (até 8 s) e o PC dorme
+      const fim = Date.now() + 8000;
+      const vai = () => { if (typeof Voz !== 'undefined' && Voz.falando && Date.now() < fim) return setTimeout(vai, 300); if (typeof AthenaOS !== 'undefined' && AthenaOS.suspender) AthenaOS.suspender(); };
+      setTimeout(vai, 900); return;
+    }
     if (d.agendado) { mostraAgendado(d); return; }
     if (d.acao === 'desligar' || d.acao === 'reiniciar') contagem(d.acao);
   }

@@ -1,0 +1,184 @@
+/* ---------- Athena System (fase 6): Bluetooth, notificações, suspender, gerenciador de tarefas, desinstalar ---------- */
+/* Animações só de opacity/transform (o compositor faz sozinho, liso a 144 Hz). Cores: ciano, verde #4fffb0, branco. */
+
+/* ---------- painel rápido: 8 blocos, avisos com rolagem, 4 botões de energia ---------- */
+body.os-shell #os-painel { max-height: calc(100vh - 80px); display: flex; flex-direction: column; }
+body.os-shell #os-painel:not(.vw) .osp-blocos { flex: none; }
+body.os-shell .osp-b { min-height: 58px; }
+body.os-shell #os-painel .osp-avisos { min-height: 0; flex: 1 1 auto; }
+.osp-avl { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 214px; overscroll-behavior: contain; scrollbar-width: thin; }
+.osp-av em { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.osp-av em u { text-decoration: none; font: 600 11.5px Rajdhani, sans-serif; letter-spacing: .3px; color: var(--accent); max-width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.osp-av.app i { background: #e3f3fa; }
+.osp-av small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.os-shell .osp-energia { grid-template-columns: repeat(4, minmax(0, 1fr)); flex: none; }
+body.os-shell .osp-energia button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; font-size: 13.5px; padding: 0 4px; }
+body.os-shell .osp-energia button svg { width: 17px; height: 17px; flex: none; }
+body.os-shell .osp-energia button span { line-height: 1; }
+body.os-shell .osp-energia .perigo svg { color: #ff4d6d; }
+
+/* ---------- Bluetooth (painel e Configurações) ---------- */
+.obt { display: flex; flex-direction: column; gap: 8px; font-family: Rajdhani, sans-serif; color: var(--text, #e3f3fa); }
+.obt-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.obt-est { font: 12px 'Share Tech Mono', monospace; letter-spacing: 1.5px; color: #9fb6c1; text-transform: uppercase; }
+.obt-tog { width: 46px; height: 26px; flex: none; border-radius: 99px; border: 0; padding: 0; position: relative; cursor: pointer; background: rgba(255,255,255,.1); transition: background-color .2s; }
+.obt-tog i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #6f8894; transition: transform .22s cubic-bezier(.3,1.4,.5,1), background-color .2s; }
+.obt-tog.on { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+.obt-tog.on i { transform: translate3d(20px, 0, 0); background: var(--accent); }
+.obt-tog:disabled { opacity: .6; cursor: progress; }
+.obt-par { display: block; padding: 10px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.3;
+  background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); animation: obt-entra .26s cubic-bezier(.2,.8,.2,1); }
+.obt-par[hidden] { display: none; }
+.obt-par[data-tipo="ok"] { background: rgba(79,255,176,.06); border-color: rgba(79,255,176,.35); }
+.obt-par[data-tipo="erro"] { background: rgba(255,59,59,.06); border-color: rgba(255,59,59,.38); }
+.obt-par b { color: #e3f3fa; }
+.obt-par .obt-cod { display: inline-block; font: 400 22px 'Share Tech Mono', monospace; letter-spacing: 4px; color: var(--accent); padding: 0 3px; vertical-align: -2px; }
+@keyframes obt-entra { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: none; } }
+.obt-gira { display: inline-block; vertical-align: -2px; margin-right: 9px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: obt-roda .8s linear infinite; }
+@keyframes obt-roda { to { transform: rotate(360deg); } }
+.obt-corpo { display: flex; flex-direction: column; gap: 4px; max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.obt-sec { display: flex; align-items: center; justify-content: space-between; margin: 8px 2px 2px; font: 11px 'Share Tech Mono', monospace; letter-spacing: 2.5px; color: #6f8894; }
+.obt-sec:first-child { margin-top: 2px; }
+.obt-procura { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: none; color: #e3f3fa; font: 600 13px Rajdhani, sans-serif; letter-spacing: 0; cursor: pointer; }
+.obt-procura:hover:not(:disabled) { border-color: var(--accent); }
+.obt-procura.on { color: var(--accent); cursor: default; }
+.obt-procura.on i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: obt-roda .8s linear infinite; }
+.obt-ap { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 12px; border: 1px solid transparent; transition: border-color .16s, background-color .16s, opacity .2s; }
+.obt-ap:hover { background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.07); }
+.obt-ap.on { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.obt-ap.on .osw-nome small { color: #4fffb0; }
+.obt-ap.carrega { opacity: .55; pointer-events: none; }
+.obt-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: var(--accent); background: rgba(79,216,255,.07); }
+.obt-ic svg { width: 19px; height: 19px; }
+.obt-ap .osw-nome { white-space: normal; line-height: 1.15; }
+.obt-ap .osw-nome small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.obt-bt { height: 30px; padding: 0 11px; flex: none; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: none; color: #e3f3fa; font: 600 13.5px Rajdhani, sans-serif; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.obt-bt:hover { border-color: var(--accent); }
+.obt-bt.prim { background: var(--accent); border-color: var(--accent); color: #04121a; }
+.obt-bt.prim:hover { filter: brightness(1.08); }
+.obt-x { height: 30px; min-width: 26px; flex: none; display: grid; place-items: center; padding: 0 6px; border-radius: 8px; border: 1px solid transparent; background: none; color: #6f8894; cursor: pointer; font: 600 12.5px Rajdhani, sans-serif; }
+.obt-x svg { width: 14px; height: 14px; }
+.obt-x:hover { color: #ff4d6d; border-color: rgba(255,77,109,.35); }
+.obt-x.arm { color: #ff4d6d; border-color: rgba(255,77,109,.5); background: rgba(255,0,0,.08); }
+.obt-nada { padding: 8px 12px; font-size: 13.5px; color: #9fb6c1; }
+.obt .osw-vazio button.obt-liga { margin-left: 8px; height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--accent); background: none; color: #e3f3fa; cursor: pointer; font: 600 13px Rajdhani, sans-serif; }
+#os-painel .osp-bt-caixa { min-height: 120px; }
+
+/* ---------- grade: botão direito num programa do Senhor ---------- */
+#osg-menu { position: fixed; z-index: 97; min-width: 190px; padding: 6px; border-radius: 14px; box-sizing: border-box; font-family: Rajdhani, sans-serif;
+  background: #080f15; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  opacity: 0; pointer-events: none; transform: translate3d(0, -4px, 0) scale(.98); transform-origin: top left; transition: opacity .14s ease, transform .18s cubic-bezier(.2,.8,.2,1); }
+#osg-menu.on { opacity: 1; pointer-events: auto; transform: none; }
+#osg-menu .osgm-t { padding: 6px 10px 6px; font: 11px 'Share Tech Mono', monospace; letter-spacing: 2px; color: #6f8894; text-transform: uppercase; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#osg-menu button { display: flex; align-items: center; gap: 11px; width: 100%; height: 38px; padding: 0 10px; border-radius: 9px; border: 0; background: none; color: #e3f3fa; cursor: pointer; font: 600 15px Rajdhani, sans-serif; text-align: left; }
+#osg-menu button svg { width: 17px; height: 17px; color: var(--accent); }
+#osg-menu button:hover, #osg-menu button:focus-visible { background: rgba(255,255,255,.05); outline: none; }
+#osg-menu button.perigo { color: #ff4d6d; }
+#osg-menu button.perigo svg { color: #ff4d6d; }
+#osg-menu button.perigo:hover { background: rgba(255,0,0,.08); }
+
+/* ---------- confirmar desinstalar ---------- */
+.osd-conf { position: fixed; inset: 0; z-index: 97; display: grid; place-items: center; font-family: Rajdhani, sans-serif; color: #e3f3fa; opacity: 0; transition: opacity .2s ease; }
+.osd-conf.on { opacity: 1; }
+.osdc-fundo { position: absolute; inset: 0; background: rgba(2,5,8,.6); }
+.osdc-win { position: relative; width: min(440px, calc(100vw - 40px)); box-sizing: border-box; padding: 26px 26px 22px; border-radius: 22px; text-align: center;
+  background: #091017; border: 1px solid rgba(79,216,255,.22); box-shadow: 0 40px 100px rgba(0,0,0,.7);
+  transform: translate3d(0, 12px, 0) scale(.98); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.osd-conf.on .osdc-win { transform: none; }
+.osdc-ic { width: 54px; height: 54px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 16px; color: var(--accent); background: rgba(79,216,255,.08); border: 1px solid rgba(79,216,255,.25); }
+.osdc-ic.perigo { color: #ff4d6d; background: rgba(255,0,0,.07); border-color: rgba(255,77,109,.35); }
+.osdc-ic svg { width: 26px; height: 26px; }
+.osdc-win h2 { margin: 0 0 8px; font: 700 22px Rajdhani, sans-serif; }
+.osdc-win p { margin: 0 0 18px; font-size: 15.5px; line-height: 1.4; color: #9fb6c1; }
+.osdc-win p b { color: #e3f3fa; }
+.osdc-win p small { font-size: 13.5px; color: #6f8894; }
+.osdc-bts { display: flex; gap: 10px; justify-content: center; }
+.osdc-bts[hidden] { display: none; }
+.osdc-bts button { flex: 1; height: 42px; border-radius: 11px; font: 700 15.5px Rajdhani, sans-serif; cursor: pointer; border: 1px solid rgba(255,255,255,.14); background: none; color: #e3f3fa; }
+.osdc-bts button:hover { border-color: var(--accent); }
+.osdc-bts .osdc-sim { background: rgba(255,0,0,.12); border-color: rgba(255,0,0,.5); color: #ff4d6d; }
+.osdc-bts .osdc-sim:hover { background: rgba(255,0,0,.2); border-color: #ff4d6d; }
+.osdc-bts .osdc-ok { background: var(--accent); border-color: var(--accent); color: #04121a; flex: none; padding: 0 30px; }
+.osdc-prog { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 4px; }
+.osdc-prog[hidden] { display: none; }
+.osdc-barra { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.osdc-barra i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.osdc-tx { font: 12.5px 'Share Tech Mono', monospace; color: #9fb6c1; }
+.osd-conf.feito .osdc-barra i { background: #4fffb0; }
+.osd-conf.feito .osdc-ic { color: #4fffb0; background: rgba(79,255,176,.08); border-color: rgba(79,255,176,.35); }
+.osd-conf.erro .osdc-tx { color: #ff4d6d; }
+
+/* ---------- gerenciador de tarefas ---------- */
+#os-tarefas { position: fixed; inset: 0; z-index: 94; display: grid; place-items: center; visibility: hidden; opacity: 0;
+  transition: opacity .22s ease, visibility 0s linear .22s; font-family: Rajdhani, sans-serif; color: #e3f3fa; }
+#os-tarefas.on { visibility: visible; opacity: 1; transition: opacity .22s ease; }
+.ost-fundo { position: absolute; inset: 0; background: rgba(2,5,8,.55); }
+.ost-win { position: relative; width: min(860px, calc(100vw - 48px)); height: min(640px, calc(100vh - 48px)); box-sizing: border-box; padding: 22px 24px 16px;
+  display: flex; flex-direction: column; border-radius: 22px; background: #091017; border: 1px solid rgba(79,216,255,.22); box-shadow: 0 40px 100px rgba(0,0,0,.7);
+  transform: translate3d(0, 14px, 0) scale(.985); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+#os-tarefas.on .ost-win { transform: none; }
+.ost-cab { display: flex; align-items: center; gap: 14px; }
+.ost-cab > div { flex: 1; }
+.ost-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; color: var(--accent); background: rgba(79,216,255,.08); border: 1px solid rgba(79,216,255,.22); }
+.ost-crumb { font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2.5px; color: #6f8894; }
+.ost-cab h1 { margin: 0; font: 700 24px Rajdhani, sans-serif; line-height: 1.1; }
+.ost-dica { font: 12px 'Share Tech Mono', monospace; color: #6f8894; padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,.08); }
+.ost-fecha { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: none; color: #9fb6c1; cursor: pointer; }
+.ost-fecha:hover { color: #e3f3fa; border-color: var(--accent); }
+.ost-medidores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 14px; }
+.ost-m { display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: rgba(79,216,255,.04); border: 1px solid rgba(79,216,255,.14); }
+.ost-m > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ost-m-ic { color: var(--accent); padding-top: 2px; }
+.ost-m small { font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: #6f8894; }
+.ost-m b { font: 700 21px Rajdhani, sans-serif; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ost-m em { font-style: normal; font-size: 13px; color: #9fb6c1; }
+.ost-barra { height: 5px; margin: 3px 0 1px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.ost-barra i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .6s cubic-bezier(.2,.8,.2,1), background-color .3s; }
+.ost-barra i.quente { background: #ff4d6d; }
+.ost-tab-cab, .ost-l { display: grid; grid-template-columns: minmax(0, 1fr) 150px 140px 128px; align-items: center; gap: 12px; }
+.ost-tab-cab { padding: 0 12px 6px; font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: #6f8894; border-bottom: 1px solid rgba(255,255,255,.06); }
+.ost-lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 2px 4px; scrollbar-width: thin; }
+.ost-l { min-height: 52px; padding: 4px 10px; border-radius: 12px; border: 1px solid transparent; transition: background-color .15s, border-color .15s; }
+.ost-l:hover { background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.06); }
+.ost-l.sis { opacity: .78; }
+.ost-nome { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ost-nome > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ost-nome b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ost-nome small { font-size: 12.5px; color: #9fb6c1; }
+.ost-av { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; font: 700 16px Orbitron, sans-serif; color: var(--accent);
+  background: rgba(79,216,255,.08); border: 1px solid rgba(79,216,255,.2); }
+.ost-av.sis { color: #9fb6c1; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+.ost-num { display: flex; align-items: center; gap: 10px; }
+.ost-num b { font: 600 14px 'Share Tech Mono', monospace; font-weight: 400; min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+.ost-mini { flex: 1; height: 5px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; }
+.ost-mini i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.ost-mini.m i { background: #4fffb0; }
+.ost-num.morno b { color: #e3f3fa; }
+.ost-num.quente b { color: #ff4d6d; }
+.ost-num.quente .ost-mini i { background: #ff4d6d; }
+.ost-mata { justify-self: end; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,77,109,.35); background: none; color: #ff8aa0; font: 600 13.5px Rajdhani, sans-serif; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
+.ost-mata:hover { border-color: #ff4d6d; color: #ff4d6d; background: rgba(255,0,0,.06); }
+.ost-mata.arm { background: rgba(255,0,0,.14); border-color: #ff4d6d; color: #ff4d6d; }
+.ost-prot { justify-self: end; margin-right: 10px; color: #6f8894; display: grid; place-items: center; }
+.ost-sec { margin: 12px 12px 4px; font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 2px; color: #6f8894; }
+.ost-vazio { padding: 22px 12px; color: #9fb6c1; font-size: 15px; }
+.ost-pe { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; color: #6f8894; }
+.ost-msg { font-weight: 600; color: #9fb6c1; }
+.ost-msg[data-tipo="ok"] { color: #4fffb0; }
+.ost-msg[data-tipo="erro"] { color: #ff4d6d; }
+@media (max-width: 760px) { .ost-tab-cab, .ost-l { grid-template-columns: minmax(0, 1fr) 110px 110px 116px; } .ost-dica { display: none; } }
+
+/* ---------- Configurações: programas instalados, atalho do gerenciador, Bluetooth ---------- */
+#os-cfg .cfg-prog-l { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,.05); }
+#os-cfg .cfg-prog-l:last-of-type { border-bottom: 0; }
+#os-cfg .cfg-prog-l .cfg-tx { flex: 1; min-width: 0; }
+#os-cfg .cfg-prog-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: rgba(79,216,255,.07); border: 1px solid rgba(79,216,255,.16);
+  font: 700 15px Orbitron, sans-serif; color: var(--cfg-ac); overflow: hidden; }
+#os-cfg .cfg-prog-ic img { width: 26px; height: 26px; object-fit: contain; }
+#os-cfg .cfg-prog-l .cfg-bt { display: inline-flex; align-items: center; gap: 7px; }
+#os-cfg .cfg-kbd { font: 12px 'Share Tech Mono', monospace; color: var(--cfg-fr); padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,.08); margin-right: 10px; }
+#os-cfg .cfg-bt-lista { padding: 4px 2px 6px; }
+#os-cfg .cfg-bt-lista .obt-corpo { max-height: none; }
+#os-cfg .cfg-bt-lista .obt-tog { cursor: pointer; }
+#os-cfg .obt-procura, #os-cfg .obt-bt, #os-cfg .obt-x, #os-cfg .obt-liga { font-family: Rajdhani, sans-serif; }

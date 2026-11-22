@@ -26,6 +26,8 @@ atalhos = {"W-a": "wmctrl -x -a AthenaSystem", "W-b": "firefox-esr", "W-t": "lxt
            "XF86AudioMicMute": "athena-tecla mic", "XF86MonBrightnessDown": "athena-tecla brilho-", "XF86MonBrightnessUp": "athena-tecla brilho+",
            "XF86TouchpadToggle": "athena-tecla touchpad", "XF86Display": "athena-tecla telas", "W-p": "athena-tecla telas",
            "A-F4": "athena-fechar",   # fecha o app da frente; a Athena não fecha
+           "C-S-Escape": "athena-tecla tarefas",   # gerenciador de tarefas (o que gasta o PC, forçar fechar)
+           "W-n": "athena-tecla avisos", "XF86Bluetooth": "athena-tecla bluetooth",
            "W-l": "athena-tecla bloquear", "XF86ScreenSaver": "athena-tecla bloquear", "XF86Launch1": "athena-tecla athena",
            "C-A-w": "lxterminal --title=Wi-Fi --geometry=90x28 -e nmtui-connect"}
 for k in atalhos:

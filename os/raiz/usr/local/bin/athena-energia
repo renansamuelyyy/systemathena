@@ -1,0 +1,15 @@
+#!/bin/sh
+# Athena System: o que fazer ao fechar a tampa do notebook (Configurações → Geral → Energia e tampa).
+# Roda como root (sudoers: só estas três opções).
+case "${1:-} ${2:-}" in
+  "tampa suspender") V=suspend ;;
+  "tampa bloquear")  V=lock ;;
+  "tampa nada")      V=ignore ;;
+  *) echo "uso: athena-energia tampa suspender|bloquear|nada" >&2; exit 2 ;;
+esac
+mkdir -p /etc/systemd/logind.conf.d
+printf '# Athena System: Configurações → Geral → Energia e tampa\n[Login]\nHandleLidSwitch=%s\nHandleLidSwitchExternalPower=%s\nHandleLidSwitchDocked=ignore\n' "$V" "$V" \
+  > /etc/systemd/logind.conf.d/50-athena-tampa.conf
+chmod 644 /etc/systemd/logind.conf.d/50-athena-tampa.conf
+systemctl kill -s HUP systemd-logind 2>/dev/null || true   # o logind relê a configuração sem derrubar a sessão
+exit 0

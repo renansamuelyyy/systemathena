@@ -5,3 +5,8 @@ ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-extra office, /usr/local
 # Configurações → Geral: atualizar (o script baixa só do repositório oficial e confere o sha256) e voltar ao Windows
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-atualizar, /usr/local/bin/athena-atualizar --voltar
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-windows
+# Configurações → Geral (fase 6): correções de segurança, desinstalar o que o Senhor instalou (o script recusa tudo
+# que veio no sistema) e o que fazer ao fechar a tampa
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-seguranca agora, /usr/local/bin/athena-seguranca auto on, /usr/local/bin/athena-seguranca auto off
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-desinstalar *
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-energia tampa suspender, /usr/local/bin/athena-energia tampa bloquear, /usr/local/bin/athena-energia tampa nada

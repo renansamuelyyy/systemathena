@@ -74,6 +74,7 @@ import arquivos
 import sistema
 import athena_os
 import ajustes_os
+import servicos_os
 import arquivos_formatos
 import threading
 import queue
@@ -1613,6 +1614,20 @@ def _executa_sistema(c: dict) -> dict:
     if not sistema.ativo():
         out["resumo"] = "isso só funciona no Athena System (a Athena instalada no pendrive). Aqui no Windows eu não desligo o PC. Diga isso ao Senhor."
         return out
+    if acao == "suspender":
+        out.update(ok=True, payload={"sistema_energia": {"acao": "suspender"}},
+                   resumo="o PC vai suspender assim que você terminar de falar (bloqueia antes, se houver senha). Diga isso ao Senhor em uma frase curta.")
+        out["events"].append({"type": "info", "msg": "pedido para suspender o PC"})
+        return out
+    if acao == "tarefas":
+        info = servicos_os.tarefas()
+        top = [g for g in info.get("grupos", []) if not g.get("sistema")][:4]
+        resumo = "; ".join(f"{g['nome']}: {g['cpu']}% do processador, {g['mb']} MB" for g in top) or "nenhum app pesado aberto"
+        out.update(ok=True, payload={"sistema_energia": {"acao": "tarefas"}},
+                   resumo=f"abri o gerenciador de tarefas na tela. Processador em {info.get('cpu')}%, memória {info.get('ram_usada')} de "
+                          f"{info.get('ram_total')} GB. Os que mais gastam agora: {resumo}. Diga o que está pesando e que dá para forçar fechar ali.")
+        out["events"].append({"type": "info", "msg": "gerenciador de tarefas aberto"})
+        return out
     nome = "desligar" if acao == "desligar" else "reiniciar"
     if acao in ("desligar", "reiniciar") and minutos == 0:
         out.update(ok=True, payload={"sistema_energia": {"acao": acao, "minutos": 0}},
@@ -1801,7 +1816,9 @@ def api_os_anexar():
         with _ANEXOS_OS_TRAVA:
             itens = [x for x in _ANEXOS_OS if time.time() - x["t"] < 120]
             _ANEXOS_OS.clear()
-        return jsonify({"ok": True, "anexos": [x["a"] for x in itens], "bloqueado": athena_os.bloqueado()})   # bloqueado: tecla Win+L
+        bloq = athena_os.bloqueado()
+        return jsonify({"ok": True, "anexos": [x["a"] for x in itens], "bloqueado": bloq,   # bloqueado: tecla Win+L
+                        "pedidos": [] if bloq else servicos_os.pedidos()})                 # Ctrl+Shift+Esc e outras teclas do sistema
     b, err = _os_json()                              # só JSON (um site não consegue mandar isto) e só com a Athena destravada
     if err or _os_travado():
         return err or _os_travado()
@@ -2063,6 +2080,108 @@ def api_os_bloquear():
 def api_os_destravar():
     b, err = _os_json()
     return err or jsonify(athena_os.destravar(str(b.get("senha") or "")))
+
+
+# ---------------------------------------------------------------- Athena System · fase 6: o que faltava de sistema operacional
+# (notificações dos apps, Bluetooth, correções de segurança, desinstalar, suspender e tampa, gerenciador de tarefas)
+def _os_livre():
+    """Pedido de dentro da sessão: fora do Athena System ou com a tela bloqueada, não."""
+    b, err = _os_json()
+    if err:
+        return None, err
+    t = _os_travado()
+    return (None, t) if t else (b, None)
+
+
+@app.route("/api/os/notificacoes", methods=["GET", "POST"])
+def api_os_notificacoes():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.notificacoes())
+    acao = str(b.get("acao") or "")
+    if acao == "nao_perturbe":
+        return jsonify(servicos_os.nao_perturbe(bool(b.get("on"))))
+    if acao == "limpar":
+        return jsonify(servicos_os.limpar_notificacoes())
+    return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
+@app.route("/api/os/bluetooth", methods=["GET", "POST"])
+def api_os_bluetooth():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.bluetooth())
+    acao = str(b.get("acao") or "")
+    if acao == "ligar":
+        return jsonify(servicos_os.bt_ligar(bool(b.get("on"))))
+    if acao == "procurar":
+        return jsonify(servicos_os.bt_procurar())
+    return jsonify(servicos_os.bt_acao(acao, str(b.get("mac") or "")))
+
+
+@app.route("/api/os/seguranca", methods=["GET", "POST"])
+def api_os_seguranca():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.seguranca())
+    return jsonify(servicos_os.seguranca_acao(str(b.get("acao") or ""), b.get("on")))
+
+
+@app.route("/api/os/programas", methods=["GET", "POST"])
+def api_os_programas():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.programas())
+    if b.get("acao") == "desinstalar":
+        return jsonify(servicos_os.desinstalar(str(b.get("id") or "")))
+    return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
+@app.route("/api/os/energia", methods=["GET", "POST"])
+def api_os_energia():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.energia())
+    acao = str(b.get("acao") or "")
+    if acao == "suspender":
+        return jsonify(servicos_os.suspender())
+    if acao == "tampa":
+        return jsonify(servicos_os.mudar_tampa(str(b.get("v") or "")))
+    return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
+@app.route("/api/os/tarefas", methods=["GET", "POST"])
+def api_os_tarefas():
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(servicos_os.tarefas())
+    if b.get("acao") == "fechar":
+        return jsonify(servicos_os.forcar_fechar(str(b.get("id") or "")))
+    return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
+@app.route("/api/os/tecla", methods=["POST"])
+def api_os_tecla():
+    """athena-tecla (atalhos do Openbox): Ctrl+Shift+Esc abre o gerenciador de tarefas na tela da Athena."""
+    b, err = _os_livre()
+    if err:
+        return err
+    r = servicos_os.pedir(str(b.get("k") or ""))
+    if r.get("ok") and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
+        athena_os.camada(True)
+    return jsonify(r)
 
 
 # ---------------------------------------------------------------- Athena System · fase 4: Configurações

@@ -109,6 +109,12 @@
       const r = await (await fetch('/api/os/anexar')).json();
       // bloqueada por fora (tecla Win+L / Fn+F9): mostra a tela de bloqueio
       if (r && r.bloqueado && typeof AthenaOS !== 'undefined' && AthenaOS.travar && !(AthenaOS.estado && AthenaOS.estado.bloqueado)) AthenaOS.travar();
+      // teclas do sistema que pedem algo à tela (Ctrl+Shift+Esc → gerenciador de tarefas)
+      for (const k of (r && r.pedidos) || []) {
+        if (k === 'tarefas' && typeof Tarefas !== 'undefined') Tarefas.aberta ? Tarefas.fechar() : Tarefas.abrir();
+        else if (k === 'bluetooth' && typeof AthenaOS !== 'undefined' && AthenaOS.abre) { if (typeof Shell !== 'undefined' && Shell.paraAthena) Shell.paraAthena(); AthenaOS.abre('bluetooth'); }
+        else if (k === 'notificacoes' && typeof AthenaOS !== 'undefined' && AthenaOS.abre) { if (typeof Shell !== 'undefined' && Shell.paraAthena) Shell.paraAthena(); AthenaOS.abre(); }
+      }
       const novos = (r && r.anexos) || [];
       if (!novos.length) return;
       for (const a of novos) { pending.push({ key: Math.random(), ...a, loading: false }); logLine('ok', 'anexo pronto: ' + a.name); }

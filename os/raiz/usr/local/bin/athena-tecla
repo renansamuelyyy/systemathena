@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Athena OS: as teclas especiais do notebook (volume, brilho, touchpad, bloquear, telas).
+# Athena OS: as teclas especiais do notebook (volume, brilho, touchpad, bloquear, telas) e os atalhos do sistema
+# que pedem algo à tela da Athena (Ctrl+Shift+Esc = gerenciador de tarefas, Win+N = avisos, tecla do Bluetooth).
+porta() { P="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r"'"'")"; echo "${P:-8080}"; }
+pede() { curl -s -m 5 -X POST -H 'Content-Type: application/json' --data "$1" "http://127.0.0.1:$(porta)$2"; }
 case "$1" in
   mudo)        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
   vol-)        wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;
@@ -13,8 +16,14 @@ case "$1" in
     [ -n "$ID" ] || exit 0
     if [ "$(xinput list-props "$ID" | awk -F: '/Device Enabled/{gsub(/[ \t]/,"",$2);print $2}')" = "1" ]; then xinput disable "$ID"; else xinput enable "$ID"; fi ;;
   bloquear)    # a tela de bloqueio da Athena (precisa da senha do sistema definida nos Ajustes)
-    PORTA="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r"'"'")"
-    curl -s -m 5 -X POST -H 'Content-Type: application/json' --data '{}' "http://127.0.0.1:${PORTA:-8080}/api/os/bloquear" >/dev/null ;;
+    pede '{}' /api/os/bloquear >/dev/null ;;
+  bloquear-sono)   # xss-lock: antes do PC dormir (tampa, tecla de dormir, Suspender) a tela de bloqueio entra primeiro
+    curl -s -m 3 "http://127.0.0.1:$(porta)/api/os/estado" | grep -qE '"bloqueado": ?true' && exit 0   # já bloqueada (o Suspender da Athena)
+    R="$(pede '{}' /api/os/bloquear)"
+    case "$R" in *'"ok": true'*|*'"ok":true'*) sleep 1.8 ;; esac ;;   # tempo de a tela de bloqueio aparecer antes de apagar
+  tarefas)     pede '{"k":"tarefas"}' /api/os/tecla >/dev/null ;;
+  bluetooth)   pede '{"k":"bluetooth"}' /api/os/tecla >/dev/null ;;
+  avisos)      pede '{"k":"notificacoes"}' /api/os/tecla >/dev/null ;;
   telas)       # segunda tela, projetor, TV pelo HDMI
     command -v arandr >/dev/null && exec arandr ;;
   athena)      wmctrl -x -a AthenaSystem ;;

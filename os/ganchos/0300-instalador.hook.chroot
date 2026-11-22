@@ -22,6 +22,19 @@ s = re.sub(r"^(\s*)- umount\s*$", r"\1- shellprocess@athena\n\1- umount", s, cou
 open(p, "w").write(s)
 PY
 grep -q 'shellprocess@athena' $C/settings.conf || { echo "não consegui pôr o passo da Athena"; cat $C/settings.conf; exit 1; }
+# o usuário criado na instalação entra no grupo do Bluetooth (fone, caixa de som, mouse pelo painel da Athena)
+if [ -f $C/modules/users.conf ] && ! grep -qE '^\s*-\s*bluetooth\s*$' $C/modules/users.conf; then
+  python3 - <<'PY' || true
+import re
+p = "/etc/calamares/modules/users.conf"
+s = open(p).read()
+m = re.search(r"^defaultGroups:\s*\n((?:\s+-.*\n)+)", s, re.M)
+if m:
+    ind = re.match(r"(\s+)-", m.group(1)).group(1)
+    s = s[:m.end()] + f"{ind}- bluetooth\n" + s[m.end():]
+    open(p, "w").write(s)
+PY
+fi
 # login automático na Athena depois de instalar
 if [ -f $C/modules/users.conf ]; then
   grep -q '^doAutologin' $C/modules/users.conf && sed -i 's/^doAutologin:.*/doAutologin: true/' $C/modules/users.conf || echo 'doAutologin: true' >> $C/modules/users.conf

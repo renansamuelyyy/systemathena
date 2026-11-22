@@ -18,3 +18,11 @@ picom
 webp-pixbuf-loader libavif-gdk-pixbuf heif-gdk-pixbuf poppler-utils mupdf
 # janelinhas de pergunta com o tema da Athena (instalar LibreOffice, programa do Windows, AppImage, fonte)
 yad
+# avisos dos apps (Discord, Telegram, downloads…) com a cara da Athena, e notify-send para os scripts
+dunst libnotify-bin
+# Bluetooth: fone, caixa de som, mouse, teclado, controle (o som vai para o fone sozinho pelo PipeWire)
+bluez libspa-0.2-bluetooth rfkill
+# correções de segurança do Debian e do Chrome sozinhas (Configurações → Geral → Segurança do sistema)
+unattended-upgrades
+# a tela de bloqueio entra antes de o PC dormir (tampa, tecla de dormir, Suspender)
+xss-lock

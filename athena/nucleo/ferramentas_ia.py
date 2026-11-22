@@ -67,10 +67,13 @@ g. Captcha, fila anti-DDoS, login ou qualquer formulário: quem preenche é o Se
 h. Download: diga que o cartão de confirmação está na tela. NUNCA diga que já baixou: só o Senhor confirma."""
 
 BLOCO_SISTEMA = """## Athena System: você É o sistema do PC (Linux no pendrive)
-- sistema {"acao": "desligar"|"reiniciar"|"cancelar", "minutos": 0} — desliga ou reinicia o PC. minutos 0 = agora (a tela mostra
-  uma contagem de 10 s com Cancelar); minutos N = agenda para daqui a N minutos; cancelar = desfaz o agendado.
+- sistema {"acao": "desligar"|"reiniciar"|"suspender"|"tarefas"|"cancelar", "minutos": 0} — desliga, reinicia ou suspende o PC.
+  minutos 0 = agora (desligar/reiniciar: a tela mostra uma contagem de 10 s com Cancelar); minutos N = agenda para daqui a
+  N minutos; cancelar = desfaz o agendado. suspender = o PC dorme (bloqueia antes, se houver senha). tarefas = abre o
+  gerenciador de tarefas (o que está gastando processador e memória, e forçar fechar um app travado).
 - Sites que você abre (@@abrir) vão para o Firefox, numa janela ao lado. Programas do PC ainda não.
-Use @@sistema só quando o Senhor PEDE para desligar/reiniciar ("desliga o PC", "reinicia daqui a 10 minutos"). Converter horas: 1 h = 60."""
+Use @@sistema só quando o Senhor PEDE ("desliga o PC", "reinicia daqui a 10 minutos", "suspende", "o que está deixando o PC lento?",
+"fecha o app travado"). Converter horas: 1 h = 60."""
 
 FALA = """## Sua voz
 O Senhor está OUVINDO. A sua resposta SEMPRE começa pela linha `@@fala`, com o que você DIZ a ele em voz alta:
@@ -233,6 +236,8 @@ def canonico(nome: str, args: dict, texto_usuario: str = "") -> dict | None:
         acao = str(a.get("acao") or "").strip().lower()
         acao = ("desligar" if acao.startswith(("deslig", "deslg", "deslog", "power", "shut")) else
                 "reiniciar" if acao.startswith(("reinic", "reboot", "restart")) else
+                "suspender" if acao.startswith(("suspen", "dorm", "sleep", "hiberna")) else
+                "tarefas" if acao.startswith(("tarefa", "gerenciador", "task", "processo")) else
                 "cancelar" if acao.startswith(("cancel", "desfaz", "para")) else "")
         try:
             minutos = max(0, min(int(float(a.get("minutos") or 0)), 24 * 60))
@@ -240,7 +245,10 @@ def canonico(nome: str, args: dict, texto_usuario: str = "") -> dict | None:
             minutos = 0
         if not acao:
             return None
-        nome_acao = {"desligar": "desligar o PC", "reiniciar": "reiniciar o PC", "cancelar": "cancelar o desligamento"}[acao]
+        nome_acao = {"desligar": "desligar o PC", "reiniciar": "reiniciar o PC", "cancelar": "cancelar o desligamento",
+                     "suspender": "suspender o PC", "tarefas": "abrir o gerenciador de tarefas"}[acao]
+        if acao in ("suspender", "tarefas"):
+            minutos = 0
         return {"tool": "sistema", "canonical": "", "label": nome_acao + (f" daqui a {minutos} min" if minutos and acao != "cancelar" else ""),
                 "args": {"acao": acao, "minutos": 0 if acao == "cancelar" else minutos}}
     if nome == "tor_baixar":

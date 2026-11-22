@@ -36,7 +36,10 @@ const Cfg = (() => {
     mascara: 'M3 10c3-2 15-2 18 0-1 5-4 6-6 4-1-1-2-1-3 0-2 2-5 1-6-4zM8 11h.01M16 11h.01', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     mao: 'M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-1.5-3a1.5 1.5 0 0 1 2.6-1.5L8 15',
     ok: 'M5 12l5 5L20 7', x: 'M6 6l12 12M18 6 6 18', mais: 'M12 5v14M5 12h14', arrasta: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
-    pasta: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', setaB: 'M12 4v12M6 10l6 6 6-6M5 20h14', voltar: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+    pasta: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+    sino: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0', bt: 'm7 7 10 10-5 4V3l5 4L7 17',
+    caixa: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', lixo: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    tarefas: 'M3 4h18v14H3zM7 14l3-4 3 2 4-5M8 21h8', setaB: 'M12 4v12M6 10l6 6 6-6M5 20h14', voltar: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
   };
   const ic = (k, w) => sv(I[k] || I.eng, w);
   const CHEV = (cor = '#4b6470', rot = false) => `<svg class="cfg-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="${rot ? 'transform:rotate(90deg)' : ''}" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
@@ -93,7 +96,7 @@ const Cfg = (() => {
   </section>`;
   document.body.appendChild(raiz);
   const GRUPOS = [
-    ['SISTEMA', [['geral', 'Geral'], ['rede', 'Wi-Fi e rede']]],
+    ['SISTEMA', [['geral', 'Geral'], ['rede', 'Rede e Bluetooth']]],
     ['ATHENA', [['personalidade', 'Personalidade'], ['voz', 'Voz'], ['ia', 'IA e chaves'], ['aparencia', 'Aparência']]],
     ['MUNDO', [['mundo', 'Mundo e globo'], ['midia', 'Música e imagens']]],
     ['PRIVACIDADE', [['memoria', 'Memória'], ['privacidade', 'Tor e anônimo'], ['seguranca', 'Segurança']]],
@@ -113,7 +116,10 @@ const Cfg = (() => {
   const BUSCA = [
     ['geral', 'Atualizar a Athena', 'atu', 'versão nova github chave'], ['geral', 'Armazenamento', 'arm', 'disco espaço gb'], ['geral', 'Volume', 'som', 'som'], ['geral', 'Brilho', 'som', 'tela'],
     ['geral', 'Backup da memória', 'atu', 'cópia'], ['geral', 'Cidade', 'data', 'clima onde moro'], ['geral', 'Teclado', 'data', 'abnt2 idioma'], ['geral', 'Desligar e reiniciar', '', 'energia'],
-    ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
+    ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Bluetooth', 'bt', 'fone caixa de som mouse teclado controle parear'],
+    ['geral', 'Segurança do sistema', 'seg', 'atualizações de segurança debian correções unattended'], ['geral', 'Programas instalados', 'prog', 'desinstalar remover apagar programa opera discord steam'],
+    ['geral', 'Notificações dos apps', 'noti', 'não perturbe avisos discord telegram'], ['geral', 'Energia e tampa', 'ene', 'suspender dormir tampa notebook'],
+    ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
     ['personalidade', 'Modo Bom, Médio e Evil', '', 'personalidade jeito'], ['personalidade', 'Quanto ela puxa conversa', 'puxa', 'tagarela quieta'], ['personalidade', 'Horário de silêncio', 'sil', 'noite'],
     ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
@@ -145,6 +151,7 @@ const Cfg = (() => {
     if (!aberta) return;
     clearTimeout(P.zz); if (P.dormiu && typeof athenaSphere !== 'undefined') { athenaSphere.sleep(false); P.dormiu = false; }
     aberta = false; raiz.classList.remove('on'); devolve();
+    if (P.btLista) { P.btLista.parar(); P.btLista = null; }
     clearInterval(P.tick); P.tick = 0;
     window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));
   }
@@ -176,6 +183,7 @@ const Cfg = (() => {
 
   async function vai(pag, linhaId) {
     devolve(); clearInterval(P.tick); P.tick = 0;
+    if (P.btLista) { P.btLista.parar(); P.btLista = null; }
     const mudou = pag !== P.pag; P.pag = pag;
     if (mudou || !P.abertas.__pag || P.abertas.__pag !== pag) P.abertas = { __pag: pag, ...(PAGS[pag].abertas || {}) };
     if (linhaId) P.abertas[linhaId] = true;
@@ -230,13 +238,70 @@ const Cfg = (() => {
   };
   const avisa = (t, erro) => { try { logLine(erro ? 'err' : 'warn', t); } catch (_) {} };
 
+  // ---------------------------------------------------------------- linhas novas (fase 6) do Geral
+  const mb = (m) => m == null ? '' : m >= 1024 ? (m / 1024).toFixed(1).replace('.', ',') + ' GB' : m + ' MB';
+  function linhaSeg() {
+    const d = P.dados.seg || {};
+    if (!d.ok) return '';
+    const contando = d.pendentes == null && !d.ao_vivo;
+    const pend = (d.pendentes || []).length;
+    let s = d.ao_vivo ? 'no pendrive não precisa: cada ISO novo já vem em dia' : d.auto ? 'as correções do Debian e do Chrome entram sozinhas' : 'desligado: o Senhor instala quando quiser';
+    if (d.ultima && !d.ao_vivo) s += ' · última vez ' + quando(d.ultima);
+    const dir = val(d.ao_vivo ? 'No pendrive' : d.rodando ? 'Instalando…' : d.reiniciar ? 'Reiniciar' : contando ? 'Conferindo…' : pend ? `${pend} pendente${pend > 1 ? 's' : ''}` : 'Em dia');
+    const prog = d.rodando ? `<div class="cfg-campo"><span class="cfg-campo-t">${h(d.texto || 'Instalando…')}</span><span class="cfg-prog"><i style="transform:scaleX(${(d.progresso || 0) / 100})"></i></span></div>` : '';
+    const exp = d.ao_vivo ? '<div class="cfg-ajuda">Rodando do pendrive, nada fica gravado: as correções entram quando o Senhor instala o Athena System no SSD (ou baixa um ISO novo).</div>' : `
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Instalar as correções de segurança sozinho</b><small>uma vez por dia, só na tomada · nada muda de jeito, só fecha brechas</small></span>${tog('seg-auto', d.auto, 'Instalar correções sozinho')}</div>
+      ${prog}
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">${contando ? 'Conferindo se há correções…' : pend ? `${pend} correç${pend > 1 ? 'ões' : 'ão'} esperando` : 'Nenhuma correção esperando'}</b><small>${contando ? 'leva uns segundos' : pend ? h(d.pendentes.slice(0, 6).join(', ')) + (pend > 6 ? '…' : '') : 'o sistema está em dia'}</small></span>${d.rodando ? '' : bt(pend ? 'Instalar agora' : 'Procurar agora', 'seg-agora', pend ? 'prim' : '')}</div>
+      ${d.reiniciar ? `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Falta reiniciar</b><small>algumas correções (como a do kernel) só valem depois de reiniciar</small></span>${bt('Reiniciar agora', 'seg-rein')}</div>` : ''}
+      ${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}`;
+    return linha({ id: 'seg', ic: 'escudo', t: 'Segurança do sistema', s, dir, exp });
+  }
+  function linhaProg() {
+    const d = P.dados.prog || {};
+    if (!d.ok) return '';
+    const l = d.lista || [];
+    const itens = l.map(p => `<div class="cfg-prog-l"><span class="cfg-prog-ic">${p.app ? `<img src="/api/os/icone?id=${encodeURIComponent(p.app)}" alt="" draggable="false" loading="lazy" data-ini="${h(p.nome.charAt(0).toUpperCase())}">` : h(p.nome.charAt(0).toUpperCase())}</span>
+        <span class="cfg-tx"><b class="m">${h(p.nome)}</b><small>${[p.mb ? mb(p.mb) : '', p.tipo === 'flatpak' ? 'Flatpak' : p.tipo === 'local' ? 'atalho do usuário' : '', p.detalhe ? h(p.detalhe) : ''].filter(Boolean).join(' · ')}</small></span>
+        <button type="button" class="cfg-bt perigo" data-a="prog-tira" data-id="${h(p.id)}">${ic('lixo', 16)}Desinstalar</button></div>`).join('');
+    return linha({ id: 'prog', ic: 'caixa', t: 'Programas instalados', s: l.length ? `${l.length} programa${l.length > 1 ? 's' : ''} que o Senhor instalou · os do sistema ficam protegidos` : 'nenhum programa instalado pelo Senhor ainda',
+      dir: val(String(l.length)), exp: (itens || '<div class="cfg-ajuda">Quando o Senhor instalar um programa (Opera, Discord, Steam…), ele aparece aqui e na grade.</div>') + '<div class="cfg-ajuda">Também dá na grade: botão direito no programa → Desinstalar.</div>' });
+  }
+  function linhaNoti() {
+    const d = P.dados.noti || {};
+    if (!d.ok) return '';
+    const n = (d.lista || []).length;
+    return linha({ id: 'noti', ic: 'sino', t: 'Notificações dos apps', s: d.tem ? (d.pausado ? 'não perturbe ligado: os avisos esperam' : 'Discord, Telegram, Firefox… aparecem no canto de cima') : 'chegam com a próxima versão do sistema',
+      dir: d.pausado ? val('Não perturbe') : '', exp: d.tem ? `
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Não perturbe</b><small>os avisos dos apps ficam guardados e aparecem quando o Senhor desligar</small></span>${tog('np', d.pausado, 'Não perturbe')}</div>
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Histórico</b><small>${n ? n + ' aviso' + (n > 1 ? 's' : '') + ' guardado' + (n > 1 ? 's' : '') + ' · aparece no painel rápido' : 'vazio'}</small></span>${n ? bt('Limpar', 'np-limpa') : ''}</div>
+      <div class="cfg-ajuda">O texto dos avisos fica só neste PC: não vai para a conversa nem para a IA.</div>` : '<div class="cfg-ajuda">Atualize o sistema (ISO novo) para os avisos dos apps aparecerem com a cara da Athena.</div>' });
+  }
+  function linhaEne() {
+    const d = P.dados.ene || {};
+    if (!d.ok) return '';
+    const T = { suspender: 'Suspender', bloquear: 'Só bloquear', nada: 'Nada' };
+    return linha({ id: 'ene', ic: 'lua', t: 'Energia e tampa', s: d.notebook ? `ao fechar a tampa: ${T[d.tampa] ? T[d.tampa].toLowerCase() : 'suspender'} · suspender bloqueia antes` : 'suspender: o PC dorme e volta onde parou', dir: d.notebook ? val(T[d.tampa] || 'Suspender') : '', exp: `
+      ${d.notebook ? `<div class="cfg-campo"><span class="cfg-campo-t">Ao fechar a tampa do notebook</span>${seg('tampa', [['suspender', 'Suspender'], ['bloquear', 'Só bloquear'], ['nada', 'Nada']], d.tampa || 'suspender')}</div>` : ''}
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Suspender agora</b><small>gasta quase nada de bateria; ao voltar, pede a senha (se houver)</small></span>${bt(ic('lua', 16) + 'Suspender', 'suspender')}</div>` });
+  }
+
   // ================================================================ 1) GERAL
   const geral = {
     sub: 'O básico do sistema.',
     abertas: { som: true },
-    async carrega() { const [g, p] = await Promise.all([api('/api/os/ajustes'), api('/api/os/painel')]); P.dados.g = g; P.dados.p = p; },
+    async carrega() {
+      const [g, p, seg, prog, noti, ene] = await Promise.all([api('/api/os/ajustes'), api('/api/os/painel'), api('/api/os/seguranca'), api('/api/os/programas'), api('/api/os/notificacoes'), api('/api/os/energia')]);
+      Object.assign(P.dados, { g, p, seg, prog, noti, ene });
+    },
     tickMs: 1000,
-    async tick() { const a = P.dados.g && P.dados.g.atualizacao; if (!a || !(a.rodando || a.fase === 'baixando')) return false; P.dados.g.atualizacao = await api('/api/os/atualizar'); return true; },
+    async tick() {
+      let mudou = false;
+      const a = P.dados.g && P.dados.g.atualizacao;
+      if (a && (a.rodando || a.fase === 'baixando')) { P.dados.g.atualizacao = await api('/api/os/atualizar'); mudou = true; }
+      if (P.dados.seg && (P.dados.seg.rodando || (P.dados.seg.pendentes == null && !P.dados.seg.ao_vivo && P.dados.seg.tem))) { P.dados.seg = await api('/api/os/seguranca'); mudou = true; }
+      return mudou;
+    },
     corpo() {
       const g = P.dados.g || {}, a = g.atualizacao || {}, arm = g.armazenamento || {}, dh = g.data_hora || {}, p = P.dados.p || {};
       let ban;
@@ -260,11 +325,16 @@ const Cfg = (() => {
         linha({ id: 'arm', ic: 'disco', t: 'Armazenamento', s: 'sistema, Athena e vozes, mapa offline, seus arquivos', dir: `<span class="cfg-arm">${val(`${String(arm.usado || 0).replace('.', ',')} de ${Math.round(arm.total || 0)} GB`)}${barra(arm.pct || 0)}</span>`, exp: partes }),
         linha({ id: 'som', ic: 'som', t: 'Som e tela', s: 'volume e brilho', exp: `<div class="cfg-2col">${slider('vol', 'Volume', vol, 0, 100, vol + '%')}${bri == null ? '<div class="cfg-ajuda">Brilho: esta tela não deixa mudar por aqui.</div>' : slider('bri', 'Brilho', bri, 5, 100, bri + '%')}</div><div class="cfg-ajuda">Também por voz: "Athena, abaixa o volume".</div>` }),
         linha({ id: 'atu', ic: 'att', t: 'Atualização e backup', s: 'backup da memória toda noite · ' + (a.modo === 'avisar' ? 'avisa quando sai versão nova' : 'atualiza de madrugada'), dir: val(g.ao_vivo ? 'No pendrive' : a.modo === 'avisar' ? 'Só avisa' : 'Automático'), exp: atuDentro }),
+        linhaSeg(),
+        linhaProg(),
+        linhaNoti(),
+        linhaEne(),
+        linha({ id: 'tar', ic: 'tarefas', t: 'Gerenciador de tarefas', s: 'o que está gastando processador e memória · forçar fechar um app travado', dir: `<span class="cfg-kbd">Ctrl+Shift+Esc</span>${bt('Abrir', 'tarefas')}` }),
         linha({ id: 'data', ic: 'relogio', t: 'Data, hora e idioma', s: `${h(dh.cidade || 'cidade não definida')} · português do Brasil · teclado ${dh.teclado === 'br' ? 'ABNT2' : 'americano'}`, exp: `
           <div class="cfg-campo"><span class="cfg-campo-t">Cidade (clima, alerta de chuva, ISS)</span><div class="cfg-in-linha"><input type="text" data-foco="cidade" value="${h(dh.cidade || '')}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>
           <div class="cfg-campo"><span class="cfg-campo-t">Teclado</span>${seg('teclado', [['br', 'ABNT2 (Brasil)'], ['us-intl', 'Americano internacional']], dh.teclado || 'br')}</div>
           <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Hora certa pela internet</b><small>fuso ${h(dh.fuso || '')} · idioma: ${h(dh.idioma || 'Português do Brasil')}</small></span></div>` }),
-      ]) + `<div class="cfg-bts">${bt(ic('cadeado', 18) + 'Bloquear', 'bloquear')}${bt(ic('reini', 18) + 'Reiniciar', 'reiniciar')}${g.windows && g.windows.tem ? bt(ic('janela', 18) + 'Voltar ao Windows', 'windows') : ''}${bt(ic('desl', 18) + 'Desligar', 'desligar', 'perigo')}</div>`;
+      ]) + `<div class="cfg-bts">${bt(ic('cadeado', 18) + 'Bloquear', 'bloquear')}${bt(ic('lua', 18) + 'Suspender', 'suspender')}${bt(ic('reini', 18) + 'Reiniciar', 'reiniciar')}${g.windows && g.windows.tem ? bt(ic('janela', 18) + 'Voltar ao Windows', 'windows') : ''}${bt(ic('desl', 18) + 'Desligar', 'desligar', 'perigo')}</div>`;
     },
     liga(box) {
       const A = {
@@ -282,6 +352,12 @@ const Cfg = (() => {
         cidade: async () => { const i = $('[data-foco="cidade"]', raiz); const r = await api('/api/os/ajustes', { acao: 'cidade', cidade: i.value }); if (!r.ok) { avisa(r.erro, true); return; } try { weatherCity = r.cidade; loadWeather(); } catch (_) {} await geral.carrega(); pinta(); },
         bloquear: () => { fechar(); try { (AthenaOS.estado && AthenaOS.estado.senha) ? AthenaOS.travar() : AthenaOS.senhaJanela(); } catch (_) {} },
         reiniciar: () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
+        suspender: () => { fechar(); AthenaOS.suspender(); },
+        tarefas: () => { fechar(); Tarefas.abrir(); },
+        'seg-agora': async (b) => { b.disabled = true; const r = await api('/api/os/seguranca', { acao: 'agora' }); if (!r.ok) avisa(r.erro, true); P.dados.seg = await api('/api/os/seguranca'); pinta(); },
+        'seg-rein': () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
+        'np-limpa': async () => { await api('/api/os/notificacoes', { acao: 'limpar' }); P.dados.noti = await api('/api/os/notificacoes'); pinta(); },
+        'prog-tira': (b) => Programas.desinstalar({ id: b.dataset.id }, async () => { P.dados.prog = await api('/api/os/programas'); if (P.pag === 'geral') pinta(); }),
         desligar: () => { fechar(); Sistema.energia({ acao: 'desligar' }); },
         windows: async (b) => {
           if (!b.classList.contains('arm')) { b.classList.add('arm'); b.lastChild.textContent = 'Clique de novo: reinicia no Windows'; setTimeout(() => { b.classList.remove('arm'); b.lastChild.textContent = 'Voltar ao Windows'; }, 4000); return; }
@@ -298,7 +374,13 @@ const Cfg = (() => {
           clearTimeout(t); t = setTimeout(() => api(r.dataset.sl === 'vol' ? '/api/os/som' : '/api/os/brilho', r.dataset.sl === 'vol' ? { volume: +r.value } : { brilho: +r.value }).then(() => { if (P.dados.p) P.dados.p[r.dataset.sl === 'vol' ? 'volume' : 'brilho'] = +r.value; }), 120);
         });
       });
+      $$('.cfg-prog-ic img', box).forEach(im => im.onerror = () => im.replaceWith(document.createTextNode(im.dataset.ini || '?')));
+      togs(box, {
+        'seg-auto': async (on) => { const r = await api('/api/os/seguranca', { acao: 'auto', on }); if (!r.ok) avisa(r.erro, true); P.dados.seg = await api('/api/os/seguranca'); pinta(); salvo(); },
+        np: async (on) => { const r = await api('/api/os/notificacoes', { acao: 'nao_perturbe', on }); if (!r.ok) avisa(r.erro, true); P.dados.noti = await api('/api/os/notificacoes'); pinta(); salvo(); },
+      });
       segs(box, {
+        tampa: async (v) => { const r = await api('/api/os/energia', { acao: 'tampa', v }); if (!r.ok) avisa(r.erro, true); else P.dados.ene.tampa = v; pinta(); salvo(); },
         'atu-modo': async (v) => { await api('/api/os/ajustes', { acao: 'opcoes', atualizar: v }); P.dados.g.atualizacao.modo = v; pinta(); },
         teclado: async (v) => { await api('/api/os/opcoes', { teclado: v }); P.dados.g.data_hora.teclado = v; pinta(); },
       });
@@ -313,7 +395,7 @@ const Cfg = (() => {
 
   // ================================================================ 2) WI‑FI E REDE
   const rede = {
-    sub: 'Internet do sistema.',
+    sub: 'Internet e aparelhos sem fio do sistema.',
     abertas: { outras: true },
     async carrega() { const [d, l] = await Promise.all([api('/api/os/rede'), api('/api/os/wifi')]); P.dados.r = { atual: d.atual, redes: (l.redes || []), ligado: l.ligado !== false, pede: P.dados.r ? P.dados.r.pede : '' }; },
     corpo() {
@@ -334,6 +416,7 @@ const Cfg = (() => {
           exp: (lista || '<div class="cfg-ajuda">Nenhuma outra rede por perto.</div>') + (r.erro ? `<div class="cfg-erro">${h(r.erro)}</div>` : '') +
             (esc ? `<div class="cfg-rede"><span class="cfg-rede-ic">${ic('wifi', 18)}</span><input type="text" class="cfg-senha" data-foco="esc-nome" placeholder="nome da rede" autocomplete="off"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" class="cfg-senha" data-foco="esc-senha" placeholder="senha (se tiver)">${bt('Conectar', 'esc-con')}</div>`
               : `<button type="button" class="cfg-link" data-a="esc">+ Rede escondida (digitar o nome)</button>`) }),
+        linha({ id: 'bt', ic: 'bt', t: 'Bluetooth', s: 'fone, caixa de som, mouse, teclado e controle', exp: '<div class="cfg-bt-lista"></div>' }),
         linha({ id: 'usb', ic: 'cel', t: 'Celular roteando (cabo USB)', s: 'ligue o "roteador USB" no celular: a Athena conecta sozinha', dir: val('Pronto'), exp: '<div class="cfg-ajuda">No Android: Configurações → Rede → Ponto de acesso → <b>Roteador USB</b>. No iPhone: Ajustes → Acesso Pessoal. Ligue o cabo e pronto: a internet chega sem precisar de nada aqui.</div>' }),
         linha({ id: 'voz', ic: 'mic', t: 'Também por voz', s: '"Athena, conecta no Wi‑Fi da sala" · "como está a internet?"' }),
       ]);
@@ -341,6 +424,9 @@ const Cfg = (() => {
     nota: () => nota('cadeado', 'As senhas do Wi‑Fi ficam guardadas só neste PC.'),
     liga(box) {
       const r = P.dados.r;
+      const btc = $('.cfg-bt-lista', box);
+      if (P.btLista) { P.btLista.parar(); P.btLista = null; }
+      if (btc && typeof AthenaOS !== 'undefined' && AthenaOS.btLista) P.btLista = AthenaOS.btLista(btc);
       const conecta = async (ssid, senha) => {
         r.erro = ''; const row = $(`.cfg-rede[data-ssid="${CSS.escape(ssid)}"]`, box); const b = row && $('[data-a="con"]', row); if (b) { b.disabled = true; b.textContent = 'Conectando…'; }
         const res = await api('/api/os/wifi', { ssid, senha: senha || '' });

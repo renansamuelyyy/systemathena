@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Athena System: desinstala programas que o Senhor instalou (Configurações → Geral → Programas instalados, ou
+# botão direito na grade). Roda como root pelo sudoers, então ele mesmo se protege:
+#   - só nomes de pacote válidos, já instalados;
+#   - NUNCA nada que veio no .iso (/usr/share/athena-os/pacotes-base.list, feita na montagem);
+#   - simula antes: se a remoção levaria junto qualquer pacote do sistema, para sem mexer em nada;
+#   - as dependências que vieram com o programa saem junto só se ninguém mais usa e não são do sistema.
+# Os arquivos do Senhor (pasta pessoal) nunca são tocados.
+set -u
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+BASE=/usr/share/athena-os/pacotes-base.list
+passo() { echo "PASSO $1 $2"; }
+erro() { echo "ERRO $1"; exit 1; }
+[ -s "$BASE" ] || erro "falta a lista do sistema: por segurança não removo nada"
+[ $# -ge 1 ] && [ $# -le 40 ] || erro "pedido inválido"
+do_sistema() { grep -qxF "$1" "$BASE"; }
+for p in "$@"; do
+  [[ "$p" =~ ^[a-z0-9][a-z0-9+.-]{0,80}$ ]] || erro "nome de programa inválido"
+  dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null | grep -q '^ii' || erro "$p não está instalado"
+  do_sistema "$p" && erro "$p veio com o sistema: não sai por aqui"
+  case "$p" in athena*|google-chrome*|firefox-esr|openbox|picom|lightdm|xserver-xorg*|network-manager*|sudo|systemd*|linux-image*|grub*) erro "$p é parte do sistema";; esac
+done
+passo 10 "Conferindo o que sai"
+SIM=$(apt-get -s remove --purge --autoremove "$@" 2>&1) || erro "o sistema não deixou (pacotes quebrados?)"
+echo "$SIM" | grep -q "WARNING: The following essential packages will be removed" && erro "isso removeria parte essencial do sistema: parei"
+SAI=""
+for p in $(printf '%s\n' "$SIM" | awk '/^(Remv|Purg) /{print $2}' | sort -u); do
+  p=${p%%:*}
+  if do_sistema "$p"; then
+    for q in "$@"; do [ "$p" = "$q" ] && erro "parei: $p é do sistema"; done
+    continue                       # dependência do sistema que o apt acha que sobrou: fica
+  fi
+  SAI="$SAI $p"
+done
+[ -n "$SAI" ] || erro "nada para remover"
+# confere de novo só com a lista final: nada do sistema pode sair junto
+# shellcheck disable=SC2086
+SIM2=$(apt-get -s remove --purge $SAI 2>&1) || erro "o sistema não deixou"
+for p in $(printf '%s\n' "$SIM2" | awk '/^(Remv|Purg) /{print $2}'); do do_sistema "${p%%:*}" && erro "parei: removeria $p (do sistema)"; done
+TOTAL=$(echo $SAI | wc -w)
+passo 25 "Removendo $1"
+# shellcheck disable=SC2086
+apt-get remove --purge -y -q $SAI 2>&1 | while IFS= read -r l; do
+  case "$l" in
+    "Removing "*|"Purging configuration files for "*) p=${l#Removing }; p=${p#Purging configuration files for }; i=$((${i:-0}+1)); passo $((25 + 70 * i / (TOTAL * 2 + 1))) "Removendo ${p%% *}" ;;
+  esac
+done
+[ "${PIPESTATUS[0]}" -eq 0 ] || erro "a remoção não terminou (nada do sistema foi mexido)"
+passo 100 "Pronto"

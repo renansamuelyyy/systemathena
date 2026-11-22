@@ -39,8 +39,23 @@ const AthenaOS = (() => {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     sino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
-    tranca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>'
+    tranca: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg>',
+    bt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>',
+    btOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 4V3l5 4L7 17" opacity=".45"/><path d="M4 4l16 16"/></svg>',
+    np: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg>',
+    lua2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    // aparelhos Bluetooth
+    fone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
+    caixa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.5"/><path d="M12 7h.01"/></svg>',
+    mouse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>',
+    teclado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+    controle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.8 6.4l-1 3.4a2.5 2.5 0 0 1-4.3.9L14.6 16H9.4l-1.9 1.7a2.5 2.5 0 0 1-4.3-.9l-1-3.4A5 5 0 0 1 7 7z"/><path d="M8 10v3M6.5 11.5h3M15.5 11h.01M17.5 12.5h.01"/></svg>',
+    celular: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg>',
+    computador: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    outro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>'
   };
+  IC.tela = IC.computador; IC.mesa = IC.mouse; IC.impressora = IC.computador;
   const barras = (s) => s >= 70 ? 3 : s >= 45 ? 2 : s >= 15 ? 1 : 0;
   let est = {}, pain = {};
 
@@ -105,6 +120,7 @@ const AthenaOS = (() => {
       (pain.volume != null ? `<span class="osp-ic">${IC.som(pain.volume, pain.mudo)}</span>` : '') +
       (b ? `<span class="osp-ic osp-bat${b.pct <= 15 && !b.tomada ? ' baixa' : ''}">${IC.bat(b.pct, b.tomada)}</span><b>${b.pct}%</b>` : '');
   }
+  let btEst = null, notis = null;
   async function atualizaPainel() {
     if (est.bloqueado) return;
     const r = await api('/api/os/painel').catch(() => null);
@@ -112,11 +128,17 @@ const AthenaOS = (() => {
     pain = r; pintaPilula(); vigia();
     if (painel.classList.contains('on') && !painel.classList.contains('vw')) pintaBlocos();
   }
+  async function extrasPainel() {   // Bluetooth e notificações: só quando o painel abre (o bluetoothctl leva um instante)
+    const [b, n] = await Promise.all([api('/api/os/bluetooth').catch(() => null), api('/api/os/notificacoes').catch(() => null)]);
+    if (b && b.ok) btEst = b;
+    if (n && n.ok) notis = n;
+    if (painel.classList.contains('on') && !painel.classList.contains('vw')) pintaBlocos();
+  }
   // avisos do sistema: ficam guardados neste PC (últimos 12)
   let avisos = [];
   try { avisos = JSON.parse(localStorage.getItem('athena-os-avisos') || '[]'); } catch (_) {}
   function aviso(titulo, texto, tipo) {
-    avisos.unshift({ titulo, texto, tipo: tipo || 'info', hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+    avisos.unshift({ titulo, texto, tipo: tipo || 'info', t: Date.now(), hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
     avisos = avisos.slice(0, 12);
     try { localStorage.setItem('athena-os-avisos', JSON.stringify(avisos)); } catch (_) {}
     pilula.classList.toggle('novo', true);
@@ -138,14 +160,23 @@ const AthenaOS = (() => {
     const w = pain.wifi, b = pain.bateria;
     const quieta = typeof Tagarela !== 'undefined' && Tagarela.cfg && Tagarela.cfg.nivel === 'quieta';
     const falaResp = typeof Voz !== 'undefined' && Voz.cfg && !!Voz.cfg.falar_respostas;
-    const blocos = [   // os 6 do desenho
+    const bt = btEst, btCon = bt && bt.aparelhos ? bt.aparelhos.filter(x => x.conectado) : [];
+    const btSub = !bt ? '…' : !bt.tem ? 'sem Bluetooth' : !bt.ligado ? 'desligado' : btCon.length ? (btCon.length > 1 ? btCon.length + ' conectados' : btCon[0].nome) : 'ligado';
+    const np = notis && notis.pausado;
+    const blocos = [   // os 6 do desenho + Bluetooth e Não perturbe
       { k: 'wifi', nome: 'Wi‑Fi', sub: w ? w.ssid : 'desconectado', ic: IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1), on: !!w },
-      { k: 'bat', nome: 'Bateria', sub: b ? (b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h restantes` : '')) : 'na tomada (sem bateria)', ic: IC.bat(b ? b.pct : 100, b ? b.tomada : true), on: !!b, info: true },
+      { k: 'bt', nome: 'Bluetooth', sub: btSub, ic: bt && bt.tem && bt.ligado ? IC.bt : IC.btOff, on: !!(bt && bt.tem && bt.ligado) },
       { k: 'quieta', nome: 'Athena quieta', sub: 'só fala se chamar', ic: IC.mudo, on: quieta },
       { k: 'vozresp', nome: 'Voz da Athena', sub: 'lê as respostas', ic: IC.mic, on: falaResp },
       { k: 'tor', nome: 'Modo Tor', sub: ligado('tor-btn') ? 'ligado' : 'desligado', ic: IC.tor, on: ligado('tor-btn'), tor: true },
-      { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') }
+      { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') },
+      { k: 'np', nome: 'Não perturbe', sub: np ? 'apps em silêncio' : 'avisos dos apps', ic: np ? IC.np : IC.sino, on: !!np },
+      { k: 'bat', nome: 'Bateria', sub: b ? (b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h restantes` : '')) : 'na tomada (sem bateria)', ic: IC.bat(b ? b.pct : 100, b ? b.tomada : true), on: !!b, info: true }
     ];
+    // avisos do sistema + notificações dos apps (Discord, Firefox…), os mais novos primeiro
+    const daApp = ((notis && notis.lista) || []).map(n => ({ titulo: n.titulo || n.app, texto: n.texto, tipo: n.urgencia === 'alta' ? 'erro' : 'app', app: n.app, t: n.t * 1000,
+      hora: new Date(n.t * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }));
+    const todos = avisos.map(a => ({ ...a, t: a.t || 0 })).concat(daApp).sort((x, y) => y.t - x.t);
     const sliders = [
       pain.volume != null ? `<div class="osp-sl"><button type="button" class="osp-mudo" title="${pain.mudo ? 'Ligar o som' : 'Mudo'}" aria-label="Mudo">${IC.som(pain.volume, pain.mudo)}</button><input type="range" min="0" max="100" value="${pain.volume}" aria-label="Volume" data-k="volume"><span>${pain.mudo ? 'mudo' : pain.volume}</span></div>` : '',
       pain.brilho != null ? `<div class="osp-sl"><span class="osp-sic">${IC.sol}</span><input type="range" min="5" max="100" value="${pain.brilho}" aria-label="Brilho" data-k="brilho"><span>${pain.brilho}</span></div>` : ''
@@ -153,13 +184,14 @@ const AthenaOS = (() => {
     painel.innerHTML = `
       <div class="osp-blocos">${blocos.map(x => `<button type="button" class="osp-b${x.on ? ' on' : ''}${x.tor ? ' tor' : ''}${x.info ? ' info' : ''}" data-k="${x.k}"><span class="osp-bic">${x.ic}</span><span class="osp-bt"><b>${x.nome}</b><small>${h(x.sub)}</small></span></button>`).join('')}</div>
       ${sliders ? `<div class="osp-sls">${sliders}</div>` : ''}
-      <div class="osp-avisos"><div class="osp-at"><span>AVISOS</span>${avisos.length ? '<button type="button" class="osp-limpa">Limpar</button>' : ''}</div>
-        ${avisos.length ? avisos.slice(0, 4).map(a => `<div class="osp-av ${a.tipo}"><i></i><span><b>${h(a.titulo)}</b><small>${h(a.texto)}</small></span><em>${h(a.hora)}</em></div>`).join('') : '<div class="osp-av vazio">Nenhum aviso.</div>'}
+      <div class="osp-avisos"><div class="osp-at"><span>AVISOS${np ? ' · NÃO PERTURBE' : ''}</span>${todos.length ? '<button type="button" class="osp-limpa">Limpar</button>' : ''}</div>
+        <div class="osp-avl">${todos.length ? todos.slice(0, 6).map(a => `<div class="osp-av ${a.tipo}"><i></i><span><b>${h(a.titulo)}</b>${a.texto ? `<small>${h(a.texto)}</small>` : ''}</span><em>${a.app ? `<u>${h(a.app)}</u>` : ''}${h(a.hora)}</em></div>`).join('') : '<div class="osp-av vazio">Nenhum aviso.</div>'}</div>
       </div>
       <div class="osp-energia">
-        <button type="button" data-k="bloquear">Bloquear</button>
-        <button type="button" data-k="reiniciar">Reiniciar</button>
-        <button type="button" data-k="desligar" class="perigo">Desligar</button>
+        <button type="button" data-k="bloquear" title="Bloquear (Win+L)">${IC.cadeado}<span>Bloquear</span></button>
+        <button type="button" data-k="suspender" title="Suspender: o PC dorme e acorda onde parou">${IC.lua2}<span>Suspender</span></button>
+        <button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button>
+        <button type="button" data-k="desligar" class="perigo">${IC.desligar}<span>Desligar</span></button>
       </div>`;
     painel.querySelectorAll('[data-k]').forEach(el => { if (el.tagName === 'BUTTON') el.onclick = () => acao(el.dataset.k); });
     painel.querySelectorAll('input[type=range]').forEach(inp => {
@@ -172,7 +204,7 @@ const AthenaOS = (() => {
       inp.style.setProperty('--p', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%');
     });
     const lp = $('.osp-limpa', painel);
-    if (lp) lp.onclick = () => { avisos = []; try { localStorage.removeItem('athena-os-avisos'); } catch (_) {} pintaBlocos(); };
+    if (lp) lp.onclick = async () => { avisos = []; try { localStorage.removeItem('athena-os-avisos'); } catch (_) {} await api('/api/os/notificacoes', { acao: 'limpar' }).catch(() => {}); if (notis) notis.lista = []; pintaBlocos(); };
     const m = $('.osp-mudo', painel);
     if (m) m.onclick = async () => { const r = await api('/api/os/som', { mudo: !pain.mudo }); if (r.ok) { Object.assign(pain, r); pintaPilula(); pintaBlocos(); } };
   }
@@ -184,8 +216,96 @@ const AthenaOS = (() => {
     $('.osp-volta', painel).onclick = () => { painel.classList.remove('vw'); pintaBlocos(); };
     $('.osp-atual', painel).onclick = () => w.recarregar();
   }
+  // ================================================================ Bluetooth (painel e Configurações usam a mesma lista)
+  const NOME_TIPO = { fone: 'fone', caixa: 'caixa de som', mouse: 'mouse', teclado: 'teclado', controle: 'controle', celular: 'celular', computador: 'computador', tela: 'tela', outro: 'aparelho' };
+  function btLista(caixa, aoMudar) {
+    caixa.classList.add('obt');
+    caixa.innerHTML = '<div class="obt-topo"><span class="obt-est"></span><button type="button" class="obt-tog" role="switch" aria-label="Ligar o Bluetooth"><i></i></button></div><div class="obt-par" hidden></div><div class="obt-corpo"><div class="osw-vazio">Olhando o Bluetooth…</div></div>';
+    const corpo = $('.obt-corpo', caixa), par = $('.obt-par', caixa), tog = $('.obt-tog', caixa), estTx = $('.obt-est', caixa);
+    let d = null, vivo = true, timer = 0, armado = '', ocupado = '';
+    const msg = (t, tipo) => { par.hidden = !t; par.dataset.tipo = tipo || ''; par.innerHTML = t || ''; };
+    function linha(a) {
+      const sub = a.conectado ? 'conectado' + (a.bateria != null ? ` · bateria ${a.bateria}%` : '') : a.pareado ? 'pareado · ' + NOME_TIPO[a.tipo] : NOME_TIPO[a.tipo] + ' · toque para parear';
+      const bts = a.pareado
+        ? `<button type="button" class="obt-bt${a.conectado ? '' : ' prim'}" data-a="${a.conectado ? 'desconectar' : 'conectar'}">${a.conectado ? 'Desconectar' : 'Conectar'}</button><button type="button" class="obt-x${armado === a.mac ? ' arm' : ''}" data-a="esquecer" title="${armado === a.mac ? 'Clique de novo para esquecer' : 'Esquecer este aparelho'}" aria-label="Esquecer">${armado === a.mac ? 'Esquecer?' : IC.x}</button>`
+        : `<button type="button" class="obt-bt prim" data-a="parear">Parear</button>`;
+      return `<div class="obt-ap${a.conectado ? ' on' : ''}${ocupado === a.mac ? ' carrega' : ''}" data-mac="${h(a.mac)}"><span class="obt-ic">${IC[a.tipo] || IC.outro}</span>
+        <span class="osw-nome">${h(a.nome)}<small>${h(sub)}</small></span>${bts}</div>`;
+    }
+    function pinta() {
+      if (!d) return;
+      tog.hidden = !d.tem; tog.classList.toggle('on', !!d.ligado); tog.setAttribute('aria-checked', d.ligado ? 'true' : 'false');
+      if (!d.tem) { estTx.textContent = ''; corpo.innerHTML = '<div class="osw-vazio">Este PC não tem Bluetooth (ou ele está desligado na BIOS).</div>'; return; }
+      estTx.textContent = d.ligado ? (d.procurando ? 'procurando aparelhos…' : 'ligado') : 'desligado';
+      if (!d.ligado) { corpo.innerHTML = '<div class="osw-vazio">O Bluetooth está desligado. <button type="button" class="obt-liga">Ligar</button></div>'; $('.obt-liga', corpo).onclick = () => liga(true); return; }
+      const meus = d.aparelhos.filter(a => a.pareado), perto = d.aparelhos.filter(a => !a.pareado);
+      corpo.innerHTML = `<div class="obt-sec"><span>MEUS APARELHOS</span></div>${meus.length ? meus.map(linha).join('') : '<div class="obt-nada">Nenhum ainda: coloque o aparelho no modo de parear e clique em Procurar.</div>'}
+        <div class="obt-sec"><span>POR PERTO</span><button type="button" class="obt-procura${d.procurando ? ' on' : ''}"${d.procurando ? ' disabled' : ''}>${d.procurando ? '<i></i>Procurando' : 'Procurar'}</button></div>
+        ${perto.length ? perto.map(linha).join('') : `<div class="obt-nada">${d.procurando ? 'Procurando… deixe o aparelho perto e no modo de parear.' : 'Clique em Procurar para ver os aparelhos por perto.'}</div>`}`;
+      $('.obt-procura', corpo).onclick = procura;
+      corpo.querySelectorAll('.obt-ap').forEach(el => el.querySelectorAll('button[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); faz(b.dataset.a, el.dataset.mac); }));
+      // fase do pareamento
+      const p = d.par || {};
+      const nomeP = (d.aparelhos.find(a => a.mac === p.mac) || {}).nome || 'o aparelho';
+      if (p.fase === 'pareando') msg(`<i class="obt-gira"></i>Pareando com <b>${h(nomeP)}</b>…`);
+      else if (p.fase === 'codigo') msg(`Digite <b class="obt-cod">${h(p.codigo)}</b> em <b>${h(nomeP)}</b> e aperte <b>Enter</b> nele.`, 'cod');
+      else if (p.fase === 'confirma') msg(`Confira se o código <b class="obt-cod">${h(p.codigo)}</b> aparece em <b>${h(nomeP)}</b>.`, 'cod');
+      else if (p.fase === 'conectando') msg(`<i class="obt-gira"></i>Conectando <b>${h(nomeP)}</b>…`);
+      else if (p.fase === 'ok' && Date.now() / 1000 - p.t < 30) msg(`<b>${h(nomeP)}</b> pareado e conectado.`, 'ok');
+      else if (p.fase === 'pareado' && Date.now() / 1000 - p.t < 30) msg(`<b>${h(nomeP)}</b> pareado. Ligue o aparelho e clique em Conectar.`, 'ok');
+      else if (p.fase === 'erro' && Date.now() / 1000 - p.t < 30) msg(`Não pareou com <b>${h(nomeP)}</b>: ${h(p.erro || 'tente de novo')}.`, 'erro');
+      else if (!ocupado) msg('');
+    }
+    async function carrega() {
+      clearTimeout(timer);
+      if (!vivo || !caixa.isConnected) { vivo = false; return; }
+      const r = await api('/api/os/bluetooth').catch(() => null);
+      if (r && r.ok) { const antes = JSON.stringify(d); d = r; btEst = r; if (JSON.stringify(d) !== antes) pinta(); }
+      const ativo = d && (d.procurando || ['pareando', 'codigo', 'confirma', 'conectando'].includes((d.par || {}).fase));
+      timer = setTimeout(carrega, ativo ? 1200 : 4000);
+    }
+    async function liga(on) { tog.disabled = true; const r = await api('/api/os/bluetooth', { acao: 'ligar', on }); tog.disabled = false; if (!r.ok) msg(h(r.erro || 'não deu'), 'erro'); else { await carrega(); if (on) procura(); } aoMudar && aoMudar(); }
+    async function procura() { const r = await api('/api/os/bluetooth', { acao: 'procurar' }); if (!r.ok) msg(h(r.erro), 'erro'); setTimeout(carrega, 300); }
+    async function faz(a, mac) {
+      if (a === 'esquecer' && armado !== mac) { armado = mac; pinta(); setTimeout(() => { if (armado === mac) { armado = ''; pinta(); } }, 3500); return; }
+      armado = ''; if (a !== 'parear') { ocupado = mac; pinta(); }
+      const nome = (d.aparelhos.find(x => x.mac === mac) || {}).nome || 'aparelho';
+      if (a === 'conectar') msg(`<i class="obt-gira"></i>Conectando <b>${h(nome)}</b>…`);
+      const r = await api('/api/os/bluetooth', { acao: a, mac }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+      ocupado = '';
+      if (!r.ok) msg(h(r.erro || 'não deu certo'), 'erro');
+      else if (a === 'conectar') { msg(`<b>${h(nome)}</b> conectado.`, 'ok'); aviso('Bluetooth', nome + ' conectado.', 'ok'); }
+      else if (a !== 'parear') msg('');
+      await carrega(); aoMudar && aoMudar();
+    }
+    tog.onclick = () => liga(!(d && d.ligado));
+    carrega();
+    return { recarregar: carrega, procurar: procura, parar: () => { vivo = false; clearTimeout(timer); } };
+  }
+  let btVista = null;
+  function vistaBluetooth() {
+    painel.classList.add('vw');
+    painel.innerHTML = `<div class="osp-topo"><button type="button" class="osp-volta" aria-label="Voltar">${IC.volta}</button><b>Bluetooth</b></div><div class="osp-bt-caixa"></div>
+      <div class="osp-dica">Fone, caixa de som, mouse, teclado e controle. O som vai sozinho para o fone quando ele conecta.</div>`;
+    btVista && btVista.parar();
+    btVista = btLista($('.osp-bt-caixa', painel));
+    $('.osp-volta', painel).onclick = () => { btVista && btVista.parar(); painel.classList.remove('vw'); pintaBlocos(); };
+  }
+  // suspender: a tela de bloqueio entra antes (se há senha) e o PC dorme
+  async function suspender() {
+    if (est.senha) travar();
+    const r = await api('/api/os/energia', { acao: 'suspender' }).catch(() => ({ ok: false, erro: 'sem resposta' }));
+    if (!r.ok) aviso('Suspender', r.erro || 'o sistema não deixou', 'erro');
+  }
   function acao(k) {
     if (k === 'wifi') return vistaWifi();
+    if (k === 'bt') return vistaBluetooth();
+    if (k === 'np') {
+      const on = !(notis && notis.pausado);
+      api('/api/os/notificacoes', { acao: 'nao_perturbe', on }).then(r => { if (r && r.ok) { notis = notis || { lista: [] }; notis.pausado = on; pintaBlocos(); } else if (r && r.erro) aviso('Não perturbe', r.erro, 'erro'); });
+      return;
+    }
+    if (k === 'suspender') { fecha(); return suspender(); }
     if (k === 'tor') { typeof Tor !== 'undefined' && Tor.alternar(); return setTimeout(pintaBlocos, 400); }
     if (k === 'anon') { typeof Anon !== 'undefined' && Anon.alternar(); return setTimeout(pintaBlocos, 400); }
     if (k === 'descanso') { fecha(); return typeof enterSaver === 'function' && setTimeout(enterSaver, 250); }
@@ -203,8 +323,12 @@ const AthenaOS = (() => {
     if (k === 'bloquear') { fecha(); return est.senha ? travar() : senhaJanela(); }
     if (k === 'reiniciar' || k === 'desligar') { fecha(); return Sistema.energia({ acao: k }); }
   }
-  function abre() { window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true })); pilula.classList.remove('novo'); painel.classList.remove('vw'); pintaBlocos(); painel.classList.add('on'); pilula.classList.add('on'); atualizaPainel(); }
-  function fecha() { if (!painel.classList.contains('on')) return; painel.classList.remove('on'); pilula.classList.remove('on'); window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false })); }
+  function abre(vista) {
+    window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true })); pilula.classList.remove('novo'); painel.classList.remove('vw');
+    if (vista === 'bluetooth') vistaBluetooth(); else pintaBlocos();
+    painel.classList.add('on'); pilula.classList.add('on'); atualizaPainel(); extrasPainel();
+  }
+  function fecha() { if (!painel.classList.contains('on')) return; btVista && btVista.parar(); painel.classList.remove('on'); pilula.classList.remove('on'); window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false })); }
   pilula.onclick = (e) => { e.stopPropagation(); painel.classList.contains('on') ? fecha() : abre(); };
   document.addEventListener('pointerdown', (e) => { if (painel.classList.contains('on') && !painel.contains(e.target) && e.target !== pilula && !pilula.contains(e.target)) fecha(); }, true);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && painel.classList.contains('on')) { fecha(); e.stopPropagation(); } }, true);
@@ -590,7 +714,7 @@ const AthenaOS = (() => {
     pintaAjustes();
     setInterval(atualizaPainel, 20000);
   })();
-  return { ativo: true, abre, fecha, travar, senhaJanela, aviso, get estado() { return est; } };
+  return { ativo: true, abre, fecha, travar, senhaJanela, aviso, btLista, suspender, IC, get estado() { return est; } };
 })();
 
 // campos de senha mascarados (data-senha): não deixam copiar/recortar o que foi digitado, como um campo de senha de verdade

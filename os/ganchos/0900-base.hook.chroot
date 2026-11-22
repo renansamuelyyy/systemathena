@@ -1,0 +1,14 @@
+#!/bin/sh
+# A lista de tudo o que veio no .iso. O athena-desinstalar (Configurações → Geral → Programas instalados) nunca
+# remove nenhum destes: só sai o que o Senhor instalou depois (Opera, Discord, Steam, LibreOffice…).
+# Roda por último (0900), depois de todos os programas instalados.
+set -e
+mkdir -p /usr/share/athena-os
+dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^i/ {print $2}' | sed 's/:.*//' | sort -u > /usr/share/athena-os/pacotes-base.list
+chmod 644 /usr/share/athena-os/pacotes-base.list
+echo "pacotes do sistema (protegidos): $(wc -l < /usr/share/athena-os/pacotes-base.list)"
+# os ajudantes de root precisam estar com dono root e sem escrita para os outros (sudoers)
+for f in athena-seguranca athena-desinstalar athena-energia; do [ -f /usr/local/bin/$f ] && chown root:root /usr/local/bin/$f && chmod 755 /usr/local/bin/$f; done
+# o Bluetooth liga junto com o sistema (o Senhor liga/desliga pelo painel)
+systemctl enable bluetooth.service 2>/dev/null || true
+exit 0

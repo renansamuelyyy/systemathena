@@ -30,6 +30,10 @@ const Shell = (() => {
     atividade: svg('M3 12h4l3-8 4 16 3-8h4'),
     cotacoes: svg('M3 17l5-5 4 4 9-9M15 7h6v6'),
     tarefas: svg('M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'),
+    gerenciador: svg('M3 4h18v14H3zM7 14l3-4 3 2 4-5M8 21h8'),
+    lua: svg('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'),
+    lixo: svg('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'),
+    abrir: svg('M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'),
     sessao: svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'),
     conversa: svg('M4 5h16v11H9l-5 4z'),
     voz: svg('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'),
@@ -80,10 +84,10 @@ const Shell = (() => {
   const hora = document.createElement('span'); hora.id = 'os-hora'; mini.before(hora);
   const pintaHora = () => { hora.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   pintaHora(); setInterval(pintaHora, 10000);
-  const desl = document.createElement('button'); desl.type = 'button'; desl.id = 'os-desl'; desl.title = 'Desligar, reiniciar ou bloquear'; desl.innerHTML = IC.energia;
+  const desl = document.createElement('button'); desl.type = 'button'; desl.id = 'os-desl'; desl.title = 'Bloquear, suspender, reiniciar ou desligar'; desl.innerHTML = IC.energia;
   dir.appendChild(desl);
   const menuDesl = document.createElement('div'); menuDesl.id = 'os-menu-desl';
-  menuDesl.innerHTML = `<button type="button" data-k="bloquear">${IC.cadeado}<span>Bloquear</span></button><button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button><button type="button" data-k="desligar" class="perigo">${IC.energia}<span>Desligar</span></button>`;
+  menuDesl.innerHTML = `<button type="button" data-k="bloquear">${IC.cadeado}<span>Bloquear</span></button><button type="button" data-k="suspender">${IC.lua}<span>Suspender</span></button><button type="button" data-k="reiniciar">${IC.reiniciar}<span>Reiniciar</span></button><button type="button" data-k="desligar" class="perigo">${IC.energia}<span>Desligar</span></button>`;
   document.body.appendChild(menuDesl);
   function fechaMenuDesl() { if (menuDesl.classList.contains('on')) { menuDesl.classList.remove('on'); overlay(false); } }
   desl.onclick = (e) => { e.stopPropagation(); if (menuDesl.classList.contains('on')) fechaMenuDesl(); else { menuDesl.classList.add('on'); overlay(true); } };
@@ -91,6 +95,7 @@ const Shell = (() => {
     fechaMenuDesl();
     const k = b.dataset.k;
     if (k === 'bloquear') { const e = AthenaOS.estado || {}; return e.senha ? AthenaOS.travar() : AthenaOS.senhaJanela(); }
+    if (k === 'suspender') return AthenaOS.suspender();
     Sistema.energia({ acao: k });
   });
   // mini esfera: só quando há apps abertos (a esfera grande vai para o canto)
@@ -235,7 +240,8 @@ const Shell = (() => {
     { id: 'config', nome: 'Configurações', f: () => { if (frente) atlasFrente = true; toggleSettings(); } },
     { id: 'navegador' }, { id: 'arquivos' }, { id: 'fotos' },
     { id: 'musica', nome: 'Música', f: musicaDock },
-    { id: 'codigo' }, { id: 'terminal' }, { id: 'notas', nome: 'Notas' }, { id: 'tor' }
+    { id: 'codigo' }, { id: 'terminal' }, { id: 'notas', nome: 'Notas' }, { id: 'tor' },
+    { id: 'gerenciador', nome: 'Tarefas', f: () => { athenaFrente(); typeof Tarefas !== 'undefined' && Tarefas.abrir(); } }
   ];
   let apps = [], extras = [];   // extras: programas que o Senhor instalou (Opera, Discord, Steam…), com o ícone de cada um
   const leApps = (novo) => api('/api/os/app' + (novo ? '?novo=1' : '')).then(r => { apps = (r && r.apps) || apps; extras = (r && r.extras) || extras; });
@@ -252,12 +258,29 @@ const Shell = (() => {
         + `</span><b>${h(a.nome)}</b>${a.novo ? '<em class="osg-novo">novo</em>' : ''}</button>`).join('') : '');
     $('.osg-apps', grade).querySelectorAll('.osg-img img').forEach(im => im.onerror = () => { im.parentElement.innerHTML = IC.app; });
     $('.osg-nada', grade).hidden = !!(lista.length + meus.length);
+    grade.querySelectorAll('.osg-x').forEach(b => b.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); menuPrograma(b, e.clientX, e.clientY); });
     grade.querySelectorAll('.osg-i').forEach(b => b.onclick = () => {
       const g = GRADE.find(x => x.id === b.dataset.id);
       if (g && g.f) { fechaGrade(false); try { g.f(); } catch (e) { logLine('err', b.textContent + ': ' + e.message); } return; }
       fechaGrade(true); abreApp(b.dataset.id);
     });
   }
+  // botão direito num programa do Senhor (Opera, Discord…): Abrir ou Desinstalar
+  const menuP = document.createElement('div'); menuP.id = 'osg-menu'; menuP.setAttribute('role', 'menu');
+  document.body.appendChild(menuP);
+  function fechaMenuP() { menuP.classList.remove('on'); }
+  function menuPrograma(b, x, y) {
+    const id = b.dataset.id, nome = b.querySelector('b').textContent;
+    menuP.innerHTML = `<div class="osgm-t">${h(nome)}</div><button type="button" data-a="abrir">${IC.abrir}<span>Abrir</span></button><button type="button" data-a="tirar" class="perigo">${IC.lixo}<span>Desinstalar…</span></button>`;
+    menuP.classList.add('on');
+    const r = menuP.getBoundingClientRect();
+    menuP.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; menuP.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+    menuP.querySelector('[data-a="abrir"]').onclick = () => { fechaMenuP(); b.click(); };
+    menuP.querySelector('[data-a="tirar"]').onclick = () => { fechaMenuP(); typeof Programas !== 'undefined' && Programas.desinstalar({ app: id, nome }, () => leApps(true).then(() => { if (grade.classList.contains('on')) pintaGrade($('input', grade).value); })); };
+    setTimeout(() => menuP.querySelector('button').focus(), 30);
+  }
+  document.addEventListener('pointerdown', (e) => { if (menuP.classList.contains('on') && !menuP.contains(e.target)) fechaMenuP(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuP.classList.contains('on')) { e.stopPropagation(); fechaMenuP(); } }, true);
   function abreGrade() {
     if (grade.classList.contains('on')) return fechaGrade(false);
     pintaGrade(''); leApps(true).then(() => { if (grade.classList.contains('on') && !$('input', grade).value) pintaGrade(''); });

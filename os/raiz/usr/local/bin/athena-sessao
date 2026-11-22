@@ -41,6 +41,13 @@ TB="$HOME/.config/tumbler/tumbler.rc"
 [ -f "$TB" ] || { mkdir -p "$(dirname "$TB")"; cp /usr/share/athena-os/tumbler.rc "$TB" 2>/dev/null; }
 # o gerenciador de arquivos fica pronto em segundo plano: abre na hora e cuida dos pendrives (monta sozinho quando entra)
 command -v thunar >/dev/null && { thunar --daemon >/dev/null 2>&1 & }
+# avisos dos apps (Discord, Telegram, downloads…) com a cara da Athena; o histórico aparece no painel rápido
+if command -v dunst >/dev/null; then
+  mkdir -p "$HOME/.config/dunst"; cp /usr/share/athena-os/dunstrc "$HOME/.config/dunst/dunstrc" 2>/dev/null
+  dunst >/dev/null 2>&1 &
+fi
+# tampa fechada, tecla de dormir ou Suspender: a tela de bloqueio entra antes de o PC dormir
+command -v xss-lock >/dev/null && { xss-lock --transfer-sleep-lock -- /usr/local/bin/athena-tecla bloquear-sono >/dev/null 2>&1 & }
 # efeitos das janelas (cantos redondos, brilho, animações) — se o Senhor deixou ligado nas Configurações
 /usr/local/bin/athena-efeitos auto &
 /usr/local/bin/athena-servidor &

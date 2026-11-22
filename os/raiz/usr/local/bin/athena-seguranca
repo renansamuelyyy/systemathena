@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Athena System: correções de segurança do Debian e do Chrome (Configurações → Geral → Segurança do sistema).
+# Roda como root (sudoers: só "agora", "auto on" e "auto off"). Não aceita nada vindo de fora além disso.
+#
+#   athena-seguranca agora      → procura e instala agora só as correções de segurança (Debian-Security e Chrome)
+#   athena-seguranca auto on    → instala sozinho uma vez por dia (unattended-upgrades; só na tomada)
+#   athena-seguranca auto off   → não instala sozinho (o Senhor instala quando quiser)
+#
+# Saída para a tela: "PASSO <0-100> <texto>" e, se der errado, "ERRO <texto>".
+set -u
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+ARQ=/etc/apt/apt.conf.d/21athena-seguranca
+ESTADO=/var/lib/athena-os/seguranca.json
+passo() { echo "PASSO $1 $2"; }
+erro() { echo "ERRO $1"; exit 1; }
+
+padrao() {
+  cat > "$ARQ" <<'CONF'
+// Athena System: correções de segurança sozinhas (Configurações → Geral → Segurança do sistema).
+// Só as correções de segurança do Debian (o padrão do unattended-upgrades) e as do Google Chrome.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";
+Unattended-Upgrade::Origins-Pattern { "origin=Google LLC,suite=stable"; };
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::OnlyOnACPower "true";
+CONF
+  chmod 644 "$ARQ"
+}
+
+fonte_seguranca() {   # sem a fonte de segurança do Debian não chega correção nenhuma
+  grep -rqsE -- '-security|security\.debian\.org' /etc/apt/sources.list /etc/apt/sources.list.d/ && return 0
+  . /etc/os-release
+  cat > /etc/apt/sources.list.d/athena-seguranca.sources <<SRC
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: ${VERSION_CODENAME:-trixie}-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+}
+
+case "${1:-} ${2:-}" in
+  "auto on"|"auto off")
+    [ -f "$ARQ" ] || padrao
+    V=1; [ "$2" = off ] && V=0
+    sed -i -E "s/^APT::Periodic::Unattended-Upgrade \"[0-9]+\";/APT::Periodic::Unattended-Upgrade \"$V\";/" "$ARQ"
+    echo "OK" ;;
+  "agora ")
+    grep -qw 'boot=live' /proc/cmdline && erro "no pendrive não precisa: cada ISO novo já vem em dia"
+    fonte_seguranca
+    passo 5 "Procurando correções"
+    if ! apt-get update -q >/tmp/athena-seguranca.log 2>&1; then
+      grep -qiE 'could not resolve|temporary failure|failed to fetch' /tmp/athena-seguranca.log && erro "sem internet: não deu para procurar"
+    fi
+    LISTA=$(apt-get -s upgrade 2>/dev/null | awk '/^Inst / && /(Debian-Security|-security|Google)/ {print $2}' | sort -u)
+    N=$(printf '%s\n' "$LISTA" | sed '/^$/d' | wc -l)
+    mkdir -p "$(dirname "$ESTADO")"
+    if [ "$N" -eq 0 ]; then
+      printf '{"ultima": %s, "instalados": 0}\n' "$(date +%s)" > "$ESTADO"; chmod 644 "$ESTADO"
+      passo 100 "Nada para instalar: já está em dia"; exit 0
+    fi
+    passo 15 "Baixando $N correç$([ "$N" -gt 1 ] && echo ões || echo ão)"
+    # shellcheck disable=SC2086
+    apt-get install --only-upgrade -y -q -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $LISTA 2>&1 |
+      while IFS= read -r l; do
+        case "$l" in
+          Get:*) passo 25 "Baixando" ;;
+          "Unpacking "*) p=${l#Unpacking }; i=$((${i:-0}+1)); passo $((30 + 60 * i / (N + 1))) "Instalando: ${p%% *}" ;;
+          "Setting up "*) p=${l#Setting up }; passo 92 "Configurando: ${p%% *}" ;;
+        esac
+      done
+    RC=${PIPESTATUS[0]}
+    if [ "$RC" -ne 0 ]; then
+      fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1 && erro "o sistema já está instalando correções sozinho agora: tente daqui a pouco"
+      erro "não consegui instalar as correções (nada foi estragado; tente de novo)"
+    fi
+    printf '{"ultima": %s, "instalados": %s}\n' "$(date +%s)" "$N" > "$ESTADO"; chmod 644 "$ESTADO"
+    passo 100 "Pronto: $N correç$([ "$N" -gt 1 ] && echo ões instaladas || echo ão instalada)" ;;
+  *) echo "uso: athena-seguranca agora | auto on | auto off" >&2; exit 2 ;;
+esac

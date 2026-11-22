@@ -1,0 +1,93 @@
+# Athena System: as notificações dos apps (Discord, Telegram, Firefox, downloads…) com a cara da Athena.
+# A sessão copia este arquivo para ~/.config/dunst/dunstrc a cada login (quem manda é a Athena).
+# Não perturbe, histórico e limpar: Configurações → Geral → Notificações dos apps (ou o painel rápido).
+
+[global]
+    monitor = 0
+    follow = mouse
+    width = 384
+    height = 168
+    origin = top-right
+    offset = 18x66
+    scale = 0
+    notification_limit = 4
+    indicate_hidden = yes
+    sort = yes
+    stack_duplicates = true
+    hide_duplicate_count = false
+    show_indicators = no
+
+    # barra de progresso (downloads, cópias)
+    progress_bar = true
+    progress_bar_height = 6
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 160
+    progress_bar_max_width = 352
+    progress_bar_corner_radius = 3
+
+    # caixa: fundo escuro, borda ciano fina, cantos redondos (14 px, como as janelas)
+    transparency = 0
+    corner_radius = 14
+    frame_width = 1
+    gap_size = 10
+    separator_height = 0
+    separator_color = frame
+    padding = 14
+    horizontal_padding = 16
+    text_icon_padding = 14
+
+    # texto: nome do app pequeno em ciano, título em negrito, mensagem embaixo
+    font = Rajdhani Medium 12.5
+    line_height = 2
+    markup = full
+    format = "<span size='9500' foreground='#4fd8ff' letter_spacing='1400'>%a</span>\n<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    show_age_threshold = 60
+    ellipsize = end
+    ignore_newline = no
+
+    # ícones do próprio app
+    enable_recursive_icon_lookup = true
+    icon_theme = "Papirus-Dark, Papirus, Adwaita, hicolor"
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 44
+
+    # histórico (o painel rápido da Athena mostra)
+    sticky_history = yes
+    history_length = 30
+
+    browser = /usr/bin/xdg-open
+    always_run_script = true
+    title = Dunst
+    class = Dunst
+    ignore_dbusclose = false
+    force_xwayland = false
+    force_xinerama = false
+
+    # clique: abre o que o aviso tem (a conversa do Discord, o download) e fecha; botão do meio fecha todos
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
+
+[urgency_low]
+    background = "#091017f2"
+    foreground = "#9fb6c1"
+    frame_color = "#1d3a46"
+    highlight = "#4fd8ff"
+    timeout = 6
+
+[urgency_normal]
+    background = "#091017f2"
+    foreground = "#e3f3fa"
+    frame_color = "#2b6f86"
+    highlight = "#4fd8ff"
+    timeout = 8
+
+[urgency_critical]
+    background = "#14070af2"
+    foreground = "#ffffff"
+    frame_color = "#ff4d6d"
+    highlight = "#ff4d6d"
+    timeout = 0
