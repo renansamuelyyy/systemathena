@@ -33,10 +33,10 @@ import sys
 pdf=b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 60>>stream\nBT /F1 24 Tf 40 300 Td (Relatorio) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
 open(sys.argv[1],"wb").write(pdf)
 P
-ffmpeg -loglevel quiet -f lavfi -i testsrc=duration=4:size=640x360:rate=25 -f lavfi -i sine=frequency=440:duration=4 -shortest "$T/video.mp4"
+ffmpeg -loglevel quiet -f lavfi -i testsrc=duration=30:size=640x360:rate=25 -f lavfi -i sine=frequency=440:duration=30 -shortest "$T/video.mp4"
 ffmpeg -loglevel quiet -i "$T/video.mp4" "$T/video.mkv"
 ffmpeg -loglevel quiet -f lavfi -i sine=frequency=440:duration=4 "$T/musica.mp3"
-ffmpeg -loglevel quiet -f lavfi -i sine=frequency=330:duration=4 "$T/audio.wav"
+ffmpeg -loglevel quiet -f lavfi -i sine=frequency=330:duration=30 "$T/audio.wav"
 printf 'Anotações do Senhor\n\nação, café, você\n' > "$T/notas.txt"
 printf '# Título\n\nTexto em **markdown**.\n' > "$T/leia-me.md"
 printf 'nome;idade\nRenan;20\nAthena;1\n' > "$T/planilha.csv"
