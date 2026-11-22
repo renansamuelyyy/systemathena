@@ -28,7 +28,7 @@ const Cfg = (() => {
     orelha: 'M8 9a4 4 0 1 1 8 0c0 3-3 3.5-3 6.5a2.5 2.5 0 0 1-5 0M12 9.5a1 1 0 0 1 1 1', aviao: 'M22 3 2 11l8 3 3 8z', enviar: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
     chave: 'M15 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12.5 11.5 4 20M6 18l2 2M8 16l2 2', cartao: 'M3 5h18v14H3zM3 9h18', globo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
     tela: 'M3 4h18v12H3zM8 20h8M12 16v4', paleta: 'M12 3a9 9 0 0 0 0 18c1 0 1.5-.8 1.5-1.5 0-.9-.8-1.2-.8-2.1 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.5 11h.01M10 7h.01M15 7h.01',
-    raio: 'M13 2 4 14h7l-1 8 9-12h-7z', pena: 'M20 4C10 4 5 9 4 20M4 20c4-1 8-4 9-8', nuvem: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z',
+    raio: 'M13 2 4 14h7l-1 8 9-12h-7z', janelas: 'M3 8h13v12H3zM7 8V4h14v12h-5', brilho: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z', pena: 'M20 4C10 4 5 9 4 20M4 20c4-1 8-4 9-8', nuvem: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z',
     jornal: 'M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3', mapa: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
     nota: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', festa: 'M4 20l4-12 8 8zM14 4h.01M18 6h.01M20 10h.01M15 8c1-1 2-1 3-1',
     imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01', lapis: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', cerebro: 'M12 4a3 3 0 0 0-3 3 3 3 0 0 0-3 3 3 3 0 0 0 1 5 3 3 0 0 0 5 2zM12 4a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1-1 5 3 3 0 0 1-5 2zM12 4v16',
@@ -118,7 +118,7 @@ const Cfg = (() => {
     ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
     ['ia', 'Chaves de IA', '', 'groq gemini openrouter provedor modelo'], ['ia', 'Adicionar provedor', '', 'chave'],
-    ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
+    ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Janelas dos apps', 'jan', 'flutuantes tela cheia soltas maximizar'], ['aparencia', 'Efeitos das janelas', 'efe', 'cantos redondos animações sombra compositor'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
     ['aparencia', 'Fluidez das animações', 'flu', 'fps hz'], ['aparencia', 'Modo leve', '', 'desempenho bateria'], ['aparencia', 'Descanso de tela', 'desc', 'protetor'],
     ['mundo', 'Clima e alerta de chuva', 'clima', 'cidade'], ['mundo', 'Notícias', 'noti', 'briefing'], ['mundo', 'Globo e Cérebro Athena', 'globo', 'narração'], ['mundo', 'Voos ao vivo', 'voos', 'avião'], ['mundo', 'GPS e mapa offline', 'gps', 'localização'],
     ['midia', 'Tocar músicas no', 'onde', 'youtube spotify'], ['midia', 'Protocolo festa', 'festa', ''], ['midia', 'Gerador de imagens', 'ger', 'flux'], ['midia', 'Edição de fotos', 'edi', ''],
@@ -532,12 +532,24 @@ const Cfg = (() => {
       const acc = (try_(() => localStorage.getItem('athena_accent'), '') || '#4fd8ff').toLowerCase();
       const fps = velho.v('anim-fps') || 'auto', hz = try_(() => Fluid.hz, 60), leve = try_(() => liteOn, false), sm = try_(() => saverMin, 5);
       const bloq = try_(() => AthenaOS.estado.bloquear_descanso, true);
+      const jan = try_(() => AthenaOS.estado.janelas, 'flutuantes') || 'flutuantes';
+      const efe = try_(() => AthenaOS.estado.efeitos, true) !== false;
+      const efeTxt = () => {
+        const e = String(try_(() => AthenaOS.estado.efeitos_estado, '') || '');
+        if (!efe) return 'desligados: janelas retas, sem animação';
+        if (e === 'falhou') return 'não ligaram nesta placa de vídeo (as janelas seguem normais)';
+        if (e === 'sem-picom') return 'chegam na próxima atualização do sistema';
+        if (e === 'ligado xrender') return 'cantos redondos, brilho e animações · modo simples (sem aceleração da placa)';
+        return 'cantos redondos, brilho ciano e animações no ritmo do monitor';
+      };
       return grupo([
         linha({ id: 'cart', ic: 'cartao', t: 'Estilo dos cartões', s: 'fotos, notícias, clima, GPS, voos… (os hologramas não mudam)', exp: `<div class="cfg-estilos">
           <button type="button" class="cfg-card cfg-est${pop === 'novo' ? ' on' : ''}" data-pop="novo"><span class="cfg-prev novo"></span><span><b>Novo</b> · arredondado</span></button>
           <button type="button" class="cfg-card cfg-est${pop === 'classico' ? ' on' : ''}" data-pop="classico"><span class="cfg-prev classico"><i></i><i></i><i></i><i></i></span><span><b>Clássico</b> · marcadores</span></button></div>` }),
         linha({ id: 'centro', ic: 'globo', t: 'Centro da tela', s: 'o que fica no meio quando ninguém fala', dir: val(orb === 'esfera' ? 'Só a esfera' : 'Completo'), exp: seg('orb', [['completo', 'Completo · nome, status e botões'], ['esfera', 'Só a esfera']], orb) }),
         linha({ id: 'barra', ic: 'tela', t: 'Posição da barra', s: 'os apps e a grade: embaixo (como no celular) ou em cima', dir: `<span style="width:200px">${seg('barra', [['embaixo', 'Embaixo'], ['em-cima', 'Em cima']], barra)}</span>` }),
+        linha({ id: 'jan', ic: 'janelas', t: 'Janelas dos apps', s: jan === 'cheias' ? 'cada app ocupa a tela toda entre a barra e o dock' : 'soltas por cima da Athena: arraste, redimensione, Super + setas encaixa', dir: `<span style="width:220px">${seg('jan', [['flutuantes', 'Flutuantes'], ['cheias', 'Tela cheia']], jan)}</span>` }),
+        linha({ id: 'efe', ic: 'brilho', t: 'Efeitos das janelas', s: efeTxt(), dir: tog('efe', efe, 'Efeitos das janelas') }),
         linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
         linha({ id: 'flu', ic: 'raio', t: 'Fluidez das animações', s: `monitor de ${hz} Hz encontrado`, dir: val(fps === '60' ? 'Até 60 quadros' : `Automática · até ${Math.min(hz, 144)} Hz`), exp: seg('fps', [['auto', 'Automática · acompanha o monitor'], ['60', 'No máximo 60 quadros']], fps) + fluTeste() }),
         linha({ id: 'leve', ic: 'pena', t: 'Modo leve', s: 'menos efeitos, 30 quadros por segundo (liga sozinho com a bateria fraca)', dir: tog('leve', leve, 'Modo leve') }),
@@ -553,6 +565,13 @@ const Cfg = (() => {
       segs(box, {
         orb: (v) => { velho.muda('orb-visual', v); pinta(); salvo(); },
         barra: async (v) => { const r = await Shell.mudaPosicao(v); if (r && r.ok && AthenaOS.estado) AthenaOS.estado.barra = r.posicao; pinta(); salvo(); },
+        jan: async (v) => {
+          if (AthenaOS.estado) AthenaOS.estado.janelas = v; pinta();
+          const r = await api('/api/os/opcoes', { janelas: v });
+          if (r && r.ok && AthenaOS.estado) { AthenaOS.estado.janelas = r.janelas; AthenaOS.estado.efeitos_estado = r.efeitos_estado; }
+          if (typeof Shell !== 'undefined' && Shell.atualizaJanelas) setTimeout(Shell.atualizaJanelas, 600);
+          pinta(); salvo();
+        },
         fps: (v) => { velho.muda('anim-fps', v); pinta(); salvo(); },
       });
       $$('[data-flu]', box).forEach(b => b.onclick = async (e) => {
@@ -568,6 +587,12 @@ const Cfg = (() => {
       togs(box, {
         leve: (on) => { setLite(on); try { localStorage.setItem('athena_lite_auto', '0'); } catch (_) {} pinta(); salvo(); },
         bloq: async (on) => { await api('/api/os/opcoes', { bloquear_descanso: on }); if (AthenaOS.estado) AthenaOS.estado.bloquear_descanso = on; pinta(); salvo(); },
+        efe: async (on) => {
+          if (AthenaOS.estado) AthenaOS.estado.efeitos = on;
+          const r = await api('/api/os/opcoes', { efeitos: on });   // liga/desliga o compositor (leva uns 3 segundos)
+          if (r && r.ok && AthenaOS.estado) { AthenaOS.estado.efeitos = r.efeitos; AthenaOS.estado.efeitos_estado = r.efeitos_estado; }
+          pinta(); salvo();
+        },
       });
     },
   };

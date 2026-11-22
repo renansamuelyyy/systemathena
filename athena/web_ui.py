@@ -2134,6 +2134,9 @@ def api_os_opcoes():
         return err or _os_travado()
     if "teclado" in b:
         return jsonify(athena_os.mudar_teclado(str(b.get("teclado") or "")))
+    if "janelas" in b or "efeitos" in b:     # Aparência: janelas soltas/tela cheia, efeitos (cantos redondos e animações)
+        return jsonify(athena_os.mudar_janelas(str(b["janelas"]) if "janelas" in b else None,
+                                               bool(b["efeitos"]) if "efeitos" in b else None))
     k = {n: b[n] for n in ("pedir_senha", "bloquear_descanso", "primeira_vez_ok", "passo") if n in b}
     return jsonify({"ok": True, **athena_os.mudar(**k)})
 

@@ -33,13 +33,14 @@ for k in atalhos:
 novos = "".join(f'\n    <keybind key="{k}"><action name="Execute"><command>{c}</command></action></keybind>' for k, c in atalhos.items())
 s = s.replace("</keyboard>", "    <!-- Athena OS -->" + novos + "\n  </keyboard>", 1)
 regras = """
+    <!--athena-janelas--><application type="normal" class="*"><maximized>false</maximized><position force="no"><x>center</x><y>center</y></position></application>
+    <application class="firefox*"><size><width>82%</width><height>78%</height></size></application>
+    <application class="Tor Browser"><size><width>82%</width><height>78%</height></size></application><!--/athena-janelas-->
     <!-- Athena OS -->
     <application class="AthenaArquivos"><decor>yes</decor><position force="no"><x>40</x><y>96</y></position></application>
-    <application class="AthenaSystem"><decor>no</decor><layer>below</layer><skip_taskbar>yes</skip_taskbar><focus>yes</focus>
+    <application class="AthenaSystem"><decor>no</decor><layer>below</layer><skip_taskbar>yes</skip_taskbar><focus>yes</focus><maximized>false</maximized>
       <position force="yes"><x>0</x><y>0</y></position><size><width>100%</width><height>100%</height></size></application>
-    <application class="firefox*"><maximized>true</maximized></application>
-    <application class="Tor Browser"><maximized>true</maximized></application>
-    <application title="Wi-Fi"><focus>yes</focus><layer>above</layer><position force="yes"><x>center</x><y>center</y></position></application>
+    <application title="Wi-Fi"><focus>yes</focus><layer>above</layer><maximized>false</maximized><position force="yes"><x>center</x><y>center</y></position></application>
   </applications>"""
 if "<applications>" in s:
     s = s.replace("</applications>", regras, 1)

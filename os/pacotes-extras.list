@@ -12,3 +12,5 @@ xfce4-screenshooter
 xinput arandr
 # blindagem: saber se uma janela do Chrome é diálogo (fica) ou janela solta (fecha)
 x11-utils
+# janelas flutuantes com cantos redondos, brilho ciano e animações (compositor; liga/desliga nas Configurações)
+picom

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Athena-Efeitos
+Comment=Athena com cantos redondos (compositor ligado)
+
+[X-GNOME-Metatheme]
+GtkTheme=Athena
+IconTheme=Papirus-Dark

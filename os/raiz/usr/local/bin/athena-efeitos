@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Athena System: efeitos das janelas (cantos redondos, brilho ciano, animações) com o picom.
+#   athena-efeitos auto     → liga ou não, conforme Configurações → Aparência (na entrada da sessão)
+#   athena-efeitos liga     → liga (placa de vídeo com OpenGL; sem ela tenta o modo simples; sem nada, desiste)
+#   athena-efeitos desliga  → desliga (as janelas voltam ao normal na hora)
+# O resultado fica em ~/.cache/athena-efeitos (a Athena mostra nas Configurações).
+EST="$HOME/.cache/athena-efeitos"; LOG="$HOME/.cache/athena-efeitos.log"; CONF=/usr/share/athena-os/picom.conf
+mkdir -p "$HOME/.cache"
+desliga() { pkill -x picom 2>/dev/null; for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -x picom >/dev/null || break; sleep 0.1; done; pkill -9 -x picom 2>/dev/null; }
+case "${1:-auto}" in
+  desliga) desliga; echo "desligado" > "$EST"; exit 0 ;;
+  auto)
+    CFG="${ATHENA_OS_DIR:-$HOME/.config/athena-os}/estado.json"
+    ON="$(python3 -c 'import json,sys;print("1" if json.load(open(sys.argv[1])).get("efeitos", True) else "0")' "$CFG" 2>/dev/null || echo 1)"
+    [ "$ON" = "1" ] || { desliga; echo "desligado" > "$EST"; exit 0; } ;;
+  liga) ;;
+  *) echo "uso: athena-efeitos [auto|liga|desliga]"; exit 2 ;;
+esac
+command -v picom >/dev/null || { echo "sem-picom" > "$EST"; exit 0; }
+[ -f "$CONF" ] || { echo "sem-config" > "$EST"; exit 0; }
+desliga
+: > "$LOG"
+# com placa de vídeo (OpenGL) primeiro; o modo simples (xrender) é a reserva
+BACKENDS="glx xrender"
+ls /dev/dri/renderD* >/dev/null 2>&1 || BACKENDS="xrender"
+for be in $BACKENDS; do
+  echo "== $be $(date +%T)" >> "$LOG"
+  setsid picom --config "$CONF" --backend "$be" --log-level warn >> "$LOG" 2>&1 < /dev/null &
+  p=$!
+  sleep 2.5
+  if kill -0 "$p" 2>/dev/null; then echo "ligado $be" > "$EST"; exit 0; fi
+done
+echo "falhou" > "$EST"
+exit 0

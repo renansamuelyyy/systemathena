@@ -28,6 +28,8 @@ for a in /usr/bin/lxpolkit /usr/lib/x86_64-linux-gnu/polkit-mate/polkit-mate-aut
 done
 # o gerenciador de arquivos fica pronto em segundo plano: abre na hora e cuida dos pendrives (monta sozinho quando entra)
 command -v thunar >/dev/null && { thunar --daemon >/dev/null 2>&1 & }
+# efeitos das janelas (cantos redondos, brilho, animações) — se o Senhor deixou ligado nas Configurações
+/usr/local/bin/athena-efeitos auto &
 /usr/local/bin/athena-servidor &
 /usr/local/bin/athena-tela &
 # boot com "athena-instalar": abre o instalador direto

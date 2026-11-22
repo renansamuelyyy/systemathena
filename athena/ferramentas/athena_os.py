@@ -65,7 +65,9 @@ def _grava(nome: str, d: dict) -> None:
     os.replace(tmp, _arq(nome))
 
 
-_PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True}
+_PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True,
+           "janelas": "flutuantes", "efeitos": True}
+JANELAS = ("flutuantes", "cheias")   # apps em janelas soltas por cima da Athena, ou cada app ocupando a tela toda
 
 
 def opcoes() -> dict:
@@ -82,6 +84,10 @@ def mudar(**k) -> dict:
                 d[n] = v
             elif n == "teclado" and v in TECLADOS:
                 d[n] = v
+            elif n == "janelas" and v in JANELAS:
+                d[n] = v
+            elif n == "efeitos":
+                d[n] = bool(v)
         _grava("estado.json", d)
         return d
 
@@ -373,6 +379,7 @@ def estado() -> dict:
     return {"ativo": sistema.ativo(), "ao_vivo": sistema.ao_vivo(), "primeira_vez": not o["primeira_vez_ok"],
             "passo": o["passo"], "teclado": o.get("teclado", "br"), "senha": tem_senha(), "bloqueado": bloqueado(),
             "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"], "barra": o.get("barra", "embaixo"),
+            "janelas": o.get("janelas", "flutuantes"), "efeitos": bool(o.get("efeitos", True)), "efeitos_estado": efeitos_estado(),
             "tem_chave": any(os.environ.get(v) for v in CHAVES.values())}
 
 
@@ -409,7 +416,7 @@ NOMES_CLASSE = [  # classe da janela → nome e ícone na barra (as ferramentas 
 POSICOES = {"embaixo": (52, 100), "em-cima": (52, 0)}      # margens (topo, base) em pixels; embaixo: dock (22 + 70) e 8 px de folga
 _SIM_JANELAS = [
     {"id": "0x03200007", "classe": "Navigator.firefox-esr", "titulo": "Esquadro · Sites e Sistemas — Mozilla Firefox", "visivel": True},
-    {"id": "0x03a00004", "classe": "pcmanfm.Pcmanfm", "titulo": "Downloads", "visivel": True},
+    {"id": "0x03a00004", "classe": "Thunar.Thunar", "titulo": "Downloads - Thunar", "visivel": True},
 ]
 _SIM_ESTADO = {"ativa": "0x03200007", "frente": False}
 
@@ -433,11 +440,12 @@ def _ident(classe: str, titulo: str) -> tuple[str, str]:
 def janelas() -> dict:
     """Os apps abertos (sem a própria Athena)."""
     if sistema._simula():
-        lista = [dict(j, ativa=j["id"] == _SIM_ESTADO["ativa"]) for j in _SIM_JANELAS]
+        cheia = opcoes().get("janelas", "flutuantes") == "cheias"
+        lista = [dict(j, ativa=j["id"] == _SIM_ESTADO["ativa"], cobre=cheia) for j in _SIM_JANELAS]
     else:
         if not shutil.which("wmctrl"):
             return {"ok": False, "janelas": [], "frente": _CAMADA["frente"]}
-        c, s = _x(["wmctrl", "-lx"])
+        c, s = _x(["wmctrl", "-lGx"])
         vis: set[int] = set()
         if shutil.which("xdotool"):
             _, v = _x(["xdotool", "search", "--onlyvisible", "--name", "."])
@@ -447,21 +455,37 @@ def janelas() -> dict:
         else:
             ativa = -1
         lista = []
+        tela = 0
         for ln in s.splitlines():
-            p = ln.split(None, 4)
-            if len(p) < 4 or p[1] == "-1":
+            p = ln.split(None, 8)    # id, mesa, x, y, largura, altura, classe, máquina, título
+            if len(p) < 7 or p[1] == "-1":
                 continue
-            wid, classe = p[0], p[2]
-            titulo = p[4] if len(p) > 4 else ""
+            wid, classe = p[0], p[6]
+            titulo = p[8] if len(p) > 8 else ""
+            try:
+                area = max(0, int(p[4])) * max(0, int(p[5]))
+            except ValueError:
+                area = 0
             if "athenasystem" in classe.lower():
+                tela = max(tela, area)               # a Athena ocupa a tela toda: é a régua para "esta janela cobre a Athena"
                 continue
             if _chrome_solto(wid, classe):          # janela comum do Chrome (Ctrl+N, Ctrl+T…): não é da Athena, fecha
                 continue
             n = int(wid, 16)
-            lista.append({"id": wid, "classe": classe, "titulo": titulo, "visivel": (n in vis) if vis else True, "ativa": n == ativa})
+            lista.append({"id": wid, "classe": classe, "titulo": titulo, "visivel": (n in vis) if vis else True, "ativa": n == ativa, "_area": area})
+        tela = tela or _area_tela()
+        for j in lista:
+            # cobre: maximizada ou quase (≥ 72% da tela). Aí a Athena atrás não aparece e pode descansar (não desenha a esfera)
+            j["cobre"] = bool(tela) and j["visivel"] and j.pop("_area") >= 0.72 * tela
     for j in lista:
         j["nome"], j["icone"] = _ident(j["classe"], j["titulo"])
     return {"ok": True, "janelas": lista, "frente": _CAMADA["frente"] if not sistema._simula() else _SIM_ESTADO["frente"]}
+
+
+def _area_tela() -> int:
+    _, s = _x(["xdpyinfo"]) if shutil.which("xdpyinfo") else (1, "")
+    m = re.search(r"dimensions:\s+(\d+)x(\d+)", s)
+    return int(m.group(1)) * int(m.group(2)) if m else 0
 
 
 def _chrome_solto(wid: str, classe: str) -> bool:
@@ -593,26 +617,124 @@ def posicao_barra(p: str | None = None) -> dict:
     return {"ok": True, "posicao": p}
 
 
+_BLOCO_JANELAS = {
+    # soltas: centralizadas, do tamanho que o app gosta (o navegador num tamanho bom), nada forçado em tela cheia
+    "flutuantes": ('<application type="normal" class="*"><maximized>false</maximized><position force="no"><x>center</x><y>center</y></position></application>'
+                   '<application class="firefox*"><size><width>82%</width><height>78%</height></size></application>'
+                   '<application class="Tor Browser"><size><width>82%</width><height>78%</height></size></application>'),
+    # tela cheia: cada app ocupa o espaço entre a barra de cima e o dock
+    "cheias": '<application type="normal" class="*"><maximized>true</maximized></application>',
+}
+# Super + setas: metade esquerda, metade direita, tela cheia, voltar / minimizar
+_TECLAS_JANELA = {
+    "W-Left": '<action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>50%</width><height>100%</height></action>',
+    "W-Right": '<action name="Unmaximize"/><action name="MoveResizeTo"><x>-0</x><y>0</y><width>50%</width><height>100%</height></action>',
+    "W-Up": '<action name="Maximize"/>',
+    "W-Down": '<action name="If"><maximized>yes</maximized><then><action name="Unmaximize"/></then><else><action name="Iconify"/></else></action>',
+}
+
+
 def aplicar_margens(p: str | None = None) -> None:
-    p = p or opcoes().get("barra", "embaixo")
+    aplicar_openbox(p)
+
+
+def aplicar_openbox(p: str | None = None) -> None:
+    """Monta o ~/.config/openbox/rc.xml a partir do do sistema (assim as atualizações valem também para quem já usava)
+    com o que o Senhor escolheu: posição da barra (margens), janelas soltas ou em tela cheia, moldura com ou sem efeitos."""
+    o = opcoes()
+    p = p or o.get("barra", "embaixo")
     topo, base = POSICOES.get(p, POSICOES["embaixo"])
     if sistema._simula() or not shutil.which("openbox"):
         return
-    origem = os.path.expanduser("~/.config/openbox/rc.xml")
+    origem = "/etc/xdg/openbox/rc.xml"
     if not os.path.exists(origem):
-        origem = "/etc/xdg/openbox/rc.xml"
+        origem = os.path.expanduser("~/.config/openbox/rc.xml")
     try:
         with open(origem, encoding="utf-8") as f:
             s = f.read()
         bloco = f"<margins><top>{topo}</top><bottom>{base}</bottom><left>0</left><right>0</right></margins>"
         s = re.sub(r"<margins>.*?</margins>", bloco, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", f"  {bloco}\n</openbox_config>", 1)
+        s = _rc_janelas(s, o)
         destino = os.path.expanduser("~/.config/openbox/rc.xml")
         os.makedirs(os.path.dirname(destino), exist_ok=True)
-        with open(destino, "w", encoding="utf-8") as f:
+        with open(destino + ".tmp", "w", encoding="utf-8") as f:
             f.write(s)
+        os.replace(destino + ".tmp", destino)
         _x(["openbox", "--reconfigure"])
     except Exception:
         pass
+
+
+def _rc_janelas(s: str, o: dict) -> str:
+    modo = o.get("janelas", "flutuantes") if o.get("janelas") in JANELAS else "flutuantes"
+    regras = f"<!--athena-janelas-->{_BLOCO_JANELAS[modo]}<!--/athena-janelas-->"
+    if "<!--athena-janelas-->" in s:
+        s = re.sub(r"<!--athena-janelas-->.*?<!--/athena-janelas-->", lambda _m: regras, s, count=1, flags=re.S)
+    elif "<applications>" in s:
+        s = s.replace("<applications>", "<applications>\n    " + regras, 1)   # as regras da Athena vêm depois e valem por cima
+    else:
+        s = s.replace("</openbox_config>", f"  <applications>{regras}</applications>\n</openbox_config>", 1)
+    # sistemas montados antes: o navegador era forçado em tela cheia
+    s = re.sub(r'\s*<application class="(?:firefox\*|Tor Browser)"><maximized>true</maximized></application>', "", s)
+    # a Athena e o Wi-Fi nunca maximizam (a Athena é a tela toda, sem margens)
+    for cls in ('class="AthenaSystem"', 'title="Wi-Fi"'):
+        s = re.sub(r'(<application ' + re.escape(cls) + r'>)(?![^<]*<maximized>)((?:(?!</application>).)*?)(</application>)',
+                   lambda m: m.group(1) + m.group(2) + ("" if "<maximized>" in m.group(2) else "<maximized>false</maximized>") + m.group(3), s, count=1, flags=re.S)
+    # moldura: com os efeitos ligados, sem borda (cantos redondos + brilho do compositor)
+    tema = "Athena-Efeitos" if (o.get("efeitos", True) and efeitos_estado().startswith("ligado")
+                                 and os.path.isdir("/usr/share/themes/Athena-Efeitos")) else "Athena"
+    s = re.sub(r"(<theme>\s*<name>)[^<]*(</name>)", lambda m: m.group(1) + tema + m.group(2), s, count=1, flags=re.S)
+    # Super + setas
+    for k, acao in _TECLAS_JANELA.items():
+        s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)
+    teclas = "".join(f'\n    <keybind key="{k}">{a}</keybind>' for k, a in _TECLAS_JANELA.items())
+    return s.replace("</keyboard>", "    <!-- Athena: janelas -->" + teclas + "\n  </keyboard>", 1)
+
+
+def efeitos_estado() -> str:
+    """ligado glx / ligado xrender / desligado / falhou / sem-picom / sem-placa (o que o athena-efeitos conseguiu)."""
+    if sistema._simula():
+        return "ligado glx" if opcoes().get("efeitos", True) else "desligado"
+    try:
+        with open(os.path.expanduser("~/.cache/athena-efeitos"), encoding="utf-8") as f:
+            return f.read().strip()[:40] or "desconhecido"
+    except OSError:
+        return "desconhecido"
+
+
+def mudar_janelas(janelas: str | None = None, efeitos: bool | None = None) -> dict:
+    """Configurações → Aparência: janelas soltas/tela cheia e efeitos. Vale na hora (inclusive para os apps já abertos)."""
+    k = {}
+    if janelas is not None:
+        if janelas not in JANELAS:
+            return {"ok": False, "erro": "opção inválida"}
+        k["janelas"] = janelas
+    if efeitos is not None:
+        k["efeitos"] = bool(efeitos)
+    d = mudar(**k)
+    if sistema._simula():
+        return {"ok": True, "janelas": d.get("janelas"), "efeitos": d.get("efeitos"), "efeitos_estado": efeitos_estado()}
+    if efeitos is not None and shutil.which("athena-efeitos"):
+        _x(["athena-efeitos", "liga" if efeitos else "desliga"], tempo=15)
+    aplicar_openbox()
+    if janelas is not None:
+        _janelas_abertas(janelas)
+    return {"ok": True, "janelas": d.get("janelas"), "efeitos": d.get("efeitos"), "efeitos_estado": efeitos_estado()}
+
+
+def _janelas_abertas(modo: str) -> None:
+    """Os apps já abertos também mudam: soltos voltam ao tamanho deles; em tela cheia maximizam (só janelas normais, nunca diálogos)."""
+    if not shutil.which("wmctrl"):
+        return
+    for j in janelas().get("janelas", []):
+        if modo == "cheias":
+            if shutil.which("xprop"):
+                _, t = _x(["xprop", "-id", j["id"], "_NET_WM_WINDOW_TYPE"])
+                if "_NET_WM_WINDOW_TYPE_NORMAL" not in t and "not found" not in t:
+                    continue
+            _x(["wmctrl", "-i", "-r", j["id"], "-b", "add,maximized_vert,maximized_horz"])
+        else:
+            _x(["wmctrl", "-i", "-r", j["id"], "-b", "remove,maximized_vert,maximized_horz"])
 
 
 def ocioso_seg() -> float | None:

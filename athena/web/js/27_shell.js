@@ -156,7 +156,11 @@ const Shell = (() => {
     if (!r || !r.ok) return;
     janelasAbertas = r.janelas || [];
     if (typeof r.frente === 'boolean' && r.frente !== frente && overlays === 0) { frente = r.frente; document.body.classList.toggle('os-frente', frente); }
-    document.body.classList.toggle('os-apps', temApps() && !frente);
+    // janelas soltas: a Athena continua viva atrás delas (esfera, conversa, cartões); só quando um app cobre a tela
+    // ela "descansa" atrás (os-apps: esconde e para de desenhar). As abas dos apps aparecem na barra nos dois casos.
+    const cobre = janelasAbertas.some(j => j.visivel && j.cobre);
+    document.body.classList.toggle('os-apps', temApps() && !frente && cobre);
+    document.body.classList.toggle('os-janelas', temApps() && !frente && !cobre);
     if (!temApps()) atlasFrente = false;
     pintaAbas(); pintaDock();
   }

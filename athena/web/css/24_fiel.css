@@ -139,7 +139,7 @@ body.os-shell .osp-b.tor { color: #a46cc4; }
 body.os-shell .osp-energia button { height: 44px; border-radius: 12px; font-size: 15.5px; }
 body.os-shell .osp-energia .perigo { background: rgba(255,0,0,.1); border-color: rgba(255,0,0,.45); color: #ff4d6d; }
 /* abas só aparecem com apps na tela */
-body.os-shell:not(.os-apps) #os-abas { display: none; }
+body.os-shell:not(.os-apps):not(.os-janelas) #os-abas { display: none; }
 /* Limpar e Exportar aparecem ao passar o mouse no topo da conversa */
 body.os-shell #convo-head .head-actions { display: none; opacity: 1; }
 body.os-shell #convo-head:hover .head-actions { display: flex; }
