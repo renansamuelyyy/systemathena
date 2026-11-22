@@ -69,7 +69,8 @@ const athenaSphere = (function initSphere() {
   // a cada quadro pela placa de vídeo (a 144 Hz, numa placa fraca, isso deixava até a rolagem das listas travando).
   // Agora o brilho é a própria esfera reduzida a 1/4, borrada e pintada na cor do tema, numa camada logo atrás,
   // refeita a cada 2 quadros: mesma aparência, uma fração do custo.
-  const brilho = (() => {   // (no Athena System e na Athena web do Windows: o mesmo brilho)
+  const brilho = (() => {
+    if (document.body.dataset.sistema !== '1') return null;
     const g = document.createElement('canvas'); g.id = 'orb-glow'; g.setAttribute('aria-hidden', 'true');
     document.body.insertBefore(g, canvas);
     const gx = g.getContext('2d');
@@ -87,7 +88,7 @@ const athenaSphere = (function initSphere() {
         if (q !== lado) { lado = q; g.width = q; g.height = q; g.style.width = size + 'px'; g.style.height = size + 'px'; }
         if (ts - corT > 250) { corT = ts; gx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4fd8ff';
           const hx = String(gx.fillStyle), m = /^#([0-9a-f]{6})$/i.exec(hx);
-          cor = m ? `rgba(${parseInt(m[1].slice(0, 2), 16)},${parseInt(m[1].slice(2, 4), 16)},${parseInt(m[1].slice(4, 6), 16)},.62)` : 'rgba(79,216,255,.62)'; }
+          cor = m ? `rgba(${parseInt(m[1].slice(0, 2), 16)},${parseInt(m[1].slice(2, 4), 16)},${parseInt(m[1].slice(4, 6), 16)},.25)` : 'rgba(79,216,255,.25)'; }   // = --accent-glow (o brilho da web)
         gx.globalCompositeOperation = 'copy';
         gx.filter = `blur(${((b.contains('party') ? 15 : 13) * q / size).toFixed(2)}px)`;   // drop-shadow de 26 px (30 na festa) = desvio de 13 px, na escala reduzida
         gx.drawImage(canvas, 0, 0, q, q);
@@ -533,7 +534,7 @@ const athenaSphere = (function initSphere() {
     }
     if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // (sempre: é o brilho dos pontinhos que o Senhor gosta; custa pouco)
         // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.055 * life * (window.__haloK || 1.3)); ctx.beginPath();
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.055 * life * (window.__haloK || 1)); ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] !== 255 && (BK[i] >= NB - 3 || EN[i] > 0.4)) { const r = RD[i] * (3.1 + 1.6 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); } }
       ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     }
