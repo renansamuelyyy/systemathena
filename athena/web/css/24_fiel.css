@@ -169,7 +169,20 @@ body.os-shell:not(.os-barra-cima).gps-on #quake-toast, body.os-shell:not(.os-bar
 /* música "encaixada na esquerda": aparece embaixo dos cartões (antes sumia) */
 body.os-shell #left > .panel.music-dock { display: block !important; order: 2; width: 280px; box-sizing: border-box; margin: 12px 0 0; padding: 14px 16px;
   border-radius: 16px; background: rgba(9,16,23,.78); border: 1px solid rgba(79,216,255,.13); }
-body.os-shell #left > .panel.music-dock > .panel-head { display: flex; }
+body.os-shell #left > .panel.music-dock > .panel-head { display: flex; flex: none; }
+/* o player encaixado cabe sempre na tela: ocupa do fim dos cartões até 20 px do fundo. A fila (quando aberta) usa o espaço
+   que sobra e rola por dentro — antes ela empurrava o player para fora da tela. */
+body.os-shell #left { box-sizing: border-box; height: 100%; min-height: 0; padding-bottom: 20px; }
+body.os-shell #os-cartoes { flex: none; }
+body.os-shell #left > .panel.music-dock { flex: 0 1 auto; min-height: 0; display: flex !important; flex-direction: column; }
+body.os-shell #left > .panel.music-dock > .panel-body { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(79,216,255,.35) transparent; }
+body.os-shell #left > .panel.music-dock > .panel-body > * { flex: none; }
+body.os-shell #left > .panel.music-dock .mp-queue.open { flex: 1 1 auto; min-height: 72px; display: flex; flex-direction: column; }
+body.os-shell #left > .panel.music-dock .mp-queue.open .mq-head { flex: none; }
+body.os-shell #left > .panel.music-dock .mp-queue.open .mq-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* fila aberta e pouco espaço: o vídeo recolhe (continua tocando) e a lista aparece inteira; fechar a fila traz o vídeo de volta */
+@media (max-height: 1000px) { body.os-shell #left > .panel.music-dock:has(.mp-queue.open) .mp-screen { display: none; } }
 body.os-shell #os-cartoes { order: 1; }
 /* GPS: a conversa desce até o fim (sem a faixa escura embaixo dela, ao lado do mapa) */
 body.os-shell.gps-on #convo { margin-bottom: 22px; }

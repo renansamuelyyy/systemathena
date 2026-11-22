@@ -563,7 +563,7 @@ function pollProgress(now) {
 }
 function headIcons() {
   const w = document.createElement('span'); w.className = 'mp-icons';
-  if (M.mode !== 'dock') w.appendChild(ibtn('dock', 'Encaixar na coluna da esquerda', () => setMusicMode('dock')));
+  if (M.mode !== 'dock') w.appendChild(ibtn('dock', document.body.dataset.sistema === '1' ? 'Encaixar embaixo do clima e do CPU' : 'Encaixar na coluna da esquerda', () => setMusicMode('dock')));
   if (M.mode !== 'popup') w.appendChild(ibtn('pop', 'Abrir como pop-up', () => setMusicMode('popup')));
   if (M.mode !== 'bar') w.appendChild(ibtn('bar', 'Minimizar na barra do topo', () => setMusicMode('bar')));
   w.appendChild(ibtn('x', 'Fechar player', musicStop, 'close'));
@@ -821,8 +821,9 @@ function syncLoop(now) {
   }
   // recorta a parte que sair da coluna (quando o painel rola para fora da vista)
   let clip = '';
-  if (M.mode === 'dock') {
-    const c = document.getElementById('left').getBoundingClientRect();
+  if (M.mode === 'dock') {   // o vídeo não pode passar da área visível do painel (ele rola por dentro quando falta espaço)
+    const corpo = M.el && M.el.querySelector('.panel-body');
+    const c = (corpo || document.getElementById('left')).getBoundingClientRect();
     const t = Math.max(0, c.top - r.top), b = Math.max(0, r.bottom - c.bottom);
     if (t || b) clip = `inset(${t}px 0 ${b}px 0)`;
   }
