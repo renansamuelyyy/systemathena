@@ -133,12 +133,17 @@ const Cfg = (() => {
     if (!aberta) {
       aberta = true; raiz.classList.add('on');
       window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true }));
+      // a janela cobre a esfera: depois que ela aparece, a esfera descansa (o PC não desenha o que não se vê)
+      clearTimeout(P.zz); P.zz = setTimeout(() => {
+        if (aberta && typeof athenaSphere !== 'undefined' && document.getElementById('orb-canvas').style.visibility !== 'hidden') { athenaSphere.sleep(true); P.dormiu = true; }
+      }, 260);
     }
     pintaNav(''); vai(P.pag);
     setTimeout(() => { const b = $('.cfg-nav-i.on', raiz); b && b.focus({ preventScroll: true }); }, 60);
   }
   function fechar() {
     if (!aberta) return;
+    clearTimeout(P.zz); if (P.dormiu && typeof athenaSphere !== 'undefined') { athenaSphere.sleep(false); P.dormiu = false; }
     aberta = false; raiz.classList.remove('on'); devolve();
     clearInterval(P.tick); P.tick = 0;
     window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));

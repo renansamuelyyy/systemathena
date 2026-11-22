@@ -14,7 +14,7 @@ const Holo3D = (function () {
   const bloom = document.createElement('canvas'), bctx = bloom.getContext('2d');
   const bloom2 = document.createElement('canvas'), b2ctx = bloom2.getContext('2d');   // o brilho já borrado (em tela pequena: barato)
   let msAvg = 0;
-  let dpr = 1, CW = 0, CH = 0, rect = null;
+  let dpr = 1, CW = 0, CH = 0, rect = null, leve = 1, lento = 0;   // leve < 1: resolução reduzida só enquanto monta num PC sem fôlego
   let on = false, phase = 'off', T = 0, raf = 0, last = 0, opts = null, phaseT = 0;
   let N = 0, model = null, layer = null;
   // partículas (Float32Array por campo)
@@ -59,9 +59,9 @@ const Holo3D = (function () {
   // ---------------------------------------------------------------- palco
   function stage() {
     const c = document.getElementById('center').getBoundingClientRect();
-    if (!rect || c.left !== rect.left || c.top !== rect.top || c.width !== rect.width || c.height !== rect.height) {
-      rect = { left: c.left, top: c.top, width: c.width, height: c.height };
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (!rect || c.left !== rect.left || c.top !== rect.top || c.width !== rect.width || c.height !== rect.height || rect.leve !== leve) {
+      rect = { left: c.left, top: c.top, width: c.width, height: c.height, leve };
+      dpr = Math.min(2, window.devicePixelRatio || 1) * leve;
       CW = Math.max(1, Math.round(c.width)); CH = Math.max(1, Math.round(c.height));
       cv.width = CW * dpr; cv.height = CH * dpr; cv.style.width = CW + 'px'; cv.style.height = CH + 'px';
       cv.style.transform = `translate3d(${c.left}px, ${c.top}px, 0)`;
@@ -239,6 +239,10 @@ const Holo3D = (function () {
   }
   function frameBody(ts) {
     const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
+    // montando, mergulhando ou trocando de camada: com quadros passando de ~22 ms (PC sem placa de vídeo boa), desenha em
+    // resolução menor até assentar — em movimento não se nota; parado, volta à resolução cheia
+    if (phase !== 'idle') { lento = lento * 0.85 + (dt > 0.022 ? 0.15 : 0); if (lento > 0.45 && leve === 1) leve = 0.66; }
+    else if (leve !== 1) { leve = 1; lento = 0; }
     T += dt; phaseT += dt;
     stage();
     PAL[0] = [sphereRGB.r, sphereRGB.g, sphereRGB.b];

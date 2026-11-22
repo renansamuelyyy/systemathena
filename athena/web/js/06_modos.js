@@ -327,7 +327,8 @@ const athenaSphere = (function initSphere() {
   function frame(ts) {
     requestAnimationFrame(frame);
     if (asleep) { last = ts; return; }                       // escondida atrás de outra tela (ex.: o mapa do GPS): não gasta nada
-    if (OS_APPS()) { last = ts; if (brilho) brilho.some(); return; }   // Athena System com apps na frente: a esfera grande está escondida, não desenha (o processador fica para o app)
+    if (OS_APPS()) { last = ts; if (brilho) brilho.some(); return; }
+    if (canvas.style.opacity === '0') { last = ts; if (brilho) brilho.some(); return; }   // um holograma tomou o lugar da esfera: ela não desenha escondida   // Athena System com apps na frente: a esfera grande está escondida, não desenha (o processador fica para o app)
     if (ts - last < (window.__athenaRolando ? Math.max(33, targetFrameMs()) : targetFrameMs()) - 2) return;   // rolando a conversa: a esfera cede a vez
     const t0f = performance.now();
     const dtMs = Math.min(100, ts - (last || ts)); last = ts;
