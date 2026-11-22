@@ -25,5 +25,5 @@
   <property name="misc-image-size-in-statusbar" type="bool" value="true"/>
   <property name="misc-full-path-in-tab-title" type="bool" value="false"/>
   <property name="misc-small-toolbar-icons" type="bool" value="false"/>
-  <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_75_PERCENT"/>
+  <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_50_PERCENT"/>
 </channel>

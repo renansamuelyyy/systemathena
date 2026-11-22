@@ -69,25 +69,33 @@ xdotool windowsize "$W" 1100 640 windowmove "$W" 133 60; sleep 3
 F="$SAIDA"
 shot() { sleep "${2:-1.2}"; import -window root "$F/$1.png"; }
 shot 1-pasta 2
+# o botão estranho ao lado da busca: qual é?
+xdotool mousemove 1168 122; shot 2-botao-misterio 2.5
+xdotool mousemove 700 600
 # selecionar um arquivo (a seleção não pode apagar o ícone)
-xdotool mousemove 520 260 click 1; shot 2-selecionado
+xdotool mousemove 692 205 click 1; shot 3-selecionado
 # botão direito num arquivo comum (Perguntar à Athena)
-xdotool mousemove 520 260 click 3; shot 3-botao-direito; xdotool key Escape
+xdotool mousemove 692 205 click 3; shot 4-botao-direito-arquivo; xdotool key Escape; sleep .4
 # botão direito no .deb (Instalar programa)
-xdotool search --class Thunar >/dev/null; xdotool key ctrl+f; sleep .5; xdotool type --delay 40 "Discord"; sleep 1.5; xdotool key Return; sleep .8
-shot 4-busca
+xdotool mousemove 828 205 click 1 click 3; shot 5-botao-direito-deb; xdotool key Escape; sleep .4
+# busca
+xdotool key ctrl+f; sleep .5; xdotool type --delay 40 "Discord"; shot 6-busca 1.5
 xdotool key Escape; sleep .5; xdotool key Escape; sleep .5
-# menu (sem a barra de menus antiga: o botão ☰)
-xdotool key F10; shot 5-menu; xdotool key Escape
+# o menu ☰
+xdotool mousemove 160 122 click 1; shot 7-menu; xdotool key Escape; sleep .4
 # lista de detalhes
-xdotool key ctrl+2; shot 6-lista 1.5; xdotool key ctrl+1; sleep .5
-# a pasta Feitos pela Athena e as imagens com miniatura
-xdotool key ctrl+l; sleep .4; xdotool type --delay 20 "$HOME/Feitos pela Athena"; xdotool key Return; shot 7-feitos 2.5
+xdotool key ctrl+2; shot 8-lista 1.5; xdotool key ctrl+1; sleep .5
+# a pasta Feitos pela Athena
+xdotool key ctrl+l; sleep .4; xdotool type --delay 20 "$HOME/Feitos pela Athena"; xdotool key Return; shot 9-feitos 2.5
 # propriedades de um arquivo
 xdotool key ctrl+l; sleep .4; xdotool type --delay 20 "$HOME/Downloads"; xdotool key Return; sleep 2
-xdotool mousemove 520 260 click 1; sleep .4; xdotool key alt+Return; shot 8-propriedades 2; xdotool key Escape
-# apagar pede confirmação? (Delete → lixeira, Shift+Delete → pergunta)
-xdotool mousemove 520 260 click 1; sleep .3; xdotool key shift+Delete; shot 9-apagar 1.5; xdotool key Escape
+xdotool mousemove 692 205 click 1; sleep .4; xdotool key alt+Return; shot 10-propriedades 2; xdotool key Escape; sleep .6
+# apagar de vez (Shift+Delete pergunta)
+xdotool mousemove 692 205 click 1; sleep .3; xdotool key shift+Delete; shot 11-apagar 1.5; xdotool key Escape; sleep .5
+# renomear (F2)
+xdotool mousemove 692 205 click 1; sleep .3; xdotool key F2; shot 12-renomear 1.5; xdotool key Escape; sleep .5
+# a lixeira
+xdotool mousemove 692 205 click 1; sleep .3; xdotool key Delete; sleep 1; xdotool mousemove 200 265 click 1; shot 13-lixeira 2
 S
 chmod 755 /tmp/sessao.sh
 Xvfb :99 -screen 0 1366x768x24 >/dev/null 2>&1 & sleep 2
