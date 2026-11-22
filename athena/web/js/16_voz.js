@@ -639,7 +639,7 @@ const Voz = (() => {
     const box = m.querySelector('.voz-box');
     const a = box.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0,16px,0) scale(.96)' }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
     m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    a.finished.then(() => { if (!P.aberto) { m.classList.remove('open'); m.getAnimations().forEach(x => x.cancel()); box.getAnimations().forEach(x => x.cancel()); } });
+    a.finished.then(() => { if (!P.aberto) { m.classList.remove('open'); m.getAnimations().forEach(x => x.cancel()); box.getAnimations().forEach(x => x.cancel()); } }, () => {});   // animação cancelada (abriu de novo antes de fechar): nada a fazer
   }
   async function listar(animar) {
     let d = { grupos: [] };

@@ -47,7 +47,7 @@ notify-send -a Discord -i discord "Morlsara" "bora jogar hoje? a Cassandra já e
 notify-send -a Telegram -i telegram "Grupo da família" "📷 Foto"; sleep 1.2
 notify-send -a Firefox -i firefox -h int:value:62 "Baixando relatorio.pdf" "62% · 3,1 MB de 5 MB"; sleep 1.6
 import -window root "$F/b1-tres.png"
-notify-send -u critical -a "Athena System" -i dialog-warning "Bateria em 5%" "Ligue o carregador agora."; sleep 1.6
+notify-send -u critical -a "Athena System" -i dialog-error "Bateria em 5%" "Ligue o carregador agora."; sleep 1.6
 import -window root "$F/b2-critico.png"
 # o código da Athena lendo o histórico (painel rápido) e o "não perturbe"
 cd "$ATHENA" && python3 -c "
