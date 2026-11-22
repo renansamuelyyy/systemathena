@@ -2,7 +2,7 @@
 <!-- Athena OS: atalhos do botão direito no gerenciador de arquivos -->
 <actions>
 <action>
-	<icon>athena</icon>
+	<icon>athena-system</icon>
 	<name>Perguntar à Athena sobre este arquivo</name>
 	<submenu></submenu>
 	<unique-id>athena-perguntar</unique-id>

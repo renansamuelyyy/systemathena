@@ -9,7 +9,7 @@ cp -r "$AQUI/os/raiz/etc/gtk-3.0" /etc/
 mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml && cp "$AQUI/os/raiz/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/"*.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/
 mkdir -p /usr/share/athena-os /usr/share/athena/web && cp "$AQUI/os/raiz/usr/share/athena-os/thunar-uca.xml" /usr/share/athena-os/
 cp -r "$AQUI/athena/web/fontes" /usr/share/athena/web/
-mkdir -p /usr/share/icons/hicolor/scalable/apps && cp "$AQUI/os/raiz/usr/share/icons/hicolor/scalable/apps/athena.svg" /usr/share/icons/hicolor/scalable/apps/
+mkdir -p /usr/share/icons/hicolor/scalable/apps && cp "$AQUI/os/raiz/usr/share/icons/hicolor/scalable/apps/athena-system.svg" /usr/share/icons/hicolor/scalable/apps/
 cp "$AQUI"/os/raiz/usr/local/bin/athena-* /usr/local/bin/ 2>/dev/null; chmod +x /usr/local/bin/athena-*
 python3 /usr/local/bin/athena-apps-padrao
 cat /etc/gtk-3.0/settings.ini; fc-match Rajdhani
@@ -21,6 +21,7 @@ p="/tmp/rc.xml"; s=open(p).read()
 s = re.sub(r"(<theme>\s*<name>)[^<]*(</name>)", r"\g<1>Athena\g<2>", s, count=1, flags=re.S)
 s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIC\g<2>", s, count=1, flags=re.S)
 s = re.sub(r"(<font place=\"ActiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rajdhani\g<2>12\g<3>", s, count=1, flags=re.S)
+s = re.sub(r"(<font place=\"InactiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rajdhani\g<2>12\g<3>", s, count=1, flags=re.S)
 open(p,"w").write(s)
 PY
 chmod 644 /tmp/rc.xml
@@ -94,6 +95,10 @@ xdotool mousemove 692 205 click 1; sleep .4; xdotool key alt+Return; shot 10-pro
 xdotool mousemove 692 205 click 1; sleep .3; xdotool key shift+Delete; shot 11-apagar 1.5; xdotool key Escape; sleep .5
 # renomear (F2)
 xdotool mousemove 692 205 click 1; sleep .3; xdotool key F2; shot 12-renomear 1.5; xdotool key Escape; sleep .5
+# clique segurado (a área toda não pode ficar ciano) e janela sem foco (o ícone selecionado não pode escurecer)
+xdotool mousemove 828 205 mousedown 1; shot 14-segurando .8; xdotool mouseup 1
+xdotool mousemove 828 205 click 1; sleep .3; xsetroot -name x; xdotool mousemove 60 400 click 1; shot 15-sem-foco 1
+xdotool search --class Thunar windowactivate 2>/dev/null; sleep .5
 # a lixeira
 xdotool mousemove 692 205 click 1; sleep .3; xdotool key Delete; sleep 1; xdotool mousemove 200 265 click 1; shot 13-lixeira 2
 S
