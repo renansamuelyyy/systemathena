@@ -86,7 +86,9 @@ const athenaSphere = (function initSphere() {
         n = ts;
         const q = Math.max(132, Math.ceil(size / 4));   // 132+: o Chrome mantém a camada na placa de vídeo (menor que isso iria para o processador)
         if (q !== lado) { lado = q; g.width = q; g.height = q; g.style.width = size + 'px'; g.style.height = size + 'px'; }
-        if (ts - corT > 250) { corT = ts; cor = getComputedStyle(document.documentElement).getPropertyValue('--accent-glow').trim() || 'rgba(79,216,255,.25)'; }
+        if (ts - corT > 250) { corT = ts; gx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4fd8ff';
+          const hx = String(gx.fillStyle), m = /^#([0-9a-f]{6})$/i.exec(hx);
+          cor = m ? `rgba(${parseInt(m[1].slice(0, 2), 16)},${parseInt(m[1].slice(2, 4), 16)},${parseInt(m[1].slice(4, 6), 16)},.62)` : 'rgba(79,216,255,.62)'; }
         gx.globalCompositeOperation = 'copy';
         gx.filter = `blur(${((b.contains('party') ? 15 : 13) * q / size).toFixed(2)}px)`;   // drop-shadow de 26 px (30 na festa) = desvio de 13 px, na escala reduzida
         gx.drawImage(canvas, 0, 0, q, q);
@@ -531,7 +533,7 @@ const athenaSphere = (function initSphere() {
     }
     if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // (sempre: é o brilho dos pontinhos que o Senhor gosta; custa pouco)
         // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.055 * life; ctx.beginPath();
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, 0.055 * life * (window.__haloK || (document.body.dataset.sistema === '1' ? 1.3 : 1))); ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] !== 255 && (BK[i] >= NB - 3 || EN[i] > 0.4)) { const r = RD[i] * (3.1 + 1.6 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); } }
       ctx.fill(); ctx.globalCompositeOperation = 'source-over';
     }
