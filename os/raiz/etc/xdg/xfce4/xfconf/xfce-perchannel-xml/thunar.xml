@@ -19,7 +19,7 @@
   <property name="shortcuts-icon-size" type="string" value="THUNAR_ICON_SIZE_24"/>
   <property name="tree-icon-size" type="string" value="THUNAR_ICON_SIZE_24"/>
   <property name="misc-symbolic-icons-in-toolbar" type="bool" value="true"/>
-  <property name="misc-thumbnail-draw-frames" type="bool" value="false"/>
+  <property name="misc-thumbnail-draw-frames" type="bool" value="true"/>
   <property name="misc-show-about-templates" type="bool" value="false"/>
   <property name="misc-middle-click-in-tab" type="bool" value="true"/>
   <property name="misc-image-size-in-statusbar" type="bool" value="true"/>
