@@ -1,7 +1,7 @@
 # Athena System: instalar o VS Code pelo botão "Código" (só este script, sem senha)
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-code
-# … e o LibreOffice na primeira vez que abre um documento do Office (lista fixa de pacotes do Debian)
-ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-office
+# … e, na primeira vez que precisa, o LibreOffice (documentos do Office) e o Transmission (torrent): kits fixos do Debian
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-extra office, /usr/local/bin/athena-instalar-extra torrent
 # Configurações → Geral: atualizar (o script baixa só do repositório oficial e confere o sha256) e voltar ao Windows
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-atualizar, /usr/local/bin/athena-atualizar --voltar
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-windows

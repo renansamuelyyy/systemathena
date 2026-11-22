@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar fonte
+Comment=Instala a fonte para usar nos programas
+Exec=/usr/local/bin/athena-abrir-fonte %f
+Icon=font-x-generic
+Terminal=false
+NoDisplay=true
+MimeType=font/ttf;font/otf;font/sfnt;application/x-font-ttf;application/x-font-otf;font/woff;font/woff2;

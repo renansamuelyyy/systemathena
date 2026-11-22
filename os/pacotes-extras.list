@@ -14,3 +14,7 @@ xinput arandr
 x11-utils
 # janelas flutuantes com cantos redondos, brilho ciano e animações (compositor; liga/desliga nas Configurações)
 picom
+# abrir de tudo: fotos .webp/.avif/.heic (celular e sites), miniatura de PDF legível no tema escuro, livros (.epub, quadrinhos)
+webp-pixbuf-loader libavif-gdk-pixbuf heif-gdk-pixbuf poppler-utils mupdf
+# janelinhas de pergunta com o tema da Athena (instalar LibreOffice, programa do Windows, AppImage, fonte)
+yad

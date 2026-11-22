@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 # Athena System: dois cliques num programa .AppImage. Pergunta antes (veio da internet), dá permissão de rodar e abre.
 P="$1"; [ -f "$P" ] || exit 1
-NOME="$(basename "$P" | sed 's/&/\&amp;/g;s/</\&lt;/g')"
-if command -v zenity >/dev/null; then
-  zenity --question --title="Abrir programa" --width=440 --ok-label="Abrir" --cancel-label="Cancelar" \
-    --text="Abrir o programa <b>$NOME</b>?\n\nSó abra programas de sites em que o Senhor confia." 2>/dev/null || exit 0
-fi
+esc() { printf '%s' "$1" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g'; }
+athena-dialogo pergunta "Abrir programa" "Abrir o programa <b>$(esc "$(basename "$P")")</b>?\n\nSó abra programas de sites em que o Senhor confia." "Abrir" "" "Cancelar" || exit 0
 chmod u+x "$P" 2>/dev/null
 cd "$(dirname "$P")" && exec "$P"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Torrent
+Comment=Abre arquivos .torrent (instala o Transmission na primeira vez)
+Exec=/usr/local/bin/athena-abrir-kit torrent %F
+Icon=transmission
+Terminal=false
+NoDisplay=true
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;

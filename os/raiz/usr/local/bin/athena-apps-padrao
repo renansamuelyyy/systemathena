@@ -23,6 +23,9 @@ texto = primeiro("org.xfce.mousepad.desktop", "mousepad.desktop")
 web = primeiro("firefox-esr.desktop", "firefox.desktop")
 
 documento = primeiro("athena-documento.desktop", "libreoffice-startcenter.desktop")
+livro = primeiro("mupdf.desktop", "atril.desktop", "org.gnome.Evince.desktop")
+torrent = primeiro("transmission-gtk.desktop", "athena-torrent.desktop")
+fonte = primeiro("athena-fonte.desktop")
 windows = primeiro("athena-windows.desktop")
 appimage = primeiro("athena-appimage.desktop")
 
@@ -51,6 +54,9 @@ TIPOS = [
                  "application/vnd.oasis.opendocument.presentation", "application/rtf", "text/rtf"]),
     (windows, ["application/x-dosexec", "application/x-msdownload", "application/x-ms-dos-executable", "application/x-msi", "application/x-ms-installer"]),
     (appimage, ["application/vnd.appimage", "application/x-iso9660-appimage"]),
+    (livro, ["application/epub+zip", "application/vnd.comicbook+zip", "application/x-cbz", "application/oxps", "application/vnd.ms-xpsdocument"]),
+    (torrent, ["application/x-bittorrent", "x-scheme-handler/magnet"]),
+    (fonte, ["font/ttf", "font/otf", "font/sfnt", "application/x-font-ttf", "application/x-font-otf", "font/woff", "font/woff2"]),
 ]
 linhas = ["[Default Applications]"]
 for app, tipos in TIPOS:

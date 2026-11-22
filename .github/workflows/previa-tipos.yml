@@ -15,7 +15,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3 xvfb openbox x11-xserver-utils x11-utils xdotool wmctrl imagemagick ffmpeg dbus-x11 \
-            libglib2.0-bin xdg-utils thunar thunar-archive-plugin tumbler ffmpegthumbnailer mousepad ristretto mpv xarchiver 7zip zip unzip gdebi lxterminal zenity xorriso \
+            libglib2.0-bin xdg-utils thunar thunar-archive-plugin tumbler ffmpegthumbnailer mousepad ristretto mpv xarchiver 7zip zip unzip gdebi lxterminal zenity yad xorriso webp-pixbuf-loader libavif-gdk-pixbuf heif-gdk-pixbuf poppler-utils mupdf libgl1-mesa-dri \
             firefox-esr firefox-esr-l10n-pt-br papirus-icon-theme adwaita-icon-theme fonts-noto-core fonts-noto-color-emoji locales xdg-user-dirs librsvg2-common shared-mime-info desktop-file-utils >/dev/null
           sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
       - uses: actions/checkout@v4

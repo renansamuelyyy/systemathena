@@ -9,7 +9,7 @@ cp -r "$R/etc/gtk-3.0" "$R/etc/firefox-esr" "$R/etc/firefox" /etc/
 mkdir -p /etc/xdg/xfce4/xfconf/xfce-perchannel-xml && cp "$R/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/"*.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/
 mkdir -p /usr/share/athena-os /usr/share/athena/web /usr/share/gtksourceview-4/styles /usr/share/glib-2.0/schemas /usr/share/applications
 cp "$R/usr/share/athena-os/"* /usr/share/athena-os/ 2>/dev/null
-cp "$R/usr/share/applications/"*.desktop /usr/share/applications/
+cp "$R/usr/share/applications/"*.desktop /usr/share/applications/; mkdir -p /usr/share/thumbnailers; cp "$R/usr/share/thumbnailers/"* /usr/share/thumbnailers/
 cp "$R/usr/share/gtksourceview-4/styles/athena.xml" /usr/share/gtksourceview-4/styles/; cp "$R/usr/share/glib-2.0/schemas/90_athena.gschema.override" /usr/share/glib-2.0/schemas/
 cp -r "$AQUI/athena/web/fontes" /usr/share/athena/web/
 cp "$R"/usr/local/bin/athena-* /usr/local/bin/; chmod +x /usr/local/bin/athena-*
@@ -19,7 +19,7 @@ sed -n "/^python3 - <<'PY'/,/^PY$/p" "$AQUI/os/ganchos/0200-athena.hook.chroot" 
 useradd -m -s /bin/bash renan 2>/dev/null
 cat > /tmp/sessao.sh <<'S'
 set -u
-cd "$HOME"; T="$HOME/Testes"; mkdir -p "$T" .config/gtk-3.0
+cd "$HOME"; T="$HOME/Testes"; mkdir -p "$T" .config/gtk-3.0 .config/tumbler; cp /usr/share/athena-os/tumbler.rc .config/tumbler/
 export DISPLAY=:99 LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8 NO_AT_BRIDGE=1
 eval "$(dbus-launch --sh-syntax)"
 F="$SAIDA"
@@ -68,8 +68,8 @@ xorriso -as mkisofs -quiet -o "$T/disco.iso" /tmp/deb 2>/dev/null || dd if=/dev/
 # ---------------- a sessão
 xsetroot -solid '#03070a'
 openbox >/dev/null 2>&1 & sleep 1.5
-thunar --daemon >/dev/null 2>&1 & sleep 2
-thunar "$T" >/dev/null 2>&1 & sleep 5
+/usr/lib/x86_64-linux-gnu/tumbler-1/tumblerd >/dev/null 2>&1 & thunar --daemon >/dev/null 2>&1 & sleep 2
+thunar "$T" >/dev/null 2>&1 & sleep 9
 TH=$(xdotool search --class Thunar | tail -1); xdotool windowsize "$TH" 1100 600 windowmove "$TH" 133 80; sleep 1
 import -window root "$F/00-pasta.png"
 RES="$F/resultado.txt"; : > "$RES"

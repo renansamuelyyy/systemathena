@@ -1,0 +1,14 @@
+#!/bin/sh
+# Athena System: instala, na primeira vez que o Senhor precisa, programas que não cabem no .iso.
+# Só kits fixos, só pacotes do repositório oficial do Debian (o sudoers libera exatamente estes comandos).
+set -e
+case "$1" in
+  office)  command -v libreoffice >/dev/null 2>&1 && exit 0
+           PAC="libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-pt-br fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation2" ;;
+  torrent) command -v transmission-gtk >/dev/null 2>&1 && exit 0
+           PAC="transmission-gtk" ;;
+  *) echo "kit desconhecido: $1" >&2; exit 2 ;;
+esac
+apt-get update -q
+# shellcheck disable=SC2086
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $PAC

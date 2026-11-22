@@ -1,0 +1,3 @@
+# Athena System: a miniatura de PDF vem do pdftoppm (página branca); o leitor interno do tumbler fica desligado
+[PopplerThumbnailer]
+Disabled=true

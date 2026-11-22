@@ -12,5 +12,5 @@ e=d.get("erros") or []
 if d.get("erro")=="bloqueado": e=["A Athena está bloqueada. Desbloqueie e tente de novo, Senhor."]
 elif d.get("erro") and not e: e=["A Athena não conseguiu receber o arquivo ("+str(d["erro"])+")."]
 if e: print("\n".join(e))' 2>/dev/null)"
-if [ -n "$ERRO" ] && command -v zenity >/dev/null; then zenity --warning --title="Athena" --text="$ERRO" 2>/dev/null; fi
+if [ -n "$ERRO" ]; then /usr/local/bin/athena-dialogo erro "Athena" "$(printf '%s' "$ERRO" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g')"; fi
 exit 0

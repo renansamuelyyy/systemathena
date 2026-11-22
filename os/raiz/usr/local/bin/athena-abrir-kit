@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Athena System: dois cliques num arquivo cujo programa ainda não está instalado (documentos do Office, torrent).
+# Com o programa, abre nele. Sem ele: oferece instalar (uma vez) ou, nos documentos, mandar para a Athena ler.
+KIT="$1"; shift; [ $# -gt 0 ] || exit 0
+case "$KIT" in
+  office)  CMD=libreoffice; PROG="LibreOffice"; TAM="cerca de 250 MB"; DE="documentos do Word, Excel e PowerPoint"; ATHENA=1 ;;
+  torrent) CMD=transmission-gtk; PROG="Transmission"; TAM="cerca de 5 MB"; DE="arquivos .torrent"; ATHENA=0 ;;
+  *) exit 2 ;;
+esac
+command -v "$CMD" >/dev/null && exec "$CMD" "$@"
+esc() { printf '%s' "$1" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g'; }
+TXT="<b>$(esc "$(basename "$1")")</b>\n\nPara abrir $DE o Athena System usa o <b>$PROG</b>, que ainda não está instalado.\n\nInstalar agora? (baixa $TAM, uma vez só)"
+if [ "$ATHENA" = 1 ]; then
+  TXT="$TXT\nOu a Athena lê o arquivo e responde sobre ele no chat."
+  athena-dialogo pergunta "Abrir arquivo" "$TXT" "Instalar e abrir" "Perguntar à Athena" "Agora não"
+else
+  athena-dialogo pergunta "Abrir arquivo" "$TXT" "Instalar e abrir" "" "Agora não"
+fi
+case $? in
+  0) ;;
+  2) exec /usr/local/bin/athena-perguntar "$@" ;;
+  *) exit 0 ;;
+esac
+mkdir -p "$HOME/.cache"
+sudo -n /usr/local/bin/athena-instalar-extra "$KIT" > "$HOME/.cache/athena-instalar-$KIT.log" 2>&1 &
+P=$!
+( while kill -0 $P 2>/dev/null; do echo "# Baixando e instalando o $PROG… (alguns minutos)"; sleep 1; done; echo 100 ) |
+  athena-dialogo progresso "Instalando o $PROG" "Baixando e instalando o $PROG…"
+wait $P
+command -v "$CMD" >/dev/null && exec "$CMD" "$@"
+athena-dialogo erro "$PROG" "Não consegui instalar o $PROG agora (sem internet?).\nTente de novo daqui a pouco."
+exit 0

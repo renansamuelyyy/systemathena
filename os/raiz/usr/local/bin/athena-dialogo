@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Athena System: janelinhas de pergunta/aviso com a cara da Athena (yad usa o tema GTK3 da Athena; sem ele, zenity).
+#   athena-dialogo pergunta "Título" "texto (markup)" "Botão 0" ["Botão 2"] ["Botão 1 = cancelar"]  → sai com 0, 2 ou 1
+#   athena-dialogo aviso    "Título" "texto"
+#   athena-dialogo erro     "Título" "texto"
+#   comando | athena-dialogo progresso "Título" "texto"
+tipo="$1"; tit="$2"; txt="$3"
+if command -v yad >/dev/null; then
+  base=(--title="$tit" --center --fixed --width=460 --borders=18 --window-icon=athena-system --text-align=left)
+  case "$tipo" in
+    pergunta) bt=(--button="${4:-OK}:0"); [ -n "${5:-}" ] && bt+=(--button="$5:2"); bt+=(--button="${6:-Cancelar}:1")
+              exec yad "${base[@]}" --image=dialog-question --text="$txt" "${bt[@]}" ;;
+    aviso)    exec yad "${base[@]}" --image=dialog-information --text="$txt" --button="Entendi:0" ;;
+    erro)     exec yad "${base[@]}" --image=dialog-error --text="$txt" --button="Fechar:0" ;;
+    progresso) exec yad "${base[@]}" --progress --pulsate --auto-close --no-buttons --text="$txt" ;;
+  esac
+elif command -v zenity >/dev/null; then
+  case "$tipo" in
+    pergunta) if [ -n "${5:-}" ]; then
+                r="$(zenity --question --title="$tit" --width=440 --text="$txt" --ok-label="${4:-OK}" --cancel-label="${6:-Cancelar}" --extra-button="$5" 2>/dev/null)"; c=$?
+                [ "$r" = "$5" ] && exit 2; exit $c
+              fi
+              exec zenity --question --title="$tit" --width=440 --text="$txt" --ok-label="${4:-OK}" --cancel-label="${6:-Cancelar}" 2>/dev/null ;;
+    aviso)    exec zenity --info --title="$tit" --width=440 --text="$txt" 2>/dev/null ;;
+    erro)     exec zenity --error --title="$tit" --width=440 --text="$txt" 2>/dev/null ;;
+    progresso) exec zenity --progress --pulsate --auto-close --no-cancel --title="$tit" --width=420 --text="$txt" 2>/dev/null ;;
+  esac
+fi
+[ "$tipo" = progresso ] && cat >/dev/null
+exit 1

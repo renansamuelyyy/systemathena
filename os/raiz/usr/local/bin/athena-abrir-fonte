@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Athena System: dois cliques numa fonte (.ttf, .otf): instala para o Senhor usar nos programas.
+[ -f "$1" ] || exit 1
+N="$(basename "$1")"; esc() { printf '%s' "$1" | sed 's/&/\&amp;/g;s/</\&lt;/g;s/>/\&gt;/g'; }
+D="$HOME/.local/share/fonts"
+if [ -f "$D/$N" ]; then athena-dialogo aviso "Fonte" "A fonte <b>$(esc "$N")</b> já está instalada."; exit 0; fi
+athena-dialogo pergunta "Fonte" "Instalar a fonte <b>$(esc "$N")</b>?\n\nEla passa a aparecer nos programas (bloco de notas, LibreOffice, sites…)." "Instalar" "" "Cancelar" || exit 0
+mkdir -p "$D" && cp -- "$1" "$D/" && fc-cache -f "$D" >/dev/null 2>&1 && athena-dialogo aviso "Fonte" "Pronto, Senhor: <b>$(esc "$N")</b> instalada."
+exit 0

@@ -2,7 +2,7 @@
 Type=Application
 Name=Documentos (LibreOffice)
 Comment=Abre documentos do Word, Excel, PowerPoint e OpenDocument (instala o LibreOffice na primeira vez)
-Exec=/usr/local/bin/athena-abrir-documento %F
+Exec=/usr/local/bin/athena-abrir-kit office %F
 Icon=x-office-document
 Terminal=false
 NoDisplay=true

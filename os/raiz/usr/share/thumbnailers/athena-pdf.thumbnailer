@@ -1,0 +1,5 @@
+[Thumbnailer Entry]
+# Athena System: miniatura do PDF com o fundo branco da página (a padrão sai transparente e some no tema escuro)
+TryExec=pdftoppm
+Exec=sh -c 'pdftoppm -png -singlefile -f 1 -l 1 -scale-to "$0" "$1" - > "$2"' %s %i %o
+MimeType=application/pdf;application/x-pdf;

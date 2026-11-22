@@ -38,6 +38,9 @@
 /* ------------------------------------------------------------ janelas e áreas */
 window, window.background, .background, dialog, messagedialog { background-color: @athena_fundo; color: @athena_texto; }
 .view, iconview, treeview.view, textview text, .content-view, scrolledwindow viewport, list, row { background-color: @athena_painel; color: @athena_texto; }
+.view:backdrop, textview text:backdrop, iconview:backdrop, treeview.view:backdrop, list:backdrop, row:backdrop, scrolledwindow viewport:backdrop { background-color: @athena_painel; color: alpha(@athena_texto, 0.85); }
+window:backdrop, window.background:backdrop, dialog:backdrop, .background:backdrop { background-color: @athena_fundo; }
+textview border, textview text { background-color: @athena_painel; }
 iconview, .thunar iconview { padding: 6px; }
 scrolledwindow { border: 0; }
 scrolledwindow undershoot, scrolledwindow overshoot { background: none; box-shadow: none; }

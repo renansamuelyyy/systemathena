@@ -29,6 +29,9 @@ done
 # pendrive monta sozinho (a configuração fica com o usuário: o pacote thunar-volman tem a dele em /etc)
 VM="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml"
 [ -f "$VM" ] || { mkdir -p "$(dirname "$VM")"; cp /usr/share/athena-os/thunar-volman.xml "$VM" 2>/dev/null; }
+# miniaturas de PDF legíveis no tema escuro (página branca)
+TB="$HOME/.config/tumbler/tumbler.rc"
+[ -f "$TB" ] || { mkdir -p "$(dirname "$TB")"; cp /usr/share/athena-os/tumbler.rc "$TB" 2>/dev/null; }
 # o gerenciador de arquivos fica pronto em segundo plano: abre na hora e cuida dos pendrives (monta sozinho quando entra)
 command -v thunar >/dev/null && { thunar --daemon >/dev/null 2>&1 & }
 # efeitos das janelas (cantos redondos, brilho, animações) — se o Senhor deixou ligado nas Configurações
