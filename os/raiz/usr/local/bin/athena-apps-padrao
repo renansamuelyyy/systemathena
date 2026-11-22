@@ -22,23 +22,47 @@ midia = primeiro("mpv.desktop", "vlc.desktop")
 texto = primeiro("org.xfce.mousepad.desktop", "mousepad.desktop")
 web = primeiro("firefox-esr.desktop", "firefox.desktop")
 
-TIPOS = {
-    pasta: ["inode/directory"],
-    pacote: ["application/vnd.debian.binary-package", "application/x-deb", "application/x-debian-package"],
-    compactado: ["application/zip", "application/x-7z-compressed", "application/x-rar", "application/vnd.rar", "application/x-rar-compressed",
-                 "application/x-tar", "application/x-compressed-tar", "application/gzip", "application/x-gzip", "application/x-bzip2-compressed-tar",
-                 "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar", "application/x-xz", "application/zstd"],
-    imagem: ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/avif", "image/heic"],
-    pdf: ["application/pdf"],
-    midia: ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg", "video/ogg", "video/3gpp",
-            "audio/mpeg", "audio/mp4", "audio/ogg", "audio/flac", "audio/x-wav", "audio/wav", "audio/aac", "audio/webm", "audio/x-m4a", "audio/opus"],
-    texto: ["text/plain", "text/markdown", "text/x-log", "text/csv", "application/json", "text/x-python", "application/x-shellscript", "text/x-csrc"],
-    web: ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https", "image/svg+xml"],
-}
+documento = primeiro("athena-documento.desktop", "libreoffice-startcenter.desktop")
+windows = primeiro("athena-windows.desktop")
+appimage = primeiro("athena-appimage.desktop")
+
+# (programa, tipos) — uma lista, não um dicionário: o mesmo programa (Firefox) cuida de PDF e de páginas
+# (antes o PDF ficava sem programa padrão porque a linha das páginas apagava a do PDF)
+TIPOS = [
+    (pasta, ["inode/directory"]),
+    (pacote, ["application/vnd.debian.binary-package", "application/x-deb", "application/x-debian-package"]),
+    (compactado, ["application/zip", "application/x-7z-compressed", "application/x-rar", "application/vnd.rar", "application/x-rar-compressed",
+                  "application/x-tar", "application/x-compressed-tar", "application/gzip", "application/x-gzip", "application/x-bzip2-compressed-tar",
+                  "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar", "application/x-xz", "application/zstd",
+                  "application/x-iso9660-image", "application/x-cd-image"]),
+    (imagem, ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/avif", "image/heic"]),
+    (pdf, ["application/pdf"]),
+    (midia, ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo", "video/mpeg", "video/ogg", "video/3gpp",
+             "audio/mpeg", "audio/mp4", "audio/ogg", "audio/flac", "audio/x-wav", "audio/wav", "audio/aac", "audio/webm", "audio/x-m4a", "audio/opus"]),
+    (texto, ["text/plain", "text/markdown", "text/x-log", "text/csv", "application/json", "text/x-python", "text/x-python3",
+             "application/x-shellscript", "text/x-shellscript", "text/x-csrc", "text/x-c++src", "text/css", "text/javascript",
+             "application/javascript", "application/xml", "text/xml", "application/x-yaml", "application/toml", "text/x-java"]),
+    (web, ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https", "image/svg+xml"]),
+    (documento, ["application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                 "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                 "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
+                 "application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet",
+                 "application/vnd.oasis.opendocument.presentation", "application/rtf", "text/rtf"]),
+    (windows, ["application/x-dosexec", "application/x-msdownload", "application/x-ms-dos-executable", "application/x-msi", "application/x-ms-installer"]),
+    (appimage, ["application/vnd.appimage", "application/x-iso9660-appimage"]),
+]
 linhas = ["[Default Applications]"]
-for app, tipos in TIPOS.items():
+for app, tipos in TIPOS:
     if app:
         linhas += [f"{t}={app}" for t in tipos]
+# documentos do Office e livros são .zip por dentro: sem isto, dois cliques abriam o gerenciador de compactados
+if compactado:
+    linhas += ["", "[Removed Associations]"] + [f"{t}={compactado};" for t in (
+        "application/epub+zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet", "application/vnd.oasis.opendocument.presentation",
+        "application/java-archive", "application/vnd.android.package-archive")]
 os.makedirs("/etc/xdg", exist_ok=True)
 with open("/etc/xdg/mimeapps.list", "w", encoding="utf-8") as f:
     f.write("\n".join(linhas) + "\n")

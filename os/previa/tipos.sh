@@ -78,10 +78,12 @@ for arq in $(ls "$T" | sort); do
   mime=$(xdg-mime query filetype "$p" 2>/dev/null)
   padrao=$(xdg-mime query default "$mime" 2>/dev/null)
   antes=$(wmctrl -l | awk '{print $1}' | sort)
-  # dois cliques no Thunar = o Thunar abre o arquivo com o programa padrão (ou pergunta)
-  thunar "$p" >/dev/null 2>&1 &
+  # como dois cliques: o próprio Thunar abre o arquivo (programa padrão, ou ele pergunta). Pela barra de endereço dele.
+  xdotool windowactivate --sync "$TH" 2>/dev/null; sleep .3
+  xdotool key --window "$TH" ctrl+l; sleep .3; xdotool type --delay 4 "$p"; sleep .2; xdotool key Return
   case "$padrao" in firefox*) sleep 11 ;; *) sleep 5 ;; esac
   depois=$(wmctrl -lx | sort)
+  xdotool windowactivate "$TH" 2>/dev/null; xdotool key --window "$TH" Escape 2>/dev/null
   novas=$(echo "$depois" | while read -r id d c h t; do echo "$antes" | grep -qx "$id" || echo "$id|$c|$t"; done)
   nome="$(echo "$arq" | tr ' .' '__')"
   import -window root "$F/t-$nome.png"
@@ -89,6 +91,7 @@ for arq in $(ls "$T" | sort); do
   for id in $(echo "$novas" | cut -d'|' -f1); do wmctrl -ic "$id" 2>/dev/null; done
   sleep 1.2
   for id in $(echo "$novas" | cut -d'|' -f1); do xdotool windowkill "$id" 2>/dev/null; done
+  xdotool key --window "$TH" ctrl+l; sleep .2; xdotool type --delay 2 "$T"; xdotool key Return; sleep .4
   pkill -x mpv 2>/dev/null; pkill -x ristretto 2>/dev/null; pkill -x xarchiver 2>/dev/null; pkill -f gdebi 2>/dev/null; pkill -x mousepad 2>/dev/null
   sleep 0.6
 done

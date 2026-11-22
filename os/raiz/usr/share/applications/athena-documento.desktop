@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Documentos (LibreOffice)
+Comment=Abre documentos do Word, Excel, PowerPoint e OpenDocument (instala o LibreOffice na primeira vez)
+Exec=/usr/local/bin/athena-abrir-documento %F
+Icon=x-office-document
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/msword;application/vnd.ms-excel;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.presentation;application/rtf;text/rtf;
+Categories=Office;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Programa do Windows
+Comment=Explica que programas .exe não rodam no Linux
+Exec=/usr/local/bin/athena-abrir-windows %f
+Icon=application-x-ms-dos-executable
+Terminal=false
+NoDisplay=true
+MimeType=application/x-dosexec;application/x-msdownload;application/x-ms-dos-executable;application/x-msi;application/x-ms-installer;application/x-ms-shortcut;

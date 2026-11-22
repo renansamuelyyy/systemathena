@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Athena System: dois cliques num programa do Windows (.exe, .msi). Ele não roda aqui; explica e sugere o caminho certo.
+NOME="$(basename "${1:-programa.exe}" | sed 's/&/\&amp;/g;s/</\&lt;/g')"
+command -v zenity >/dev/null || exit 0
+zenity --info --title="Programa do Windows" --width=460 --icon-name=dialog-information \
+  --text="<b>$NOME</b> é um programa do <b>Windows</b> e não roda no Athena System (Linux).\n\nProcure no site do programa a versão para <b>Linux</b>: um arquivo <b>.deb</b> (dois cliques instala) ou <b>.AppImage</b> (dois cliques abre).\nSe quiser, pergunte para a Athena: \"tem versão para Linux de $NOME?\"" 2>/dev/null
+exit 0

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Athena System: instala o LibreOffice (Word, Excel, PowerPoint, OpenDocument) na primeira vez que o Senhor abre um documento.
+# Fica fora do .iso para ele caber no download do GitHub. Só pacotes do repositório oficial do Debian, lista fixa.
+set -e
+command -v libreoffice >/dev/null 2>&1 && exit 0
+apt-get update -q
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+  libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-pt-br \
+  fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation2

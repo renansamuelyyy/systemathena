@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Athena System: dois cliques num documento do Office (.docx, .xlsx, .pptx, .odt…).
+# Com o LibreOffice instalado, abre nele. Sem ele: oferece instalar (uma vez, ~250 MB) ou mandar para a Athena ler.
+[ $# -gt 0 ] || exit 0
+if command -v libreoffice >/dev/null; then exec libreoffice "$@"; fi
+NOME="$(basename "$1")"
+if command -v zenity >/dev/null; then
+  R="$(zenity --question --title="Abrir documento" --width=440 --ok-label="Instalar e abrir" --cancel-label="Agora não" \
+        --extra-button="Perguntar à Athena" \
+        --text="<b>$(printf '%s' "$NOME" | sed 's/&/\&amp;/g;s/</\&lt;/g')</b>\n\nPara abrir documentos do Word, Excel e PowerPoint o Athena System usa o <b>LibreOffice</b>, que ainda não está instalado.\n\nInstalar agora? (baixa cerca de 250 MB, uma vez só)\nOu a Athena pode ler o arquivo e responder sobre ele no chat." 2>/dev/null; echo "$?")"
+  case "$R" in
+    *"Perguntar à Athena"*) exec /usr/local/bin/athena-perguntar "$@" ;;
+    *0) ;;
+    *) exit 0 ;;
+  esac
+  ( sudo -n /usr/local/bin/athena-instalar-office > "$HOME/.cache/athena-office.log" 2>&1; echo $? > "$HOME/.cache/athena-office.fim" ) &
+  P=$!
+  ( while kill -0 $P 2>/dev/null; do echo "# Baixando e instalando o LibreOffice… (alguns minutos)"; sleep 2; done; echo 100 ) |
+    zenity --progress --pulsate --auto-close --no-cancel --title="Instalando o LibreOffice" --width=420 --text="Baixando e instalando o LibreOffice…" 2>/dev/null
+  wait $P
+  if command -v libreoffice >/dev/null; then exec libreoffice "$@"; fi
+  zenity --error --title="LibreOffice" --width=400 --text="Não consegui instalar o LibreOffice agora (sem internet?).\nTente de novo depois, ou peça para a Athena ler o arquivo (botão direito → Perguntar à Athena)." 2>/dev/null
+fi
+exit 0

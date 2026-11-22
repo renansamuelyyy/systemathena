@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Abrir programa (AppImage)
+Comment=Abre programas .AppImage (pergunta antes)
+Exec=/usr/local/bin/athena-abrir-appimage %f
+Icon=application-x-executable
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
