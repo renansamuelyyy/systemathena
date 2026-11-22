@@ -1,0 +1,32 @@
+name: Prévia dos arquivos (tema Athena)
+
+on:
+  push:
+    branches: [previa-arquivos]
+  workflow_dispatch:
+
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 25
+    steps:
+      - name: Programas
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3 xvfb openbox x11-xserver-utils xdotool imagemagick ffmpeg zip dbus-x11 \
+            thunar thunar-archive-plugin thunar-volman tumbler ffmpegthumbnailer gvfs papirus-icon-theme adwaita-icon-theme fonts-noto-core locales xdg-user-dirs librsvg2-common >/dev/null
+          sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
+      - uses: actions/checkout@v4
+      - name: Fontes da Athena
+        run: |
+          mkdir -p athena/web/fontes; GF=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for p in Regular Medium SemiBold Bold; do curl -fsSL -o athena/web/fontes/Rajdhani-$p.ttf $GF/rajdhani/Rajdhani-$p.ttf || true; done
+          curl -fsSL -o athena/web/fontes/ShareTechMono-Regular.ttf $GF/sharetechmono/ShareTechMono-Regular.ttf || true
+      - name: Prévia
+        run: SAIDA=$PWD/previa bash os/previa/arquivos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previa-arquivos
+          path: previa/*.png
+          retention-days: 2
