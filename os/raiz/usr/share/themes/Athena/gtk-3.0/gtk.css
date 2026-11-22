@@ -68,7 +68,7 @@ iconview:selected, .thunar iconview:selected, flowboxchild:selected {
 iconview:selected:focus, .thunar iconview:selected:focus { background-color: alpha(@athena_ciano, 0.22); }
 /* o Thunar tinge o ícone selecionado com a cor do estado "ativo" quando a janela perde o foco (menu aberto, clicou na Athena):
    sem isto o ícone ficava quase preto */
-iconview:active, .thunar iconview:active, treeview.view:active { background-color: alpha(@athena_ciano, 0.17); }
+iconview:active, .thunar iconview:active, treeview.view:active, .view:active, .view:active:backdrop, .thunar .view:active { background-color: alpha(@athena_ciano, 0.17); }
 iconview:selected:backdrop, treeview.view:selected:backdrop, row:selected:backdrop { background-color: alpha(@athena_ciano, 0.12); color: #e3f3fa; }
 treeview.view:selected, .view:selected, row:selected { background-color: alpha(@athena_ciano, 0.17); color: #ffffff; }
 treeview.view:selected:focus, row:selected:focus { background-color: alpha(@athena_ciano, 0.22); }
@@ -192,6 +192,14 @@ infobar.warning > revealer > box, infobar.error > revealer > box {
   background-color: #230a10; color: #ffd6de; border-bottom: 1px solid alpha(@athena_vermelho, 0.55); background-image: none;
 }
 infobar label { color: inherit; }
+infobar button, infobar.info button, infobar.question button, infobar.warning button, infobar.error button,
+infobar.info > revealer > box button, infobar.question > revealer > box button {
+  background-color: alpha(#ffffff, 0.04); background-image: none; border: 1px solid @athena_borda_forte; color: @athena_texto; box-shadow: none; text-shadow: none;
+}
+infobar button:hover, infobar.info button:hover, infobar.question button:hover, infobar.info > revealer > box button:hover {
+  background-color: alpha(@athena_ciano, 0.14); border-color: alpha(@athena_ciano, 0.6); color: #ffffff;
+}
+infobar button:disabled, infobar.info button:disabled, infobar.info > revealer > box button:disabled { color: #3f5660; background-color: transparent; border-color: alpha(@athena_borda, 0.6); }
 
 /* ------------------------------------------------------------ barras de rolagem finas, ciano ao passar o mouse */
 scrollbar { background-color: transparent; border: 0; }
