@@ -1,0 +1,31 @@
+name: Prévia — abrir cada tipo de arquivo
+
+on:
+  push:
+    branches: [previa-tipos]
+  workflow_dispatch:
+
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - name: Programas (os mesmos do Athena System)
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3 xvfb openbox x11-xserver-utils x11-utils xdotool wmctrl imagemagick ffmpeg dbus-x11 \
+            libglib2.0-bin xdg-utils thunar thunar-archive-plugin tumbler ffmpegthumbnailer mousepad ristretto mpv xarchiver 7zip zip unzip gdebi lxterminal zenity xorriso \
+            firefox-esr firefox-esr-l10n-pt-br papirus-icon-theme adwaita-icon-theme fonts-noto-core fonts-noto-color-emoji locales xdg-user-dirs librsvg2-common shared-mime-info desktop-file-utils >/dev/null
+          sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
+      - uses: actions/checkout@v4
+      - name: Fontes da Athena
+        run: |
+          mkdir -p athena/web/fontes; GF=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for p in Regular Medium SemiBold Bold; do curl -fsSL -o athena/web/fontes/Rajdhani-$p.ttf $GF/rajdhani/Rajdhani-$p.ttf || true; done
+          curl -fsSL -o athena/web/fontes/ShareTechMono-Regular.ttf $GF/sharetechmono/ShareTechMono-Regular.ttf || true
+      - name: Abrir cada tipo
+        run: SAIDA=$PWD/previa bash os/previa/tipos.sh
+      - name: Imagens (no log)
+        run: |
+          for f in previa/*.png; do convert "$f" -resize 1024x -quality 80 "${f%.png}.jpg"; n=$(basename "${f%.png}"); base64 -w 0 "${f%.png}.jpg" | fold -w 8000 | sed "s/^/@@IMG $n /"; echo; done
