@@ -1,0 +1,20 @@
+name: Teste de vazamento da VPN (trava + WireGuard de verdade)
+
+on:
+  push:
+    branches: [previa-vpn]
+  workflow_dispatch:
+
+jobs:
+  vazamento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Programas
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wireguard-tools nftables tcpdump dnsutils curl iproute2 dnsmasq-base >/dev/null
+          nft --version; wg --version
+      - name: Teste de vazamento
+        run: sudo bash os/previa/vpn.sh

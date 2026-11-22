@@ -45,6 +45,9 @@ const AthenaOS = (() => {
     np: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/><path d="M3 3l18 18"/></svg>',
     lua2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    escudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+    escudoX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
+    escudo0: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>',
     // aparelhos Bluetooth
     fone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
     caixa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="14.5" r="3.5"/><path d="M12 7h.01"/></svg>',
@@ -115,8 +118,9 @@ const AthenaOS = (() => {
   document.body.appendChild(painel);
 
   function pintaPilula() {
-    const w = pain.wifi, b = pain.bateria;
-    pilula.innerHTML = `<span class="osp-ic">${IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1)}</span>` +
+    const w = pain.wifi, b = pain.bateria, v = pain.vpn;
+    const vIc = !v || v.estado === 'desligada' ? '' : `<span class="osp-ic osp-vpn ${v.estado}" title="${v.estado === 'protegido' ? 'VPN: protegido' + (v.pais ? ' · ' + h(v.pais) : '') : v.estado === 'liberado' ? 'VPN liberada para o login do Wi‑Fi' : 'VPN conectando: a internet fica bloqueada até ela conectar'}">${v.estado === 'protegido' ? IC.escudo : v.estado === 'liberado' ? IC.escudo0 : IC.escudoX}</span>`;
+    pilula.innerHTML = vIc + `<span class="osp-ic">${IC.wifi(w ? (w.cabo ? 3 : barras(w.sinal)) : -1)}</span>` +
       (pain.volume != null ? `<span class="osp-ic">${IC.som(pain.volume, pain.mudo)}</span>` : '') +
       (b ? `<span class="osp-ic osp-bat${b.pct <= 15 && !b.tomada ? ' baixa' : ''}">${IC.bat(b.pct, b.tomada)}</span><b>${b.pct}%</b>` : '');
   }
@@ -152,8 +156,11 @@ const AthenaOS = (() => {
       if (!antes.wifi && w) aviso('Conectada', w.cabo ? 'Internet pelo cabo.' : 'Wi‑Fi "' + w.ssid + '".', 'ok');
       if (b && antes.bat != null && !b.tomada && antes.bat > 15 && b.pct <= 15) aviso('Bateria baixa', b.pct + '%: ligue o carregador.', 'erro');
       if (b && antes.tomada === false && b.tomada) aviso('Carregando', 'Bateria em ' + b.pct + '%.', 'ok');
+      const v = pain.vpn && pain.vpn.estado;
+      if (antes.vpn === 'protegido' && v === 'conectando') aviso('VPN fora do ar', 'A internet ficou bloqueada até ela voltar: nada sai pelo IP de casa.', 'erro');
+      if (antes.vpn === 'conectando' && v === 'protegido') aviso('VPN conectada', 'Protegido' + (pain.vpn.pais ? ' · saindo pela ' + pain.vpn.pais : '') + '.', 'ok');
     }
-    antes = { wifi: w ? w.ssid : null, bat: b ? b.pct : null, tomada: b ? b.tomada : null };
+    antes = { wifi: w ? w.ssid : null, bat: b ? b.pct : null, tomada: b ? b.tomada : null, vpn: pain.vpn ? pain.vpn.estado : null };
   }
   const ligado = (id) => { const b = document.getElementById(id); return !!b && b.getAttribute('aria-pressed') === 'true'; };
   function pintaBlocos() {
@@ -171,8 +178,14 @@ const AthenaOS = (() => {
       { k: 'tor', nome: 'Modo Tor', sub: ligado('tor-btn') ? 'ligado' : 'desligado', ic: IC.tor, on: ligado('tor-btn'), tor: true },
       { k: 'anon', nome: 'Anônimo', sub: ligado('anon-btn') ? 'ligado' : 'desligado', ic: IC.anon, on: ligado('anon-btn') },
       { k: 'np', nome: 'Não perturbe', sub: np ? 'apps em silêncio' : 'avisos dos apps', ic: np ? IC.np : IC.sino, on: !!np },
-      { k: 'bat', nome: 'Bateria', sub: b ? (b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h restantes` : '')) : 'na tomada (sem bateria)', ic: IC.bat(b ? b.pct : 100, b ? b.tomada : true), on: !!b, info: true }
+      (() => {
+        const v = pain.vpn;
+        const sub = !v ? 'configurar' : v.estado === 'protegido' ? 'protegido' + (v.pais ? ' · ' + v.pais : '') : v.estado === 'liberado' ? 'login do Wi‑Fi · ' + Math.ceil((v.liberado_s || 0) / 60) + ' min'
+          : v.estado === 'conectando' ? 'conectando · nada vaza' : 'desligada';
+        return { k: 'vpn', nome: 'VPN', sub, ic: v && v.estado === 'protegido' ? IC.escudo : v && v.estado === 'conectando' ? IC.escudoX : IC.escudo0, on: !!(v && v.estado === 'protegido'), alerta: !!(v && v.estado === 'conectando') };
+      })()
     ];
+    const batTxt = b ? (b.tomada ? `${b.pct}% · na tomada` : `${b.pct}%` + (b.resta_min ? ` · ${Math.floor(b.resta_min / 60)} h ${b.resta_min % 60} min restantes` : '')) : '';
     // avisos do sistema + notificações dos apps (Discord, Firefox…), os mais novos primeiro
     const daApp = ((notis && notis.lista) || []).map(n => ({ titulo: n.titulo || n.app, texto: n.texto, tipo: n.urgencia === 'alta' ? 'erro' : 'app', app: n.app, t: n.t * 1000,
       hora: new Date(n.t * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }));
@@ -182,8 +195,8 @@ const AthenaOS = (() => {
       pain.brilho != null ? `<div class="osp-sl"><span class="osp-sic">${IC.sol}</span><input type="range" min="5" max="100" value="${pain.brilho}" aria-label="Brilho" data-k="brilho"><span>${pain.brilho}</span></div>` : ''
     ].join('');
     painel.innerHTML = `
-      <div class="osp-blocos">${blocos.map(x => `<button type="button" class="osp-b${x.on ? ' on' : ''}${x.tor ? ' tor' : ''}${x.info ? ' info' : ''}" data-k="${x.k}"><span class="osp-bic">${x.ic}</span><span class="osp-bt"><b>${x.nome}</b><small>${h(x.sub)}</small></span></button>`).join('')}</div>
-      ${sliders ? `<div class="osp-sls">${sliders}</div>` : ''}
+      <div class="osp-blocos">${blocos.map(x => `<button type="button" class="osp-b${x.on ? ' on' : ''}${x.tor ? ' tor' : ''}${x.info ? ' info' : ''}${x.alerta ? ' alerta' : ''}" data-k="${x.k}"><span class="osp-bic">${x.ic}</span><span class="osp-bt"><b>${x.nome}</b><small>${h(x.sub)}</small></span></button>`).join('')}</div>
+      ${sliders || batTxt ? `<div class="osp-sls">${sliders}${batTxt ? `<div class="osp-batl${b.pct <= 15 && !b.tomada ? ' baixa' : ''}"><span class="osp-sic">${IC.bat(b.pct, b.tomada)}</span><span>Bateria</span><b>${h(batTxt)}</b></div>` : ''}</div>` : ''}
       <div class="osp-avisos"><div class="osp-at"><span>AVISOS${np ? ' · NÃO PERTURBE' : ''}</span>${todos.length ? '<button type="button" class="osp-limpa">Limpar</button>' : ''}</div>
         <div class="osp-avl">${todos.length ? todos.slice(0, 6).map(a => `<div class="osp-av ${a.tipo}"><i></i><span><b>${h(a.titulo)}</b>${a.texto ? `<small>${h(a.texto)}</small>` : ''}</span><em>${a.app ? `<u>${h(a.app)}</u>` : ''}${h(a.hora)}</em></div>`).join('') : '<div class="osp-av vazio">Nenhum aviso.</div>'}</div>
       </div>
@@ -300,6 +313,7 @@ const AthenaOS = (() => {
   function acao(k) {
     if (k === 'wifi') return vistaWifi();
     if (k === 'bt') return vistaBluetooth();
+    if (k === 'vpn') { fecha(); return typeof Cfg !== 'undefined' && Cfg.abrir && Cfg.abrir('vpn'); }
     if (k === 'np') {
       const on = !(notis && notis.pausado);
       api('/api/os/notificacoes', { acao: 'nao_perturbe', on }).then(r => { if (r && r.ok) { notis = notis || { lista: [] }; notis.pausado = on; pintaBlocos(); } else if (r && r.erro) aviso('Não perturbe', r.erro, 'erro'); });

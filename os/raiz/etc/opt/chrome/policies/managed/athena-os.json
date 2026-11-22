@@ -35,6 +35,17 @@
   "AutoplayAllowed": true,
   "PromptForDownloadLocation": false,
   "DownloadDirectory": "${home}/Downloads",
-  "URLBlocklist": ["chrome://*", "chrome-untrusted://*", "devtools://*", "view-source:*", "file://*", "javascript://*"],
-  "URLAllowlist": ["file:///usr/share/athena-os/*", "chrome://gpu"]
+  "URLBlocklist": [
+    "chrome://*",
+    "chrome-untrusted://*",
+    "devtools://*",
+    "view-source:*",
+    "file://*",
+    "javascript://*"
+  ],
+  "URLAllowlist": [
+    "file:///usr/share/athena-os/*",
+    "chrome://gpu"
+  ],
+  "WebRtcIPHandling": "default_public_interface_only"
 }

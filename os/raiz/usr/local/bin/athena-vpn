@@ -1,0 +1,388 @@
+#!/usr/bin/python3 -I
+"""
+Athena System · VPN absoluta (WireGuard + trava). Roda como root pelo sudoers (só os comandos abaixo).
+
+A trava (nftables, tabela "inet athena_vpn") liga no boot ANTES da rede (athena-vpn-trava.service, que o
+NetworkManager exige: se a trava não carregar, a rede nem sobe — falha fechada). Com ela, só sai do PC:
+  - o que passa pela interface da VPN (athena-vpn);
+  - o aperto de mão do WireGuard com o servidor (só aquele IP e porta);
+  - DHCP e vizinhos IPv6 da própria rede (para pegar endereço do Wi-Fi; nada disso sai para a internet).
+Todo o resto é descartado: se a VPN cair, a internet some na hora em vez de sair pelo IP de casa.
+DNS: só o da VPN (prioridade exclusiva no NetworkManager) — e, de qualquer forma, DNS fora do túnel é barrado.
+IPv6 fora do túnel: barrado. Entrada: só respostas do que o PC pediu.
+
+  athena-vpn importar        ← o arquivo .conf (WireGuard, Proton) chega pela entrada padrão (nunca por argumento)
+  athena-vpn ligar | desligar | remover
+  athena-vpn liberar         ← Wi-Fi com página de login (hotel, aeroporto): 2 minutos sem a VPN, só nessa rede
+  athena-vpn voltar          ← terminou o login: a VPN volta já
+  athena-vpn rede-local on|off   ← impressora, TV, celular na mesma rede (nada sai para a internet)
+  athena-vpn estado          ← JSON sem segredo nenhum (para a tela)
+  athena-vpn regras          ← o serviço de boot carrega a trava (ou tira, se a VPN está desligada)
+  athena-vpn reativar        ← interno (fim dos 2 minutos)
+"""
+import ipaddress
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+D = "/etc/athena-vpn"
+CONF = f"{D}/athena-vpn.conf"          # 0600 root: tem a chave privada
+INFO = f"{D}/info.json"                # 0644: nome, servidor, endereços do túnel (nada secreto)
+LIGADA = f"{D}/ligada"
+LOCAL = f"{D}/rede-local"
+TRAVA = f"{D}/trava.nft"
+IF = "athena-vpn"
+TABELA = "athena_vpn"
+LIBERA_S = 120
+B64 = re.compile(r"^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$")      # chave WireGuard (32 bytes em base64)
+
+
+def sai(msg, cod=1):
+    print(("ERRO " if cod else "OK ") + msg, flush=True)
+    sys.exit(cod)
+
+
+def roda(cmd, entrada=None, tempo=30):
+    try:
+        r = subprocess.run(cmd, input=entrada, capture_output=True, text=True, timeout=tempo)
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
+
+
+# ---------------------------------------------------------------- o arquivo .conf
+def valida(texto: str) -> tuple[str, dict]:
+    """Confere o .conf do WireGuard linha por linha. Nada de comandos (PostUp…), nada de nome de servidor (só IP:
+    resolver nome exigiria DNS fora do túnel), e a VPN tem de levar TODO o tráfego (0.0.0.0/0 e ::/0)."""
+    if len(texto) > 8000:
+        raise ValueError("arquivo grande demais para ser um .conf do WireGuard")
+    nome = ""
+    sec, i, p = None, {}, {}
+    npeers = 0
+    for bruto in texto.splitlines():
+        ln = bruto.strip()
+        m = re.match(r"^#\s*NOME:\s*(.+)$", ln)
+        if m:
+            nome = re.sub(r"[^\w .()-]", "", m.group(1))[:40].strip()
+            continue
+        if not ln or ln.startswith("#") or ln.startswith(";"):
+            continue
+        if ln.lower() == "[interface]":
+            sec = "i"
+            continue
+        if ln.lower() == "[peer]":
+            sec = "p"
+            npeers += 1
+            continue
+        if "=" not in ln or sec is None:
+            raise ValueError("linha estranha no arquivo: não parece um .conf do WireGuard")
+        k, v = (x.strip() for x in ln.split("=", 1))
+        k = k.lower()
+        (i if sec == "i" else p)[k] = v
+    if npeers != 1:
+        raise ValueError("o arquivo precisa ter exatamente um servidor ([Peer])")
+    permitidas_i = {"privatekey", "address", "dns", "mtu", "listenport"}
+    permitidas_p = {"publickey", "presharedkey", "allowedips", "endpoint", "persistentkeepalive"}
+    ruins = (set(i) - permitidas_i) | (set(p) - permitidas_p)
+    if ruins:
+        raise ValueError("o arquivo tem opções que a Athena não aceita por segurança: " + ", ".join(sorted(ruins)))
+    if not B64.match(i.get("privatekey", "")):
+        raise ValueError("falta a chave privada (PrivateKey) ou ela está errada")
+    if not B64.match(p.get("publickey", "")):
+        raise ValueError("falta a chave do servidor (PublicKey) ou ela está errada")
+    if "presharedkey" in p and not B64.match(p["presharedkey"]):
+        raise ValueError("PresharedKey inválida")
+    ends = []
+    for a in i.get("address", "").split(","):
+        a = a.strip()
+        if a:
+            ends.append(str(ipaddress.ip_interface(a)))
+    if not ends:
+        raise ValueError("falta o endereço da VPN (Address)")
+    dns = [str(ipaddress.ip_address(x.strip())) for x in i.get("dns", "").split(",") if x.strip()]
+    if not dns:
+        raise ValueError("o arquivo não diz qual DNS usar (DNS = …): sem isso o DNS poderia vazar. Baixe o arquivo de novo no site da Proton")
+    redes = [ipaddress.ip_network(x.strip(), strict=False) for x in p.get("allowedips", "").split(",") if x.strip()]
+    if ipaddress.ip_network("0.0.0.0/0") not in redes:
+        raise ValueError("esse arquivo não manda a internet inteira pela VPN (AllowedIPs sem 0.0.0.0/0)")
+    m = re.match(r"^\[?([0-9a-fA-F:.]+)\]?:(\d{1,5})$", p.get("endpoint", ""))
+    if not m:
+        raise ValueError("o servidor (Endpoint) precisa ser um IP com porta; nome de site não (resolver o nome vazaria DNS)")
+    ep = ipaddress.ip_address(m.group(1))
+    porta = int(m.group(2))
+    if not 1 <= porta <= 65535 or ep.is_private or ep.is_loopback or ep.is_multicast:
+        raise ValueError("endereço do servidor inválido")
+    mtu = i.get("mtu")
+    if mtu and not (mtu.isdigit() and 1280 <= int(mtu) <= 1500):
+        raise ValueError("MTU inválido")
+    ka = p.get("persistentkeepalive", "25")
+    if not (ka.isdigit() and 0 <= int(ka) <= 600):
+        raise ValueError("PersistentKeepalive inválido")
+    tem6 = any(":" in e for e in ends)
+    linhas = ["[Interface]", f"PrivateKey = {i['privatekey']}", f"Address = {', '.join(ends)}", f"DNS = {', '.join(dns)}"]
+    if mtu:
+        linhas.append(f"MTU = {mtu}")
+    linhas += ["", "[Peer]", f"PublicKey = {p['publickey']}"]
+    if "presharedkey" in p:
+        linhas.append(f"PresharedKey = {p['presharedkey']}")
+    linhas += [f"AllowedIPs = 0.0.0.0/0{', ::/0' if tem6 else ''}", f"Endpoint = {'[' + str(ep) + ']' if ep.version == 6 else ep}:{porta}",
+               f"PersistentKeepalive = {int(ka) or 25}", ""]
+    info = {"nome": nome or "Servidor VPN", "servidor": str(ep), "porta": porta, "enderecos": ends, "dns": dns, "ipv6": tem6,
+            "importado": int(time.time())}
+    return "\n".join(linhas), info
+
+
+def le_info() -> dict:
+    try:
+        with open(INFO, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+# ---------------------------------------------------------------- a trava
+def regras_texto(info: dict) -> str:
+    ep, porta = info["servidor"], int(info["porta"])
+    fam = "ip6" if ":" in ep else "ip"
+    dns4 = [d for d in info.get("dns", []) if ":" not in d]
+    local = os.path.exists(LOCAL)
+    lan4 = "{ 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4 }"
+    return f"""# Athena System - trava da VPN (gerado por athena-vpn: nao editar a mao)
+table inet {TABELA} {{
+  set livre {{ type ifname; flags timeout; }}
+  chain saida {{
+    type filter hook output priority -10; policy drop;
+    oif "lo" accept
+    oifname "{IF}" accept
+    {fam} daddr {ep} udp dport {porta} accept comment "handshake com o servidor da VPN"
+    oifname @livre accept comment "Wi-Fi com pagina de login: 2 minutos"
+    udp sport 68 udp dport 67 accept comment "DHCP da rede de casa"
+    udp sport 546 udp dport 547 accept comment "DHCPv6"
+    ip6 daddr {{ fe80::/10, ff02::/16 }} accept comment "vizinhos IPv6 da propria rede"
+    {('ip daddr { ' + ', '.join(dns4) + ' } drop comment "DNS da VPN so pelo tunel"') if dns4 else ''}
+    {('ip daddr ' + lan4 + ' accept comment "rede local (Configuracoes)"') if local else ''}
+    counter drop comment "fora da VPN: nao sai"
+  }}
+  chain entrada {{
+    type filter hook input priority -10; policy drop;
+    iif "lo" accept
+    ct state established,related accept
+    udp sport 67 udp dport 68 accept
+    udp sport 547 udp dport 546 accept
+    icmpv6 type {{ nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, nd-redirect }} accept
+    {('ip saddr ' + lan4 + ' accept') if local else ''}
+    counter drop
+  }}
+  chain passa {{
+    type filter hook forward priority -10; policy drop;
+  }}
+}}
+"""
+
+
+def carrega_trava() -> None:
+    info = le_info()
+    if not info.get("servidor"):
+        sai("a VPN não está configurada")
+    txt = regras_texto(info)
+    fd, tmp = tempfile.mkstemp(dir=D, prefix=".trava")
+    with os.fdopen(fd, "w") as f:
+        f.write(txt)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, TRAVA)
+    # troca atômica: apaga a tabela velha e cria a nova numa transação só (nunca fica um instante sem trava)
+    roda(["nft", "add", "table", "inet", TABELA])
+    c, s = roda(["nft", "-f", "-"], entrada=f"delete table inet {TABELA}\ninclude \"{TRAVA}\"\n")
+    if c != 0:
+        sai("a trava não carregou: " + s.strip()[:200])
+
+
+def tira_trava() -> None:
+    roda(["nft", "delete", "table", "inet", TABELA])
+
+
+def ifaces_fisicas() -> list[str]:
+    out = []
+    for n in os.listdir("/sys/class/net"):
+        if n in ("lo", IF) or n.startswith(("docker", "veth", "virbr", "tun", "tap")):
+            continue
+        out.append(n)
+    return out
+
+
+# ---------------------------------------------------------------- NetworkManager
+def nm(*args, tempo=40):
+    return roda(["nmcli", *args], tempo=tempo)
+
+
+def nm_importa(conf: str) -> None:
+    nm("connection", "delete", "id", IF, tempo=15)
+    with tempfile.TemporaryDirectory(dir="/run") as t:
+        os.chmod(t, 0o700)
+        arq = os.path.join(t, IF + ".conf")              # o nome do arquivo vira o nome da interface
+        with open(arq, "w") as f:
+            f.write(conf)
+        os.chmod(arq, 0o600)
+        c, s = nm("connection", "import", "type", "wireguard", "file", arq)
+    if c != 0:
+        sai("o NetworkManager não aceitou a VPN: " + s.strip()[:200])
+    c, s = nm("connection", "modify", IF, "connection.autoconnect", "no", "connection.autoconnect-retries", "0",
+              "connection.permissions", "", "ipv4.dns-priority", "-1000", "ipv6.dns-priority", "-1000",
+              "ipv4.ignore-auto-dns", "yes", "ipv6.ignore-auto-dns", "yes")
+    if c != 0:
+        sai("não consegui ajustar a VPN no NetworkManager: " + s.strip()[:200])
+
+
+def nm_liga(on: bool) -> None:
+    nm("connection", "modify", IF, "connection.autoconnect", "yes" if on else "no", tempo=15)
+    if on:
+        nm("connection", "up", "id", IF, tempo=30)       # sem internet agora? tudo bem: ele tenta sozinho até conseguir
+    else:
+        nm("connection", "down", "id", IF, tempo=20)
+
+
+# ---------------------------------------------------------------- estado (sem segredos)
+def estado() -> dict:
+    info = le_info()
+    d = {"configurada": os.path.exists(CONF) and bool(info), "ligada": os.path.exists(LIGADA), "rede_local": os.path.exists(LOCAL),
+         "nome": info.get("nome", ""), "servidor": info.get("servidor", ""), "enderecos": info.get("enderecos", []),
+         "dns_vpn": info.get("dns", []), "trava": False, "interface": os.path.isdir(f"/sys/class/net/{IF}"),
+         "handshake_s": None, "rx": 0, "tx": 0, "bloqueados": 0, "liberado_s": 0, "dns": [], "dns_ok": False}
+    c, s = roda(["nft", "-j", "list", "table", "inet", TABELA], tempo=5)
+    if c == 0:
+        d["trava"] = True
+        try:
+            for it in json.loads(s).get("nftables", []):
+                r = it.get("rule")
+                if r and r.get("chain") == "saida" and "fora da VPN" in str(r.get("comment", "")):
+                    for e in r.get("expr", []):
+                        if "counter" in e:
+                            d["bloqueados"] = int(e["counter"].get("packets", 0))
+                se = it.get("set")
+                if se and se.get("name") == "livre":
+                    for el in se.get("elem", []) or []:
+                        ex = el.get("elem", {}) if isinstance(el, dict) else {}
+                        d["liberado_s"] = max(d["liberado_s"], int(ex.get("expires", 0) or 0))
+        except ValueError:
+            pass
+    if d["interface"]:
+        c, s = roda(["wg", "show", IF, "latest-handshakes"], tempo=5)
+        m = re.search(r"\s(\d+)\s*$", s.strip())
+        if c == 0 and m and int(m.group(1)) > 0:
+            d["handshake_s"] = int(time.time()) - int(m.group(1))
+        c, s = roda(["wg", "show", IF, "transfer"], tempo=5)
+        m = re.search(r"\s(\d+)\s+(\d+)\s*$", s.strip())
+        if c == 0 and m:
+            d["rx"], d["tx"] = int(m.group(1)), int(m.group(2))
+    try:
+        with open("/etc/resolv.conf", encoding="utf-8") as f:
+            d["dns"] = re.findall(r"^\s*nameserver\s+(\S+)", f.read(), re.M)
+    except OSError:
+        pass
+    d["dns_ok"] = bool(d["dns"]) and all(x in d["dns_vpn"] for x in d["dns"])
+    d["conectada"] = d["interface"] and d["handshake_s"] is not None and d["handshake_s"] < 200
+    return d
+
+
+# ---------------------------------------------------------------- comandos
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else ""
+    if os.geteuid() != 0:
+        sai("precisa rodar como root")
+    os.makedirs(D, mode=0o755, exist_ok=True)
+    if cmd == "importar" and len(a) == 1:
+        texto = sys.stdin.read(9000)
+        try:
+            conf, info = valida(texto)
+        except ValueError as e:
+            sai(str(e))
+        fd, tmp = tempfile.mkstemp(dir=D, prefix=".conf")
+        with os.fdopen(fd, "w") as f:
+            f.write(conf)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, CONF)
+        with open(INFO + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(info, f)
+        os.chmod(INFO + ".tmp", 0o644)
+        os.replace(INFO + ".tmp", INFO)
+        if os.path.exists(LIGADA):
+            carrega_trava()                              # servidor novo: a trava passa a liberar só ele
+        nm_importa(conf)
+        if os.path.exists(LIGADA):
+            nm_liga(True)
+        sai(info["nome"], 0)
+    if cmd == "ligar" and len(a) == 1:
+        if not os.path.exists(CONF):
+            sai("importe o arquivo da VPN primeiro")
+        open(LIGADA, "w").close()
+        carrega_trava()                                  # a trava entra ANTES do túnel: nem um pacote sai por fora
+        roda(["systemctl", "enable", "--quiet", "athena-vpn-trava.service"], tempo=20)
+        nm_liga(True)
+        sai("ligada", 0)
+    if cmd == "desligar" and len(a) == 1:
+        try:
+            os.remove(LIGADA)
+        except FileNotFoundError:
+            pass
+        roda(["systemctl", "stop", "athena-vpn-volta.timer", "athena-vpn-volta.service"], tempo=10)
+        nm_liga(False)
+        tira_trava()
+        sai("desligada", 0)
+    if cmd == "remover" and len(a) == 1:
+        for f in (LIGADA, CONF, INFO, TRAVA, LOCAL):
+            try:
+                os.remove(f)
+            except FileNotFoundError:
+                pass
+        nm("connection", "delete", "id", IF, tempo=15)
+        tira_trava()
+        sai("removida", 0)
+    if cmd == "rede-local" and len(a) == 2 and a[1] in ("on", "off"):
+        if a[1] == "on":
+            open(LOCAL, "w").close()
+        elif os.path.exists(LOCAL):
+            os.remove(LOCAL)
+        if os.path.exists(LIGADA):
+            carrega_trava()
+        sai(a[1], 0)
+    if cmd == "liberar" and len(a) == 1:
+        if not os.path.exists(LIGADA):
+            sai("a VPN está desligada: não há nada para liberar")
+        fis = ifaces_fisicas()
+        if not fis:
+            sai("nenhuma rede ligada")
+        el = ", ".join(f'"{n}" timeout {LIBERA_S}s' for n in fis)
+        c, s = roda(["nft", "add", "element", "inet", TABELA, "livre", "{ " + el + " }"])
+        if c != 0:
+            sai("não consegui liberar: " + s.strip()[:160])
+        nm("connection", "down", "id", IF, tempo=20)     # o DNS do Wi-Fi volta (a página de login precisa dele)
+        roda(["systemctl", "stop", "athena-vpn-volta.timer", "athena-vpn-volta.service"], tempo=10)
+        roda(["systemd-run", "--quiet", "--unit", "athena-vpn-volta", f"--on-active={LIBERA_S}", "/usr/local/bin/athena-vpn", "reativar"], tempo=15)
+        sai(str(LIBERA_S), 0)
+    if cmd in ("voltar", "reativar") and len(a) == 1:
+        roda(["nft", "flush", "set", "inet", TABELA, "livre"])
+        if cmd == "voltar":
+            roda(["systemctl", "stop", "athena-vpn-volta.timer", "athena-vpn-volta.service"], tempo=10)
+        if os.path.exists(LIGADA):
+            nm_liga(True)
+        sai("voltou", 0)
+    if cmd == "regras" and len(a) == 1:                  # boot: antes da rede
+        if os.path.exists(LIGADA) and os.path.exists(CONF):
+            carrega_trava()
+            sai("trava carregada", 0)
+        tira_trava()
+        sai("sem trava (VPN desligada)", 0)
+    if cmd == "estado" and len(a) == 1:
+        print(json.dumps(estado()))
+        return
+    print("uso: athena-vpn importar|ligar|desligar|remover|liberar|voltar|rede-local on|off|estado|regras", file=sys.stderr)
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

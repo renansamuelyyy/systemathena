@@ -99,7 +99,7 @@ const Cfg = (() => {
     ['SISTEMA', [['geral', 'Geral'], ['rede', 'Rede e Bluetooth']]],
     ['ATHENA', [['personalidade', 'Personalidade'], ['voz', 'Voz'], ['ia', 'IA e chaves'], ['aparencia', 'Aparência']]],
     ['MUNDO', [['mundo', 'Mundo e globo'], ['midia', 'Música e imagens']]],
-    ['PRIVACIDADE', [['memoria', 'Memória'], ['privacidade', 'Tor e anônimo'], ['seguranca', 'Segurança']]],
+    ['PRIVACIDADE', [['memoria', 'Memória'], ['vpn', 'VPN'], ['privacidade', 'Tor e anônimo'], ['seguranca', 'Segurança']]],
   ];
   const NOME = Object.fromEntries(GRUPOS.flatMap(([g, its]) => its.map(([k, n]) => [k, { n, g }])));
   function pintaNav(filtro) {
@@ -129,6 +129,8 @@ const Cfg = (() => {
     ['mundo', 'Clima e alerta de chuva', 'clima', 'cidade'], ['mundo', 'Notícias', 'noti', 'briefing'], ['mundo', 'Globo e Cérebro Athena', 'globo', 'narração'], ['mundo', 'Voos ao vivo', 'voos', 'avião'], ['mundo', 'GPS e mapa offline', 'gps', 'localização'],
     ['midia', 'Tocar músicas no', 'onde', 'youtube spotify'], ['midia', 'Protocolo festa', 'festa', ''], ['midia', 'Gerador de imagens', 'ger', 'flux'], ['midia', 'Edição de fotos', 'edi', ''],
     ['memoria', 'Memória', 'det', 'detalhes o que ela sabe'], ['memoria', 'Ensinar algo', '', 'lembrar'], ['memoria', 'Apagar tudo', '', 'memória'], ['memoria', 'Exportar a memória', '', ''],
+    ['vpn', 'VPN', '', 'proton wireguard ip vazamento trava kill switch esconder ip'], ['vpn', 'Teste de vazamento', 'teste', 'dns ipv6 webrtc vazar ip'],
+    ['vpn', 'Wi‑Fi com página de login', 'portal', 'hotel aeroporto shopping liberar'], ['vpn', 'Rede de casa (impressora, TV)', 'lan', 'rede local'],
     ['privacidade', 'Modo Tor', 'tor', 'onion'], ['privacidade', 'Modo anônimo', '', 'privado'], ['privacidade', 'Cérebro do modo anônimo', 'anoncer', ''],
     ['seguranca', 'Protocolo Guardiã', '', 'vírus verificar'], ['seguranca', 'Senha do sistema', '', 'trocar senha bloqueio'], ['seguranca', 'Pedir senha ao ligar', '', ''], ['seguranca', 'O que a Athena pode fazer sozinha', 'pode', 'permissões'],
   ].map(([p, t, l, k]) => ({ p, t, l, k }));
@@ -910,7 +912,112 @@ const Cfg = (() => {
     },
   };
 
-  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, mundo, midia, memoria, privacidade, seguranca };
+  // ================================================================ VPN absoluta (Proton grátis, WireGuard + trava)
+  const fmtB = (n) => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.round((n || 0) / 1e3) + ' KB';
+  const vpnChave = (d) => JSON.stringify([d.configurada, d.ligada, d.conectada, d.trava, d.dns_ok, d.rede_local, d.nome, d.servidor, !!d.liberado_s, d.ip, (d.arquivos || []).map(a => a.arquivo), d.sem_suporte]);
+  function arma(b, txt, fn) {   // clique duas vezes nas ações que mexem na internet
+    if (!b.classList.contains('arm')) { const t0 = b.innerHTML; b.classList.add('arm'); b.textContent = txt; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.innerHTML = t0; } }, 3800); return; }
+    fn();
+  }
+  const vpn = {
+    titulo: 'VPN',
+    sub: 'Tudo o que sai do PC passa pela VPN. Se ela cair, a internet para: nada sai pelo IP de casa.',
+    abertas: { teste: true, passos: true, arq: true },
+    async carrega() { P.dados.v = await api('/api/os/vpn?novo=1'); P.dados.vk = vpnChave(P.dados.v || {}); },
+    tickMs: 1500,
+    async tick() {
+      const d = await api('/api/os/vpn'); if (!d || !d.ok) return false;
+      P.dados.v = d; const k = vpnChave(d);
+      if (k !== P.dados.vk) { P.dados.vk = k; return true; }
+      // só números mudaram: troca no lugar (sem redesenhar a página)
+      const set = (q, t) => { const e = $(`[data-vpn="${q}"]`, raiz); if (e) e.textContent = t; };
+      set('rx', fmtB(d.rx)); set('tx', fmtB(d.tx)); set('bloq', String(d.bloqueados || 0)); set('hs', d.handshake_s != null ? 'há ' + d.handshake_s + ' s' : '—');
+      set('lib', d.liberado_s ? `faltam ${Math.floor(d.liberado_s / 60)}:${String(d.liberado_s % 60).padStart(2, '0')}` : '');
+      return false;
+    },
+    corpo() {
+      const d = P.dados.v || {};
+      if (d.sem_suporte) return banner({ ic: 'escudo0', t: 'A VPN chega com a próxima versão do sistema', s: 'Atualize o Athena System (ISO novo) para ligar a VPN absoluta.' });
+      if (!d.configurada) {
+        const arqs = d.arquivos || [];
+        return banner({ ic: 'escudo0', t: 'Sem VPN', s: 'Configure uma vez: depois ela liga sozinha toda vez que o PC ligar, antes de qualquer coisa sair para a internet.' }) + grupo([
+          linha({ id: 'passos', ic: 'livro', t: 'Como pegar a VPN grátis (Proton)', s: '3 passos, uma vez só', exp: `
+            <ol class="cfg-vpn-passos">
+              <li><b>Crie a conta grátis</b> da Proton VPN (plano Free: sem limite de dados). ${bt('Abrir o site da Proton', 'site')}</li>
+              <li>Na conta: <b>Downloads → WireGuard configuration</b> → plataforma <b>GNU/Linux</b> → um servidor <b>Free</b> → <b>Create</b> → <b>Download</b>.</li>
+              <li>Volte aqui: a Athena acha o arquivo na pasta Downloads sozinha.</li>
+            </ol>` }),
+          linha({ id: 'arq', ic: 'chave', t: 'Arquivo da VPN', s: arqs.length ? `achei ${arqs.length === 1 ? 'um arquivo' : arqs.length + ' arquivos'} na pasta Downloads` : 'nenhum arquivo .conf em Downloads ainda', exp: `
+            ${arqs.map(a => `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">${h(a.arquivo)}</b><small>baixado ${quando(a.quando)}</small></span>${bt('Usar este', 'usar', 'prim').replace('data-a="usar"', `data-a="usar" data-arq="${h(a.arquivo)}"`)}</div>`).join('')}
+            <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Está em outro lugar?</b><small>escolha o arquivo .conf do WireGuard</small></span><label class="cfg-bt cfg-arq-bt">Escolher arquivo…<input type="file" accept=".conf,text/plain" data-vpn-arq hidden></label></div>
+            <div class="cfg-vpn-msg" data-vpn-msg></div>` }),
+        ]);
+      }
+      const ip = d.ip || {};
+      const st = d.conectada ? 'protegido' : d.liberado_s ? 'liberado' : d.ligada ? 'conectando' : 'desligada';
+      const ban = st === 'protegido' ? banner({ esq: `<span class="cfg-ban-ic verde">${ic('escudo', 26)}</span>`, t: 'Protegido', cor: 'verde',
+          s: ip.ip ? `os sites veem <b>${h(ip.ip)}</b> · ${h([ip.cidade, ip.pais].filter(Boolean).join(', '))}${ip.org ? ' · ' + h(ip.org) : ''}` : 'conectado · conferindo o IP que os sites veem…' })
+        : st === 'liberado' ? banner({ ic: 'wifi', t: 'Login do Wi‑Fi liberado', s: '<span data-vpn="lib"></span> · só esta rede, só para o login · depois a VPN volta sozinha', dir: bt('Já entrei: voltar a VPN', 'voltar', 'prim') })
+        : st === 'conectando' ? banner({ ic: 'escudo0', t: 'Conectando à VPN…', cor: 'erro', s: 'Enquanto ela não conecta, a internet fica bloqueada: nada sai pelo IP de casa. Sem internet no Wi‑Fi? Ela conecta assim que a rede voltar.' })
+        : banner({ ic: 'escudo0', t: 'VPN desligada', s: 'A internet está saindo pelo IP de casa.', dir: bt('Ligar a VPN', 'ligar', 'prim') });
+      const ck = (ok, t, sub) => `<div class="cfg-vpn-ck ${ok ? 'ok' : 'nao'}">${ic(ok ? 'ok' : 'x', 15)}<span><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+      const lig = d.ligada;
+      return ban + grupo([
+        linha({ id: 'teste', ic: 'escudo', t: 'Teste de vazamento', s: lig ? (d.trava && (d.dns_ok || !d.conectada) ? 'nada vaza: IP, DNS, IPv6 e WebRTC' : 'tem algo errado: veja abaixo') : 'a VPN está desligada', dir: lig && d.trava ? val('Trava ligada') : '', exp: `
+          ${ck(lig && d.trava, 'Trava ligada: nada sai fora da VPN', lig ? `<span data-vpn="bloq">${d.bloqueados || 0}</span> tentativas barradas desde que o PC ligou` : 'ligue a VPN')}
+          ${ck(lig && (d.dns_ok || !d.conectada) && d.trava, 'DNS só pela VPN', d.conectada ? 'perguntas de site vão para ' + h((d.dns || []).join(', ')) + ', dentro do túnel' : 'DNS fora do túnel é barrado pela trava')}
+          ${ck(lig && d.trava, 'IPv6 fora da VPN bloqueado', 'o IPv6 de casa não sai (o da VPN, quando tem, vai pelo túnel)')}
+          ${ck(true, 'WebRTC sem o IP de casa', 'Firefox e o Chrome da Athena só mostram o IP da VPN para chamadas de vídeo')}
+          ${ck(lig, 'Liga sozinha antes da rede', 'quando o PC liga, a trava entra antes do Wi‑Fi: do primeiro pacote em diante')}` }),
+        linha({ id: 'srv', ic: 'globo', t: 'Servidor', s: `${h(d.nome || 'Servidor VPN')} · ${h(d.servidor || '')}`, dir: d.conectada ? val('Conectado') : '', exp: `
+          <div class="cfg-vpn-num"><span>Último contato<b data-vpn="hs">${d.handshake_s != null ? 'há ' + d.handshake_s + ' s' : '—'}</b></span><span>Recebido<b data-vpn="rx">${fmtB(d.rx)}</b></span><span>Enviado<b data-vpn="tx">${fmtB(d.tx)}</b></span><span>Endereço na VPN<b>${h((d.enderecos || [])[0] || '—')}</b></span></div>
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Trocar de servidor</b><small>baixe outro arquivo na conta da Proton (Downloads → WireGuard configuration) e escolha aqui</small></span><label class="cfg-bt cfg-arq-bt">Escolher arquivo…<input type="file" accept=".conf,text/plain" data-vpn-arq hidden></label></div>
+          ${(d.arquivos || []).map(a => `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">${h(a.arquivo)}</b><small>achei em Downloads · baixado ${quando(a.quando)}</small></span>${bt('Usar este', 'usar').replace('data-a="usar"', `data-a="usar" data-arq="${h(a.arquivo)}"`)}</div>`).join('')}
+          <div class="cfg-vpn-msg" data-vpn-msg></div>` }),
+        linha({ id: 'portal', ic: 'wifi', t: 'Wi‑Fi com página de login', s: 'hotel, aeroporto, shopping: libera 2 minutos só para fazer o login', exp: `
+          <div class="cfg-ajuda">Essas redes pedem um login numa página antes de dar internet, e com a trava essa página não abre. <b>Liberar</b> deixa só esta rede sem a VPN por <b>2 minutos</b>: nesse tempo o Wi‑Fi do lugar vê o seu IP. Depois a VPN volta sozinha (ou clique em "Já entrei").</div>
+          <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">${d.liberado_s ? 'Liberado' : 'Liberar para o login'}</b><small>${d.liberado_s ? '<span data-vpn="lib"></span>' : 'use só em rede pública que pede login'}</small></span>${d.liberado_s ? bt('Já entrei: voltar a VPN', 'voltar', 'prim') : lig ? bt('Liberar 2 minutos', 'liberar') : ''}</div>` }),
+        linha({ id: 'lan', ic: 'tela', t: 'Rede de casa', s: 'impressora, TV e celular na mesma rede · nada disso sai para a internet', dir: tog('lan', d.rede_local, 'Rede de casa') }),
+        linha({ id: 'lig', ic: 'raio', t: lig ? 'Desligar a VPN' : 'Ligar a VPN', s: lig ? 'a internet passa a sair pelo IP de casa' : 'liga agora e em todo boot, antes da rede', dir: lig ? bt('Desligar', 'desl', 'perigo') : bt('Ligar', 'ligar', 'prim') }),
+        linha({ id: 'rem', ic: 'x', t: 'Remover a VPN', s: 'apaga o arquivo e a chave deste PC (a conta na Proton continua)', dir: bt('Remover', 'rem', 'perigo') }),
+      ]);
+    },
+    nota: () => nota('cadeado', 'A chave da VPN fica só neste PC, guardada pelo sistema (só o administrador lê). Ela nunca vai para a conversa, a IA ou o registro.'),
+    liga(box) {
+      const msgEl = () => $('[data-vpn-msg]', box);
+      const diz = (t, erro) => { const m = msgEl(); if (m) { m.textContent = t || ''; m.classList.toggle('erro', !!erro); } };
+      const recarrega = async () => { await vpn.carrega(); pinta(); };
+      async function depoisDeImportar(r) {
+        if (!r.ok) { diz(r.erro || 'não deu certo', true); return; }
+        diz('Arquivo aceito: ' + (r.nome || '') + (r.apagado ? ' (o arquivo saiu de Downloads; a VPN guardou a cópia dela)' : '') + '. Ligando a VPN…');
+        if (!(P.dados.v && P.dados.v.ligada)) { const l = await api('/api/os/vpn', { acao: 'ligar' }); if (!l.ok) diz(l.erro || 'não ligou', true); }
+        try { AthenaOS.aviso('VPN configurada', (r.nome || 'Servidor') + ': a trava está ligada.', 'ok'); } catch (_) {}
+        await recarrega();
+      }
+      const A = {
+        site: () => { try { window.__abreFora ? window.__abreFora('https://account.protonvpn.com/signup?plan=free') : window.open('https://account.protonvpn.com/signup?plan=free'); } catch (_) {} },
+        usar: async (b) => { b.disabled = true; b.textContent = 'Conferindo…'; depoisDeImportar(await api('/api/os/vpn', { acao: 'importar', arquivo: b.dataset.arq })); },
+        ligar: async (b) => { b.disabled = true; b.textContent = 'Ligando…'; const r = await api('/api/os/vpn', { acao: 'ligar' }); if (!r.ok) avisa(r.erro, true); await recarrega(); },
+        desl: (b) => arma(b, 'Clique de novo: sai pelo IP de casa', async () => { const r = await api('/api/os/vpn', { acao: 'desligar' }); if (!r.ok) avisa(r.erro, true); await recarrega(); }),
+        rem: (b) => arma(b, 'Clique de novo para apagar', async () => { const r = await api('/api/os/vpn', { acao: 'remover' }); if (!r.ok) avisa(r.erro, true); await recarrega(); }),
+        liberar: (b) => arma(b, 'Clique de novo: 2 min sem VPN', async () => { const r = await api('/api/os/vpn', { acao: 'liberar' }); if (!r.ok) avisa(r.erro, true); await recarrega(); }),
+        voltar: async (b) => { b.disabled = true; const r = await api('/api/os/vpn', { acao: 'voltar' }); if (!r.ok) avisa(r.erro, true); await recarrega(); },
+      };
+      $$('[data-a]', box).forEach(b => { b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); }; });
+      $$('[data-vpn-arq]', box).forEach(inp => inp.onchange = () => {
+        const f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (f.size > 8000) { diz('Esse arquivo é grande demais para ser um .conf do WireGuard.', true); return; }
+        const rd = new FileReader();
+        rd.onload = async () => { diz('Conferindo o arquivo…'); depoisDeImportar(await api('/api/os/vpn', { acao: 'importar', texto: String(rd.result || ''), nome: f.name.replace(/\.conf$/i, '') })); };
+        rd.readAsText(f);
+      });
+      togs(box, { lan: async (on) => { const r = await api('/api/os/vpn', { acao: 'rede_local', on }); if (!r.ok) avisa(r.erro, true); await recarrega(); salvo(); } });
+      const d = P.dados.v || {};
+      const lib = $('[data-vpn="lib"]', box); if (lib && d.liberado_s) lib.textContent = `faltam ${Math.floor(d.liberado_s / 60)}:${String(d.liberado_s % 60).padStart(2, '0')}`;
+    },
+  };
+  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, mundo, midia, memoria, vpn, privacidade, seguranca };
 
   // avisos do painel rápido (como no desenho): "Atualização da Athena" e "Backup feito"
   async function avisosDeFundo() {

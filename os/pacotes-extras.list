@@ -26,3 +26,5 @@ bluez libspa-0.2-bluetooth rfkill
 unattended-upgrades
 # a tela de bloqueio entra antes de o PC dormir (tampa, tecla de dormir, Suspender)
 xss-lock
+# VPN absoluta: WireGuard (o NetworkManager já sabe usar) e a trava (nftables) que não deixa nada sair fora dela
+wireguard-tools nftables

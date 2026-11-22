@@ -75,6 +75,7 @@ import sistema
 import athena_os
 import ajustes_os
 import servicos_os
+import vpn_os
 import arquivos_formatos
 import threading
 import queue
@@ -2025,7 +2026,9 @@ def api_os_abrir():
 @app.route("/api/os/painel", methods=["GET"])
 def api_os_painel():
     b, err = _os_json()
-    return err or _os_travado() or jsonify(athena_os.painel())
+    if err or _os_travado():
+        return err or _os_travado()
+    return jsonify({**athena_os.painel(), "vpn": vpn_os.resumo()})
 
 
 @app.route("/api/os/wifi", methods=["GET", "POST"])
@@ -2170,6 +2173,26 @@ def api_os_tarefas():
     if b.get("acao") == "fechar":
         return jsonify(servicos_os.forcar_fechar(str(b.get("id") or "")))
     return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
+@app.route("/api/os/vpn", methods=["GET", "POST"])
+def api_os_vpn():
+    """VPN absoluta. O conteúdo do .conf (chave privada) vai direto ao athena-vpn pela entrada padrão: não é guardado,
+    não volta para a tela, não vai para o registro nem para a IA."""
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(vpn_os.estado(forcar=request.args.get("novo") == "1"))
+    acao = str(b.get("acao") or "")
+    if acao == "importar":
+        r = vpn_os.importar(arquivo=str(b.get("arquivo") or ""), texto=str(b.get("texto") or ""), nome=str(b.get("nome") or ""))
+        b.clear()
+        return jsonify(r)
+    if acao == "_cair" and os.environ.get("ATHENA_SISTEMA_SIMULA"):       # só nos testes: simula a VPN caindo
+        vpn_os._SIM["caida"] = bool(b.get("on", True)); vpn_os._CACHE["d"] = None
+        return jsonify({"ok": True})
+    return jsonify(vpn_os.acao(acao, b.get("on")))
 
 
 @app.route("/api/os/tecla", methods=["POST"])

@@ -4,7 +4,8 @@
 /* ---------- painel rápido: 8 blocos, avisos com rolagem, 4 botões de energia ---------- */
 body.os-shell #os-painel { max-height: calc(100vh - 80px); display: flex; flex-direction: column; }
 body.os-shell #os-painel:not(.vw) .osp-blocos { flex: none; }
-body.os-shell .osp-b { min-height: 58px; }
+body.os-shell .osp-b { min-height: 58px; min-width: 0; }
+body.os-shell .osp-blocos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 body.os-shell #os-painel .osp-avisos { min-height: 0; flex: 1 1 auto; }
 .osp-avl { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 214px; overscroll-behavior: contain; scrollbar-width: thin; }
 .osp-av em { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
@@ -182,3 +183,40 @@ body.os-shell .osp-energia .perigo svg { color: #ff4d6d; }
 #os-cfg .cfg-bt-lista .obt-corpo { max-height: none; }
 #os-cfg .cfg-bt-lista .obt-tog { cursor: pointer; }
 #os-cfg .obt-procura, #os-cfg .obt-bt, #os-cfg .obt-x, #os-cfg .obt-liga { font-family: Rajdhani, sans-serif; }
+
+/* ---------- VPN: escudo na barra, bloco do painel, linha da bateria ---------- */
+#os-pilula .osp-vpn svg { width: 17px; height: 17px; }
+body #os-pilula .osp-ic.osp-vpn.protegido, body #os-pilula .osp-ic.osp-vpn.protegido svg { color: #4fffb0; }
+body #os-pilula .osp-ic.osp-vpn.conectando, body #os-pilula .osp-ic.osp-vpn.conectando svg { color: #ff4d6d; }
+body #os-pilula .osp-ic.osp-vpn.conectando { animation: osp-pisca 1.6s ease-in-out infinite; }
+body #os-pilula .osp-ic.osp-vpn.liberado, body #os-pilula .osp-ic.osp-vpn.liberado svg { color: #9fb6c1; }
+@keyframes osp-pisca { 50% { opacity: .45; } }
+body.os-shell .osp-b[data-k="vpn"].on { color: #4fffb0; background: rgba(79,255,176,.08); border-color: rgba(79,255,176,.38); }
+body.os-shell .osp-b.alerta { color: #ff4d6d; background: rgba(255,0,0,.07); border-color: rgba(255,77,109,.42); }
+.osp-batl { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #9fb6c1; }
+.osp-batl .osp-sic svg { width: 21px; height: 21px; }
+.osp-batl > span:nth-child(2) { flex: 1; }
+.osp-batl b { font: 13px 'Share Tech Mono', monospace; font-weight: 400; color: var(--text, #e3f3fa); }
+.osp-batl.baixa, .osp-batl.baixa .osp-sic { color: #ff4d6d; }
+
+/* ---------- VPN: página das Configurações ---------- */
+#os-cfg .cfg-vpn-passos { margin: 2px 0 6px; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--cfg-mu); }
+#os-cfg .cfg-vpn-passos b { color: var(--cfg-tx); }
+#os-cfg .cfg-vpn-passos li::marker { color: var(--cfg-ac); font: 700 14px Orbitron, sans-serif; }
+#os-cfg .cfg-vpn-passos .cfg-bt { margin-left: 8px; vertical-align: middle; }
+#os-cfg .cfg-arq-bt { display: inline-flex; align-items: center; cursor: pointer; }
+#os-cfg .cfg-vpn-msg { min-height: 0; font-size: 14px; color: var(--cfg-ok); }
+#os-cfg .cfg-vpn-msg:not(:empty) { padding: 4px 2px 2px; }
+#os-cfg .cfg-vpn-msg.erro { color: var(--cfg-err); }
+#os-cfg .cfg-vpn-ck { display: flex; align-items: flex-start; gap: 11px; padding: 7px 2px; }
+#os-cfg .cfg-vpn-ck > svg { flex: none; margin-top: 3px; width: 17px; height: 17px; padding: 3px; border-radius: 50%; box-sizing: content-box; }
+#os-cfg .cfg-vpn-ck.ok > svg { color: #04121a; background: var(--cfg-ok); }
+#os-cfg .cfg-vpn-ck.nao > svg { color: #fff; background: var(--cfg-err); }
+#os-cfg .cfg-vpn-ck > span { display: flex; flex-direction: column; }
+#os-cfg .cfg-vpn-ck b { font-size: 15px; }
+#os-cfg .cfg-vpn-ck small { font-size: 13px; color: var(--cfg-mu); }
+#os-cfg .cfg-vpn-num { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 2px 0 8px; }
+#os-cfg .cfg-vpn-num span { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgba(79,216,255,.04); border: 1px solid rgba(79,216,255,.12);
+  font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 1.5px; color: var(--cfg-fr); text-transform: uppercase; }
+#os-cfg .cfg-vpn-num b { font: 600 16px Rajdhani, sans-serif; letter-spacing: 0; color: var(--cfg-tx); text-transform: none; font-variant-numeric: tabular-nums; }
+#os-cfg .cfg-bt.arm { border-color: var(--cfg-err); color: var(--cfg-err); background: rgba(255,59,59,.08); }

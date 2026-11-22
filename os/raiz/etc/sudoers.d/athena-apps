@@ -10,3 +10,5 @@ ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-windows
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-seguranca agora, /usr/local/bin/athena-seguranca auto on, /usr/local/bin/athena-seguranca auto off
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-desinstalar *
 ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-energia tampa suspender, /usr/local/bin/athena-energia tampa bloquear, /usr/local/bin/athena-energia tampa nada
+# VPN absoluta (Configurações → Privacidade → VPN): o arquivo .conf entra pela entrada padrão e é conferido pelo script
+ALL ALL=(root) NOPASSWD: /usr/local/bin/athena-vpn importar, /usr/local/bin/athena-vpn ligar, /usr/local/bin/athena-vpn desligar, /usr/local/bin/athena-vpn remover, /usr/local/bin/athena-vpn liberar, /usr/local/bin/athena-vpn voltar, /usr/local/bin/athena-vpn estado, /usr/local/bin/athena-vpn rede-local on, /usr/local/bin/athena-vpn rede-local off

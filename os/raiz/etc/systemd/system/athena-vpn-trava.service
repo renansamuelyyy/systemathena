@@ -1,0 +1,16 @@
+[Unit]
+Description=Athena VPN: trava (nada sai do PC fora da VPN)
+Documentation=file:///usr/local/bin/athena-vpn
+# antes de qualquer rede: com a VPN ligada, do primeiro pacote em diante só passa o que vai pela VPN
+DefaultDependencies=no
+After=local-fs.target
+Before=network-pre.target NetworkManager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/athena-vpn regras
+
+[Install]
+WantedBy=sysinit.target
