@@ -49,7 +49,18 @@ _NOMES = [
     (r"^openrouter/free$", "Sorteio grátis", "O OpenRouter escolhe um modelo grátis"),
     (r"llama", None, "Llama · da Meta"),
 ]
-_PROV = {"groq": "Groq", "gemini": "Gemini", "openrouter": "OpenRouter", "principal": "Principal", "anonimo": "Anônimo"}
+class _Nomes(dict):
+    """Nome bonito do provedor; os que o Senhor cadastrou ("Outro") usam o nome que ele deu."""
+    def get(self, k, padrao=None):
+        if k in self:
+            return self[k]
+        import os
+        return os.environ.get(f"{str(k).upper()}_NOME") or padrao
+
+
+_PROV = _Nomes({"groq": "Groq", "gemini": "Gemini", "openrouter": "OpenRouter", "principal": "Principal", "anonimo": "Anônimo",
+                "mistral": "Mistral", "cerebras": "Cerebras", "nvidia": "NVIDIA", "sambanova": "SambaNova", "cohere": "Cohere",
+                "deepseek": "DeepSeek", "openai": "OpenAI", "anthropic": "Claude", "xai": "Grok"})
 
 
 def _bonito(modelo: str) -> tuple[str, str]:

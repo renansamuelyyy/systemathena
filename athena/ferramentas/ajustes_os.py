@@ -100,11 +100,25 @@ def mudar(**k) -> dict:
 
 
 # ============================================================ IA e chaves
-NOMES = {"groq": "Groq", "gemini": "Gemini", "openrouter": "OpenRouter", "principal": "Principal"}
-DICAS = {"groq": "rápido · uns 1.000 pedidos por dia", "gemini": "Google AI Studio · enxerga imagens",
-         "openrouter": "vários modelos grátis · uns 50 pedidos por dia"}
+NOMES = {"groq": "Groq", "gemini": "Gemini", "openrouter": "OpenRouter", "principal": "Principal", "mistral": "Mistral",
+         "cerebras": "Cerebras", "nvidia": "NVIDIA", "sambanova": "SambaNova", "cohere": "Cohere", "deepseek": "DeepSeek",
+         "openai": "OpenAI (ChatGPT)", "anthropic": "Anthropic (Claude)", "xai": "xAI (Grok)"}
+DICAS = {"groq": "grátis · rápido · uns 1.000 pedidos por dia", "gemini": "grátis · Google AI Studio · enxerga imagens",
+         "openrouter": "grátis · vários modelos · uns 50 pedidos por dia", "mistral": "grátis (plano Experiment) · europeu · enxerga imagens",
+         "nvidia": "grátis · catálogo da NVIDIA (créditos que renovam)", "sambanova": "grátis · poucos pedidos por dia",
+         "cohere": "grátis para testar (chave trial, poucos pedidos por mês)", "cerebras": "muito rápido · pede cartão para liberar",
+         "deepseek": "pago, mas bem barato · muito bom de raciocínio", "openai": "pago · os modelos do ChatGPT",
+         "anthropic": "pago · os modelos do Claude", "xai": "pago · os modelos do Grok"}
 ONDE = {"groq": "https://console.groq.com/keys", "gemini": "https://aistudio.google.com/apikey",
-        "openrouter": "https://openrouter.ai/keys"}
+        "openrouter": "https://openrouter.ai/keys", "mistral": "https://console.mistral.ai/api-keys",
+        "nvidia": "https://build.nvidia.com/settings/api-keys", "sambanova": "https://cloud.sambanova.ai/apis",
+        "cohere": "https://dashboard.cohere.com/api-keys", "cerebras": "https://cloud.cerebras.ai",
+        "deepseek": "https://platform.deepseek.com/api_keys", "openai": "https://platform.openai.com/api-keys",
+        "anthropic": "https://console.anthropic.com/settings/keys", "xai": "https://console.x.ai"}
+PAGOS = {"deepseek", "openai", "anthropic", "xai", "cerebras"}
+# o que não é modelo de conversa (a lista de modelos dos provedores mistura tudo)
+_NAO_CHAT = re.compile(r"embed|whisper|tts|speech|audio|transcri|image|dall-?e|imagen|moderation|rerank|guard|vision-preview|"
+                       r"realtime|search|ocr|clip|bge|e5-|sdxl|flux|stable|instruct-?embed|-ada|babbage|davinci|veo|lyria", re.I)
 _MODELO = re.compile(r"^[\w./:@\-]{1,120}$")
 _LISTAS: dict[str, list[str]] = {}       # modelos que o provedor oferece (cache de "Ver os modelos")
 
@@ -144,18 +158,23 @@ def ia_estado(llm) -> dict:
     provs = []
     for p in llm.providers:
         cfg = known.get(p.name, {})
-        chave = os.environ.get(cfg.get("key_env", "LLM_API_KEY"), "")
+        chave = p.key or os.environ.get(cfg.get("key_env", "LLM_API_KEY"), "")
         ativos = list(p.models)
         padrao = [m for m in (cfg.get("models") or "").split(",") if m]
         todos = list(dict.fromkeys(ativos + padrao + _LISTAS.get(p.name, [])))
         provs.append({
-            "id": p.name, "nome": NOMES.get(p.name, p.name.title()), "final": _final(chave), "conhecido": p.name in known,
+            "id": p.name, "nome": NOMES.get(p.name) or os.environ.get(f"{p.name.upper()}_NOME") or p.name.title(), "final": _final(chave),
+            "conhecido": p.name in known or p.name in _extras(),
             "visao": bool(p.vision), "hoje": p.pedidos_hoje(), **_status(p),
             "modelos": [{"id": m, "ativo": m in ativos, "tags": _tags(p.name, m, ativos.index(m) if m in ativos else 9, p.vision)} for m in todos],
             "total": len(_LISTAS.get(p.name, [])) or None, "padrao": [m for m in padrao if m],
         })
-    faltam = [{"id": k, "nome": NOMES.get(k, k), "dica": DICAS.get(k, ""), "onde": ONDE.get(k, "")}
-              for k in known if k not in [p["id"] for p in provs]]
+    tem = [p["id"] for p in provs]
+    faltam = [{"id": k, "nome": NOMES.get(k, k), "dica": DICAS.get(k, ""), "onde": ONDE.get(k, ""), "pago": k in PAGOS}
+              for k in known if k not in tem]
+    faltam.sort(key=lambda f: f["pago"])          # os grátis primeiro
+    faltam.append({"id": "outro", "nome": "Outro", "dica": "qualquer serviço compatível com a OpenAI, ou um modelo no seu PC (Ollama, LM Studio)",
+                   "onde": "", "pago": False, "outro": True})
     return {"provedores": provs, "faltam": faltam}
 
 
@@ -172,22 +191,134 @@ def ia_recarrega(llm) -> None:
     llm.providers = novos
 
 
+def _extras() -> list[str]:
+    return [x.strip().lower() for x in os.environ.get("LLM_EXTRAS", "").split(",") if x.strip()]
+
+
+def _base_ok(base: str) -> str | None:
+    """Endereço de um provedor do Senhor: https (a chave não pode viajar aberta), ou http só no próprio PC."""
+    base = str(base or "").strip().rstrip("/")
+    base = re.sub(r"/chat/completions$", "", base)
+    m = re.match(r"^(https?)://([^/\s:]+|\[[0-9a-fA-F:]+\])(:\d{1,5})?(/[\w./%~-]*)?$", base)
+    if not m:
+        return None
+    if m.group(1) == "http" and m.group(2) not in ("localhost", "127.0.0.1", "[::1]"):
+        return None
+    return base
+
+
+def _escolhe_modelos(ids: list[str], preferidos: list[str]) -> list[str]:
+    """Dos modelos que o provedor tem, os que valem para conversar (os padrão, se existirem; senão os melhores nomes)."""
+    ids = [m for m in ids if _MODELO.match(m) and not _NAO_CHAT.search(m)]
+    bons = [m for m in preferidos if m in ids]
+    if bons:
+        return bons[:3]
+    def nota(m):
+        n = 0
+        for pad, v in ((r"gpt-oss-120b|gpt-5|claude.*sonnet|grok-4|deepseek-(chat|v3)|command-a|mistral-(medium|large)|llama-3\.3-70b|qwen3?.*(235|72|32)b", 5),
+                       (r"instruct|chat|latest|turbo|flash|mini|small|haiku", 2), (r"preview|beta|test|exp", -2), (r"\d{4}-\d{2}-\d{2}", -1)):
+            if re.search(pad, m, re.I):
+                n += v
+        return -n
+    return sorted(ids, key=lambda m: (nota(m), len(m)))[:2]
+
+
+def _sonda(base: str, chave: str, preferidos: list[str]) -> dict:
+    """Confere a chave ANTES de salvar: pergunta os modelos ao provedor (e, se ele não listar, faz um pedido mínimo).
+    {"ok", "modelos", "erro"} — chave recusada não é salva."""
+    if _simula():
+        if "recusa" in chave:
+            return {"ok": False, "erro": "o provedor recusou essa chave (confira se copiou inteira)"}
+        return {"ok": True, "modelos": preferidos or ["modelo-de-teste"]}
+    import requests
+    h = {"User-Agent": "Athena/1.0", "Content-Type": "application/json"}
+    if chave:
+        h["Authorization"] = f"Bearer {chave}"
+    ids = []
+    try:
+        r = requests.get(f"{base}/models", headers=h, timeout=15)
+        if r.ok:
+            dados = r.json()
+            lst = dados.get("data") if isinstance(dados, dict) else dados
+            ids = [str(m.get("id", "")).replace("models/", "") for m in (lst or []) if isinstance(m, dict)]
+        elif r.status_code not in (401, 403, 404, 405):
+            return {"ok": True, "modelos": preferidos, "aviso": f"o provedor respondeu {r.status_code}; salvei assim mesmo"}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "erro": f"não consegui falar com o provedor ({e.__class__.__name__}): confira o endereço e a internet"}
+    if ids:
+        return {"ok": True, "modelos": _escolhe_modelos(ids, preferidos) or preferidos}
+    # não listou: um pedido mínimo com o modelo padrão decide se a chave vale
+    if not preferidos:
+        return {"ok": False, "erro": "o provedor não disse quais modelos tem: escreva o nome de um modelo"}
+    try:
+        r = requests.post(f"{base}/chat/completions", headers=h, timeout=30,
+                          json={"model": preferidos[0], "messages": [{"role": "user", "content": "ok"}], "max_tokens": 3})
+        if r.status_code in (401, 403):
+            return {"ok": False, "erro": "o provedor recusou essa chave (confira se copiou inteira)"}
+        return {"ok": True, "modelos": preferidos}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "erro": f"não consegui falar com o provedor ({e.__class__.__name__})"}
+
+
 def ia_acao(llm, b: dict) -> dict:
     known = _known()
     acao = str(b.get("acao") or "")
     nome = str(b.get("provedor") or "").lower()
+    if acao == "chave" and nome == "outro":           # um provedor do Senhor (compatível com a OpenAI)
+        rotulo = re.sub(r"[^\w .()-]", "", str(b.get("nome") or "")).strip()[:30]
+        base = _base_ok(str(b.get("base") or ""))
+        chave = str(b.get("chave") or "").strip()
+        modelo = str(b.get("modelo") or "").strip()
+        if not rotulo:
+            return {"ok": False, "erro": "dê um nome para o provedor"}
+        if not base:
+            return {"ok": False, "erro": "endereço inválido: use https://… (ou http://localhost… para um modelo no PC)"}
+        if chave and not re.fullmatch(r"[A-Za-z0-9_\-.:/+=]{8,400}", chave):
+            return {"ok": False, "erro": "isso não parece uma chave"}
+        if modelo and not _MODELO.match(modelo):
+            return {"ok": False, "erro": "nome de modelo inválido"}
+        pid = re.sub(r"[^a-z0-9]", "", rotulo.lower().translate(str.maketrans("áàâãéêíóôõúç", "aaaaeeiooouc")))[:14] or "outro"
+        if not pid[0].isalpha():
+            pid = "p" + pid
+        while pid in known or pid == "principal" or (pid in _extras() and os.environ.get(f"{pid.upper()}_API_BASE", "") != base):
+            pid = pid[:12] + str(int(time.time()) % 97)
+        teste = _sonda(base, chave, [modelo] if modelo else [])
+        if not teste["ok"]:
+            return {**ia_estado(llm), "ok": False, "erro": teste["erro"]}
+        up = pid.upper()
+        env_grava({f"{up}_API_BASE": base, f"{up}_API_KEY": chave or None, f"{up}_MODELS": ",".join(teste["modelos"]),
+                   f"{up}_NOME": rotulo, f"{up}_VISAO": "1" if b.get("visao") else None,
+                   "LLM_EXTRAS": ",".join(dict.fromkeys(_extras() + [pid]))})
+        if os.environ.get("LLM_PROVIDERS") and pid not in os.environ["LLM_PROVIDERS"].split(","):
+            env_grava({"LLM_PROVIDERS": os.environ["LLM_PROVIDERS"] + "," + pid})
+        ia_recarrega(llm)
+        return {**ia_estado(llm), "ok": True, "final": chave[-4:] if chave else "", "modelos": teste["modelos"], "aviso": teste.get("aviso", "")}
     if acao == "chave":
         if nome not in known:
             return {"ok": False, "erro": "provedor desconhecido"}
         chave = str(b.get("chave") or "").strip()
-        if not re.fullmatch(r"[A-Za-z0-9_\-.:]{16,300}", chave):
+        if not re.fullmatch(r"[A-Za-z0-9_\-.:/+=]{16,400}", chave):
             return {"ok": False, "erro": "isso não parece uma chave"}
-        env_grava({known[nome]["key_env"]: chave})
+        cfg = known[nome]
+        atuais = [m for m in os.environ.get(f"{nome.upper()}_MODELS", "").split(",") if m] or [m for m in cfg["models"].split(",") if m]
+        teste = _sonda(cfg["base"], chave, atuais)
+        if not teste["ok"]:
+            return {**ia_estado(llm), "ok": False, "erro": teste["erro"]}
+        par = {cfg["key_env"]: chave}
+        if teste.get("modelos") and teste["modelos"] != atuais:
+            par[f"{nome.upper()}_MODELS"] = ",".join(teste["modelos"])     # os padrão mudaram no provedor: os que existem hoje
+        env_grava(par)
         if nome not in [p.name for p in llm.providers] and os.environ.get("LLM_PROVIDERS"):
             env_grava({"LLM_PROVIDERS": os.environ["LLM_PROVIDERS"] + "," + nome})
         ia_recarrega(llm)
-        return {"ok": True, "final": chave[-4:]}
+        return {**ia_estado(llm), "ok": True, "final": chave[-4:], "modelos": teste.get("modelos", []), "aviso": teste.get("aviso", "")}
     if acao == "remover":
+        if nome in _extras():
+            up = nome.upper()
+            env_grava({f"{up}_API_BASE": None, f"{up}_API_KEY": None, f"{up}_MODELS": None, f"{up}_NOME": None, f"{up}_VISAO": None,
+                       "LLM_EXTRAS": ",".join(x for x in _extras() if x != nome) or None})
+            ia_recarrega(llm)
+            return {**ia_estado(llm), "ok": True}
         if nome not in known:
             return {"ok": False, "erro": "esse provedor vem do formato antigo do .env: remova por lá"}
         env_grava({known[nome]["key_env"]: None, f"{nome.upper()}_MODELS": None})
@@ -198,7 +329,7 @@ def ia_acao(llm, b: dict) -> dict:
         lista = [str(m) for m in (b.get("modelos") or []) if _MODELO.match(str(m))][:20]
         if not p or not lista:
             return {"ok": False, "erro": "deixe pelo menos um modelo ligado"}
-        if nome in known:
+        if nome in known or nome in _extras():
             env_grava({f"{nome.upper()}_MODELS": ",".join(lista)})
         p.models = lista
         return {"ok": True}
@@ -234,7 +365,7 @@ def ia_acao(llm, b: dict) -> dict:
             ids = [str(m.get("id", "")).replace("models/", "") for m in (r.json().get("data") or [])]
             if nome == "openrouter":
                 ids = [m for m in ids if m.endswith(":free")] or ids
-            _LISTAS[nome] = sorted({m for m in ids if _MODELO.match(m)})[:200]
+            _LISTAS[nome] = sorted({m for m in ids if _MODELO.match(m) and not _NAO_CHAT.search(m)})[:200]
             return {"ok": True}
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "erro": "não consegui ver os modelos (" + e.__class__.__name__ + ")"}

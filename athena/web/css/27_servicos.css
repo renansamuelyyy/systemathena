@@ -220,3 +220,26 @@ body.os-shell .osp-b.alerta { color: #ff4d6d; background: rgba(255,0,0,.07); bor
   font: 10.5px 'Share Tech Mono', monospace; letter-spacing: 1.5px; color: var(--cfg-fr); text-transform: uppercase; }
 #os-cfg .cfg-vpn-num b { font: 600 16px Rajdhani, sans-serif; letter-spacing: 0; color: var(--cfg-tx); text-transform: none; font-variant-numeric: tabular-nums; }
 #os-cfg .cfg-bt.arm { border-color: var(--cfg-err); color: var(--cfg-err); background: rgba(255,59,59,.08); }
+
+/* ---------- IA e chaves: escolher o provedor novo (cartões) e o "Outro" ---------- */
+#os-cfg .cfg-pv-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 8px; }
+#os-cfg .cfg-pv { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 84px; padding: 11px 13px; border-radius: 13px; text-align: left;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); color: var(--cfg-tx); transition: border-color .15s, background-color .15s; }
+#os-cfg .cfg-pv:hover { border-color: color-mix(in srgb, var(--cfg-ac) 45%, transparent); }
+#os-cfg .cfg-pv.on { border-color: var(--cfg-ac); background: color-mix(in srgb, var(--cfg-ac) 9%, transparent); }
+#os-cfg .cfg-pv b { font: 700 16px Rajdhani, sans-serif; }
+#os-cfg .cfg-pv small { font-size: 12.5px; line-height: 1.25; color: var(--cfg-mu); }
+#os-cfg .cfg-pv-tag { position: absolute; top: 10px; right: 10px; font: 10px 'Share Tech Mono', monospace; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 99px; }
+#os-cfg .cfg-pv-tag.gratis { color: #4fffb0; border: 1px solid rgba(79,255,176,.35); }
+#os-cfg .cfg-pv-tag.pago { color: #9fb6c1; border: 1px solid rgba(255,255,255,.14); }
+#os-cfg .cfg-pv-tag.out { color: var(--cfg-ac); border: 1px solid color-mix(in srgb, var(--cfg-ac) 40%, transparent); }
+#os-cfg .cfg-pv.outro { border-style: dashed; }
+#os-cfg .cfg-pv-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.06); }
+#os-cfg .cfg-pv-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+#os-cfg .cfg-pv-campos label { display: flex; flex-direction: column; gap: 4px; }
+#os-cfg .cfg-pv-campos span { font: 11px 'Share Tech Mono', monospace; letter-spacing: 1.5px; color: var(--cfg-fr); text-transform: uppercase; }
+#os-cfg .cfg-pv-campos em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--cfg-fr); }
+#os-cfg .cfg-pv-campos input { height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(79,216,255,.2); background: rgba(4,10,16,.7); color: var(--cfg-tx); font: 500 14.5px Rajdhani, sans-serif; outline: none; }
+#os-cfg .cfg-pv-campos input:focus { border-color: var(--cfg-ac); }
+#os-cfg .cfg-pv-visao { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--cfg-mu); cursor: pointer; }
+#os-cfg .cfg-ia-ok { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(79,255,176,.05); border: 1px solid rgba(79,255,176,.25); }

@@ -534,17 +534,36 @@ const Cfg = (() => {
   const LIMITE = { groq: 1000, gemini: 250, openrouter: 50 };
   const ia = {
     sub: 'De onde vem o cérebro dela. Se o primeiro falhar, ela passa para o próximo sozinha.',
-    async carrega() { P.dados.ia = await api('/api/os/ia'); },
+    async carrega() { P.dados.ia = await api('/api/os/ia'); P.dados.okMsg = ''; },
     cabDir: () => (P.dados.ia && P.dados.ia.faltam && P.dados.ia.faltam.length) ? `<button type="button" class="cfg-bt prim" data-a="add">+ Adicionar provedor</button>` : '',
     corpo() {
       const d = P.dados.ia || { provedores: [], faltam: [] }, ps = d.provedores || [];
       const cor = { ok: '#4fffb0', pausado: '#e3f3fa', invalida: '#FF3B3B' };
-      const add = P.dados.add ? `<div class="cfg-ban cfg-add"><span class="cfg-tx"><b class="g">Novo provedor</b><small>Escolha um, pegue a chave grátis no site dele e cole aqui.</small></span></div>
-        <div class="cfg-grupo cfg-pad">${seg('add-p', d.faltam.map(f => [f.id, f.nome]), P.dados.add)}
-          <div class="cfg-ajuda">${h((d.faltam.find(f => f.id === P.dados.add) || {}).dica || '')} · chave em <b>${h((d.faltam.find(f => f.id === P.dados.add) || {}).onde || '')}</b> <button type="button" class="cfg-link" data-a="site">abrir no Firefox</button></div>
-          <div class="cfg-in-linha"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco="nova-chave" placeholder="cole a chave aqui">${bt('Salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}</div>` : '';
+      const esc = (d.faltam || []).find(f => f.id === P.dados.add) || {};
+      const cards = (d.faltam || []).map(f => `<button type="button" class="cfg-pv${f.id === P.dados.add ? ' on' : ''}${f.outro ? ' outro' : ''}" data-pv="${h(f.id)}" aria-pressed="${f.id === P.dados.add}">
+          <b>${h(f.nome)}</b><span class="cfg-pv-tag ${f.outro ? 'out' : f.pago ? 'pago' : 'gratis'}">${f.outro ? 'qualquer um' : f.pago ? 'pago' : 'grátis'}</span><small>${h(f.dica)}</small></button>`).join('');
+      const form = !P.dados.add ? '' : esc.outro ? `
+          <div class="cfg-pv-form">
+            <div class="cfg-pv-campos">
+              <label><span>Nome</span><input type="text" data-foco="out-nome" maxlength="30" placeholder="Ex.: Meu Ollama" autocomplete="off" spellcheck="false" value="${h(P.dados.outro && P.dados.outro.nome || '')}"></label>
+              <label class="largo"><span>Endereço da API</span><input type="text" data-foco="out-base" placeholder="https://…/v1   (no PC: http://localhost:11434/v1)" autocomplete="off" spellcheck="false" value="${h(P.dados.outro && P.dados.outro.base || '')}"></label>
+              <label><span>Modelo <em>(se souber)</em></span><input type="text" data-foco="out-modelo" placeholder="a Athena descobre sozinha" autocomplete="off" spellcheck="false" value="${h(P.dados.outro && P.dados.outro.modelo || '')}"></label>
+              <label class="largo"><span>Chave <em>(se o serviço pedir)</em></span><input type="text" data-senha="1" data-foco="nova-chave" placeholder="cole a chave aqui" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            </div>
+            <label class="cfg-pv-visao">${tog('out-visao', !!(P.dados.outro && P.dados.outro.visao), 'Enxerga imagens')}<span>Esse modelo enxerga imagens</span></label>
+            <div class="cfg-ajuda">Funciona com qualquer serviço que siga o padrão da OpenAI. Endereço com <b>https</b> (a chave não viaja aberta), ou <b>http://localhost</b> para um modelo rodando no próprio PC.</div>
+            <div class="cfg-in-linha">${bt('Testar e salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>
+          </div>` : `
+          <div class="cfg-pv-form">
+            <div class="cfg-ajuda"><b>${h(esc.nome || '')}</b> · ${h(esc.dica || '')}${esc.onde ? ` · a chave fica em <b>${h(esc.onde.replace(/^https?:\/\//, ''))}</b> <button type="button" class="cfg-link" data-a="site">abrir no Firefox</button>` : ''}</div>
+            <div class="cfg-in-linha"><input type="text" data-senha="1" autocomplete="off" autocapitalize="off" spellcheck="false" data-foco="nova-chave" placeholder="cole a chave do ${h(esc.nome || '')} aqui">${bt('Testar e salvar', 'add-salvar', 'prim')}${bt('Cancelar', 'add-x', 'fraco')}</div>
+          </div>`;
+      const add = P.dados.add ? `<div class="cfg-ban cfg-add"><span class="cfg-tx"><b class="g">Novo provedor</b><small>Escolha um, pegue a chave no site dele e cole aqui. A Athena testa a chave antes de salvar e escolhe os modelos sozinha.</small></span></div>
+        <div class="cfg-grupo cfg-pad"><div class="cfg-pv-grade">${cards}</div>${form}
+          ${P.dados.addMsg ? `<div class="${P.dados.addMsg.ok ? 'cfg-okmsg' : 'cfg-erro'}">${h(P.dados.addMsg.t)}</div>` : ''}</div>` : '';
       const vazio = !ps.length && !P.dados.add ? banner({ ic: 'chave', t: 'Sem IA: a Athena não consegue pensar', s: 'Coloque pelo menos uma chave grátis (Groq é a mais rápida de pegar).', cor: 'erro', dir: bt('+ Adicionar provedor', 'add', 'prim') }) : '';
-      return vazio + add + (ps.length ? `<div class="cfg-grupo" data-arrasta="ia">${ps.map((p, i) => {
+      const okMsg = P.dados.okMsg ? `<div class="cfg-okmsg cfg-ia-ok">✓ ${h(P.dados.okMsg)}</div>` : '';
+      return vazio + okMsg + add + (ps.length ? `<div class="cfg-grupo" data-arrasta="ia">${ps.map((p, i) => {
         const lim = LIMITE[p.id], sub = p.st === 'ok' ? `${p.modelos.filter(m => m.ativo).length} modelo${p.modelos.filter(m => m.ativo).length === 1 ? '' : 's'} · ${p.hoje}${lim ? ' de ' + lim.toLocaleString('pt-BR') : ''} pedidos hoje` : h(p.motivo || '');
         const aberta = !!P.abertas['p-' + p.id];
         const dentro = aberta ? `${p.modelos.map(m => `<div class="cfg-mod${m.ativo ? '' : ' off'}"><span class="cfg-mono">${h(m.id)}</span>${m.tags.map(t => `<span class="cfg-pill ${t === 'padrão' ? 'ac' : t === 'visão' || t === 'pensa mais' || t === 'texto' ? 'azul' : 'ac'}">${t}</span>`).join('')}${tog('m:' + p.id + ':' + m.id, m.ativo, m.id)}</div>`).join('')}
@@ -564,10 +583,26 @@ const Cfg = (() => {
       const recebe = (r) => { if (r && r.provedores) { P.dados.ia = { provedores: r.provedores, faltam: r.faltam, erro: r.ok ? '' : r.erro }; } };
       const doProv = (el) => el.closest('[data-prov]') && el.closest('[data-prov]').dataset.prov;
       const A = {
-        add: () => { P.dados.add = (d.faltam[0] || {}).id; pinta(); const i = $('[data-foco="nova-chave"]', raiz); i && i.focus(); },
-        'add-x': () => { P.dados.add = ''; pinta(); },
+        add: () => { P.dados.add = (d.faltam[0] || {}).id; P.dados.addMsg = null; pinta(); const i = $('[data-foco="nova-chave"]', raiz); i && i.focus(); },
+        'add-x': () => { P.dados.add = ''; P.dados.addMsg = null; P.dados.outro = null; pinta(); },
         site: () => { const f = d.faltam.find(x => x.id === P.dados.add); f && Sistema.abrir(f.onde); },
-        'add-salvar': async () => { const i = $('[data-foco="nova-chave"]', raiz); const r = await api('/api/os/ia', { acao: 'chave', provedor: P.dados.add, chave: i.value }); recebe(r); if (r.ok) { P.dados.add = ''; P.abertas = { __pag: 'ia' }; } pinta(); },
+        'add-salvar': async (b) => {
+          const v = (k) => { const e = $(`[data-foco="${k}"]`, raiz); return e ? e.value.trim() : ''; };
+          const corpo = { acao: 'chave', provedor: P.dados.add, chave: v('nova-chave') };
+          if (P.dados.add === 'outro') {
+            P.dados.outro = { nome: v('out-nome'), base: v('out-base'), modelo: v('out-modelo'), visao: !!$('[data-tog="out-visao"].on', raiz) };
+            Object.assign(corpo, P.dados.outro);
+          } else if (!corpo.chave) { P.dados.addMsg = { ok: false, t: 'Cole a chave primeiro.' }; pinta(); return; }
+          if (b) { b.disabled = true; b.textContent = 'Testando a chave…'; }
+          const r = await api('/api/os/ia', corpo); recebe(r);
+          if (r.ok) {
+            const nome = ((d.faltam || []).find(f => f.id === P.dados.add) || {}).nome || P.dados.outro?.nome || 'Provedor';
+            P.dados.add = ''; P.dados.outro = null; P.abertas = { __pag: 'ia' };
+            P.dados.addMsg = null; P.dados.okMsg = `${nome} adicionado${r.modelos && r.modelos.length ? ' · modelos: ' + r.modelos.join(', ') : ''}${r.aviso ? ' · ' + r.aviso : ''}`;
+            try { logLine('ok', 'IA: ' + nome + ' adicionado'); } catch (_) {}
+          } else P.dados.addMsg = { ok: false, t: r.erro || 'não deu certo' };
+          pinta();
+        },
         testar: async (b) => { const id = doProv(b); b.disabled = true; b.textContent = 'Testando…'; const r = await api('/api/os/ia', { acao: 'testar', provedor: id }); P.dados.teste = { id, ok: r.ok, ms: r.ms, modelo: r.modelo, erro: r.erro }; recebe(r); pinta(); },
         trocar: (b) => { P.dados.troca = doProv(b); pinta(); const i = $(`[data-foco="troca-${P.dados.troca}"]`, raiz); i && i.focus(); },
         'troca-x': () => { P.dados.troca = ''; pinta(); },
@@ -581,7 +616,8 @@ const Cfg = (() => {
       $$('[data-a]', raiz.querySelector('.cfg-pagina')).forEach(b => b.onclick = (e) => { e.stopPropagation(); A[b.dataset.a] && A[b.dataset.a](b); });
       const ni = $('[data-foco="nova-chave"]', box); ni && ni.addEventListener('keydown', (e) => { if (e.key === 'Enter') A['add-salvar'](); });
       $$('[data-foco^="troca-"]', box).forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') A['troca-salvar'](i); }));
-      segs(box, { 'add-p': (v) => { P.dados.add = v; pinta(); } });
+      $$('[data-pv]', box).forEach(c => c.onclick = (e) => { e.stopPropagation(); P.dados.add = c.dataset.pv; P.dados.addMsg = null; pinta(); const i = $(P.dados.add === 'outro' ? '[data-foco="out-nome"]' : '[data-foco="nova-chave"]', raiz); i && i.focus(); });
+      togs(box, { 'out-visao': (on, b) => { b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); } });
       $$('[data-tog^="m:"]', box).forEach(b => b.onclick = async (e) => {
         e.stopPropagation();
         const [, pid, ...mm] = b.dataset.tog.split(':'), mid = mm.join(':'), p = d.provedores.find(x => x.id === pid);

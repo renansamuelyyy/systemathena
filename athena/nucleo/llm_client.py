@@ -45,7 +45,24 @@ KNOWN = {
         "models": "google/gemma-4-31b-it:free,openrouter/free",
         "vision": True,
     },
+    # mais provedores (Configurações → IA e chaves → + Adicionar provedor). Os modelos padrão são só um ponto de
+    # partida: ao colocar a chave, a Athena pergunta ao provedor quais modelos existem e escolhe os que valem.
+    "mistral": {"base": "https://api.mistral.ai/v1", "key_env": "MISTRAL_API_KEY",
+                "models": "mistral-small-latest,mistral-medium-latest", "vision": True},
+    "cerebras": {"base": "https://api.cerebras.ai/v1", "key_env": "CEREBRAS_API_KEY", "models": "gpt-oss-120b", "vision": False},
+    "nvidia": {"base": "https://integrate.api.nvidia.com/v1", "key_env": "NVIDIA_API_KEY",
+               "models": "openai/gpt-oss-120b,meta/llama-3.3-70b-instruct", "vision": False},
+    "sambanova": {"base": "https://api.sambanova.ai/v1", "key_env": "SAMBANOVA_API_KEY",
+                  "models": "Meta-Llama-3.3-70B-Instruct", "vision": False},
+    "cohere": {"base": "https://api.cohere.ai/compatibility/v1", "key_env": "COHERE_API_KEY", "models": "command-a-03-2025", "vision": False},
+    "deepseek": {"base": "https://api.deepseek.com/v1", "key_env": "DEEPSEEK_API_KEY", "models": "deepseek-chat,deepseek-reasoner", "vision": False},
+    "openai": {"base": "https://api.openai.com/v1", "key_env": "OPENAI_API_KEY", "models": "gpt-5-mini,gpt-4.1-mini", "vision": True},
+    "anthropic": {"base": "https://api.anthropic.com/v1", "key_env": "ANTHROPIC_API_KEY", "models": "claude-haiku-5-5,claude-sonnet-5-5", "vision": True},
+    "xai": {"base": "https://api.x.ai/v1", "key_env": "XAI_API_KEY", "models": "grok-4-fast,grok-3-mini", "vision": True},
 }
+# provedores que o Senhor mesmo cadastra (qualquer serviço compatível com a OpenAI, ou um modelo no próprio PC):
+# LLM_EXTRAS=meuprov,outro  e, para cada um, MEUPROV_API_BASE, MEUPROV_API_KEY, MEUPROV_MODELS, MEUPROV_NOME, MEUPROV_VISAO=1
+EXTRA_ID = re.compile(r"^[a-z][a-z0-9]{1,19}$")
 DEFAULT_ORDER = ["groq", "gemini", "openrouter", "principal"]
 # Modelos pequenos para as tarefas de bastidor (cota separada da do modelo da conversa)
 AUX_PADRAO = {"groq": ["openai/gpt-oss-20b", "llama-3.1-8b-instant"], "gemini": ["gemini-flash-lite-latest"]}
@@ -128,6 +145,17 @@ def load_providers() -> list[Provider]:
         if key:
             models = _split(os.environ.get(f"{name.upper()}_MODELS", "")) or _split(cfg["models"])
             found[name] = Provider(name, cfg["base"], key, models, cfg["vision"])
+
+    for name in _split(os.environ.get("LLM_EXTRAS", "")):
+        name = name.lower()
+        if not EXTRA_ID.match(name) or name in KNOWN or name == "principal":
+            continue
+        up = name.upper()
+        base = os.environ.get(f"{up}_API_BASE", "").strip()
+        models = _split(os.environ.get(f"{up}_MODELS", ""))
+        if base and models:
+            found[name] = Provider(name, base, os.environ.get(f"{up}_API_KEY", "").strip(), models,
+                                   os.environ.get(f"{up}_VISAO", "") == "1")
 
     # formato antigo do .env → provedor "principal"
     base = os.environ.get("LLM_API_BASE", "").strip()
