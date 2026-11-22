@@ -118,7 +118,7 @@ const Cfg = (() => {
     ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
     ['ia', 'Chaves de IA', '', 'groq gemini openrouter provedor modelo'], ['ia', 'Adicionar provedor', '', 'chave'],
-    ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Janelas dos apps', 'jan', 'flutuantes tela cheia soltas maximizar'], ['aparencia', 'Efeitos das janelas', 'efe', 'cantos redondos animações sombra compositor'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
+    ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Tamanho da interface', 'tam', 'zoom escala letra maior menor resolução tela'], ['aparencia', 'Janelas dos apps', 'jan', 'flutuantes tela cheia soltas maximizar'], ['aparencia', 'Efeitos das janelas', 'efe', 'cantos redondos animações sombra compositor'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
     ['aparencia', 'Fluidez das animações', 'flu', 'fps hz'], ['aparencia', 'Modo leve', '', 'desempenho bateria'], ['aparencia', 'Descanso de tela', 'desc', 'protetor'],
     ['mundo', 'Clima e alerta de chuva', 'clima', 'cidade'], ['mundo', 'Notícias', 'noti', 'briefing'], ['mundo', 'Globo e Cérebro Athena', 'globo', 'narração'], ['mundo', 'Voos ao vivo', 'voos', 'avião'], ['mundo', 'GPS e mapa offline', 'gps', 'localização'],
     ['midia', 'Tocar músicas no', 'onde', 'youtube spotify'], ['midia', 'Protocolo festa', 'festa', ''], ['midia', 'Gerador de imagens', 'ger', 'flux'], ['midia', 'Edição de fotos', 'edi', ''],
@@ -533,6 +533,11 @@ const Cfg = (() => {
       const fps = velho.v('anim-fps') || 'auto', hz = try_(() => Fluid.hz, 60), leve = try_(() => liteOn, false), sm = try_(() => saverMin, 5);
       const bloq = try_(() => AthenaOS.estado.bloquear_descanso, true);
       const jan = try_(() => AthenaOS.estado.janelas, 'flutuantes') || 'flutuantes';
+      const tam = try_(() => AthenaOS.estado.tamanho, 'normal') || 'normal';
+      const tamTxt = () => {
+        const d = window.devicePixelRatio || 1, w = Math.round(screen.width * d), h = Math.round(screen.height * d);
+        return `tela ${w}×${h} · zoom ${Math.round(d * 100)}% · tudo na mesma proporção em qualquer tela`;
+      };
       const efe = try_(() => AthenaOS.estado.efeitos, true) !== false;
       const efeTxt = () => {
         const e = String(try_(() => AthenaOS.estado.efeitos_estado, '') || '');
@@ -548,6 +553,7 @@ const Cfg = (() => {
           <button type="button" class="cfg-card cfg-est${pop === 'classico' ? ' on' : ''}" data-pop="classico"><span class="cfg-prev classico"><i></i><i></i><i></i><i></i></span><span><b>Clássico</b> · marcadores</span></button></div>` }),
         linha({ id: 'centro', ic: 'globo', t: 'Centro da tela', s: 'o que fica no meio quando ninguém fala', dir: val(orb === 'esfera' ? 'Só a esfera' : 'Completo'), exp: seg('orb', [['completo', 'Completo · nome, status e botões'], ['esfera', 'Só a esfera']], orb) }),
         linha({ id: 'barra', ic: 'tela', t: 'Posição da barra', s: 'os apps e a grade: embaixo (como no celular) ou em cima', dir: `<span style="width:200px">${seg('barra', [['embaixo', 'Embaixo'], ['em-cima', 'Em cima']], barra)}</span>` }),
+        linha({ id: 'tam', ic: 'tela', t: 'Tamanho da interface', s: tamTxt(), dir: `<span style="width:260px">${seg('tam', [['menor', 'Menor'], ['normal', 'Normal'], ['maior', 'Maior']], tam)}</span>` }),
         linha({ id: 'jan', ic: 'janelas', t: 'Janelas dos apps', s: jan === 'cheias' ? 'cada app ocupa a tela toda entre a barra e o dock' : 'soltas por cima da Athena: arraste, redimensione, Super + setas encaixa', dir: `<span style="width:220px">${seg('jan', [['flutuantes', 'Flutuantes'], ['cheias', 'Tela cheia']], jan)}</span>` }),
         linha({ id: 'efe', ic: 'brilho', t: 'Efeitos das janelas', s: efeTxt(), dir: tog('efe', efe, 'Efeitos das janelas') }),
         linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
@@ -565,6 +571,12 @@ const Cfg = (() => {
       segs(box, {
         orb: (v) => { velho.muda('orb-visual', v); pinta(); salvo(); },
         barra: async (v) => { const r = await Shell.mudaPosicao(v); if (r && r.ok && AthenaOS.estado) AthenaOS.estado.barra = r.posicao; pinta(); salvo(); },
+        tam: async (v) => {
+          if (AthenaOS.estado) AthenaOS.estado.tamanho = v; pinta();
+          const r = await api('/api/os/opcoes', { tamanho: v });
+          if (r && r.reabre) logLine('info', 'reabrindo a tela no tamanho novo…');
+          salvo();
+        },
         jan: async (v) => {
           if (AthenaOS.estado) AthenaOS.estado.janelas = v; pinta();
           const r = await api('/api/os/opcoes', { janelas: v });

@@ -7,6 +7,13 @@ mkdir -p "$HOME/.cache"
 [ -f "$HOME/athena/web_ui.py" ] || { mkdir -p "$HOME/athena"; cp -rn /usr/share/athena/. "$HOME/athena/"; }
 xset s off; xset s noblank; xset -dpms
 xsetroot -solid '#020508' 2>/dev/null || true
+# zoom da tela: em telas maiores que 1366×768 os programas do Linux (letras, Firefox, molduras, cursor) ficam no
+# mesmo tamanho proporcional da Athena (o athena-escala calcula; Configurações → Aparência → Tamanho da interface)
+ESC="$(/usr/local/bin/athena-escala 2>/dev/null)"; DPI="$(/usr/local/bin/athena-escala dpi 2>/dev/null)"
+echo "${ESC:-1}" > "$HOME/.cache/athena-escala"
+if [ -n "$DPI" ] && command -v xrdb >/dev/null; then
+  printf 'Xft.dpi: %s\nXcursor.size: %s\n' "$DPI" "$(python3 -c "print(round(24*float('${ESC:-1}')))" 2>/dev/null || echo 24)" | xrdb -merge
+fi
 # teclado escolhido na primeira vez (ABNT2 por padrão)
 TEC="$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.config/athena-os/estado.json"))).get("teclado","br"))' 2>/dev/null || echo br)"
 case "$TEC" in us-intl) setxkbmap us -variant intl 2>/dev/null ;; *) setxkbmap br 2>/dev/null ;; esac

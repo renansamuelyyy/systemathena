@@ -66,7 +66,8 @@ def _grava(nome: str, d: dict) -> None:
 
 
 _PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True,
-           "janelas": "flutuantes", "efeitos": True}
+           "janelas": "flutuantes", "efeitos": True, "tamanho": "normal"}
+TAMANHOS = ("menor", "normal", "maior")   # tamanho da interface (o zoom em telas maiores que 1366×768; athena-escala)
 JANELAS = ("flutuantes", "cheias")   # apps em janelas soltas por cima da Athena, ou cada app ocupando a tela toda
 
 
@@ -85,6 +86,8 @@ def mudar(**k) -> dict:
             elif n == "teclado" and v in TECLADOS:
                 d[n] = v
             elif n == "janelas" and v in JANELAS:
+                d[n] = v
+            elif n == "tamanho" and v in TAMANHOS:
                 d[n] = v
             elif n == "efeitos":
                 d[n] = bool(v)
@@ -380,6 +383,7 @@ def estado() -> dict:
             "passo": o["passo"], "teclado": o.get("teclado", "br"), "senha": tem_senha(), "bloqueado": bloqueado(),
             "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"], "barra": o.get("barra", "embaixo"),
             "janelas": o.get("janelas", "flutuantes"), "efeitos": bool(o.get("efeitos", True)), "efeitos_estado": efeitos_estado(),
+            "tamanho": o.get("tamanho", "normal"), "escala": escala(),
             "tem_chave": any(os.environ.get(v) for v in CHAVES.values())}
 
 
@@ -647,6 +651,8 @@ def aplicar_openbox(p: str | None = None) -> None:
     topo, base = POSICOES.get(p, POSICOES["embaixo"])
     if sistema._simula() or not shutil.which("openbox"):
         return
+    e = escala()                       # com zoom, a barra de cima e o dock da Athena são maiores em pixels de verdade
+    topo, base = round(topo * e), round(base * e)
     origem = "/etc/xdg/openbox/rc.xml"
     if not os.path.exists(origem):
         origem = os.path.expanduser("~/.config/openbox/rc.xml")
@@ -690,6 +696,47 @@ def _rc_janelas(s: str, o: dict) -> str:
         s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)
     teclas = "".join(f'\n    <keybind key="{k}">{a}</keybind>' for k, a in _TECLAS_JANELA.items())
     return s.replace("</keyboard>", "    <!-- Athena: janelas -->" + teclas + "\n  </keyboard>", 1)
+
+
+def escala() -> float:
+    """O zoom da tela da Athena (1 = 1366×768; 1.41 numa tela 1920×1080). Calculado pelo athena-escala."""
+    if sistema._simula():
+        return 1.0
+    try:
+        with open(os.path.expanduser("~/.cache/athena-escala"), encoding="utf-8") as f:
+            return max(0.5, min(4.0, float(f.read().strip())))
+    except (OSError, ValueError):
+        return 1.0
+
+
+def mudar_tamanho(t: str) -> dict:
+    """Configurações → Aparência → Tamanho da interface. A tela da Athena reabre no tamanho novo (uns 3 segundos)."""
+    if t not in TAMANHOS:
+        return {"ok": False, "erro": "opção inválida"}
+    mudar(tamanho=t)
+    if sistema._simula() or not shutil.which("athena-escala"):
+        return {"ok": True, "tamanho": t, "escala": escala(), "reabre": False}
+    _, f = _x(["athena-escala"])
+    _, dpi = _x(["athena-escala", "dpi"])
+    try:
+        e = float(f.strip())
+        with open(os.path.expanduser("~/.cache/athena-escala"), "w", encoding="utf-8") as fh:
+            fh.write(str(e))
+    except (ValueError, OSError):
+        e = escala()
+    if dpi.strip().isdigit() and shutil.which("xrdb"):
+        try:
+            subprocess.run(["xrdb", "-merge"], input=f"Xft.dpi: {dpi.strip()}\nXcursor.size: {round(24 * e)}\n",
+                           text=True, timeout=5, check=False)
+        except Exception:
+            pass
+    aplicar_openbox()
+
+    def reabre():   # o athena-tela reabre o Chrome sozinho (com a tela de carregamento) já no zoom novo
+        perfil = os.path.join(os.path.expanduser("~"), ".config", "athena-tela")
+        _x(["pkill", "-f", "--", f"--user-data-dir={perfil}"])
+    threading.Timer(1.2, reabre).start()
+    return {"ok": True, "tamanho": t, "escala": e, "reabre": True}
 
 
 def efeitos_estado() -> str:

@@ -22,6 +22,10 @@ ajeita() {   # a Athena ocupa a tela inteira (as margens do Openbox são só par
   done
 }
 while true; do
+  # zoom da tela toda: em telas maiores que 1366×768 tudo fica do mesmo tamanho proporcional (athena-escala)
+  ESC="$(/usr/local/bin/athena-escala 2>/dev/null)"; ESC="${ESC:-1}"
+  echo "$ESC" > "$HOME/.cache/athena-escala"
+  JAN="$(python3 -c 'import sys;l,a=sys.argv[1].split(",");e=float(sys.argv[2]);print(f"{round(int(l)/e)},{round(int(a)/e)}")' "$TELA" "$ESC" 2>/dev/null || echo "$TELA")"
   P="$PERFIL/Default/Preferences"
   mkdir -p "$PERFIL/Default"
   [ -f "$P" ] || echo '{}' > "$P"
@@ -54,7 +58,7 @@ except Exception: print(0)' 2>/dev/null)"
       if [ "${RUIM:-0}" -ge 2 ]; then pkill -f -- "--user-data-dir=$PERFIL"; break; fi
     done ) &
   VIGIA=$!
-  "$NAV" --app="$INICIO" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$TELA" \
+  "$NAV" --app="$INICIO" --class=AthenaSystem --user-data-dir="$PERFIL" --window-position=0,0 --window-size="$JAN" --force-device-scale-factor="$ESC" \
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy \
     --check-for-update-interval=31536000 \
