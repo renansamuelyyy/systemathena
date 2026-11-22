@@ -558,6 +558,8 @@ def camada(frente: bool) -> dict:
 
 
 def abrir_app(chave: str) -> dict:
+    if str(chave or "").startswith("x:"):
+        return abrir_extra(str(chave))
     app = APPS.get(str(chave or ""))
     if not app and chave == "instalar" and sistema.ao_vivo():
         return sistema.abrir_instalador()
@@ -605,6 +607,144 @@ def apps_instalados() -> list[dict]:
     if sistema.ao_vivo():
         out.append({"id": "instalar", "nome": "Instalar o Athena System"})
     return out
+
+
+# ---------------------------------------------------------------- programas que o Senhor instalou (.deb, Flatpak, Snap…)
+# Eles entram na grade ("Tudo") sozinhos, com o ícone do próprio programa. Os que já são da Athena (navegador, arquivos,
+# notas…) e as ferramentas internas do Linux ficam de fora para não repetir.
+_PASTAS_DESKTOP = ["/usr/share/applications", "/usr/local/share/applications", "/var/lib/flatpak/exports/share/applications",
+                   "/var/lib/snapd/desktop/applications", "~/.local/share/applications", "~/.local/share/flatpak/exports/share/applications"]
+_FORA_GRADE = re.compile(
+    r"^(athena|thunar|org\.xfce\.|xfce4-|firefox|mousepad|ristretto|mpv|lxterminal|code|xarchiver|gdebi|openbox|obconf|lxpolkit|"
+    r"lxde-|lxsession|lightdm|debian-|display-im6|yad|zenity|vim|nvim|htop|python|org\.gnome\.(?!(Boxes|Calendar|Weather|Maps|Chess|Mines|Sudoku))|"
+    r"gcr-|nm-|org\.freedesktop\.|mimeinfo|xdg-|libreoffice-(startcenter|xsltfilter)|torbrowser|tor-browser|chromium|google-chrome|"
+    r"mupdf|transmission-gtk|arandr|unclutter|picom|compton|xterm|uxterm|info\.desktop|software-properties|synaptic|"
+    r"x11-|qv4l2|qvidcap|lstopo|bvnc|bssh|avahi|blueman|pavucontrol)", re.I)
+_EXTRAS = {"t": 0.0, "lista": [], "mapa": {}}
+
+
+def _pastas_desktop() -> list[str]:
+    casa = _casa()
+    return [p.replace("~", casa, 1) if p.startswith("~") else p for p in _PASTAS_DESKTOP]
+
+
+def _le_desktop(caminho: str) -> dict | None:
+    try:
+        with open(caminho, encoding="utf-8", errors="replace") as f:
+            txt = f.read(64000)
+    except OSError:
+        return None
+    d, dentro = {}, False
+    for ln in txt.splitlines():
+        ln = ln.strip()
+        if ln.startswith("["):
+            if dentro:
+                break
+            dentro = ln == "[Desktop Entry]"
+            continue
+        if dentro and "=" in ln and not ln.startswith("#"):
+            k, v = ln.split("=", 1)
+            d.setdefault(k.strip(), v.strip())
+    return d or None
+
+
+def apps_extras(forcar: bool = False) -> list[dict]:
+    """Programas instalados que têm atalho (.desktop): nome em português quando houver, ícone, se é novo (3 dias)."""
+    if sistema._simula():
+        return [{"id": "x:opera.desktop", "nome": "Opera", "icone": True, "novo": True},
+                {"id": "x:discord.desktop", "nome": "Discord", "icone": True, "novo": False}]
+    agora = time.time()
+    if not forcar and agora - _EXTRAS["t"] < 20:
+        return _EXTRAS["lista"]
+    vistos, lista, mapa = set(), [], {}
+    for pasta in reversed(_pastas_desktop()):          # a do usuário vale mais que a do sistema (mesmo nome)
+        try:
+            nomes = sorted(os.listdir(pasta))
+        except OSError:
+            continue
+        for arq in nomes:
+            if not arq.endswith(".desktop") or _FORA_GRADE.match(arq):
+                continue
+            c = os.path.join(pasta, arq)
+            d = _le_desktop(c)
+            if not d or d.get("Type", "Application") != "Application" or not d.get("Exec"):
+                continue
+            if d.get("NoDisplay", "").lower() == "true" or d.get("Hidden", "").lower() == "true" or d.get("Terminal", "").lower() == "true":
+                continue
+            if d.get("OnlyShowIn"):
+                continue                                   # ferramentas só de outro ambiente (GNOME, KDE, XFCE…)
+            cat = d.get("Categories", "")
+            if re.search(r"(^|;)(Settings|DesktopSettings|HardwareSettings|PackageManager|Monitor|TerminalEmulator)(;|$)", cat) and not re.search(r"(^|;)(Game|Network|AudioVideo|Office|Graphics)(;|$)", cat):
+                continue
+            te = d.get("TryExec")
+            if te and not (os.path.isabs(te) and os.path.exists(te)) and not shutil.which(te):
+                continue
+            nome = d.get("Name[pt_BR]") or d.get("Name[pt]") or d.get("Name") or arq[:-8]
+            chave = nome.strip().lower()
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            try:
+                novo = agora - os.path.getmtime(c) < 3 * 86400
+            except OSError:
+                novo = False
+            aid = "x:" + arq
+            mapa[aid] = {"arq": c, "icone": d.get("Icon", ""), "classe": d.get("StartupWMClass", "")}
+            lista.append({"id": aid, "nome": nome[:40], "icone": bool(d.get("Icon")), "novo": novo})
+    lista.sort(key=lambda a: (not a["novo"], a["nome"].lower()))
+    _EXTRAS.update(t=agora, lista=lista, mapa=mapa)
+    return lista
+
+
+_TEMAS_ICONE = ["Papirus-Dark", "Papirus", "hicolor", "Adwaita", "AdwaitaLegacy"]
+_TAM_ICONE = ["scalable", "128x128", "96x96", "64x64", "256x256", "512x512", "48x48"]
+
+
+def icone_extra(aid: str) -> str | None:
+    """Caminho do ícone do programa (só de pastas de ícones conhecidas; nunca um caminho qualquer vindo de fora)."""
+    apps_extras()
+    info = _EXTRAS["mapa"].get(aid)
+    if not info or not info["icone"]:
+        return None
+    ic = info["icone"]
+    if os.path.isabs(ic):
+        real = os.path.realpath(ic)
+        ok = real.lower().endswith((".png", ".svg", ".jpg")) and os.path.isfile(real) and real.startswith(("/usr/", "/opt/", "/var/lib/flatpak/", "/snap/", _casa() + "/.local/"))
+        return real if ok else None
+    if "/" in ic or ".." in ic:
+        return None
+    raizes = ["/usr/share/icons", os.path.join(_casa(), ".local/share/icons"), "/var/lib/flatpak/exports/share/icons",
+              os.path.join(_casa(), ".local/share/flatpak/exports/share/icons")]
+    for raiz in raizes:
+        for tema in _TEMAS_ICONE:
+            for tam in _TAM_ICONE:
+                for ext in (".svg", ".png"):
+                    c = os.path.join(raiz, tema, tam, "apps", ic + ext)
+                    if os.path.isfile(c):
+                        return c
+    for ext in (".svg", ".png"):
+        c = os.path.join("/usr/share/pixmaps", ic + ext)
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+def abrir_extra(aid: str) -> dict:
+    if sistema._simula():
+        return {"ok": True, "nome": aid[2:].replace(".desktop", "")}
+    apps_extras()
+    info = _EXTRAS["mapa"].get(aid)
+    if not info:
+        apps_extras(True)
+        info = _EXTRAS["mapa"].get(aid)
+    if not info:
+        return {"ok": False, "erro": "programa não encontrado"}
+    cmd = ["gio", "launch", info["arq"]] if shutil.which("gio") else ["gtk-launch", os.path.basename(info["arq"])[:-8]]
+    try:
+        subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd=_casa())
+        return {"ok": True, "nome": next((a["nome"] for a in _EXTRAS["lista"] if a["id"] == aid), "app")}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "erro": str(e)[:200]}
 
 
 def posicao_barra(p: str | None = None) -> dict:

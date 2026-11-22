@@ -237,15 +237,21 @@ const Shell = (() => {
     { id: 'musica', nome: 'Música', f: musicaDock },
     { id: 'codigo' }, { id: 'terminal' }, { id: 'notas', nome: 'Notas' }, { id: 'tor' }
   ];
-  let apps = [];
-  api('/api/os/app').then(r => { apps = (r && r.apps) || []; });
+  let apps = [], extras = [];   // extras: programas que o Senhor instalou (Opera, Discord, Steam…), com o ícone de cada um
+  const leApps = (novo) => api('/api/os/app' + (novo ? '?novo=1' : '')).then(r => { apps = (r && r.apps) || apps; extras = (r && r.extras) || extras; });
+  leApps();
   function pintaGrade(filtro) {
     const sem = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const f = sem(filtro || '');
     const lista = GRADE.map(g => g.f ? g : (() => { const a = apps.find(x => x.id === g.id); return a && { id: a.id, nome: g.nome || a.nome }; })())
       .filter(a => a && (!f || sem(a.nome).includes(f)));
-    $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" data-id="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('');
-    $('.osg-nada', grade).hidden = !!lista.length;
+    const meus = extras.filter(a => !f || sem(a.nome).includes(f));
+    $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" data-id="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('')
+      + (meus.length ? `<div class="osg-sep">Seus programas</div>` + meus.map(a => `<button type="button" class="osg-i osg-x" data-id="${h(a.id)}"><span class="osg-ic osg-img">`
+        + (a.icone ? `<img src="/api/os/icone?id=${encodeURIComponent(a.id)}" alt="" draggable="false" loading="lazy">` : IC.app)
+        + `</span><b>${h(a.nome)}</b>${a.novo ? '<em class="osg-novo">novo</em>' : ''}</button>`).join('') : '');
+    $('.osg-apps', grade).querySelectorAll('.osg-img img').forEach(im => im.onerror = () => { im.parentElement.innerHTML = IC.app; });
+    $('.osg-nada', grade).hidden = !!(lista.length + meus.length);
     grade.querySelectorAll('.osg-i').forEach(b => b.onclick = () => {
       const g = GRADE.find(x => x.id === b.dataset.id);
       if (g && g.f) { fechaGrade(false); try { g.f(); } catch (e) { logLine('err', b.textContent + ': ' + e.message); } return; }
@@ -254,7 +260,8 @@ const Shell = (() => {
   }
   function abreGrade() {
     if (grade.classList.contains('on')) return fechaGrade(false);
-    pintaGrade(''); grade.classList.add('on'); $('.osd-grade', dock).classList.add('on'); overlay(true);
+    pintaGrade(''); leApps(true).then(() => { if (grade.classList.contains('on') && !$('input', grade).value) pintaGrade(''); });
+    grade.classList.add('on'); $('.osd-grade', dock).classList.add('on'); overlay(true);
     const i = $('input', grade); i.value = ''; setTimeout(() => i.focus(), 60);
   }
   function fechaGrade(paraApp) {

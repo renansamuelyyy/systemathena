@@ -1757,8 +1757,26 @@ def api_os_app():
     if err or _os_travado():
         return err or _os_travado()
     if request.method == "GET":
-        return jsonify({"apps": athena_os.apps_instalados()})
+        return jsonify({"apps": athena_os.apps_instalados(), "extras": athena_os.apps_extras(bool(request.args.get("novo")))})
     return jsonify(athena_os.abrir_app(str(b.get("app") or "")))
+
+
+@app.route("/api/os/icone", methods=["GET"])
+def api_os_icone():
+    """Ícone de um programa instalado (da grade). Só caminhos que o próprio sistema resolve nas pastas de ícones."""
+    if not sistema.ativo():
+        return ("", 404)
+    aid = str(request.args.get("id") or "")
+    if sistema._simula():
+        letra = (aid[2:3] or "?").upper()
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#c0263a"/>'
+               f'<text x="32" y="44" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">{letra}</text></svg>')
+        return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "max-age=3600"})
+    c = athena_os.icone_extra(aid)
+    if not c:
+        return ("", 404)
+    tipo = "image/svg+xml" if c.endswith(".svg") else "image/png" if c.endswith(".png") else "image/x-xpixmap" if c.endswith(".xpm") else "image/jpeg"
+    return send_file(c, mimetype=tipo, max_age=3600)
 
 
 # "Perguntar à Athena sobre este arquivo" (botão direito no gerenciador de arquivos): o arquivo entra como anexo no chat.
