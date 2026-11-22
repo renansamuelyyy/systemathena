@@ -25,8 +25,6 @@ jobs:
           curl -fsSL -o athena/web/fontes/ShareTechMono-Regular.ttf $GF/sharetechmono/ShareTechMono-Regular.ttf || true
       - name: Prévia
         run: SAIDA=$PWD/previa bash os/previa/arquivos.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: previa-arquivos
-          path: previa/*.png
-          retention-days: 2
+      - name: Imagens (no log, a cota de artefatos está cheia)
+        run: |
+          for f in previa/*.png; do convert "$f" -quality 88 "${f%.png}.jpg"; n=$(basename "${f%.png}"); base64 -w 0 "${f%.png}.jpg" | fold -w 8000 | sed "s/^/@@IMG $n /"; echo; done

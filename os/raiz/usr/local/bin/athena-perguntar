@@ -9,6 +9,8 @@ ERRO="$(printf '%s' "$R" | python3 -c 'import json,sys
 try: d=json.load(sys.stdin)
 except Exception: print("A Athena não respondeu."); sys.exit()
 e=d.get("erros") or []
+if d.get("erro")=="bloqueado": e=["A Athena está bloqueada. Desbloqueie e tente de novo, Senhor."]
+elif d.get("erro") and not e: e=["A Athena não conseguiu receber o arquivo ("+str(d["erro"])+")."]
 if e: print("\n".join(e))' 2>/dev/null)"
 if [ -n "$ERRO" ] && command -v zenity >/dev/null; then zenity --warning --title="Athena" --text="$ERRO" 2>/dev/null; fi
 exit 0
