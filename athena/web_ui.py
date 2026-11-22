@@ -1896,6 +1896,8 @@ def api_os_barra():
         return err or _os_travado()
     if request.method == "GET":
         return jsonify(athena_os.posicao_barra())
+    if b.get("temporaria"):   # app em tela cheia: o dock sobe para a barra só enquanto ele cobre a tela (não salva)
+        return jsonify(athena_os.posicao_temporaria(str(b.get("temporaria") or "")))
     return jsonify(athena_os.posicao_barra(str(b.get("posicao") or "")))
 
 

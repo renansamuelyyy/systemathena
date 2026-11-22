@@ -621,6 +621,15 @@ def posicao_barra(p: str | None = None) -> dict:
     return {"ok": True, "posicao": p}
 
 
+def posicao_temporaria(p: str) -> dict:
+    """Com o dock embaixo e um app cobrindo a tela, o dock vai para a barra de cima e o app ganha o espaço de baixo
+    (margens do Openbox como em "em cima"); quando o app sai da tela cheia, volta. Nada é salvo."""
+    if p not in POSICOES:
+        return {"ok": False, "erro": "posição inválida"}
+    aplicar_margens(p)
+    return {"ok": True, "posicao": p, "temporaria": True}
+
+
 _BLOCO_JANELAS = {
     # soltas: centralizadas, do tamanho que o app gosta (o navegador num tamanho bom), nada forçado em tela cheia
     "flutuantes": ('<application type="normal" class="*"><maximized>false</maximized><position force="no"><x>center</x><y>center</y></position></application>'

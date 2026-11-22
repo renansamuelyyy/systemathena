@@ -150,6 +150,7 @@ const Shell = (() => {
       el.addEventListener('auxclick', async (e) => { if (e.button === 1) { await api('/api/os/janelas', { acao: 'fechar', id: j.id }); setTimeout(atualizaJanelas, 300); } });
     });
   }
+  let posSalva = null, cimaTemp = false;   // posição escolhida nas Configurações / dock subiu só por causa da tela cheia
   async function atualizaJanelas() {
     if (AthenaOS.estado && AthenaOS.estado.bloqueado) return;
     const r = await api('/api/os/janelas');
@@ -161,6 +162,13 @@ const Shell = (() => {
     const cobre = janelasAbertas.some(j => j.visivel && j.cobre);
     document.body.classList.toggle('os-apps', temApps() && !frente && cobre);
     document.body.classList.toggle('os-janelas', temApps() && !frente && !cobre);
+    // dock embaixo + app em tela cheia: o dock sobe para a barra de cima enquanto o app cobre a tela (o app ganha o espaço de baixo)
+    const querCima = posSalva === 'embaixo' && temApps() && !frente && cobre;
+    if (posSalva && querCima !== cimaTemp) {
+      cimaTemp = querCima;
+      aplicaPosicao(querCima ? 'em-cima' : posSalva);
+      api('/api/os/barra', { temporaria: querCima ? 'em-cima' : posSalva });
+    }
     if (!temApps()) atlasFrente = false;
     pintaAbas(); pintaDock();
   }
@@ -319,8 +327,8 @@ const Shell = (() => {
     document.body.classList.toggle('os-barra-cima', p === 'em-cima');
     if (p === 'em-cima') { brand.after(dock); dock.after(abas); } else document.body.appendChild(dock);
   }
-  api('/api/os/barra').then(r => { if (r && r.posicao) aplicaPosicao(r.posicao); });
-  async function mudaPosicao(p) { const r = await api('/api/os/barra', { posicao: p }); if (r && r.ok) aplicaPosicao(r.posicao); return r; }
+  api('/api/os/barra').then(r => { if (r && r.posicao) { posSalva = r.posicao; aplicaPosicao(r.posicao); } });
+  async function mudaPosicao(p) { const r = await api('/api/os/barra', { posicao: p }); if (r && r.ok) { posSalva = r.posicao; cimaTemp = false; aplicaPosicao(r.posicao); } return r; }
 
   // ================================================================ descanso de tela: usa o "ocioso" do sistema todo
   // (o Senhor pode estar mexendo no Firefox: para a Athena isso também conta como "tem gente aqui")
