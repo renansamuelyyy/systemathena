@@ -14,7 +14,7 @@ pc() { ip netns exec pc "$@"; }
 srv() { ip netns exec srv "$@"; }
 net() { pc curl -s -m 6 -o /dev/null -w '%{http_code}' https://www.google.com/generate_204 2>/dev/null; }
 escuta() {   # $1 = segundos; conta pacotes que saem do PC e NÃO são o WireGuard
-  timeout "$1" tcpdump -i v-pc-h -n -l "ip and not (udp port 51820) and src host 10.99.0.2" 2>/dev/null | wc -l
+  timeout "$1" tcpdump -i v-pc-h -n -l "ip and not (udp port 51820) and src host 10.99.0.2" 2>/dev/null | tee -a /tmp/fio.log | wc -l
 }
 
 echo "================ montando o PC isolado e o servidor WireGuard"
@@ -63,6 +63,8 @@ echo; echo "================ 0) sem VPN e sem trava: o PC tem internet (prova de
 [ "$(net)" = "204" ] && passa "internet direta funciona" || falha "o PC de teste nem tem internet: o resto não vale"
 pc ping -6 -c1 -W2 fd99::1 >/dev/null 2>&1 && passa "IPv6 da rede responde sem trava" || falha "IPv6 de teste não montou"
 
+echo "-- o túnel de teste funciona sem trava?"
+tunel_sobe; sleep 2; echo "http: $(net)"; pc wg show; srv wg show; tunel_cai
 echo; echo "================ 1) trava ligada pelo athena-vpn (como no boot), VPN ainda fora do ar"
 touch /etc/athena-vpn/ligada
 pc athena-vpn regras
@@ -83,6 +85,7 @@ pc dig +time=3 +tries=1 @10.2.0.1 google.com +short | grep -qE '^[0-9.]+$' && pa
 pc dig +time=3 +tries=1 @8.8.8.8 google.com +short | grep -qE '^[0-9.]+$' && passa "até DNS para 8.8.8.8 vai pelo túnel" || falha "DNS 8.8.8.8 pelo túnel não respondeu"
 pc wg show athena-vpn transfer | awk '{exit !($2>0 && $3>0)}' && passa "tráfego passando no túnel ($(pc wg show athena-vpn transfer | awk '{print $2" recebidos, "$3" enviados"}'))" || falha "túnel sem tráfego"
 echo "-- estado (o que a tela da Athena mostra):"; pc athena-vpn estado
+echo "-- diagnóstico"; pc wg show; srv wg show; pc ip route; pc nft list table inet athena_vpn | grep -E "counter|packets" ; echo "-- fio:"; cat /tmp/fio.log
 
 echo; echo "================ 3) a VPN cai no meio do uso"
 pc ip link del athena-vpn; sleep 0.5
@@ -147,5 +150,6 @@ for n, c in casos.items():
         print("PASSOU  recusou", n, "→", e)
 PY
 
+echo "-- tudo o que saiu do PC fora do WireGuard durante os testes:"; cat /tmp/fio.log
 echo; echo "================ RESULTADO: $OK passaram, $FALHA falharam"
 [ "$FALHA" -eq 0 ]
