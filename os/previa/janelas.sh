@@ -11,7 +11,7 @@ mkdir -p /usr/share/athena-os /usr/share/athena/web && cp "$R/usr/share/athena-o
 cp -r "$AQUI/athena/web/fontes" /usr/share/athena/web/
 cp "$R"/usr/local/bin/athena-* /usr/local/bin/; chmod +x /usr/local/bin/athena-*
 mkdir -p /usr/share/gtksourceview-4/styles /usr/share/glib-2.0/schemas; cp "$R/usr/share/gtksourceview-4/styles/athena.xml" /usr/share/gtksourceview-4/styles/; cp "$R/usr/share/glib-2.0/schemas/90_athena.gschema.override" /usr/share/glib-2.0/schemas/
-python3 /usr/local/bin/athena-apps-padrao; gsettings get org.xfce.mousepad.preferences.view color-scheme 2>&1 || true
+python3 /usr/local/bin/athena-apps-padrao; ls /usr/share/glib-2.0/schemas | grep -i mousepad; gsettings list-recursively org.xfce.mousepad.preferences.view 2>&1 | head -40
 # o rc.xml do Openbox como o gancho da ISO monta (atalhos, regras da Athena, tema)
 sed -n "/^python3 - <<'PY'/,/^PY$/p" "$AQUI/os/ganchos/0200-athena.hook.chroot" | sed '1d;$d' > /tmp/gancho_rc.py
 python3 /tmp/gancho_rc.py || echo "AVISO: gancho do rc.xml falhou"

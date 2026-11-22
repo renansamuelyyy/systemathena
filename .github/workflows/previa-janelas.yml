@@ -15,7 +15,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3 xvfb openbox x11-xserver-utils x11-utils xdotool wmctrl imagemagick ffmpeg dbus-x11 \
-            picom feh libgl1-mesa-dri libglx-mesa0 libegl-mesa0 thunar tumbler mousepad papirus-icon-theme adwaita-icon-theme fonts-noto-core locales xdg-user-dirs librsvg2-common >/dev/null
+            libglib2.0-bin picom feh libgl1-mesa-dri libglx-mesa0 libegl-mesa0 thunar tumbler mousepad papirus-icon-theme adwaita-icon-theme fonts-noto-core locales xdg-user-dirs librsvg2-common >/dev/null
           sed -i 's/^# *pt_BR.UTF-8/pt_BR.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
       - uses: actions/checkout@v4
       - name: Fontes da Athena
