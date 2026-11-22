@@ -4,6 +4,7 @@
 // fórmulas calculadas), slides um por vez, site rodando isolado, código colorido, .zip como lista de arquivos.
 // Mudanças pedidas viram versões (dá para voltar). No modo anônimo os arquivos ficam só na memória (e dá para baixar).
 const Arquivos = (() => {
+  const SIS = document.body.dataset.sistema === '1';   // Athena System: nada do Chrome escapa dos documentos
   const $ = (id) => document.getElementById(id);
   const EASE = 'cubic-bezier(.16,1,.3,1)', MOLA = 'cubic-bezier(.3,1.25,.5,1)';
   const lite = () => document.body.classList.contains('lite');
@@ -191,7 +192,7 @@ const Arquivos = (() => {
     corpo.className = 'dv-corpo m-' + d.modo;
     corpo.innerHTML = '';
     const base = '/api/arquivos/' + id;
-    if (d.modo === 'pdf') corpo.innerHTML = `<iframe class="dv-pdf" title="PDF" src="${base}/arquivo?v=${vendo}#view=FitH&toolbar=1&navpanes=0"></iframe>`;
+    if (d.modo === 'pdf') corpo.innerHTML = `<iframe class="dv-pdf" title="PDF" src="${base}/arquivo?v=${vendo}#view=FitH&toolbar=${SIS ? 0 : 1}&navpanes=0"></iframe>`;   // Athena System: sem a barra do leitor do Chrome (baixar/imprimir)
     else if (d.modo === 'pagina') pagina(corpo, d.html);
     else if (d.modo === 'planilha') planilha(corpo, d);
     else if (d.modo === 'slides') slides(corpo, d);
@@ -209,10 +210,25 @@ const Arquivos = (() => {
 
   function pagina(corpo, html) {
     // Word e Markdown: a página do documento, isolada (sem scripts), sobre um fundo de "mesa"
-    corpo.innerHTML = '<div class="dv-mesa"><iframe class="dv-folha" title="Documento" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe></div>';
+    // allow-same-origin sem allow-scripts: nada do documento roda, mas a Athena consegue medir a altura e cuidar dos cliques
+    corpo.innerHTML = `<div class="dv-mesa"><iframe class="dv-folha" title="Documento" sandbox="allow-same-origin${SIS ? '' : ' allow-popups allow-popups-to-escape-sandbox'}"></iframe></div>`;
     const f = corpo.querySelector('iframe');
     f.srcdoc = html.replace('<head>', '<head><base target="_blank">');
-    f.onload = () => { try { const h = f.contentDocument.documentElement.scrollHeight; f.style.height = Math.max(400, h + 8) + 'px'; } catch (_) {} };
+    f.onload = () => {
+      try {
+        const doc = f.contentDocument; f.style.height = Math.max(400, doc.documentElement.scrollHeight + 8) + 'px';
+        if (SIS) {   // Athena System: nada do Chrome dentro do documento (menu do botão direito, abrir link numa janela do Chrome)
+          doc.addEventListener('contextmenu', (e) => e.preventDefault(), true);
+          doc.addEventListener('dragstart', (e) => e.preventDefault(), true);
+          doc.addEventListener('click', (e) => {
+            const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+            e.preventDefault(); const u = a.getAttribute('href') || '';
+            if (/^https?:/i.test(u) && window.__abreFora) window.__abreFora(a.href);
+            else if (u.startsWith('#')) { const alvo = doc.getElementById(u.slice(1)); alvo && alvo.scrollIntoView({ behavior: 'smooth' }); }
+          }, true);
+        }
+      } catch (_) {}
+    };
   }
 
   function codigo(corpo, d) {
@@ -226,7 +242,7 @@ const Arquivos = (() => {
     corpo.innerHTML = `<div class="dv-site"><div class="dv-site-barra"><span class="dv-site-url">${IC.pecas}<b>visualização isolada · ${esc(url.split('/').pop())}</b></span>`
       + `<button type="button" class="dv-b2 on" data-l="pc" title="Tela de PC">${IC.pc}</button><button type="button" class="dv-b2" data-l="cel" title="Tela de celular">${IC.cel}</button>`
       + `<button type="button" class="dv-b2" data-r title="Recarregar">${IC.recarregar}</button></div>`
-      + `<div class="dv-site-palco"><iframe class="dv-site-f" title="Site" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" referrerpolicy="no-referrer" src="${url}"></iframe></div></div>`;
+      + `<div class="dv-site-palco"><iframe class="dv-site-f" title="Site" sandbox="allow-scripts allow-forms allow-modals${SIS ? '' : ' allow-popups allow-downloads'}" referrerpolicy="no-referrer" src="${url}"></iframe></div></div>`;
     const f = corpo.querySelector('iframe'), palco = corpo.querySelector('.dv-site-palco');
     corpo.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
       corpo.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b));

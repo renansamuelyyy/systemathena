@@ -23,6 +23,10 @@
     if (bloq) e.preventDefault();
   }, true);
 
+  // botões laterais do mouse (voltar/avançar): o Chrome navegaria no histórico da janela da Athena
+  const lateraisMouse = (e) => { if (e.button === 3 || e.button === 4) e.preventDefault(); };
+  window.addEventListener('mouseup', lateraisMouse, true); window.addEventListener('mousedown', lateraisMouse, true);
+
   // ------------------------------------------------------------ 2. zoom (Ctrl + roda do mouse)
   // a roda só passa a ser vigiada enquanto o Ctrl está apertado: assim a rolagem normal continua leve (sem ouvinte que trava)
   let vigiaZoom = false;
@@ -36,8 +40,48 @@
   window.addEventListener('keyup', (e) => { if (e.key === 'Control') ligaZoom(false); }, true);
   window.addEventListener('blur', () => ligaZoom(false));
 
-  // ------------------------------------------------------------ 3. botão direito: menu do Chrome só nos campos de texto (copiar/colar)
-  document.addEventListener('contextmenu', (e) => { if (!e.defaultPrevented && !editavel(e.target)) e.preventDefault(); });
+  // ------------------------------------------------------------ 3. botão direito: o menu do Chrome nunca aparece.
+  // Nos campos de texto aparece o menu da Athena (desfazer, recortar, copiar, colar, selecionar tudo).
+  const menuTxt = document.createElement('div'); menuTxt.id = 'ath-menu'; menuTxt.setAttribute('role', 'menu'); document.body.appendChild(menuTxt);
+  let alvoTxt = null;
+  const fechaMenuTxt = () => { menuTxt.classList.remove('on'); alvoTxt = null; };
+  const temSel = (el) => { try { return el.isContentEditable ? !!String(getSelection()).length : el.selectionEnd > el.selectionStart; } catch (_) { return false; } };
+  async function acaoTxt(k) {
+    const el = alvoTxt; fechaMenuTxt(); if (!el) return;
+    el.focus({ preventScroll: true });
+    if (k === 'colar') {
+      try { const t = await navigator.clipboard.readText(); if (t) document.execCommand('insertText', false, t); }
+      catch (_) { logLine('warn', 'para colar, use Ctrl+V'); }
+      return;
+    }
+    if (k === 'copiar' || k === 'recortar') {   // copiar pelo nosso caminho (o do Chrome pede permissão em alguns casos)
+      try {
+        const t = el.isContentEditable ? String(getSelection()) : el.value.slice(el.selectionStart, el.selectionEnd);
+        if (t) await navigator.clipboard.writeText(t);
+        if (k === 'recortar' && t) document.execCommand('delete');
+      } catch (_) { document.execCommand(k === 'copiar' ? 'copy' : 'cut'); }
+      return;
+    }
+    document.execCommand({ desfazer: 'undo', tudo: 'selectAll' }[k]);
+  }
+  menuTxt.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); });   // não tira o foco do campo
+  menuTxt.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b && !b.disabled) acaoTxt(b.dataset.k); });
+  window.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const el = e.target && e.target.closest ? e.target.closest('input, textarea, [contenteditable=""], [contenteditable="true"]') : null;
+    if (!el || el.disabled || (el.tagName === 'INPUT' && /^(button|submit|checkbox|radio|range|color|file|hidden|image|reset)$/i.test(el.type))) { fechaMenuTxt(); return; }
+    alvoTxt = el;
+    const senha = el.hasAttribute('data-senha') || el.type === 'password', ro = el.readOnly, sel = temSel(el);
+    const it = (k, t, atalho, on) => `<button type="button" role="menuitem" data-k="${k}"${on ? '' : ' disabled'}><span>${t}</span><kbd>${atalho}</kbd></button>`;
+    menuTxt.innerHTML = it('desfazer', 'Desfazer', 'Ctrl+Z', !ro) + '<i></i>'
+      + it('recortar', 'Recortar', 'Ctrl+X', sel && !ro && !senha) + it('copiar', 'Copiar', 'Ctrl+C', sel && !senha)
+      + it('colar', 'Colar', 'Ctrl+V', !ro) + '<i></i>' + it('tudo', 'Selecionar tudo', 'Ctrl+A', true);
+    menuTxt.classList.add('on');
+    const w = menuTxt.offsetWidth, h = menuTxt.offsetHeight;
+    menuTxt.style.left = Math.min(e.clientX, innerWidth - w - 8) + 'px'; menuTxt.style.top = Math.min(e.clientY, innerHeight - h - 8) + 'px';
+  }, true);
+  ['pointerdown', 'wheel', 'blur', 'resize'].forEach(ev => window.addEventListener(ev, (e) => { if (menuTxt.classList.contains('on') && !(e.target && menuTxt.contains(e.target))) fechaMenuTxt(); }, true));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuTxt.classList.contains('on')) { e.stopPropagation(); fechaMenuTxt(); } }, true);
 
   // ------------------------------------------------------------ 4. arrastar um arquivo para a tela não abre o arquivo no Chrome
   document.addEventListener('dragover', (e) => { if (!e.defaultPrevented && !editavel(e.target)) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'none'; } });
@@ -48,6 +92,7 @@
     try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) && x.origin !== location.origin && !/\.onion$/i.test(x.hostname) ? x.href : null; }
     catch (_) { return null; }
   };
+  window.__abreFora = (u) => abreFora(u);   // documentos abertos na Athena (iframe) usam o mesmo caminho
   async function abreFora(url) {
     try {
       const r = await (await fetch('/api/sistema/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })).json();

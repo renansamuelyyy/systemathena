@@ -1879,7 +1879,7 @@ background:radial-gradient(ellipse at 50% 40%,rgba(79,216,255,.10),transparent 6
 .o{width:84px;height:84px;border-radius:50%;border:2px solid rgba(79,216,255,.18);border-top-color:#4fd8ff;animation:g 1s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
 h1{margin:0;font:600 28px Orbitron,Rajdhani,sans-serif;letter-spacing:9px;color:#fff}
-p{margin:0;font:13px 'Share Tech Mono',monospace;letter-spacing:3px;color:#4fd8ff;text-transform:uppercase}</style></head>
+p{margin:0;font:13px 'Share Tech Mono',monospace;letter-spacing:3px;color:#4fd8ff;text-transform:uppercase}</style><script>/* Athena System: nada do Chrome nesta tela (menu do botão direito, busca, zoom, arrastar arquivo) */(()=>{const n=e=>e.preventDefault();addEventListener('contextmenu',n,true);addEventListener('mouseup',e=>{if(e.button===3||e.button===4)e.preventDefault()},true);addEventListener('dragover',n,true);addEventListener('drop',n,true);addEventListener('dragstart',n,true);addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false,capture:true});addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(/^f([1-9]|1[0-2])$/.test(k)&&k!=='f2'||(e.ctrlKey&&'fgpsuohjdlreknt=+-0wqbmi'.includes(k))||(e.altKey&&/^(arrowleft|arrowright|home)$/.test(k)))e.preventDefault()},true)})();</script></head>
 <body><div class="c"><div class="o"></div><h1>ATHENA</h1><p>Reconectando…</p></div>
 <script>setInterval(()=>fetch('/',{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)location.reload()}).catch(()=>{}),1000)</script></body></html>"""
 
