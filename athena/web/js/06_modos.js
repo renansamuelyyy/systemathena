@@ -63,6 +63,16 @@ const athenaSphere = (function initSphere() {
   canvas.width = size * dpr; canvas.height = size * dpr;
   canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
   ctx.scale(dpr, dpr);
+  // sprite das estrelinhas: miolo branco, halo na cor da esfera, borda transparente (refeito só quando a cor muda)
+  const SPR = document.createElement('canvas'); SPR.width = SPR.height = 64; let sprCor = '';
+  function brilhoSprite(c) {
+    const k = c.r + ',' + c.g + ',' + c.b; if (k === sprCor) return SPR;
+    sprCor = k; const g = SPR.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,255,255,.9)');
+    gr.addColorStop(0.28, `rgba(${k},.55)`); gr.addColorStop(0.6, `rgba(${k},.14)`); gr.addColorStop(1, `rgba(${k},0)`);
+    g.clearRect(0, 0, 64, 64); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return SPR;
+  }
   const wrap = document.getElementById('orb-wrap');
 
   // Athena System · brilho em volta da esfera. Antes era um filtro drop-shadow(26px) na camada inteira, recalculado
@@ -556,6 +566,23 @@ const athenaSphere = (function initSphere() {
       ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.62; ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] === 255 || EN[i] <= 0.4) continue; const r = RD[i] * (0.3 + 0.32 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); }
       ctx.fill();
+    }
+    // estrelinhas: de vez em quando um pontinho da frente acende e brilha (com halo), e apaga devagar. Era o efeito que o
+    // filtro de brilho antigo dava "de graça"; aqui é um sprite pronto por ponto aceso (poucos por quadro), quase sem custo.
+    if (life > 0.3 && !colorful && !presentO) {
+      const spr = brilhoSprite(sphereRGB), cs = spr.width, lf = life * (1 - 0.35 * falaK);
+      let nS = 0;
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < n && nS < 28; i++) {
+        if (BK[i] === 255 || BK[i] < NB - 6) continue;                   // só os da frente
+        const p = pts[i], sn = Math.sin(clock * (0.35 + p.rnd * 0.55) + p.rnd * 97.3);
+        if (sn < 0.945) continue;                                         // cada ponto acende raramente, em momentos diferentes
+        const k = (sn - 0.945) / 0.055, tw = k * k * (3 - 2 * k) * lf;    // sobe e desce suave
+        const r = RD[i] * (5 + 4 * tw);
+        ctx.globalAlpha = 0.85 * tw; ctx.drawImage(spr, SX[i] - r, SY[i] - r, r * 2, r * 2);
+        nS++;
+      }
+      ctx.globalCompositeOperation = 'source-over';
     }
     ctx.globalAlpha = 1;
     if (earthW > 0.02) drawEarthOverlay(cosY, sinY, cosX, sinX, RR);
