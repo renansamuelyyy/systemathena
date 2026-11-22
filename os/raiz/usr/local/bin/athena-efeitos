@@ -21,8 +21,16 @@ command -v picom >/dev/null || { echo "sem-picom" > "$EST"; exit 0; }
 desliga
 : > "$LOG"
 # com placa de vídeo (OpenGL) primeiro; o modo simples (xrender) é a reserva
-BACKENDS="glx xrender"
+# OpenGL só com placa de vídeo de verdade: sem ela (máquina virtual simples, vídeo genérico) o OpenGL é por software,
+# pesa no processador e pode deixar janelas sem atualizar. Aí vai direto o modo simples.
+BACKENDS="xrender"
+for d in /sys/class/drm/card*/device/driver; do
+  case "$(basename "$(readlink -f "$d" 2>/dev/null)")" in
+    i915|xe|amdgpu|radeon|nouveau|nvidia|nvidia-drm|vmwgfx) BACKENDS="glx xrender"; break ;;
+  esac
+done
 ls /dev/dri/renderD* >/dev/null 2>&1 || BACKENDS="xrender"
+[ -n "${ATHENA_EFEITOS_MODO:-}" ] && BACKENDS="$ATHENA_EFEITOS_MODO"
 for be in $BACKENDS; do
   echo "== $be $(date +%T)" >> "$LOG"
   setsid picom --config "$CONF" --backend "$be" --log-level warn >> "$LOG" 2>&1 < /dev/null &

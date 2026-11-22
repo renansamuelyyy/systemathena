@@ -29,11 +29,13 @@ F="$SAIDA"
 for be in glx xrender; do echo "== diagnostico $be"; timeout 10 picom --config /usr/share/athena-os/picom.conf --backend $be --diagnostics 2>&1 | head -60; done
 # 2) a sessão: Openbox + fundo da Athena (uma janela com a classe AthenaSystem, como o Chrome dela)
 openbox >/dev/null 2>&1 & sleep 1.5
-feh --class AthenaSystem -x -g 1366x768+0+0 "$FUNDO" >/dev/null 2>&1 & sleep 1.5
-# 3) os efeitos: primeiro com OpenGL (testa a config de verdade), senão o athena-efeitos (modo simples)
-picom --config /usr/share/athena-os/picom.conf --backend glx --log-level info > "$F/picom-glx.log" 2>&1 & PG=$!; sleep 3
-if kill -0 $PG 2>/dev/null; then echo "ligado glx" > "$HOME/.cache/athena-efeitos" 2>/dev/null || { mkdir -p "$HOME/.cache"; echo "ligado glx" > "$HOME/.cache/athena-efeitos"; }; echo "PICOM GLX OK"
-else echo "PICOM GLX caiu:"; tail -20 "$F/picom-glx.log"; athena-efeitos liga; echo "estado: $(cat $HOME/.cache/athena-efeitos)"; cat "$HOME/.cache/athena-efeitos.log" | tail -20; fi
+feh --class AthenaSystem -x -F "$FUNDO" >/dev/null 2>&1 & sleep 1.5
+# 3) os efeitos. O OpenGL daqui é por software (sem placa): só confere se a configuração carrega sem erro;
+#    o filme usa o modo simples (xrender), que é o mesmo desenho
+picom --config /usr/share/athena-os/picom.conf --backend glx --log-level warn > "$F/picom-glx.log" 2>&1 & PG=$!; sleep 3
+kill -0 $PG 2>/dev/null && echo "PICOM GLX OK (carregou)" || echo "PICOM GLX CAIU"; kill $PG 2>/dev/null; sleep 1
+grep -v "vsync" "$F/picom-glx.log" | grep -E "ERROR|WARN" && echo "^ avisos da configuração" || echo "configuração sem avisos"
+athena-efeitos liga; echo "estado: $(cat $HOME/.cache/athena-efeitos)"; tail -20 "$HOME/.cache/athena-efeitos.log"
 # 4) o rc.xml do usuário pelo próprio código da Athena (janelas soltas, tema com efeitos, Super+setas)
 cd "$ATHENA" && python3 -c "
 import sys; sys.path[:0]=['ferramentas','nucleo','.']
