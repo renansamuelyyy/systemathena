@@ -49,7 +49,7 @@ s = re.sub(r"(<desktops>.*?<number>)\d+(</number>)", r"\g<1>1\g<2>", s, count=1,
 # moldura das janelas com a cara da Athena: ícone · título · minimizar · fechar
 s = re.sub(r"(<theme>\s*<name>)[^<]*(</name>)", r"\g<1>Athena\g<2>", s, count=1, flags=re.S)
 s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIC\g<2>", s, count=1, flags=re.S)
-s = re.sub(r"(<font place=\"ActiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Noto Sans\g<2>11\g<3>", s, count=1, flags=re.S)
+s = re.sub(r"(<font place=\"ActiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rajdhani\g<2>12\g<3>", s, count=1, flags=re.S)
 # os apps abrem entre a barra da Athena (52 px) e o dock (92 px + 8 de folga)
 margens = "<margins><top>52</top><bottom>100</bottom><left>0</left><right>0</right></margins>"
 s = re.sub(r"<margins>.*?</margins>", margens, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", "  " + margens + "\n</openbox_config>", 1)

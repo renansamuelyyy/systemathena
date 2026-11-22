@@ -75,11 +75,26 @@ for tema in ("Papirus", "Papirus-Dark"):
                 os.symlink(novo, cam)
                 pastas_trocadas += 1
 icones = "Papirus-Dark" if os.path.isdir("/usr/share/icons/Papirus-Dark") else "Adwaita"
+# a letra da Athena (Rajdhani) também nos programas do Linux: um link para as fontes que já vêm com ela (não ocupa espaço)
+FONTES = "/usr/share/athena/web/fontes"
+letra = "Noto Sans 11"
+try:
+    link = "/usr/share/fonts/truetype/athena"
+    if os.path.isfile(os.path.join(FONTES, "Rajdhani-Medium.ttf")):
+        if not os.path.lexists(link):
+            os.makedirs(os.path.dirname(link), exist_ok=True)
+            os.symlink(FONTES, link)
+        if shutil.which("fc-cache"):
+            subprocess.run(["fc-cache", "-f"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        letra = "Rajdhani Medium 12.5"
+except OSError:
+    pass
 try:
     cfg = "/etc/gtk-3.0/settings.ini"
     t = open(cfg, encoding="utf-8").read() if os.path.exists(cfg) else "[Settings]\n"
     import re
     t = re.sub(r"(?m)^gtk-icon-theme-name=.*$", f"gtk-icon-theme-name={icones}", t) if "gtk-icon-theme-name=" in t else t.rstrip("\n") + f"\ngtk-icon-theme-name={icones}\n"
+    t = re.sub(r"(?m)^gtk-font-name=.*$", f"gtk-font-name={letra}", t) if "gtk-font-name=" in t else t.rstrip("\n") + f"\ngtk-font-name={letra}\n"
     os.makedirs("/etc/gtk-3.0", exist_ok=True)
     open(cfg, "w", encoding="utf-8").write(t)
 except OSError:
@@ -88,4 +103,4 @@ if shutil.which("gtk-update-icon-cache"):
     for tema in ("hicolor", "Papirus", "Papirus-Dark"):
         if os.path.isdir(f"/usr/share/icons/{tema}"):
             subprocess.run(["gtk-update-icon-cache", "-q", "-f", f"/usr/share/icons/{tema}"], check=False, stderr=subprocess.DEVNULL)
-print(f"athena-apps-padrao: {len(linhas) - 1} tipos de arquivo, ícones {icones}, {pastas_trocadas} pastas em ciano")
+print(f"athena-apps-padrao: {len(linhas) - 1} tipos de arquivo, ícones {icones}, {pastas_trocadas} pastas em ciano, letra {letra}")
