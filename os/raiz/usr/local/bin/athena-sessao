@@ -16,15 +16,18 @@ unclutter --timeout 4 &
 LANG=pt_BR.UTF-8 xdg-user-dirs-update 2>/dev/null || true
 mkdir -p "$HOME/Feitos pela Athena" "$HOME/Downloads"
 BM="$HOME/.config/gtk-3.0/bookmarks"
-if [ ! -f "$BM" ]; then
-  mkdir -p "$(dirname "$BM")"
-  for d in Downloads Documentos Imagens Música Vídeos "Feitos pela Athena"; do
-    [ -d "$HOME/$d" ] && printf 'file://%s %s\n' "$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$HOME/$d")" "$d" >> "$BM"
-  done
-fi
+mkdir -p "$(dirname "$BM")"; touch "$BM"
+for d in Downloads Documentos Imagens Música Vídeos "Feitos pela Athena"; do   # só os que faltam (o Senhor pode ter tirado/arrumado os dele)
+  [ -d "$HOME/$d" ] || continue
+  u="file://$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$HOME/$d")"
+  grep -qF "$u " "$BM" || grep -qxF "$u" "$BM" || grep -q "^#feito $d\$" "$HOME/.config/athena-os/atalhos-feitos" 2>/dev/null || printf '%s %s\n' "$u" "$d" >> "$BM"
+  mkdir -p "$HOME/.config/athena-os"; grep -qx "#feito $d" "$HOME/.config/athena-os/atalhos-feitos" 2>/dev/null || echo "#feito $d" >> "$HOME/.config/athena-os/atalhos-feitos"
+done
 for a in /usr/bin/lxpolkit /usr/lib/x86_64-linux-gnu/polkit-mate/polkit-mate-authentication-agent-1 /usr/libexec/polkit-gnome-authentication-agent-1; do
   [ -x "$a" ] && { "$a" >/dev/null 2>&1 & break; }
 done
+# o gerenciador de arquivos fica pronto em segundo plano: abre na hora e cuida dos pendrives (monta sozinho quando entra)
+command -v thunar >/dev/null && { thunar --daemon >/dev/null 2>&1 & }
 /usr/local/bin/athena-servidor &
 /usr/local/bin/athena-tela &
 # boot com "athena-instalar": abre o instalador direto

@@ -199,7 +199,10 @@ infobar.info > revealer > box button, infobar.question > revealer > box button {
 infobar button:hover, infobar.info button:hover, infobar.question button:hover, infobar.info > revealer > box button:hover {
   background-color: alpha(@athena_ciano, 0.14); border-color: alpha(@athena_ciano, 0.6); color: #ffffff;
 }
-infobar button:disabled, infobar.info button:disabled, infobar.info > revealer > box button:disabled { color: #3f5660; background-color: transparent; border-color: alpha(@athena_borda, 0.6); }
+infobar button:disabled, infobar.info button:disabled, infobar.info > revealer > box button:disabled,
+window infobar.info > revealer > box button.text-button:disabled:disabled, window infobar > revealer > box button:disabled:disabled {
+  color: #3f5660; background-color: transparent; background-image: none; border-color: alpha(@athena_borda, 0.6);
+}
 
 /* ------------------------------------------------------------ barras de rolagem finas, ciano ao passar o mouse */
 scrollbar { background-color: transparent; border: 0; }
