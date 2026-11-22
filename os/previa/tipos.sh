@@ -79,7 +79,7 @@ for arq in $(ls "$T" | sort); do
   padrao=$(xdg-mime query default "$mime" 2>/dev/null)
   antes=$(wmctrl -l | awk '{print $1}' | sort)
   # como dois cliques: o próprio Thunar abre o arquivo (programa padrão, ou ele pergunta). Pela barra de endereço dele.
-  ERRO=$( (gio open "$p" 2>&1 &) ; sleep 0.5)
+  setsid gio open "$p" > /tmp/gio.err 2>&1 < /dev/null & sleep 0.6; ERRO="$(head -c 200 /tmp/gio.err | tr '\n' ' ')"
   case "$padrao" in firefox*) sleep 11 ;; *) sleep 5 ;; esac
   depois=$(wmctrl -lx | sort)
   novas=$(echo "$depois" | while read -r id d c h t; do echo "$antes" | grep -qx "$id" || echo "$id|$c|$t"; done)
