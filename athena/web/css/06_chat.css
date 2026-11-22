@@ -196,3 +196,10 @@ body.lite .msg.in { animation-duration: .25s; }
 button.open-chip { cursor: pointer; }
 .evil-chip { border-color: rgba(255,0,0,.5); background: rgba(255,0,0,.12); color: #ff3b3b; }
 .evil-chip:hover { border-color: #ff0000; box-shadow: 0 0 12px rgba(255,0,0,.45); }
+/* texto aparecendo: a parte firme e a ponta são duas caixas; o espaço entre parágrafos continua o mesmo */
+.md .answer-firme > p:last-child { margin-bottom: 8px; }
+/* mensagens antigas fora da tela não são desenhadas (a conversa longa não pesa na esfera) */
+#chat > .msg:not(:nth-last-child(-n+6)) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+/* a conversa é uma "caixa fechada" para o navegador: o texto que chega só faz recalcular a própria conversa,
+   não a tela inteira (antes cada pedaço de resposta fazia o navegador refazer a página toda, inclusive a esfera) */
+#chat { contain: strict; }

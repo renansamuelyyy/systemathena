@@ -336,7 +336,18 @@ def kokoro_pronta() -> bool:
 def _kokoro_obj():
     if _k["obj"] is None:
         from kokoro_onnx import Kokoro
-        _k["obj"] = Kokoro(os.path.join(KOKORO_DIR, KOKORO_MODELO), os.path.join(KOKORO_DIR, KOKORO_ESTILOS))
+        modelo, estilos = os.path.join(KOKORO_DIR, KOKORO_MODELO), os.path.join(KOKORO_DIR, KOKORO_ESTILOS)
+        obj = None
+        try:   # deixa um núcleo do processador livre para a tela (a esfera não engasga enquanto ela gera a voz)
+            import onnxruntime as ort
+            so = ort.SessionOptions()
+            so.intra_op_num_threads = max(1, (os.cpu_count() or 2) - 1)
+            so.inter_op_num_threads = 1
+            if hasattr(Kokoro, "from_session"):
+                obj = Kokoro.from_session(ort.InferenceSession(modelo, sess_options=so, providers=["CPUExecutionProvider"]), estilos)
+        except Exception:
+            obj = None
+        _k["obj"] = obj or Kokoro(modelo, estilos)
         threading.Thread(target=_kokoro_vigia, daemon=True).start()
     _k["usado"] = time.time()
     return _k["obj"]

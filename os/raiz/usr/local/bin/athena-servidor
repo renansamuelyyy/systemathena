@@ -6,7 +6,8 @@ LOG="$HOME/.cache/athena.log"
 while true; do
   [ -f "$LOG" ] && [ "$(stat -c%s "$LOG")" -gt 5000000 ] && mv -f "$LOG" "$LOG.1"
   echo "=== $(date '+%d/%m %H:%M:%S') ligando a Athena" >>"$LOG"
-  /opt/athena-venv/bin/python web_ui.py >>"$LOG" 2>&1 || true
+  # prioridade um pouco menor que a da tela: pesquisa, voz e downloads da Athena não roubam os quadros da esfera
+  nice -n 5 /opt/athena-venv/bin/python web_ui.py >>"$LOG" 2>&1 || true
   echo "=== $(date '+%d/%m %H:%M:%S') a Athena parou; religando em 2 s" >>"$LOG"
   sleep 2
 done

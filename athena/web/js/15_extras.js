@@ -191,14 +191,17 @@ let liteOn = false;
 // conta, ela desce um degrau sozinha e volta quando folgar. No modo leve o teto é 30.
 const Fluid = (() => {
   const TAXAS = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240];
-  let hz = 60, over = 0, pref = 'auto', medido = false, curTs = -1, soma = 0, custo = 0, quente = 0, frio = 0, avisou = '';
+  let hz = 60, over = 0, pref = 'auto', medido = false, curTs = -1, soma = 0, custo = 0, quente = 0, frio = 0, avisou = '', qual = 0;
+  // PC ocupado: primeiro a esfera tira os enfeites (rastro de movimento, halo, brilho mais espaçado) e continua lisa;
+  // a taxa só baixa até 60 quadros (num monitor de 144 Hz: 144 → 72 → 60). Abaixo de 60, nunca (só no Modo leve).
+  const maxDiv = () => liteOn ? Math.floor(hz / 24) : Math.max(1, Math.floor(hz / 60));
   try { pref = localStorage.getItem('athena_fps') === '60' ? '60' : 'auto'; } catch (_) {}
   const teto = () => liteOn ? 30 : pref === '60' ? 60 : 144;
   const base = () => Math.max(1, Math.round(hz / Math.min(hz, teto())));
-  const div = () => Math.min(Math.max(1, Math.floor(hz / 24)), base() + over);
+  const div = () => Math.max(1, Math.min(Math.max(base(), maxDiv()), base() + over));
   const fps = () => hz / div();
   function avisa() {
-    const txt = `monitor de ${hz} Hz → animações a ${Math.round(fps())} quadros por segundo` + (over ? ' (reduzido: o PC está ocupado)' : '');
+    const txt = `monitor de ${hz} Hz → animações a ${Math.round(fps())} quadros por segundo` + (over || qual ? ' (PC ocupado: menos enfeites, mesma fluidez)' : '');
     if (txt !== avisou && window.__athenaBooted) { avisou = txt; logLine('info', 'fluidez: ' + txt); pinta(); }
   }
   function mede() {                                          // 50 quadros seguidos: a mediana dá a taxa do monitor
@@ -210,7 +213,7 @@ const Fluid = (() => {
       const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); d.sort((a, b) => a - b);
       const raw = 1000 / d[d.length >> 2];                    // 1º quartil: ignora os quadros que atrasaram
       const novo = TAXAS.reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
-      if (novo !== hz || !medido) { hz = novo; over = 0; }
+      if (novo !== hz || !medido) { hz = novo; over = 0; qual = 0; }
       medido = true; avisa();
     };
     requestAnimationFrame(f);
@@ -223,8 +226,8 @@ const Fluid = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(mede, 600); });
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(mede, 1500); });   // mudou de monitor?
   return {
-    get fps() { return fps(); }, get hz() { return hz; }, get pref() { return pref; }, get reduzido() { return over; },
-    set(v) { pref = v === '60' ? '60' : 'auto'; over = 0; try { localStorage.setItem('athena_fps', pref); } catch (_) {} avisa(); pinta(); },
+    get fps() { return fps(); }, get hz() { return hz; }, get pref() { return pref; }, get reduzido() { return over; }, get qualidade() { return qual; },
+    set(v) { pref = v === '60' ? '60' : 'auto'; over = 0; qual = 0; try { localStorage.setItem('athena_fps', pref); } catch (_) {} avisa(); pinta(); },
     refresh() { avisa(); pinta(); },
     // cada animação informa quanto custou o seu quadro; a soma decide se dá para manter a taxa
     note(ms, ts) {
@@ -232,8 +235,19 @@ const Fluid = (() => {
         if (curTs >= 0) {
           custo = custo * 0.92 + soma * 0.08;
           const orc = 1000 / fps();
-          if (custo > orc * 0.6) { frio = 0; if (++quente > fps() * 2.5 && base() + over < Math.floor(hz / 24)) { over++; quente = 0; custo *= 0.5; avisa(); } }
-          else { quente = Math.max(0, quente - 1); if (over && custo < (1000 / (hz / Math.max(1, div() - 1))) * 0.3) { if (++frio > fps() * 8) { over--; frio = 0; avisa(); } } else frio = 0; }
+          if (custo > orc * 0.6) {
+            frio = 0;
+            if (++quente > fps() * 1.5) {
+              quente = 0;
+              if (qual < 2) { qual++; custo *= 0.7; avisa(); }                    // 1º: menos enfeites
+              else if (base() + over < maxDiv()) { over++; custo *= 0.5; avisa(); }   // depois: taxa menor, nunca abaixo de 60
+            }
+          } else {
+            quente = Math.max(0, quente - 1);
+            if ((over || qual) && custo < orc * 0.3) {
+              if (++frio > fps() * 6) { frio = 0; if (over) over--; else qual--; avisa(); }   // folga: volta a taxa, depois os enfeites
+            } else frio = 0;
+          }
         }
         curTs = ts; soma = 0;
       }

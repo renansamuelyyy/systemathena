@@ -79,10 +79,11 @@ const athenaSphere = (function initSphere() {
       el: g,
       desenha(ts) {
         const b = document.body.classList;
-        const fora = b.contains('lite') || b.contains('presenting') || canvas.style.visibility === 'hidden';
+        const fora = b.contains('lite') || b.contains('presenting') || canvas.style.visibility === 'hidden' || window.__semBrilho;
         const v = fora ? 'hidden' : 'visible';
         if (v !== vis) { vis = v; g.style.visibility = v; }
-        if (fora || (n++ & 1)) return;
+        if (fora || ts - n < (Fluid.qualidade >= 2 ? 100 : 50)) return;   // um borrão: refazer 20x por segundo não se nota (PC ocupado: 10x)
+        n = ts;
         const q = Math.max(132, Math.ceil(size / 4));   // 132+: o Chrome mantém a camada na placa de vídeo (menor que isso iria para o processador)
         if (q !== lado) { lado = q; g.width = q; g.height = q; g.style.width = size + 'px'; g.style.height = size + 'px'; }
         if (ts - corT > 250) { corT = ts; cor = getComputedStyle(document.documentElement).getPropertyValue('--accent-glow').trim() || 'rgba(79,216,255,.25)'; }
@@ -460,7 +461,8 @@ const athenaSphere = (function initSphere() {
     // fala: ondas na superfície (médios), anéis que saem da frente a cada sílaba e faíscas nos agudos
     const fOn = falaGate > 0.01 && (FS.v + FS.mi + FS.hi > 0.003 || FS.nr > 0), fMi = FS.mi * falaGate, fHi = FS.hi * falaGate, fNr = FS.nr;
     const fCa = Math.cos(clock * 0.37), fSa = Math.sin(clock * 0.37), falaRt = falaG / falaGprev;
-    const blurOk = blurSkip <= 0, bk = Math.min(3.4, 0.022 / Math.max(0.004, dt)); if (blurSkip > 0) blurSkip--;
+    const QL = Fluid.qualidade;                               // PC ocupado: 1 = sem rastro de movimento; 2 = sem halo também
+    const blurOk = blurSkip <= 0 && QL < 1, bk = Math.min(3.4, 0.022 / Math.max(0.004, dt)); if (blurSkip > 0) blurSkip--;
     let nTr = 0, front = 0, nHot = 0;
     for (let b = 0; b < NB; b++) CNT[b] = 0;
     for (let i = 0; i < n; i++) {
@@ -527,7 +529,7 @@ const athenaSphere = (function initSphere() {
       ctx.strokeStyle = colorful ? `hsl(${matiz(partyHue).toFixed(0)},100%,70%)` : rgb; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * dotK; ctx.globalAlpha = 0.24;
       ctx.beginPath(); for (let j = 0; j < nTr; j += 4) { ctx.moveTo(TR[j], TR[j + 1]); ctx.lineTo(TR[j + 2], TR[j + 3]); } ctx.stroke();
     }
-    if (life > 0.25 && !presentO && !colorful && (front || nHot)) {   // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
+    if (life > 0.25 && !presentO && !colorful && (front || nHot) && QL < 2) {   // halo suave nos pontos da frente e nos "acesos": dá volume e brilho
       ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.055 * life; ctx.beginPath();
       for (let i = 0; i < n; i++) { if (BK[i] !== 255 && (BK[i] >= NB - 3 || EN[i] > 0.4)) { const r = RD[i] * (3.1 + 1.6 * EN[i]); ctx.moveTo(SX[i] + r, SY[i]); ctx.arc(SX[i], SY[i], r, 0, 6.2832); } }
       ctx.fill(); ctx.globalCompositeOperation = 'source-over';

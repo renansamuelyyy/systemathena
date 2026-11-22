@@ -238,12 +238,18 @@ function makeStreamView(bubble) {
   const think = document.createElement('div'); think.className = 'think';
   think.innerHTML = '<div class="think-head"><span class="spin"></span><span class="think-title">Pensando</span><span class="think-time">0.0s</span></div><div class="think-lines"></div>';
   const answer = document.createElement('div'); answer.className = 'answer';
+  // o texto que já tem bloco fechado (parágrafo, lista, código) vai para "firme" uma vez só; a cada quadro só o
+  // pedaço que ainda está sendo escrito ("ponta") é refeito. Antes a resposta inteira era refeita 30x por segundo,
+  // e numa pesquisa longa isso roubava o tempo da esfera (ela caía de quadros).
+  const firme = document.createElement('div'), ponta = document.createElement('div');
+  firme.className = 'answer-firme'; ponta.className = 'answer-ponta';
+  answer.append(firme, ponta);
   bubble.append(think, answer);
   const lines = think.querySelector('.think-lines'), timeEl = think.querySelector('.think-time');
   const t0 = performance.now();
   const timer = setInterval(() => { timeEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; }, 100);
 
-  const v = { text: '', shown: 0, finished: false, steps: 0, sources: null, raf: 0, last: 0, onDone: null };
+  const v = { text: '', shown: 0, finished: false, steps: 0, sources: null, raf: 0, last: 0, onDone: null, corte: 0 };
   v.step = (level, msg) => {
     lines.querySelectorAll('.now').forEach(e => e.classList.remove('now'));
     const d = document.createElement('div'); d.className = 'think-line now ' + level;
@@ -279,10 +285,24 @@ function makeStreamView(bubble) {
     v.shown = Math.min(v.shown, target.length);
     const typing = v.shown < target.length || !v.finished;
     const MARK = '\u2063';               // marcador invisível: vira o cursor no fim do texto
-    const html = renderMarkdown(target.slice(0, v.shown).replace(/\s+$/, '') + (typing ? MARK : ''), v.sources);
-    answer.innerHTML = typing ? html.replace(MARK, '<span class="type-cursor"></span>') : html;
+    const visto = target.slice(0, v.shown);
+    if (!typing) {                        // pronto: uma passada inteira (com as fontes [1] já conhecidas)
+      answer.innerHTML = renderMarkdown(visto.replace(/\s+$/, ''), v.sources);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      cancelAnimationFrame(v.raf); v.onDone && v.onDone();
+      return;
+    }
+    if (v.corte > visto.length || !answer.contains(firme)) {   // o texto voltou do zero (ela resolveu agir) ou foi trocado
+      v.corte = 0; firme.innerHTML = ''; if (!answer.contains(firme)) { answer.innerHTML = ''; answer.append(firme, ponta); }
+    }
+    // último fim de bloco (linha em branco) fora de bloco de código: o que vem antes já não muda mais
+    let corte = v.corte;
+    for (let k = visto.indexOf('\n\n', v.corte); k >= 0; k = visto.indexOf('\n\n', k + 2)) {
+      if (((visto.slice(v.corte, k).match(/```/g) || []).length & 1) === 0) corte = k + 2;   // no corte anterior não há código aberto
+    }
+    if (corte > v.corte) { firme.insertAdjacentHTML('beforeend', renderMarkdown(visto.slice(v.corte, corte), v.sources)); v.corte = corte; }
+    ponta.innerHTML = renderMarkdown(visto.slice(v.corte).replace(/\s+$/, '') + MARK, v.sources).replace(MARK, '<span class="type-cursor"></span>');
     chatEl.scrollTop = chatEl.scrollHeight;
-    if (!typing) { cancelAnimationFrame(v.raf); v.onDone && v.onDone(); }
   };
   v.start = () => { if (!v.raf) v.raf = requestAnimationFrame(tick); };
   v.answer = answer;
