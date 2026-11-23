@@ -76,7 +76,7 @@ except Exception: print("X")' 2>/dev/null)"
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy \
     --check-for-update-interval=31536000 \
-    --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --password-store=basic \
+    --autoplay-policy=no-user-gesture-required --password-store=basic \
     --overscroll-history-navigation=0 --disable-pinch \
     --disable-hang-monitor --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \
     --disable-features=Translate,TranslateUI,MediaRouter,GlobalMediaControls,HardwareMediaKeyHandling,DownloadBubble,DownloadBubbleV2,PrivacySandboxSettings4,AutofillServerCommunication \

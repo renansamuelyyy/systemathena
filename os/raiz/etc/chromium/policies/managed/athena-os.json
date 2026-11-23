@@ -31,6 +31,12 @@
   "DefaultNotificationsSetting": 1,
   "DefaultClipboardSetting": 1,
   "AudioCaptureAllowed": true,
+  "AudioCaptureAllowedUrls": [
+    "http://127.0.0.1:8080",
+    "http://localhost:8080",
+    "http://127.0.0.1",
+    "http://localhost"
+  ],
   "VideoCaptureAllowed": true,
   "AutoplayAllowed": true,
   "PromptForDownloadLocation": false,
@@ -44,7 +50,7 @@
     "javascript://*"
   ],
   "URLAllowlist": [
-    "file:///usr/share/athena-os/*",
+    "file:///usr/share/athena-os/",
     "chrome://gpu"
   ],
   "WebRtcIPHandling": "default_public_interface_only",
