@@ -122,7 +122,7 @@ class VM:
         self.manda("live\n")
         if self.le(r"\$ ?$", 60) is None:
             return False
-        self.manda("export PS1='PRONTO# '; stty -echo cols 250\n")
+        self.manda("bind 'set enable-bracketed-paste off' 2>/dev/null; export PS1='PRONTO# '; stty -echo cols 250\n")
         self.le(r"PRONTO# ?$", 20)
         return True
 
@@ -134,7 +134,7 @@ class VM:
         if out is None:
             return "", 999
         m = re.search(rf"{marca}:(\d+)", out)
-        txt = out[:m.start()].strip()
+        txt = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\r", "", out[:m.start()]).strip()
         self.le(r"PRONTO# ?$", 5)
         return txt, int(m.group(1))
 
@@ -161,8 +161,11 @@ def espera_athena(vm, tempo=240):
     fim = time.time() + tempo
     while time.time() < fim:
         out, c = vm.cmd("curl -s -m 3 http://127.0.0.1:8080/api/os/estado", 20)
-        if c == 0 and out.strip().startswith("{"):
-            return json.loads(out[out.index("{"):])
+        if c == 0 and "{" in out:
+            try:
+                return json.loads(out[out.index("{"):])
+            except ValueError:
+                pass
         time.sleep(4)
     return None
 
@@ -231,15 +234,16 @@ while time.time() < fim:
 confere(pd.get("pronto") is True and not pd.get("erro"), f"persistência criada: {pd.get('texto') or pd.get('erro')}")
 out, c = vm.cmd("lsblk -o NAME,SIZE,LABEL,FSTYPE /dev/sda")
 print(out)
-confere("persistence" in out, "a partição 'persistence' existe no pendrive")
+out2, c2 = vm.cmd("lsblk -nro LABEL,FSTYPE /dev/sda | grep -qx 'persistence ext4'")
+confere(c2 == 0, "a partição 'persistence' (ext4) existe no pendrive")
 # marcas para conferir depois
 vm.cmd("echo 'Athena lembra disto' > ~/marca-do-senhor.txt")
 vm.cmd("mkdir -p ~/athena/dados && echo '{\"teste\": \"persistencia\"}' > ~/athena/dados/teste-persistencia.json")
 api(vm, "/api/os/opcoes", {"tamanho": "maior", "janelas": "cheias"})
 import base64
 vm.cmd("echo " + base64.b64encode(CONF_VPN.encode()).decode() + " | base64 -d > /tmp/vpn.conf; head -1 /tmp/vpn.conf")
-out, c = vm.cmd("( echo '#NOME: Teste NL'; cat /tmp/vpn.conf ) | sudo athena-vpn importar", 120)
-confere(c == 0, f"VPN importada ({out.strip()[-80:]})")
+out, c = vm.cmd("( echo '#NOME: Teste NL'; cat /tmp/vpn.conf ) | sudo athena-vpn importar 2>&1 | tail -1", 120)
+confere(out.strip().startswith("OK"), f"VPN importada ({out.strip()[-80:]})")
 out, c = vm.cmd("sudo athena-vpn ligar", 120)
 confere(c == 0, "VPN ligada (com a trava)")
 out, c = vm.cmd("curl -s -m 8 -o /dev/null -w '%{http_code}' https://www.google.com/generate_204")
@@ -257,13 +261,13 @@ else:
     passa("2º boot: ligou")
     out, c = vm.cmd("findmnt -rn -o TARGET,SOURCE /run/live/persistence/* 2>/dev/null")
     print("  ", out)
-    confere("/run/live/persistence" in out, "a persistência entrou sozinha no boot")
+    confere(c == 0 and "/run/live/persistence" in out, "a persistência entrou sozinha no boot")
     out, c = vm.cmd("cat ~/marca-do-senhor.txt")
-    confere("Athena lembra disto" in out, "o arquivo do Senhor continua lá")
+    confere(c == 0 and "Athena lembra disto" in out, "o arquivo do Senhor continua lá")
     out, c = vm.cmd("cat ~/athena/dados/teste-persistencia.json")
-    confere("persistencia" in out, "a memória da Athena continua lá")
-    out, c = vm.cmd("sudo nft list table inet athena_vpn | head -5")
-    confere("athena_vpn" in out, "a trava da VPN carregou no boot (antes da rede)")
+    confere(c == 0 and '"teste": "persistencia"' in out, "a memória da Athena continua lá")
+    out, c = vm.cmd("sudo nft list table inet athena_vpn >/dev/null")
+    confere(c == 0, "a trava da VPN carregou no boot (antes da rede)")
     out, c = vm.cmd("systemctl is-active athena-vpn-trava.service; systemctl show -p After NetworkManager.service | tr ' ' '\\n' | grep -c athena-vpn-trava")
     confere(out.split()[0] == "active" and out.strip().endswith("1"), "o serviço da trava rodou e a rede esperou por ele")
     out, c = vm.cmd("curl -s -m 8 -o /dev/null -w '%{http_code}' https://www.google.com/generate_204")
