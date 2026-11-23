@@ -1,9 +1,7 @@
 name: Montar athena-os.iso
 
+# só quando o Senhor pedir (Actions → Montar athena-os.iso → Run workflow): nada de build a cada envio
 on:
-  push:
-    branches: [main]
-    paths: ["athena/**", "os/**", ".github/workflows/iso.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,9 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # o repositório mudou de casa na v51: a numeração continua de onde parou (a Athena compara pelo número)
+      # o repositório mudou de casa: a v52 já existiu: a numeração continua de onde parou (a Athena compara pelo número)
       - name: Número da versão
-        run: echo "VERSAO=v$(( ${{ github.run_number }} + 51 ))" >> "$GITHUB_ENV"
+        run: echo "VERSAO=v$(( ${{ github.run_number }} + 52 ))" >> "$GITHUB_ENV"
 
       - name: Liberar espaço no disco
         run: |
