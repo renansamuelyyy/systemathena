@@ -55,7 +55,7 @@
   const espera = (ms) => new Promise(r => setTimeout(r, ms));
   async function tenta() {
     try {
-      const r = await fetch(url + 'api/os/boot', { cache: 'no-store' });
+      const r = await fetch(url + 'api/os/boot', { cache: 'no-store', targetAddressSpace: 'loopback' });   // Chrome novo: acesso ao próprio PC
       const d = await r.json();
       passo(.7);
       const base = [[1, d.modo === 'pendrive' ? 'pendrive Athena' : 'Athena System no SSD']];

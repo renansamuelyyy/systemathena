@@ -47,5 +47,26 @@
     "file:///usr/share/athena-os/*",
     "chrome://gpu"
   ],
-  "WebRtcIPHandling": "default_public_interface_only"
+  "WebRtcIPHandling": "default_public_interface_only",
+  "LoopbackNetworkAllowedForUrls": [
+    "file://*",
+    "http://127.0.0.1:8080",
+    "http://localhost:8080",
+    "http://127.0.0.1",
+    "http://localhost"
+  ],
+  "LocalNetworkAllowedForUrls": [
+    "file://*",
+    "http://127.0.0.1:8080",
+    "http://localhost:8080",
+    "http://127.0.0.1",
+    "http://localhost"
+  ],
+  "LocalNetworkAccessAllowedForUrls": [
+    "file://*",
+    "http://127.0.0.1:8080",
+    "http://localhost:8080",
+    "http://127.0.0.1",
+    "http://localhost"
+  ]
 }

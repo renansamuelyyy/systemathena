@@ -7,6 +7,9 @@ PERFIL="$HOME/.config/athena-tela"
 NAV="$(command -v google-chrome-stable || command -v chromium)"
 # primeira vez: abre a tela "Acordando, Senhor…" na hora e ela entra na Athena quando o servidor responder
 INICIO="file:///usr/share/athena-os/carregando.html?porta=${PORTA:-8080}"
+# rede de segurança: se a tela de carregamento não conseguir entrar na Athena (Chrome novo bloqueando, arquivo local
+# recusado…), o Chrome reabre direto na Athena. Cada sessão começa tentando a tela bonita de novo.
+DIRETO="$HOME/.cache/athena-tela.direto"; rm -f "$DIRETO"
 # a Athena é a área de trabalho: janela do tamanho da tela, sem moldura, na camada de baixo (os apps abrem por cima)
 TELA="$(xdotool getdisplaygeometry 2>/dev/null | tr ' ' ',')"; TELA="${TELA:-1920,1080}"
 ajeita() {   # a Athena ocupa a tela inteira (as margens do Openbox são só para os apps) e fica na camada de baixo
@@ -48,13 +51,24 @@ PY
   ajeita &
   # vigia: se a tela travar ou a aba do Chrome morrer ("Ah, não!"), a página para de dar sinal de vida;
   # aí o Chrome é reaberto (com a tela de carregamento da Athena) em vez de o Senhor ver a página de erro dele
-  ( sleep 60
-    while sleep 10; do
+  [ -f "$DIRETO" ] && INICIO="$URL"
+  ( T0=0; DESDE=$(date +%s)
+    while sleep 5; do
       I="$(curl -fs -m 3 "${URL}api/os/vivo" | python3 -c 'import json,sys
-try: print(json.load(sys.stdin).get("idade") or 0)
-except Exception: print(0)' 2>/dev/null)"
-      I="${I%.*}"
-      if [ "${I:-0}" -gt 40 ]; then RUIM=$(( ${RUIM:-0} + 1 )); else RUIM=0; fi   # duas leituras seguidas (depois de suspender o PC a primeira pode enganar)
+try:
+    v = json.load(sys.stdin).get("idade")
+    print("N" if v is None else int(v))
+except Exception: print("X")' 2>/dev/null)"
+      AGORA=$(date +%s)
+      # o servidor já responde, mas a tela nunca chegou na Athena (nenhum sinal de vida em 30 s): reabre direto nela
+      if [ "$I" = "N" ]; then
+        [ "$T0" -gt 0 ] || T0=$AGORA
+        if [ $(( AGORA - T0 )) -ge 30 ]; then touch "$DIRETO"; pkill -f -- "--user-data-dir=$PERFIL"; break; fi
+        continue
+      fi
+      [ $(( AGORA - DESDE )) -ge 60 ] || continue
+      case "$I" in ''|X|N) continue ;; esac
+      if [ "$I" -gt 40 ]; then RUIM=$(( ${RUIM:-0} + 1 )); else RUIM=0; fi   # duas leituras seguidas (depois de suspender o PC a primeira pode enganar)
       if [ "${RUIM:-0}" -ge 2 ]; then pkill -f -- "--user-data-dir=$PERFIL"; break; fi
     done ) &
   VIGIA=$!
