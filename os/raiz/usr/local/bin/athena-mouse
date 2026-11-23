@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Athena System: aplica as escolhas de Configurações → Geral → Mouse e touchpad.
+#   velocidade do ponteiro (-10 a 10 → libinput Accel Speed -1 a 1, em todo mouse e touchpad)
+#   tamanho da setinha (pequena/normal/grande, proporcional ao zoom da tela)
+#   aparência (padrão = Adwaita, branca = DMZ-White, preta = DMZ-Black)
+# Roda como o usuário (sem root): no começo da sessão (athena-sessao) e quando o Senhor muda algo.
+CFG="${ATHENA_OS_DIR:-$HOME/.config/athena-os}/estado.json"
+read -r VEL TAM TEMA < <(python3 - "$CFG" "$HOME/.cache/athena-escala" <<'PY'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    d = {}
+try:
+    esc = float(open(sys.argv[2]).read().strip())
+except Exception:
+    esc = 1.0
+v = d.get("mouse_vel", 0)
+v = max(-10, min(10, int(v))) if isinstance(v, int) else 0
+f = {"pequena": 0.75, "normal": 1.0, "grande": 1.4}.get(d.get("mouse_tam"), 1.0)
+t = {"branca": "DMZ-White", "preta": "DMZ-Black"}.get(d.get("mouse_cor"), "Adwaita")
+print(f"{v / 10:.2f}", max(16, round(24 * esc * f)), t)
+PY
+)
+[ -d "/usr/share/icons/$TEMA/cursors" ] || TEMA=Adwaita
+
+# velocidade: em todo aparelho que aceita (mouse, touchpad, trackpoint)
+for i in $(xinput list --id-only 2>/dev/null); do
+  xinput list-props "$i" 2>/dev/null | grep -q 'libinput Accel Speed (' && xinput set-prop "$i" 'libinput Accel Speed' "$VEL" 2>/dev/null
+done
+
+# setinha: para os programas que abrirem daqui pra frente, para o fundo e para os apps GTK
+printf 'Xcursor.theme: %s\nXcursor.size: %s\n' "$TEMA" "$TAM" | xrdb -merge 2>/dev/null
+mkdir -p "$HOME/.icons/default"
+printf '[Icon Theme]\nInherits=%s\n' "$TEMA" > "$HOME/.icons/default/index.theme"
+for g in gtk-3.0 gtk-4.0; do
+  F="$HOME/.config/$g/settings.ini"; mkdir -p "${F%/*}"; [ -f "$F" ] || printf '[Settings]\n' > "$F"
+  sed -i '/^gtk-cursor-theme-name=/d;/^gtk-cursor-theme-size=/d' "$F"
+  sed -i "/^\[Settings\]/a gtk-cursor-theme-name=$TEMA\ngtk-cursor-theme-size=$TAM" "$F"
+done
+XCURSOR_THEME="$TEMA" XCURSOR_SIZE="$TAM" xsetroot -cursor_name left_ptr 2>/dev/null
+exit 0

@@ -14,6 +14,8 @@ echo "${ESC:-1}" > "$HOME/.cache/athena-escala"
 if [ -n "$DPI" ] && command -v xrdb >/dev/null; then
   printf 'Xft.dpi: %s\nXcursor.size: %s\n' "$DPI" "$(python3 -c "print(round(24*float('${ESC:-1}')))" 2>/dev/null || echo 24)" | xrdb -merge
 fi
+# mouse e touchpad: velocidade, tamanho e aparência da setinha (Configurações → Geral → Mouse e touchpad)
+/usr/local/bin/athena-mouse 2>/dev/null || true
 # teclado escolhido na primeira vez (ABNT2 por padrão)
 TEC="$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/.config/athena-os/estado.json"))).get("teclado","br"))' 2>/dev/null || echo br)"
 case "$TEC" in us-intl) setxkbmap us -variant intl 2>/dev/null ;; *) setxkbmap br 2>/dev/null ;; esac

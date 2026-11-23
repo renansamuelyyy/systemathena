@@ -2309,6 +2309,8 @@ def api_os_opcoes():
         return err or _os_travado()
     if "teclado" in b:
         return jsonify(athena_os.mudar_teclado(str(b.get("teclado") or "")))
+    if isinstance(b.get("mouse"), dict):       # Geral: mouse e touchpad (velocidade, tamanho e aparência da setinha)
+        return jsonify(athena_os.mudar_mouse(b["mouse"]))
     if "tamanho" in b:                         # Aparência: tamanho da interface (zoom em telas grandes)
         return jsonify(athena_os.mudar_tamanho(str(b.get("tamanho") or "")))
     if "janelas" in b or "efeitos" in b:     # Aparência: janelas soltas/tela cheia, efeitos (cantos redondos e animações)

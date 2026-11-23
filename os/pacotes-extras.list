@@ -30,3 +30,5 @@ xss-lock
 wireguard-tools nftables
 # guardar tudo no pendrive (persistência): criar a partição no espaço livre do pendrive
 fdisk
+# setinha branca e preta (Configurações → Geral → Mouse e touchpad)
+dmz-cursor-theme

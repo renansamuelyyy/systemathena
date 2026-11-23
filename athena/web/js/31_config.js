@@ -22,7 +22,7 @@ const Cfg = (() => {
     desl: 'M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0', wifi: 'M2 9a16 16 0 0 1 20 0M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01',
     wifi1: 'M8.5 16a6 6 0 0 1 7 0M12 19.5h.01', wifi2: 'M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01',
     cel: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 17h.01', mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
-    balao: 'M4 5h16v11H9l-5 4z', lua: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
+    balao: 'M4 5h16v11H9l-5 4z', lua: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', mouse: 'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v4', tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',
     escudo: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4', escudo0: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
     play: 'M8 5v14l11-7z', ajuste: 'M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6', livro: 'M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z',
     orelha: 'M8 9a4 4 0 1 1 8 0c0 3-3 3.5-3 6.5a2.5 2.5 0 0 1-5 0M12 9.5a1 1 0 0 1 1 1', aviao: 'M22 3 2 11l8 3 3 8z', enviar: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
@@ -119,7 +119,7 @@ const Cfg = (() => {
     ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Bluetooth', 'bt', 'fone caixa de som mouse teclado controle parear'],
     ['geral', 'Guardar tudo no pendrive', 'pend', 'persistência pendrive salvar gravar não perder'], ['geral', 'Segurança do sistema', 'seg', 'atualizações de segurança debian correções unattended'], ['geral', 'Programas instalados', 'prog', 'desinstalar remover apagar programa opera discord steam'],
     ['geral', 'Notificações dos apps', 'noti', 'não perturbe avisos discord telegram'], ['geral', 'Energia e tampa', 'ene', 'suspender dormir tampa notebook'],
-    ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
+    ['geral', 'Mouse e touchpad', 'mouse', 'ponteiro setinha cursor velocidade sensibilidade tamanho cor aparência touchpad'], ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
     ['personalidade', 'Modo Bom, Médio e Evil', '', 'personalidade jeito'], ['personalidade', 'Quanto ela puxa conversa', 'puxa', 'tagarela quieta'], ['personalidade', 'Horário de silêncio', 'sil', 'noite'],
     ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
@@ -306,6 +306,18 @@ const Cfg = (() => {
       <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Suspender agora</b><small>gasta quase nada de bateria; ao voltar, pede a senha (se houver)</small></span>${bt(ic('lua', 16) + 'Suspender', 'suspender')}</div>` });
   }
 
+  function linhaMouse() {
+    if (typeof AthenaOS === 'undefined' || !AthenaOS.ativo) return '';
+    const m = Object.assign({ vel: 0, tam: 'normal', cor: 'padrao' }, try_(() => AthenaOS.estado.mouse, null) || {});
+    const velTxt = (v) => v === 0 ? 'normal' : (v < 0 ? 'mais lenta ' : 'mais rápida ') + Math.abs(v * 10) + '%';
+    const T = { pequena: 'pequena', normal: 'normal', grande: 'grande' }, C = { padrao: 'padrão', branca: 'branca', preta: 'preta' };
+    return linha({ id: 'mouse', ic: 'mouse', t: 'Mouse e touchpad', s: `velocidade ${velTxt(m.vel)} · setinha ${T[m.tam]} e ${C[m.cor]}`, exp: `
+      ${slider('mouse', 'Velocidade do ponteiro', m.vel, -10, 10, velTxt(m.vel))}
+      <div class="cfg-campo"><span class="cfg-campo-t">Tamanho da setinha</span>${seg('m-tam', [['pequena', 'Pequena'], ['normal', 'Normal'], ['grande', 'Grande']], m.tam)}</div>
+      <div class="cfg-campo"><span class="cfg-campo-t">Aparência da setinha</span>${seg('m-cor', [['padrao', 'Padrão'], ['branca', 'Branca'], ['preta', 'Preta']], m.cor)}</div>
+      <div class="cfg-ajuda">A velocidade vale na hora. Tamanho e aparência também: a tela da Athena pisca e volta em uns 3 segundos. Tudo fica salvo, inclusive depois de reiniciar.</div>` });
+  }
+
   // ================================================================ 1) GERAL
   const geral = {
     sub: 'O básico do sistema.',
@@ -352,6 +364,7 @@ const Cfg = (() => {
         linhaProg(),
         linhaNoti(),
         linhaEne(),
+        linhaMouse(),
         linha({ id: 'tar', ic: 'tarefas', t: 'Gerenciador de tarefas', s: 'o que está gastando processador e memória · forçar fechar um app travado', dir: `<span class="cfg-kbd">Ctrl+Shift+Esc</span>${bt('Abrir', 'tarefas')}` }),
         linha({ id: 'data', ic: 'relogio', t: 'Data, hora e idioma', s: `${h(dh.cidade || 'cidade não definida')} · português do Brasil · teclado ${dh.teclado === 'br' ? 'ABNT2' : 'americano'}`, exp: `
           <div class="cfg-campo"><span class="cfg-campo-t">Cidade (clima, alerta de chuva, ISS)</span><div class="cfg-in-linha"><input type="text" data-foco="cidade" value="${h(dh.cidade || '')}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>
@@ -393,6 +406,13 @@ const Cfg = (() => {
       const ci = $('[data-foco="cidade"]', box); ci && ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.cidade(); });
       $$('[data-sl]', box).forEach(r => {
         let t = 0;
+        if (r.dataset.sl === 'mouse') {   // velocidade do ponteiro: -10 a 10 (salva e aplica na hora)
+          r.addEventListener('input', () => {
+            const v = +r.value; $('[data-slv="mouse"]', box).textContent = v === 0 ? 'normal' : (v < 0 ? 'mais lenta ' : 'mais rápida ') + Math.abs(v * 10) + '%';
+            clearTimeout(t); t = setTimeout(async () => { const x = await api('/api/os/opcoes', { mouse: { vel: v } }); if (x && x.ok && AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; salvo(); }, 150);
+          });
+          return;
+        }
         r.addEventListener('input', () => {
           $(`[data-slv="${r.dataset.sl}"]`, box).textContent = r.value + '%';
           clearTimeout(t); t = setTimeout(() => api(r.dataset.sl === 'vol' ? '/api/os/som' : '/api/os/brilho', r.dataset.sl === 'vol' ? { volume: +r.value } : { brilho: +r.value }).then(() => { if (P.dados.p) P.dados.p[r.dataset.sl === 'vol' ? 'volume' : 'brilho'] = +r.value; }), 120);
@@ -408,7 +428,15 @@ const Cfg = (() => {
         tampa: async (v) => { const r = await api('/api/os/energia', { acao: 'tampa', v }); if (!r.ok) avisa(r.erro, true); else P.dados.ene.tampa = v; pinta(); salvo(); },
         'atu-modo': async (v) => { await api('/api/os/ajustes', { acao: 'opcoes', atualizar: v }); P.dados.g.atualizacao.modo = v; pinta(); },
         teclado: async (v) => { await api('/api/os/opcoes', { teclado: v }); P.dados.g.data_hora.teclado = v; pinta(); },
+        'm-tam': (v) => mouseMuda({ tam: v }),
+        'm-cor': (v) => mouseMuda({ cor: v }),
       });
+      async function mouseMuda(m) {
+        const x = await api('/api/os/opcoes', { mouse: m });
+        if (!x || !x.ok) { avisa((x && x.erro) || 'Não consegui mudar o mouse.', true); return; }
+        if (AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; pinta(); salvo();
+        if (x.reabre) logLine('info', 'reabrindo a tela com a setinha nova…');
+      }
     },
   };
   function segs(box, mapa) {

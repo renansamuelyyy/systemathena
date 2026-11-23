@@ -8,7 +8,7 @@ dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^i/ {print $2}'
 chmod 644 /usr/share/athena-os/pacotes-base.list
 echo "pacotes do sistema (protegidos): $(wc -l < /usr/share/athena-os/pacotes-base.list)"
 # os ajudantes de root precisam estar com dono root e sem escrita para os outros (sudoers)
-for f in athena-seguranca athena-desinstalar athena-energia athena-vpn athena-persistencia; do [ -f /usr/local/bin/$f ] && chown root:root /usr/local/bin/$f && chmod 755 /usr/local/bin/$f; done
+for f in athena-seguranca athena-desinstalar athena-energia athena-vpn athena-persistencia athena-mouse athena-escala; do [ -f /usr/local/bin/$f ] && chown root:root /usr/local/bin/$f && chmod 755 /usr/local/bin/$f; done
 # a trava da VPN carrega no boot antes da rede (sem VPN configurada ela não faz nada)
 systemctl enable athena-vpn-trava.service 2>/dev/null || true
 # o Bluetooth liga junto com o sistema (o Senhor liga/desliga pelo painel)

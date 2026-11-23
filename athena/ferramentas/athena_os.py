@@ -67,6 +67,8 @@ def _grava(nome: str, d: dict) -> None:
 
 _PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True,
            "janelas": "flutuantes", "efeitos": True, "tamanho": "normal"}
+MOUSE_TAM = ("pequena", "normal", "grande")      # tamanho da setinha (athena-mouse)
+MOUSE_COR = ("padrao", "branca", "preta")         # aparência da setinha: Adwaita, DMZ-White, DMZ-Black
 TAMANHOS = ("menor", "normal", "maior")   # tamanho da interface (o zoom em telas maiores que 1366×768; athena-escala)
 JANELAS = ("flutuantes", "cheias")   # apps em janelas soltas por cima da Athena, ou cada app ocupando a tela toda
 
@@ -91,6 +93,12 @@ def mudar(**k) -> dict:
                 d[n] = v
             elif n == "efeitos":
                 d[n] = bool(v)
+            elif n == "mouse_vel" and isinstance(v, int) and -10 <= v <= 10:
+                d[n] = v
+            elif n == "mouse_tam" and v in MOUSE_TAM:
+                d[n] = v
+            elif n == "mouse_cor" and v in MOUSE_COR:
+                d[n] = v
         _grava("estado.json", d)
         return d
 
@@ -384,6 +392,7 @@ def estado() -> dict:
             "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"], "barra": o.get("barra", "embaixo"),
             "janelas": o.get("janelas", "flutuantes"), "efeitos": bool(o.get("efeitos", True)), "efeitos_estado": efeitos_estado(),
             "tamanho": o.get("tamanho", "normal"), "escala": escala(),
+            "mouse": {"vel": int(o.get("mouse_vel", 0)), "tam": o.get("mouse_tam", "normal"), "cor": o.get("mouse_cor", "padrao")},
             "tem_chave": any(os.environ.get(v) for v in CHAVES.values())}
 
 
@@ -880,12 +889,45 @@ def mudar_tamanho(t: str) -> dict:
         except Exception:
             pass
     aplicar_openbox()
+    if shutil.which("athena-mouse"):   # o tamanho escolhido da setinha acompanha o zoom novo
+        _x(["athena-mouse"])
 
     def reabre():   # o athena-tela reabre o Chrome sozinho (com a tela de carregamento) já no zoom novo
         perfil = os.path.join(os.path.expanduser("~"), ".config", "athena-tela")
         _x(["pkill", "-f", "--", f"--user-data-dir={perfil}"])
     threading.Timer(1.2, reabre).start()
     return {"ok": True, "tamanho": t, "escala": e, "reabre": True}
+
+
+def mudar_mouse(m: dict) -> dict:
+    """Configurações → Geral → Mouse e touchpad: velocidade (-10 a 10), tamanho e aparência da setinha.
+    A velocidade vale na hora; tamanho e aparência também, mas a tela da Athena reabre (o Chrome só lê a setinha ao abrir)."""
+    k = {}
+    try:
+        if "vel" in m:
+            k["mouse_vel"] = max(-10, min(10, int(m["vel"])))
+    except (TypeError, ValueError):
+        return {"ok": False, "erro": "velocidade inválida"}
+    if "tam" in m:
+        if m["tam"] not in MOUSE_TAM:
+            return {"ok": False, "erro": "tamanho inválido"}
+        k["mouse_tam"] = m["tam"]
+    if "cor" in m:
+        if m["cor"] not in MOUSE_COR:
+            return {"ok": False, "erro": "aparência inválida"}
+        k["mouse_cor"] = m["cor"]
+    if not k:
+        return {"ok": False, "erro": "nada para mudar"}
+    d = mudar(**k)
+    novo = {"vel": int(d.get("mouse_vel", 0)), "tam": d.get("mouse_tam", "normal"), "cor": d.get("mouse_cor", "padrao")}
+    if sistema._simula() or not shutil.which("athena-mouse"):
+        return {"ok": True, "mouse": novo, "reabre": False}
+    _x(["athena-mouse"])
+    reabre = "mouse_tam" in k or "mouse_cor" in k
+    if reabre:
+        perfil = os.path.join(os.path.expanduser("~"), ".config", "athena-tela")
+        threading.Timer(1.2, lambda: _x(["pkill", "-f", "--", f"--user-data-dir={perfil}"])).start()
+    return {"ok": True, "mouse": novo, "reabre": reabre}
 
 
 def efeitos_estado() -> str:
