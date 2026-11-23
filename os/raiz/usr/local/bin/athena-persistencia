@@ -55,6 +55,21 @@ def persistente() -> bool:
         return False
 
 
+def camada_de_cima() -> str:
+    """A pasta onde o sistema ao vivo guarda o que mudou (upperdir do overlay montado em /)."""
+    try:
+        with open("/proc/self/mounts", encoding="utf-8") as f:
+            for ln in f:
+                p = ln.split()
+                if len(p) > 3 and p[1] == "/" and p[2] == "overlay":
+                    m = re.search(r"upperdir=([^,]+)", p[3])
+                    if m and os.path.isdir(m.group(1)):
+                        return m.group(1)
+    except OSError:
+        pass
+    return "/run/live/overlay/rw" if os.path.isdir("/run/live/overlay/rw") else ""
+
+
 def info() -> dict:
     d = {"pendrive": False, "persistente": persistente(), "dispositivo": "", "modelo": "", "tamanho_gb": 0, "livre_gb": 0.0,
          "ja_tem": False, "motivo": ""}
@@ -141,7 +156,8 @@ def criar(tam: str) -> None:
     c, s = roda(["mkfs.ext4", "-F", "-q", "-L", "persistence", "-E", "lazy_itable_init=1,lazy_journal_init=1", nova], tempo=600)
     if c != 0:
         erro("não consegui formatar a partição nova: " + s.strip()[:160])
-    passo(85, "Gravando a configuração")
+    passo(55, "Gravando a configuração")
+    levou = ""
     with tempfile.TemporaryDirectory() as m:
         c, s = roda(["mount", nova, m], tempo=30)
         if c != 0:
@@ -149,10 +165,32 @@ def criar(tam: str) -> None:
         try:
             with open(os.path.join(m, "persistence.conf"), "w") as f:
                 f.write("/ union\n")
+            # o que o Senhor já fez nesta sessão (Wi‑Fi, VPN, memória, ajustes) está só na memória: vai junto para o
+            # pendrive, senão sumiria no primeiro reinício. É a camada de cima do sistema (overlay), copiada com as
+            # marcas de arquivo apagado e os atributos (tar com xattrs).
+            upper = camada_de_cima()
+            if upper:
+                os.makedirs(os.path.join(m, "rw"), exist_ok=True)
+                os.makedirs(os.path.join(m, "work"), exist_ok=True)
+                c, s = roda(["du", "-sxb", "--exclude=./tmp", "--exclude=./var/cache/apt/archives", upper], tempo=300)
+                tam_atual = int(s.split()[0]) if c == 0 and s.split() and s.split()[0].isdigit() else 0
+                if tam_atual < quer * 0.8:
+                    passo(65, "Levando o que o Senhor já fez nesta sessão")
+                    excl = ["--exclude=./tmp", "--exclude=./var/tmp", "--exclude=./var/cache/apt/archives", "--exclude=./var/log/journal",
+                            "--exclude=./home/*/.cache", "--exclude=./root/.cache"]
+                    ext = ["--xattrs", "--xattrs-include=*", "--acls", "--numeric-owner"]
+                    t1 = subprocess.Popen(["tar", "-C", upper, *ext, *excl, "-cf", "-", "."], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                    t2 = subprocess.run(["tar", "-C", os.path.join(m, "rw"), *ext, "-xpf", "-"], stdin=t1.stdout, capture_output=True, timeout=1800)
+                    t1.stdout.close()
+                    t1.wait(timeout=60)
+                    levou = "" if t2.returncode == 0 else " (o que já tinha feito nesta sessão não coube inteiro)"
+                else:
+                    levou = " (o que já tinha feito nesta sessão é grande demais para levar)"
         finally:
-            roda(["sync"], tempo=60)
-            roda(["umount", m], tempo=30)
-    passo(100, f"Pronto: {round(quer / 1e9, 1)} GB no pendrive. Reinicie para começar a guardar tudo")
+            passo(92, "Gravando no pendrive")
+            roda(["sync"], tempo=300)
+            roda(["umount", m], tempo=60)
+    passo(100, f"Pronto: {round(quer / 1e9, 1)} GB no pendrive{levou}. Reinicie para começar a guardar tudo")
 
 
 def main():
