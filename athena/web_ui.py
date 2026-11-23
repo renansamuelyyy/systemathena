@@ -3580,4 +3580,6 @@ if __name__ == "__main__":
     print("[Athena] provedores em ordem: " + " → ".join(
         f"{p['name']} ({', '.join(p['models'])})" for p in agent.llm.describe()))
     port = int(os.environ.get("PORT", 8080))
+    if sistema.ativo():   # moldura das janelas (botões estilo macOS na cor da Athena) já ao ligar
+        threading.Thread(target=athena_os.aplicar_openbox, daemon=True).start()
     app.run(host="127.0.0.1", port=port, debug=False, threaded=True)
