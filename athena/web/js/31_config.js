@@ -119,7 +119,7 @@ const Cfg = (() => {
     ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Bluetooth', 'bt', 'fone caixa de som mouse teclado controle parear'],
     ['geral', 'Guardar tudo no pendrive', 'pend', 'persistência pendrive salvar gravar não perder'], ['geral', 'Segurança do sistema', 'seg', 'atualizações de segurança debian correções unattended'], ['geral', 'Programas instalados', 'prog', 'desinstalar remover apagar programa opera discord steam'],
     ['geral', 'Notificações dos apps', 'noti', 'não perturbe avisos discord telegram'], ['geral', 'Energia e tampa', 'ene', 'suspender dormir tampa notebook'],
-    ['geral', 'Mouse e touchpad', 'mouse', 'ponteiro setinha cursor velocidade sensibilidade tamanho cor aparência touchpad'], ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
+    ['aparencia', 'Mouse e touchpad', 'mouse', 'ponteiro setinha cursor velocidade sensibilidade tamanho cor aparência touchpad'], ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
     ['personalidade', 'Modo Bom, Médio e Evil', '', 'personalidade jeito'], ['personalidade', 'Quanto ela puxa conversa', 'puxa', 'tagarela quieta'], ['personalidade', 'Horário de silêncio', 'sil', 'noite'],
     ['personalidade', 'Assuntos que ela pode puxar', 'assu', ''], ['personalidade', 'Gerente', '', 'entender pedidos'],
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
@@ -306,16 +306,37 @@ const Cfg = (() => {
       <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Suspender agora</b><small>gasta quase nada de bateria; ao voltar, pede a senha (se houver)</small></span>${bt(ic('lua', 16) + 'Suspender', 'suspender')}</div>` });
   }
 
+  const corAtual = () => (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4fd8ff').slice(0, 7);
+  const Cursor = (() => {
+    let el = null, ultimo = '', t = 0;
+    function aplica() {
+      const m = try_(() => AthenaOS.estado.mouse, null);
+      if (!m || m.cor !== 'sistema') { if (el) { el.textContent = ''; } ultimo = ''; return; }
+      const cor = corAtual(), px = Math.round(24 * ({ pequena: 0.75, grande: 1.4 }[m.tam] || 1));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24"><path d="M2 1.5v17.2l4.6-4.4 3.1 7.2 3.4-1.4-3.1-7h6.4z" fill="${cor}" stroke="#020508" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+      const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.round(px * 0.09)} ${Math.round(px * 0.07)}, default`;
+      if (!el) { el = document.createElement('style'); el.id = 'athena-cursor'; document.head.appendChild(el); }
+      el.textContent = `html{cursor:${url}}input,textarea,[contenteditable="true"]{cursor:text}`;
+      if (cor !== ultimo) {   // os outros programas do Linux também (o athena-mouse gera a setinha nessa cor)
+        ultimo = cor; clearTimeout(t);
+        t = setTimeout(() => api('/api/os/opcoes', { mouse: { hex: cor } }).then(x => { if (x && x.ok && AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; }), 800);
+      }
+    }
+    return { aplica };
+  })();
+  window.athenaCursorCor = () => { try { Cursor.aplica(); } catch (_) {} };
+  setTimeout(window.athenaCursorCor, 4000);
+
   function linhaMouse() {
     if (typeof AthenaOS === 'undefined' || !AthenaOS.ativo) return '';
     const m = Object.assign({ vel: 0, tam: 'normal', cor: 'padrao' }, try_(() => AthenaOS.estado.mouse, null) || {});
     const velTxt = (v) => v === 0 ? 'normal' : (v < 0 ? 'mais lenta ' : 'mais rápida ') + Math.abs(v * 10) + '%';
-    const T = { pequena: 'pequena', normal: 'normal', grande: 'grande' }, C = { padrao: 'padrão', branca: 'branca', preta: 'preta' };
+    const T = { pequena: 'pequena', normal: 'normal', grande: 'grande' }, C = { padrao: 'padrão', branca: 'branca', preta: 'preta', sistema: 'na cor do sistema' };
     return linha({ id: 'mouse', ic: 'mouse', t: 'Mouse e touchpad', s: `velocidade ${velTxt(m.vel)} · setinha ${T[m.tam]} e ${C[m.cor]}`, exp: `
       ${slider('mouse', 'Velocidade do ponteiro', m.vel, -10, 10, velTxt(m.vel))}
       <div class="cfg-campo"><span class="cfg-campo-t">Tamanho da setinha</span>${seg('m-tam', [['pequena', 'Pequena'], ['normal', 'Normal'], ['grande', 'Grande']], m.tam)}</div>
-      <div class="cfg-campo"><span class="cfg-campo-t">Aparência da setinha</span>${seg('m-cor', [['padrao', 'Padrão'], ['branca', 'Branca'], ['preta', 'Preta']], m.cor)}</div>
-      <div class="cfg-ajuda">A velocidade vale na hora. Tamanho e aparência também: a tela da Athena pisca e volta em uns 3 segundos. Tudo fica salvo, inclusive depois de reiniciar.</div>` });
+      <div class="cfg-campo"><span class="cfg-campo-t">Aparência da setinha</span>${seg('m-cor', [['padrao', 'Padrão'], ['branca', 'Branca'], ['preta', 'Preta'], ['sistema', 'Cor do sistema']], m.cor)}</div>
+      <div class="cfg-ajuda">A velocidade vale na hora. Tamanho e aparência também (às vezes a tela da Athena pisca e volta em uns 3 segundos). Na cor do sistema, a setinha acompanha a cor de destaque e os modos. Tudo fica salvo, inclusive depois de reiniciar.</div>` });
   }
 
   // ================================================================ 1) GERAL
@@ -364,7 +385,6 @@ const Cfg = (() => {
         linhaProg(),
         linhaNoti(),
         linhaEne(),
-        linhaMouse(),
         linha({ id: 'tar', ic: 'tarefas', t: 'Gerenciador de tarefas', s: 'o que está gastando processador e memória · forçar fechar um app travado', dir: `<span class="cfg-kbd">Ctrl+Shift+Esc</span>${bt('Abrir', 'tarefas')}` }),
         linha({ id: 'data', ic: 'relogio', t: 'Data, hora e idioma', s: `${h(dh.cidade || 'cidade não definida')} · português do Brasil · teclado ${dh.teclado === 'br' ? 'ABNT2' : 'americano'}`, exp: `
           <div class="cfg-campo"><span class="cfg-campo-t">Cidade (clima, alerta de chuva, ISS)</span><div class="cfg-in-linha"><input type="text" data-foco="cidade" value="${h(dh.cidade || '')}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>
@@ -406,13 +426,6 @@ const Cfg = (() => {
       const ci = $('[data-foco="cidade"]', box); ci && ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') A.cidade(); });
       $$('[data-sl]', box).forEach(r => {
         let t = 0;
-        if (r.dataset.sl === 'mouse') {   // velocidade do ponteiro: -10 a 10 (salva e aplica na hora)
-          r.addEventListener('input', () => {
-            const v = +r.value; $('[data-slv="mouse"]', box).textContent = v === 0 ? 'normal' : (v < 0 ? 'mais lenta ' : 'mais rápida ') + Math.abs(v * 10) + '%';
-            clearTimeout(t); t = setTimeout(async () => { const x = await api('/api/os/opcoes', { mouse: { vel: v } }); if (x && x.ok && AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; salvo(); }, 150);
-          });
-          return;
-        }
         r.addEventListener('input', () => {
           $(`[data-slv="${r.dataset.sl}"]`, box).textContent = r.value + '%';
           clearTimeout(t); t = setTimeout(() => api(r.dataset.sl === 'vol' ? '/api/os/som' : '/api/os/brilho', r.dataset.sl === 'vol' ? { volume: +r.value } : { brilho: +r.value }).then(() => { if (P.dados.p) P.dados.p[r.dataset.sl === 'vol' ? 'volume' : 'brilho'] = +r.value; }), 120);
@@ -428,15 +441,7 @@ const Cfg = (() => {
         tampa: async (v) => { const r = await api('/api/os/energia', { acao: 'tampa', v }); if (!r.ok) avisa(r.erro, true); else P.dados.ene.tampa = v; pinta(); salvo(); },
         'atu-modo': async (v) => { await api('/api/os/ajustes', { acao: 'opcoes', atualizar: v }); P.dados.g.atualizacao.modo = v; pinta(); },
         teclado: async (v) => { await api('/api/os/opcoes', { teclado: v }); P.dados.g.data_hora.teclado = v; pinta(); },
-        'm-tam': (v) => mouseMuda({ tam: v }),
-        'm-cor': (v) => mouseMuda({ cor: v }),
       });
-      async function mouseMuda(m) {
-        const x = await api('/api/os/opcoes', { mouse: m });
-        if (!x || !x.ok) { avisa((x && x.erro) || 'Não consegui mudar o mouse.', true); return; }
-        if (AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; pinta(); salvo();
-        if (x.reabre) logLine('info', 'reabrindo a tela com a setinha nova…');
-      }
     },
   };
   function segs(box, mapa) {
@@ -734,6 +739,7 @@ const Cfg = (() => {
         linha({ id: 'centro', ic: 'globo', t: 'Centro da tela', s: 'o que fica no meio quando ninguém fala', dir: val(orb === 'esfera' ? 'Só a esfera' : 'Completo'), exp: seg('orb', [['completo', 'Completo · nome, status e botões'], ['esfera', 'Só a esfera']], orb) }),
         linha({ id: 'barra', ic: 'tela', t: 'Posição da barra', s: 'os apps e a grade: embaixo (como no celular) ou em cima', dir: `<span style="width:200px">${seg('barra', [['embaixo', 'Embaixo'], ['em-cima', 'Em cima']], barra)}</span>` }),
         linha({ id: 'tam', ic: 'tela', t: 'Tamanho da interface', s: tamTxt(), dir: `<span style="width:260px">${seg('tam', [['menor', 'Menor'], ['normal', 'Normal'], ['maior', 'Maior']], tam)}</span>` }),
+        linhaMouse(),
         linha({ id: 'jan', ic: 'janelas', t: 'Janelas dos apps', s: jan === 'cheias' ? 'cada app ocupa a tela toda entre a barra e o dock' : 'soltas por cima da Athena: arraste, redimensione, Super + setas encaixa', dir: `<span style="width:220px">${seg('jan', [['flutuantes', 'Flutuantes'], ['cheias', 'Tela cheia']], jan)}</span>` }),
         linha({ id: 'efe', ic: 'brilho', t: 'Efeitos das janelas', s: efeTxt(), dir: tog('efe', efe, 'Efeitos das janelas') }),
         linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
@@ -765,7 +771,24 @@ const Cfg = (() => {
           pinta(); salvo();
         },
         fps: (v) => { velho.muda('anim-fps', v); pinta(); salvo(); },
+        'm-tam': (v) => mouseMuda({ tam: v }),
+        'm-cor': (v) => mouseMuda({ cor: v }),
       });
+      async function mouseMuda(m) {
+        if (m.cor === 'sistema') m.hex = corAtual();
+        const x = await api('/api/os/opcoes', { mouse: m });
+        if (!x || !x.ok) { avisa((x && x.erro) || 'Não consegui mudar o mouse.', true); return; }
+        if (AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; Cursor.aplica(); pinta(); salvo();
+        if (x.reabre) logLine('info', 'reabrindo a tela com a setinha nova…');
+      }
+      const ms = $('[data-sl="mouse"]', box);
+      if (ms) {   // velocidade do ponteiro: -10 a 10 (salva e aplica na hora)
+        let t = 0;
+        ms.addEventListener('input', () => {
+          const v = +ms.value; $('[data-slv="mouse"]', box).textContent = v === 0 ? 'normal' : (v < 0 ? 'mais lenta ' : 'mais rápida ') + Math.abs(v * 10) + '%';
+          clearTimeout(t); t = setTimeout(async () => { const x = await api('/api/os/opcoes', { mouse: { vel: v } }); if (x && x.ok && AthenaOS.estado) AthenaOS.estado.mouse = x.mouse; salvo(); }, 150);
+        });
+      }
       $$('[data-flu]', box).forEach(b => b.onclick = async (e) => {
         e.stopPropagation();
         if (b.dataset.flu === 'rodar') { b.disabled = true; b.textContent = 'Testando…'; Fluidez.rodar(() => pinta()); }

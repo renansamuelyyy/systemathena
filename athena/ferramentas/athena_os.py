@@ -68,7 +68,7 @@ def _grava(nome: str, d: dict) -> None:
 _PADRAO = {"primeira_vez_ok": False, "passo": "idioma", "teclado": "br", "pedir_senha": True, "bloquear_descanso": True,
            "janelas": "flutuantes", "efeitos": True, "tamanho": "normal"}
 MOUSE_TAM = ("pequena", "normal", "grande")      # tamanho da setinha (athena-mouse)
-MOUSE_COR = ("padrao", "branca", "preta")         # aparência da setinha: Adwaita, DMZ-White, DMZ-Black
+MOUSE_COR = ("padrao", "branca", "preta", "sistema")   # aparência: Adwaita, DMZ-White, DMZ-Black, cor de destaque
 TAMANHOS = ("menor", "normal", "maior")   # tamanho da interface (o zoom em telas maiores que 1366×768; athena-escala)
 JANELAS = ("flutuantes", "cheias")   # apps em janelas soltas por cima da Athena, ou cada app ocupando a tela toda
 
@@ -99,6 +99,8 @@ def mudar(**k) -> dict:
                 d[n] = v
             elif n == "mouse_cor" and v in MOUSE_COR:
                 d[n] = v
+            elif n == "mouse_hex" and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+                d[n] = v.lower()
         _grava("estado.json", d)
         return d
 
@@ -916,6 +918,10 @@ def mudar_mouse(m: dict) -> dict:
         if m["cor"] not in MOUSE_COR:
             return {"ok": False, "erro": "aparência inválida"}
         k["mouse_cor"] = m["cor"]
+    if "hex" in m:   # a cor de destaque da Athena (para a setinha na cor do sistema)
+        if not (isinstance(m["hex"], str) and re.fullmatch(r"#[0-9a-fA-F]{6}", m["hex"])):
+            return {"ok": False, "erro": "cor inválida"}
+        k["mouse_hex"] = m["hex"]
     if not k:
         return {"ok": False, "erro": "nada para mudar"}
     d = mudar(**k)
@@ -923,7 +929,8 @@ def mudar_mouse(m: dict) -> dict:
     if sistema._simula() or not shutil.which("athena-mouse"):
         return {"ok": True, "mouse": novo, "reabre": False}
     _x(["athena-mouse"])
-    reabre = "mouse_tam" in k or "mouse_cor" in k
+    # o Chrome só relê a setinha do sistema ao abrir; na cor do sistema a Athena desenha a dela (CSS) e não precisa
+    reabre = ("mouse_tam" in k or "mouse_cor" in k) and novo["cor"] != "sistema"
     if reabre:
         perfil = os.path.join(os.path.expanduser("~"), ".config", "athena-tela")
         threading.Timer(1.2, lambda: _x(["pkill", "-f", "--", f"--user-data-dir={perfil}"])).start()

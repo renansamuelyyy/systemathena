@@ -112,6 +112,7 @@ function setAccent(hex) {
   localStorage.setItem('athena_accent', hex);
   document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.hex === hex));
   sphereRGB = { r: parseInt(hex.slice(1,3),16), g: parseInt(hex.slice(3,5),16), b: parseInt(hex.slice(5,7),16) };
+  try { window.athenaCursorCor && window.athenaCursorCor(); } catch (_) {}   // setinha na cor do sistema (Athena System)
 }
 /* (a galeria de imagens fica em 17_galeria.js) */
 function toggleSettings() { document.getElementById('settings').classList.toggle('open'); }

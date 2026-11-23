@@ -2,7 +2,7 @@
 # Athena System: aplica as escolhas de Configurações → Geral → Mouse e touchpad.
 #   velocidade do ponteiro (-10 a 10 → libinput Accel Speed -1 a 1, em todo mouse e touchpad)
 #   tamanho da setinha (pequena/normal/grande, proporcional ao zoom da tela)
-#   aparência (padrão = Adwaita, branca = DMZ-White, preta = DMZ-Black)
+#   aparência (padrão = Adwaita, branca = DMZ-White, preta = DMZ-Black, sistema = gerada na cor de destaque)
 # Roda como o usuário (sem root): no começo da sessão (athena-sessao) e quando o Senhor muda algo.
 CFG="${ATHENA_OS_DIR:-$HOME/.config/athena-os}/estado.json"
 read -r VEL TAM TEMA < <(python3 - "$CFG" "$HOME/.cache/athena-escala" <<'PY'
@@ -18,11 +18,72 @@ except Exception:
 v = d.get("mouse_vel", 0)
 v = max(-10, min(10, int(v))) if isinstance(v, int) else 0
 f = {"pequena": 0.75, "normal": 1.0, "grande": 1.4}.get(d.get("mouse_tam"), 1.0)
-t = {"branca": "DMZ-White", "preta": "DMZ-Black"}.get(d.get("mouse_cor"), "Adwaita")
-print(f"{v / 10:.2f}", max(16, round(24 * esc * f)), t)
+t = {"branca": "DMZ-White", "preta": "DMZ-Black", "sistema": "Athena-Cor"}.get(d.get("mouse_cor"), "Adwaita")
+tam = max(16, round(24 * esc * f))
+if t == "Athena-Cor":   # gera a setinha (formato Xcursor) na cor de destaque, com borda escura e bordas suaves
+    import os, re, struct
+    hx = d.get("mouse_hex") or "#4fd8ff"
+    hx = hx if re.fullmatch(r"#[0-9a-fA-F]{6}", hx) else "#4fd8ff"
+    cr, cg, cb = (int(hx[i:i + 2], 16) for i in (1, 3, 5))
+    P = [(2, 1.5), (2, 18.7), (6.6, 14.3), (9.7, 21.5), (13.1, 20.1), (10, 13.1), (16.4, 13.1)]
+    def dentro(x, y):
+        c = False
+        for i in range(len(P)):
+            (x1, y1), (x2, y2) = P[i], P[i - 1]
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                c = not c
+        return c
+    def dist(x, y):
+        m = 1e9
+        for i in range(len(P)):
+            (x1, y1), (x2, y2) = P[i], P[i - 1]
+            dx, dy = x2 - x1, y2 - y1
+            k = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+            m = min(m, ((x - x1 - k * dx) ** 2 + (y - y1 - k * dy) ** 2) ** 0.5)
+        return m
+    imgs = []
+    for n in sorted({24, 32, 48, 64, tam}):
+        e, S, px = n / 24.0, 3, []
+        for yy in range(n):
+            for xx in range(n):
+                a = r = g = b = 0.0
+                for sy in range(S):
+                    for sx in range(S):
+                        x, y = (xx + (sx + .5) / S) / e, (yy + (sy + .5) / S) / e
+                        dd = dist(x, y)
+                        if dentro(x, y) or dd < .45:
+                            a += 1
+                            if dentro(x, y) and dd >= .85:
+                                r += cr; g += cg; b += cb
+                            else:
+                                r += 2; g += 5; b += 8
+                k = S * S
+                A = a / k
+                px.append((int(A * 255) << 24) | (int(r / k) << 16) | (int(g / k) << 8) | int(b / k))
+        imgs.append((n, round(2 * e), round(1.5 * e), px))
+    pasta = os.path.expanduser("~/.icons/Athena-Cor/cursors")
+    os.makedirs(pasta, exist_ok=True)
+    cab = struct.pack("<4sIII", b"Xcur", 16, 0x10000, len(imgs))
+    pos, toc, corpo = 16 + 12 * len(imgs), b"", b""
+    for n, hx_, hy, px in imgs:
+        toc += struct.pack("<III", 0xFFFD0002, n, pos + len(corpo))
+        corpo += struct.pack("<IIIIIIIII", 36, 0xFFFD0002, n, 1, n, n, hx_, hy, 0) + struct.pack(f"<{len(px)}I", *px)
+    tmp = os.path.join(pasta, ".left_ptr.tmp")
+    open(tmp, "wb").write(cab + toc + corpo)
+    os.replace(tmp, os.path.join(pasta, "left_ptr"))
+    for nome in ("default", "arrow", "top_left_arrow"):
+        alvo = os.path.join(pasta, nome)
+        if not os.path.islink(alvo):
+            try:
+                os.remove(alvo)
+            except OSError:
+                pass
+            os.symlink("left_ptr", alvo)
+    open(os.path.expanduser("~/.icons/Athena-Cor/index.theme"), "w").write("[Icon Theme]\nName=Athena-Cor\nInherits=Adwaita\n")
+print(f"{v / 10:.2f}", tam, t)
 PY
 )
-[ -d "/usr/share/icons/$TEMA/cursors" ] || TEMA=Adwaita
+[ -d "/usr/share/icons/$TEMA/cursors" ] || [ -d "$HOME/.icons/$TEMA/cursors" ] || TEMA=Adwaita
 
 # velocidade: em todo aparelho que aceita (mouse, touchpad, trackpoint)
 for i in $(xinput list --id-only 2>/dev/null); do
