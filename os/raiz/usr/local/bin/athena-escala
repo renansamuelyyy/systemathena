@@ -3,7 +3,8 @@
 # 1920×1080, 2560×1440…) tudo fica proporcionalmente igual, só mais nítido — como um celular de tela grande.
 #   athena-escala          → o fator (ex.: 1.41)
 #   athena-escala dpi      → o DPI para os programas do Linux (96 × fator)
-# Configurações → Aparência → Tamanho da interface: Menor (−12%), Normal, Maior (+12%).
+# Configurações → Aparência → Tamanho da interface: Menor (−23%), Normal (−12%), Maior (o antigo Normal).
+# (o Senhor achou o Normal grande demais: cada opção desceu um degrau e o Menor ficou proporcionalmente menor)
 G="$(xdotool getdisplaygeometry 2>/dev/null)"; L="${G% *}"; A="${G#* }"
 CFG="${ATHENA_OS_DIR:-$HOME/.config/athena-os}/estado.json"
 python3 - "${L:-1366}" "${A:-768}" "$CFG" "${1:-fator}" <<'PY'
@@ -13,8 +14,8 @@ try:
     t = json.load(open(cfg)).get("tamanho", "normal")
 except Exception:
     t = "normal"
-f = min(l / 1366, a / 768) * {"menor": 0.88, "normal": 1.0, "maior": 1.12}.get(t, 1.0)
-f = max(0.85, min(3.0, f))
+f = min(l / 1366, a / 768) * {"menor": 0.77, "normal": 0.88, "maior": 1.0}.get(t, 1.0)
+f = max(0.7, min(3.0, f))
 if 0.96 <= f <= 1.04:      # quase igual: sem zoom (o texto fica mais nítido no tamanho exato)
     f = 1.0
 f = round(f, 2)
