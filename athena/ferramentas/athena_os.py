@@ -837,16 +837,20 @@ def aplicar_openbox(p: str | None = None) -> None:
         pass
 
 
-def _xbm(nome: str, n: int = 12) -> str:
-    """Bolinha cheia n×n (máscara do Openbox para os botões da janela)."""
-    c, r, by = (n - 1) / 2, n / 2 - 0.35, []
+def _xbm(nome: str, n: int = 14) -> str:
+    """Bolinha cheia n×n (máscara do Openbox para os botões da janela). O Openbox só aceita máscara de 1 bit (sem
+    suavização); o pixel entra quando o círculo cobre pelo menos metade dele (8×8 amostras): o mais redondo possível."""
+    c, r, by, S = n / 2, n / 2 - 0.25, [], 8
     for y in range(n):
         for x0 in range(0, n, 8):
             b = 0
             for i in range(8):
                 x = x0 + i
-                if x < n and (x - c) ** 2 + (y - c) ** 2 <= r * r:
-                    b |= 1 << i
+                if x < n:
+                    cob = sum(1 for sy in range(S) for sx in range(S)
+                              if (x + (sx + .5) / S - c) ** 2 + (y + (sy + .5) / S - c) ** 2 <= r * r)
+                    if cob * 2 >= S * S:
+                        b |= 1 << i
             by.append(f"0x{b:02x}")
     return f"#define {nome}_width {n}\n#define {nome}_height {n}\nstatic unsigned char {nome}_bits[] = {{ {', '.join(by)} }};\n"
 
@@ -874,12 +878,13 @@ def _tema_janela(cor: str) -> None:
                             ("disabled", mistura(c, bg, 0.7)), ("toggled.unpressed", normal), ("toggled.hover", mistura(c, "#ffffff", 0.3))):
                 linhas += [f"window.{est}.button.{b}{st}.bg: parentrelative", f"window.{est}.button.{b}{st}.image.color: {img}"]
     pasta = os.path.expanduser("~/.local/share/themes/Athena/openbox-3")
+    n = max(14, round(14 * escala()))   # bolinha maior = mais redonda; acompanha o zoom (a letra do título também cresce)
     try:
         os.makedirs(pasta, exist_ok=True)
         for nome in ("close", "iconify", "max", "max_toggled", "close_hover", "iconify_hover", "max_hover", "max_toggled_hover",
                      "close_pressed", "iconify_pressed", "max_pressed", "max_toggled_pressed"):
             with open(os.path.join(pasta, nome + ".xbm"), "w", encoding="utf-8") as f:
-                f.write(_xbm(nome))
+                f.write(_xbm(nome, n))
         with open(os.path.join(pasta, "themerc.tmp"), "w", encoding="utf-8") as f:
             f.write("\n".join(linhas) + "\n")
         os.replace(os.path.join(pasta, "themerc.tmp"), os.path.join(pasta, "themerc"))
