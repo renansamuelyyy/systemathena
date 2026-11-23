@@ -71,7 +71,7 @@ passo 65 "Instalando"
 rm -rf /usr/share/athena.nova && cp -a "$TMP/x/athena" /usr/share/athena.nova \
   && rm -rf /usr/share/athena && mv /usr/share/athena.nova /usr/share/athena || erro "não consegui copiar a Athena"
 rm -rf /usr/share/athena/{.env,dados,.venv}
-cp -a "$TMP/x/raiz/." / || erro "não consegui copiar os arquivos do sistema"
+( cd "$TMP/x/raiz" && tar -cf - . ) | tar -C / -xf - --keep-directory-symlink --no-same-owner -m || erro "não consegui copiar os arquivos do sistema"   # tar mantém os atalhos de pasta do Debian (ex.: firefox-esr/browser/defaults)
 rm -f /etc/sudoers.d/athena-ao-vivo      # essa permissão é só do pendrive (a instalação apaga; a atualização não pode trazer de volta)
 rm -f /etc/polkit-1/rules.d/49-athena-ao-vivo.rules   # idem
 chmod 440 /etc/sudoers.d/athena-* 2>/dev/null; chmod 755 /usr/local/bin/athena-* 2>/dev/null
