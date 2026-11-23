@@ -77,6 +77,28 @@ body.lite .msg.in { animation-duration: .25s; }
 .md table { border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
 .md th, .md td { border: 1px solid var(--panel-border); padding: 5px 9px; text-align: left; }
 .md th { color: var(--accent); background: rgba(255,255,255,0.03); }
+/* resposta da IA: letra maior, leitura confortável e títulos, listas, código e tabelas mais caprichados */
+.msg.bot .bubble.md { font-size: 15.5px; line-height: 1.68; font-weight: 400; padding: 14px 18px; color: #e4f1f7; letter-spacing: .1px; }
+.msg.bot .bubble.md p { margin: 0 0 10px; }
+.msg.bot .bubble.md > :last-child { margin-bottom: 0; }
+.msg.bot .md h1, .msg.bot .md h2, .msg.bot .md h3, .msg.bot .md h4 { color: #fff; font-weight: 700; letter-spacing: .2px; line-height: 1.35; margin: 16px 0 8px; }
+.msg.bot .md h1 { font-size: 19px; }
+.msg.bot .md h2 { font-size: 17.5px; padding-bottom: 5px; border-bottom: 1px solid var(--panel-border); }
+.msg.bot .md h3 { font-size: 16px; color: var(--accent); }
+.msg.bot .md h4 { font-size: 15px; color: var(--accent); }
+.msg.bot .md ul, .msg.bot .md ol { margin: 6px 0 12px; padding-left: 22px; }
+.msg.bot .md li { margin: 5px 0; padding-left: 3px; }
+.msg.bot .md li > p { margin: 0 0 4px; }
+.msg.bot .md strong { color: #fff; font-weight: 650; }
+.msg.bot .md code { font-size: 13.5px; color: var(--accent); padding: 1px 6px; }
+.msg.bot .md pre { padding: 12px 14px; margin: 10px 0 12px; border-radius: 12px; }
+.msg.bot .md pre code { font-size: 13.5px; line-height: 1.55; color: #d6e8f0; }
+.msg.bot .md blockquote { margin: 10px 0; padding: 8px 12px; background: var(--accent-glow); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; color: #d6e8f0; }
+.msg.bot .md hr { border-top: 1px solid var(--panel-border); margin: 14px 0; }
+.msg.bot .md table { font-size: 14px; margin: 10px 0 12px; border-radius: 10px; }
+.msg.bot .md th, .msg.bot .md td { padding: 7px 11px; }
+.msg.bot .md th { font-weight: 700; background: rgba(255,255,255,0.05); }
+.msg.bot .md tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
 .msg-time { font-size: 9.5px; color: var(--muted); margin-top: 4px; font-weight: 600; }
 .bubble-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; justify-content: flex-end; }
 .bubble-files span { font-size: 11px; color: var(--muted); border: 1px solid var(--panel-border); border-radius: 12px; padding: 2px 9px; font-weight: 600; }

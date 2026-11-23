@@ -113,6 +113,9 @@ function setAccent(hex) {
   document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.hex === hex));
   sphereRGB = { r: parseInt(hex.slice(1,3),16), g: parseInt(hex.slice(3,5),16), b: parseInt(hex.slice(5,7),16) };
   try { window.athenaCursorCor && window.athenaCursorCor(); } catch (_) {}   // setinha na cor do sistema (Athena System)
+  if (document.body && document.body.dataset.sistema === '1') {   // botões das janelas (minimizar e maximizar) na mesma cor
+    clearTimeout(setAccent._t); setAccent._t = setTimeout(() => fetch('/api/os/opcoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cor_destaque: hex }) }).catch(() => {}), 900);
+  }
 }
 /* (a galeria de imagens fica em 17_galeria.js) */
 function toggleSettings() { document.getElementById('settings').classList.toggle('open'); }

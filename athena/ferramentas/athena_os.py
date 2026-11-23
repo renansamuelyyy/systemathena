@@ -99,6 +99,8 @@ def mudar(**k) -> dict:
                 d[n] = v
             elif n == "mouse_cor" and v in MOUSE_COR:
                 d[n] = v
+            elif n == "cor_destaque" and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+                d[n] = v.lower()
             elif n == "mouse_hex" and isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v):
                 d[n] = v.lower()
         _grava("estado.json", d)
@@ -822,6 +824,9 @@ def aplicar_openbox(p: str | None = None) -> None:
         bloco = f"<margins><top>{topo}</top><bottom>{base}</bottom><left>0</left><right>0</right></margins>"
         s = re.sub(r"<margins>.*?</margins>", bloco, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", f"  {bloco}\n</openbox_config>", 1)
         s = _rc_janelas(s, o)
+        # botões como os do macOS: minimizar, maximizar e fechar (redondos; o tema vem do _tema_janela)
+        s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIMC\g<2>", s, count=1, flags=re.S)
+        _tema_janela(o.get("cor_destaque") or "#4fd8ff")
         destino = os.path.expanduser("~/.config/openbox/rc.xml")
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         with open(destino + ".tmp", "w", encoding="utf-8") as f:
@@ -830,6 +835,67 @@ def aplicar_openbox(p: str | None = None) -> None:
         _x(["openbox", "--reconfigure"])
     except Exception:
         pass
+
+
+def _xbm(nome: str, n: int = 12) -> str:
+    """Bolinha cheia n×n (máscara do Openbox para os botões da janela)."""
+    c, r, by = (n - 1) / 2, n / 2 - 0.35, []
+    for y in range(n):
+        for x0 in range(0, n, 8):
+            b = 0
+            for i in range(8):
+                x = x0 + i
+                if x < n and (x - c) ** 2 + (y - c) ** 2 <= r * r:
+                    b |= 1 << i
+            by.append(f"0x{b:02x}")
+    return f"#define {nome}_width {n}\n#define {nome}_height {n}\nstatic unsigned char {nome}_bits[] = {{ {', '.join(by)} }};\n"
+
+
+def _tema_janela(cor: str) -> None:
+    """Tema da moldura com botões redondos estilo macOS: fechar sempre vermelho; minimizar e maximizar na cor de
+    destaque da Athena (muda junto com a cor e os modos). Fica em ~/.local/share/themes/Athena (vale por cima do sistema)."""
+    try:
+        base = open("/usr/share/themes/Athena/openbox-3/themerc", encoding="utf-8").read()
+    except OSError:
+        return
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", cor or ""):
+        cor = "#4fd8ff"
+    fundo = {"active": "#070c11", "inactive": "#060a0e"}
+    def mistura(h: str, alvo: str, k: float) -> str:
+        a = [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+        b = [int(alvo[i:i + 2], 16) for i in (1, 3, 5)]
+        return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(a, b))
+    linhas = [l for l in base.splitlines() if not re.match(r"window\.(active|inactive)\.button", l)]
+    for est in ("active", "inactive"):
+        bg = fundo[est]
+        for b, c in (("", cor), ("close.", "#ff5f57")):
+            normal = c if (est == "active" or b == "close.") else mistura(c, bg, 0.45)   # fechar: vermelho sempre
+            for st, img in (("unpressed", normal), ("hover", mistura(c, "#ffffff", 0.3)), ("pressed", mistura(c, "#000000", 0.25)),
+                            ("disabled", mistura(c, bg, 0.7)), ("toggled.unpressed", normal), ("toggled.hover", mistura(c, "#ffffff", 0.3))):
+                linhas += [f"window.{est}.button.{b}{st}.bg: parentrelative", f"window.{est}.button.{b}{st}.image.color: {img}"]
+    pasta = os.path.expanduser("~/.local/share/themes/Athena/openbox-3")
+    try:
+        os.makedirs(pasta, exist_ok=True)
+        for nome in ("close", "iconify", "max", "max_toggled", "close_hover", "iconify_hover", "max_hover", "max_toggled_hover",
+                     "close_pressed", "iconify_pressed", "max_pressed", "max_toggled_pressed"):
+            with open(os.path.join(pasta, nome + ".xbm"), "w", encoding="utf-8") as f:
+                f.write(_xbm(nome))
+        with open(os.path.join(pasta, "themerc.tmp"), "w", encoding="utf-8") as f:
+            f.write("\n".join(linhas) + "\n")
+        os.replace(os.path.join(pasta, "themerc.tmp"), os.path.join(pasta, "themerc"))
+    except OSError:
+        pass
+
+
+def mudar_cor(hex_: str) -> dict:
+    """A cor de destaque da Athena (Aparência ou troca de modo): os botões da janela acompanham."""
+    if not (isinstance(hex_, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", hex_)):
+        return {"ok": False, "erro": "cor inválida"}
+    if opcoes().get("cor_destaque") == hex_.lower():
+        return {"ok": True}
+    mudar(cor_destaque=hex_)
+    threading.Thread(target=aplicar_openbox, daemon=True).start()
+    return {"ok": True}
 
 
 def _rc_janelas(s: str, o: dict) -> str:

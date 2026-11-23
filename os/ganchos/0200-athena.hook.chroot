@@ -52,7 +52,7 @@ else:
 s = re.sub(r"(<desktops>.*?<number>)\d+(</number>)", r"\g<1>1\g<2>", s, count=1, flags=re.S)
 # moldura das janelas com a cara da Athena: ícone · título · minimizar · fechar
 s = re.sub(r"(<theme>\s*<name>)[^<]*(</name>)", r"\g<1>Athena\g<2>", s, count=1, flags=re.S)
-s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIC\g<2>", s, count=1, flags=re.S)
+s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIMC\g<2>", s, count=1, flags=re.S)
 s = re.sub(r"(<font place=\"ActiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rajdhani\g<2>12\g<3>", s, count=1, flags=re.S)
 s = re.sub(r"(<font place=\"InactiveWindow\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rajdhani\g<2>12\g<3>", s, count=1, flags=re.S)
 for lugar in ("MenuHeader", "MenuItem", "ActiveOnScreenDisplay", "InactiveOnScreenDisplay"):
