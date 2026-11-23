@@ -879,7 +879,7 @@ def _tema_janela(cor: str) -> None:
                 linhas += [f"window.{est}.button.{b}{st}.bg: parentrelative", f"window.{est}.button.{b}{st}.image.color: {img}"]
     pasta = os.path.expanduser("~/.local/share/themes/Athena/openbox-3")
     e = escala()
-    n = max(32, round(32 * e))          # bolinha de 32 px (cresce com o zoom): grande = bem redonda
+    n = max(14, round(14 * e))          # bolinha de 14 px (escolha do Senhor; cresce com o zoom)
     # o botão do Openbox tem a altura da barra de título (letra + 2 × padding.height): a barra cresce para caber a bolinha
     letra = round(12 * 96 * e / 72 * 1.2)
     pad = max(7, -(-(n + 4 - letra) // 2))
