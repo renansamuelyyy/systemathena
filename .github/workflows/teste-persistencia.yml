@@ -1,0 +1,42 @@
+name: Teste de persistência (ISO num pendrive virtual, dois boots)
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "versão do ISO (vazio = a última)"
+        required: false
+  push:
+    branches: [teste-persistencia]
+
+permissions:
+  contents: read
+
+jobs:
+  pendrive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM (a máquina virtual roda rápida)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm || true
+      - name: Programas
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils xorriso imagemagick >/dev/null
+      - name: Baixar o ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ github.event.inputs.versao }}
+        run: |
+          gh release download $VERSAO -R "$GITHUB_REPOSITORY" -p athena-os.iso -D iso
+          ls -la iso
+      - name: Dois boots no pendrive virtual
+        run: python3 os/previa/persistencia.py iso/athena-os.iso previa
+      - name: Prints (no log)
+        if: always()
+        run: |
+          for f in previa/*.png; do [ -f "$f" ] || continue; convert "$f" -resize 1366x -quality 85 "${f%.png}.jpg"; n=$(basename "${f%.png}"); base64 -w 0 "${f%.png}.jpg" | fold -w 8000 | sed "s/^/@@IMG $n /"; echo; done
+          echo "== fim do serial"; tail -c 6000 previa/serial.log 2>/dev/null || true
