@@ -878,7 +878,12 @@ def _tema_janela(cor: str) -> None:
                             ("disabled", mistura(c, bg, 0.7)), ("toggled.unpressed", normal), ("toggled.hover", mistura(c, "#ffffff", 0.3))):
                 linhas += [f"window.{est}.button.{b}{st}.bg: parentrelative", f"window.{est}.button.{b}{st}.image.color: {img}"]
     pasta = os.path.expanduser("~/.local/share/themes/Athena/openbox-3")
-    n = max(14, round(14 * escala()))   # bolinha maior = mais redonda; acompanha o zoom (a letra do título também cresce)
+    e = escala()
+    n = max(32, round(32 * e))          # bolinha de 32 px (cresce com o zoom): grande = bem redonda
+    # o botão do Openbox tem a altura da barra de título (letra + 2 × padding.height): a barra cresce para caber a bolinha
+    letra = round(12 * 96 * e / 72 * 1.2)
+    pad = max(7, -(-(n + 4 - letra) // 2))
+    linhas = [f"padding.height: {pad}" if l.startswith("padding.height:") else l for l in linhas]
     try:
         os.makedirs(pasta, exist_ok=True)
         for nome in ("close", "iconify", "max", "max_toggled", "close_hover", "iconify_hover", "max_hover", "max_toggled_hover",
