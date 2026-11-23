@@ -80,6 +80,7 @@ def estado(forcar: bool = False) -> dict:
         d = dict(_CACHE["d"])
     d["ok"] = True
     d["ao_vivo"] = sistema.ao_vivo()
+    d["guarda"] = sistema.guarda()
     d["arquivos"] = arquivos_achados() if not d.get("configurada") or forcar else []
     d["ip"] = _IP["d"] if d.get("conectada") else None
     if d.get("conectada") and time.time() - _IP["t"] > 120 and not _IP["rodando"]:

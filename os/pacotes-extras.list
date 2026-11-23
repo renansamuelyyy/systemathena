@@ -28,3 +28,5 @@ unattended-upgrades
 xss-lock
 # VPN absoluta: WireGuard (o NetworkManager já sabe usar) e a trava (nftables) que não deixa nada sair fora dela
 wireguard-tools nftables
+# guardar tudo no pendrive (persistência): criar a partição no espaço livre do pendrive
+fdisk

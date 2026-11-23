@@ -117,7 +117,7 @@ const Cfg = (() => {
     ['geral', 'Atualizar a Athena', 'atu', 'versão nova github chave'], ['geral', 'Armazenamento', 'arm', 'disco espaço gb'], ['geral', 'Volume', 'som', 'som'], ['geral', 'Brilho', 'som', 'tela'],
     ['geral', 'Backup da memória', 'atu', 'cópia'], ['geral', 'Cidade', 'data', 'clima onde moro'], ['geral', 'Teclado', 'data', 'abnt2 idioma'], ['geral', 'Desligar e reiniciar', '', 'energia'],
     ['rede', 'Wi‑Fi', 'outras', 'internet rede senha conectar'], ['rede', 'Bluetooth', 'bt', 'fone caixa de som mouse teclado controle parear'],
-    ['geral', 'Segurança do sistema', 'seg', 'atualizações de segurança debian correções unattended'], ['geral', 'Programas instalados', 'prog', 'desinstalar remover apagar programa opera discord steam'],
+    ['geral', 'Guardar tudo no pendrive', 'pend', 'persistência pendrive salvar gravar não perder'], ['geral', 'Segurança do sistema', 'seg', 'atualizações de segurança debian correções unattended'], ['geral', 'Programas instalados', 'prog', 'desinstalar remover apagar programa opera discord steam'],
     ['geral', 'Notificações dos apps', 'noti', 'não perturbe avisos discord telegram'], ['geral', 'Energia e tampa', 'ene', 'suspender dormir tampa notebook'],
     ['geral', 'Gerenciador de tarefas', 'tar', 'processos travado lento memória processador forçar fechar ctrl shift esc'], ['rede', 'Rede escondida', 'outras', ''], ['rede', 'Celular roteando', 'usb', 'cabo usb'],
     ['personalidade', 'Modo Bom, Médio e Evil', '', 'personalidade jeito'], ['personalidade', 'Quanto ela puxa conversa', 'puxa', 'tagarela quieta'], ['personalidade', 'Horário de silêncio', 'sil', 'noite'],
@@ -242,6 +242,24 @@ const Cfg = (() => {
 
   // ---------------------------------------------------------------- linhas novas (fase 6) do Geral
   const mb = (m) => m == null ? '' : m >= 1024 ? (m / 1024).toFixed(1).replace('.', ',') + ' GB' : m + ' MB';
+  function linhaPendrive() {
+    const d = P.dados.pd || {};
+    if (!d.ok || !d.ao_vivo) return '';
+    const T = 'Guardar tudo no pendrive';
+    if (d.persistente) return linha({ id: 'pend', ic: 'disco', t: T, s: 'ligado: Wi‑Fi, VPN, memória da Athena, programas e atualizações ficam gravados no pendrive', dir: val('Ligado') });
+    if (d.pronto || d.ja_tem) return linha({ id: 'pend', ic: 'disco', t: T, s: 'pronto no pendrive: reinicie para começar a guardar tudo', dir: bt(ic('reini', 16) + 'Reiniciar agora', 'reiniciar', 'prim') });
+    if (!d.pendrive) return linha({ id: 'pend', ic: 'disco', t: T, s: h(d.motivo || 'não dá neste pendrive') });
+    if (d.rodando) return linha({ id: 'pend', ic: 'disco', t: T, s: h(d.texto || 'Preparando…'), dir: `<span class="cfg-prog"><i style="transform:scaleX(${(d.progresso || 0) / 100})"></i></span>` });
+    const livre = d.livre_gb || 0;
+    if (livre < 1.1) return linha({ id: 'pend', ic: 'disco', t: T, s: 'não sobrou espaço vazio no pendrive (precisa de pelo menos 1 GB depois do sistema)' });
+    const ops = [4, 8, 16, 32, 64, 128].filter(g => g < livre - 0.5).map(g => [String(g * 1024), g + ' GB']).slice(-3);
+    ops.push(['tudo', `Tudo (${String(livre).replace('.', ',')} GB)`]);
+    return linha({ id: 'pend', ic: 'disco', t: T, s: `hoje tudo some ao desligar · ${h(d.modelo || 'pendrive')} tem ${String(livre).replace('.', ',')} GB vazios`, dir: val('Desligado'), exp: `
+      <div class="cfg-ajuda">Liga a <b>persistência</b>: a partir do próximo boot, o que muda fica gravado no pendrive — Wi‑Fi, VPN, memória da Athena, programas instalados e atualizações. <b>Nada é apagado</b>: usa só o espaço vazio depois do sistema.</div>
+      <div class="cfg-campo"><span class="cfg-campo-t">Quanto do pendrive usar</span>${seg('pd-tam', ops, ops.some(o => o[0] === P.dados.pdTam) ? P.dados.pdTam : 'tudo')}</div>
+      <div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Ligar a persistência</b><small>leva menos de um minuto · depois é só reiniciar</small></span>${bt('Ligar', 'pd-criar', 'prim')}</div>
+      ${d.erro ? `<div class="cfg-erro">${h(d.erro)}</div>` : ''}` });
+  }
   function linhaSeg() {
     const d = P.dados.seg || {};
     if (!d.ok) return '';
@@ -293,21 +311,23 @@ const Cfg = (() => {
     sub: 'O básico do sistema.',
     abertas: { som: true },
     async carrega() {
-      const [g, p, seg, prog, noti, ene] = await Promise.all([api('/api/os/ajustes'), api('/api/os/painel'), api('/api/os/seguranca'), api('/api/os/programas'), api('/api/os/notificacoes'), api('/api/os/energia')]);
-      Object.assign(P.dados, { g, p, seg, prog, noti, ene });
+      const [g, p, seg, prog, noti, ene, pd] = await Promise.all([api('/api/os/ajustes'), api('/api/os/painel'), api('/api/os/seguranca'), api('/api/os/programas'), api('/api/os/notificacoes'), api('/api/os/energia'), api('/api/os/pendrive')]);
+      Object.assign(P.dados, { g, p, seg, prog, noti, ene, pd });
+      if (P.dados.pdTam == null) P.dados.pdTam = 'tudo';
     },
     tickMs: 1000,
     async tick() {
       let mudou = false;
       const a = P.dados.g && P.dados.g.atualizacao;
       if (a && (a.rodando || a.fase === 'baixando')) { P.dados.g.atualizacao = await api('/api/os/atualizar'); mudou = true; }
+      if (P.dados.pd && P.dados.pd.rodando) { P.dados.pd = await api('/api/os/pendrive'); mudou = true; }
       if (P.dados.seg && (P.dados.seg.rodando || (P.dados.seg.pendentes == null && !P.dados.seg.ao_vivo && P.dados.seg.tem))) { P.dados.seg = await api('/api/os/seguranca'); mudou = true; }
       return mudou;
     },
     corpo() {
       const g = P.dados.g || {}, a = g.atualizacao || {}, arm = g.armazenamento || {}, dh = g.data_hora || {}, p = P.dados.p || {};
       let ban;
-      if (g.ao_vivo) ban = banner({ ic: 'att', t: 'Rodando do pendrive', s: 'Para atualizar, baixe o ISO novo · ou instale no SSD e atualize por aqui', dir: bt('Instalar no SSD', 'instalar', 'prim') });
+      if (g.ao_vivo && !g.persistente) ban = banner({ ic: 'att', t: 'Rodando do pendrive', s: 'Tudo some ao desligar · ligue "Guardar tudo no pendrive" abaixo, ou instale no SSD', dir: bt('Instalar no SSD', 'instalar', 'prim') });
       else if (a.rodando) ban = banner({ ic: 'att', t: 'Atualizando a Athena…', s: h(a.texto || 'começando'), meio: `<span class="cfg-prog"><i style="transform:scaleX(${Math.max(0, Math.min(100, a.progresso || 0)) / 100})"></i></span><span class="cfg-mono cfg-pct">${a.progresso || 0}%</span>` });
       else if (a.fase === 'pronto') ban = banner({ ic: 'ok', t: 'Atualizada!', s: 'A Athena está reiniciando com a versão nova', cor: 'verde' });
       else if (a.erro && a.token) ban = banner({ ic: 'att', t: 'A atualização não deu certo', s: h(a.erro), cor: 'erro', dir: bt('Tentar de novo', 'buscar') });
@@ -327,6 +347,7 @@ const Cfg = (() => {
         linha({ id: 'arm', ic: 'disco', t: 'Armazenamento', s: 'sistema, Athena e vozes, mapa offline, seus arquivos', dir: `<span class="cfg-arm">${val(`${String(arm.usado || 0).replace('.', ',')} de ${Math.round(arm.total || 0)} GB`)}${barra(arm.pct || 0)}</span>`, exp: partes }),
         linha({ id: 'som', ic: 'som', t: 'Som e tela', s: 'volume e brilho', exp: `<div class="cfg-2col">${slider('vol', 'Volume', vol, 0, 100, vol + '%')}${bri == null ? '<div class="cfg-ajuda">Brilho: esta tela não deixa mudar por aqui.</div>' : slider('bri', 'Brilho', bri, 5, 100, bri + '%')}</div><div class="cfg-ajuda">Também por voz: "Athena, abaixa o volume".</div>` }),
         linha({ id: 'atu', ic: 'att', t: 'Atualização e backup', s: 'backup da memória toda noite · ' + (a.modo === 'avisar' ? 'avisa quando sai versão nova' : 'atualiza de madrugada'), dir: val(g.ao_vivo ? 'No pendrive' : a.modo === 'avisar' ? 'Só avisa' : 'Automático'), exp: atuDentro }),
+        linhaPendrive(),
         linhaSeg(),
         linhaProg(),
         linhaNoti(),
@@ -355,6 +376,7 @@ const Cfg = (() => {
         bloquear: () => { fechar(); try { (AthenaOS.estado && AthenaOS.estado.senha) ? AthenaOS.travar() : AthenaOS.senhaJanela(); } catch (_) {} },
         reiniciar: () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
         suspender: () => { fechar(); AthenaOS.suspender(); },
+        'pd-criar': (b) => arma(b, 'Clique de novo para ligar', async () => { const r = await api('/api/os/pendrive', { acao: 'criar', tamanho: P.dados.pdTam || 'tudo' }); if (!r.ok) avisa(r.erro, true); P.dados.pd = await api('/api/os/pendrive'); pinta(); }),
         tarefas: () => { fechar(); Tarefas.abrir(); },
         'seg-agora': async (b) => { b.disabled = true; const r = await api('/api/os/seguranca', { acao: 'agora' }); if (!r.ok) avisa(r.erro, true); P.dados.seg = await api('/api/os/seguranca'); pinta(); },
         'seg-rein': () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
@@ -382,6 +404,7 @@ const Cfg = (() => {
         np: async (on) => { const r = await api('/api/os/notificacoes', { acao: 'nao_perturbe', on }); if (!r.ok) avisa(r.erro, true); P.dados.noti = await api('/api/os/notificacoes'); pinta(); salvo(); },
       });
       segs(box, {
+        'pd-tam': (v) => { P.dados.pdTam = v; pinta(); },
         tampa: async (v) => { const r = await api('/api/os/energia', { acao: 'tampa', v }); if (!r.ok) avisa(r.erro, true); else P.dados.ene.tampa = v; pinta(); salvo(); },
         'atu-modo': async (v) => { await api('/api/os/ajustes', { acao: 'opcoes', atualizar: v }); P.dados.g.atualizacao.modo = v; pinta(); },
         teclado: async (v) => { await api('/api/os/opcoes', { teclado: v }); P.dados.g.data_hora.teclado = v; pinta(); },

@@ -16,7 +16,7 @@ lb config \
   --chroot-squashfs-compression-type xz \
   --iso-volume "ATHENA_OS" --iso-application "Athena OS" --iso-publisher "Renan S. P" \
   --image-name athena-os \
-  --bootappend-live "boot=live components quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 username=athena hostname=athena-os locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
+  --bootappend-live "boot=live components persistence persistence-media=removable-usb quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 username=athena hostname=athena-os locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
 
 # programas
 grep -v '^\s*#' "$AQUI/os/pacotes.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/package-lists/athena.list.chroot

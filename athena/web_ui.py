@@ -2195,6 +2195,19 @@ def api_os_vpn():
     return jsonify(vpn_os.acao(acao, b.get("on")))
 
 
+@app.route("/api/os/pendrive", methods=["GET", "POST"])
+def api_os_pendrive():
+    """Guardar tudo no pendrive (persistência): estado e criar."""
+    b, err = _os_livre()
+    if err:
+        return err
+    if request.method == "GET":
+        return jsonify(ajustes_os.pendrive())
+    if b.get("acao") == "criar":
+        return jsonify(ajustes_os.pendrive_criar(str(b.get("tamanho") or "")))
+    return jsonify({"ok": False, "erro": "ação desconhecida"})
+
+
 @app.route("/api/os/tecla", methods=["POST"])
 def api_os_tecla():
     """athena-tecla (atalhos do Openbox): Ctrl+Shift+Esc abre o gerenciador de tarefas na tela da Athena."""

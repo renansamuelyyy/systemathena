@@ -379,7 +379,7 @@ def salvar_chave(provedor: str, chave: str, raiz: str) -> dict:
 # ------------------------------------------------------------ tudo de uma vez
 def estado() -> dict:
     o = opcoes()
-    return {"ativo": sistema.ativo(), "ao_vivo": sistema.ao_vivo(), "primeira_vez": not o["primeira_vez_ok"],
+    return {"ativo": sistema.ativo(), "ao_vivo": sistema.ao_vivo(), "persistente": sistema.persistente(), "primeira_vez": not o["primeira_vez_ok"],
             "passo": o["passo"], "teclado": o.get("teclado", "br"), "senha": tem_senha(), "bloqueado": bloqueado(),
             "pedir_senha": o["pedir_senha"], "bloquear_descanso": o["bloquear_descanso"], "barra": o.get("barra", "embaixo"),
             "janelas": o.get("janelas", "flutuantes"), "efeitos": bool(o.get("efeitos", True)), "efeitos_estado": efeitos_estado(),

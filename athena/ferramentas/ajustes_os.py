@@ -434,7 +434,7 @@ def buscar() -> dict:
 def atualizacao() -> dict:
     o = opcoes()
     anterior = os.path.exists("/var/lib/athena-os/anterior.tar.gz") or (_simula() and bool(_ATU.get("feito")))
-    return {"versao": versao(), "instalado": not sistema.ao_vivo(), "token": bool(_token()), "modo": o["atualizar"],
+    return {"versao": versao(), "instalado": sistema.guarda(), "token": bool(_token()), "modo": o["atualizar"],
             "nova": _ATU["nova"], "notas": _ATU["notas"], "fase": _ATU["fase"], "progresso": _ATU["progresso"],
             "texto": _ATU["texto"], "erro": _ATU["erro"], "rodando": _ATU["rodando"], "anterior": anterior,
             "ultima_busca": o.get("ultima_busca", 0), "backup": backup_info()}
@@ -494,8 +494,8 @@ def _roda_root(args: list[str], entrada: str = "") -> None:
 def atualizar() -> dict:
     if _ATU["rodando"]:
         return {"ok": True}
-    if sistema.ao_vivo():
-        return {"ok": False, "erro": "no pendrive não dá: baixe o ISO novo (ou instale no SSD)"}
+    if not sistema.guarda():
+        return {"ok": False, "erro": "no pendrive sem persistência não dá: ligue \"Guardar tudo no pendrive\" (ou baixe o ISO novo)"}
     if not _token():
         return {"ok": False, "erro": "falta a chave do GitHub"}
     backup_agora()                       # antes de mexer: a memória de hoje fica guardada
@@ -577,7 +577,7 @@ def _vigia():
             agora = datetime.datetime.now()
             if o.get("backup", True) and not str(o.get("ultimo_backup", "")).startswith(agora.date().isoformat()) and agora.hour >= 2:
                 backup_agora()
-            if not sistema.ao_vivo() and _token():
+            if sistema.guarda() and _token():
                 if time.time() - float(o.get("ultima_busca", 0) or 0) > 6 * 3600:
                     buscar()
                 ocioso = athena_os.ocioso_seg() or 0
@@ -803,4 +803,69 @@ def guardia() -> dict:
 # ============================================================ tudo da página Geral
 def geral() -> dict:
     return {"atualizacao": atualizacao(), "armazenamento": armazenamento(), "data_hora": data_hora(),
-            "windows": windows(), "ao_vivo": sistema.ao_vivo(), "allow_shell": os.environ.get("ALLOW_SHELL", "").lower() in ("1", "true", "sim", "yes")}
+            "windows": windows(), "ao_vivo": sistema.ao_vivo(), "persistente": sistema.persistente(), "allow_shell": os.environ.get("ALLOW_SHELL", "").lower() in ("1", "true", "sim", "yes")}
+
+
+# ============================================================ guardar tudo no pendrive (persistência)
+_PER = {"rodando": False, "progresso": 0, "texto": "", "erro": "", "pronto": False}
+_SIM_PER = {"criado": False}
+
+
+def pendrive() -> dict:
+    """Estado do pendrive: dá para ligar a persistência? quanto espaço livre? já está ligada?"""
+    base = {k: _PER[k] for k in _PER}
+    if _simula():
+        if not sistema.ao_vivo():
+            return {"ok": True, "ao_vivo": False, **base}
+        return {"ok": True, "ao_vivo": True, "pendrive": True, "persistente": sistema.persistente(), "dispositivo": "/dev/sdb",
+                "modelo": "SanDisk Ultra", "tamanho_gb": 32.0, "livre_gb": 29.8, "ja_tem": _SIM_PER["criado"],
+                "motivo": "o pendrive já tem a partição de persistência: reinicie para ela entrar" if _SIM_PER["criado"] else "", **base}
+    if not sistema.ao_vivo():
+        return {"ok": True, "ao_vivo": False, **base}
+    try:
+        r = subprocess.run(["sudo", "-n", "/usr/local/bin/athena-persistencia", "estado"], capture_output=True, text=True, timeout=30)
+        d = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        d = {"pendrive": False, "motivo": "não consegui ler o pendrive (sistema antigo? baixe o ISO novo)"}
+    return {"ok": True, "ao_vivo": True, **d, **base}
+
+
+def _per_trabalho(tam: str) -> None:
+    _PER.update(rodando=True, progresso=2, texto="Começando…", erro="", pronto=False)
+    try:
+        if _simula():
+            for pct, t in ((10, "Criando o espaço da memória no pendrive"), (40, "Preparando o espaço (ext4)"), (85, "Gravando a configuração"),
+                           (100, "Pronto: reinicie para começar a guardar tudo")):
+                time.sleep(0.6)
+                _PER.update(progresso=pct, texto=t)
+            _SIM_PER["criado"] = True
+            _PER["pronto"] = True
+            return
+        p = subprocess.Popen(["sudo", "-n", "/usr/local/bin/athena-persistencia", "criar", tam], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True)
+        for ln in p.stdout:
+            m = re.match(r"PASSO (\d+) (.*)", ln.strip())
+            if m:
+                _PER.update(progresso=int(m.group(1)), texto=m.group(2)[:140])
+            elif ln.startswith("ERRO "):
+                _PER["erro"] = ln[5:].strip()[:200]
+        ok = p.wait() == 0 and not _PER["erro"]
+        _PER["pronto"] = ok
+        if not ok and not _PER["erro"]:
+            _PER["erro"] = "não deu certo (nada no pendrive foi apagado)"
+    except Exception as e:  # noqa: BLE001
+        _PER["erro"] = str(e)[:160]
+    finally:
+        _PER["rodando"] = False
+
+
+def pendrive_criar(tam: str) -> dict:
+    tam = str(tam or "")
+    if not re.fullmatch(r"tudo|\d{3,7}", tam):
+        return {"ok": False, "erro": "tamanho inválido"}
+    if _PER["rodando"]:
+        return {"ok": True}
+    if not sistema.ao_vivo():
+        return {"ok": False, "erro": "só no pendrive"}
+    threading.Thread(target=_per_trabalho, args=(tam,), daemon=True).start()
+    return {"ok": True}

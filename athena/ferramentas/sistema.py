@@ -165,6 +165,21 @@ def ao_vivo() -> bool:
     return ativo() and os.path.isdir("/run/live/medium")
 
 
+def persistente() -> bool:
+    """No pendrive com "Guardar tudo no pendrive" ligado: o que muda fica gravado (persistência do Debian live)."""
+    if os.environ.get("ATHENA_PERSISTENTE_SIMULA") == "1":
+        return True
+    try:
+        return any(os.path.ismount(os.path.join("/run/live/persistence", d)) for d in os.listdir("/run/live/persistence"))
+    except OSError:
+        return False
+
+
+def guarda() -> bool:
+    """O que se faz aqui fica depois de desligar? (instalado no SSD, ou pendrive com persistência)"""
+    return not ao_vivo() or persistente()
+
+
 def importar_windows() -> dict:
     """Procura a pasta da Athena no Windows deste PC e traz a memória (dados/) e o .env. Só lê o Windows."""
     if not ao_vivo():

@@ -1,0 +1,174 @@
+#!/usr/bin/python3 -I
+"""
+Athena System · guardar tudo no pendrive (persistência do Debian live).
+
+Roda como root pelo sudoers (só "estado" e "criar <tamanho>"). Cria, no espaço livre DEPOIS da imagem do sistema no
+próprio pendrive de onde o Athena System deu boot, uma partição ext4 com o nome "persistence" e o arquivo
+persistence.conf com "/ union": a partir do próximo boot, tudo o que muda (Wi‑Fi, VPN, memória da Athena, programas
+instalados, atualizações) fica gravado no pendrive.
+
+Segurança: só mexe no disco de onde o sistema deu boot (/run/live/medium), só se ele for USB/cartão, só no espaço
+vazio (nunca apaga nem encolhe partição nenhuma), e só se ainda não houver persistência.
+
+  athena-persistencia estado
+  athena-persistencia criar <MB|tudo>
+
+Saída do "criar": linhas "PASSO <0-100> <texto>" e, se der errado, "ERRO <texto>".
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+MIN_MB = 1024
+
+
+def roda(cmd, entrada=None, tempo=60):
+    try:
+        r = subprocess.run(cmd, input=entrada, capture_output=True, text=True, timeout=tempo)
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    except Exception as e:  # noqa: BLE001
+        return 1, str(e)
+
+
+def passo(p, t):
+    print(f"PASSO {p} {t}", flush=True)
+
+
+def erro(t):
+    print(f"ERRO {t}", flush=True)
+    sys.exit(1)
+
+
+def lsblk(dev, cols):
+    c, s = roda(["lsblk", "-ndo", cols, dev], tempo=10)
+    return s.strip() if c == 0 else ""
+
+
+def persistente() -> bool:
+    try:
+        return any(os.path.ismount(os.path.join("/run/live/persistence", d)) for d in os.listdir("/run/live/persistence"))
+    except OSError:
+        return False
+
+
+def info() -> dict:
+    d = {"pendrive": False, "persistente": persistente(), "dispositivo": "", "modelo": "", "tamanho_gb": 0, "livre_gb": 0.0,
+         "ja_tem": False, "motivo": ""}
+    if not os.path.isdir("/run/live/medium"):
+        d["motivo"] = "o sistema não está rodando de um pendrive"
+        return d
+    c, src = roda(["findmnt", "-n", "-o", "SOURCE", "/run/live/medium"], tempo=10)
+    src = src.strip().splitlines()[0] if src.strip() else ""
+    if not src.startswith("/dev/") or src.startswith(("/dev/loop", "/dev/sr")):
+        d["motivo"] = ("o sistema foi aberto de dentro de um arquivo (Ventoy ou parecido): lá a persistência é configurada no próprio Ventoy"
+                       if src.startswith("/dev/loop") else "o sistema está rodando de um DVD ou da memória: não dá para gravar nele")
+        return d
+    pai = lsblk(src, "PKNAME")
+    disco = "/dev/" + pai if pai else src
+    tran, rm = lsblk(disco, "TRAN"), lsblk(disco, "RM")
+    if tran not in ("usb", "mmc") and rm != "1":
+        d["motivo"] = "o disco de boot não parece um pendrive: por segurança não mexo nele"
+        return d
+    d.update(pendrive=True, dispositivo=disco, modelo=(lsblk(disco, "MODEL") or "pendrive").strip()[:40])
+    c, s = roda(["sfdisk", "--json", disco], tempo=15)
+    try:
+        t = json.loads(s)["partitiontable"]
+    except (ValueError, KeyError):
+        d.update(pendrive=False, motivo="não consegui ler as partições do pendrive")
+        return d
+    setor = int(t.get("sectorsize", 512))
+    c, total = roda(["blockdev", "--getsz", disco], tempo=10)          # em setores de 512
+    total_b = int(total.strip() or 0) * 512
+    fim = max((int(p["start"]) + int(p["size"])) * setor for p in t.get("partitions", [])) if t.get("partitions") else 0
+    reserva = 34 * setor if t.get("label") == "gpt" else 0              # a cópia do GPT no fim do disco
+    livre = max(0, total_b - reserva - fim)
+    d.update(tamanho_gb=round(total_b / 1e9, 1), livre_gb=round(livre / 1e9, 1), _fim=fim, _setor=setor, _label=t.get("label"),
+             _total=total_b, _reserva=reserva, _nparts=len(t.get("partitions", [])))
+    c, s = roda(["lsblk", "-nrpo", "NAME,LABEL", disco], tempo=10)
+    d["ja_tem"] = any(ln.split(" ", 1)[1:] == ["persistence"] for ln in s.splitlines())
+    if d["ja_tem"] and not d["persistente"]:
+        d["motivo"] = "o pendrive já tem a partição de persistência: reinicie para ela entrar"
+    return d
+
+
+def criar(tam: str) -> None:
+    d = info()
+    if d["persistente"]:
+        erro("a persistência já está ligada")
+    if not d["pendrive"]:
+        erro(d["motivo"] or "não achei o pendrive")
+    if d["ja_tem"]:
+        erro(d["motivo"])
+    if d["_label"] == "dos" and d["_nparts"] >= 4:
+        erro("o pendrive já tem 4 partições: não cabe mais uma")
+    alinha = 1024 * 1024
+    inicio = -(-d["_fim"] // alinha) * alinha                             # começo alinhado em 1 MiB, depois do sistema
+    cabe = d["_total"] - d["_reserva"] - inicio
+    cabe -= cabe % alinha
+    if tam == "tudo":
+        quer = cabe
+    elif tam.isdigit():
+        quer = min(int(tam) * 1024 * 1024, cabe)
+    else:
+        erro("tamanho inválido")
+    if quer < MIN_MB * 1024 * 1024:
+        erro(f"sobra pouco espaço no pendrive ({cabe // (1024 * 1024)} MB): precisa de pelo menos 1 GB livre")
+    disco, setor = d["dispositivo"], d["_setor"]
+    passo(10, "Criando o espaço da memória no pendrive")
+    antes = set(roda(["lsblk", "-nrpo", "NAME", disco])[1].split())
+    c, s = roda(["sfdisk", "--append", "--no-reread", "--no-tell-kernel", disco],
+                entrada=f"start={inicio // setor}, size={quer // setor}, type=L\n", tempo=60)
+    if c != 0:
+        erro("não consegui criar a partição: " + s.strip().splitlines()[-1][:160] if s.strip() else "não consegui criar a partição")
+    roda(["partx", "-a", disco], tempo=20)                                # o disco está em uso: avisa o sistema só da nova
+    roda(["udevadm", "settle"], tempo=30)
+    nova = ""
+    for _ in range(20):
+        agora = set(roda(["lsblk", "-nrpo", "NAME", disco])[1].split())
+        novas = sorted(agora - antes - {disco})
+        if novas:
+            nova = novas[-1]
+            break
+        time.sleep(0.5)
+        roda(["partx", "-u", disco], tempo=20)
+    if not nova:
+        erro("a partição foi criada, mas o sistema ainda não a enxerga: reinicie e clique de novo")
+    passo(40, "Preparando o espaço (ext4)")
+    c, s = roda(["mkfs.ext4", "-F", "-q", "-L", "persistence", "-E", "lazy_itable_init=1,lazy_journal_init=1", nova], tempo=600)
+    if c != 0:
+        erro("não consegui formatar a partição nova: " + s.strip()[:160])
+    passo(85, "Gravando a configuração")
+    with tempfile.TemporaryDirectory() as m:
+        c, s = roda(["mount", nova, m], tempo=30)
+        if c != 0:
+            erro("não consegui abrir a partição nova")
+        try:
+            with open(os.path.join(m, "persistence.conf"), "w") as f:
+                f.write("/ union\n")
+        finally:
+            roda(["sync"], tempo=60)
+            roda(["umount", m], tempo=30)
+    passo(100, f"Pronto: {round(quer / 1e9, 1)} GB no pendrive. Reinicie para começar a guardar tudo")
+
+
+def main():
+    a = sys.argv[1:]
+    if os.geteuid() != 0:
+        erro("precisa rodar como root")
+    if a == ["estado"]:
+        d = info()
+        print(json.dumps({k: v for k, v in d.items() if not k.startswith("_")}))
+        return
+    if len(a) == 2 and a[0] == "criar" and re.fullmatch(r"tudo|\d{3,7}", a[1]):
+        criar(a[1])
+        return
+    print("uso: athena-persistencia estado | criar <MB|tudo>", file=sys.stderr)
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

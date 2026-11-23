@@ -48,7 +48,9 @@ case "${1:-} ${2:-}" in
     sed -i -E "s/^APT::Periodic::Unattended-Upgrade \"[0-9]+\";/APT::Periodic::Unattended-Upgrade \"$V\";/" "$ARQ"
     echo "OK" ;;
   "agora ")
-    grep -qw 'boot=live' /proc/cmdline && erro "no pendrive não precisa: cada ISO novo já vem em dia"
+    if grep -qw 'boot=live' /proc/cmdline && ! ls -A /run/live/persistence 2>/dev/null | grep -q .; then
+      erro "no pendrive sem persistência não adianta: tudo some ao desligar"
+    fi
     fonte_seguranca
     passo 5 "Procurando correções"
     if ! apt-get update -q >/tmp/athena-seguranca.log 2>&1; then

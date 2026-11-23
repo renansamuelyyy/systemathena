@@ -369,7 +369,7 @@ def seguranca() -> dict:
                 _SEG["contando"] = False
         _SEG["contando"] = True
         threading.Thread(target=conta, daemon=True).start()
-    return {"ok": True, "tem": tem, "ao_vivo": sistema.ao_vivo(), "auto": auto, "ultima": ultima, "pendentes": _SEG["cache"] if tem else [],
+    return {"ok": True, "tem": tem, "ao_vivo": not sistema.guarda(), "auto": auto, "ultima": ultima, "pendentes": _SEG["cache"] if tem else [],
             "reiniciar": os.path.exists("/run/reboot-required") or os.path.exists("/var/run/reboot-required"),
             **{k: _SEG[k] for k in ("rodando", "progresso", "texto", "erro")}}
 
@@ -401,8 +401,8 @@ def _seg_trabalho() -> None:
 
 def seguranca_acao(acao: str, on: bool | None = None) -> dict:
     if acao == "agora":
-        if sistema.ao_vivo() and not _sim():
-            return {"ok": False, "erro": "no pendrive não precisa: o Debian é atualizado a cada ISO novo"}
+        if not sistema.guarda() and not _sim():
+            return {"ok": False, "erro": "no pendrive sem persistência não adianta: tudo some ao desligar (ligue \"Guardar tudo no pendrive\")"}
         if _SEG["rodando"]:
             return {"ok": True}
         threading.Thread(target=_seg_trabalho, daemon=True).start()
