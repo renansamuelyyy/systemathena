@@ -10,7 +10,7 @@
 #
 # Saída para a tela: linhas "PASSO <0-100> <texto>" e, se der errado, "ERRO <texto>".
 set -u
-REPO="esquadrositescontato-tech/athena-os"
+REPO="popeyebrook-wq/athena-system"
 GUARDA=/var/lib/athena-os
 ANTERIOR="$GUARDA/anterior.tar.gz"
 TMP=$(mktemp -d /tmp/athena-atualizar.XXXXXX)

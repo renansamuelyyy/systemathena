@@ -15,7 +15,7 @@ strings:
     versionedName:       "Athena OS"
     shortVersionedName:  "Athena OS"
     bootloaderEntryName: "Athena OS"
-    productUrl:          "https://github.com/esquadrositescontato-tech/athena-os"
+    productUrl:          "https://github.com/popeyebrook-wq/athena-system"
     supportUrl:          ""
     knownIssuesUrl:      ""
     releaseNotesUrl:     ""
