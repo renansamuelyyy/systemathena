@@ -1700,6 +1700,19 @@ def _os_travado():
     return athena_os.bloqueado() and (jsonify({"ok": False, "erro": "bloqueado"}), 423)
 
 
+# motor do ambiente: janelas em tempo real (rotas /api/os/ambiente*, com a mesma trava das outras rotas do sistema)
+if sistema.ativo():
+    try:
+        import ambiente_rotas as _amb_rotas
+
+        def _guarda_os():
+            b, err = _os_json()
+            return err or _os_travado() or None
+
+        app.register_blueprint(_amb_rotas.criar_blueprint(athena_os.motor(), _guarda_os))
+    except Exception as _e:  # noqa: BLE001
+        print("[athena] motor das janelas indisponível:", _e, flush=True)
+
 if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
     import threading as _th
     _th.Timer(6, athena_os.aplicar_margens).start()   # barra em cima ou embaixo: margens dos apps como o Senhor deixou

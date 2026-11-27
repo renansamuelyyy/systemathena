@@ -455,8 +455,64 @@ def _ident(classe: str, titulo: str) -> tuple[str, str]:
     return (titulo.split(" — ")[0].split(" - ")[0][:30] or "App"), "app"
 
 
+# ---------------------------------------------------------------- motor do ambiente (janelas do X11 em tempo real)
+# Escuta o servidor gráfico direto (ferramentas/ambiente.py), em vez de perguntar ao wmctrl/xdotool a cada instante.
+# A lista vem de _NET_CLIENT_LIST: minimizado nunca some da barra. O caminho antigo (wmctrl) fica só de reserva.
+_MOTOR: dict = {"m": None}
+_MOTOR_LOCK = threading.Lock()
+_CHROME_FECHANDO: set[str] = set()
+
+
+def _motor_ignorar(j: dict) -> bool:
+    """Blindagem: janela comum do Chrome (Ctrl+N, nova aba solta…) não é app; some da barra e é fechada.
+    Só janelas normais chegam aqui (diálogos e transientes o motor já descarta), então o "escolher arquivo"
+    da Athena continua funcionando."""
+    cl = str(j.get("classe") or "").lower()
+    if not (cl.endswith(".google-chrome") or cl.endswith(".chromium") or cl.endswith(".chromium-browser")):
+        return False
+    wid = j.get("id")
+    if wid and wid not in _CHROME_FECHANDO:
+        _CHROME_FECHANDO.add(wid)
+        # fora do lock do motor (este callback roda dentro dele): fecha numa thread
+        threading.Thread(target=lambda: (time.sleep(0.05), motor().acao_janela("fechar", wid)), daemon=True).start()
+    return True
+
+
+def motor():
+    """O motor das janelas (um só por processo; liga na primeira chamada)."""
+    with _MOTOR_LOCK:
+        if _MOTOR["m"] is None:
+            import ambiente
+            m = ambiente.Ambiente(identificar=_ident, ignorar=_motor_ignorar)
+            m.iniciar()
+            _MOTOR["m"] = m
+        return _MOTOR["m"]
+
+
+def _janelas_motor() -> dict | None:
+    """As janelas pelo motor, no formato que a barra já usa. None = motor fora (usa a reserva)."""
+    try:
+        m = motor()
+    except Exception:  # noqa: BLE001
+        return None
+    if not m.disponivel:
+        return None
+    est = m.estado()
+    lista = []
+    for j in est["janelas"]:
+        lista.append({"id": j["id"], "classe": j["classe"], "titulo": j["titulo"], "visivel": not j["minimizada"],
+                      "ativa": j["ativa"], "cobre": j["cobre"], "nome": j["nome"], "icone": j["icone"],
+                      "app_id": j["app_id"], "minimizada": j["minimizada"], "icone_url": j["icone_url"],
+                      "urgente": j["urgente"]})
+    return {"ok": True, "janelas": lista, "frente": _CAMADA["frente"]}
+
+
 def janelas() -> dict:
     """Os apps abertos (sem a própria Athena)."""
+    if not sistema._simula():
+        pelo_motor = _janelas_motor()
+        if pelo_motor is not None:
+            return pelo_motor
     if sistema._simula():
         cheia = opcoes().get("janelas", "flutuantes") == "cheias"
         lista = [dict(j, ativa=j["id"] == _SIM_ESTADO["ativa"], cobre=cheia) for j in _SIM_JANELAS]
@@ -540,6 +596,11 @@ def janela(acao: str, wid: str) -> dict:
         if acao == "ativar":
             _SIM_ESTADO["frente"] = False
         return {"ok": True}
+    m = None if sistema._simula() else _MOTOR["m"]
+    if m is not None and m.disponivel:
+        if acao == "ativar":
+            camada(False)
+        return {"ok": bool(m.acao_janela(acao, wid).get("ok"))}
     if acao == "ativar":
         camada(False)
         c, _ = _x(["wmctrl", "-ia", wid])
