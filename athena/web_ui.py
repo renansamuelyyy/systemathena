@@ -1712,6 +1712,14 @@ if sistema.ativo():
         app.register_blueprint(_amb_rotas.criar_blueprint(athena_os.motor(), _guarda_os))
     except Exception as _e:  # noqa: BLE001
         print("[athena] motor das janelas indisponível:", _e, flush=True)
+    try:
+        import apps_rotas as _apps_rotas
+        _cat = athena_os.catalogo()
+        app.register_blueprint(_apps_rotas.criar_blueprint(
+            _cat, athena_os._CATALOGO["inst"], athena_os._CATALOGO["loja"], athena_os._CATALOGO["padrao"], _guarda_os,
+            lambda aid: athena_os.abrir_app_legado(aid.split(":", 1)[1])))
+    except Exception as _e:  # noqa: BLE001
+        print("[athena] catálogo de apps indisponível:", _e, flush=True)
 
 if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
     import threading as _th

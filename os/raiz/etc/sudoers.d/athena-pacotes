@@ -1,0 +1,8 @@
+# Regras de sudo para o Athena System — grupo sudo
+# Libera SOMENTE o ajudante de pacotes para instalar/remover apps,
+# sem senha e sem acesso a qualquer outro comando.
+# Validar com: visudo -cf /etc/sudoers.d/athena-pacotes
+
+%sudo ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-pacote deb *
+%sudo ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-pacote apt-instalar *
+%sudo ALL=(root) NOPASSWD: /usr/local/bin/athena-instalar-pacote apt-remover *

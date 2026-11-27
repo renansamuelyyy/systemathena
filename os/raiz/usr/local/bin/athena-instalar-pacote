@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""athena-instalar-pacote — ajudante ROOT da loja e do instalador de apps (via sudo -n).
+
+Uso (somente estes três, com exatamente um argumento):
+    athena-instalar-pacote deb <caminho do .deb na pasta pessoal>
+    athena-instalar-pacote apt-instalar <pacote>
+    athena-instalar-pacote apt-remover <pacote>
+
+Protocolo de saída (lido pela Athena): linhas "PASSO <n> <texto>" e, em falha, "ERRO <texto>" + código != 0.
+
+Cuidados (revisão do Claude sobre a versão do Fable):
+* O .deb é COPIADO antes de qualquer conferência, a partir de um descritor aberto com O_NOFOLLOW: trocar o
+  arquivo (ou um link) entre a checagem e a instalação não tem efeito.
+* "Está instalado?" vem do dpkg-query (estado real), nunca de texto traduzido do apt-cache.
+* A simulação da remoção lê as linhas "Remv" do apt-get -s com LC_ALL=C: se algum pacote protegido cair junto,
+  recusa. (A versão anterior procurava "remove" e nunca achava nada: a proteção não funcionava.)
+"""
+
+import fnmatch
+import os
+import pwd
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+RE_PACOTE = re.compile(r"^[a-z0-9][a-z0-9.+-]{1,62}$")
+PROTEGIDOS = "/usr/share/athena-os/pacotes-protegidos.list"
+PASTA_TEMP = "/var/cache/athena-pacotes"
+MAX_DEB = 4 * 1024 ** 3
+ENV_APT = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C", "LANG": "C", "DEBIAN_FRONTEND": "noninteractive"}
+
+
+def passo(n: int, texto: str) -> None:
+    print(f"PASSO {n} {texto}", flush=True)
+
+
+def erro(texto: str) -> "None":
+    print(f"ERRO {texto}", flush=True)
+    sys.exit(1)
+
+
+def protegidos() -> list[str]:
+    try:
+        with open(PROTEGIDOS, encoding="utf-8") as f:
+            return [l.split("#", 1)[0].strip() for l in f if l.split("#", 1)[0].strip()]
+    except OSError:
+        return []
+
+
+def eh_protegido(nome: str, lista: list[str]) -> bool:
+    return any(fnmatch.fnmatchcase(nome, p) for p in lista)
+
+
+def instalado(pacote: str) -> bool:
+    r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", pacote], capture_output=True, text=True, env=ENV_APT, timeout=20)
+    return r.returncode == 0 and r.stdout.strip().endswith(" installed")
+
+
+def tem_candidato(pacote: str) -> bool:
+    r = subprocess.run(["apt-cache", "policy", pacote], capture_output=True, text=True, env=ENV_APT, timeout=30)
+    m = re.search(r"^\s*Candidate:\s*(\S+)", r.stdout, re.M)
+    return bool(m) and m.group(1) != "(none)"
+
+
+def apt_ao_vivo(cmd: list[str], de: int, ate: int, rotulo: str) -> int:
+    """Roda o apt e traduz o andamento em PASSO de..ate (baixando, desempacotando, configurando)."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV_APT)
+    atual = de
+    for ln in p.stdout:
+        alvo = atual
+        if ln.startswith("Get:"):
+            alvo = max(atual, de + (ate - de) // 4)
+        elif ln.startswith(("Unpacking", "Preparing to unpack")):
+            alvo = max(atual, de + (ate - de) // 2)
+        elif ln.startswith("Setting up"):
+            alvo = max(atual, de + 3 * (ate - de) // 4)
+        elif ln.startswith(("Removing", "Processing triggers")):
+            alvo = max(atual, de + 2 * (ate - de) // 3)
+        if alvo != atual:
+            atual = alvo
+            passo(atual, rotulo)
+    return p.wait()
+
+
+def atualizar_lista_se_antiga() -> None:
+    try:
+        idade = time.time() - os.path.getmtime("/var/lib/apt/lists")
+    except OSError:
+        idade = 10 ** 9
+    if idade > 86400:
+        passo(10, "Atualizando a lista de programas")
+        subprocess.run(["apt-get", "update", "-q"], capture_output=True, env=ENV_APT, timeout=300)
+
+
+def casa_do_usuario() -> str:
+    usuario = os.environ.get("SUDO_USER", "")
+    if not usuario or usuario == "root":
+        erro("Precisa ser chamado pelo usuário via sudo")
+    try:
+        return os.path.realpath(pwd.getpwnam(usuario).pw_dir)
+    except KeyError:
+        erro("Usuário desconhecido")
+    return ""
+
+
+def cmd_deb(caminho: str) -> None:
+    casa = casa_do_usuario()
+    real = os.path.realpath(caminho)
+    if not real.startswith(casa + os.sep):
+        erro("O arquivo precisa estar na sua pasta pessoal")
+    try:
+        fd = os.open(real, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    except OSError:
+        erro("Não consegui abrir o arquivo")
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            erro("Não é um arquivo comum")
+        if st.st_size > MAX_DEB:
+            erro("Arquivo acima de 4 GiB")
+        os.makedirs(PASTA_TEMP, mode=0o700, exist_ok=True)
+        os.chmod(PASTA_TEMP, 0o700)
+        tmp = tempfile.mkdtemp(dir=PASTA_TEMP)
+        copia = os.path.join(tmp, "pacote.deb")
+        with os.fdopen(fd, "rb", closefd=False) as origem, open(copia, "wb") as destino:
+            shutil.copyfileobj(origem, destino, 1024 * 1024)
+    finally:
+        os.close(fd)
+    try:
+        os.chmod(copia, 0o600)
+        r = subprocess.run(["dpkg-deb", "--field", copia, "Package", "Version"], capture_output=True, text=True, env=ENV_APT, timeout=60)
+        if r.returncode != 0 or not r.stdout.strip():
+            erro("Não é um pacote .deb válido")
+        campos = dict(l.split(": ", 1) for l in r.stdout.strip().splitlines() if ": " in l)
+        nome = campos.get("Package", "pacote")
+        if not RE_PACOTE.match(nome):
+            erro("Nome de pacote inválido dentro do .deb")
+        if eh_protegido(nome, protegidos()):
+            erro(f"O pacote {nome} é uma parte vital do sistema e não pode ser trocado por aqui")
+        passo(20, f"Conferindo o pacote {nome} {campos.get('Version', '')}".strip())
+        code = apt_ao_vivo(["apt-get", "install", "-y", "--no-install-recommends", "-o", "Dpkg::Options::=--force-confold", copia],
+                           40, 90, f"Instalando {nome}")
+        if code != 0:
+            erro(f"O apt não conseguiu instalar {nome}")
+        passo(100, f"Pronto: {nome} instalado")
+    finally:
+        shutil.rmtree(os.path.dirname(copia), ignore_errors=True)
+
+
+def cmd_apt_instalar(pacote: str) -> None:
+    atualizar_lista_se_antiga()
+    if not tem_candidato(pacote):
+        erro(f"Não achei o pacote {pacote} no Debian")
+    passo(20, f"Preparando {pacote}")
+    if apt_ao_vivo(["apt-get", "install", "-y", "--no-install-recommends", pacote], 30, 95, f"Instalando {pacote}") != 0:
+        erro(f"Falha ao instalar {pacote}")
+    passo(100, f"Pronto: {pacote} instalado")
+
+
+def cmd_apt_remover(pacote: str) -> None:
+    lista = protegidos()
+    if eh_protegido(pacote, lista):
+        erro(f"{pacote} é uma parte vital do sistema e não pode ser removido")
+    if not instalado(pacote):
+        erro(f"{pacote} não está instalado")
+    passo(10, "Conferindo o que sairia junto")
+    sim = subprocess.run(["apt-get", "-s", "remove", pacote], capture_output=True, text=True, env=ENV_APT, timeout=120)
+    if sim.returncode != 0:
+        erro("O apt recusou a remoção")
+    sairiam = re.findall(r"^Remv (\S+)", sim.stdout, re.M)
+    vitais = sorted({s for s in sairiam if eh_protegido(s.split(":")[0], lista)})
+    if vitais:
+        erro("Remover isso levaria junto partes vitais do sistema: " + ", ".join(vitais[:8]))
+    passo(20, f"Removendo {pacote}")
+    if apt_ao_vivo(["apt-get", "remove", "-y", pacote], 30, 95, f"Removendo {pacote}") != 0:
+        erro(f"Falha ao remover {pacote}")
+    passo(100, f"Pronto: {pacote} removido")
+
+
+def main() -> None:
+    if os.geteuid() != 0:
+        erro("Precisa rodar como root (sudo -n)")
+    if len(sys.argv) != 3:
+        erro("Uso: athena-instalar-pacote deb|apt-instalar|apt-remover <argumento>")
+    sub, arg = sys.argv[1], sys.argv[2]
+    if sub == "deb":
+        cmd_deb(arg)
+    elif sub in ("apt-instalar", "apt-remover"):
+        if not RE_PACOTE.match(arg):
+            erro("Nome de pacote inválido")
+        (cmd_apt_instalar if sub == "apt-instalar" else cmd_apt_remover)(arg)
+    else:
+        erro("Subcomando inválido")
+
+
+if __name__ == "__main__":
+    main()

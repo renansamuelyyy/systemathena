@@ -256,7 +256,10 @@ const Shell = (() => {
       + (meus.length ? `<div class="osg-sep">Seus programas</div>` + meus.map(a => `<button type="button" class="osg-i osg-x" data-id="${h(a.id)}"><span class="osg-ic osg-img">`
         + (a.icone ? `<img src="/api/os/icone?id=${encodeURIComponent(a.id)}" alt="" draggable="false" loading="lazy">` : IC.app)
         + `</span><b>${h(a.nome)}</b>${a.novo ? '<em class="osg-novo">novo</em>' : ''}</button>`).join('') : '');
-    $('.osg-apps', grade).querySelectorAll('.osg-img img').forEach(im => im.onerror = () => { im.parentElement.innerHTML = IC.app; });
+    // sem ícone próprio (ou ícone quebrado): o Tor baixado ganha o ícone do Tor da Athena, os outros o genérico
+    const icReserva = (id) => /tor-?browser/i.test(id) ? IC.tor : IC.app;
+    $('.osg-apps', grade).querySelectorAll('.osg-img img').forEach(im => im.onerror = () => { const b = im.closest('.osg-i'); im.parentElement.innerHTML = icReserva(b ? b.dataset.id : ''); });
+    $('.osg-apps', grade).querySelectorAll('.osg-x .osg-img').forEach(sp => { if (!sp.querySelector('img') && /tor-?browser/i.test(sp.closest('.osg-i').dataset.id)) sp.innerHTML = IC.tor; });
     $('.osg-nada', grade).hidden = !!(lista.length + meus.length);
     grade.querySelectorAll('.osg-x').forEach(b => b.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); menuPrograma(b, e.clientX, e.clientY); });
     grade.querySelectorAll('.osg-i').forEach(b => b.onclick = () => {

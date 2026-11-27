@@ -632,7 +632,92 @@ def camada(frente: bool) -> dict:
     return {"ok": True, "frente": frente}
 
 
+# ---------------------------------------------------------------- catálogo de apps (peça 02)
+# Índice de apps (.desktop, Flatpak, AppImage, baixados), app ÚNICO (clicar num app aberto traz a janela dele),
+# fixados, busca, loja e "Abrir com". Os apps da própria Athena (APPS) entram como "embutidos": quem os abre
+# continua sendo abrir_app_legado (camada, reserva, VS Code sob demanda); o catálogo decide focar ou abrir.
+_CATALOGO: dict = {"c": None, "inst": None, "loja": None, "padrao": None}
+_CLASSES_EMBUTIDOS = {"navegador": ["firefox-esr", "firefox"], "arquivos": ["thunar"], "terminal": ["lxterminal"],
+                      "codigo": ["code"], "notas": ["mousepad"], "som": ["pavucontrol"], "tor": ["tor browser"]}
+# "fotos" e "wifi" abrem programas que já têm outro dono (Thunar, terminal): sem classe, nunca "focam" o app errado
+
+
+def _janelas_para_catalogo() -> list[dict]:
+    m = _MOTOR["m"]
+    if m is None or not m.disponivel:
+        return []
+    out = []
+    for j in m.janelas():
+        res_name, _, res_class = j["classe"].partition(".")
+        out.append({**j, "res_name": res_name, "res_class": res_class or res_name})
+    return out
+
+
+def catalogo():
+    """O catálogo (um por processo). None fora do sistema."""
+    if _CATALOGO["c"] is None:
+        with _MOTOR_LOCK:
+            if _CATALOGO["c"] is None:
+                import catalogo as _cat
+                import instalador_apps as _inst
+                import loja as _loja
+                import apps_padrao as _padrao
+                emb = [{"id": "athena:" + k, "nome": a["nome"], "icone_chave": k, "argv": None,
+                        "classes": _CLASSES_EMBUTIDOS.get(k, [])} for k, a in APPS.items()]
+                # as mesmas ferramentas internas de antes, mas SEM esconder o Tor Browser (nem o baixado, que o
+                # instalador grava como athena-torbrowser.desktop)
+                ocultar = re.compile(_FORA_GRADE.pattern.replace("torbrowser|tor-browser|", "").replace("^(athena|", "^(athena(?!-torbrowser)|"), re.I)
+                c = _cat.Catalogo(embutidos=emb, janelas=_janelas_para_catalogo,
+                                  ativar_janela=lambda wid: bool(janela("ativar", wid).get("ok")),
+                                  ocultar=ocultar)
+                c.iniciar()
+                _CATALOGO["inst"] = _inst.InstaladorApps(c)
+                _CATALOGO["loja"] = _loja.Loja(c)
+                _CATALOGO["padrao"] = _padrao.AppsPadrao(c)
+                _CATALOGO["c"] = c
+                m = _MOTOR["m"]
+                if m is not None:      # a cada mudança de janela o catálogo reavalia "abrindo/pronto"
+                    def _ponte():
+                        fila = m.assinar()
+                        while True:
+                            try:
+                                fila.get()
+                                c.janelas_mudaram()
+                            except Exception:  # noqa: BLE001
+                                time.sleep(1)
+                    threading.Thread(target=_ponte, daemon=True, name="athena-catalogo-janelas").start()
+    return _CATALOGO["c"]
+
+
+def _cat_ok():
+    if sistema._simula():
+        return None
+    try:
+        return catalogo()
+    except Exception as e:  # noqa: BLE001
+        print("[athena] catálogo de apps indisponível:", e, flush=True)
+        return None
+
+
 def abrir_app(chave: str) -> dict:
+    """Abre um app da grade/dock: pelo catálogo (app único) quando possível; senão, do jeito antigo."""
+    c = _cat_ok()
+    if c is None or chave == "instalar":
+        return abrir_app_legado(chave)
+    if str(chave or "").startswith("x:"):
+        r = c.abrir(str(chave)[2:])
+    else:
+        alvo = "athena:" + str(chave or "")
+        if chave == "tor":   # Tor Browser baixado pelo Senhor vale mais que o torbrowser-launcher
+            baixado = next((a for a, v in c.apps.items() if v.get("origem") == "baixado" and "tor" in a), None)
+            alvo = baixado or alvo
+        r = c.abrir(alvo, abrir_embutido=lambda aid: abrir_app_legado(aid.split(":", 1)[1]))
+    if r.get("ok") and r.get("feito") in ("abriu", "aguardando", "focou"):
+        camada(False)
+    return {**r, "nome": next((a.get("nome") for k, a in c.apps.items() if k in (str(chave)[2:], "athena:" + str(chave))), r.get("nome", ""))}
+
+
+def abrir_app_legado(chave: str) -> dict:
     if str(chave or "").startswith("x:"):
         return abrir_extra(str(chave))
     app = APPS.get(str(chave or ""))
@@ -725,6 +810,12 @@ def _le_desktop(caminho: str) -> dict | None:
 
 def apps_extras(forcar: bool = False) -> list[dict]:
     """Programas instalados que têm atalho (.desktop): nome em português quando houver, ícone, se é novo (3 dias)."""
+    c = _cat_ok()
+    if c is not None:
+        lista = [{"id": "x:" + k, "nome": (v.get("nome") or k)[:40], "icone": True, "novo": bool(v.get("novo"))}
+                 for k, v in c.apps.items() if not k.startswith("athena:")]
+        lista.sort(key=lambda a: (not a["novo"], a["nome"].lower()))
+        return lista
     if sistema._simula():
         return [{"id": "x:opera.desktop", "nome": "Opera", "icone": True, "novo": True},
                 {"id": "x:discord.desktop", "nome": "Discord", "icone": True, "novo": False}]
@@ -777,6 +868,10 @@ _TAM_ICONE = ["scalable", "128x128", "96x96", "64x64", "256x256", "512x512", "48
 
 def icone_extra(aid: str) -> str | None:
     """Caminho do ícone do programa (só de pastas de ícones conhecidas; nunca um caminho qualquer vindo de fora)."""
+    c = _cat_ok()
+    if c is not None and str(aid).startswith("x:"):
+        r = c.icone_arquivo(str(aid)[2:])
+        return r[0] if r else None
     apps_extras()
     info = _EXTRAS["mapa"].get(aid)
     if not info or not info["icone"]:

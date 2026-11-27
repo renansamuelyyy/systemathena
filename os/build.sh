@@ -48,7 +48,7 @@ cp -a "$AQUI/os/calamares" config/includes.chroot/usr/share/athena-os/
 rm -rf config/includes.chroot/usr/share/athena/{.env,dados,.venv}
 find config/includes.chroot -name '__pycache__' -prune -exec rm -rf {} +
 if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env no sistema"; exit 1; fi
-chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps
+chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps config/includes.chroot/etc/sudoers.d/athena-pacotes
 # ferramentas do Linux (instaladas uma a uma pelo gancho 0150, sem derrubar a montagem se faltar alguma)
 grep -v '^\s*#' "$AQUI/os/pacotes-extras.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/includes.chroot/usr/share/athena-os/pacotes-extras.list
 # versão (Configurações → Geral; o botão Atualizar compara com a última do GitHub)

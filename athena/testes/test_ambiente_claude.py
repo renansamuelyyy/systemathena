@@ -36,6 +36,7 @@ class _XSetWindowAttributes(ctypes.Structure):
 
 
 X.XUnmapWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+X.XDestroyWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
 X.XChangeWindowAttributes.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.POINTER(_XSetWindowAttributes)]
 CWOverrideRedirect = 1 << 9
 MOLDURA = (4, 4, 24, 4)   # esquerda, direita, cima, baixo
@@ -82,8 +83,10 @@ class WMComMoldura:
         while not self._parar.is_set():
             try:
                 ev = self.d.proximo_evento(0.1)
-            except x11.ErroX11:
+            except x11.ConexaoPerdida:
                 return
+            except x11.ErroX11:
+                continue        # erro assíncrono de uma janela que já morreu: um WM de verdade segue em frente
             if ev is None:
                 continue
             try:
@@ -97,6 +100,7 @@ class WMComMoldura:
             l, r, t, b = MOLDURA
             f = self.d.criar_janela_simples(0, 0, 10, 10)
             self.molduras[c] = f
+            self.d.selecionar_eventos(f, x11.SubstructureNotifyMask)   # o DestroyNotify do cliente chega pela moldura
             X.XReparentWindow(self.d._ptr, c, f, l, t)
             self.d.mudar_propriedade(c, "_NET_FRAME_EXTENTS", x11.XA_CARDINAL, 32, list(MOLDURA))
             self.d.mudar_propriedade(c, "_NET_WM_WINDOW_TYPE", x11.XA_ATOM, 32, [self.d.atom("_NET_WM_WINDOW_TYPE_NORMAL")])
@@ -104,6 +108,15 @@ class WMComMoldura:
             self.d.mapear_e_elevar(f)       # a MOLDURA é mapeada na raiz (é ela que gera MapNotify na raiz)
             self.d.mapear_e_elevar(c)
             self.clientes.append(c)
+            self._publicar()
+        elif ev.tipo == "destroy" and ev.janela in self.molduras:
+            # o programa fechou (ou morreu): tira da lista e desfaz a moldura, como o xfwm4
+            f = self.molduras.pop(ev.janela)
+            if ev.janela in self.clientes:
+                self.clientes.remove(ev.janela)
+            if self.ativa == ev.janela:
+                self.ativa = self.clientes[-1] if self.clientes else 0
+            X.XDestroyWindow(self.d._ptr, f)
             self._publicar()
         elif ev.tipo == "client_message" and ev.message_type == self.d.atom("_NET_MOVERESIZE_WINDOW"):
             fl, x, y, w, h = ev.dados
@@ -295,3 +308,18 @@ def test_minimizar_com_moldura_continua_na_barra_e_volta(com_moldura):
     assert [x["id"] for x in motor.janelas()] == [wid]          # continua na barra
     assert motor.acao_janela("ativar", wid)["ok"]
     assert _esperar(lambda: motor.janelas()[0]["minimizada"] is False and motor.estado()["ativa"] == wid)
+
+
+def test_programa_morre_e_outro_abre_o_motor_acompanha(com_moldura):
+    """Um programa que morre (kill) some da barra, e o próximo que abrir aparece normalmente."""
+    wm, app, motor = com_moldura
+    outro = x11.Display.abrir()          # o "programa" é uma conexão própria: fechar = o programa sair
+    j = outro.criar_janela_simples(10, 10, 300, 200)
+    outro.mudar_propriedade(j, "WM_CLASS", x11.XA_STRING, 8, b"Thunar\0Thunar\0")
+    outro.mapear_e_elevar(j)
+    outro.sincronizar()
+    assert _esperar(lambda: len(motor.janelas()) == 1)
+    outro.fechar()
+    assert _esperar(lambda: motor.janelas() == []), motor.janelas()
+    k = _abrir(app)
+    assert _esperar(lambda: [x["id"] for x in motor.janelas()] == [f"0x{k:08x}"]), motor.janelas()

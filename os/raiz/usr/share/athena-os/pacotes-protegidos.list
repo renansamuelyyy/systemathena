@@ -1,0 +1,79 @@
+# Pacotes protegidos — a loja NUNCA remove estes pacotes.
+# Cada linha é um nome ou glob (fnmatch) de pacote Debian.
+# A verificação usa apt-get -s remove para confirmar que nenhum
+# pacote protegido será removido como dependência.
+
+# Núcleo do sistema
+base-files
+bash
+coreutils
+dpkg
+apt
+sudo
+
+# Sistema init e dispositivos
+systemd*
+udev
+libc6
+linux-image-*
+
+# Servidor gráfico e X11
+xserver-xorg*
+xinit
+lightdm*
+xfwm4
+picom
+
+# Gerenciador de janelas e compositor
+xfce4*
+xfconf
+
+# Rede
+network-manager*
+wpasupplicant
+nftables
+wireguard-tools
+iproute2
+
+# Áudio
+pipewire*
+wireplumber
+pulseaudio*
+libspa*
+
+# Navegador padrão
+google-chrome-stable
+chrome*
+
+# Python (o sistema roda em Python)
+python3
+python3.*
+
+# D-Bus e políticas
+dbus*
+policykit-1
+polkitd
+
+# Boot
+grub*
+shim-signed
+live-boot*
+live-config*
+calamares*
+
+# Fontes essenciais
+fonts-noto-core
+
+# Outros vitais
+procps
+psmisc
+locales
+tzdata
+ca-certificates
+gnupg
+dirmngr
+cryptsetup
+keyboard-configuration
+console-setup
+lsb-release
+popularity-contest
