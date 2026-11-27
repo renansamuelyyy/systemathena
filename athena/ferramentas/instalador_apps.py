@@ -186,6 +186,44 @@ class InstaladorApps:
 
         return {"tipo": tipo, "nome_sugerido": nome_sugerido, "tamanho": tamanho}
 
+    # arquivos que já viraram app: não voltam para a lista de "baixados para instalar" (o arquivo continua em Downloads)
+    @property
+    def _ARQ_INSTALADOS(self) -> str:   # calculado na hora (o HOME dos testes muda depois do import)
+        return os.path.expanduser("~/.local/share/athena/instalados-de-arquivo.json")
+
+    def _ler_instalados(self) -> dict:
+        try:
+            with open(self._ARQ_INSTALADOS, encoding="utf-8") as fh:
+                d = json.load(fh)
+            return d if isinstance(d, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    @staticmethod
+    def _marca_arquivo(caminho: str) -> list | None:
+        try:
+            st = os.stat(caminho)
+            return [st.st_size, int(st.st_mtime)]
+        except OSError:
+            return None
+
+    def _lembrar_instalado(self, caminho: str) -> None:
+        marca = self._marca_arquivo(caminho)
+        if marca is None:
+            return
+        d = self._ler_instalados()
+        d[os.path.realpath(caminho)] = marca
+        if len(d) > 300:                       # só os mais recentes importam
+            d = dict(list(d.items())[-300:])
+        try:
+            os.makedirs(os.path.dirname(self._ARQ_INSTALADOS), exist_ok=True)
+            tmp = self._ARQ_INSTALADOS + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            os.replace(tmp, self._ARQ_INSTALADOS)
+        except OSError:
+            logger.warning("não consegui guardar a lista de arquivos instalados")
+
     def arquivos_instalaveis(self) -> list[dict]:
         pastas = [
             os.path.expanduser("~/Downloads"),
@@ -194,6 +232,7 @@ class InstaladorApps:
             os.path.expanduser("~/Desktop"),
         ]
         resultados = []
+        ja = self._ler_instalados()
         for pasta in pastas:
             if not os.path.isdir(pasta):
                 continue
@@ -205,6 +244,8 @@ class InstaladorApps:
                 caminho = os.path.join(pasta, arq)
                 if not os.path.isfile(caminho):
                     continue
+                if ja.get(os.path.realpath(caminho)) == self._marca_arquivo(caminho):
+                    continue          # este mesmo arquivo já foi instalado
                 info = self.detectar(caminho)
                 if info.get("tipo"):
                     info["caminho"] = caminho
@@ -346,6 +387,8 @@ class InstaladorApps:
             self._atualizar_job(job_id, estado="erro", texto=amigavel)
         finally:
             self._atualizar_job(job_id, fim=time.time())
+            if (self.job(job_id) or {}).get("estado") == "ok":
+                self._lembrar_instalado(caminho)
             with self._jobs_ativos_lock:
                 self._jobs_ativos.pop(caminho, None)
 

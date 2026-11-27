@@ -162,8 +162,41 @@ def test_tor_baixado_instala_e_aparece_sozinho(ambiente):
         assert c.apps["athena-torbrowser.desktop"]["origem"] == "baixado"
         # e a janela do Tor passa a ser desse app (o baixado vale mais que o embutido)
         assert c.app_da_janela(_jan("0x9", "Navigator", "Tor Browser")) == "athena-torbrowser.desktop"
+        # o arquivo já instalado sai da lista de "baixados para instalar", mesmo depois de reiniciar
+        assert not any("tor-browser" in (a.get("nome_sugerido") or "") for a in inst.arquivos_instalaveis())
+        inst2 = InstaladorApps(c, pasta_apps=str(casa / "Aplicativos"))
+        assert not any("tor-browser" in (a.get("nome_sugerido") or "") for a in inst2.arquivos_instalaveis())
+        # baixou de novo (outro arquivo com o mesmo nome): volta para a lista
+        arq.write_bytes(arq.read_bytes() + b"\0" * 16)
+        assert any("tor-browser" in (a.get("nome_sugerido") or "") for a in inst2.arquivos_instalaveis())
     finally:
         c.parar()
+
+
+def test_rota_instalar_so_aceita_arquivo_da_pasta_pessoal(ambiente, tmp_path):
+    casa, sistema = ambiente
+    from flask import Flask
+    from ferramentas import apps_rotas
+    from ferramentas.instalador_apps import InstaladorApps
+    c = _novo_catalogo(casa, sistema, [], [], [])
+    inst = InstaladorApps(c, pasta_apps=str(casa / "Aplicativos"))
+    pedidos = []
+    inst.instalar = lambda caminho: pedidos.append(caminho) or "job1"
+    app = Flask(__name__)
+    app.register_blueprint(apps_rotas.criar_blueprint(c, inst, None, None, lambda: None, lambda aid: {"ok": True}))
+    cli = app.test_client()
+    fora = tmp_path / "fora.deb"; fora.write_bytes(b"!<arch>\n")
+    (casa / "Downloads/atalho.deb").symlink_to(fora)          # atalho dentro de Downloads apontando para fora
+    for caminho in ("/etc/passwd", str(fora), str(casa / "Downloads/../../fora.deb"), str(casa / "Downloads/atalho.deb"),
+                    str(casa / "Downloads/nao-existe.deb"), "rel\0ativo"):
+        r = cli.post("/api/os/apps/instalar", json={"caminho": caminho})
+        assert r.get_json()["ok"] is False, caminho
+    dentro = casa / "Downloads/bom.deb"; dentro.write_bytes(b"!<arch>\n")
+    r = cli.post("/api/os/apps/instalar", json={"caminho": str(dentro)})
+    assert r.get_json() == {"ok": True, "job": "job1"} and pedidos == [str(dentro)]
+    # rotas no lugar certo (sem prefixo somado) e sem campos internos nas respostas
+    regras = {r.rule for r in app.url_map.iter_rules()}
+    assert {"/api/os/apps/instalaveis", "/api/os/loja/tarefas", "/api/os/apps/padrao"} <= regras and not any(r.startswith("/api/os/apps/api/") for r in regras), regras
 
 
 def test_tar_malicioso_nao_escapa(ambiente):

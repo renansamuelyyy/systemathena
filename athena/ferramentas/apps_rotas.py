@@ -213,10 +213,15 @@ def criar_blueprint(
         except Exception:
             return _erro("JSON inválido")
         caminho = dados.get("caminho", "")
-        if not isinstance(caminho, str) or len(caminho) > 4096:
+        if not isinstance(caminho, str) or len(caminho) > 4096 or "\0" in caminho:
             return _erro("caminho inválido")
+        # só arquivos da pasta do usuário (Downloads, Área de Trabalho...): nada de /etc, /proc ou de outro usuário
+        casa = os.path.realpath(os.path.expanduser("~"))
+        real = os.path.realpath(caminho)
+        if os.path.commonpath([casa, real]) != casa or not os.path.isfile(real):
+            return _erro("só instalo arquivos da sua pasta pessoal")
         try:
-            job_id = instalador.instalar(caminho)
+            job_id = instalador.instalar(real)
             return jsonify({"ok": True, "job": job_id})
         except ValueError as e:
             return _erro(str(e))

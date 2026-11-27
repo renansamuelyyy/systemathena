@@ -246,6 +246,33 @@ const Shell = (() => {
   let apps = [], extras = [];   // extras: programas que o Senhor instalou (Opera, Discord, Steam…), com o ícone de cada um
   const leApps = (novo) => api('/api/os/app' + (novo ? '?novo=1' : '')).then(r => { apps = (r && r.apps) || apps; extras = (r && r.extras) || extras; });
   leApps();
+  // arquivos baixados que viram app (Tor .tar.xz, .deb, AppImage, flatpakref): aparecem na grade com "Instalar"
+  let baixados = [];
+  const instalando = {};      // caminho → { estado, progresso, texto }
+  const leBaixados = () => api('/api/os/apps/instalaveis').then(r => { baixados = (r && r.ok && r.apps) || []; });
+  const nomeBonito = (n) => /tor-?browser/i.test(n) ? 'Tor Browser'
+    : (n.replace(/[-_.](linux|x86[-_]?64|amd64|x64|i[36]86|arm64|aarch64|setup|installer|portable|stable)\b/gi, '')
+        .replace(/[-_.]v?\d+(\.\d+)*.*$/, '').replace(/[-_]+/g, ' ').trim() || n).replace(/^./, c => c.toUpperCase());
+  const TIPO_TXT = { deb: 'pacote .deb', appimage: 'AppImage', flatpakref: 'Flathub', zip: '.zip' };
+  function instalaBaixado(caminho) {
+    if (instalando[caminho] && instalando[caminho].estado === 'rodando') return;
+    instalando[caminho] = { estado: 'rodando', progresso: 2, texto: 'Começando…' };
+    repinta();
+    api('/api/os/apps/instalar', { caminho }).then(r => {
+      if (!r || !r.ok) { instalando[caminho] = { estado: 'erro', texto: (r && r.erro) || 'Não consegui começar' }; return repinta(); }
+      const vigia = setInterval(async () => {
+        const j = await api('/api/os/apps/instalacao/' + encodeURIComponent(r.job));
+        if (!j || j.ok === false) return;
+        instalando[caminho] = { estado: j.estado, progresso: j.progresso || 0, texto: j.texto || '' };
+        if (j.estado !== 'rodando') {
+          clearInterval(vigia);
+          if (j.estado === 'ok') { await leApps(true); await leBaixados(); setTimeout(() => { delete instalando[caminho]; repinta(); }, 2500); }
+        }
+        repinta();
+      }, 600);
+    });
+  }
+  const repinta = () => { if (grade.classList.contains('on')) pintaGrade($('input', grade).value); };
   function pintaGrade(filtro) {
     const sem = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const f = sem(filtro || '');
@@ -255,14 +282,35 @@ const Shell = (() => {
     $('.osg-apps', grade).innerHTML = lista.map(a => `<button type="button" class="osg-i" data-id="${h(a.id)}"><span class="osg-ic">${IC[a.id] || IC.app}</span><b>${h(a.nome)}</b></button>`).join('')
       + (meus.length ? `<div class="osg-sep">Seus programas</div>` + meus.map(a => `<button type="button" class="osg-i osg-x" data-id="${h(a.id)}"><span class="osg-ic osg-img">`
         + (a.icone ? `<img src="/api/os/icone?id=${encodeURIComponent(a.id)}" alt="" draggable="false" loading="lazy">` : IC.app)
-        + `</span><b>${h(a.nome)}</b>${a.novo ? '<em class="osg-novo">novo</em>' : ''}</button>`).join('') : '');
+        + `</span><b>${h(a.nome)}</b>${a.novo ? '<em class="osg-novo">novo</em>' : ''}</button>`).join('') : '')
+      + (() => {
+        const bx = baixados.filter(a => !f || sem(nomeBonito(a.nome_sugerido || '')).includes(f) || sem(a.nome_sugerido || '').includes(f));
+        // os que terminaram de instalar continuam um instante (com "Instalado") mesmo já fora da lista
+        Object.keys(instalando).forEach(c => { if (!bx.some(a => a.caminho === c)) bx.push({ caminho: c, nome_sugerido: c.split('/').pop(), tipo: '' }); });
+        if (!bx.length) return '';
+        return `<div class="osg-sep">Baixados · prontos para instalar</div>` + bx.map(a => {
+          const st = instalando[a.caminho], nome = nomeBonito(a.nome_sugerido || '');
+          const ic = /tor/i.test(nome) ? IC.tor : IC.app;
+          const rodape = !st ? `<span class="osg-bx-b">Instalar</span>`
+            : st.estado === 'rodando' ? `<span class="osg-bx-barra"><i style="transform:scaleX(${Math.max(.04, Math.min(1, (st.progresso || 0) / 100))})"></i></span>`
+            : st.estado === 'ok' ? `<span class="osg-bx-ok">Instalado</span>` : `<span class="osg-bx-erro" title="${h(st.texto)}">Não deu · tentar</span>`;
+          return `<button type="button" class="osg-i osg-bx${st ? ' ' + st.estado : ''}" data-caminho="${h(a.caminho)}" title="${h(st ? st.texto : a.caminho)}">`
+            + `<span class="osg-ic osg-img${/tor/i.test(nome) ? ' tor' : ''}">${ic}</span><b>${h(nome)}</b>`
+            + `<small>${h(TIPO_TXT[a.tipo] || (a.tipo ? '.' + a.tipo : ''))}</small>${rodape}</button>`;
+        }).join('');
+      })();
     // sem ícone próprio (ou ícone quebrado): o Tor baixado ganha o ícone do Tor da Athena, os outros o genérico
     const icReserva = (id) => /tor-?browser/i.test(id) ? IC.tor : IC.app;
     $('.osg-apps', grade).querySelectorAll('.osg-img img').forEach(im => im.onerror = () => { const b = im.closest('.osg-i'); im.parentElement.innerHTML = icReserva(b ? b.dataset.id : ''); });
     $('.osg-apps', grade).querySelectorAll('.osg-x .osg-img').forEach(sp => { if (!sp.querySelector('img') && /tor-?browser/i.test(sp.closest('.osg-i').dataset.id)) sp.innerHTML = IC.tor; });
-    $('.osg-nada', grade).hidden = !!(lista.length + meus.length);
+    $('.osg-nada', grade).hidden = !!(lista.length + meus.length + grade.querySelectorAll('.osg-bx').length);
+    grade.querySelectorAll('.osg-bx').forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      const st = instalando[b.dataset.caminho];
+      if (!st || st.estado === 'erro') instalaBaixado(b.dataset.caminho);
+    });
     grade.querySelectorAll('.osg-x').forEach(b => b.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); menuPrograma(b, e.clientX, e.clientY); });
-    grade.querySelectorAll('.osg-i').forEach(b => b.onclick = () => {
+    grade.querySelectorAll('.osg-i:not(.osg-bx)').forEach(b => b.onclick = () => {
       const g = GRADE.find(x => x.id === b.dataset.id);
       if (g && g.f) { fechaGrade(false); try { g.f(); } catch (e) { logLine('err', b.textContent + ': ' + e.message); } return; }
       fechaGrade(true); abreApp(b.dataset.id);
@@ -286,7 +334,7 @@ const Shell = (() => {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuP.classList.contains('on')) { e.stopPropagation(); fechaMenuP(); } }, true);
   function abreGrade() {
     if (grade.classList.contains('on')) return fechaGrade(false);
-    pintaGrade(''); leApps(true).then(() => { if (grade.classList.contains('on') && !$('input', grade).value) pintaGrade(''); });
+    pintaGrade(''); Promise.all([leApps(true), leBaixados()]).then(() => { if (grade.classList.contains('on') && !$('input', grade).value) pintaGrade(''); });
     grade.classList.add('on'); $('.osd-grade', dock).classList.add('on'); overlay(true);
     const i = $('input', grade); i.value = ''; setTimeout(() => i.focus(), 60);
   }
