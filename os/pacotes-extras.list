@@ -32,3 +32,5 @@ wireguard-tools nftables
 fdisk
 # setinha branca e preta (Configurações → Geral → Mouse e touchpad)
 dmz-cursor-theme
+# hora certa pela internet (o relógio do PC costuma vir no horário local do Windows)
+systemd-timesyncd

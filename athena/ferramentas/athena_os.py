@@ -424,7 +424,8 @@ NOMES_CLASSE = [  # classe da janela → nome e ícone na barra (as ferramentas 
     (r"^thunar|^pcmanfm", "Arquivos", "arquivos"), (r"^ristretto", "Imagens", "fotos"), (r"^mpv", "Vídeo", "musica"),
     (r"^gdebi", "Instalar programa", "instalar"), (r"^xarchiver", "Compactados", "arquivos"),
     (r"screenshooter", "Print da tela", "fotos"),
-    (r"firefox|navigator", "Firefox", "navegador"), (r"tor browser", "Tor Browser", "tor"),
+    # o Tor Browser é um Firefox por dentro (classe "Navigator.Tor Browser"): precisa vir antes do Firefox
+    (r"tor browser|torbrowser", "Tor Browser", "tor"), (r"firefox|navigator", "Firefox", "navegador"),
     (r"athenaarquivos", "Arquivos", "arquivos"), (r"\bcode\b|visual studio code", "Código", "codigo"),
     (r"lxterminal", "Terminal", "terminal"),
     (r"mousepad", "Bloco de notas", "notas"), (r"pavucontrol", "Som", "som"),

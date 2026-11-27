@@ -13,4 +13,5 @@ for f in athena-seguranca athena-desinstalar athena-energia athena-vpn athena-pe
 systemctl enable athena-vpn-trava.service 2>/dev/null || true
 # o Bluetooth liga junto com o sistema (o Senhor liga/desliga pelo painel)
 systemctl enable bluetooth.service 2>/dev/null || true
+systemctl enable systemd-timesyncd.service 2>/dev/null || true   # hora certa pela internet
 exit 0
