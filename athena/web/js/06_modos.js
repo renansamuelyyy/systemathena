@@ -60,9 +60,6 @@ const athenaSphere = (function initSphere() {
   escalaSistema(); window.addEventListener('resize', escalaSistema);
   const FALA_R = 0.14;                           // quanto a esfera cresce no pico da voz (14% do raio, mais as ondas)
   const dpr = window.devicePixelRatio || 1;
-  // Athena System com zoom menor (Normal 88%, Menor 77%): cada ponto ficaria menor na tela e a esfera pareceria vazia.
-  // Os pontos e as linhas crescem na mesma proporção, e a esfera mantém o mesmo "peso" de qualquer zoom.
-  const PIXK = (document.body.dataset.sistema === '1' && dpr < 1) ? Math.min(1.35, 1 / dpr) : 1;
   canvas.width = size * dpr; canvas.height = size * dpr;
   canvas.style.width = size + 'px'; canvas.style.height = size + 'px';
   ctx.scale(dpr, dpr);
@@ -302,7 +299,7 @@ const athenaSphere = (function initSphere() {
   let quakesO = null, quakesW = 0;
   // modo apresentação (Cérebro Athena): o globo cresce e vai para o centro; a camada holográfica desenha por cima
   let asleep = false;
-  let presentO = null, presentW = 0, camZoom = 1, camZoomT = 1, overlayFn = null, dotK = PIXK;
+  let presentO = null, presentW = 0, camZoom = 1, camZoomT = 1, overlayFn = null, dotK = 1;
   const viewO = { cx: 0, cy: 0, RR: R, rotY: 0, rotX: 0 };   // onde a esfera está desenhada (o holograma 3D nasce dela)
   function setCanvasSize(n) {
     if (n === size) return;
@@ -353,7 +350,7 @@ const athenaSphere = (function initSphere() {
     camZoom += (camZoomT - camZoom) * Math.min(1, dt * 1.8);
     const zt = saver ? (innerHeight < 820 ? 1.24 : 1.5) * (SPHERE * 0.37) / R : presentO ? presentO.zoom * camZoom : 1;   // descanso: mesmo tamanho de sempre
     zoom += (zt - zoom) * Math.min(1, dt * (presentO ? 2.2 : 3));
-    dotK = (1 + Math.max(0, Math.min(1.6, zoom - 1)) * 0.32) * PIXK;
+    dotK = 1 + Math.max(0, Math.min(1.6, zoom - 1)) * 0.32;
     if (!presentO && presentW < 0.01 && size !== BASE && Math.abs(zoom - 1) < 0.02) setCanvasSize(BASE);
     const beatPh = (clock * BPM / 60) % 1, kick = Math.pow(1 - beatPh, 5) * partyW;   // batida "bate" e some
     partyHue = (partyHue + dt * 70) % 360;
