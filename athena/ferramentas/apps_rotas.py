@@ -181,7 +181,8 @@ def criar_blueprint(
             svg = catalogo.icone_svg_reserva(app_id)
             return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
-        caminho_icone, mime = catalogo.icone_arquivo(app_id)
+        # sem ícone no tema (ex.: embutidos da Athena) icone_arquivo devolve None (revisão: antes dava erro 500)
+        caminho_icone, mime = catalogo.icone_arquivo(app_id) or (None, None)
         if caminho_icone and os.path.isfile(caminho_icone):
             try:
                 dados = Path(caminho_icone).read_bytes()
