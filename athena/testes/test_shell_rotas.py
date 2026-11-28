@@ -62,3 +62,28 @@ def test_sistema_tem_os_campos(cli):
     assert d["ok"] and d["nome"] == "Athena System" and d["versao"] == "v54"
     for k in ("kernel", "cpu", "ram_total", "disco_total", "usuario"):
         assert d.get(k), k
+
+
+def test_status_acao_e_athena(tmp_path, monkeypatch):
+    monkeypatch.setenv("ATHENA_OS_DIR", str(tmp_path))
+    import importlib
+    import shell_rotas as sr
+    importlib.reload(sr)
+    from flask import Flask
+    app = Flask(__name__)
+    feito = []
+    app.register_blueprint(sr.criar_blueprint(None, lambda: "", {"volume": lambda: {"nivel": 40, "mudo": False}, "notificacoes": lambda: {"nao_perturbe": True, "total": 2}},
+                                              lambda n, v: feito.append((n, v)) or {"ok": True}))
+    c = app.test_client()
+    d = c.get("/api/os/shell/status").get_json()
+    assert d["ok"] and d["volume"]["nivel"] == 40 and d["nao_perturbe"] is True and d["notificacoes"] == 2 and "athena" in d
+    assert c.post("/api/os/shell/acao", json={"acao": "volume", "valor": 30}).get_json()["ok"]
+    assert feito == [("volume", 30)]
+    assert c.post("/api/os/shell/acao", json={"acao": "rm -rf"}).status_code == 400
+    c.post("/api/os/shell/athena", json={"modo": "evil", "acento": "#FF0000", "falando": True})
+    d = c.get("/api/os/shell/status").get_json()
+    assert d["athena"]["modo"] == "evil" and d["athena"]["falando"] is True and d["acento"] == "#ff0000"
+    c.post("/api/os/shell/athena", json={"modo": "outro", "acento": "vermelho"})
+    assert c.get("/api/os/shell/status").get_json()["athena"]["modo"] == "evil"
+    assert c.get("/api/os/shell/host").get_json()["ativo"] is False
+    assert c.post("/api/os/shell/comando", json={"comando": "jarvis"}).get_json()["ok"]

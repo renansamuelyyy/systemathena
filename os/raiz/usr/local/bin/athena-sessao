@@ -54,6 +54,24 @@ command -v xss-lock >/dev/null && { xss-lock --transfer-sleep-lock -- /usr/local
 /usr/local/bin/athena-efeitos auto &
 /usr/local/bin/athena-servidor &
 /usr/local/bin/athena-tela &
+# área de trabalho nova: barras, doca e pop-ups do athena-shell (WebKitGTK). Se faltar algo ou cair 5 vezes em 2 minutos,
+# fica a área de trabalho clássica (a barra antiga dentro da Athena) — o Senhor nunca fica sem barra.
+(
+  rm -f "$HOME/.cache/athena-shell.estado"
+  QUEDAS=""
+  while true; do
+    /usr/local/bin/athena-shell >> "$HOME/.cache/athena-shell.log" 2>&1; C=$?
+    rm -f "$HOME/.cache/athena-shell.estado"
+    [ "$C" -eq 3 ] || [ "$C" -eq 0 ] && break           # 3 = faltam os pacotes; 0 = saiu de propósito
+    AGORA=$(date +%s); QUEDAS="$(for t in $QUEDAS; do [ $((AGORA - t)) -lt 120 ] && echo "$t"; done) $AGORA"
+    [ "$(echo $QUEDAS | wc -w)" -ge 5 ] && break
+    sleep 2
+  done
+  P="$(grep -E '^\s*PORT\s*=' "$HOME/athena/.env" 2>/dev/null | tail -1 | cut -d= -f2 | tr -d ' \r"'"'")"
+  curl -s -m 3 -X POST -H 'Content-Type: application/json' --data '{"ativo":false}' "http://127.0.0.1:${P:-8080}/api/os/shell/host" >/dev/null 2>&1
+) &
+# Super sozinho (apertar e soltar) = Super+Espaço = menu de apps (só faz algo com a área de trabalho nova)
+command -v xcape >/dev/null && xcape -e 'Super_L=Super_L|space' 2>/dev/null &
 # boot com "athena-instalar": abre o instalador direto
 grep -qw athena-instalar /proc/cmdline && [ -d /run/live/medium ] && (sleep 6; /usr/local/bin/athena-instalar) &
 exec openbox-session

@@ -2,7 +2,7 @@
 // mede, pede ao sistema para posicionar a janela colada à âncora e anima a entrada. Fecha ao perder o foco, com Esc,
 // ao escolher uma ação ou pelo comando "fechar".
 
-import { MODO_DEMO, canal, superficie, aplicarAcento } from './ponte.js';
+import { MODO_DEMO, NO_HOST, canal, superficie, aplicarAcento } from './ponte.js';
 import { store, iniciarEstado, aplicarVidro } from './estado.js';
 import { esc, protegerImagens, definirIconesCor } from './icones.js';
 import * as menuIniciar from './menu_iniciar.js';
@@ -45,7 +45,8 @@ let ponteiroDentro = false;
 
 // ====================================================================== abrir / trocar / fechar
 function monitor() {
-  const m = (store.get('monitores') || [])[0];
+  // no host, o monitor em px CSS (a página tem zoom = escala da Athena); fora dele, o que o motor de janelas diz
+  const m = (NO_HOST && window.__athenaMonitores ? window.__athenaMonitores : (store.get('monitores') || []))[0];
   return m || { x: 0, y: 0, largura: screen.width, altura: screen.height, area_util: { x: 0, y: 0, largura: screen.width, altura: screen.height } };
 }
 
@@ -222,14 +223,17 @@ export function comando(c) {
   if (k === 'encaixe') {
     const j = (store.get('janelas') || []).find(x => x.id === store.get('ativa') && !x.minimizada);
     if (!j) return;
-    return abrir({ popup: 'encaixe', origem: 'encaixe', dados: { janela_id: j.id }, ancora: { x: Math.round(j.x + j.largura / 2), y: j.y, largura: 0, altura: 0 }, lado: 'baixo', alinhar: 'centro' });
+    const e = NO_HOST ? (window.__athenaEscala || 1) : 1;   // janelas vêm em px da tela; a camada mede em px CSS
+    return abrir({ popup: 'encaixe', origem: 'encaixe', dados: { janela_id: j.id }, ancora: { x: Math.round((j.x + j.largura / 2) / e), y: Math.round(j.y / e), largura: 0, altura: 0 }, lado: 'baixo', alinhar: 'centro' });
   }
 }
 
 // ====================================================================== foco, teclado, ponteiro
 let relogioFoco = 0;
+// no athena-shell a camada não é uma janela "de foco": quem avisa do clique fora é o próprio host (ele segura o teclado)
+window.__athenaFora = () => { if (atual && !atual.semFoco) fechar('foco'); };
 window.addEventListener('blur', () => {
-  if (!atual || atual.semFoco) return;
+  if (NO_HOST || !atual || atual.semFoco) return;
   clearTimeout(relogioFoco);
   // tolerância: um submenu ou a troca de pop-up pode tirar o foco por um instante
   relogioFoco = setTimeout(() => { if (atual && !atual.semFoco && !document.hasFocus()) fechar('foco'); }, 80);

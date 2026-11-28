@@ -1,0 +1,12 @@
+/* ---------- Athena System 2.0: área de trabalho nova (com o athena-shell) ----------
+   O papel de parede cobre o painel (z 59: abaixo dos painéis que abrem por cima, como Configurações e Memória).
+   A barra antiga e o dock antigo saem: quem faz esse papel agora são as barras do athena-shell. */
+#mesa { position: fixed; inset: 0; z-index: 59; display: none; pointer-events: none; transform-origin: 50% 92%; }
+#mesa.on { display: block; pointer-events: auto; }
+#mesa .mesa-fundo { position: absolute; inset: 0; background: #0b1a2e center / cover no-repeat; }
+body.mesa-nova #os-dock, body.mesa-nova #os-dock-gatilho { display: none !important; }
+/* no JARVIS o painel ocupa a tela toda: a barra nova (por cima) fica no lugar da antiga */
+body.mesa-nova.jarvis #os-abas { display: none; }
+body.mesa-nova { padding-top: var(--mesa-cima, 0px); box-sizing: border-box; }
+body.mesa-nova #layout { padding-bottom: var(--mesa-baixo, 64px); box-sizing: border-box; }
+body.mesa-nova.os-shell #convo { margin-bottom: 20px; }

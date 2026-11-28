@@ -31,6 +31,7 @@ import mimetypes
 import re
 import random
 from datetime import datetime
+import shutil
 import subprocess
 import time
 
@@ -1700,6 +1701,196 @@ def _os_travado():
     return athena_os.bloqueado() and (jsonify({"ok": False, "erro": "bloqueado"}), 423)
 
 
+# ---------------------------------------------------------------- shell novo (Athena System 2.0): status e ações
+def _shell_cmd(args: list, tempo: float = 3.0) -> str:
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=tempo).stdout or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _shell_wifi() -> dict:
+    w = athena_os.wifi_atual()
+    if os.environ.get("ATHENA_SISTEMA_SIMULA"):
+        ligado = True
+    else:
+        ligado = "enabled" in _shell_cmd(["nmcli", "radio", "wifi"]) or bool(w)
+    sinal = 0 if not w else (3 if w.get("sinal", 0) >= 67 else 2 if w.get("sinal", 0) >= 34 else 1)
+    return {"ligado": ligado, "conectado": bool(w), "rede": (w or {}).get("ssid") or "", "sinal": sinal, "cabo": bool((w or {}).get("cabo"))}
+
+
+def _shell_bt() -> dict:
+    b = servicos_os.bluetooth()
+    return {"tem": bool(b.get("tem")), "ligado": bool(b.get("ligado")),
+            "conectados": sum(1 for a in b.get("aparelhos") or [] if a.get("conectado"))}
+
+
+def _shell_bateria() -> dict:
+    b = athena_os.bateria()
+    if not b:
+        return {"tem": False}
+    return {"tem": True, "nivel": b.get("pct"), "carregando": bool(b.get("tomada")), "minutos": b.get("resta_min")}
+
+
+def _shell_vpn() -> dict:
+    r = vpn_os.resumo()
+    if not r:
+        return {"configurada": False, "ativa": False}
+    return {"configurada": True, "ativa": r.get("estado") == "protegido", "estado": r.get("estado"), "local": r.get("pais") or r.get("nome") or ""}
+
+
+def _shell_noti() -> dict:
+    n = servicos_os.notificacoes()
+    return {"nao_perturbe": bool(n.get("pausado")), "total": len(n.get("lista") or [])}
+
+
+_COND_CLIMA = (("trovo", "tempestade"), ("tempest", "tempestade"), ("chuv", "chuva"), ("garoa", "chuva"), ("neblin", "neblina"),
+               ("nevoeiro", "neblina"), ("parcial", "parcial"), ("nublado", "nuvem"), ("encoberto", "nuvem"), ("nuve", "nuvem"))
+
+
+def _shell_clima() -> dict | None:
+    if not WEATHER_CITY:
+        return None
+    try:
+        with app.test_request_context(f"/api/weather?city={WEATHER_CITY}"):
+            r = api_weather()
+        d = r.get_json() if hasattr(r, "get_json") else None
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(d, dict) or d.get("temp") is None:
+        return None
+    desc = str(d.get("description") or "")
+    cond = next((c for k, c in _COND_CLIMA if k in desc.lower()), None)
+    if not cond:
+        h = datetime.now().hour
+        cond = "noite" if (h < 6 or h >= 18) else "sol"
+    return {"temp": round(float(d["temp"])), "condicao": cond, "descricao": desc, "cidade": d.get("city") or WEATHER_CITY}
+
+
+def _shell_midia() -> dict:
+    """O que está tocando (MPRIS: Firefox, Spotify, VLC… via playerctl)."""
+    if os.environ.get("ATHENA_SISTEMA_SIMULA") or not shutil.which("playerctl"):
+        return {"tem": False}
+    st = _shell_cmd(["playerctl", "status"], 1.5).strip()
+    if st not in ("Playing", "Paused"):
+        return {"tem": False}
+    meta = _shell_cmd(["playerctl", "metadata", "--format", "{{title}}\t{{artist}}\t{{playerName}}"], 1.5).strip().split("\t")
+    meta += ["", "", ""]
+    return {"tem": True, "tocando": st == "Playing", "titulo": meta[0][:120], "artista": meta[1][:120], "app": meta[2][:40]}
+
+
+def _shell_fontes() -> dict:
+    return {
+        "wifi": _shell_wifi, "bluetooth": _shell_bt, "bateria": _shell_bateria, "vpn": _shell_vpn, "notificacoes": _shell_noti,
+        "volume": lambda: (lambda v: {"nivel": v.get("volume") if v.get("volume") is not None else 0, "mudo": bool(v.get("mudo")),
+                                      "disponivel": v.get("volume") is not None})(athena_os.volume()),
+        "brilho": lambda: (lambda b: {"nivel": b.get("brilho") or 0, "disponivel": b.get("brilho") is not None})(athena_os.brilho()),
+        "teclado": lambda: (athena_os.opcoes().get("teclado") or "br").split("-")[0].upper()[:4],
+        "usuario": lambda: {"nome": _shell_rotas.sistema().get("nome_usuario") or ""},
+        "clima": _shell_clima, "midia": _shell_midia,
+    }
+
+
+_SHELL_AREA = {"on": False}
+
+
+def _shell_athena(acao: str, **extra) -> dict:
+    """Pede algo à página da Athena (modo JARVIS, Configurações, perguntar…) e a traz para a frente."""
+    _shell_rotas.difusor.emitir("athena", {"acao": acao, **extra})
+    return {"ok": True}
+
+
+def _shell_acao(nome: str, valor=None) -> dict:
+    simula = bool(os.environ.get("ATHENA_SISTEMA_SIMULA"))
+    if nome == "wifi_alternar":
+        return athena_os.wifi_ligar(not _shell_wifi()["ligado"])
+    if nome == "bt_alternar":
+        return servicos_os.bt_ligar(not _shell_bt()["ligado"])
+    if nome == "volume":
+        return athena_os.mudar_volume(v=int(valor or 0))
+    if nome == "mudo_alternar":
+        return athena_os.mudar_volume(mudo=not athena_os.volume().get("mudo"))
+    if nome == "brilho":
+        return athena_os.mudar_brilho(int(valor or 50))
+    if nome == "nao_perturbe_alternar":
+        return servicos_os.nao_perturbe(not _shell_noti()["nao_perturbe"])
+    if nome == "vpn_alternar":
+        v = _shell_vpn()
+        if not v["configurada"]:
+            return _shell_athena("config", pagina="vpn")
+        return vpn_os.acao("desligar" if v["ativa"] else "ligar")
+    if nome == "aviao_alternar":
+        return {"ok": True}                       # o shell desliga Wi-Fi e Bluetooth pelas ações acima
+    if nome in ("midia_alternar", "midia_anterior", "midia_proxima"):
+        if not simula and shutil.which("playerctl"):
+            _shell_cmd(["playerctl", {"midia_alternar": "play-pause", "midia_anterior": "previous", "midia_proxima": "next"}[nome]])
+        return {"ok": True}
+    if nome == "captura_tela":
+        if not simula and shutil.which("xfce4-screenshooter"):
+            subprocess.Popen(["xfce4-screenshooter", "-f"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"ok": True}
+    if nome == "mostrar_area_trabalho":
+        if valor in ("previa", "fim_previa"):
+            return {"ok": True}                   # a prévia ao passar o mouse fica só na demonstração
+        _SHELL_AREA["on"] = not _SHELL_AREA["on"]
+        if not simula:
+            _shell_cmd(["wmctrl", "-k", "on" if _SHELL_AREA["on"] else "off"])
+        return {"ok": True, "mostrando": _SHELL_AREA["on"]}
+    if nome in ("sobre", "abrir_loja"):
+        pag, classe, tam = ("/static/shell/sobre.html", "AthenaSobre", "760,560") if nome == "sobre" else ("/static/shell/loja.html", "AthenaLoja", "1100,720")
+        cmd = None if simula else athena_os.app_athena(pag, classe, tam)
+        if cmd:
+            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return {"ok": True}
+    if nome == "fechar_sobre":
+        if not simula:
+            _shell_cmd(["wmctrl", "-x", "-c", "AthenaSobre"])
+        return {"ok": True}
+    if nome == "bloquear":
+        return athena_os.bloquear()
+    if nome == "suspender":
+        return servicos_os.suspender()
+    if nome in ("reiniciar", "desligar"):
+        return sistema.energia("desligar" if nome == "desligar" else "reiniciar")
+    if nome == "sair":
+        if not simula:
+            _shell_cmd(["openbox", "--exit"])
+        return {"ok": True}
+    if nome == "abrir_config":
+        return _shell_athena("config", pagina="")
+    if nome == "abrir_config_pagina":
+        pag = str(valor or "")
+        return _shell_athena("config", pagina=pag if re.fullmatch(r"[a-z-]{2,20}", pag) else "")
+    if nome == "abrir_athena":
+        return _shell_athena("jarvis")
+    if nome == "perguntar_athena":
+        return _shell_athena("perguntar", texto=str(valor or "")[:500])
+    if nome == "ouvir_alternar":
+        return _shell_athena("ouvir")
+    if nome == "abrir_notificacoes":
+        return _shell_athena("notificacoes")
+    if nome == "abrir_tarefas":
+        return _shell_athena("tarefas")
+    if nome == "forcar_encerrar":
+        wid = str(valor or "")
+        if not re.fullmatch(r"0x[0-9a-fA-F]{1,10}", wid):
+            return {"ok": False, "erro": "janela inválida"}
+        if simula:
+            return {"ok": True}
+        info = _shell_cmd(["xprop", "-id", wid, "_NET_WM_PID", "WM_CLASS"])
+        if "AthenaSystem" in info or "athena-shell" in info:
+            return {"ok": False, "erro": "a Athena não fecha"}
+        m = re.search(r"_NET_WM_PID\(CARDINAL\) = (\d+)", info)
+        if not m or int(m.group(1)) in (os.getpid(), 1):
+            return {"ok": False, "erro": "não achei o programa"}
+        try:
+            os.kill(int(m.group(1)), 9)
+        except OSError as e:
+            return {"ok": False, "erro": str(e)}
+        return {"ok": True}
+    return {"ok": False, "erro": "ação desconhecida"}
+
+
 # motor do ambiente: janelas em tempo real (rotas /api/os/ambiente*, com a mesma trava das outras rotas do sistema)
 if sistema.ativo():
     try:
@@ -1729,7 +1920,8 @@ if sistema.ativo():
                     return _f.read().strip()
             except OSError:
                 return ""
-        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os))
+        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os, _shell_fontes(), _shell_acao, athena_os.aplicar_openbox))
+        _shell_rotas.estado.acento = (athena_os.opcoes().get("cor_destaque") or "#4fd8ff").lower()
     except Exception as _e:  # noqa: BLE001
         print("[athena] rotas do shell indisponíveis:", _e, flush=True)
 

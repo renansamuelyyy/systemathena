@@ -26,6 +26,15 @@ case "$1" in
   avisos)      pede '{"k":"notificacoes"}' /api/os/tecla >/dev/null ;;
   telas)       # segunda tela, projetor, TV pelo HDMI
     command -v arandr >/dev/null && exec arandr ;;
-  athena)      wmctrl -x -a AthenaSystem ;;
+  athena)      # com a área de trabalho nova, a Athena abre em modo JARVIS por cima dos apps; no modo clássico, só vem para a frente
+               if [ -f "$HOME/.cache/athena-shell.estado" ]; then pede '{"comando":"jarvis_alternar"}' /api/os/shell/comando >/dev/null; else wmctrl -x -a AthenaSystem; fi ;;
+  # shell novo (Athena System 2.0): os atalhos viram comandos para a barra e os pop-ups
+  menu)        pede '{"comando":"menu_iniciar"}' /api/os/shell/comando >/dev/null ;;
+  central)     pede '{"comando":"central"}' /api/os/shell/comando >/dev/null ;;
+  visao)       pede '{"comando":"visao_tarefas"}' /api/os/shell/comando >/dev/null ;;
+  encaixe)     pede '{"comando":"encaixe"}' /api/os/shell/comando >/dev/null ;;
+  calendario)  pede '{"comando":"calendario"}' /api/os/shell/comando >/dev/null ;;
+  alternador)  pede '{"comando":"alternador"}' /api/os/shell/comando >/dev/null ;;
+  alternador-voltar) pede '{"comando":"alternador_voltar"}' /api/os/shell/comando >/dev/null ;;
 esac
 exit 0

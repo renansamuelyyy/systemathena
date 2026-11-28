@@ -17,6 +17,15 @@ export function sim() {
   return _sim;
 }
 
+// ====================================================================== host nativo (sistema instalado)
+// No Athena System as páginas do shell rodam dentro do athena-shell (janelas WebKitGTK transparentes). Ele expõe
+// window.webkit.messageHandlers.athenaShell: posicionar/mostrar/esconder a camada, a forma do vidro, o tamanho
+// das barras e o canal entre as janelas. Também injeta window.__athenaOrigem (canto da janela na tela) e
+// window.__athenaMonitores.
+const HOST = (() => { try { return (!MODO_DEMO && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.athenaShell) || null; } catch (_) { return null; } })();
+export const NO_HOST = !!HOST;
+function hostEnviar(m) { try { HOST.postMessage(JSON.stringify(m)); } catch (e) { console.error('[shell] host', e); } }
+
 // ====================================================================== API
 const TEMPO_LIMITE = 8000;
 /**
@@ -95,6 +104,12 @@ let bc = null;
 const ouvintesCanal = new Set();
 function obterCanal() {
   if (bc) return bc;
+  if (HOST) {
+    // no host as janelas são WebViews separadas: o próprio athena-shell entrega a mensagem às outras
+    window.__athenaCanal = (msg) => { for (const fn of ouvintesCanal) { try { fn(msg); } catch (err) { console.error('[shell] canal', err); } } };
+    bc = { postMessage: (msg) => hostEnviar({ acao: 'canal', msg }) };
+    return bc;
+  }
   bc = new BroadcastChannel(MODO_DEMO ? 'athena-shell-demo-' + sim().idCanal : 'athena-shell');
   bc.onmessage = (e) => { for (const fn of ouvintesCanal) { try { fn(e.data); } catch (err) { console.error('[shell] canal', err); } } };
   return bc;
@@ -108,6 +123,7 @@ export const canal = {
 /** Canto de cima à esquerda desta página em coordenadas de tela (para mandar âncoras à camada). */
 export function origemTela() {
   if (MODO_DEMO) return sim().origemDe(window);
+  if (window.__athenaOrigem) return window.__athenaOrigem;
   return { x: window.screenX || 0, y: window.screenY || 0 };
 }
 /** Retângulo de um elemento desta página em coordenadas de tela. */
@@ -149,8 +165,22 @@ export function posicionar(tela, ancora, largura, altura, lado = 'cima', alinhar
 }
 
 /** Pede ao sistema para posicionar/ajustar/fechar a janela da camada (ou informar o tamanho de uma barra). */
+let ultimoPedidoHost = null;
 export function superficie(pedido) {
-  return api('/api/os/superficie', pedido);
+  if (!HOST) return api('/api/os/superficie', pedido);
+  // no host a conta é feita aqui mesmo (a mesma regra) e a janela anda na hora, sem ir ao servidor
+  const a = pedido.acao;
+  if (a === 'abrir' || a === 'ajustar') {
+    const p = a === 'ajustar' && ultimoPedidoHost ? { ...ultimoPedidoHost, largura: pedido.largura, altura: pedido.altura } : pedido;
+    if (a === 'abrir') ultimoPedidoHost = pedido; else if (ultimoPedidoHost) ultimoPedidoHost = p;
+    const tela = p.tela || (window.__athenaMonitores || [])[0] || { x: 0, y: 0, largura: screen.width, altura: screen.height };
+    const r = posicionar(tela, p.ancora, p.largura, p.altura, p.lado, p.alinhar, 8);
+    hostEnviar({ acao: 'camada', x: r.x, y: r.y, largura: r.largura, altura: r.altura, abrir: a === 'abrir', foco: !p.sem_foco, lado: p.lado || 'cima', tipo: p.tipo || '', forma: a === 'abrir' ? (p.forma || null) : undefined });
+    return Promise.resolve({ ok: true, x: r.x, y: r.y });
+  }
+  if (a === 'fechar') { ultimoPedidoHost = null; hostEnviar({ acao: 'camada_fechar' }); return Promise.resolve({ ok: true }); }
+  hostEnviar(pedido);   // forma, barra
+  return Promise.resolve({ ok: true });
 }
 
 // ====================================================================== acento

@@ -2,7 +2,7 @@
 // A barra só desenha e pede: os pop-ups (menu, listas, menus de contexto, central, calendário) moram na camada,
 // que recebe os pedidos pelo canal com a âncora já em coordenadas de tela.
 
-import { MODO_DEMO, api, acaoShell, canal, retanguloTela, superficie, aplicarAcento } from './ponte.js';
+import { MODO_DEMO, NO_HOST, api, acaoShell, canal, retanguloTela, superficie, aplicarAcento } from './ponte.js';
 import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp, normalizarPrefs, aplicarVidro } from './estado.js';
 import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens, ladrilho, definirIconesCor, iconesCor } from './icones.js';
 import { ativarArrasto, flip } from './arrastar.js';
@@ -291,7 +291,8 @@ function montarTarefas(p) {
       <div class="ab-cap ab-cap-abertos vazia"><div class="apps-abertos" role="toolbar" aria-label="Apps abertos"></div></div>
       <div class="ab-cap ab-cap-bandeja">${htmlBandeja(false)}<button type="button" class="tb-area" aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho"></button></div>
     </div>`;
-  $('.ini', raiz).onclick = () => abrirIniciar();
+  // no sistema de verdade a esfera é a Athena: abre o modo JARVIS (o menu fica na busca, no Super e no botão de apps)
+  $('.ini', raiz).onclick = () => NO_HOST ? api('/api/os/shell/comando', { comando: 'jarvis_alternar' }) : abrirIniciar();
   $('[data-origem="iniciar-busca"]', raiz).onclick = () => abrirIniciar({ foco: 'busca' });
   $('.ab-visao', raiz).onclick = () => canal.enviar({ tipo: 'abrir', popup: 'visao_tarefas', origem: 'visao', dados: {}, lado: 'centro' });
   ligarBandeja($('.ab-cap-bandeja', raiz));

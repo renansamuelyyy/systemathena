@@ -1338,7 +1338,10 @@ const Cfg = (() => {
         <div class="cfg-grupo cfg-mac">
           <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('relogio')}">${ic('relogio')}</span><span class="cfg-tx"><b>Segundos no relógio</b><small>${mac ? 'na barra de cima' : 'na bandeja'}</small></span>${tog('b-seg', !!p.segundos_relogio, 'Segundos no relógio')}</div></div>
         </div>
-        ${nota('janelas', 'Atalhos: Super abre o menu de apps · Super+A a central rápida · Super+Z o encaixe de janelas · Super+Tab a visão de tarefas.')}`;
+        <div class="cfg-grupo cfg-mac">
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('tela')}">${ic('tela')}</span><span class="cfg-tx"><b>Ao ligar, abrir</b><small>${typeof Mesa !== 'undefined' && Mesa.nova ? 'a área de trabalho, ou a Athena em tela cheia (modo JARVIS)' : 'vale quando a área de trabalho nova estiver ligada'}</small></span><span style="width:300px">${seg('b-inicio', [['mesa', 'Área de trabalho'], ['jarvis', 'Athena (JARVIS)']], typeof Mesa !== 'undefined' && Mesa.ativo ? Mesa.inicio() : 'mesa')}</span></div></div>
+        </div>
+        ${nota('janelas', 'Atalhos: Super abre o menu de apps · Super+A a central rápida · Super+J a Athena (JARVIS) · Super+Z o encaixe de janelas · Super+Tab a visão de tarefas · Alt+Tab troca de janela.')}`;
     },
     liga(box) {
       const muda = async (m) => {
@@ -1347,7 +1350,7 @@ const Cfg = (() => {
         if (r && r.ok !== false) { P.shell = r; pinta(); salvo(); } else avisa((r && r.erro) || 'Não consegui salvar.', true);
       };
       $$('[data-est]', box).forEach(b => b.onclick = () => muda({ estilo: b.dataset.est }));
-      segs(box, { 'b-tam': (v) => muda({ tamanho: v }), 'b-al': (v) => muda({ alinhamento: v }) });
+      segs(box, { 'b-tam': (v) => muda({ tamanho: v }), 'b-al': (v) => muda({ alinhamento: v }), 'b-inicio': (v) => { if (typeof Mesa !== 'undefined' && Mesa.ativo) { Mesa.inicio(v); salvo(); } } });
       togs(box, {
         'b-amp': (on) => muda({ doca_ampliar: on }), 'b-ocu': (on) => muda({ doca_ocultar: on }),
         'b-busca': (on) => muda({ mostrar_busca: on }), 'b-rot': (on) => muda({ rotulos: on }), 'b-seg': (on) => muda({ segundos_relogio: on }),

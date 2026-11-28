@@ -958,6 +958,32 @@ _TECLAS_JANELA = {
 }
 
 
+# atalhos do shell novo (só com o athena-shell rodando; no clássico ficam os de sempre do Openbox)
+_TECLAS_SHELL = {
+    "W-space": "athena-tecla menu", "W-a": "athena-tecla central", "W-j": "athena-tecla athena", "W-z": "athena-tecla encaixe",
+    "W-Tab": "athena-tecla visao", "W-c": "athena-tecla calendario",
+    "A-Tab": "athena-tecla alternador", "A-S-Tab": "athena-tecla alternador-voltar",
+}
+
+
+def _shell_novo() -> bool:
+    try:
+        import shell_rotas
+        return shell_rotas.host_ativo()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _rc_shell(s: str, ligado: bool) -> str:
+    s = re.sub(r"\s*<!--athena-shell-->.*?<!--/athena-shell-->", "", s, flags=re.S)
+    if not ligado:
+        return s
+    for k in _TECLAS_SHELL:
+        s = re.sub(r'\s*<keybind key="' + re.escape(k) + r'">.*?</keybind>', "", s, flags=re.S)
+    novos = "".join(f'<keybind key="{k}"><action name="Execute"><command>{c}</command></action></keybind>' for k, c in _TECLAS_SHELL.items())
+    return s.replace("</keyboard>", f"    <!--athena-shell-->{novos}<!--/athena-shell-->\n  </keyboard>", 1)
+
+
 def aplicar_margens(p: str | None = None) -> None:
     aplicar_openbox(p)
 
@@ -970,6 +996,9 @@ def aplicar_openbox(p: str | None = None) -> None:
     topo, base = POSICOES.get(p, POSICOES["embaixo"])
     if sistema._simula() or not shutil.which("openbox"):
         return
+    novo = _shell_novo()
+    if novo:                           # área de trabalho nova: as barras do athena-shell reservam o espaço (struts)
+        topo, base = 0, 0
     e = escala()                       # com zoom, a barra de cima e o dock da Athena são maiores em pixels de verdade
     topo, base = round(topo * e), round(base * e)
     origem = "/etc/xdg/openbox/rc.xml"
@@ -981,6 +1010,7 @@ def aplicar_openbox(p: str | None = None) -> None:
         bloco = f"<margins><top>{topo}</top><bottom>{base}</bottom><left>0</left><right>0</right></margins>"
         s = re.sub(r"<margins>.*?</margins>", bloco, s, count=1, flags=re.S) if "<margins>" in s else s.replace("</openbox_config>", f"  {bloco}\n</openbox_config>", 1)
         s = _rc_janelas(s, o)
+        s = _rc_shell(s, novo)
         # botões como os do macOS: minimizar, maximizar e fechar (redondos; o tema vem do _tema_janela)
         s = re.sub(r"(<titleLayout>)[^<]*(</titleLayout>)", r"\g<1>NLIMC\g<2>", s, count=1, flags=re.S)
         _tema_janela(o.get("cor_destaque") or "#4fd8ff")

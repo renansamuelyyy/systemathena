@@ -1,0 +1,567 @@
+#!/usr/bin/python3
+# Athena System · shell: a barra (estilo Athena), a barra de cima e a doca (estilo macOS) e a camada dos pop-ups
+# (menu, central, calendário, Alt+Tab…) como janelas transparentes de WebKitGTK por cima da tela da Athena.
+#
+# Cada janela de conteúdo (as páginas de /static/shell/) tem uma janela "vidro" embaixo, do mesmo lugar, recortada
+# (XShape) no formato exato das peças: o picom desfoca só ali (regra AthenaVidro) e as bordas são arredondadas pixel a
+# pixel. As janelas são override-redirect (o Openbox não mexe nelas: posição exata, sem moldura, nunca roubam o foco
+# dos apps); o espaço da barra é reservado por uma janelinha "dock" invisível com _NET_WM_STRUT_PARTIAL.
+#
+# As páginas falam com este programa por window.webkit.messageHandlers.athenaShell (ver web/shell/js/ponte.js):
+#   camada {x,y,largura,altura,abrir,foco,lado,forma} · camada_fechar · forma {parte,retangulos,escondida}
+#   barra {parte:"doca",largura,altura,faixa} · canal {msg} (repassada às outras janelas)
+# Medidas das páginas em px CSS; aqui viram px da tela (× escala da Athena, a mesma do athena-escala).
+#
+# Se faltar o GTK/WebKit, sai com código 3: a sessão continua com a área de trabalho clássica.
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+
+try:
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    try:
+        gi.require_version("WebKit2", "4.1")
+    except ValueError:
+        gi.require_version("WebKit2", "4.0")
+    from gi.repository import Gdk, GLib, Gtk, WebKit2
+    import cairo
+except Exception as e:  # sem os pacotes: a sessão segue no modo clássico
+    print("athena-shell: sem GTK/WebKit:", e, file=sys.stderr)
+    sys.exit(3)
+
+HOME = os.path.expanduser("~")
+ESTADO = os.path.join(HOME, ".cache", "athena-shell.estado")
+
+
+def porta() -> str:
+    try:
+        for l in open(os.path.join(HOME, "athena", ".env"), encoding="utf-8"):
+            if l.strip().startswith("PORT") and "=" in l:
+                v = l.split("=", 1)[1].strip().strip("'\"")
+                if v.isdigit():
+                    return v
+    except OSError:
+        pass
+    return os.environ.get("ATHENA_PORTA", "8080")
+
+
+BASE = f"http://127.0.0.1:{porta()}"
+ALT_ATHENA = {"p": 42, "m": 50, "g": 58}
+DOCA = {"p": 44, "m": 52, "g": 60}
+
+
+def escala() -> float:
+    try:
+        return max(0.5, min(4.0, float(open(os.path.join(HOME, ".cache", "athena-escala")).read().strip())))
+    except (OSError, ValueError):
+        return 1.0
+
+
+def get_json(caminho: str, tempo: float = 3.0) -> dict:
+    try:
+        with urllib.request.urlopen(BASE + caminho, timeout=tempo) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return {}
+
+
+def post_json(caminho: str, corpo: dict) -> None:
+    try:
+        req = urllib.request.Request(BASE + caminho, data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=3).read()
+    except Exception:
+        pass
+
+
+def regiao(rets, E: float, ox: int = 0, oy: int = 0):
+    """Região (cairo) com os retângulos arredondados, linha a linha nos cantos: o recorte fica redondo de verdade."""
+    reg = cairo.Region()
+    for r in rets or []:
+        x, y = round(r["x"] * E) - ox, round(r["y"] * E) - oy
+        w, h = round(r["largura"] * E), round(r["altura"] * E)
+        if w <= 0 or h <= 0:
+            continue
+        raio = max(0, min(round(r.get("raio", 0) * E), w // 2, h // 2))
+        if raio:
+            for i in range(raio):
+                d = raio - (raio * raio - (raio - i - 0.5) ** 2) ** 0.5
+                dx = int(round(d))
+                reg.union(cairo.RectangleInt(x + dx, y + i, w - 2 * dx, 1))
+                reg.union(cairo.RectangleInt(x + dx, y + h - 1 - i, w - 2 * dx, 1))
+        reg.union(cairo.RectangleInt(x, y + raio, w, h - 2 * raio))
+    return reg
+
+
+def janela_transparente(classe: str, nome: str, menu: bool = False) -> Gtk.Window:
+    w = Gtk.Window(type=Gtk.WindowType.POPUP)
+    w.set_wmclass(nome, classe)
+    # o tipo diz ao picom qual regra usar: barras = dock (paradas); camada = menu (anima com mola)
+    w.set_type_hint(Gdk.WindowTypeHint.POPUP_MENU if menu else Gdk.WindowTypeHint.DOCK)
+    w.set_title(classe)
+    w.set_app_paintable(True)
+    vis = w.get_screen().get_rgba_visual()
+    if vis is not None:
+        w.set_visual(vis)
+    w.set_decorated(False)
+    w.set_skip_taskbar_hint(True)
+    w.set_skip_pager_hint(True)
+
+    def limpar(_w, cr):
+        cr.set_source_rgba(0, 0, 0, 0)
+        cr.set_operator(cairo.OPERATOR_SOURCE)
+        cr.paint()
+        return False
+    w.connect("draw", limpar)
+    return w
+
+
+class Vidro:
+    """Janela vazia, transparente, recortada no formato das peças: é ela que o picom desfoca."""
+
+    def __init__(self, classe: str) -> None:
+        self.w = janela_transparente("AthenaVidro", classe.lower() + "-vidro", menu=classe == "AthenaCamada")
+        self.w.set_role(classe)
+        self.visivel = False
+        self.rets = None
+        self.geo = (0, 0, 1, 1)
+
+    def colocar(self, x, y, w, h, rets, E) -> None:
+        self.geo = (x, y, w, h)
+        self.rets = rets
+        self.w.move(x, y)
+        self.w.resize(max(1, w), max(1, h))
+        reg = regiao(rets, E) if rets else cairo.Region(cairo.RectangleInt(0, 0, w, h))
+        self.w.shape_combine_region(reg)
+        self.w.input_shape_combine_region(cairo.Region())   # nunca pega clique
+
+    def mostrar(self, on: bool) -> None:
+        if on and not self.visivel:
+            self.w.show_all()
+        elif not on and self.visivel:
+            self.w.hide()
+        self.visivel = on
+
+
+class Pagina:
+    """Uma janela de conteúdo: WebView transparente com uma página do shell."""
+
+    def __init__(self, shell: "Shell", parte: str, classe: str) -> None:
+        self.shell, self.parte, self.classe = shell, parte, classe
+        self.w = janela_transparente(classe, "athena-" + parte, menu=parte == "camada")
+        self.vidro = Vidro(classe)
+        self.geo = (0, 0, 1, 1)
+        self.visivel = False
+        self.rets = None
+        ucm = WebKit2.UserContentManager()
+        ucm.register_script_message_handler("athenaShell")
+        ucm.connect("script-message-received::athenaShell", self._mensagem)
+        self.ucm = ucm
+        # cada janela com a sua sessão de rede (efêmera): as páginas mantêm 3 conexões de eventos (SSE) abertas e o
+        # limite de ~6 conexões por servidor é por sessão — numa sessão só, a terceira janela travaria os pedidos
+        try:
+            ctx = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
+            self.v = WebKit2.WebView(web_context=ctx, user_content_manager=ucm)
+        except Exception:
+            self.v = WebKit2.WebView.new_with_user_content_manager(ucm)
+        self.v.set_background_color(Gdk.RGBA(0, 0, 0, 0))
+        st = self.v.get_settings()
+        st.set_enable_developer_extras(False)
+        st.set_enable_write_console_messages_to_stdout(True)
+        st.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.ALWAYS) if hasattr(WebKit2, "HardwareAccelerationPolicy") else None
+        self.v.set_zoom_level(shell.E)
+        self.v.connect("context-menu", lambda *a: True)          # sem o menu do WebKit
+        self.v.connect("decide-policy", self._politica)
+        self.v.connect("web-process-terminated", lambda *a: GLib.timeout_add(800, self.recarregar))
+        self.w.add(self.v)
+        self._injetar()
+
+    def _injetar(self) -> None:
+        x, y, _, _ = self.geo
+        E = self.shell.E
+        js = (f"window.__athenaParte={json.dumps(self.parte)};window.__athenaEscala={E};"
+              f"window.__athenaOrigem={{x:{x / E:.2f},y:{y / E:.2f}}};"
+              f"window.__athenaMonitores={json.dumps(self.shell.monitores_css())};")
+        self.ucm.remove_all_scripts()
+        self.ucm.add_script(WebKit2.UserScript.new(js, WebKit2.UserContentInjectedFrames.TOP_FRAME,
+                                                    WebKit2.UserScriptInjectionTime.START, None, None))
+
+    def _politica(self, _v, decisao, tipo):
+        # só as páginas da própria Athena: links de fora abrem no navegador (nunca dentro da barra)
+        if tipo == WebKit2.PolicyDecisionType.NAVIGATION_ACTION or tipo == WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION:
+            uri = decisao.get_navigation_action().get_request().get_uri() or ""
+            if not uri.startswith(BASE + "/") and not uri.startswith("about:"):
+                decisao.ignore()
+                if uri.startswith("http"):
+                    subprocess.Popen(["xdg-open", uri], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True
+        return False
+
+    def carregar(self, url: str) -> None:
+        self.url = url
+        self.v.load_uri(url)
+
+    def recarregar(self) -> bool:
+        self._injetar()
+        self.v.load_uri(self.url)
+        return False
+
+    def js(self, codigo: str) -> None:
+        try:
+            self.v.evaluate_javascript(codigo, -1, None, None, None, None, None)
+        except (AttributeError, TypeError):
+            self.v.run_javascript(codigo, None, None, None)
+
+    def colocar(self, x, y, w, h) -> None:
+        mudou_origem = (x, y) != self.geo[:2]
+        self.geo = (x, y, w, h)
+        self.w.move(x, y)
+        self.w.resize(max(1, w), max(1, h))
+        self.v.set_size_request(max(1, w), max(1, h))
+        self.vidro.colocar(x, y, w, h, self.rets, self.shell.E)
+        if mudou_origem:
+            E = self.shell.E
+            self.js(f"window.__athenaOrigem={{x:{x / E:.2f},y:{y / E:.2f}}};")
+            self._injetar()
+
+    def forma(self, rets) -> None:
+        self.rets = rets
+        E = self.shell.E
+        self.vidro.colocar(*self.geo, rets, E)
+        # clique: só nas peças (o resto da janela deixa o clique passar para o que está atrás)
+        if rets and self.parte != "camada":
+            self.w.input_shape_combine_region(regiao(rets, E))
+        else:
+            self.w.input_shape_combine_region(None)
+
+    def mostrar(self, on: bool, vidro: bool = True) -> None:
+        if on:
+            self.vidro.mostrar(vidro)
+            if not self.visivel:
+                self.w.show_all()
+            gw = self.w.get_window()
+            if gw:
+                gw.raise_()          # o conteúdo sempre por cima do próprio vidro
+        else:
+            if self.visivel:
+                self.w.hide()
+            self.vidro.mostrar(False)
+        self.visivel = on
+
+    def _mensagem(self, _ucm, resultado) -> None:
+        try:
+            try:
+                bruto = resultado.get_js_value().to_string()
+            except AttributeError:
+                bruto = resultado.to_string()
+            m = json.loads(bruto)
+        except Exception:
+            return
+        if isinstance(m, dict):
+            self.shell.mensagem(self, m)
+
+
+class Shell:
+    def __init__(self) -> None:
+        self.E = escala()
+        tela = Gdk.Screen.get_default()
+        self.tela = tela
+        self.prefs = get_json("/api/os/shell/prefs") or {}
+        self.paginas: dict[str, Pagina] = {}
+        self.reserva = None          # janelinha dock que reserva o espaço (struts)
+        self.cheia = False
+        self.grab = None
+        self.camada_aberta = False
+        self.estilo_atual = None
+        self.montar()
+        GLib.timeout_add(700, self._vigiar_tela_cheia)
+        tela.connect("size-changed", lambda *_: GLib.timeout_add(400, self._tela_mudou))
+        threading.Thread(target=self._eventos, daemon=True).start()
+        open(ESTADO, "w").write(str(os.getpid()))
+        post_json("/api/os/shell/host", {"ativo": True})
+
+    # ------------------------------------------------------------------ geometria
+    def monitor(self) -> tuple[int, int, int, int]:
+        d = Gdk.Display.get_default()
+        m = d.get_primary_monitor() or d.get_monitor(0)
+        g = m.get_geometry()
+        return g.x, g.y, g.width, g.height
+
+    def monitores_css(self) -> list:
+        E = self.E
+        d = Gdk.Display.get_default()
+        out = []
+        for i in range(d.get_n_monitors()):
+            g = d.get_monitor(i).get_geometry()
+            out.append({"x": round(g.x / E), "y": round(g.y / E), "largura": round(g.width / E), "altura": round(g.height / E)})
+        return out
+
+    def url(self, pagina: str, **q) -> str:
+        from urllib.parse import urlencode
+        return f"{BASE}/static/shell/{pagina}" + (("?" + urlencode(q)) if q else "")
+
+    def fundo(self) -> str:
+        tema = self.prefs.get("tema", "claro")
+        if tema == "auto":
+            h = time.localtime().tm_hour
+            tema = "escuro" if (h < 6 or h >= 18) else "claro"
+        return f"/static/shell/fundo-liquido-{'escuro' if tema == 'escuro' else 'claro'}.svg"
+
+    # ------------------------------------------------------------------ montar conforme o estilo
+    def montar(self) -> None:
+        p = self.prefs
+        estilo = "mac" if p.get("estilo") == "mac" else "athena"
+        tam = p.get("tamanho", "m") if p.get("tamanho") in ("p", "m", "g") else "m"
+        chave = (estilo, tam, self.fundo(), self.E)
+        if chave == self.estilo_atual:
+            return
+        self.estilo_atual = chave
+        for pg in list(self.paginas.values()):
+            if pg.parte != "camada":
+                pg.mostrar(False)
+                pg.w.destroy(); pg.vidro.w.destroy()
+                del self.paginas[pg.parte]
+        mx, my, mw, mh = self.monitor()
+        E = self.E
+        if estilo == "athena":
+            h = round((ALT_ATHENA[tam] + 8 + 14) * E)
+            pg = Pagina(self, "tarefas", "AthenaBarra")
+            self.paginas["tarefas"] = pg
+            pg.colocar(mx, my + mh - h, mw, h)
+            # vidro líquido de verdade na barra: ela desenha o próprio papel de parede com a lente (atrás dela só há fundo)
+            pg.carregar(self.url("barra.html", parte="tarefas", fundo=self.fundo(), x=round(mx / E), y=round((my + mh - h) / E),
+                                 tw=round(mw / E), th=round(mh / E)))
+            pg.mostrar(True, vidro=False)
+            self.struts(baixo=round((ALT_ATHENA[tam] + 8) * E), cima=0)
+        else:
+            topo = Pagina(self, "topo", "AthenaBarra")
+            self.paginas["topo"] = topo
+            topo.colocar(mx, my, mw, round(30 * E))
+            topo.carregar(self.url("barra.html", parte="topo"))
+            topo.mostrar(True)
+            ic = DOCA[tam]
+            dh = round((ic + 16 + 6 + (ic * 0.62 if p.get("doca_ampliar", True) else 0)) * E)
+            dw = round(600 * E)
+            doca = Pagina(self, "doca", "AthenaBarra")
+            self.paginas["doca"] = doca
+            doca.colocar(mx + (mw - dw) // 2, my + mh - dh, dw, dh)
+            doca.carregar(self.url("barra.html", parte="doca"))
+            doca.mostrar(True)
+            self.struts(cima=round(30 * E), baixo=round((ic + 16 + 12) * E))
+        if "camada" not in self.paginas:
+            cam = Pagina(self, "camada", "AthenaCamada")
+            self.paginas["camada"] = cam
+            cam.colocar(mx, my, 10, 10)
+            cam.carregar(self.url("camada.html"))
+            cam.w.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            cam.w.connect("button-press-event", self._clique_fora)
+            cam.w.connect("grab-broken-event", lambda *a: self._fora())
+
+    def struts(self, cima: int, baixo: int) -> None:
+        """Reserva o espaço das barras para os apps (janelinha dock gerenciada pelo Openbox, invisível)."""
+        mx, my, mw, mh = self.monitor()
+        if self.reserva is None:
+            r = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+            r.set_wmclass("athena-reserva", "AthenaReserva")
+            r.set_type_hint(Gdk.WindowTypeHint.DOCK)
+            r.set_decorated(False)
+            r.set_skip_taskbar_hint(True); r.set_skip_pager_hint(True)
+            r.set_accept_focus(False)
+            r.set_app_paintable(True)
+            vis = r.get_screen().get_rgba_visual()
+            if vis is not None:
+                r.set_visual(vis)
+            r.connect("draw", lambda _w, cr: (cr.set_source_rgba(0, 0, 0, 0), cr.set_operator(cairo.OPERATOR_SOURCE), cr.paint()) and False)
+            r.resize(1, 1); r.move(mx, my + mh - 1)
+            r.show_all()
+            r.get_window().input_shape_combine_region(cairo.Region(), 0, 0)
+            self.reserva = r
+        xid = self.reserva.get_window().get_xid() if hasattr(self.reserva.get_window(), "get_xid") else None
+        if not xid:
+            return
+        vals = [0, 0, cima, baixo, 0, 0, 0, 0, mx, mx + mw - 1, mx, mx + mw - 1]
+        for prop, n in (("_NET_WM_STRUT_PARTIAL", 12), ("_NET_WM_STRUT", 4)):
+            subprocess.run(["xprop", "-id", str(xid), "-f", prop, "32c", "-set", prop, ",".join(str(v) for v in vals[:n])],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    # ------------------------------------------------------------------ mensagens das páginas
+    def mensagem(self, pg: Pagina, m: dict) -> None:
+        a = m.get("acao")
+        E = self.E
+        if a == "canal":
+            msg = json.dumps(m.get("msg"))
+            for outra in self.paginas.values():
+                if outra is not pg:
+                    outra.js(f"window.__athenaCanal&&window.__athenaCanal({msg});")
+        elif a == "camada":
+            cam = self.paginas.get("camada")
+            if not cam:
+                return
+            x, y = round(m["x"] * E), round(m["y"] * E)
+            w, h = round(m["largura"] * E), round(m["altura"] * E)
+            if m.get("abrir"):
+                cam.rets = m.get("forma")
+                lado = m.get("lado") or "cima"
+                cam.w.set_role(lado); cam.vidro.w.set_role(lado)   # o picom anima a partir deste lado
+                if cam.visivel:   # troca de pop-up: some e reaparece no lugar novo (o picom anima)
+                    pass
+            cam.colocar(x, y, w, h)
+            if m.get("abrir") or not cam.visivel:
+                cam.mostrar(True)
+                self.camada_aberta = True
+                if m.get("foco"):
+                    GLib.idle_add(self._pegar_teclado)
+                else:
+                    self._soltar_teclado()
+        elif a == "camada_fechar":
+            cam = self.paginas.get("camada")
+            self._soltar_teclado()
+            self.camada_aberta = False
+            if cam:
+                cam.mostrar(False)
+        elif a == "forma":
+            alvo = self.paginas.get(m.get("parte") or pg.parte) or pg
+            if alvo.parte == "camada" and not self.camada_aberta:
+                alvo.rets = m.get("retangulos")
+                return
+            alvo.forma(m.get("retangulos"))
+            if alvo.parte in ("doca",) and m.get("escondida") is not None:
+                pass
+        elif a == "barra" and m.get("parte") == "doca":
+            doca = self.paginas.get("doca")
+            if not doca:
+                return
+            mx, my, mw, mh = self.monitor()
+            w, h = round(m["largura"] * E), round(m["altura"] * E)
+            doca.colocar(mx + (mw - w) // 2, my + mh - h, w, h)
+            faixa = round(m.get("faixa", 0) * E)
+            if not self.prefs.get("doca_ocultar"):
+                self.struts(cima=round(30 * E), baixo=faixa)
+            else:
+                self.struts(cima=round(30 * E), baixo=0)
+
+    # ------------------------------------------------------------------ teclado da camada (menu com busca, Alt+Tab)
+    def _pegar_teclado(self) -> bool:
+        cam = self.paginas.get("camada")
+        if not cam or not cam.visivel:
+            return False
+        gw = cam.w.get_window()
+        if not gw:
+            return False
+        seat = Gdk.Display.get_default().get_default_seat()
+        for _ in range(5):
+            st = seat.grab(gw, Gdk.SeatCapabilities.ALL, True, None, None, None, None)
+            if st == Gdk.GrabStatus.SUCCESS:
+                self.grab = seat
+                break
+            time.sleep(0.03)
+        cam.v.grab_focus()
+        return False
+
+    def _soltar_teclado(self) -> None:
+        if self.grab:
+            self.grab.ungrab()
+            self.grab = None
+
+    def _clique_fora(self, w, ev) -> bool:
+        a = w.get_allocation()
+        if ev.x < 0 or ev.y < 0 or ev.x > a.width or ev.y > a.height:
+            self._fora()
+            return True
+        return False
+
+    def _fora(self) -> None:
+        cam = self.paginas.get("camada")
+        if cam and self.camada_aberta:
+            cam.js("window.__athenaFora&&window.__athenaFora();")
+
+    # ------------------------------------------------------------------ apps em tela cheia: as barras saem da frente
+    def _vigiar_tela_cheia(self) -> bool:
+        cheia = False
+        try:
+            r = subprocess.run(["xprop", "-root", "_NET_ACTIVE_WINDOW"], capture_output=True, text=True, timeout=1).stdout
+            wid = r.strip().split()[-1] if "#" in r else ""
+            if wid and wid != "0x0":
+                s = subprocess.run(["xprop", "-id", wid, "_NET_WM_STATE", "WM_CLASS"], capture_output=True, text=True, timeout=1).stdout
+                cheia = "_NET_WM_STATE_FULLSCREEN" in s and "AthenaSystem" not in s
+        except Exception:
+            pass
+        if cheia != self.cheia:
+            self.cheia = cheia
+            for pg in self.paginas.values():
+                if pg.parte != "camada":
+                    pg.mostrar(not cheia, vidro=pg.parte != "tarefas")
+        return True
+
+    def _tela_mudou(self) -> bool:
+        self.E = escala()
+        self.estilo_atual = None
+        self.montar()
+        return False
+
+    # ------------------------------------------------------------------ preferências ao vivo (SSE)
+    def _eventos(self) -> None:
+        while True:
+            try:
+                with urllib.request.urlopen(BASE + "/api/os/shell/eventos", timeout=60) as r:
+                    evento = None
+                    for linha in r:
+                        l = linha.decode("utf-8", "replace").rstrip("\n")
+                        if l.startswith("event:"):
+                            evento = l[6:].strip()
+                        elif l.startswith("data:") and evento == "prefs":
+                            try:
+                                p = json.loads(l[5:].strip())
+                                GLib.idle_add(self._novas_prefs, p)
+                            except ValueError:
+                                pass
+                        elif not l:
+                            evento = None
+            except Exception:
+                time.sleep(2)
+
+    def _novas_prefs(self, p: dict) -> bool:
+        if isinstance(p, dict):
+            p.pop("ok", None)
+            self.prefs = p
+            self.montar()
+        return False
+
+    def sair(self, *_a) -> None:
+        post_json("/api/os/shell/host", {"ativo": False})
+        try:
+            os.remove(ESTADO)
+        except OSError:
+            pass
+        Gtk.main_quit()
+
+
+def principal() -> int:
+    # espera o servidor da Athena responder (a sessão começa junto)
+    for _ in range(240):
+        if get_json("/api/os/shell/prefs", 1.5):
+            break
+        time.sleep(0.5)
+    else:
+        return 4
+    GLib.set_prgname("athena-shell")
+    ctx = WebKit2.WebContext.get_default()
+    try:
+        ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
+    except Exception:
+        pass
+    shell = Shell()
+    signal.signal(signal.SIGTERM, lambda *a: GLib.idle_add(shell.sair))
+    signal.signal(signal.SIGINT, lambda *a: GLib.idle_add(shell.sair))
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(principal())

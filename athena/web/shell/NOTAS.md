@@ -90,6 +90,26 @@ O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:
 6. **`app_id` das janelas**: o ideal é o motor devolver o id do catálogo (`athena:navegador`, `athena-torbrowser.desktop`) em `app_id`. O shell também casa por id sem `.desktop` e por `classe_janela` × `res_class`, mas os embutidos da Athena vêm com `classe_janela: null`.
 7. Canal entre as páginas: `BroadcastChannel("athena-shell")` (mesma origem/perfil). Mensagem `{tipo:"destacar", id}` sai da lista de janelas (para "espiar" a janela, opcional).
 
+## No sistema de verdade (athena-shell)
+
+- `/usr/local/bin/athena-shell` (Python + GTK3 + WebKit2 4.1): janelas override-redirect transparentes para
+  `barra.html?parte=tarefas` (com `fundo=` → vidro líquido "espelho"), `topo`, `doca` e `camada.html`. Cada uma tem uma
+  janela "vidro" embaixo (classe `AthenaVidro`), recortada por XShape no formato exato das peças (cantos linha a linha):
+  só ela é desfocada pelo picom. Espaço reservado por uma janelinha dock invisível (`AthenaReserva`) com struts.
+  Cada WebView tem a sua sessão de rede (3 SSE por página: numa sessão só o limite de ~6 conexões travaria tudo).
+- Ponte: `window.webkit.messageHandlers.athenaShell` (`NO_HOST` em ponte.js). A camada calcula a posição aqui mesmo
+  (`posicionar`) e manda `{acao:"camada", x, y, largura, altura, abrir, foco, lado, forma}`; o canal entre janelas é
+  repassado pelo host (`window.__athenaCanal`). O host injeta `__athenaOrigem`, `__athenaMonitores` e `__athenaEscala`
+  (px CSS; a janela tem zoom = escala da Athena). Com foco, o host segura o teclado (grab) e avisa o clique fora
+  (`window.__athenaFora`).
+- Backend: `/api/os/shell/status` (+ SSE `status`), `/acao`, `/host` (pid em `~/.cache/athena-shell.estado`; ao mudar,
+  o Openbox ganha margens 0 e os atalhos novos: Super(xcape)=menu, Super+A central, Super+J JARVIS, Super+Z encaixe,
+  Super+Tab visão, Alt+Tab alternador), `/athena` (a página conta modo, cor, falando/ouvindo).
+- Página da Athena (`web/js/35_mesa.js`): com o host ativo vira área de trabalho (papel de parede líquido, sem a barra
+  antiga); a esfera da barra manda `jarvis_alternar` → o painel vem para a frente dos apps; Esc, a esfera ou clicar num
+  app volta. "Ao ligar, abrir" em Barra e Doca. Sem o host (faltou pacote, caiu 5× em 2 min) fica tudo clássico.
+- Prévia num Debian 13 de verdade: `os/previa/shell.sh` (workflow `previa-shell`).
+
 ## Movimento (molas estilo macOS)
 
 - Curvas: `web/css/30_movimento.css` (`--m-suave|viva|quica|rapida|lenta` = `linear()` gerado de um oscilador amortecido,

@@ -4,6 +4,10 @@
 - GET      /api/os/shell/eventos → SSE: "prefs" (mudaram), "comando" (atalhos de teclado), "status" (futuro)
 - POST     /api/os/shell/comando → {comando, texto?}: os atalhos do sistema (Super, Super+A…) chegam por aqui
 - GET      /api/os/shell/sistema → o que a janela "Sobre este sistema" e a busca mostram (textos prontos)
+- GET      /api/os/shell/status  → Wi-Fi, Bluetooth, som, brilho, bateria, VPN, clima, mídia… (o SSE manda "status" quando muda)
+- POST     /api/os/shell/acao    → {acao, valor?}: o que os botões da barra e da central fazem
+- GET/POST /api/os/shell/host    → o athena-shell (barras de verdade) está rodando? (a tela da Athena vira área de trabalho)
+- POST     /api/os/shell/athena  → a página da Athena conta o modo, a cor e se está falando/ouvindo (para a esfera da barra)
 
 Nada aqui recebe ou devolve senha, chave ou caminho de arquivo pessoal.
 """
@@ -35,6 +39,8 @@ _ESCOLHAS = {
 _BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido")
 COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar",
             "alternador", "alternador_voltar")
+# a página da Athena (modo JARVIS) também ouve estes, pelo evento "athena"
+COMANDOS_ATHENA = ("jarvis", "jarvis_alternar", "mesa")
 
 _trava = threading.Lock()
 
@@ -131,6 +137,106 @@ class Difusor:
 
 
 difusor = Difusor()
+
+
+# ------------------------------------------------------------------ status (o que a barra e a central mostram)
+class Estado:
+    """Junta o status das fontes do sistema (passadas pelo web_ui) e avisa pelo SSE quando muda.
+    Só consulta enquanto alguém está ouvindo (a barra); fontes lentas (clima) têm intervalo próprio."""
+
+    def __init__(self) -> None:
+        self.fontes: dict = {}
+        self.ultimo: dict = {}
+        self.athena = {"falando": False, "ouvindo": False, "modo": "bom"}
+        self.acento = "#4fd8ff"
+        self._t = threading.Lock()
+        self._lento: dict = {}
+        self._rodando = False
+
+    def configurar(self, fontes: dict) -> None:
+        self.fontes = fontes or {}
+
+    def _fonte(self, nome: str, a_cada: float = 0.0):
+        f = self.fontes.get(nome)
+        if not f:
+            return None
+        if a_cada:
+            v, t = self._lento.get(nome, (None, 0.0))
+            if time.time() - t < a_cada:
+                return v
+        try:
+            v = f()
+        except Exception:
+            v = None
+        if a_cada:
+            self._lento[nome] = (v, time.time())
+        return v
+
+    def montar(self) -> dict:
+        d: dict = {}
+        for nome, a_cada in (("wifi", 0), ("bluetooth", 6), ("volume", 0), ("brilho", 0), ("bateria", 20), ("vpn", 0),
+                             ("notificacoes", 0), ("teclado", 30), ("usuario", 300), ("clima", 900), ("midia", 0), ("acento", 0)):
+            v = self._fonte(nome, a_cada)
+            if v is not None:
+                d[nome] = v
+        n = d.pop("notificacoes", None)
+        if isinstance(n, dict):
+            d["nao_perturbe"] = bool(n.get("nao_perturbe"))
+            d["notificacoes"] = int(n.get("total") or 0)
+        d["athena"] = dict(self.athena)
+        if "acento" not in d:
+            d["acento"] = self.acento
+        d["hora_rede"] = d.get("hora_rede", True)
+        return d
+
+    def atual(self) -> dict:
+        with self._t:
+            if not self.ultimo:
+                self.ultimo = self.montar()
+            return dict(self.ultimo)
+
+    def atualizar(self, forcar: bool = False) -> None:
+        novo = self.montar()
+        with self._t:
+            mudou = novo != self.ultimo
+            self.ultimo = novo
+        if mudou or forcar:
+            difusor.emitir("status", novo)
+
+    def iniciar(self) -> None:
+        if self._rodando:
+            return
+        self._rodando = True
+
+        def laco():
+            while True:
+                time.sleep(2.5)
+                if difusor.assinantes:
+                    try:
+                        self.atualizar()
+                    except Exception:
+                        pass
+        threading.Thread(target=laco, daemon=True, name="shell-status").start()
+
+
+estado = Estado()
+_HOST = {"pid": None}
+
+
+def host_ativo() -> bool:
+    """O athena-shell (barras de verdade) está rodando? Lê o pid que ele deixa em ~/.cache."""
+    pid = _HOST.get("pid")
+    if not pid:
+        try:
+            pid = int(open(os.path.join(os.path.expanduser("~"), ".cache", "athena-shell.estado")).read().strip())
+        except (OSError, ValueError):
+            return False
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except (OSError, ValueError):
+        _HOST["pid"] = None
+        return False
 
 
 # ------------------------------------------------------------------ sistema ("Sobre este sistema")
@@ -244,10 +350,56 @@ def sistema(versao: str = "") -> dict:
 
 
 # ------------------------------------------------------------------ rotas
-def criar_blueprint(guarda=None, versao=lambda: "") -> Blueprint:
+def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, acao=None, ao_host=None) -> Blueprint:
     bp = Blueprint("shell", __name__, url_prefix="/api/os/shell")
     if guarda:
         bp.before_request(guarda)
+    estado.configurar(fontes or {})
+    estado.iniciar()
+
+    @bp.route("/status")
+    def status():
+        return jsonify({"ok": True, **estado.atual()})
+
+    @bp.route("/acao", methods=["POST"])
+    def acao_rota():
+        d = request.get_json(silent=True) or {}
+        nome = d.get("acao")
+        if not isinstance(nome, str) or not re.fullmatch(r"[a-z_]{2,40}", nome):
+            return jsonify({"ok": False, "erro": "ação inválida"}), 400
+        if not acao:
+            return jsonify({"ok": False, "erro": "indisponível"})
+        try:
+            r = acao(nome, d.get("valor")) or {}
+        except Exception as e:  # noqa: BLE001
+            r = {"ok": False, "erro": f"não deu: {type(e).__name__}"}
+        threading.Thread(target=lambda: (time.sleep(0.25), estado.atualizar()), daemon=True).start()
+        return jsonify({"ok": True, **r} if "ok" not in r else r)
+
+    @bp.route("/host", methods=["GET", "POST"])
+    def host():
+        if request.method == "POST":
+            d = request.get_json(silent=True) or {}
+            _HOST["pid"] = None
+            ativo = bool(d.get("ativo")) and host_ativo()
+            difusor.emitir("host", {"ativo": ativo})
+            if ao_host:   # margens e atalhos do Openbox mudam junto (thread: o Openbox recarrega sem segurar o pedido)
+                threading.Thread(target=ao_host, daemon=True).start()
+        return jsonify({"ok": True, "ativo": host_ativo()})
+
+    @bp.route("/athena", methods=["POST"])
+    def athena():
+        d = request.get_json(silent=True) or {}
+        a = estado.athena
+        for k in ("falando", "ouvindo"):
+            if isinstance(d.get(k), bool):
+                a[k] = d[k]
+        if d.get("modo") in ("bom", "medio", "evil"):
+            a["modo"] = d["modo"]
+        if isinstance(d.get("acento"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", d["acento"]):
+            estado.acento = d["acento"].lower()
+        estado.atualizar()
+        return jsonify({"ok": True})
 
     @bp.route("/prefs", methods=["GET", "POST"])
     def prefs():
@@ -264,6 +416,9 @@ def criar_blueprint(guarda=None, versao=lambda: "") -> Blueprint:
     def comando():
         d = request.get_json(silent=True) or {}
         c = d.get("comando")
+        if c in COMANDOS_ATHENA:
+            difusor.emitir("athena", {"acao": c})
+            return jsonify({"ok": True, "entregue": difusor.assinantes})
         if c not in COMANDOS:
             return jsonify({"ok": False, "erro": "comando inválido"}), 400
         ev = {"comando": c}
