@@ -346,6 +346,21 @@ const Cfg = (() => {
     if (linhaId) { const l = $(`[data-l="${linhaId}"]`, raiz); l && l.scrollIntoView({ block: 'nearest' }); l && l.classList.add('cfg-pisca'); setTimeout(() => l && l.classList.remove('cfg-pisca'), 1200); }
     if (pg.tick) P.tick = setInterval(async () => { if (aberta && P.pag === pag) { const mudouAlgo = await pg.tick(); if (mudouAlgo) pinta(); } }, pg.tickMs || 1500);
   }
+  // o cabeçalho encolhe ao rolar a página (o vidro fica mais baixo e o título menor, revelando mais conteúdo);
+  // volta assim que o Senhor rola para o topo. Só transform/opacity: a altura de verdade não muda (nada pula).
+  const CAB_COMPACTO = 46;
+  function medirCab(box) {
+    const cab = box.querySelector('.cfg-cab');
+    if (!cab) return;
+    const H = cab.offsetHeight || 60;
+    cab.style.setProperty('--cab-k', (Math.min(1, CAB_COMPACTO / H)).toFixed(3));
+    cab.style.setProperty('--cab-dy', ((CAB_COMPACTO - H) / 2).toFixed(1) + 'px');
+    cab.classList.toggle('compacto', box.scrollTop > 12);
+    if (!box._cabOuvindo) {
+      box._cabOuvindo = true;
+      box.addEventListener('scroll', () => { const c = box.querySelector('.cfg-cab'); if (c) c.classList.toggle('compacto', box.scrollTop > 12); }, { passive: true });
+    }
+  }
   function pinta(paginaNova) {
     const pg = PAGS[P.pag], nm = NOME[P.pag];
     const foco = document.activeElement && raiz.contains(document.activeElement) ? (document.activeElement.dataset.foco || '') : '';
@@ -358,6 +373,7 @@ const Cfg = (() => {
     liga(box); pg.liga && pg.liga(box);
     continua(box, foto);
     $$('[data-hist]', box).forEach(b => b.onclick = () => { const i = P.hi + +b.dataset.hist; if (i < 0 || i >= P.hist.length) return; P.hi = i; vai(P.hist[i], null, true); });
+    medirCab(box);
     if (foco) { const f = box.querySelector(`[data-foco="${foco}"]`); f && f.focus(); }
   }
   // sanfonas, botões de ligar e segmentos: comportamentos comuns
@@ -909,7 +925,7 @@ const Cfg = (() => {
           <span class="cfg-pontos">${CORES.map(c => `<button type="button" class="cfg-ponto${c === acc ? ' on' : ''}" data-cor="${c}" style="--c:${c}" aria-label="${NOMES_COR[c] || c}"><i></i><span>${NOMES_COR[c] || ''}</span></button>`).join('')}
             <label class="cfg-ponto livre${corLivre ? ' on' : ''}" style="--c:${corLivre ? acc : '#7c8794'}" title="Outra cor (sem amarelo, Senhor 😉)"><i></i><span>Outra</span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></label></span></div></div>
         <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Estilo dos ícones</b><small>na barra, na doca e no menu de apps</small></span>
-          <span class="cfg-escs">${escolha('icones', 'cor', icn, 'Colorido', '<span class="cfg-mini-ic cor"><i></i><i></i><i></i></span>')}${escolha('icones', 'linha', icn, 'Linha', '<span class="cfg-mini-ic linha"><i></i><i></i><i></i></span>')}</span></div></div>
+          <span class="cfg-escs cfg-escs-ic">${escolha('icones', 'cor', icn, 'Colorido', '<span class="cfg-mini-ic cor"><i></i><i></i><i></i></span>')}${escolha('icones', 'vidro', icn, 'Vidro', '<span class="cfg-mini-ic vidro"><i></i><i></i><i></i></span>')}${escolha('icones', 'tinta', icn, 'Tinta', '<span class="cfg-mini-ic tinta"><i></i><i></i><i></i></span>')}${escolha('icones', 'transparente', icn, 'Transparente', '<span class="cfg-mini-ic transp"><i></i><i></i><i></i></span>')}${escolha('icones', 'linha', icn, 'Linha', '<span class="cfg-mini-ic linha"><i></i><i></i><i></i></span>')}</span></div></div>
       </div>`;
       return topo + grupo([
         linha({ id: 'cart', ic: 'cartao', t: 'Estilo dos cartões', s: 'fotos, notícias, clima, GPS, voos… (os hologramas não mudam)', exp: `<div class="cfg-estilos">

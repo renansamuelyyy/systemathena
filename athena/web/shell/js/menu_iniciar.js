@@ -103,6 +103,12 @@ export function montar(raiz, ctx) {
   raiz.innerHTML = `
     <div class="mi-topo">
       <label class="mi-busca">${svg('busca')}<input type="text" spellcheck="false" autocomplete="off" placeholder="Pesquisar apps, configurações ou perguntar à Athena" aria-label="Pesquisar"></label>
+      <div class="mi-filtros" role="tablist" aria-label="Filtrar a busca" hidden>
+        <button type="button" class="mi-filtro on" data-f="tudo" role="tab" aria-selected="true">${svg('busca')}<span>Tudo</span></button>
+        <button type="button" class="mi-filtro" data-f="apps" role="tab" aria-selected="false">${svg('app')}<span>Apps</span></button>
+        <button type="button" class="mi-filtro" data-f="ajustes" role="tab" aria-selected="false">${svg('config')}<span>Ajustes</span></button>
+        <button type="button" class="mi-filtro" data-f="athena" role="tab" aria-selected="false">${svg('athena')}<span>Athena</span></button>
+      </div>
     </div>
     <div class="mi-meio">
       <section class="mi-vista mi-inicio" aria-label="Início">
@@ -311,10 +317,41 @@ export function montar(raiz, ctx) {
 
   // ------------------------------------------------------------------ busca
   let buscaCtl = null, relogioBusca = 0, resultados = [], selecionado = 0;
+  // ---- filtros que "gotejam" da barra de busca quando o Senhor começa a digitar (e voltam para dentro dela ao apagar)
+  const filtros = $('.mi-filtros'), buscaEl = $('.mi-busca');
+  let filtro = 'tudo', filtrosOn = false, filtrosAnim = Promise.resolve(), ultimoT = '';
+  // a cor das gotas: a mesma "água" do vidro das cápsulas (branco translúcido, mais fraco no escuro)
+  const corGota = () => document.documentElement.dataset.tema === 'escuro' ? { cor: 'rgba(225, 240, 255, .95)', opacidade: 0.24 } : { cor: 'rgba(255, 255, 255, .95)', opacidade: 0.62 };
+  function mostrarFiltros(on) {
+    if (on === filtrosOn) return;
+    filtrosOn = on;
+    const MV = window.Movimento;
+    filtrosAnim = filtrosAnim.then(async () => {
+      if (on !== filtrosOn) return;
+      const chips = [...filtros.children];
+      if (on) {
+        filtros.hidden = false;
+        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 38, esticar: 0.08 });
+      } else {
+        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 30, juntar: true });
+        if (!filtrosOn) { filtros.hidden = true; chips.forEach(c => { c.style.opacity = ''; }); }
+      }
+    });
+  }
+  filtros.addEventListener('click', (e) => {
+    const b = e.target.closest('.mi-filtro'); if (!b || b.dataset.f === filtro) return;
+    filtro = b.dataset.f;
+    for (const x of filtros.children) { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }
+    const MV = window.Movimento;
+    if (MV) MV.animar(b, [{ transform: 'scale(.9)' }, { transform: 'none' }], { mola: 'quica', composite: 'add' });
+    if (ultimoT) buscar(ultimoT);
+    input.focus({ preventScroll: true });
+  });
   input.addEventListener('input', () => {
     clearTimeout(relogioBusca);
     const t = input.value.trim();
-    if (!t) { if (buscaCtl) buscaCtl.abort(); irPara('inicio'); return; }
+    mostrarFiltros(!!t);
+    if (!t) { ultimoT = ''; if (buscaCtl) buscaCtl.abort(); irPara('inicio'); return; }
     relogioBusca = setTimeout(() => buscar(t), 90);
   });
   async function buscar(t) {
@@ -322,6 +359,7 @@ export function montar(raiz, ctx) {
     const ctl = buscaCtl = new AbortController();
     const r = await api(`/api/os/apps/buscar?q=${encodeURIComponent(t)}&limite=8`, undefined, { sinal: ctl.signal });
     if (ctl.signal.aborted || !vivo || input.value.trim() !== t) return;
+    ultimoT = t;
     pintarResultados(t, r.ok ? r.apps || [] : []);
   }
   // informações do sistema para a seção "Informações do sistema" (busca uma vez, na primeira busca)
@@ -329,8 +367,10 @@ export function montar(raiz, ctx) {
   const obterSistema = () => sistema ? Promise.resolve(sistema) : (pedindoSistema = pedindoSistema || api('/api/os/shell/sistema').then(d => { sistema = d && d.ok !== false ? d : {}; return sistema; }));
   function pintarResultados(t, apps) {
     irPara('resultados');
-    const confs = configuracoesPara(t);
-    const infos = infosPara(t);
+    const so = (k) => filtro === 'tudo' || filtro === k;
+    if (!so('apps')) apps = [];
+    const confs = so('ajustes') ? configuracoesPara(t) : [];
+    const infos = so('ajustes') ? infosPara(t) : [];
     resultados = [];
     let h = '';
     const linha = (r, icHtml, nome, dir, cls = '') => {
@@ -353,8 +393,8 @@ export function montar(raiz, ctx) {
         for (const el of vistas.resultados.querySelectorAll('.mi-info')) { const it = INFOS.find(x => x[1] === el.dataset.info); if (it) el.textContent = it[2](sis) || '—'; }
       });
     }
-    if (!apps.length && !confs.length && !infos.length) h += `<div class="mi-vazio">Nenhum app ou configuração com “${esc(t)}”.</div>`;
-    h += '<div class="mi-res-sep"></div>';
+    if (filtro !== 'athena' && !apps.length && !confs.length && !infos.length) h += `<div class="mi-vazio">Nenhum ${filtro === 'apps' ? 'app' : filtro === 'ajustes' ? 'ajuste' : 'app ou configuração'} com “${esc(t)}”.</div>`;
+    if (filtro !== 'athena') h += '<div class="mi-res-sep"></div>';
     h += linha({ tipo: 'athena', texto: t }, `<span class="icq mi-ic-p">${svg('microfone')}</span>`, `Perguntar à Athena: “${esc(t)}”`, 'Ela pesquisa, abre e faz por você', 'mi-perguntar');
     vistas.resultados.innerHTML = h;
     selecionar(0);
@@ -515,7 +555,7 @@ export function montar(raiz, ctx) {
   ]);
   // não segura a abertura mais que 150 ms esperando esses dois (o menu se ajusta quando chegarem)
   const prontoRapido = Promise.race([pronto, new Promise(r => setTimeout(r, 150))]);
-  if (ctx.dados.texto) { input.value = ctx.dados.texto; buscar(ctx.dados.texto.trim()); }
+  if (ctx.dados.texto) { input.value = ctx.dados.texto; buscar(ctx.dados.texto.trim()); filtros.hidden = false; filtrosOn = true; }
   else if (ctx.dados.vista === 'todos') irPara('todos');
   return {
     pronto: prontoRapido,

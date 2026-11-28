@@ -4,7 +4,7 @@
 
 import { MODO_DEMO, NO_HOST, canal, superficie, aplicarAcento } from './ponte.js';
 import { store, iniciarEstado, aplicarVidro } from './estado.js';
-import { esc, protegerImagens, definirIconesCor } from './icones.js';
+import { esc, protegerImagens, definirIconesCor, definirEstiloIcones } from './icones.js';
 import * as menuIniciar from './menu_iniciar.js';
 import * as listaJanelas from './lista_janelas.js';
 import * as menus from './menu_contexto.js';
@@ -84,6 +84,10 @@ export async function abrir(pedido) {
   const anterior = atual;
   atual = { popup: pedido.popup, origem: pedido.origem || pedido.popup, el, inst, semFoco: !!pedido.semFoco, pedido, largura, altura };
   palco.appendChild(el);
+  if (window.Movimento && document.documentElement.classList.contains('vidro')) {
+    window.Movimento.brilho(el, { alcance: 60, tam: 180 });
+    if (!anterior) window.Movimento.brilho.varrer(el, { atraso: 140 });   // uma passada de luz quando o vidro aparece
+  }
   document.body.classList.add('aberta');
   if (anterior) {
     anterior.el.classList.add('troca');
@@ -260,8 +264,18 @@ document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, 
 // ====================================================================== início
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); });
 // estilo macOS: ícones coloridos e vidro claro nos pop-ups
-const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; document.documentElement.dataset.tema = p.tema; aplicarVidro(p); };
+const aplicarEstilo = (d) => { const p = d.prefs; const h = new Date().getHours(); definirEstiloIcones(p.icones, p.estilo, p.tema === 'auto' ? (h < 6 || h >= 18 ? 'escuro' : 'claro') : p.tema, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()); document.documentElement.dataset.estilo = p.estilo; document.documentElement.dataset.tema = p.tema; aplicarVidro(p); };
 store.assinar('prefs', aplicarEstilo);
+// o vidro dos pop-ups puxa um pouco da cor do papel de parede (a parte do meio da tela, onde eles abrem)
+store.assinar('prefs', (d) => {
+  const M = window.Movimento, p = d.prefs;
+  if (!M || !M.tintaDoPapel || !p || !p.papel_urls) return;
+  requestAnimationFrame(() => {
+    const t = document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro';
+    const u = p.papel_urls[t];
+    M.tintaDoPapel(u && u.mini, { x: 0.2, y: 0.3, w: 0.6, h: 0.6 }, [{ nome: '--lg-pp', k: t === 'escuro' ? 0.28 : 0.16 }, { nome: '--lg-gota', k: t === 'escuro' ? 0.22 : 0.14 }]);
+  });
+});
 aplicarEstilo(store.dados);
 iniciarEstado({ aoComando: comando }).then(() => {
   canal.enviar({ tipo: 'pedir_ancoras' });

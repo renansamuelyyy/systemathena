@@ -39,7 +39,7 @@ PADRAO = {
 # papéis de parede do sistema (web/shell/papeis/<nome>-<tema>.jpg, -fhd.jpg e -mini.jpg) + "meu" (a imagem do Senhor)
 PAPEIS = ("liquido", "aurora", "mare", "orbita", "seda", "dunas", "meu")
 _ESCOLHAS = {
-    "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha"),
+    "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha", "vidro", "tinta", "transparente"),
     "vidro": ("translucido", "tonalizado"), "tamanho": ("p", "m", "g"), "alinhamento": ("centro", "esquerda"),
     "papel": PAPEIS,
 }
@@ -324,7 +324,7 @@ class Estado:
     def __init__(self) -> None:
         self.fontes: dict = {}
         self.ultimo: dict = {}
-        self.athena = {"falando": False, "ouvindo": False, "modo": "bom"}
+        self.athena = {"falando": False, "ouvindo": False, "pensando": False, "modo": "bom"}
         self.musica: dict = {"ativo": False}
         self.acento = "#4fd8ff"
         self._t = threading.Lock()
@@ -610,7 +610,7 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
     def athena():
         d = request.get_json(silent=True) or {}
         a = estado.athena
-        for k in ("falando", "ouvindo"):
+        for k in ("falando", "ouvindo", "pensando"):
             if isinstance(d.get(k), bool):
                 a[k] = d[k]
         if d.get("modo") in ("bom", "medio", "evil"):
@@ -618,6 +618,21 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
         if isinstance(d.get("acento"), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", d["acento"]):
             estado.acento = d["acento"].lower()
         estado.atualizar()
+        return jsonify({"ok": True})
+
+    @bp.route("/athena/nivel", methods=["POST"])
+    def athena_nivel():
+        # o volume da voz (ouvindo ou falando), algumas vezes por segundo: a esfera da barra respira junto.
+        # Não guarda nada: só repassa (número de 0 a 1 e o tipo).
+        d = request.get_json(silent=True) or {}
+        try:
+            v = max(0.0, min(1.0, float(d.get("v", 0))))
+        except (TypeError, ValueError):
+            v = 0.0
+        if v != v:
+            v = 0.0
+        tipo = d.get("tipo") if d.get("tipo") in ("ouvindo", "falando", "pensando") else ""
+        difusor.emitir("nivel", {"v": round(v, 3), "tipo": tipo})
         return jsonify({"ok": True})
 
     _CHAVE_CENTRAL = ("ativo", "tocando", "titulo", "artista", "capa", "fonte")

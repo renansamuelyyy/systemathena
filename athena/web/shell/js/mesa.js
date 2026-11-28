@@ -39,13 +39,51 @@
     if (url !== fundoAtual) return;
     const velho = $('#fundo');
     if (!velho.style.backgroundImage || !MV) { velho.style.backgroundImage = `url("${url}")`; return; }
-    const novo = velho.cloneNode(false);
-    novo.removeAttribute('id'); novo.className = 'fundo-novo';
-    novo.style.backgroundImage = `url("${url}")`;
-    velho.after(novo);
-    const a = MV.animar(novo, [{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'none' }], { ms: 900, curva: 'cubic-bezier(.2, .7, .2, 1)' });
-    const fim = () => { velho.style.backgroundImage = `url("${url}")`; novo.remove(); };
-    if (a) a.onfinish = fim; else fim();
+    if (MV.reduzido()) {
+      const novo = velho.cloneNode(false);
+      novo.removeAttribute('id'); novo.className = 'fundo-novo'; novo.style.backgroundImage = `url("${url}")`; velho.after(novo);
+      const a = MV.animar(novo, [{ opacity: 0 }, { opacity: 1 }], { ms: 300 });
+      const fim = () => { velho.style.backgroundImage = `url("${url}")`; novo.remove(); };
+      if (a) a.onfinish = fim; else fim();
+      return;
+    }
+    lenteVarre(velho, url);
+  }
+  /**
+   * A troca de papel com uma lente de vidro grosso: uma faixa de vidro atravessa a tela da esquerda para a direita;
+   * atrás dela já está o papel novo, e dentro dela o papel novo aparece ampliado (refratado), com as bordas acesas.
+   * Tudo por transform: a "cortina" que revela o novo anda para um lado e a imagem dentro dela anda para o outro
+   * (a imagem fica parada na tela); a lente faz o mesmo, com a imagem dela ampliada.
+   */
+  let varrendo = null;
+  function lenteVarre(velho, url) {
+    if (varrendo) varrendo();
+    const W = innerWidth, L = Math.round(Math.min(420, Math.max(220, W * 0.22)));
+    const ms = 1150, curva = 'cubic-bezier(.55, .05, .3, 1)';
+    const cortina = document.createElement('div'); cortina.className = 'fundo-cortina';
+    const img = document.createElement('div'); img.className = 'fundo-novo'; img.style.backgroundImage = `url("${url}")`;
+    cortina.appendChild(img);
+    // a cortina é mais larga que a tela para a esquerda (no fim do caminho ela ainda cobre a borda esquerda)
+    cortina.style.left = -L + 'px'; cortina.style.width = (W + L) + 'px';
+    img.style.left = L + 'px'; img.style.width = W + 'px';
+    const lente = document.createElement('div'); lente.className = 'fundo-lente'; lente.style.width = L + 'px';
+    lente.innerHTML = `<div class="fl-img" style="background-image:url('${url}')"></div><i class="fl-borda e"></i><i class="fl-borda d"></i><i class="fl-brilho"></i>`;
+    velho.after(cortina, lente);
+    const fi = lente.querySelector('.fl-img');
+    fi.style.width = W + 'px';
+    const de = -W - L / 2, ate = L / 2;   // a borda da cortina sai de fora da tela (esquerda) e passa da direita
+    const opts = { duration: ms, easing: curva, fill: 'both' };
+    const as = [
+      cortina.animate([{ transform: `translateX(${de}px)` }, { transform: `translateX(${ate}px)` }], opts),
+      img.animate([{ transform: `translateX(${-de}px)` }, { transform: `translateX(${-ate}px)` }], opts),
+      // a lente fica centrada na borda da cortina
+      lente.animate([{ transform: `translateX(${de + W - L / 2}px)` }, { transform: `translateX(${ate + W - L / 2}px)` }], opts),
+      // dentro da lente: a imagem anda ao contrário (fica no lugar) e é ampliada em volta do centro da lente
+      fi.animate([{ transform: `translateX(${-(de + W - L / 2)}px) scale(1.14)` }, { transform: `translateX(${-(ate + W - L / 2)}px) scale(1.14)` }], opts),
+    ];
+    const fim = () => { velho.style.backgroundImage = `url("${url}")`; cortina.remove(); lente.remove(); varrendo = null; };
+    varrendo = () => { as.forEach(a => a.cancel()); fim(); };
+    as[0].onfinish = fim;
   }
   async function pintarTema() {
     const t = temaDe(prefs);
@@ -64,6 +102,11 @@
     };
     if (mudou && document.documentElement.dataset.tema && MV) MV.transicao(aplica); else aplica();
     if (!mudou) trocarFundo(url);
+    // o vidro dos widgets puxa um pouco da cor do papel atrás deles (a coluna da esquerda)
+    if (MV && MV.tintaDoPapel) requestAnimationFrame(() => {
+      const u = prefs.papel_urls && prefs.papel_urls[t];
+      MV.tintaDoPapel(u && u.mini, { x: 0, y: 0, w: 0.3, h: 1 }, [{ nome: '--vidro', k: t === 'escuro' ? 0.3 : 0.2 }, { nome: '--campo', k: t === 'escuro' ? 0.2 : 0.12 }]);
+    });
     // deixa o do outro tema pronto (a troca claro/escuro fica instantânea)
     setTimeout(() => preparar(urlFundo(t === 'escuro' ? 'claro' : 'escuro')), 1500);
   }
@@ -230,4 +273,6 @@
     conectar();
   }
   iniciar();
+  // a luz da borda nos widgets de vidro
+  if (MV) document.querySelectorAll('#widgets > .wg').forEach((w) => MV.brilho(w, { alcance: 120, tam: 200 }));
 })();

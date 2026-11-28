@@ -234,3 +234,16 @@ html.escuro .wf-radio[aria-pressed="true"] { color: #03141c; }
   .wg, .wg[role="button"]:hover { transition: none; transform: none; }
   .wg-mus.tocando .wm-eq i, .wm-tit.rola span { animation: none; }
 }
+
+/* troca de papel: a cortina que revela o novo e a lente de vidro grosso que vai na frente dela */
+.fundo-cortina { position: fixed; top: 0; bottom: 0; z-index: 0; overflow: hidden; will-change: transform; }
+.fundo-cortina .fundo-novo { position: absolute; top: 0; bottom: 0; background: #0b1a2e center / cover no-repeat; will-change: transform; }
+.fundo-lente { position: fixed; top: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; will-change: transform;
+  box-shadow: 0 0 60px rgba(0, 20, 40, .25); }
+.fundo-lente .fl-img { position: absolute; top: 0; bottom: 0; left: 0; background: #0b1a2e center / cover no-repeat; will-change: transform;
+  filter: saturate(1.25) brightness(1.06); }
+/* as bordas do vidro: uma faixa clara e fina de cada lado, com um leve "arco-íris" de separação de cor */
+.fundo-lente .fl-borda { position: absolute; top: 0; bottom: 0; width: 18px; }
+.fundo-lente .fl-borda.e { left: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .55), rgba(140, 230, 255, .22) 30%, transparent); box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, .8); }
+.fundo-lente .fl-borda.d { right: 0; background: linear-gradient(270deg, rgba(255, 255, 255, .45), rgba(120, 255, 200, .18) 30%, transparent); box-shadow: inset -1.5px 0 0 rgba(255, 255, 255, .7); }
+.fundo-lente .fl-brilho { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .16) 45%, transparent 60%); }

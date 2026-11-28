@@ -21,3 +21,27 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --m-suave-d: .01s; --m-viva-d: .01s; --m-quica-d: .01s; --m-rapida-d: .01s; --m-lenta-d: .01s; --m-sai-d: .01s; }
 }
+
+/* ---------------------------------------------------------------- brilho: luz presa à borda do vidro (Movimento.brilho)
+   O anel é uma máscara (só a borda aparece) e soma luz (plus-lighter: aparece até sobre vidro claro); o ponto <i> anda por
+   transform. O halo é um reflexo fraco por dentro, atrás do conteúdo. */
+.mv-brilho, .mv-halo { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; overflow: hidden; }
+.mv-brilho { z-index: 4; padding: var(--mv-borda, 1.5px); mix-blend-mode: plus-lighter;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.mv-halo { z-index: -1; }
+.mv-brilho i, .mv-halo i { position: absolute; left: 0; top: 0; width: var(--mv-tam, 160px); height: var(--mv-tam, 160px);
+  margin: calc(var(--mv-tam, 160px) / -2) 0 0 calc(var(--mv-tam, 160px) / -2); border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .7) 30%, rgba(255, 255, 255, .18) 65%, transparent); }
+.mv-halo i { width: calc(var(--mv-tam, 160px) * 1.6); height: calc(var(--mv-tam, 160px) * 1.6);
+  margin: calc(var(--mv-tam, 160px) * -.8) 0 0 calc(var(--mv-tam, 160px) * -.8);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .22), rgba(255, 255, 255, .07) 55%, transparent); }
+.mv-brilho.mv-varre i { width: calc(var(--mv-tam, 160px) * 1.4); height: calc(var(--mv-tam, 160px) * 1.4); }
+/* gota: a camada derretida (Movimento.gota) */
+.mv-gota { position: fixed; z-index: 9990; pointer-events: none; contain: strict; }
+.mv-gota i { position: absolute; display: block; background: var(--mv-cor); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .mv-brilho, .mv-halo { display: none; } }
+/* tema claro: luz branca some no vidro claro; ali a luz da borda é a cor de destaque bem clarinha (vidro "acende" em ciano) */
+html[data-tema="claro"] .mv-brilho { mix-blend-mode: normal; padding: var(--mv-borda, 1.75px); }
+html[data-tema="claro"] .mv-brilho i { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #2bb7e6) 75%, #fff), color-mix(in srgb, var(--accent, #2bb7e6) 45%, transparent) 35%, transparent 70%); }
+html[data-tema="claro"] .mv-halo i { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #2bb7e6) 16%, transparent), transparent 60%); }

@@ -251,6 +251,7 @@ export function iniciarEstado({ aoComando, aoStatus } = {}) {
     status: (s) => { const { ok, ...r } = s; store.set('status', r); aoStatus && aoStatus(r); },
     prefs: (p) => { const { ok, ...r } = p; store.set('prefs', normalizarPrefs(r)); },
     comando: (c) => aoComando && aoComando(c),
+    nivel: (n) => dispatchEvent(new CustomEvent('athena-nivel', { detail: n })),
   });
   iniciado = Promise.all([recarregarApps(), recarregarAmbiente(), recarregarPrefs(), recarregarStatus()]).then(() => store.set('pronto', true));
   return iniciado;

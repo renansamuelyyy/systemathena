@@ -4,8 +4,9 @@
 
 import { MODO_DEMO, NO_HOST, api, acaoShell, canal, retanguloTela, superficie, aplicarAcento } from './ponte.js';
 import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp, normalizarPrefs, aplicarVidro } from './estado.js';
-import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens, ladrilho, definirIconesCor, iconesCor } from './icones.js';
+import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens, ladrilho, definirIconesCor, iconesCor, definirEstiloIcones, estiloIcones } from './icones.js';
 import { ativarArrasto, flip } from './arrastar.js';
+import { esferaViva } from './esfera_viva.js';
 
 const params = new URLSearchParams(location.search);
 const PARTE = ['tarefas', 'topo', 'doca'].includes(params.get('parte')) ? params.get('parte') : 'tarefas';
@@ -115,9 +116,38 @@ function avisarAqui(item, texto) {
   const el = elDoItem(item.id);
   if (el) abrirPopup('aviso', el, { dados: { texto }, semFoco: true, alternar: false });
 }
+/**
+ * "Renascer" ao abrir um app (inspirado no ícone que se refaz): o desenho some, o ícone afunda e volta com mola,
+ * e o desenho renasce do centro girando, passa um pouco do tamanho e assenta. Só transform/opacity.
+ * Ícones sem desenho separado (imagem do sistema) fazem o quique de sempre.
+ */
+function renascer(el) {
+  const M = window.Movimento;
+  const ic = el && el.querySelector('.ap-ic .icq, .icq');
+  const gl = ic && ic.querySelector('.gl');
+  if (!M || !gl || M.reduzido()) return false;
+  ic.getAnimations().forEach(a => a.cancel()); gl.getAnimations().forEach(a => a.cancel());
+  M.animar(ic, [
+    { transform: 'scale(1)' },
+    { transform: 'scale(.84)', offset: 0.16 },
+    { transform: 'scale(1.06)', offset: 0.5 },
+    { transform: 'scale(.98)', offset: 0.74 },
+    { transform: 'scale(1)' },
+  ], { ms: 820, curva: 'cubic-bezier(.33, .1, .3, 1)', composite: 'add' });
+  M.animar(gl, [
+    { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+    { opacity: 0, transform: 'scale(.55) rotate(0deg)', offset: 0.12 },
+    { opacity: 0, transform: 'scale(.12) rotate(-150deg)', offset: 0.3 },
+    { opacity: 1, transform: 'scale(.7) rotate(-40deg)', offset: 0.52 },
+    { opacity: 1, transform: 'scale(1.1) rotate(10deg)', offset: 0.76 },
+    { opacity: 1, transform: 'scale(1) rotate(0deg)' },
+  ], { ms: 980, curva: 'cubic-bezier(.3, .15, .25, 1)' });
+  return true;
+}
 function quicar(id) {
   const el = elDoItem(id);
   if (!el) return;
+  if (renascer(el)) return;
   el.classList.remove('quique'); void el.offsetWidth; el.classList.add('quique');
   setTimeout(() => el.classList.remove('quique'), 700);
 }
@@ -146,11 +176,12 @@ function aoSairApp() {
 // ====================================================================== montagem
 let arrasto = { emAndamento: () => false };
 let montadoPara = '';
+const temaResolvido = (p) => { if (p.tema !== 'auto') return p.tema === 'escuro' ? 'escuro' : 'claro'; const h = new Date().getHours(); return h < 6 || h >= 18 ? 'escuro' : 'claro'; };
 function montar() {
   const p = store.get('prefs');
-  definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac');
+  definirEstiloIcones(p.icones, p.estilo, temaResolvido(p), getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
   aplicarVidro(p);
-  const chave = [PARTE, p.estilo, p.tema, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor()].join('|');
+  const chave = [PARTE, p.estilo, p.tema, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor(), estiloIcones()].join('|');
   if (chave === montadoPara) return;
   montadoPara = chave;
   document.documentElement.dataset.estilo = p.estilo;
@@ -248,6 +279,8 @@ function pintarBandeja() {
   const tec = q('.bj-teclado'); if (tec) tec.textContent = st.teclado || 'BR';
   const ini = q('.ini');
   if (ini) ini.classList.toggle('fala', !!st.athena.falando);
+  const orbe = q('.ab-orbe');
+  if (orbe) esferaViva(orbe).estado(st.athena);
 }
 let relogioTimer = 0;
 function pintarRelogio() {
@@ -318,6 +351,10 @@ function vigiarForma() {
   if (obsForma) obsForma.disconnect();
   obsForma = new ResizeObserver(() => { if (!quadroForma) quadroForma = requestAnimationFrame(() => { quadroForma = 0; informarForma(); }); });
   for (const el of raiz.querySelectorAll('.ab-cap, .ab-orbe, .dc-trilho')) obsForma.observe(el);
+  // a luz que corre pela borda do vidro, seguindo o ponteiro (só com o vidro líquido)
+  if (window.Movimento && document.documentElement.classList.contains('vidro')) {
+    for (const el of raiz.querySelectorAll('.ab-cap, .dc-trilho, .topo-cap')) window.Movimento.brilho(el, { alcance: 90, tam: 120 });
+  }
   obsForma.observe(raiz);
 }
 function informarForma() {
@@ -356,6 +393,17 @@ async function seguirPapel(p) {
   fundoAtual = novo;
   ultimaForma = '';
   informarForma();
+}
+/** o vidro da barra puxa um pouco da cor do papel de parede que fica atrás dela */
+function tingirComPapel(p) {
+  const M = window.Movimento;
+  if (!M || !M.tintaDoPapel || !p || !p.papel_urls) return;
+  requestAnimationFrame(() => {
+    const t = document.documentElement.dataset.tema === 'escuro' ? 'escuro' : 'claro';
+    const u = p.papel_urls[t];
+    const regiao = PARTE === 'topo' ? { x: 0, y: 0, w: 1, h: 0.08 } : { x: 0.15, y: 0.84, w: 0.7, h: 0.16 };
+    M.tintaDoPapel(u && u.mini, regiao, [{ nome: '--lg-tom', k: t === 'escuro' ? 0.32 : 0.24 }, { nome: '--lg-gota', k: t === 'escuro' ? 0.25 : 0.16 }]);
+  });
 }
 function espelharFundo(els, rets) {
   const fundo = fundoAtual;
@@ -702,6 +750,7 @@ store.assinar('prefs', () => {
   if (trocou && window.Movimento) window.Movimento.transicao(() => { montar(); pintarRelogio(); });
   else { montar(); pintarRelogio(); }
   seguirPapel(p);
+  tingirComPapel(p);
 });
 window.addEventListener('resize', () => { publicarAncoras(); informarForma(); ligarAmpliacao.remedir && ligarAmpliacao.remedir(); });
 

@@ -114,15 +114,74 @@ let modoCor = false;
 export function definirIconesCor(sim) { modoCor = !!sim; }
 export const iconesCor = () => modoCor;
 
+// ====================================================================== ícones em camadas de vidro
+// Variações: "vidro" (claro ou escuro, segue o tema), "tinta" (vidro na cor de destaque) e "transparente" (vidro puro).
+// O fundo é uma placa de vidro (degradê, aro aceso em cima e escuro embaixo, reflexo no alto) e o desenho é uma segunda
+// camada de vidro por cima: traço com degradê da cor do app, uma sombra colorida embaixo e um fio de luz por cima.
+let estiloIc = 'cor', temaIc = 'claro', acentoIc = '#4fd8ff';
+export function definirEstiloIcones(icones, estiloBarra, tema, acento) {
+  const e = icones || (estiloBarra === 'mac' ? 'cor' : 'linha');
+  modoCor = e !== 'linha';
+  estiloIc = ['vidro', 'tinta', 'transparente'].includes(e) ? e : 'cor';
+  temaIc = tema === 'escuro' ? 'escuro' : 'claro';
+  if (/^#[0-9a-f]{6}$/i.test(acento || '')) acentoIc = acento;
+}
+export const estiloIcones = () => `${estiloIc}-${temaIc}-${acentoIc}`;
+const hexRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const misturar = (h1, h2, k) => { const a = hexRgb(h1), b = hexRgb(h2); return '#' + a.map((v, i) => Math.round(v * (1 - k) + b[i] * k).toString(16).padStart(2, '0')).join(''); };
+function ladrilhoVidro(nome, id) {
+  const esc = temaIc === 'escuro', v = estiloIc;
+  const [a, b, g] = CORES[nome] || CORES.app;
+  // a cor do desenho: a do app (o terminal e o microfone têm a cor no próprio desenho)
+  let glA = g ? misturar(g, '#ffffff', 0.15) : misturar(a, '#ffffff', 0.08), glB = g ? misturar(g, '#000000', 0.35) : b;
+  let b1, b2, aroA, aroB, reflexo, sombra;
+  if (v === 'vidro') {
+    if (esc) { b1 = '#2c3a49'; b2 = '#0c131b'; aroA = 'rgba(255,255,255,.45)'; aroB = 'rgba(255,255,255,.05)'; reflexo = 0.16; glA = misturar(glA, '#ffffff', 0.38); glB = misturar(glB.startsWith('#') ? glB : a, '#ffffff', 0.22); }
+    else { b1 = '#ffffff'; b2 = '#dbe5ee'; aroA = '#ffffff'; aroB = 'rgba(20,50,80,.18)'; reflexo = 0.65; }
+    sombra = `${glB}`;
+  } else if (v === 'tinta') {
+    b1 = misturar(acentoIc, '#ffffff', 0.3); b2 = misturar(acentoIc, '#000000', 0.32);
+    aroA = 'rgba(255,255,255,.7)'; aroB = 'rgba(0,0,0,.12)'; reflexo = 0.38; glA = '#ffffff'; glB = 'rgba(255,255,255,.78)'; sombra = misturar(acentoIc, '#000000', 0.55);
+  } else {   // transparente (no claro, o desenho ganha uma sombra mais forte para ler bem sobre o vidro claro)
+    b1 = esc ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.34)'; b2 = esc ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.1)';
+    aroA = 'rgba(255,255,255,.9)'; aroB = 'rgba(255,255,255,.18)'; reflexo = 0.42; glA = '#ffffff'; glB = 'rgba(255,255,255,.72)'; sombra = '#0a1a2a';
+  }
+  const defs = `<defs>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b1}"/><stop offset="1" stop-color="${b2}"/></linearGradient>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${aroA}"/><stop offset=".55" stop-color="${aroB}"/><stop offset="1" stop-color="${aroB}"/></linearGradient>
+    <radialGradient id="${id}h" cx=".5" cy="0" r=".75"><stop offset="0" stop-color="#fff" stop-opacity="${reflexo}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glA}"/><stop offset="1" stop-color="${glB}"/></linearGradient>
+    <filter id="${id}f" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.1" stdDeviation="1.1" flood-color="${sombra}" flood-opacity="${v === 'vidro' && !esc ? 0.38 : v === 'transparente' && !esc ? 0.6 : 0.45}"/></filter>
+  </defs>`;
+  const placa = `<rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#${id}b)"/><rect x="2" y="2" width="44" height="22" rx="11.5" fill="url(#${id}h)"/>` +
+    `<rect x="2.6" y="2.6" width="42.8" height="42.8" rx="11" fill="none" stroke="url(#${id}r)" stroke-width="1.2"/><!--f-->`;
+  const caminho = P[nome] || P.app;
+  let desenho;
+  if (nome === 'apps') {
+    const cs = ['#4fd8ff', '#4fffb0', '#5aa9ff', '#45e08d', '#62d6ff', '#3ddbc4', '#ff6f91', '#62b0ff', '#4fd8ff'];
+    desenho = `<g filter="url(#${id}f)">${cs.map((c, i) => `<rect x="${12.5 + (i % 3) * 9.3}" y="${12.5 + Math.floor(i / 3) * 9.3}" width="6.4" height="6.4" rx="2.2" fill="${v === 'vidro' ? c : glA}" fill-opacity="${v === 'vidro' ? 1 : 0.92}"/>`).join('')}</g>`;
+  } else if (nome === 'athena' || nome === 'microfone') {
+    desenho = `<g transform="translate(6 6) scale(1.5)" fill="${v === 'vidro' ? (esc ? '#4fd8ff' : '#0b86b8') : glA}" filter="url(#${id}f)">${esferaAthena().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  } else {
+    // a camada do desenho: traço com degradê + um fio de luz por cima (um pouco para cima e para a esquerda)
+    desenho = `<g transform="translate(9.6 9.6) scale(1.2)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="url(#${id}g)" stroke-width="2.3" filter="url(#${id}f)">${caminho}</g>
+      <g stroke="#fff" stroke-opacity="${v === 'vidro' && !esc ? 0.7 : 0.5}" stroke-width=".7" transform="translate(-.32 -.42)">${caminho}</g></g>`;
+  }
+  return defs + placa + desenho;
+}
+
 const bloco = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
 let seqGrad = 0;
 /** Ícone colorido de app (SVG 48×48). */
 export function ladrilho(nome) {
   const id = 'g' + (++seqGrad).toString(36);
-  const fundo = (a, b) => `${bloco(id, a, b)}<rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#${id})"/><rect x="2.5" y="2.5" width="43" height="43" rx="11" fill="none" stroke="rgba(255,255,255,.22)"/>`;
+  const fundo = (a, b) => `${bloco(id, a, b)}<rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#${id})"/><rect x="2.5" y="2.5" width="43" height="43" rx="11" fill="none" stroke="rgba(255,255,255,.22)"/><!--f-->`;
   const glifo = (n, cor = '#fff', larg = 2) => `<g transform="translate(9.6 9.6) scale(1.2)" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.app}</g>`;
   let corpo;
-  if (nome === 'apps') {
+  if (estiloIc !== 'cor' && nome !== 'lixeira' && nome !== 'downloads' && nome !== 'tor') {
+    corpo = ladrilhoVidro(nome, id);
+  } else if (nome === 'apps') {
     // lançador: 3×3 pontos coloridos sobre o escuro
     const cs = ['#4fd8ff', '#4fffb0', '#ff86c0', '#8e80ff', '#5aa9ff', '#45e08d', '#b07ad0', '#62d6ff', '#ff6f91'];
     corpo = fundo('#3a4553', '#161d26') + cs.map((c, i) => `<rect x="${12 + (i % 3) * 9.5}" y="${12 + Math.floor(i / 3) * 9.5}" width="6.5" height="6.5" rx="2" fill="${c}"/>`).join('');
@@ -136,6 +195,9 @@ export function ladrilho(nome) {
     const [a, b, g] = CORES[nome] || CORES.app;
     corpo = fundo(a, b) + glifo(nome, g || '#fff', 2);
   }
+  // o desenho por cima do fundo fica num grupo próprio (.gl): ao abrir o app ele some e "renasce" girando
+  const k = corpo.indexOf('<!--f-->');
+  corpo = k >= 0 ? `${corpo.slice(0, k)}<g class="gl">${corpo.slice(k + 8)}</g>` : `<g class="gl">${corpo}</g>`;
   return `<svg class="ic ladrilho" viewBox="0 0 48 48" aria-hidden="true">${corpo}</svg>`;
 }
 

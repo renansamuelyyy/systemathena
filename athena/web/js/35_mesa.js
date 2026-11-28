@@ -204,6 +204,35 @@ const Mesa = (() => {
 
   // ---------------------------------------------------------------- a esfera da barra acompanha a Athena
   let ultimoEstado = '';
+  // ---------------------------------------------------------------- a voz para a esfera da barra
+  // O que a esfera precisa saber: se ela está pensando e o volume (do microfone ao ouvir, da voz dela ao falar).
+  // O volume vai ~10 vezes por segundo, só enquanto ouve ou fala; a barra suaviza com molas.
+  let pensando = false, nivelOuvir = 0;
+  try {
+    const S = athenaSphere;
+    const embrulha = (nome, fn) => { const o = S[nome]; if (typeof o === 'function') S[nome] = function (...a) { try { fn(...a); } catch (_) {} return o.apply(this, a); }; };
+    embrulha('think', () => { pensando = true; contar(); });
+    embrulha('burst', () => { pensando = false; contar(); });
+    embrulha('idle', () => { pensando = false; contar(); });
+    embrulha('listen', (v) => { nivelOuvir = Math.max(0, Math.min(1, +v || 0)); });
+  } catch (_) {}
+  let ultNivel = -1, ultEnvioNivel = 0, nivelTimer = 0;
+  function mandarNivel() {
+    nivelTimer = 0;
+    if (!P.nova) return;
+    const falando = !!(typeof Voz !== 'undefined' && Voz.falando);
+    const ouvindo = !!(typeof V !== 'undefined' && V.state === 'listening');
+    if (!falando && !ouvindo) { if (ultNivel > 0) { ultNivel = 0; api('/api/os/shell/athena/nivel', { v: 0, tipo: '' }); } return; }
+    let v = 0;
+    try { v = falando ? (typeof Voz.nivel === 'function' ? Voz.nivel() : 0) : nivelOuvir; } catch (_) {}
+    v = Math.max(0, Math.min(1, +v || 0));
+    const agora = performance.now();
+    if (Math.abs(v - ultNivel) > 0.03 || agora - ultEnvioNivel > 400) {
+      ultNivel = v; ultEnvioNivel = agora;
+      fetch('/api/os/shell/athena/nivel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v, tipo: falando ? 'falando' : 'ouvindo' }) }).catch(() => {});
+    }
+    nivelTimer = setTimeout(mandarNivel, 100);
+  }
   function contar() {
     const cs = getComputedStyle(document.documentElement);
     const acento = (cs.getPropertyValue('--accent') || '').trim();
@@ -213,7 +242,9 @@ const Mesa = (() => {
       acento: /^#[0-9a-f]{6}$/i.test(acento) ? acento : undefined,
       falando: !!(typeof Voz !== 'undefined' && Voz.falando),
       ouvindo,
+      pensando,
     };
+    if ((d.falando || d.ouvindo) && !nivelTimer) mandarNivel();
     // disse "Athena" com o painel escondido: ele aparece para ouvir
     if (P.nova && ouvindo && !P.visivel) mostrar({ foco: false });
     const sub = cab.querySelector('.pn-sub');
@@ -222,12 +253,20 @@ const Mesa = (() => {
     const k = JSON.stringify(d);
     if (k !== ultimoEstado) { ultimoEstado = k; api('/api/os/shell/athena', d); }
   }
-  setInterval(contar, 600);
+  setInterval(contar, 300);
 
   // ---------------------------------------------------------------- eventos
+  // o papel de parede escolhido também vale aqui (a tela de bloqueio mostra ele, e o relógio dela é de vidro)
+  function papelNaPagina() {
+    const u = P.prefs && P.prefs.papel_urls;
+    const h = new Date().getHours();
+    const t = P.prefs.tema === 'escuro' || (P.prefs.tema === 'auto' && (h < 6 || h >= 18)) ? 'escuro' : 'claro';
+    const url = u && u[t] && (Math.max(screen.width, screen.height) * (devicePixelRatio || 1) > 2100 ? u[t].g : u[t].m);
+    if (url && /^\/[\w./?=-]+$/.test(url)) document.documentElement.style.setProperty('--papel-fundo', `url("${url}")`);
+  }
   async function iniciar() {
     const pr = await api('/api/os/shell/prefs');
-    if (pr && pr.ok !== false) P.prefs = pr;
+    if (pr && pr.ok !== false) { P.prefs = pr; papelNaPagina(); }
     try { P.inicio = JSON.parse(localStorage.getItem('athena-inicio') || '"mesa"'); } catch (_) { P.inicio = 'mesa'; }
     const h = await api('/api/os/shell/host');
     ligar(!!(h && h.ativo));
@@ -235,7 +274,7 @@ const Mesa = (() => {
     const conectar = () => {
       try { es = new EventSource('/api/os/shell/eventos'); } catch (_) { return; }
       es.addEventListener('prefs', (e) => {
-        try { P.prefs = JSON.parse(e.data); if (P.nova) { pintarTema(); if (P.visivel) ajustar(true); } } catch (_) {}
+        try { P.prefs = JSON.parse(e.data); papelNaPagina(); if (P.nova) { pintarTema(); if (P.visivel) ajustar(true); } } catch (_) {}
         try { if (cfgAberta() && Cfg.tema) Cfg.tema(); } catch (_) {}
       });
       es.addEventListener('host', (e) => { try { ligar(!!JSON.parse(e.data).ativo); } catch (_) {} });
