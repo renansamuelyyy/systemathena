@@ -299,9 +299,22 @@ class Shell:
         E = self.E
         d = Gdk.Display.get_default()
         out = []
+        prim = d.get_primary_monitor() or d.get_monitor(0)
+        cima, baixo = getattr(self, "reservas", (0, 0))
         for i in range(d.get_n_monitors()):
-            g = d.get_monitor(i).get_geometry()
-            out.append({"x": round(g.x / E), "y": round(g.y / E), "largura": round(g.width / E), "altura": round(g.height / E)})
+            mon = d.get_monitor(i)
+            g = mon.get_geometry()
+            m = {"x": round(g.x / E), "y": round(g.y / E), "largura": round(g.width / E), "altura": round(g.height / E)}
+            # área útil (sem as barras): os pop-ups cabem nela e nunca ficam por cima da barra
+            c, b = (cima, baixo) if mon == prim else (0, 0)
+            m["area_util"] = {"x": m["x"], "y": m["y"] + round(c / E), "largura": m["largura"], "altura": m["altura"] - round((c + b) / E)}
+            out.append(m)
+        if out and prim is not None and d.get_monitor(0) != prim:
+            # o principal primeiro (é o que a camada usa)
+            for i in range(d.get_n_monitors()):
+                if d.get_monitor(i) == prim:
+                    out.insert(0, out.pop(i))
+                    break
         return out
 
     def url(self, pagina: str, **q) -> str:
@@ -369,6 +382,12 @@ class Shell:
     def struts(self, cima: int, baixo: int) -> None:
         """Reserva o espaço das barras para os apps (janelinha dock gerenciada pelo Openbox, invisível)."""
         mx, my, mw, mh = self.monitor()
+        if getattr(self, "reservas", None) != (cima, baixo):
+            self.reservas = (cima, baixo)
+            mons = json.dumps(self.monitores_css())
+            for pg in self.paginas.values():
+                pg.js(f"window.__athenaMonitores={mons};")
+                pg._injetar()
         if self.reserva is None:
             r = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
             r.set_wmclass("athena-reserva", "AthenaReserva")

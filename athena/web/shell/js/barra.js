@@ -11,7 +11,7 @@ const params = new URLSearchParams(location.search);
 const PARTE = ['tarefas', 'topo', 'doca'].includes(params.get('parte')) ? params.get('parte') : 'tarefas';
 document.body.dataset.parte = PARTE;
 document.documentElement.classList.toggle('demo', MODO_DEMO);
-document.documentElement.classList.toggle('vidro', MODO_DEMO || params.get('vidro') === '1');
+document.documentElement.classList.toggle('vidro', MODO_DEMO || NO_HOST || params.get('vidro') === '1');   // no athena-shell a janela é transparente: a página pinta só a tinta do vidro
 protegerImagens(document);
 
 const $ = (s, r = document) => r.querySelector(s);

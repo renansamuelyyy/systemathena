@@ -15,7 +15,7 @@ import * as central from './central.js';
 import * as alternador from './alternador.js';
 
 document.documentElement.classList.toggle('demo', MODO_DEMO);
-document.documentElement.classList.toggle('vidro', MODO_DEMO || new URLSearchParams(location.search).get('vidro') === '1');
+document.documentElement.classList.toggle('vidro', MODO_DEMO || NO_HOST || new URLSearchParams(location.search).get('vidro') === '1');
 protegerImagens(document);
 
 const palco = document.getElementById('palco');
