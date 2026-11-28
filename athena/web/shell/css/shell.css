@@ -117,3 +117,7 @@ html[data-tema="claro"] {
 }
 html[data-tema="claro"] .icq:not(.cor):not(.img):not(.tor) { color: var(--accent-texto); background: color-mix(in srgb, var(--accent) 16%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
 html[data-tema="claro"] .icq.tor { color: #6a3290; background: color-mix(in srgb, var(--tor) 16%, #fff); }
+/* Páginas de vidro (barra, doca, pop-ups): o fundo é transparente e o esquema de cores fica "claro" sempre.
+   Com "dark", o navegador (Chromium e WebKit) pinta um fundo escuro opaco atrás da página — a faixa escura
+   atrás da barra. As cores do tema escuro continuam vindo das variáveis, não do esquema do navegador. */
+html.vidro, html.vidro body { color-scheme: only light !important; background: transparent !important; }

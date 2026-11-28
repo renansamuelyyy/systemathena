@@ -59,7 +59,7 @@
     /* páginas do shell (as "janelas" da barra e da camada) */
     .tela iframe { position: absolute; border: 0; background: transparent; color-scheme: dark; }
     /* o color-scheme do iframe tem de ser o mesmo da página de dentro; se não, o navegador pinta um fundo opaco */
-    .tela[data-tema="claro"] iframe { color-scheme: light; }
+    .tela iframe { color-scheme: light; }   /* as páginas de vidro são "only light": iframe igual, senão o Chromium pinta um fundo opaco */
     .tela iframe.oculta { visibility: hidden; }
     #if-camada { visibility: hidden; z-index: 20; border-radius: 14px; box-shadow: 0 18px 48px rgba(0,0,0,.55); }
     #if-camada.on { visibility: visible; }
