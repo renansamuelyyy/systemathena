@@ -81,11 +81,17 @@ body.painel.painel-grande.os-shell #convo { margin-bottom: 20px; }
 /* ---------------------------------------------------------------- as Configurações sozinhas (como um app)
    Abertas pela área de trabalho, barra ou busca, a janela da Athena fica do tamanho da janela de ajustes e nada da
    Athena aparece atrás (o compositor arredonda os cantos da janela). */
-body.painel.painel-config, html:has(body.painel.painel-config) { background: #eef2f6 !important; }
-body.painel.painel-config.painel-escuro, html:has(body.painel.painel-config.painel-escuro) { background: #0f161d !important; }
+body.painel.painel-config, html:has(body.painel.painel-config) { background-color: #eef2f6 !important; }
+body.painel.painel-config.painel-escuro, html:has(body.painel.painel-config.painel-escuro) { background-color: #0f161d !important; }
 body.painel.painel-config #pn-cab, body.painel.painel-config #layout, body.painel.painel-config #topbar, body.painel.painel-config #bf-strip,
 body.painel.painel-config #briefing, body.painel.painel-config #popup-layer, body.painel.painel-config #anon-frame,
-body.painel.painel-config #anon-sweep { visibility: hidden !important; }
+body.painel.painel-config #anon-sweep, body.painel.painel-config #orb-canvas { visibility: hidden !important; }
+/* atrás da janela de ajustes fica o papel de parede, no lugar certo da tela: quando ela abre, fecha ou minimiza
+   (encolhendo dentro da própria janela), o que aparece em volta é a área de trabalho e não um retângulo escuro */
+body.painel.painel-config, html:has(body.painel.painel-config) {
+  background-image: var(--papel-fundo, none) !important; background-repeat: no-repeat !important;
+  background-size: var(--pj-tw, 100vw) var(--pj-th, 100vh) !important;
+  background-position: calc(-1 * var(--pj-x, 0px)) calc(-1 * var(--pj-y, 0px)) !important; }
 body.painel.painel-config #os-cfg .cfg-fundo { display: none; }
 body.painel.painel-config #os-cfg .cfg-win, body.painel.painel-config #os-cfg.cheia .cfg-win { width: 100vw; height: 100vh; max-width: none; max-height: none; border-radius: 0; }
 

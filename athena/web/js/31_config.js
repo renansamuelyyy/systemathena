@@ -104,7 +104,7 @@ const Cfg = (() => {
   const raiz = document.createElement('div'); raiz.id = 'os-cfg'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Configurações');
   raiz.innerHTML = `<div class="cfg-fundo"></div><section class="cfg-win">
     <nav class="cfg-nav" aria-label="Seções dos ajustes">
-      <div class="cfg-semaforo"><button type="button" data-sem="min" aria-label="Minimizar"></button><button type="button" data-sem="max" aria-label="Maximizar"></button><button type="button" data-sem="fechar" class="fechar" aria-label="Fechar"></button></div>
+      <div class="cfg-semaforo"><button type="button" data-sem="min" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.4 5h5.2"/></svg></button><button type="button" data-sem="max" aria-label="Maximizar" title="Maximizar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 3h4v4H3z"/></svg></button><button type="button" data-sem="fechar" class="fechar" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 3l4 4M7 3L3 7"/></svg></button></div>
       <div class="cfg-marca">${sv(I.eng, 18)}<span>AJUSTES</span></div>
       <label class="cfg-busca">${sv(I.busca, 14)}<input type="text" placeholder="Buscar" aria-label="Buscar ajuste" autocomplete="off" spellcheck="false"></label>
       <button type="button" class="cfg-eu" data-p="seguranca"><span class="cfg-eu-av"></span><span class="cfg-eu-tx"><b>Você</b><small>Conta local · Athena System</small></span></button>
@@ -161,10 +161,11 @@ const Cfg = (() => {
 
   let aberta = false;
   function abrir(pag) {
+    const voltaDoMin = P.min && !(pag && NOME[pag] && pag !== P.pag);
     if (pag && NOME[pag]) P.pag = pag;
     if (!aberta) {
       aberta = true; raiz.classList.add('on');
-      animaJanela(true);
+      animaJanela(true, voltaDoMin);
       window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true }));
       // a janela cobre a esfera: depois que ela aparece, a esfera descansa (o PC não desenha o que não se vê)
       clearTimeout(P.zz); P.zz = setTimeout(() => {
@@ -172,17 +173,39 @@ const Cfg = (() => {
       }, 260);
     }
     aplicaTema(); usuario();
-    pintaNav(''); vai(P.pag);
+    pintaNav('');
+    // voltando de minimizada: a mesma página, rolada no mesmo ponto
+    const rolagem = voltaDoMin ? P.rolagemMin || 0 : 0;
+    P.min = false;
+    Promise.resolve(vai(P.pag)).then(() => { if (rolagem) $('.cfg-pagina', raiz).scrollTop = rolagem; });
     setTimeout(() => { const b = $('.cfg-busca input', raiz); b && b.focus({ preventScroll: true }); }, 60);
   }
   // ---------------------------------------------------------------- movimento (molas do 30_movimento.js)
   const MV = window.Movimento;
   let animsJanela = [];
-  function animaJanela(entrando) {
+  function animaJanela(entrando, minimizar) {
     if (!MV) return false;
     animsJanela.forEach(a => a && a.cancel()); animsJanela = [];
     const win = $('.cfg-win', raiz), fundo = $('.cfg-fundo', raiz);
-    win.style.transformOrigin = '50% 46%';
+    win.style.transformOrigin = minimizar ? '50% 100%' : '50% 46%';
+    if (minimizar) {
+      // minimizar: a janela afunda para a barra (estreita mais embaixo que em cima, como sendo puxada) e some lá;
+      // ao voltar, faz o caminho de volta. Só transform e opacity.
+      const ida = [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translateY(4%) scale(.78, .62)', opacity: 1, offset: 0.42 },
+        { transform: 'translateY(10%) scale(.2, .1)', opacity: 0.35, offset: 0.86 },
+        { transform: 'translateY(12%) scale(.08, .04)', opacity: 0 },
+      ];
+      const k = entrando ? [...ida].reverse().map((q, i, arr) => ({ ...q, offset: q.offset == null ? undefined : 1 - q.offset })) : ida;
+      const fim = MV.animar(win, k, { ms: entrando ? 480 : 460, curva: entrando ? 'cubic-bezier(.2, .9, .25, 1)' : 'cubic-bezier(.45, .05, .55, .95)', preencher: entrando ? 'backwards' : 'forwards' });
+      animsJanela = [fim, MV.animar(fundo, entrando ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { ms: 300, preencher: entrando ? 'backwards' : 'forwards' })];
+      if (!entrando && fim) {
+        const minhas = animsJanela;
+        fim.finished.then(() => { if (!aberta && animsJanela === minhas) { raiz.classList.remove('on'); minhas.forEach(a => a && a.cancel()); animsJanela = []; } }, () => {});
+      }
+      return !!fim;
+    }
     if (entrando) {
       animsJanela = [
         MV.animar(win, [{ transform: 'translateY(16px) scale(.93)' }, { transform: 'none' }], { mola: 'viva' }),
@@ -258,17 +281,31 @@ const Cfg = (() => {
       if (ch) { const t = getComputedStyle(ch).transform; if (t !== 'none') MV.animar(ch, [{ transform: 'none' }, { transform: t }], { mola: 'viva' }); }
     });
   }
-  function fechar() {
+  function minimizar() {
     if (!aberta) return;
+    P.min = true;
+    P.rolagemMin = $('.cfg-pagina', raiz).scrollTop;
+    fechar(true);
+  }
+  function fechar(minimizando) {
+    if (!aberta) return;
+    if (minimizando !== true) P.min = false;
     clearTimeout(P.zz); if (P.dormiu && typeof athenaSphere !== 'undefined') { athenaSphere.sleep(false); P.dormiu = false; }
     aberta = false; devolve();
-    if (!animaJanela(false)) raiz.classList.remove('on');
+    if (!animaJanela(false, minimizando === true)) raiz.classList.remove('on');
     if (P.btLista) { P.btLista.parar(); P.btLista = null; }
     clearInterval(P.tick); P.tick = 0;
     window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));
   }
   $('.cfg-fecha', raiz).onclick = fechar;
-  $$('[data-sem]', raiz).forEach(b => b.onclick = () => { if (b.dataset.sem === 'max') raiz.classList.toggle('cheia'); else fechar(); });
+  $$('[data-sem]', raiz).forEach(b => b.onclick = () => {
+    const s = b.dataset.sem;
+    if (s === 'max') {
+      const cheia = raiz.classList.toggle('cheia');
+      b.setAttribute('aria-label', cheia ? 'Restaurar' : 'Maximizar'); b.title = cheia ? 'Restaurar' : 'Maximizar';
+    } else if (s === 'min') minimizar();
+    else fechar();
+  });
   $('.cfg-eu', raiz).onclick = () => vai('seguranca');
   // o tema das Configurações acompanha o do sistema (claro, escuro ou automático pelo horário)
   async function aplicaTema(p) {

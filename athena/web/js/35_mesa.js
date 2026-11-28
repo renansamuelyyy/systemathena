@@ -69,6 +69,12 @@ const Mesa = (() => {
       x = (W - w) / 2; y = H - baixo - 14 - h;      // logo acima da esfera da barra
     }
     const px = (v) => Math.round(v * dpr);
+    if (grande === 'config') {
+      // onde a janela de ajustes fica na tela (px CSS): o papel de parede atrás dela é alinhado com isso
+      const st = document.documentElement.style;
+      st.setProperty('--pj-x', x + 'px'); st.setProperty('--pj-y', y + 'px');
+      st.setProperty('--pj-tw', W + 'px'); st.setProperty('--pj-th', H + 'px');
+    }
     return { x: px(x), y: px(y), largura: px(w), altura: px(h) };
   }
   const telaInteira = () => { const dpr = window.devicePixelRatio || 1; return { largura: Math.round(screen.width * dpr), altura: Math.round(screen.height * dpr) }; };
@@ -133,9 +139,11 @@ const Mesa = (() => {
   function esconder() {
     if (!P.nova || !P.visivel) return;
     P.visivel = false; P.forcarGrande = false; P.grande = false; P.modo = 'compacto'; P.configSozinha = false;
-    document.body.classList.remove('painel-visivel', 'painel-grande', 'painel-config');
     if (cfgAberta()) { try { Cfg.fechar(); } catch (_) {} }
-    api('/api/os/shell/painel', { estado: 'escondido', ...geometria(false) });
+    // primeiro a janela sai da tela, depois a página volta ao modo normal (senão a Athena aparece por um instante
+    // no lugar das Configurações antes de a janela sumir)
+    const limpa = () => { if (!P.visivel) document.body.classList.remove('painel-visivel', 'painel-grande', 'painel-config'); };
+    Promise.resolve(api('/api/os/shell/painel', { estado: 'escondido', ...geometria(false) })).then(limpa, limpa);
     setTimeout(() => { if (!P.visivel) esfera(false); }, 400);
   }
   const alternar = () => (P.visivel ? esconder() : mostrar());
