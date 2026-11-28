@@ -21,13 +21,21 @@ export function montar(raiz, ctx) {
   raiz.innerHTML = `<div class="alt-lista" role="listbox" aria-label="Janelas abertas">${lista.map((j, i) => {
     const app = casarApp(apps, j);
     const nome = (app && app.nome) || j.titulo;
-    return `<button type="button" class="alt-it${j.minimizada ? ' min' : ''}" role="option" data-i="${i}" data-id="${esc(j.id)}" aria-label="${esc(nome)}: ${esc(j.titulo)}" title="${esc(j.titulo)}"><span class="alt-gota" aria-hidden="true"></span>${iconeJanela(j, app, 'alt-icq')}<span class="alt-nome">${esc(nome)}</span></button>`;
-  }).join('')}</div>`;
+    return `<button type="button" class="alt-it${j.minimizada ? ' min' : ''}" role="option" data-i="${i}" data-id="${esc(j.id)}" aria-label="${esc(nome)}: ${esc(j.titulo)}" title="${esc(j.titulo)}">${iconeJanela(j, app, 'alt-icq')}<span class="alt-nome">${esc(nome)}</span></button>`;
+  }).join('')}<span class="alt-gota" aria-hidden="true"><i></i></span></div>`;
   const itens = [...raiz.querySelectorAll('.alt-it')];
-  let sel = 0;
+  // uma gota só, que escorrega de um app para o outro com mola e estica no caminho (como o vidro líquido do macOS)
+  const gota = raiz.querySelector('.alt-gota'), gotaI = gota.querySelector('i');
+  let sel = -1;
   const marcar = (i) => {
+    const antes = sel;
     sel = (i + itens.length) % itens.length;
     itens.forEach((b, k) => { b.classList.toggle('on', k === sel); b.setAttribute('aria-selected', String(k === sel)); });
+    const x = itens[sel].offsetLeft;
+    if (antes < 0) { gota.style.transition = 'none'; gota.style.transform = `translateX(${x}px)`; void gota.offsetWidth; gota.style.transition = ''; return; }
+    gota.style.transform = `translateX(${x}px)`;
+    const MV = window.Movimento, salto = Math.abs(sel - antes);
+    if (MV && salto) MV.animar(gotaI, [{ transform: 'scale(1, 1)' }, { transform: `scale(${1 + Math.min(0.22, 0.1 * salto)}, .93)`, offset: 0.35 }, { transform: 'scale(1, 1)' }], { mola: 'suave' });
   };
   marcar(lista.length > 1 ? (ctx.dados.passo === -1 ? lista.length - 1 : 1) : 0);
   const ir = () => {

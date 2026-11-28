@@ -191,6 +191,12 @@ export function montar(raiz, ctx) {
   const obsPecas = new ResizeObserver(() => { if (!quadroForma) quadroForma = requestAnimationFrame(() => { quadroForma = 0; ctx.reformar && ctx.reformar(); }); });
   raiz.querySelectorAll('.ct-t.lg').forEach(el => obsPecas.observe(el));
   return {
+    // ao abrir: o conteúdo das peças acende em cascata (as peças ficam paradas em cima do próprio vidro)
+    entrar: (MV) => {
+      // nunca peça vazia: o conteúdo já nasce meio visível e só "assenta" (ícones dão um pulinho de mola)
+      MV.escalonar(raiz.querySelectorAll('.ct-bola-ic, .ct-capa'), [{ transform: 'scale(.72)', opacity: 0.35 }, { transform: 'none', opacity: 1 }], { mola: 'quica', passo: 14, max: 130 });
+      MV.escalonar(raiz.querySelectorAll('.ct-tx, .ct-mtx, .ct-ft, .ct-linha, .ct-mbts'), [{ transform: 'translateY(4px)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 12, max: 120, atraso: 10 });
+    },
     destruir: () => { desligar(); fecharFly(); Object.values(pendente).forEach(clearTimeout); obsPecas.disconnect(); cancelAnimationFrame(quadroForma); },
     focar: () => $('.ct-t[data-k]')?.focus(),
     /** Peças de vidro (para o sistema desenhar o vidro só embaixo delas), relativas ao pop-up. */

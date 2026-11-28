@@ -372,7 +372,7 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
               if (tp) { regras++; for (const p of tp.split(',').map(s => s.trim())) if (PROIBIDAS.test(p)) ruins.push(`${r.selectorText}: transition ${p}`); }
             }
             if (r instanceof CSSKeyframesRule) {
-              for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) { const p = k.style[i]; if (!/^(transform|opacity|translate|scale|rotate)$/.test(p)) ruins.push(`@keyframes ${r.name}: ${p}`); }
+              for (const k of r.cssRules) for (let i = 0; i < k.style.length; i++) { const p = k.style[i]; if (!/^(transform|opacity|translate|scale|rotate|animation-timing-function)$/.test(p)) ruins.push(`@keyframes ${r.name}: ${p}`); }   // a curva de cada trecho não é animada
             }
           }
         };
@@ -486,7 +486,7 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     ok(await ate(() => camDoc().documentElement.dataset.tema === 'escuro' && F.tarefas.contentDocument.documentElement.dataset.tema === 'escuro'), 'botão de modo escuro troca o tema de tudo');
     sim.rota('POST', '/api/os/shell/prefs', { tema: 'claro' });
     await fecharTudo();
-    ok(await ate(() => [...document.querySelectorAll('#vidros-camada .vidro')].every(v => v.classList.contains('oculto'))), 'fechar apaga o vidro das peças');
+    ok(await ate(() => document.querySelectorAll('#vidros-camada .vidro').length === 0 && !F.camada.classList.contains('on')), 'fechar: a janela encolhe, some e o vidro das peças vai junto');
     // outro pop-up depois da central: volta a ser a janela inteira
     sim.comando('calendario');
     ok(await ate(() => cam().atual && cam().atual.popup === 'calendario' && document.querySelectorAll('#vidros-camada .vidro').length === 1 && !F.camada.classList.contains('pecas')), 'pop-up comum: um vidro só');
@@ -511,6 +511,84 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     ok(await ate(() => [...document.querySelectorAll('#vidros .vidro')].every(v => !/url\(/.test(v.style.backdropFilter))), 'refração desligada: só desfoque');
     sim.rota('POST', '/api/os/shell/prefs', { vidro: 'translucido', liquido: true });
     ok(await ate(() => [...document.querySelectorAll('#vidros .vidro')].every(v => /url\(["']?#lg-/.test(v.style.backdropFilter))), 'refração volta');
+  });
+
+  // ------------------------------------------------------------------ 15. movimento (molas estilo macOS)
+  await grupo('15 movimento', async () => {
+    const MV = window.Movimento;
+    ok(!!MV, 'motor de molas carregado');
+    const cs = getComputedStyle(document.documentElement);
+    ok(['suave', 'viva', 'quica', 'rapida', 'lenta'].every(k => /^linear\(/.test(cs.getPropertyValue('--m-' + k).trim()) && parseFloat(cs.getPropertyValue('--m-' + k + '-d')) > 0.2), 'curvas de mola (linear()) com duração');
+    // a física: "viva" passa um tiquinho do alvo e assenta; "suave" nunca passa
+    const simula = (nome) => { const m = new MV.Mola(0, nome); m.alvo = 1; let pico = 0, t = 0; while (m.passo(1 / 144) && t < 3) { t += 1 / 144; pico = Math.max(pico, m.x); } return { pico, t }; };
+    const v = simula('viva'), su = simula('suave'), q = simula('quica');
+    ok(v.pico > 1.005 && v.pico < 1.04 && v.t < 1.2, 'mola viva: passa 1–4% e assenta em < 1,2 s', v);
+    ok(su.pico <= 1.0005 && su.t < 1.2, 'mola suave: sem passar do ponto', su);
+    ok(q.pico > 1.05 && q.pico < 1.12, 'mola que quica: passa 5–12%', q);
+    // a curva do CSS bate com a física (mesmo pico)
+    const curva = cs.getPropertyValue('--m-viva').trim().replace(/^linear\(|\)$/g, '').split(',').map(Number);
+    ok(Math.abs(Math.max(...curva) - v.pico) < 0.006, 'curva do CSS = física da mola', [Math.max(...curva), v.pico]);
+    // pop-up: quem anima é o "compositor" (a janela inteira, com o vidro), e cresce a partir da âncora
+    sim.comando('central');
+    ok(await ate(() => cam().atual && cam().atual.popup === 'central'), 'central abre');
+    const anims = F.camada.getAnimations();
+    ok(anims.some(a => JSON.stringify(a.effect.getKeyframes()).includes('scale(0.86)')), 'a janela da central cresce com mola', anims.length);
+    ok(!camDoc().querySelector('.pp.entra'), 'o pop-up não escorrega sozinho em cima do vidro');
+    const orig = F.camada.style.transformOrigin.split(' ').map(parseFloat);
+    ok(orig[0] > parseFloat(F.camada.style.width) * 0.5, 'a central cresce do canto onde foi chamada', F.camada.style.transformOrigin);
+    ok(camDoc().getAnimations().length > 5, 'o conteúdo das peças acende em cascata');
+    await espera(700);
+    sim.comando('fechar');
+    await espera(60);
+    ok(F.camada.classList.contains('on') && F.camada.getAnimations().length > 0, 'fechar: a janela continua desenhada enquanto encolhe');
+    ok(await ate(() => !F.camada.classList.contains('on')), 'e some no fim');
+    // abrir de novo no meio da saída não perde o pop-up
+    sim.comando('calendario'); await espera(40); sim.comando('fechar'); await espera(40); sim.comando('calendario');
+    ok(await ate(() => cam().atual && cam().atual.popup === 'calendario' && F.camada.classList.contains('on')), 'reabrir no meio da saída');
+    await espera(500);
+    ok(F.camada.classList.contains('on') && getComputedStyle(F.camada).opacity === '1', 'e fica visível');
+    await fecharTudo();
+    // Alt+Tab: uma gota só, que escorrega
+    sim.comando('alternador', { alt: false });
+    ok(await ate(() => cam().atual && cam().atual.popup === 'alternador'), 'Alt+Tab abre');
+    const gotas = camDoc().querySelectorAll('.alt-gota');
+    const g0 = gotas[0] && gotas[0].style.transform;
+    tecla(camDoc(), 'Tab');
+    ok(gotas.length === 1 && gotas[0].style.transform !== g0, 'Alt+Tab: uma gota só, que muda de lugar', [gotas.length, g0, gotas[0] && gotas[0].style.transform]);
+    tecla(camDoc(), 'Escape');
+    await fecharTudo();
+    // doca: molas na ampliação (entra macio, sai macio)
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'mac', doca_ampliar: true });
+    ok(await ate(() => F.doca.contentDocument && F.doca.contentDocument.querySelector('.dc-trilho .app')), 'doca pronta');
+    await espera(400);
+    const dd = F.doca.contentDocument, tr = dd.querySelector('.dc-trilho'), ap = dd.querySelector('.dc-trilho .app');
+    const r = ap.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const PE = dd.defaultView.PointerEvent;
+    tr.dispatchEvent(new PE('pointerenter', { clientX: x, clientY: y }));
+    tr.dispatchEvent(new PE('pointermove', { clientX: x, clientY: y, bubbles: true }));
+    await espera(40);
+    const escala = () => { const m = /scale\(([\d.]+)\)/.exec(ap.style.transform); return m ? +m[1] : 1; };
+    const e1 = escala();
+    ok(e1 > 1 && e1 < 1.5, 'ao entrar o ícone começa a crescer (sem pulo)', e1);
+    await espera(500);
+    ok(escala() > 1.55, 'e chega no tamanho ampliado', escala());
+    tr.dispatchEvent(new PE('pointerleave', { clientX: x, clientY: y - 200 }));
+    await espera(50);
+    ok(escala() > 1.05, 'ao sair volta macio', escala());
+    ok(await ate(() => !ap.style.transform), 'e assenta sem transform');
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'athena' });
+    await espera(300);
+    // janelas: minimizar "suga" até a barra, restaurar volta
+    const j = sim.janelas.find(x => !x.minimizada);
+    const el = document.querySelector(`.jf[data-id="${CSS.escape(j.id)}"]`);
+    sim.acaoJanela('minimizar', j.id);
+    await espera(60);
+    ok(el && !el.hidden && el.getAnimations().length > 0, 'minimizar: a janela voa até a barra (animação)');
+    ok(await ate(() => el.hidden), 'e some no fim');
+    sim.acaoJanela('ativar', j.id);
+    await espera(60);
+    ok(!el.hidden && el.getAnimations().length > 0, 'restaurar: volta da barra');
+    ok(await ate(() => !el.getAnimations().length && getComputedStyle(el).opacity === '1'), 'e fica inteira');
   });
 
   await fecharTudo();

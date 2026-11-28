@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/static/fontes/fontes.css">
   <link rel="stylesheet" href="./css/shell.css">
   <link rel="stylesheet" href="../css/29_vidro_liquido.css">
+  <link rel="stylesheet" href="../css/30_movimento.css">
   <style>
     body.demo-pagina { background: #020407; overflow: auto; user-select: none; }
     .demo-wrap { display: flex; align-items: flex-start; gap: 16px; padding: 16px; width: max-content; }
@@ -133,6 +134,7 @@
   <pre id="autoteste"></pre>
 
   <script src="../js/29_vidro_liquido.js"></script>
+  <script src="../js/30_movimento.js"></script>
   <script type="module">
     import { Simulador, posicionar, aplicarAcento } from './js/ponte.js';
     import { esferaAthena, iconeApp, iconeJanela, esc } from './js/icones.js';
@@ -188,18 +190,73 @@
         const chave = JSON.stringify(rets) + sim.prefs.vidro + sim.prefs.liquido;
         const novo = vidrosCamada.dataset.chave !== chave;
         if (novo) {
-          const estavaOculto = !vidrosCamada.firstChild || vidrosCamada.firstChild.classList.contains('oculto');
           vidrosCamada.dataset.chave = chave;
-          vidrosCamada.innerHTML = rets.map(r => `<div class="vidro${estavaOculto ? ' oculto' : ''}" style="left:${r.x}px;top:${r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;${estiloVidro(r.largura, r.altura, r.raio, 'camada')}"></div>`).join('');
+          vidrosCamada.innerHTML = rets.map(r => `<div class="vidro" style="left:${r.x}px;top:${r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;${estiloVidro(r.largura, r.altura, r.raio, 'camada')}"></div>`).join('');
+          // peça nova no meio da entrada: entra junto (a opacidade fica em cada vidro — opacidade num pai cortaria o desfoque)
+          if (camAnim && camAnim.tipo === 'entra') for (const v of vidrosCamada.children) MV.animar(v, [{ opacity: 0 }, { opacity: 1 }], { ms: camAnim.opMs, curva: 'cubic-bezier(.2, 0, 0, 1)' });
         }
-        if (vidrosCamada.querySelector('.oculto')) requestAnimationFrame(() => requestAnimationFrame(() => vidrosCamada.querySelectorAll('.vidro').forEach(v => v.classList.remove('oculto'))));
       } else apagarVidroCamada();
     }
     const vidrosCamada = document.createElement('div');
     vidrosCamada.id = 'vidros-camada';
     tela.appendChild(vidrosCamada);
     let formaCamada = null;
-    const apagarVidroCamada = () => vidrosCamada.querySelectorAll('.vidro').forEach(v => v.classList.add('oculto'));
+    const apagarVidroCamada = () => { vidrosCamada.innerHTML = ''; vidrosCamada.dataset.chave = ''; };
+    // ---------------------------------------------------------------- "compositor" da demonstração: a janela da camada
+    // entra e sai como no macOS — cresce com mola a partir de onde foi chamada (a âncora) e some encolhendo um pouco.
+    // O vidro anima junto (mesma escala, mesma origem). No sistema instalado quem faz isso é o picom (regras da camada).
+    const MV = window.Movimento;
+    let camAnim = null;
+    function perfilCamada(p) {
+      const t = p.tipo;
+      if (t === 'visao_tarefas') return { de: 1, mola: 'suave', opMs: 200 };
+      if (t === 'alternador') return { de: 0.9, mola: 'viva', opMs: 130 };
+      if (t === 'menu_iniciar' && p.lado === 'centro') return { de: 1.06, mola: 'suave', opMs: 180 };
+      if (p.sem_foco) return { de: 0.95, mola: 'rapida', opMs: 110 };
+      if (t === 'central') return { de: 0.86, mola: 'viva', opMs: 150 };
+      return { de: 0.88, mola: 'viva', opMs: 140 };
+    }
+    function origemCamada(p, r) {
+      const a = p.ancora;
+      if (!a || p.lado === 'centro') return [r.largura / 2, r.altura / 2];
+      const ax = Math.min(r.largura, Math.max(0, a.x + a.largura / 2 - r.x));
+      const ay = Math.min(r.altura, Math.max(0, a.y + a.altura / 2 - r.y));
+      if (p.lado === 'baixo') return [ax, 0];
+      if (p.lado === 'esquerda') return [r.largura, ay];
+      if (p.lado === 'direita') return [0, ay];
+      return [ax, r.altura];
+    }
+    function pararCamAnim() { if (camAnim) { camAnim.lista.forEach(a => a && a.cancel()); camAnim = null; } }
+    function entrarCamada(p, r) {
+      pararCamAnim();
+      const pf = perfilCamada(p), [ox, oy] = origemCamada(p, r);
+      const cam = F.camada;
+      cam.style.transformOrigin = vidrosCamada.style.transformOrigin = `${ox}px ${oy}px`;
+      const esc = [{ transform: `scale(${pf.de})` }, { transform: 'scale(1)' }];
+      const op = [{ opacity: 0 }, { opacity: 1 }];
+      const lista = [];
+      if (pf.de !== 1) { lista.push(MV.animar(cam, esc, { mola: pf.mola }), MV.animar(vidrosCamada, esc, { mola: pf.mola })); }
+      lista.push(MV.animar(cam, op, { ms: pf.opMs, curva: 'cubic-bezier(.2, 0, 0, 1)' }));
+      for (const v of vidrosCamada.children) lista.push(MV.animar(v, op, { ms: pf.opMs, curva: 'cubic-bezier(.2, 0, 0, 1)' }));
+      camAnim = { tipo: 'entra', lista, opMs: pf.opMs };
+      lista[0] && lista[0].finished.then(() => { if (camAnim && camAnim.lista === lista) camAnim = null; }, () => {});
+    }
+    function sairCamada(p) {
+      pararCamAnim();
+      const cam = F.camada;
+      const pf = p ? perfilCamada(p) : { de: 0.95 };
+      const fim = pf.de > 1 ? 1.04 : pf.de === 1 ? 1 : 0.96;
+      const esc = [{ transform: 'scale(1)' }, { transform: `scale(${fim})` }];
+      const op = [{ opacity: 1 }, { opacity: 0 }];
+      const o = { mola: 'sai', preencher: 'forwards' };
+      const lista = [MV.animar(cam, esc, o), MV.animar(vidrosCamada, esc, o), MV.animar(cam, op, o), ...[...vidrosCamada.children].map(v => MV.animar(v, op, o))];
+      camAnim = { tipo: 'sai', lista };
+      lista[2].finished.then(() => {
+        if (!camAnim || camAnim.lista !== lista) return;
+        camAnim = null; lista.forEach(a => a.cancel());
+        cam.classList.remove('on'); formaCamada = null; apagarVidroCamada();
+      }, () => {});
+    }
     let docaLargura = 600, docaAltura = 120;
 
     function colocar(el, x, y, w, h) {
@@ -230,8 +287,11 @@
       const cam = F.camada;
       if (c.acao === 'barra') { docaLargura = c.largura; layout(); return {}; }
       if (c.acao === 'forma') { if (c.parte === 'camada') formaCamada = c.retangulos || null; else formas[c.parte] = c; pintarVidros(); return {}; }
-      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; formaCamada = null; apagarVidroCamada(); return {}; }
-      if (c.acao === 'abrir') { ultimoPedido = c; formaCamada = c.forma || null; }
+      if (c.acao === 'fechar') { const p = ultimoPedido; ultimoPedido = null; if (cam.classList.contains('on')) sairCamada(p); return {}; }
+      const saindo = camAnim && camAnim.tipo === 'sai';
+      const jaAberta = cam.classList.contains('on') && !saindo;
+      const antes = jaAberta ? cam.getBoundingClientRect() : null;
+      if (c.acao === 'abrir') { ultimoPedido = c; formaCamada = c.forma || null; if (saindo) { pararCamAnim(); apagarVidroCamada(); } }
       if (!ultimoPedido) return {};
       const pedido = c.acao === 'ajustar' ? { ...ultimoPedido, largura: c.largura, altura: c.altura } : c;
       ultimoPedido = pedido;
@@ -240,6 +300,13 @@
       colocar(cam, r.x, r.y, r.largura, r.altura);
       cam.classList.add('on');
       pintarVidros();
+      if (c.acao === 'abrir' && !jaAberta) entrarCamada(pedido, r);
+      else if (antes && (Math.abs(antes.left - cam.getBoundingClientRect().left) > 2 || Math.abs(antes.top - cam.getBoundingClientRect().top) > 2)) {
+        // trocou de pop-up com a janela aberta: ela desliza até o lugar novo (o vidro junto)
+        const agora = cam.getBoundingClientRect();
+        const desl = [{ transform: `translate(${antes.left - agora.left}px, ${antes.top - agora.top}px)` }, { transform: 'none' }];
+        MV.animar(cam, desl, { mola: 'suave' }); MV.animar(vidrosCamada, desl, { mola: 'suave' });
+      }
       if (c.acao === 'abrir' && !c.sem_foco) setTimeout(() => cam.contentWindow.focus(), 0);
       return { x: r.x, y: r.y };
     };
@@ -250,7 +317,6 @@
     };
     canal.onmessage = (e) => {
       const m = e.data || {};
-      if (m.tipo === 'fechado') apagarVidroCamada();   // o pop-up começou a sair: o vidro apaga junto
       if (m.tipo === 'destacar') {
         tela.classList.toggle('espiar', !!m.id);
         for (const el of document.querySelectorAll('.jf')) el.classList.toggle('espiada', el.dataset.id === m.id);
@@ -260,6 +326,28 @@
     // janelas falsas, por chave: a Loja e o "Sobre" são páginas de verdade dentro da janela (não recarregam a cada mudança)
     const PAGINAS = { 'athena:loja': './loja.html', 'athena:sobre': './sobre.html' };
     const jfs = new Map();
+    // "compositor" das janelas (o mesmo que o picom faz no sistema): abrir cresce com mola, fechar encolhe e some,
+    // minimizar "suga" a janela até o ícone dela na barra/doca (efeito gênio leve) e restaurar faz o caminho de volta,
+    // maximizar/encaixar muda de tamanho com FLIP. Tudo em transform/opacity.
+    function alvoMinimizar(j) {
+      const a = casarApp(sim.apps, j), mac = sim.prefs.estilo === 'mac', parte = mac ? 'doca' : 'tarefas';
+      const sel = a ? `.app[data-id="${CSS.escape(a.id)}"]` : null;
+      const r = (sel && ancoraEm(parte, sel)) || { x: W / 2 - 20, y: H - 44, largura: 40, altura: 40 };
+      return { x: r.x + r.largura / 2, y: r.y + r.altura / 2, tam: Math.max(28, r.largura) };
+    }
+    function genio(el, j, volta) {
+      const t = alvoMinimizar(j);
+      const cx = j.x + j.largura / 2, cy = j.y + j.altura / 2;
+      const dx = t.x - cx, dy = t.y - cy, s = t.tam / Math.max(j.largura, j.altura);
+      el.style.transformOrigin = '50% 50%';
+      const q = [
+        { transform: 'none', opacity: 1, offset: 0 },
+        { transform: `translate(${dx * 0.22}px, ${dy * 0.42}px) scale(${0.62}, ${0.74})`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s}, ${s})`, opacity: 0.25, offset: 1 },
+      ];
+      return volta ? MV.animar(el, [...q].reverse().map((k, i, arr) => ({ ...k, offset: 1 - k.offset })), { ms: 520, curva: 'cubic-bezier(.16, 1, .3, 1)' })
+                   : MV.animar(el, q, { ms: 420, curva: 'cubic-bezier(.55, 0, .25, 1)', preencher: 'forwards' });
+    }
     function pintarJanelas() {
       const caixa = document.getElementById('janelas');
       const vivas = new Set();
@@ -274,13 +362,37 @@
           el.innerHTML = `<div class="jf-barra">${iconeJanela(j, a)}<span class="jf-tit"></span><span class="jf-bts"><i data-a="minimizar"></i><i data-a="alternar_maximizar"></i><i data-a="fechar"></i></span></div><div class="jf-corpo">${PAGINAS[j.app_id] ? `<iframe src="${PAGINAS[j.app_id]}" title="${esc(j.titulo)}"></iframe>` : ''}</div>`;
           caixa.appendChild(el);
           jfs.set(j.id, el);
+          el._nova = true;
         }
         el.querySelector('.jf-tit').textContent = j.titulo;
         el.classList.toggle('ativa', !!j.ativa);
-        el.hidden = !!j.minimizada;
+        const antes = !el._nova && !el.hidden && !j.minimizada ? el.getBoundingClientRect() : null;
+        const tamMudou = el.style.width && (el.style.width !== j.largura + 'px' || el.style.height !== j.altura + 'px' || el.style.left !== j.x + 'px' || el.style.top !== j.y + 'px');
         Object.assign(el.style, { left: j.x + 'px', top: j.y + 'px', width: j.largura + 'px', height: j.altura + 'px', zIndex: i + 1 });
+        const min = !!j.minimizada;
+        if (el._nova) {
+          el._nova = false; el.hidden = min;
+          if (!min) {
+            el.style.transformOrigin = '50% 50%';
+            MV.animar(el, [{ transform: 'translateY(22px) scale(.9)' }, { transform: 'none' }], { mola: 'viva' });
+            MV.animar(el, [{ opacity: 0 }, { opacity: 1 }], { ms: 200, curva: 'cubic-bezier(.2, 0, 0, 1)' });
+          }
+        } else if (min && !el.hidden && !el._minimizando) {
+          el._minimizando = genio(el, j, false);
+          el._minimizando.finished.then(() => { el.hidden = true; el._minimizando.cancel(); el._minimizando = null; }, () => {});
+        } else if (!min && (el.hidden || el._minimizando)) {
+          if (el._minimizando) { el._minimizando.cancel(); el._minimizando = null; }
+          el.hidden = false; genio(el, j, true);
+        } else if (antes && tamMudou && !el.classList.contains('arrastando')) {
+          MV.flip(el, antes, { mola: 'suave' });
+        }
       });
-      for (const [id, el] of jfs) if (!vivas.has(id)) { el.remove(); jfs.delete(id); }
+      for (const [id, el] of jfs) if (!vivas.has(id)) {
+        jfs.delete(id);
+        el.style.transformOrigin = '50% 50%'; el.style.pointerEvents = 'none';
+        const a = MV.animar(el, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(10px) scale(.93)', opacity: 0 }], { mola: 'sai', preencher: 'forwards' });
+        a ? a.finished.then(() => el.remove(), () => el.remove()) : el.remove();
+      }
     }
     document.getElementById('janelas').addEventListener('click', (e) => { const b = e.target.closest('.jf-bts i'); if (b) sim.acaoJanela(b.dataset.a, b.closest('.jf').dataset.id); });
     document.getElementById('janelas').addEventListener('pointerdown', (e) => { const j = e.target.closest('.jf'); if (j) sim.acaoJanela('ativar', j.dataset.id); });

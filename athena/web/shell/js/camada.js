@@ -58,7 +58,9 @@ export async function abrir(pedido) {
   const meu = ++seq;
   const m = monitor();
   const el = document.createElement('div');
-  el.className = 'pp entra';
+  // a janela inteira (vidro + conteúdo) entra e sai pelo "compositor" (picom no sistema, a página-mãe na demonstração):
+  // aqui dentro o pop-up não anima sozinho, senão o conteúdo escorregaria em cima do vidro parado
+  el.className = 'pp';
   el.dataset.popup = pedido.popup;
   el.style.setProperty('--max-h', Math.max(200, (m.area_util || m).altura - 16) + 'px');
   el.style.setProperty('--max-w', Math.max(240, (m.area_util || m).largura - 16) + 'px');
@@ -77,6 +79,7 @@ export async function abrir(pedido) {
   const formaInicial = inst.forma ? inst.forma() : null;
   const pos = await superficie({ acao: 'abrir', tipo: pedido.popup, largura, altura, forma: formaInicial, ancora: pedido.ancora || null, lado: pedido.lado || 'cima', alinhar: pedido.alinhar || 'centro', sem_foco: !!pedido.semFoco, tela });
   if (meu !== seq) { inst.destruir && inst.destruir(); el.remove(); return; }
+  if (saindoEl) { saindoEl.remove(); saindoEl = null; }
   const anterior = atual;
   atual = { popup: pedido.popup, origem: pedido.origem || pedido.popup, el, inst, semFoco: !!pedido.semFoco, pedido, largura, altura };
   palco.appendChild(el);
@@ -87,7 +90,8 @@ export async function abrir(pedido) {
     setTimeout(() => anterior.el.remove(), 130);
     el.classList.add('troca-entra');
   }
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('entra', 'troca-entra')));
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('troca-entra')));
+  if (!anterior && window.Movimento && inst.entrar) inst.entrar(window.Movimento);   // detalhes por dentro (cascata etc.)
   observar(el);
   ultimaForma = JSON.stringify(formaInicial);
   enviarForma();   // se algo mudou entre medir e mostrar (ex.: a fonte terminou de carregar), corrige o vidro
@@ -104,24 +108,23 @@ export async function abrir(pedido) {
   return pos;
 }
 
-/** Fecha com a animação de saída (110 ms) e só então esconde a janela. */
+/** Fecha: o "compositor" anima a saída da janela inteira (encolhe e some); o conteúdo fica desenhado até ela sumir. */
+let saindoEl = null;
 export function fechar(motivo = 'acao') {
   if (!atual || atual.saindo) return;
   const a = atual;
   a.saindo = true;
   // (não mexe em "seq": fechar a lista de janelas não pode cancelar o Menu Iniciar que está abrindo no mesmo instante)
-  a.el.classList.add('sai');
+  a.el.classList.add('saindo');
   a.inst.destruir && a.inst.destruir();
   pararObservar();
-  setTimeout(() => {
-    if (atual === a) {
-      atual = null;
-      a.el.remove();
-      document.body.classList.remove('aberta');
-      ultimaForma = '';
-      superficie({ acao: 'fechar' });
-    } else a.el.remove();
-  }, 110);
+  atual = null;
+  document.body.classList.remove('aberta');
+  ultimaForma = '';
+  superficie({ acao: 'fechar' });
+  if (saindoEl) saindoEl.remove();
+  saindoEl = a.el;
+  setTimeout(() => { if (saindoEl === a.el) { a.el.remove(); saindoEl = null; } }, 420);
   canal.enviar({ tipo: 'fechado', popup: a.popup, origem: a.origem, porFoco: motivo === 'foco' });
 }
 

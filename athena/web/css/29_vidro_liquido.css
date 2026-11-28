@@ -42,7 +42,7 @@ html[data-vidro="tonalizado"][data-tema="escuro"] { --lg-tom: rgba(20, 27, 36, .
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* toque: o vidro "estica" com mola e acende por dentro (Liquid Glass reage ao dedo) */
-.lg-toque { transition: transform .38s var(--lg-mola); }
+.lg-toque { transition: transform var(--m-quica-d, .4s) var(--m-quica, var(--lg-mola)); }
 .lg-toque:active { transform: scale(1.06); transition-duration: .16s; }
 .lg-toque::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;

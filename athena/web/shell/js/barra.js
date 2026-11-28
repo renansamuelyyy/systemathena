@@ -408,35 +408,59 @@ function informarTamanhoDoca() {
 }
 // Ampliação: só transform (scale + translate), calculada num único rAF a partir do pointermove; nada de layout por quadro.
 function ligarAmpliacao() {
+  // ampliação da doca com molas (como no macOS): cada ícone tem uma mola de escala que persegue o alvo calculado em volta
+  // do ponteiro — ao entrar os ícones crescem macios, ao sair voltam juntos, sem pulo. Só transform, um rAF por quadro.
   const trilho = $('.dc-trilho', raiz);
-  let px = null, quadro = 0, centros = null, ic = DOCA[store.get('prefs').tamanho];
-  const medir = () => { centros = [...trilho.querySelectorAll('.app, .dc-fixo')].map(el => { const r = el.getBoundingClientRect(); return [el, r.left + r.width / 2]; }); };
-  const pintar = () => {
-    quadro = 0;
-    if (!centros) return;
+  const MV = window.Movimento;
+  let px = null, centros = null, molas = [], ic = DOCA[store.get('prefs').tamanho];
+  const SEGUE = [0.16, 0.96], SOLTA = [0.32, 0.82];
+  const medir = () => {
+    // os centros são medidos sem a ampliação (transform não muda o layout, mas o retângulo sim: tira a escala)
+    const els = [...trilho.querySelectorAll('.app, .dc-fixo')];
+    const salvos = els.map(el => el.style.transform);
+    els.forEach(el => { el.style.transform = ''; });
+    centros = els.map(el => { const r = el.getBoundingClientRect(); return [el, r.left + r.width / 2]; });
+    els.forEach((el, k) => { el.style.transform = salvos[k]; });
+    const velhas = molas;
+    molas = centros.map(([el], k) => { const m = velhas.find(v => v.el === el) || Object.assign(new MV.Mola(1, SEGUE), { el }); return m; });
+  };
+  const alvos = () => {
     const R = ic * 2.5;
-    // escala gaussiana em volta do cursor; os vizinhos abrem espaço lateral (translateX) para não se sobreporem
-    const esc = centros.map(([, cx]) => px == null ? 1 : 1 + 0.6 * Math.exp(-(((cx - px) / (R / 1.6)) ** 2)));
+    molas.forEach((m, k) => {
+      const cx = centros[k][1];
+      m.alvo = px == null ? 1 : 1 + 0.6 * Math.exp(-(((cx - px) / (R / 1.6)) ** 2));
+    });
+  };
+  const pintar = () => {
+    const esc = molas.map(m => m.x);
     const extra = esc.map(s => (s - 1) * ic);
     let antes = 0;
     const desloc = esc.map((_, k) => { const v = antes + extra[k] / 2; antes += extra[k]; return v; });
     const meio = antes / 2;
-    centros.forEach(([el], k) => {
+    molas.forEach((m, k) => {
       const s = esc[k];
-      el.style.transform = s === 1 && px == null ? '' : `translateX(${(desloc[k] - meio).toFixed(1)}px) translateY(${(-(s - 1) * ic / 2).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      m.el.style.transform = Math.abs(s - 1) < 0.001 ? '' : `translateX(${(desloc[k] - meio).toFixed(2)}px) translateY(${(-(s - 1) * ic / 2).toFixed(2)}px) scale(${s.toFixed(4)})`;
     });
   };
-  trilho.addEventListener('pointerenter', () => { if (arrasto.emAndamento()) return; medir(); trilho.classList.add('ampliando'); });
-  trilho.addEventListener('pointermove', (e) => { if (arrasto.emAndamento() || !centros) return; px = e.clientX; if (!quadro) quadro = requestAnimationFrame(pintar); });
-  trilho.addEventListener('pointerleave', () => {
-    px = null; trilho.classList.remove('ampliando');
-    trilho.classList.add('voltando');
-    if (!quadro) quadro = requestAnimationFrame(pintar);
-    setTimeout(() => trilho.classList.remove('voltando'), 420);
-    centros = null;
-    for (const el of trilho.querySelectorAll('.app, .dc-fixo')) el.style.transform = '';
+  const laco = MV ? MV.laco((dt) => {
+    let mexendo = false;
+    for (const m of molas) if (m.passo(dt)) mexendo = true;
+    pintar();
+    if (!mexendo && px == null) trilho.classList.remove('ampliando');
+    return mexendo;
+  }) : null;
+  trilho.addEventListener('pointerenter', (e) => {
+    if (arrasto.emAndamento() || !laco) return;
+    medir(); molas.forEach(m => m.ajustar(SEGUE));
+    trilho.classList.add('ampliando');
+    px = e.clientX; alvos(); laco.acordar();
   });
-  ligarAmpliacao.remedir = () => { if (centros) medir(); };
+  trilho.addEventListener('pointermove', (e) => { if (arrasto.emAndamento() || !centros || !laco) return; px = e.clientX; alvos(); laco.acordar(); });
+  trilho.addEventListener('pointerleave', () => {
+    if (!laco) return;
+    px = null; molas.forEach(m => m.ajustar(SOLTA)); alvos(); laco.acordar();
+  });
+  ligarAmpliacao.remedir = () => { if (centros && laco) { medir(); alvos(); laco.acordar(); } };
 }
 let relogioOcultar = 0;
 function ligarOcultar() {
@@ -652,8 +676,22 @@ async function recarregarPrefsLocal() {
 
 store.assinar(['apps', 'fixados', 'janelas', 'ativa', 'abrindo', 'avisos'], atualizar);
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); atualizar(); });
-store.assinar('prefs', () => { montar(); pintarRelogio(); });
+let temaAntes = null;
+store.assinar('prefs', () => {
+  // trocar o tema (claro/escuro) ou o estilo: fade cruzado (View Transitions) em vez de trocar de uma vez
+  const p = store.get('prefs'), chave = p.tema + '|' + p.estilo;
+  const trocou = temaAntes != null && temaAntes !== chave;
+  temaAntes = chave;
+  if (trocou && window.Movimento) window.Movimento.transicao(() => { montar(); pintarRelogio(); });
+  else { montar(); pintarRelogio(); }
+});
 window.addEventListener('resize', () => { publicarAncoras(); informarForma(); ligarAmpliacao.remedir && ligarAmpliacao.remedir(); });
 
 ligarTeclado();
+// apertar dá retorno físico: o ícone afunda um pouco e volta com mola (a esfera também, sem parar de girar)
+if (window.Movimento) {
+  window.Movimento.apertavel(raiz, '.ab-orbe', { alvo: '.ic.esfera', fator: 0.86 });
+  window.Movimento.apertavel(raiz, '.ab-bt, .bj, .ab-busca', { alvo: 'svg, .ic', fator: 0.88 });
+  window.Movimento.apertavel(raiz, '.app, .dc-fixo', { alvo: '.ap-ic, .ic', fator: 0.9 });
+}
 iniciarEstado().then(() => { montar(); pintarRelogio(); atualizar(); document.body.classList.add('pronta'); setTimeout(informarForma, 300); });

@@ -90,6 +90,23 @@ O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:
 6. **`app_id` das janelas**: o ideal é o motor devolver o id do catálogo (`athena:navegador`, `athena-torbrowser.desktop`) em `app_id`. O shell também casa por id sem `.desktop` e por `classe_janela` × `res_class`, mas os embutidos da Athena vêm com `classe_janela: null`.
 7. Canal entre as páginas: `BroadcastChannel("athena-shell")` (mesma origem/perfil). Mensagem `{tipo:"destacar", id}` sai da lista de janelas (para "espiar" a janela, opcional).
 
+## Movimento (molas estilo macOS)
+
+- Curvas: `web/css/30_movimento.css` (`--m-suave|viva|quica|rapida|lenta` = `linear()` gerado de um oscilador amortecido,
+  com `--m-*-d` = duração até assentar; `--m-sai` para sumir). `--saida` e `--mola` do shell agora apontam para elas.
+- Motor: `web/js/30_movimento.js` (`window.Movimento`): `animar` (WAAPI, só transform/opacity → compositor, 60/144 Hz),
+  `escalonar` (cascata), `flip`, `Mola` numérica (o que segue o ponteiro: ampliação da doca), `laco` (rAF só enquanto mexe),
+  `transicao` (View Transitions: troca de tema com fade cruzado), `apertavel` (aperto com volta de mola).
+- Pop-ups: **quem anima a janela inteira é o compositor** (vidro + conteúdo juntos). A página não anima o `.pp` inteiro
+  (o conteúdo escorregaria em cima do vidro parado); só detalhes por dentro (`inst.entrar(Movimento)`: cascata do menu,
+  das peças da central, dos dias do calendário). Ao fechar, a camada manda `superficie fechar` na hora e mantém o
+  conteúdo desenhado 420 ms (o picom anima a última imagem; na demonstração, a página-mãe).
+- Sistema: regras do picom para `WM_CLASS AthenaCamada` (cresce com mola da âncora; `WM_WINDOW_ROLE` = `cima|baixo|centro`
+  diz de onde) e `AthenaBarra` (parada). Aplicar a classe e o role quando a camada virar janela de verdade.
+- Opacidade num pai corta o `backdrop-filter` dos filhos (vira "backdrop root"): por isso a janela e o fundo das
+  Configurações e cada vidro da demonstração animam a própria opacidade.
+- Simulador: `/api/os/superficie` responde em 3 ms (no sistema é local); as outras rotas seguem com latência de rede.
+
 ## Decisões
 
 - Animações só com `transform`/`opacity` (o autoteste lê as folhas de estilo e recusa transição de layout ou box-shadow). A ampliação da doca e o arrasto não fazem layout por quadro (medido no trace: 0 Layout na doca durante 120 movimentos).

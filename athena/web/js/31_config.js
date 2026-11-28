@@ -128,9 +128,10 @@ const Cfg = (() => {
       const f = sem(filtro), achou = BUSCA.filter(b => sem(b.t + ' ' + (b.k || '')).includes(f)).slice(0, 14);
       box.innerHTML = `<span class="cfg-nav-g t">Resultados</span>` + (achou.length ? achou.map(b => `<button type="button" class="cfg-nav-i res" data-p="${b.p}" data-l="${b.l || ''}"><span class="cfg-nav-ic" style="${estiloIc(PAGS_IC[b.p])}">${ic(PAGS_IC[b.p], 14)}</span><span class="cfg-res"><b>${h(b.t)}</b><small>${h(NOME[b.p].n)}</small></span></button>`).join('') : '<span class="cfg-nada">Nada com esse nome.</span>');
     } else {
-      box.innerHTML = GRUPOS.map(([g, its]) => `<span class="cfg-nav-g" aria-hidden="true"></span>` + its.map(([k, n, i]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span class="cfg-nav-ic" style="${estiloIc(i)}">${ic(i, 14)}</span>${n}</button>`).join('')).join('');
+      box.innerHTML = `<span class="cfg-nav-gota" aria-hidden="true"><i></i></span>` + GRUPOS.map(([g, its]) => `<span class="cfg-nav-g" aria-hidden="true"></span>` + its.map(([k, n, i]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span class="cfg-nav-ic" style="${estiloIc(i)}">${ic(i, 14)}</span>${n}</button>`).join('')).join('');
     }
     $$('.cfg-nav-i', box).forEach(b => b.onclick = () => { const l = b.dataset.l; if (l) P.abertas[l] = true; if (filtro) { $('.cfg-busca input', raiz).value = ''; } vai(b.dataset.p, l); });
+    requestAnimationFrame(() => moveGota(true));
   }
   const sem = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const BUSCA = [
@@ -162,6 +163,7 @@ const Cfg = (() => {
     if (pag && NOME[pag]) P.pag = pag;
     if (!aberta) {
       aberta = true; raiz.classList.add('on');
+      animaJanela(true);
       window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: true }));
       // a janela cobre a esfera: depois que ela aparece, a esfera descansa (o PC não desenha o que não se vê)
       clearTimeout(P.zz); P.zz = setTimeout(() => {
@@ -172,10 +174,94 @@ const Cfg = (() => {
     pintaNav(''); vai(P.pag);
     setTimeout(() => { const b = $('.cfg-busca input', raiz); b && b.focus({ preventScroll: true }); }, 60);
   }
+  // ---------------------------------------------------------------- movimento (molas do 30_movimento.js)
+  const MV = window.Movimento;
+  let animsJanela = [];
+  function animaJanela(entrando) {
+    if (!MV) return false;
+    animsJanela.forEach(a => a && a.cancel()); animsJanela = [];
+    const win = $('.cfg-win', raiz), fundo = $('.cfg-fundo', raiz);
+    win.style.transformOrigin = '50% 46%';
+    if (entrando) {
+      animsJanela = [
+        MV.animar(win, [{ transform: 'translateY(16px) scale(.93)' }, { transform: 'none' }], { mola: 'viva' }),
+        MV.animar(win, [{ opacity: 0 }, { opacity: 1 }], { ms: 190, curva: 'cubic-bezier(.2, 0, 0, 1)' }),
+        MV.animar(fundo, [{ opacity: 0 }, { opacity: 1 }], { ms: 260, curva: 'cubic-bezier(.2, 0, 0, 1)' }),
+      ];
+      // a barra lateral e o conteúdo chegam um tiquinho depois da janela (profundidade)
+      animsJanela.push(MV.animar($('.cfg-nav', raiz), [{ transform: 'translateX(-10px)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { mola: 'viva', atraso: 20, preencher: 'backwards' }));
+      return true;
+    }
+    const o = { mola: 'sai', preencher: 'forwards' };
+    const fim = MV.animar(win, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(8px) scale(.96)', opacity: 0 }], o);
+    animsJanela = [fim, MV.animar(fundo, [{ opacity: 1 }, { opacity: 0 }], o)];
+    const minhas = animsJanela;
+    fim.finished.then(() => { if (!aberta && animsJanela === minhas) { raiz.classList.remove('on'); minhas.forEach(a => a.cancel()); animsJanela = []; } }, () => {});
+    return true;
+  }
+  // gota da barra lateral: um único destaque que escorrega até o item escolhido (e estica no caminho)
+  function moveGota(semAnim) {
+    const box = $('.cfg-nav-itens', raiz), g = $('.cfg-nav-gota', box);
+    if (!g) return;
+    const b = $('.cfg-nav-i.on', box);
+    if (!b) { g.style.opacity = '0'; return; }
+    const y = b.offsetTop, antes = g._y;
+    g.style.height = b.offsetHeight + 'px'; g.style.opacity = '1';
+    if (semAnim || antes == null || !MV) { g.style.transition = 'none'; g.style.transform = `translateY(${y}px)`; void g.offsetWidth; g.style.transition = ''; }
+    else {
+      g.style.transform = `translateY(${y}px)`;
+      const d = Math.abs(y - antes);
+      if (d > 2) MV.animar(g.firstElementChild, [{ transform: 'scale(1, 1)' }, { transform: `scale(.96, ${1 + Math.min(0.35, d / 400)})`, offset: 0.35 }, { transform: 'scale(1, 1)' }], { mola: 'suave' });
+    }
+    g._y = y;
+  }
+  // continuidade entre redesenhos: as chaves deslizam, a gota dos segmentos escorrega e a sanfona abre macia,
+  // mesmo quando a página inteira é redesenhada depois de salvar
+  function fotografa(box) {
+    const f = { tog: {}, seg: {}, abertas: new Set() };
+    $$('[data-tog]', box).forEach(t => { const i = t.querySelector('i'); f.tog[t.dataset.tog] = i ? i.getBoundingClientRect().left - t.getBoundingClientRect().left : 0; });
+    $$('[data-seg]', box).forEach(sg => { const g = sg.querySelector('.cfg-seg-gota'); if (g) { const r = g.getBoundingClientRect(), q = sg.getBoundingClientRect(); f.seg[sg.dataset.seg] = { x: r.left - q.left, w: r.width }; } });
+    $$('.cfg-sanf.aberta', box).forEach(sf => f.abertas.add(sf.dataset.l || ''));
+    return f;
+  }
+  function gotasSeg(box, f) {
+    $$('.cfg-seg', box).forEach(sg => {
+      let g = sg.querySelector(':scope > .cfg-seg-gota');
+      if (!g) { g = document.createElement('i'); g.className = 'cfg-seg-gota'; g.setAttribute('aria-hidden', 'true'); sg.prepend(g); }
+      const b = sg.querySelector('button.on');
+      if (!b) { g.style.opacity = '0'; return; }
+      g.style.opacity = '1';
+      const x = b.offsetLeft, w = b.offsetWidth;
+      const antes = f && f.seg[sg.dataset.seg];
+      g.style.width = w + 'px';
+      g.style.transition = 'none'; g.style.transform = `translateX(${x}px)`; void g.offsetWidth; g.style.transition = '';
+      if (antes && MV && Math.abs(antes.x - x) > 1) MV.animar(g, [{ transform: `translateX(${antes.x}px) scaleX(${(antes.w / w).toFixed(3)})` }, { transform: `translateX(${x}px)` }], { mola: 'viva' });
+    });
+  }
+  function continua(box, f) {
+    gotasSeg(box, f);
+    if (!f || !MV) return;
+    $$('[data-tog]', box).forEach(t => {
+      const i = t.querySelector('i'), antes = f.tog[t.dataset.tog];
+      if (!i || antes == null) return;
+      const agora = i.getBoundingClientRect().left - t.getBoundingClientRect().left;
+      if (Math.abs(agora - antes) < 1) return;
+      const fim = getComputedStyle(i).transform;
+      MV.animar(i, [{ transform: `translateX(${antes - agora}px) ${fim === 'none' ? '' : fim}` }, { transform: fim === 'none' ? 'none' : fim }], { mola: 'quica' });
+      MV.animar(t, [{ opacity: 0 }, { opacity: 1 }], { ms: 220, curva: 'linear', pseudo: '::before' });
+    });
+    $$('.cfg-sanf.aberta', box).forEach(sf => {
+      if (f.abertas.has(sf.dataset.l || '')) return;
+      const d = sf.querySelector('.cfg-dentro'), ch = sf.querySelector('.cfg-chev');
+      if (d) MV.animar(d, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { mola: 'viva' });
+      if (ch) { const t = getComputedStyle(ch).transform; if (t !== 'none') MV.animar(ch, [{ transform: 'none' }, { transform: t }], { mola: 'viva' }); }
+    });
+  }
   function fechar() {
     if (!aberta) return;
     clearTimeout(P.zz); if (P.dormiu && typeof athenaSphere !== 'undefined') { athenaSphere.sleep(false); P.dormiu = false; }
-    aberta = false; raiz.classList.remove('on'); devolve();
+    aberta = false; devolve();
+    if (!animaJanela(false)) raiz.classList.remove('on');
     if (P.btLista) { P.btLista.parar(); P.btLista = null; }
     clearInterval(P.tick); P.tick = 0;
     window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));
@@ -189,7 +275,10 @@ const Cfg = (() => {
     P.shell = p;
     const h = new Date().getHours();
     const escuro = p.tema === 'escuro' || (p.tema === 'auto' && (h < 6 || h >= 18));
-    raiz.classList.toggle('escuro', escuro); raiz.classList.toggle('claro', !escuro);
+    // trocar de tema com a janela aberta: fade cruzado do compositor (View Transitions), sem piscar
+    const trocou = aberta && raiz.classList.contains('escuro') !== escuro && (raiz.classList.contains('claro') || raiz.classList.contains('escuro'));
+    const aplica = () => { raiz.classList.toggle('escuro', escuro); raiz.classList.toggle('claro', !escuro); };
+    if (trocou && MV) MV.transicao(aplica); else aplica();
     // vidro líquido: a janela vira uma lente sobre a Athena (refração nas bordas, desfoque no meio).
     // Desliga no modo leve e quando o Senhor desliga a refração.
     const liq = p.liquido !== false && !document.body.classList.contains('lite') && typeof VidroLiquido !== 'undefined';
@@ -240,22 +329,33 @@ const Cfg = (() => {
     if (mudou || !P.abertas.__pag || P.abertas.__pag !== pag) P.abertas = { __pag: pag, ...(PAGS[pag].abertas || {}) };
     if (linhaId) P.abertas[linhaId] = true;
     $$('.cfg-nav-i', raiz).forEach(b => { const on = b.dataset.p === pag && !b.classList.contains('res'); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    moveGota();
     const pg = PAGS[pag];
     if (pg.carrega) { try { await pg.carrega(); } catch (_) {} }
-    pinta();
+    if (P.pag !== pag) return;   // o Senhor já foi para outra página enquanto esta carregava
+    pinta(true);
+    // a página nova chega com mola: pela barra lateral sobe um pouco; voltar/avançar desliza para o lado
+    if (MV && mudou) {
+      const box = $('.cfg-pagina', raiz), dx = doHistorico ? (P.hi < P.ultimoHi ? -34 : 34) : 0;
+      MV.animar($('.cfg-cab h1', box), [{ transform: `translateX(${dx * 0.5}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
+      MV.escalonar([...box.querySelectorAll('.cfg-corpo > *')].slice(0, 8), [{ transform: `translate(${dx}px, ${dx ? 0 : 12}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 20, max: 120 });
+    }
+    P.ultimoHi = P.hi;
     $('.cfg-pagina', raiz).scrollTop = 0;
     if (linhaId) { const l = $(`[data-l="${linhaId}"]`, raiz); l && l.scrollIntoView({ block: 'nearest' }); l && l.classList.add('cfg-pisca'); setTimeout(() => l && l.classList.remove('cfg-pisca'), 1200); }
     if (pg.tick) P.tick = setInterval(async () => { if (aberta && P.pag === pag) { const mudouAlgo = await pg.tick(); if (mudouAlgo) pinta(); } }, pg.tickMs || 1500);
   }
-  function pinta() {
+  function pinta(paginaNova) {
     const pg = PAGS[P.pag], nm = NOME[P.pag];
     const foco = document.activeElement && raiz.contains(document.activeElement) ? (document.activeElement.dataset.foco || '') : '';
     devolve();
     const box = $('.cfg-pagina', raiz), rolagem = box.scrollTop;
+    const foto = paginaNova === true ? null : fotografa(box);
     box.innerHTML = `<header class="cfg-cab"><span class="cfg-hist"><button type="button" data-hist="-1" aria-label="Voltar" ${P.hi > 0 ? '' : 'disabled'}>${ic('setaE', 16)}</button><button type="button" data-hist="1" aria-label="Avançar" ${P.hi < P.hist.length - 1 ? '' : 'disabled'}>${ic('setaD', 16)}</button></span><div><span class="cfg-crumb">AJUSTES // ${nm.g}</span><h1>${pg.titulo || nm.n}</h1><span class="cfg-sub">${pg.sub}</span></div>${pg.cabDir ? pg.cabDir() : ''}</header>
       <div class="cfg-corpo">${pg.corpo()}</div>${pg.nota ? pg.nota() : ''}`;
     box.scrollTop = rolagem;
     liga(box); pg.liga && pg.liga(box);
+    continua(box, foto);
     $$('[data-hist]', box).forEach(b => b.onclick = () => { const i = P.hi + +b.dataset.hist; if (i < 0 || i >= P.hist.length) return; P.hi = i; vai(P.hist[i], null, true); });
     if (foco) { const f = box.querySelector(`[data-foco="${foco}"]`); f && f.focus(); }
   }
@@ -496,7 +596,15 @@ const Cfg = (() => {
     },
   };
   function segs(box, mapa) {
-    $$('[data-seg]', box).forEach(s => $$('button', s).forEach(b => b.onclick = (e) => { e.stopPropagation(); const f = mapa[s.dataset.seg]; f && f(b.dataset.v); }));
+    $$('[data-seg]', box).forEach(s => $$('button', s).forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      if (!b.classList.contains('on')) {
+        const foto = fotografa(s.parentNode || box);
+        $$('button', s).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+        gotasSeg(s.parentNode || box, foto);
+      }
+      const f = mapa[s.dataset.seg]; f && f(b.dataset.v);
+    }));
   }
   function togs(box, mapa) {
     $$('[data-tog]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); if (b.disabled) return; const f = mapa[b.dataset.tog]; if (f) { f(!b.classList.contains('on'), b); } });

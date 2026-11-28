@@ -431,7 +431,9 @@ export class Simulador {
   // ------------------------------------------------------------------ rotas
   async rota(metodo, caminho, corpo, sinal) {
     const [min, max] = this.latencia;
-    if (max > 0) await espera(min + Math.random() * (max - min));
+    // o "compositor" (posicionar/mostrar/esconder pop-ups) é local e responde em milissegundos no sistema de verdade
+    if (caminho === '/api/os/superficie') await espera(3);
+    else if (max > 0) await espera(min + Math.random() * (max - min));
     if (sinal && sinal.aborted) return { ok: false, erro: 'cancelado', cancelado: true };
     this.chamadas.push({ metodo, caminho, corpo: corpo ? JSON.parse(JSON.stringify(corpo)) : undefined, quando: performance.now() });
     if (this.chamadas.length > 600) this.chamadas.splice(0, 200);

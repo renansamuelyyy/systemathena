@@ -110,7 +110,7 @@ html.vidro .ct-pino { box-shadow: 0 0 0 4px rgba(20, 28, 36, .9), 0 0 0 5px var(
 .mi-link:hover { background: var(--acc-11); color: var(--accent-texto); }
 .mi-link.volta { padding: 0 11px 0 7px; }
 .mi-paginas { overflow: hidden; margin: 0 -4px; padding: 0 4px; }
-.mi-trilho { display: flex; transition: transform .34s var(--saida); }
+.mi-trilho { display: flex; transition: transform var(--m-suave-d) var(--m-suave); }
 .mi-grade { flex: 0 0 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px 2px; align-content: start; min-height: 3px; }
 .mi-app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 11px 3px 8px; border-radius: 12px; transition: background-color .14s; }
 .mi-app:hover { background: var(--hov-2); }
@@ -379,3 +379,4 @@ html.vidro .mi-cats { background: rgba(14, 20, 28, .7); backdrop-filter: blur(14
 .cal-clima { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--texto-2); }
 .cal-clima .ic { width: 20px; height: 20px; color: var(--accent-texto); }
 .cal-clima b { font: 15px var(--mono); font-weight: 400; color: var(--texto); }
+.pp.saindo { pointer-events: none; }

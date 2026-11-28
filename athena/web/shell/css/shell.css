@@ -34,8 +34,9 @@
   --ok-texto: var(--ok);
   --fonte: 'Rajdhani', sans-serif;
   --mono: 'Share Tech Mono', monospace;
-  --saida: cubic-bezier(.2, .8, .2, 1);
-  --mola: cubic-bezier(.34, 1.56, .64, 1);
+  /* molas de verdade (30_movimento.css); a curva antiga fica de reserva se a folha não carregar */
+  --saida: var(--m-suave, cubic-bezier(.2, .8, .2, 1));
+  --mola: var(--m-quica, cubic-bezier(.34, 1.56, .64, 1));
   color-scheme: dark;
 }
 

@@ -137,11 +137,18 @@ export function montar(raiz, ctx) {
   // ------------------------------------------------------------------ vistas
   function irPara(v) {
     if (v === vista) return;
+    const de = vista;
     for (const [k, el] of Object.entries(vistas)) el.hidden = k !== v;
-    vistas[v].classList.remove('vista-entra'); void vistas[v].offsetWidth; vistas[v].classList.add('vista-entra');
     vista = v;
     meio.scrollTop = 0;
     if (v === 'todos') pintarTodos();
+    // troca de vista com mola: "Todos os apps" chega da direita, o Início volta da esquerda; os ícones em cascata
+    const MV = window.Movimento;
+    if (MV && v !== 'resultados') {
+      const dx = v === 'todos' ? 28 : de === 'todos' ? -28 : 0;
+      MV.animar(vistas[v], [{ transform: `translateX(${dx}px) scale(${dx ? 1 : .985})`, opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
+      MV.escalonar([...vistas[v].querySelectorAll('.mi-app, .mi-cat')].slice(0, 30), [{ transform: 'translateY(10px) scale(.92)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 9, max: 160 });
+    } else if (MV) MV.animar(vistas[v], [{ opacity: 0 }, { opacity: 1 }], { mola: 'rapida' });
   }
   raiz.addEventListener('click', (e) => {
     const vai = e.target.closest('[data-vai]');
@@ -511,6 +518,12 @@ export function montar(raiz, ctx) {
   else if (ctx.dados.vista === 'todos') irPara('todos');
   return {
     pronto: prontoRapido,
+    // ao abrir: os ícones da primeira página chegam em cascata, como no Launchpad
+    entrar: (MV) => {
+      const v = vistas[vista];
+      const els = [...v.querySelectorAll(vista === 'inicio' ? '.mi-grade:first-child .mi-app, .mi-secao, .mi-rec' : '.mi-app, .mi-cat')].slice(0, 32);
+      MV.escalonar(els, [{ transform: 'translateY(10px) scale(.92)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 9, max: 160 });
+    },
     focar: () => { input.focus(); const n = input.value.length; input.setSelectionRange(n, n); },
     tecla,
     destruir: () => { vivo = false; desligar(); desligarSt(); arrastos.forEach(d => d()); if (buscaCtl) buscaCtl.abort(); fecharFlyout(); },

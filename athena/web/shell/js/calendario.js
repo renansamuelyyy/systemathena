@@ -46,7 +46,17 @@ export function montar(raiz, ctx) {
     <div class="cal-rod"><span class="cal-rede"></span><button type="button" class="cal-ajustar" title="Ajustar data e hora" aria-label="Ajustar data e hora">${svg('config')}Ajustar</button></div>`;
   const $ = (s) => raiz.querySelector(s);
 
+  let pintado = null;
   function pintarMes() {
+    // o mês desliza para o lado em que o Senhor andou (só transform/opacity, com mola)
+    const agora = ano * 12 + mes, dir = pintado == null || pintado === agora ? 0 : agora > pintado ? 1 : -1;
+    pintado = agora;
+    if (dir && window.Movimento) {
+      requestAnimationFrame(() => {
+        window.Movimento.animar($('.cal-dias'), [{ transform: `translateX(${dir * 26}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
+        window.Movimento.animar($('.cal-titulo'), [{ transform: `translateY(${dir * 6}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
+      });
+    }
     const fer = feriados(ano);
     const primeiro = new Date(ano, mes, 1).getDay();
     const dias = new Date(ano, mes + 1, 0).getDate();
@@ -93,6 +103,7 @@ export function montar(raiz, ctx) {
   const relogio = setInterval(pintarHora, 1000);
   const desligar = store.assinar('status', pintarHora);
   return {
+    entrar: (MV) => MV.escalonar(raiz.querySelectorAll('.cal-dia'), [{ opacity: 0.3, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { mola: 'quica', passo: 3, max: 120 }),
     destruir: () => { clearInterval(relogio); desligar(); },
     focar: () => $('.cal-titulo').focus(),
     tecla: (e) => {
