@@ -1,0 +1,166 @@
+// Athena Shell · conjunto de ícones próprio (viewBox 24, traço 1.8, pontas redondas, currentColor).
+// Tudo é texto SVG em linha: sem arquivos, sem rede, e o ícone herda a cor do botão.
+
+const P = {
+  // ---------------------------------------------------------------- apps embutidos
+  navegador: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/>',
+  arquivos: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 10.5h17"/>',
+  terminal: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/>',
+  codigo: '<path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.6 5l-3.2 14"/>',
+  fotos: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5l5-4.6 3.6 3.2 2.9-2.4 4.5 3.8"/>',
+  notas: '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5M9 12h7M9 15.5h7M9 9h3"/>',
+  som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  tor: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.3"/>',
+  wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="18.6" r="1" fill="currentColor"/>',
+  app: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+  instalar: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5"/>',
+  musica: '<path d="M9 17.5V6l11-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.4A7.7 7.7 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.7 7.7 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.7 7.7 0 0 0 2.6-1.5l2.4.9 2-3.4z"/>',
+  loja: '<path d="M4.5 8.5h15l-1.2 11a1.6 1.6 0 0 1-1.6 1.5H7.3a1.6 1.6 0 0 1-1.6-1.5z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
+  // ---------------------------------------------------------------- interface
+  busca: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
+  energia: '<path d="M12 3v8.5"/><path d="M6.6 6.5a8 8 0 1 0 10.8 0"/>',
+  desligar: '<path d="M12 3v8.5"/><path d="M6.6 6.5a8 8 0 1 0 10.8 0"/>',
+  reiniciar: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4v4.5H9"/>',
+  suspender: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
+  bloquear: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>',
+  sair: '<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 8l-4 4 4 4M6 12h9.5"/>',
+  sino: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  'sino-off': '<path d="M8.3 5.8A6 6 0 0 1 18 11v4M6 11v5.5L4.5 18H16"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M3.5 3.5l17 17"/>',
+  'wifi-off': '<path d="M2.5 9a14 14 0 0 1 5.7-3.2M12.8 5a14 14 0 0 1 8.7 4M5.5 12.3a9.5 9.5 0 0 1 4-2.2M15.5 10.8a9.4 9.4 0 0 1 3 1.5M8.6 15.5a5 5 0 0 1 6.8 0"/><circle cx="12" cy="18.6" r="1" fill="currentColor"/><path d="M3.5 3.5l17 17"/>',
+  'volume-mudo': '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  'bateria-carregando': '<rect x="2.5" y="7" width="17" height="10" rx="2.2"/><path d="M21.5 10.5v3"/><path d="M11.8 8.6L8.8 12.4h3.4l-1 3.2 3-3.8h-3.4z" fill="currentColor" stroke="none"/>',
+  bluetooth: '<path d="M7 7.5l10 9-5 4v-17l5 4-10 9"/>',
+  'bluetooth-off': '<path d="M7 7.5l4 3.6M13.5 13.4l3.5 3.1-5 4v-7.2M12 10.3V3.5l5 4-2.6 2.1"/><path d="M3.5 3.5l17 17"/>',
+  fixar: '<path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-11V12L10 8.5z"/><path d="M12 13.5v7"/>',
+  desafixar: '<path d="M9 3.5h6l-1 5 3.5 3.5v1.5h-4M8.5 13.5h-2V12L9 9.5"/><path d="M12 13.5v7M3.5 3.5l17 17"/>',
+  fechar: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  'nova-janela': '<rect x="3.5" y="5" width="13" height="13" rx="2.2"/><path d="M19.5 9v9.5a2 2 0 0 1-2 2H8M10 9v5.5M7.2 11.7h5.6"/>',
+  minimizar: '<path d="M6 12h12"/>',
+  maximizar: '<rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/>',
+  centralizar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><rect x="8" y="8.5" width="8" height="7" rx="1.2"/>',
+  encaixe: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M12 4.5v15M12 12h8.5"/>',
+  mais: '<path d="M12 5.5v13M5.5 12h13"/>',
+  'seta-dir': '<path d="M9.5 6l6 6-6 6"/>',
+  'seta-esq': '<path d="M14.5 6l-6 6 6 6"/>',
+  'seta-cima': '<path d="M6 14.5l6-6 6 6"/>',
+  'seta-baixo': '<path d="M6 9.5l6 6 6-6"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.4"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  teclado: '<rect x="2.5" y="6" width="19" height="12" rx="2.2"/><path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M18 9.5h.01M6 12.5h.01M18 12.5h.01M8.5 15h7"/>',
+  lixeira: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l.9 13a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5l.9-13M10 10.5v6M14 10.5v6"/>',
+  'mostrar-area': '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 15.5h17"/>',
+  'todas-janelas': '<rect x="3.5" y="4.5" width="7.5" height="7" rx="1.6"/><rect x="13" y="4.5" width="7.5" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7.5" height="6" rx="1.6"/><rect x="13" y="13.5" width="7.5" height="6" rx="1.6"/>',
+  vpn: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  aviao: '<path d="M10.5 3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V9l7 4v2l-7-2v4.5l2 1.5v1.5L12 20l-3.5 1.5V20l2-1.5V13l-7 2v-2l7-4z"/>',
+  lua: '<path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/>',
+  sol: '<circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>',
+  microfone: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3.5"/>',
+  arquivo: '<path d="M6.5 3.5h7.5L18.5 8v12.5h-12z"/><path d="M13.5 3.5V8h5"/>',
+  pasta: '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  imagem: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 17.5l5-4.5 3.5 3 3-2.5 4 3.5"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2.2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+  documento: '<path d="M6.5 3.5h7.5L18.5 8v12.5h-12z"/><path d="M13.5 3.5V8h5M9 12h6.5M9 15.5h6.5"/>',
+  tarefas: '<path d="M3.5 18.5h17"/><path d="M5 15.5l4-5 3.5 3 6.5-7.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  athena: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M12 3.5v17"/>',
+  alerta: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17v.2"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+};
+
+// variações por nível: Wi-Fi 0–4, volume 0–3, bateria 0–5
+const ARCO_WIFI = ['M8.6 15.5a5 5 0 0 1 6.8 0', 'M5.5 12.3a9.5 9.5 0 0 1 13 0', 'M2.5 9a14 14 0 0 1 19 0'];
+for (let n = 0; n <= 4; n++) {
+  const arcos = ARCO_WIFI.map((d, i) => `<path d="${d}" opacity="${i < n - 1 ? 1 : 0.28}"/>`).join('');
+  P['wifi-' + n] = arcos + `<circle cx="12" cy="18.6" r="1" fill="currentColor" opacity="${n ? 1 : 0.28}"/>`;
+}
+const ONDA_VOL = ['M15.5 9.8a3.2 3.2 0 0 1 0 4.4', 'M17.8 7.5a6.4 6.4 0 0 1 0 9', 'M20 5.3a9.6 9.6 0 0 1 0 13.4'];
+for (let n = 0; n <= 3; n++) {
+  P['volume-' + n] = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>' + ONDA_VOL.slice(0, n).map(d => `<path d="${d}"/>`).join('');
+}
+for (let n = 0; n <= 5; n++) {
+  const w = (13 * n) / 5;
+  P['bateria-' + n] = '<rect x="2.5" y="7" width="17" height="10" rx="2.2"/><path d="M21.5 10.5v3"/>' +
+    (n ? `<rect x="4.5" y="9" width="${w.toFixed(1)}" height="6" rx="1" fill="currentColor" stroke="none"/>` : '');
+}
+
+export const NOMES = Object.keys(P);
+
+/** SVG de interface, como texto. `extra` vai no atributo class. */
+export function svg(nome, extra = '') {
+  const d = P[nome] || P.app;
+  return `<svg class="ic ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+export const temIcone = (nome) => !!nome && Object.prototype.hasOwnProperty.call(P, nome);
+
+/** Escapa texto vindo de fora (títulos de janela, nomes de apps e arquivos) para usar em HTML. */
+export function esc(t) {
+  return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const ehTor = (app) => !!app && (app.icone_chave === 'tor' || /torbrowser|tor-browser/i.test(app.id || '') || app.app_id === 'torbrowser');
+
+/**
+ * Ícone de app. Embutidos da Athena e ícones que o conjunto conhece: SVG próprio no quadrado de acento (o Tor em roxo).
+ * Os outros: a imagem do servidor; se ela falhar, o SVG "app" entra no mesmo quadrado, sem mudar o tamanho.
+ */
+export function iconeApp(app, classe = '') {
+  if (!app) return `<span class="icq ${classe}">${svg('app')}</span>`;
+  const chave = app.icone_chave;
+  if (ehTor(app)) return `<span class="icq tor ${classe}">${svg('tor')}</span>`;
+  if (app.origem === 'athena' || temIcone(chave)) return `<span class="icq ${classe}">${svg(temIcone(chave) ? chave : 'app')}</span>`;
+  if (app.icone_url) return `<span class="icq img ${classe}"><img src="${esc(app.icone_url)}" alt="" decoding="async" loading="lazy" draggable="false" data-reserva="app"></span>`;
+  return `<span class="icq ${classe}">${svg('app')}</span>`;
+}
+
+/** Ícone de janela: o que o programa publica no X; sem ele, o do app; sem app, o genérico. */
+export function iconeJanela(janela, app, classe = '') {
+  if (janela && janela.app_id === 'torbrowser') return `<span class="icq tor ${classe}">${svg('tor')}</span>`;
+  if (janela && janela.icone_url) return `<span class="icq img ${classe}"><img src="${esc(janela.icone_url)}" alt="" decoding="async" draggable="false" data-reserva="${esc(app && temIcone(app.icone_chave) ? app.icone_chave : 'app')}"></span>`;
+  if (app) return iconeApp(app, classe);
+  if (janela && temIcone(janela.icone)) return `<span class="icq ${classe}">${svg(janela.icone)}</span>`;
+  return `<span class="icq ${classe}">${svg('app')}</span>`;
+}
+
+/** Troca imagens quebradas pelo SVG de reserva (um ouvinte só, na captura: "error" não borbulha). */
+export function protegerImagens(raiz = document) {
+  raiz.addEventListener('error', (e) => {
+    const im = e.target;
+    if (!(im instanceof HTMLImageElement) || !im.dataset.reserva) return;
+    const caixa = im.parentElement;
+    if (caixa) { caixa.classList.remove('img'); caixa.innerHTML = svg(im.dataset.reserva); }
+  }, true);
+}
+
+/** Ícone por tipo de arquivo (lista de recentes). */
+export function iconeMime(mime = '') {
+  if (mime === 'inode/directory') return svg('pasta');
+  if (mime.startsWith('image/')) return svg('imagem');
+  if (mime.startsWith('video/')) return svg('video');
+  if (mime.startsWith('audio/')) return svg('musica');
+  if (/pdf|document|text|msword|opendocument/.test(mime)) return svg('documento');
+  return svg('arquivo');
+}
+
+/**
+ * Esfera da Athena (botão Iniciar): pontos distribuídos numa esfera (espiral de Fibonacci), inclinada e projetada;
+ * os de trás menores e mais apagados, como a esfera da tela principal. Pulsa com o acento quando a Athena fala
+ * (classe "fala" no botão; a animação é só transform/opacity no grupo).
+ */
+let _esfera = '';
+export function esferaAthena() {
+  if (_esfera) return _esfera;
+  const N = 46, R = 9.6, ax = 0.42, ay = 0.5;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.39996323;
+    let x = Math.cos(t) * r, z = Math.sin(t) * r, yy = y;
+    // inclina (eixo x) e gira (eixo y) para não parecer um globo de pé
+    [yy, z] = [yy * Math.cos(ax) - z * Math.sin(ax), yy * Math.sin(ax) + z * Math.cos(ax)];
+    [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)];
+    const f = (z + 1) / 2;   // 0 = atrás, 1 = na frente
+    pts.push([z, `<circle cx="${(12 + x * R).toFixed(2)}" cy="${(12 + yy * R).toFixed(2)}" r="${(0.42 + f * 0.62).toFixed(2)}" opacity="${(0.22 + f * 0.78).toFixed(2)}"/>`]);
+  }
+  pts.sort((a, b) => a[0] - b[0]);   // os da frente por cima
+  _esfera = `<svg class="ic esfera" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g class="pontos">${pts.map(p => p[1]).join('')}</g></svg>`;
+  return _esfera;
+}

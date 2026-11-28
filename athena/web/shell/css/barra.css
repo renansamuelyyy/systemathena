@@ -1,0 +1,174 @@
+/* Athena Shell · barra: Windows (tarefas), macOS (topo) e doca. Animações só com transform e opacity. */
+
+body { background: var(--painel); }
+#raiz { height: 100vh; position: relative; }
+body:not(.pronta) #raiz { opacity: 0; }
+body.pronta #raiz { opacity: 1; transition: opacity .25s ease-out; }
+
+/* =============================================================== botão de app (comum) */
+.app {
+  position: relative; flex: none;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  transition: background-color .18s, opacity .2s ease-out, transform .2s var(--saida);
+}
+.app.entrando { opacity: 0; transform: scale(.6); }
+.app.saindo { opacity: 0; transform: scale(.6); pointer-events: none; }
+.app .ap-ic { position: relative; display: grid; place-items: center; transition: transform .2s var(--saida); }
+.app:active .ap-ic { transform: scale(.9); }
+.app.quique .ap-ic { animation: quique .62s var(--saida); }
+@keyframes quique { 0% { transform: translateY(0); } 28% { transform: translateY(-7px); } 52% { transform: translateY(0); } 70% { transform: translateY(-2.5px); } 100% { transform: translateY(0); } }
+
+/* pílula de estado: aberto (curta, apagada) → ativo (longa, acento). Só scaleX muda. */
+.app .ap-pilula {
+  position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px;
+  background: var(--accent); opacity: 0; transform: scaleX(.375);
+  transition: transform .24s var(--saida), opacity .2s, background-color .2s;
+}
+.app.aberto .ap-pilula { opacity: 1; background: var(--mudo); }
+.app.min .ap-pilula { opacity: .55; }
+.app.ativo .ap-pilula { opacity: 1; background: var(--accent); transform: scaleX(1); }
+.app.focou .ap-pilula { animation: pilula-pop .34s var(--mola); }
+@keyframes pilula-pop { 0% { transform: scaleX(.4); } 100% { transform: scaleX(1); } }
+
+/* várias janelas: um segundo "cartão" atrás do ícone */
+.app .ap-cartao { position: absolute; inset: 7px 5px 7px 9px; border-radius: 9px; border: 1px solid var(--borda-forte); background: var(--acc-04); opacity: 0; transform: translate(0, 0); transition: opacity .2s, transform .2s var(--saida); pointer-events: none; }
+.app.varias .ap-cartao { opacity: 1; transform: translate(2px, -2px); }
+
+/* abrindo: anel girando por cima do ícone */
+.app .ap-anel { position: absolute; width: 34px; height: 34px; left: 50%; top: 50%; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--acc-28); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.app.abrindo .ap-anel { opacity: 1; animation: girar .8s linear infinite; }
+.app.falhou .ap-ic { animation: falhou .42s ease-in-out; }
+@keyframes falhou { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+
+/* urgente: o fundo pulsa duas vezes no acento e a borda fica acesa até o clique */
+.app::before { content: ''; position: absolute; inset: 3px; border-radius: 9px; background: var(--acc-28); opacity: 0; pointer-events: none; }
+.app::after { content: ''; position: absolute; inset: 3px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--accent); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.app.urgente::before { animation: urgente .7s ease-in-out 2; }
+.app.urgente::after { opacity: 1; }
+@keyframes urgente { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* arrasto */
+.app.arrastando { z-index: 5; transition: none; }
+.app.arrastando .ap-ic { transform: scale(1.08); }
+.app.fora .ap-ic { opacity: .45; }
+.app.fora::after { opacity: 1; box-shadow: none; background: none; content: '×'; display: grid; place-items: center; inset: auto; top: -6px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: var(--perigo); color: #fff; font: 700 13px/1 var(--fonte); }
+.em-arrasto .app:not(.arrastando) { pointer-events: none; }
+
+/* bandeja */
+.bj { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; height: calc(var(--h, 48px) - 10px); padding: 0 8px; border-radius: 8px; color: var(--texto-2); transition: background-color .16s, color .16s; }
+.bj:hover, .bj.pressionado { background: rgba(255, 255, 255, .055); color: var(--texto); }
+.bj .ic { width: 18px; height: 18px; }
+.bj-athena .bj-ponto { position: absolute; top: 7px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.bj-athena[data-modo="evil"] .bj-ponto { background: #FF0000; }
+.bj-athena[data-modo="medio"] .bj-ponto { background: #00FF41; }
+.bj-athena.ouve { color: var(--accent); }
+.bj-athena.fala .bj-ponto { animation: ponto-fala .9s ease-in-out infinite; }
+@keyframes ponto-fala { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .6; } }
+.bj-vpn { color: var(--ok); }
+.bj-grupo { gap: 9px; }
+.bj-grupo > span { display: grid; place-items: center; transition: opacity .15s; }
+.bj-grupo.mostra-nivel > span { opacity: 0; }
+.bj-grupo::after { content: attr(data-nivel); position: absolute; inset: 0; display: grid; place-items: center; font: 14px var(--mono); color: var(--accent); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.bj-grupo.mostra-nivel::after { opacity: 1; transform: none; }
+.bj-teclado { font: 12px var(--mono); letter-spacing: 1px; }
+.bj-relogio { flex-direction: column; gap: 2px; align-items: flex-end; padding: 0 9px; font-family: var(--mono); }
+.bj-relogio b { font-weight: 400; font-size: 13.5px; color: var(--texto); letter-spacing: .5px; }
+.bj-relogio small { font-size: 11.5px; color: var(--mudo); }
+.bj-cont { position: absolute; top: 5px; right: 3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: #03141c; font: 700 10.5px/15px var(--fonte); font-style: normal; text-align: center; }
+
+/* Iniciar (esfera da Athena) */
+.ini { display: grid; place-items: center; color: var(--accent); border-radius: 10px; transition: background-color .16s; }
+.ini .ic.esfera { width: 28px; height: 28px; filter: drop-shadow(0 0 4px var(--acc-45)); }
+.ini:hover, .ini.pressionado { background: var(--acc-08); }
+
+/* =============================================================== Windows (tarefas) */
+.tb {
+  --h: 48px;
+  display: grid; grid-template-columns: 1fr auto 1fr 8px; align-items: center;
+  height: 100vh; padding-left: 8px;
+  background: var(--painel);
+  box-shadow: inset 0 1px 0 var(--borda);
+}
+.tb.al-esquerda { grid-template-columns: auto 1fr auto 8px; }
+.tb-centro { grid-column: 2; display: flex; align-items: center; gap: 3px; min-width: 0; }
+.tb.al-esquerda .tb-centro { grid-column: 1; }
+.tb-bandeja { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 2px; padding-right: 4px; }
+.tb .ini, .tb .tb-visao, .tb .tb-lupa { width: calc(var(--h) - 6px); height: calc(var(--h) - 6px); }
+.tb .tb-visao, .tb .tb-lupa { display: grid; place-items: center; border-radius: 10px; color: var(--texto-2); transition: background-color .16s, color .16s; }
+.tb .tb-visao:hover, .tb .tb-lupa:hover { background: rgba(255, 255, 255, .055); color: var(--texto); }
+.tb .tb-visao .ic, .tb .tb-lupa .ic { width: 20px; height: 20px; }
+.tb-busca {
+  display: flex; align-items: center; gap: 9px; height: calc(var(--h) - 14px); width: 200px; margin: 0 4px; padding: 0 14px;
+  border-radius: 99px; background: var(--painel-2); box-shadow: inset 0 0 0 1px var(--linha);
+  color: var(--mudo); font-size: 15px; transition: background-color .16s;
+}
+.tb-busca:hover { background: var(--painel-3); box-shadow: inset 0 0 0 1px var(--borda); }
+.tb-busca .ic { width: 17px; height: 17px; }
+.tb .apps { display: flex; align-items: center; gap: 3px; margin-left: 3px; min-width: 0; }
+.tb .app { width: calc(var(--h) - 4px); height: calc(var(--h) - 4px); }
+.tb .app:hover, .tb .app.pressionado { background: rgba(255, 255, 255, .055); }
+.tb .app.ativo { background: var(--acc-08); }
+.tb .app.ativo:hover { background: var(--acc-11); }
+.tb .icq { --tam: 26px; }
+html[data-tamanho="p"] .tb { --h: 40px; } html[data-tamanho="p"] .tb .icq { --tam: 22px; }
+html[data-tamanho="g"] .tb { --h: 56px; } html[data-tamanho="g"] .tb .icq { --tam: 30px; }
+html[data-tamanho="p"] .tb .ini .ic.esfera { width: 24px; height: 24px; }
+html[data-tamanho="g"] .tb .ini .ic.esfera { width: 32px; height: 32px; }
+/* "nunca combinar": cada janela é um botão com ícone e título */
+.tb.rotulos .app[data-janela] { flex: 0 1 220px; min-width: 120px; width: auto; display: flex; justify-content: flex-start; gap: 9px; padding: 0 12px 0 9px; }
+.tb.rotulos .app[data-janela] .ap-tit { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14.5px; color: var(--texto-2); text-align: left; }
+.tb.rotulos .app[data-janela].ativo .ap-tit { color: var(--texto); }
+.tb.rotulos .app[data-janela] .ap-cartao { display: none; }
+.tb.rotulos .apps { flex: 1 1 auto; overflow: hidden; }
+/* mostrar área de trabalho: faixa fina na ponta */
+.tb-area { grid-column: 4; height: 100%; width: 8px; position: relative; }
+.tb-area::before { content: ''; position: absolute; left: 1px; top: 25%; bottom: 25%; width: 1px; background: var(--linha); }
+.tb-area:hover::before, .tb-area.previa::before { background: var(--borda-forte); }
+.tb-area.previa { background: var(--acc-08); }
+
+/* =============================================================== macOS: barra de cima */
+.topo { --h: 30px; height: 100vh; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; background: var(--painel); box-shadow: inset 0 -1px 0 var(--borda); }
+.tp-esq, .tp-dir { display: flex; align-items: center; gap: 2px; height: 100%; }
+.topo .ini { width: 34px; height: 24px; border-radius: 6px; }
+.topo .ini .ic.esfera { width: 19px; height: 19px; }
+.tp-app { height: 24px; padding: 0 10px; border-radius: 6px; font-size: 15px; }
+.tp-app b { font-weight: 700; letter-spacing: .3px; }
+.tp-app:hover, .tp-app.pressionado { background: rgba(255, 255, 255, .07); }
+.topo .bj { height: 24px; padding: 0 7px; border-radius: 6px; }
+.topo .bj .ic { width: 16px; height: 16px; }
+.topo .bj-relogio { flex-direction: row; }
+.topo .bj-relogio b { font-size: 13px; text-transform: lowercase; }
+.topo .bj-athena .bj-ponto { top: 3px; right: 2px; }
+.topo .bj-cont { top: 0; right: -1px; transform: scale(.85); }
+
+/* =============================================================== macOS: doca */
+html.demo body[data-parte="doca"], html.demo body[data-parte="doca"] #raiz { background: transparent; }
+body[data-parte="doca"] { background: var(--bg); }
+.doca { --ic: 52px; height: 100vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.dc-fundo { display: none; }
+.dc-trilho { position: relative; display: flex; align-items: flex-end; gap: 7px; padding: 8px 10px; transition: transform .32s var(--saida); }
+.dc-trilho::before { content: ''; position: absolute; inset: 0; border-radius: 18px; background: var(--painel); box-shadow: inset 0 0 0 1px var(--borda), 0 10px 30px rgba(0, 0, 0, .35); z-index: -1; }
+.doca .apps { display: flex; align-items: flex-end; gap: 7px; }
+.doca .app, .doca .dc-fixo { width: var(--ic); height: var(--ic); transform-origin: 50% 100%; border-radius: 13px; }
+.doca .app.primeiro-solto { margin-left: 15px; }
+.doca .app.primeiro-solto::before { content: ''; inset: 12% auto 12% -11px; width: 1px; border-radius: 0; background: var(--linha); opacity: 1; animation: none; }
+.doca .icq { --tam: var(--ic); border-radius: 13px; }
+.doca .icq .ic { width: 56%; height: 56%; }
+.doca .app .ap-pilula { bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; transform: none; }
+.doca .app.ativo .ap-pilula { transform: none; background: var(--accent); }
+.doca .app .ap-anel { width: calc(var(--ic) + 8px); height: calc(var(--ic) + 8px); margin: calc(var(--ic) / -2 - 4px) 0 0 calc(var(--ic) / -2 - 4px); }
+.doca .app.urgente::before, .doca .app.urgente::after { inset: -3px; border-radius: 15px; }
+.doca .app.quicando .ap-ic { animation: quique-doca 1s var(--saida) 2; }
+@keyframes quique-doca { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } 55% { transform: translateY(0); } 72% { transform: translateY(-5px); } }
+.doca .app.ativo { background: none; }
+.dc-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: var(--linha); }
+.dc-fixo { display: grid; place-items: center; background: var(--painel-2); box-shadow: inset 0 0 0 1px var(--linha); color: var(--texto-2); }
+.dc-fixo .ic { width: 46%; height: 46%; }
+.dc-fixo.pressionado, .dc-fixo:hover { color: var(--accent); }
+/* ampliação: o pointermove só escreve transform; ao sair, todos voltam com mola */
+.doca.ampliar .dc-trilho .app, .doca.ampliar .dc-trilho .dc-fixo { transition: opacity .2s; will-change: transform; }
+.doca.ampliar .dc-trilho.voltando .app, .doca.ampliar .dc-trilho.voltando .dc-fixo { transition: transform .38s var(--mola), opacity .2s; }
+.doca.escondida .dc-trilho { transform: translateY(calc(100% + 14px)); }
+html[data-tamanho="p"] .doca { --ic: 44px; }
+html[data-tamanho="g"] .doca { --ic: 60px; }

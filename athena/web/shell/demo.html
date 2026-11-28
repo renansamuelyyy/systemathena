@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Athena Shell · demonstração</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="/static/fontes/fontes.css">
+  <link rel="stylesheet" href="./css/shell.css">
+  <style>
+    body.demo-pagina { background: #020407; overflow: auto; user-select: none; }
+    .demo-wrap { display: flex; align-items: flex-start; gap: 16px; padding: 16px; width: max-content; }
+    /* "tela" simulada: o que o Senhor veria no monitor */
+    .tela { position: relative; overflow: hidden; border-radius: 6px; background: #04070b; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.6); flex: none; }
+    .tela-fundo { position: absolute; inset: 0; background:
+        radial-gradient(ellipse 55% 50% at 50% 46%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+        radial-gradient(circle at 50% 46%, transparent 0 140px, rgba(255,255,255,.012) 141px, transparent 142px),
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px, #04070b; }
+    .tela-marca { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: var(--accent); opacity: .5; text-align: center; font: 600 13px var(--mono); letter-spacing: 6px; }
+    .tela-marca .ic { width: 150px; height: 150px; margin: 0 auto 18px; opacity: .8; }
+    /* janelas falsas (o que o gerenciador de janelas desenharia) */
+    .jf { position: absolute; display: flex; flex-direction: column; border-radius: 12px; background: #0b141c; box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 18px 50px rgba(0,0,0,.5); overflow: hidden; transition: opacity .2s; }
+    .jf.ativa { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 22px 60px rgba(0,0,0,.6); }
+    .jf-barra { display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 12px; background: #0f1a24; font: 600 13.5px var(--fonte); color: var(--texto-2); flex: none; }
+    .jf.ativa .jf-barra { color: var(--texto); }
+    .jf-barra .icq { --tam: 18px; border-radius: 5px; }
+    .jf-barra span:not(.icq) { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .jf-bts { display: flex; gap: 7px; }
+    .jf-bts i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 60%, #0b141c); }
+    .jf-bts i:last-child { background: #ff5f57; }
+    .jf-corpo { flex: 1; background: repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 22px), #0b141c; }
+    .tela.previa .jf { opacity: .12; }
+    .tela.espiar .jf:not(.espiada) { opacity: .18; }
+    /* páginas do shell (as "janelas" da barra e da camada) */
+    .tela iframe { position: absolute; border: 0; background: transparent; color-scheme: dark; }
+    .tela iframe.oculta { visibility: hidden; }
+    #if-camada { visibility: hidden; z-index: 20; border-radius: 14px; box-shadow: 0 18px 48px rgba(0,0,0,.55); }
+    #if-camada.on { visibility: visible; }
+    #if-tarefas, #if-topo, #if-doca { z-index: 10; }
+    #if-tarefas { box-shadow: 0 -1px 0 rgba(255,255,255,.03); }
+    /* painel de controle */
+    .painel { width: 304px; flex: none; display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 14px; background: var(--painel); box-shadow: inset 0 0 0 1px var(--borda); color: var(--texto); }
+    .painel h1 { margin: 0; font: 700 17px var(--fonte); letter-spacing: 3px; color: var(--accent); }
+    .painel h1 small { display: block; margin-top: 4px; font: 11px var(--mono); letter-spacing: 1px; color: var(--mudo); }
+    .grupo { display: flex; flex-direction: column; gap: 7px; }
+    .grupo > span { font: 10.5px var(--mono); letter-spacing: 2.5px; text-transform: uppercase; color: var(--mudo); }
+    .seg { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--painel-2); }
+    .seg button { flex: 1; height: 30px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--texto-2); }
+    .seg button.on { background: var(--acc-16); color: var(--texto); box-shadow: inset 0 0 0 1px var(--acc-45); }
+    .chk { display: flex; align-items: center; justify-content: space-between; height: 30px; font-size: 14.5px; color: var(--texto-2); cursor: pointer; }
+    .chk input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .cores { display: flex; gap: 8px; align-items: center; }
+    .cores button { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+    .cores button.on { box-shadow: 0 0 0 2px var(--painel), 0 0 0 4px var(--texto); }
+    .cores input { width: 38px; height: 30px; border: 0; background: none; padding: 0; }
+    .bts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bts button { height: 32px; border-radius: 8px; background: var(--painel-2); font-size: 13.5px; font-weight: 600; color: var(--texto-2); box-shadow: inset 0 0 0 1px var(--linha); }
+    .bts button:hover { background: var(--acc-11); color: var(--texto); }
+    #autoteste { margin: 0 16px 16px; padding: 12px; border-radius: 10px; background: #0b141c; color: var(--texto-2); font: 12px/1.5 var(--mono); white-space: pre-wrap; max-width: 1650px; }
+    #autoteste:empty { display: none; }
+  </style>
+</head>
+<body class="demo-pagina">
+  <div class="demo-wrap">
+    <div class="tela" id="tela">
+      <div class="tela-fundo"></div>
+      <div class="tela-marca" id="marca"></div>
+      <div id="janelas"></div>
+      <iframe id="if-tarefas" title="Barra de tarefas"></iframe>
+      <iframe id="if-topo" title="Barra de cima"></iframe>
+      <iframe id="if-doca" title="Doca"></iframe>
+      <iframe id="if-camada" title="Camada de pop-ups"></iframe>
+    </div>
+    <aside class="painel" aria-label="Controles da demonstração">
+      <h1>ATHENA SHELL<small>demonstração · sem servidor</small></h1>
+      <div class="grupo"><span>Estilo</span><div class="seg" data-pref="estilo"><button data-v="windows">Windows</button><button data-v="mac">macOS</button></div></div>
+      <div class="grupo"><span>Tamanho</span><div class="seg" data-pref="tamanho"><button data-v="p">P</button><button data-v="m">M</button><button data-v="g">G</button></div></div>
+      <div class="grupo"><span>Alinhamento</span><div class="seg" data-pref="alinhamento"><button data-v="centro">Centro</button><button data-v="esquerda">Esquerda</button></div></div>
+      <div class="grupo">
+        <label class="chk">Rótulos (nunca combinar)<input type="checkbox" data-pref="rotulos"></label>
+        <label class="chk">Campo de busca na barra<input type="checkbox" data-pref="mostrar_busca"></label>
+        <label class="chk">Ampliar a doca<input type="checkbox" data-pref="doca_ampliar"></label>
+        <label class="chk">Ocultar a doca<input type="checkbox" data-pref="doca_ocultar"></label>
+        <label class="chk">Segundos no relógio<input type="checkbox" data-pref="segundos_relogio"></label>
+      </div>
+      <div class="grupo"><span>Acento</span><div class="cores">
+        <button data-cor="#4fd8ff" style="background:#4fd8ff" aria-label="Ciano"></button>
+        <button data-cor="#FF0000" style="background:#FF0000" aria-label="Evil"></button>
+        <button data-cor="#00FF41" style="background:#00FF41" aria-label="Médio"></button>
+        <input type="color" value="#4fffb0" aria-label="Cor livre"></div></div>
+      <div class="grupo"><span>Simular</span><div class="bts">
+        <button data-sim="abrir">Abrir app</button><button data-sim="fechar">Fechar janela</button>
+        <button data-sim="urgente">Janela urgente</button><button data-sim="fala">Athena falando</button>
+        <button data-sim="instalar">Instalar app novo</button><button data-sim="abrir-gimp">Abrir GIMP (falha)</button></div></div>
+      <div class="grupo"><span>Comandos (atalhos)</span><div class="bts">
+        <button data-cmd="menu_iniciar">Super · Iniciar</button><button data-cmd="encaixe">Super+Z · Encaixe</button>
+        <button data-cmd="visao_tarefas">Super+Tab</button><button data-cmd="central">Super+A · Central</button>
+        <button data-cmd="calendario">Calendário</button><button data-cmd="fechar">Fechar pop-up</button></div></div>
+    </aside>
+  </div>
+  <pre id="autoteste"></pre>
+
+  <script type="module">
+    import { Simulador, posicionar, aplicarAcento } from './js/ponte.js';
+    import { esferaAthena, iconeApp, iconeJanela, esc } from './js/icones.js';
+    import { casarApp } from './js/estado.js';
+
+    const q = new URLSearchParams(location.search);
+    const W = +q.get('largura') || 1366, H = +q.get('altura') || 768;
+    const AUTO = q.has('autoteste');
+    const sim = window.AthenaSim = new Simulador({ largura: W, altura: H, automatico: !AUTO, latencia: AUTO ? [5, 20] : [60, 180] });
+    for (const k of ['estilo', 'tamanho', 'alinhamento']) if (q.get(k)) sim.prefs[k] = q.get(k);
+    for (const k of ['rotulos', 'doca_ampliar', 'doca_ocultar', 'mostrar_busca', 'segundos_relogio']) if (q.has(k)) sim.prefs[k] = q.get(k) !== '0';
+    if (q.get('acento')) sim.mudarAcento('#' + q.get('acento').replace('#', ''));
+    const canal = new BroadcastChannel('athena-shell-demo-' + sim.idCanal);
+    window.demoCanal = canal;
+
+    const tela = document.getElementById('tela');
+    tela.style.width = W + 'px'; tela.style.height = H + 'px';
+    document.getElementById('marca').innerHTML = esferaAthena() + 'ATHENA';
+    const F = { tarefas: document.getElementById('if-tarefas'), topo: document.getElementById('if-topo'), doca: document.getElementById('if-doca'), camada: document.getElementById('if-camada') };
+    const ALT = { p: 40, m: 48, g: 56 }, DOC = { p: 44, m: 52, g: 60 };
+    let docaLargura = 600, docaAltura = 120;
+
+    function colocar(el, x, y, w, h) {
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
+      sim.janelasIframe.set(el.contentWindow, { x, y });
+    }
+    function layout() {
+      const p = sim.prefs;
+      const mac = p.estilo === 'mac';
+      F.tarefas.classList.toggle('oculta', mac); F.topo.classList.toggle('oculta', !mac); F.doca.classList.toggle('oculta', !mac);
+      const h = ALT[p.tamanho] || 48;
+      colocar(F.tarefas, 0, H - h, W, h);
+      colocar(F.topo, 0, 0, W, 30);
+      const ic = DOC[p.tamanho] || 52;
+      docaAltura = ic + 16 + 6 + (p.doca_ampliar ? Math.ceil(ic * 0.62) : 0);
+      colocar(F.doca, Math.round((W - docaLargura) / 2), H - docaAltura, docaLargura, docaAltura);
+      document.body.dataset.estilo = p.estilo;
+      for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', p[seg.dataset.pref] === b.dataset.v);
+      for (const c of document.querySelectorAll('input[data-pref]')) c.checked = !!p[c.dataset.pref];
+      pintarJanelas();
+    }
+    // o "backend" da demonstração: posiciona a camada e a doca
+    let ultimoPedido = null;
+    sim.aoSuperficie = (c) => {
+      const cam = F.camada;
+      if (c.acao === 'barra') { docaLargura = c.largura; layout(); return {}; }
+      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; return {}; }
+      if (c.acao === 'abrir') ultimoPedido = c;
+      if (!ultimoPedido) return {};
+      const pedido = c.acao === 'ajustar' ? { ...ultimoPedido, largura: c.largura, altura: c.altura } : c;
+      ultimoPedido = pedido;
+      const telaToda = { x: 0, y: 0, largura: W, altura: H };
+      const r = posicionar(telaToda, pedido.ancora, pedido.largura, pedido.altura, pedido.lado, pedido.alinhar, 8);
+      colocar(cam, r.x, r.y, r.largura, r.altura);
+      cam.classList.add('on');
+      if (c.acao === 'abrir' && !c.sem_foco) setTimeout(() => cam.contentWindow.focus(), 0);
+      return { x: r.x, y: r.y };
+    };
+    sim.aoPrefs = () => layout();
+    sim.aoAcao = (acao, valor) => {
+      if (acao === 'mostrar_area_trabalho') tela.classList.toggle('previa', valor === 'previa');
+      if (acao === 'mudo_alternar' || acao === 'volume') return;
+    };
+    canal.onmessage = (e) => {
+      const m = e.data || {};
+      if (m.tipo === 'destacar') {
+        tela.classList.toggle('espiar', !!m.id);
+        for (const el of document.querySelectorAll('.jf')) el.classList.toggle('espiada', el.dataset.id === m.id);
+      }
+    };
+    // janelas falsas
+    function pintarJanelas() {
+      const caixa = document.getElementById('janelas');
+      const js = sim.janelas.filter(j => !j.minimizada).sort((a, b) => a.empilhamento - b.empilhamento);
+      caixa.innerHTML = js.map((j, i) => {
+        const a = casarApp(sim.apps, j);
+        return `<div class="jf${j.ativa ? ' ativa' : ''}" data-id="${j.id}" style="left:${j.x}px;top:${j.y}px;width:${j.largura}px;height:${j.altura}px;z-index:${i + 1}">
+          <div class="jf-barra">${iconeJanela(j, a)}<span>${esc(j.titulo)}</span><span class="jf-bts"><i></i><i></i><i></i></span></div><div class="jf-corpo"></div></div>`;
+      }).join('');
+    }
+    document.getElementById('janelas').addEventListener('pointerdown', (e) => { const j = e.target.closest('.jf'); if (j) sim.acaoJanela('ativar', j.dataset.id); });
+    sim.aoMudar = pintarJanelas;
+    // doca oculta: encostar o mouse na borda de baixo mostra
+    tela.addEventListener('pointermove', (e) => {
+      if (sim.prefs.estilo !== 'mac' || !sim.prefs.doca_ocultar) return;
+      const r = tela.getBoundingClientRect();
+      if (e.clientY >= r.bottom - 3) canal.postMessage({ tipo: 'doca_mostrar' });
+    });
+
+    // painel
+    const salvar = (m) => sim.rota('POST', '/api/os/shell/prefs', m);
+    for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) salvar({ [seg.dataset.pref]: b.dataset.v }); });
+    for (const c of document.querySelectorAll('input[data-pref]')) c.addEventListener('change', () => salvar({ [c.dataset.pref]: c.checked }));
+    const corBts = [...document.querySelectorAll('[data-cor]')];
+    const mudarCor = (hex) => { sim.mudarAcento(hex); aplicarAcento(hex); corBts.forEach(b => b.classList.toggle('on', b.dataset.cor.toLowerCase() === hex.toLowerCase())); };
+    corBts.forEach(b => b.addEventListener('click', () => mudarCor(b.dataset.cor)));
+    document.querySelector('input[type=color]').addEventListener('input', (e) => mudarCor(e.target.value));
+    document.querySelector('.painel').addEventListener('click', (e) => {
+      const s = e.target.closest('[data-sim]'), c = e.target.closest('[data-cmd]');
+      if (s) ({ abrir: () => sim.simularAbrir('vlc.desktop'), fechar: () => sim.simularFecharUma(), urgente: () => sim.simularUrgente(), fala: () => sim.simularFala(4), instalar: () => sim.simularInstalarNovo(), 'abrir-gimp': () => { sim._gimpTentou = false; sim.abrir('gimp.desktop', true); } })[s.dataset.sim]();
+      if (c) sim.comando(c.dataset.cmd);
+    });
+
+    // carrega as páginas do shell
+    const base = './';
+    F.tarefas.src = base + 'barra.html?parte=tarefas';
+    F.topo.src = base + 'barra.html?parte=topo';
+    F.doca.src = base + 'barra.html?parte=doca';
+    F.camada.src = base + 'camada.html';
+    layout();
+    mudarCor(sim.status.acento);
+
+    const pronto = (f) => new Promise(res => { const t = setInterval(() => { try { if (f.contentDocument && f.contentDocument.body && f.contentDocument.body.classList.contains('pronta')) { clearInterval(t); res(); } } catch (_) { } }, 30); });
+    window.demoPronto = Promise.all(Object.values(F).map(pronto));
+    /** Âncora de um elemento de dentro de uma página do shell, em coordenadas da tela simulada. */
+    window.ancoraEm = (parte, seletor) => {
+      const f = F[parte]; const el = f.contentDocument.querySelector(seletor); if (!el) return null;
+      const r = el.getBoundingClientRect(), o = sim.origemDe(f.contentWindow);
+      return { x: Math.round(o.x + r.left), y: Math.round(o.y + r.top), largura: Math.round(r.width), altura: Math.round(r.height) };
+    };
+    window.demoFrames = F;
+
+    window.demoPronto.then(async () => {
+      await new Promise(r => setTimeout(r, 250));
+      const abrir = q.get('abrir');
+      const mac = sim.prefs.estilo === 'mac', parteApps = mac ? 'doca' : 'tarefas';
+      if (abrir && ['menu_iniciar', 'encaixe', 'visao_tarefas', 'central', 'calendario'].includes(abrir)) sim.comando(abrir);
+      else if (abrir === 'lista_janelas') canal.postMessage({ tipo: 'abrir', popup: 'lista_janelas', origem: 'app:athena:navegador', dados: { app_id: 'athena:navegador' }, ancora: ancoraEm(parteApps, '.app[data-id="athena:navegador"]'), lado: 'cima', alinhar: 'centro', semFoco: true });
+      else if (abrir === 'contexto_app') canal.postMessage({ tipo: 'abrir', popup: 'contexto_app', origem: 'app:athena:arquivos', dados: { app_id: 'athena:arquivos', estilo: mac ? 'mac' : 'windows' }, ancora: ancoraEm(parteApps, '.app[data-id="athena:arquivos"]'), lado: 'cima', alinhar: 'centro' });
+      else if (abrir === 'contexto_barra') canal.postMessage({ tipo: 'abrir', popup: 'contexto_barra', origem: 'barra', dados: {}, ancora: { x: Math.round(W * 0.7), y: H - 40, largura: 1, altura: 1 }, lado: 'cima', alinhar: 'inicio' });
+      else if (abrir === 'menu_athena') canal.postMessage({ tipo: 'abrir', popup: 'menu_athena', origem: 'menu-athena', dados: {}, ancora: ancoraEm('topo', '.ini'), lado: 'baixo', alinhar: 'inicio' });
+      if (AUTO) {
+        const { rodar } = await import('./js/autoteste.js');
+        const r = await rodar({ sim, F, canal, W, H, ancoraEm });
+        window.__autoteste = r;
+        document.getElementById('autoteste').textContent = JSON.stringify(r, null, 2);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Athena Shell (peça 03) — notas de integração
+
+## Arquivos
+
+```
+web/shell/barra.html        ?parte=tarefas | topo | doca
+web/shell/camada.html       janela dos pop-ups
+web/shell/demo.html         demonstração sem servidor (?autoteste=1 roda as verificações)
+web/shell/css/{shell,barra,camada}.css
+web/shell/js/ponte.js       API, SSE, canal, posicionar(), aplicarAcento(), Simulador (demonstração)
+web/shell/js/estado.js      store + regras puras (casarApp, itensBarra, decidirClique, nomeBonito)
+web/shell/js/barra.js       Windows, topo e doca do macOS
+web/shell/js/arrastar.js    arrastar com FLIP (barra, doca, grade do Iniciar)
+web/shell/js/camada.js      roteador da camada
+web/shell/js/menu_iniciar.js, lista_janelas.js, menu_contexto.js, encaixe.js, visao_tarefas.js, calendario.js, central.js
+web/shell/js/autoteste.js   12 baterias (≈185 verificações)
+```
+
+Demonstração: `/static/shell/demo.html?estilo=windows&tamanho=m&abrir=menu_iniciar`
+(`abrir` = menu_iniciar | central | calendario | encaixe | visao_tarefas | lista_janelas | contexto_app | contexto_barra | menu_athena;
+também `largura`, `altura`, `acento=FF0000`, `rotulos=1`, `alinhamento=esquerda`).
+
+## O que o backend precisa fazer
+
+1. **Janelas do Chrome** (`--app`, mesmo perfil, mesma origem):
+   - Windows: `barra.html?parte=tarefas` na borda de baixo, altura 40/48/56 (p/m/g), `_NET_WM_STRUT_PARTIAL` com essa altura.
+   - macOS: `barra.html?parte=topo` (30 px, strut em cima) e `barra.html?parte=doca` (strut = `faixa` informada pela doca, ver abaixo).
+   - `camada.html`: começa escondida (unmapped). Todas: sem moldura, acima dos apps, `_NET_WM_STATE_SKIP_TASKBAR/SKIP_PAGER`, fora de `_NET_CLIENT_LIST` do catálogo (o motor já ignora classes da Athena).
+2. **`POST /api/os/superficie`**
+   - `{acao:"abrir", tipo, largura, altura, ancora:{x,y,largura,altura}|null, lado:"cima|baixo|esquerda|direita|centro", alinhar, sem_foco, tela}` → calcular com a mesma regra de `ponte.posicionar()` (folga 8 px, vira de lado se não couber, encolhe se maior que a tela; `centro` = monitor inteiro), mover/redimensionar a janela da camada, mapear, elevar e — **só se `sem_foco` for falso** — dar o foco. Responder `{ok, x, y}`.
+   - `{acao:"ajustar", largura, altura}` → reposicionar com a última âncora.
+   - `{acao:"fechar"}` → esconder (unmap) a camada.
+   - `{acao:"barra", parte:"doca", largura, altura, faixa}` → redimensionar e centralizar a janela da doca; strut = `faixa`. Com `doca_ampliar`, a janela tem uma folga em cima (os ícones crescem para cima): aplicar uma máscara XShape no retângulo da doca para essa folga não cobrir os apps.
+3. **`GET/POST /api/os/shell/prefs`** → `{estilo, tamanho, alinhamento, rotulos, agrupar, doca_ampliar, doca_ocultar, mostrar_busca, segundos_relogio}`; ao salvar, emitir `event: prefs` em `/api/os/shell/eventos`; se mudou `estilo` ou `tamanho`, recriar/redimensionar as janelas da barra.
+4. **`GET /api/os/shell/status`** e **SSE `GET /api/os/shell/eventos`** com `event: status` (formato do contrato), `event: prefs` e `event: comando` (`{comando: menu_iniciar | menu_iniciar_busca(texto) | encaixe | visao_tarefas | central | calendario | fechar}`).
+5. **`POST /api/os/shell/acao {acao, valor?}`**: as do contrato + duas a mais usadas aqui: `ouvir_alternar` (botão "Athena ouvindo" da central) e `abrir_tarefas`, `abrir_loja`, `forcar_encerrar`, `sobre` (menus). `mostrar_area_trabalho` recebe `valor: "previa"`/`"fim_previa"` (prévia ao passar o mouse) ou nada (alternar). Modo avião = o shell chama `wifi_alternar`/`bt_alternar`.
+6. **`app_id` das janelas**: o ideal é o motor devolver o id do catálogo (`athena:navegador`, `athena-torbrowser.desktop`) em `app_id`. O shell também casa por id sem `.desktop` e por `classe_janela` × `res_class`, mas os embutidos da Athena vêm com `classe_janela: null`.
+7. Canal entre as páginas: `BroadcastChannel("athena-shell")` (mesma origem/perfil). Mensagem `{tipo:"destacar", id}` sai da lista de janelas (para "espiar" a janela, opcional).
+
+## Decisões
+
+- Animações só com `transform`/`opacity` (o autoteste lê as folhas de estilo e recusa transição de layout ou box-shadow). A ampliação da doca e o arrasto não fazem layout por quadro (medido no trace: 0 Layout na doca durante 120 movimentos).
+- A troca de acento é por rAF e passa pelo escuro (nunca mistura vermelho com verde: nada de amarelo/laranja no meio).
+- Menu Iniciar com ícones no centro abre centralizado na tela (Windows 11); com ícones à esquerda, colado ao botão.
+- Pop-ups de passar o mouse (lista de janelas, rótulo da doca, aviso de falha) não pegam o foco e nunca substituem um pop-up aberto por clique.
+- Os títulos de janela e nomes de arquivo entram por `textContent` ou `esc()`.
