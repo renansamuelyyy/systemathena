@@ -1484,5 +1484,7 @@ const Cfg = (() => {
   window.toggleSettings = () => (aberta ? fechar() : abrir());
   try { toggleSettings = window.toggleSettings; } catch (_) {}     // eslint-disable-line no-global-assign
   document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === ',') { e.preventDefault(); aberta ? fechar() : abrir(); } });
-  return { ativo: true, abrir, fechar, vai, get aberta() { return aberta; }, _P: P };
+  /** o tema (ou o papel de parede) mudou com a janela aberta: ela acompanha na hora */
+  async function tema() { if (!aberta) return; await aplicaTema(); pinta(); }
+  return { ativo: true, abrir, fechar, vai, tema, get aberta() { return aberta; }, _P: P };
 })();

@@ -13,7 +13,7 @@ const Mesa = (() => {
     const op = corpo === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) };
     try { const r = await fetch(url, op); return await r.json(); } catch (_) { return { ok: false }; }
   };
-  const P = { nova: false, visivel: false, grande: false, forcarGrande: false, prefs: {}, inicio: 'mesa', jaComecou: false };
+  const P = { nova: false, visivel: false, grande: false, modo: 'compacto', forcarGrande: false, prefs: {}, inicio: 'mesa', jaComecou: false, configSozinha: false };
 
   // ---------------------------------------------------------------- cabeçalho do painel (só aparece no modo painel)
   const cab = document.createElement('div');
@@ -45,6 +45,8 @@ const Mesa = (() => {
   const esfera = (acorda) => { try { if (typeof athenaSphere !== 'undefined') athenaSphere.sleep(!acorda); } catch (_) {} };
 
   // ---------------------------------------------------------------- geometria da janela (px da tela)
+  const cfgAberta = () => typeof Cfg !== 'undefined' && Cfg.aberta;
+  const cfgCheia = () => { const c = document.getElementById('os-cfg'); return !!(c && c.classList.contains('cheia')); };
   function geometria(grande) {
     const dpr = window.devicePixelRatio || 1;
     const W = screen.width, H = screen.height;     // px CSS (a janela tem o zoom da Athena)
@@ -53,7 +55,13 @@ const Mesa = (() => {
     const baixo = mac ? ({ p: 44, m: 52, g: 60 }[t] + 28) : ({ p: 42, m: 50, g: 58 }[t] + 14);
     const cima = mac ? 30 : 0;
     let w, h, x, y;
-    if (grande) {
+    if (grande === 'config') {
+      // as Configurações sozinhas: a janela fica do tamanho da janela de ajustes, no meio da área livre
+      const livre = H - cima - baixo;
+      if (cfgCheia()) { w = W - 32; h = livre - 24; }
+      else { w = Math.min(1080, W - 48); h = Math.min(720, livre - 40); }
+      x = (W - w) / 2; y = cima + Math.max(12, (livre - h) / 2);
+    } else if (grande) {
       w = Math.min(1240, W - 64); h = Math.min(800, H - cima - baixo - 40);
       x = (W - w) / 2; y = cima + Math.max(16, (H - cima - baixo - h) / 2);
     } else {
@@ -66,11 +74,10 @@ const Mesa = (() => {
   const telaInteira = () => { const dpr = window.devicePixelRatio || 1; return { largura: Math.round(screen.width * dpr), altura: Math.round(screen.height * dpr) }; };
 
   // ---------------------------------------------------------------- ferramentas e painéis abertos = janela grande
-  function precisaGrande() {
+  function ferramentaAberta() {
     if (P.forcarGrande) return true;
     const b = document.body.classList;
     if (b.contains('presenting') || b.contains('gps-on') || b.contains('h3d-on') || b.contains('gal-aberta') || b.contains('saver') || b.contains('os-bv-on')) return true;
-    if (typeof Cfg !== 'undefined' && Cfg.aberta) return true;
     if (typeof Tarefas !== 'undefined' && Tarefas.aberta) return true;
     for (const id of ['memoria', 'gallery', 'lightbox', 'os-grade']) {
       const el = document.getElementById(id);
@@ -78,17 +85,23 @@ const Mesa = (() => {
     }
     return false;
   }
+  // compacto (só a Athena), grande (ferramenta aberta) ou config (só as Configurações, como um app: a Athena não aparece)
+  const modoAgora = () => ferramentaAberta() ? 'grande' : cfgAberta() ? 'config' : 'compacto';
+  const precisaGrande = () => modoAgora() !== 'compacto';
+  const chaveModo = () => { const m = modoAgora(); return m === 'config' && cfgCheia() ? 'config-cheia' : m; };
   let pedido = 0;
   async function ajustar(semAnim) {
     if (!P.nova || !P.visivel) return;
-    const g = precisaGrande();
-    const mudou = g !== P.grande;
-    P.grande = g;
+    const modo = modoAgora(), chave = chaveModo();
+    const g = modo !== 'compacto';
+    const mudou = chave !== P.modo;
+    P.grande = g; P.modo = chave;
     document.body.classList.toggle('painel-grande', g);
+    document.body.classList.toggle('painel-config', modo === 'config');
     const meu = ++pedido;
-    await api('/api/os/shell/painel', { estado: g ? 'grande' : 'compacto', ...geometria(g) });
+    await api('/api/os/shell/painel', { estado: g ? 'grande' : 'compacto', ...geometria(modo === 'config' ? 'config' : g) });
     if (meu !== pedido) return;
-    if (mudou && !semAnim && MV) {
+    if (mudou && !semAnim && MV && modo !== 'config') {
       // a janela já mudou de tamanho; o conteúdo assenta com mola (sem pulo)
       MV.animar(document.getElementById('layout'), [{ transform: `scale(${g ? 0.97 : 1.03})`, opacity: 0.55 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
     }
@@ -96,7 +109,9 @@ const Mesa = (() => {
   }
   const obs = new MutationObserver(() => {
     if (!P.visivel && document.body.classList.contains('os-bv-on')) { mostrar({ foco: false }); return; }
-    if (P.visivel && precisaGrande() !== P.grande) ajustar();
+    // as Configurações abertas pela área de trabalho/barra fecharam: a Athena não estava aberta, então some de novo
+    if (P.visivel && P.configSozinha && !cfgAberta()) { P.configSozinha = false; esconder(); return; }
+    if (P.visivel && chaveModo() !== P.modo) ajustar();
   });
 
   // ---------------------------------------------------------------- mostrar / esconder
@@ -107,7 +122,7 @@ const Mesa = (() => {
     document.body.classList.add('painel-visivel');
     esfera(true);
     await ajustar(true);
-    if (!jaVisivel && MV) {
+    if (!jaVisivel && MV && modoAgora() !== 'config') {
       // entra como um pop-up da esfera: cresce de baixo, com mola, e a conversa chega logo depois
       MV.animar(document.getElementById('center'), [{ transform: 'translateY(18px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
       MV.animar(document.getElementById('convo'), [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva', atraso: 50, preencher: 'backwards' });
@@ -117,8 +132,9 @@ const Mesa = (() => {
   }
   function esconder() {
     if (!P.nova || !P.visivel) return;
-    P.visivel = false; P.forcarGrande = false; P.grande = false;
-    document.body.classList.remove('painel-visivel', 'painel-grande');
+    P.visivel = false; P.forcarGrande = false; P.grande = false; P.modo = 'compacto'; P.configSozinha = false;
+    document.body.classList.remove('painel-visivel', 'painel-grande', 'painel-config');
+    if (cfgAberta()) { try { Cfg.fechar(); } catch (_) {} }
     api('/api/os/shell/painel', { estado: 'escondido', ...geometria(false) });
     setTimeout(() => { if (!P.visivel) esfera(false); }, 400);
   }
@@ -156,7 +172,7 @@ const Mesa = (() => {
     } else {
       obs.disconnect();
       P.visivel = false; P.grande = false; P.forcarGrande = false;
-      document.body.classList.remove('painel-visivel', 'painel-grande', 'painel-claro', 'painel-escuro');
+      document.body.classList.remove('painel-visivel', 'painel-grande', 'painel-config', 'painel-claro', 'painel-escuro');
       api('/api/os/shell/painel', { estado: 'tela', ...telaInteira() });
       esfera(true);
     }
@@ -171,7 +187,12 @@ const Mesa = (() => {
     if (a === 'jarvis') mostrar();
     else if (a === 'jarvis_alternar') alternar();
     else if (a === 'mesa') esconder();
-    else if (a === 'config') { mostrar({ foco: false }); if (typeof Cfg !== 'undefined' && Cfg.ativo) Cfg.abrir(d.pagina || undefined); }
+    else if (a === 'config') {
+      // as Configurações abrem sozinhas (a Athena só aparece se já estava aberta)
+      if (!P.visivel) P.configSozinha = true;
+      if (typeof Cfg !== 'undefined' && Cfg.ativo) Cfg.abrir(d.pagina || undefined);
+      mostrar({ foco: false });
+    }
     else if (a === 'perguntar') {
       mostrar({ foco: false });
       const i = document.getElementById('input');
@@ -213,7 +234,10 @@ const Mesa = (() => {
     let es = null;
     const conectar = () => {
       try { es = new EventSource('/api/os/shell/eventos'); } catch (_) { return; }
-      es.addEventListener('prefs', (e) => { try { P.prefs = JSON.parse(e.data); if (P.nova) { pintarTema(); if (P.visivel) ajustar(true); } } catch (_) {} });
+      es.addEventListener('prefs', (e) => {
+        try { P.prefs = JSON.parse(e.data); if (P.nova) { pintarTema(); if (P.visivel) ajustar(true); } } catch (_) {}
+        try { if (cfgAberta() && Cfg.tema) Cfg.tema(); } catch (_) {}
+      });
       es.addEventListener('host', (e) => { try { ligar(!!JSON.parse(e.data).ativo); } catch (_) {} });
       es.addEventListener('athena', (e) => { try { pedidoBarra(JSON.parse(e.data)); } catch (_) {} });
       es.addEventListener('musica_cmd', (e) => { try { if (window.MusicaMesa) window.MusicaMesa.comando(JSON.parse(e.data)); } catch (_) {} });
