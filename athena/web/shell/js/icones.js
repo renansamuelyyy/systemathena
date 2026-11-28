@@ -194,10 +194,12 @@ export function iconeMime(mime = '') {
  * os de trás menores e mais apagados, como a esfera da tela principal. Pulsa com o acento quando a Athena fala
  * (classe "fala" no botão; a animação é só transform/opacity no grupo).
  */
-let _esfera = '';
-export function esferaAthena() {
-  if (_esfera) return _esfera;
-  const N = 46, R = 9.6, ax = 0.42, ay = 0.5;
+const _esferas = new Map();
+export function esferaAthena(N = 46) {
+  if (_esferas.has(N)) return _esferas.get(N);
+  const R = 9.6, ax = 0.42, ay = 0.5;
+  // com muitos pontos, cada ponto fica menor (a esfera continua leve e definida)
+  const k = Math.sqrt(46 / N);
   const pts = [];
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.39996323;
@@ -206,9 +208,10 @@ export function esferaAthena() {
     [yy, z] = [yy * Math.cos(ax) - z * Math.sin(ax), yy * Math.sin(ax) + z * Math.cos(ax)];
     [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)];
     const f = (z + 1) / 2;   // 0 = atrás, 1 = na frente
-    pts.push([z, `<circle cx="${(12 + x * R).toFixed(2)}" cy="${(12 + yy * R).toFixed(2)}" r="${(0.42 + f * 0.62).toFixed(2)}" opacity="${(0.22 + f * 0.78).toFixed(2)}"/>`]);
+    pts.push([z, `<circle cx="${(12 + x * R).toFixed(2)}" cy="${(12 + yy * R).toFixed(2)}" r="${((0.42 + f * 0.62) * Math.max(0.55, k)).toFixed(2)}" opacity="${(0.22 + f * 0.78).toFixed(2)}"/>`]);
   }
   pts.sort((a, b) => a[0] - b[0]);   // os da frente por cima
-  _esfera = `<svg class="ic esfera" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g class="pontos">${pts.map(p => p[1]).join('')}</g></svg>`;
-  return _esfera;
+  const svgTxt = `<svg class="ic esfera" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g class="pontos">${pts.map(p => p[1]).join('')}</g></svg>`;
+  _esferas.set(N, svgTxt);
+  return svgTxt;
 }

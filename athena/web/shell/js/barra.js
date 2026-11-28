@@ -262,7 +262,7 @@ function montarTarefas(p) {
       </div>
       <div class="ab-cap ab-cap-fix"><div class="apps" data-lista="barra" role="toolbar" aria-label="Apps fixados"></div></div>
     </div>
-    <div class="ab-meio"><button type="button" class="ini ab-orbe" data-origem="iniciar" aria-label="Iniciar (Athena)"><span class="ab-aneis"><i></i><i></i></span>${esferaAthena()}</button></div>
+    <div class="ab-meio"><button type="button" class="ini ab-orbe" data-origem="iniciar" aria-label="Iniciar (Athena)"><span class="ab-aneis"><i></i><i></i></span>${esferaAthena(130)}</button></div>
     <div class="ab-lado ab-dir">
       <div class="ab-cap ab-cap-abertos vazia"><div class="apps-abertos" role="toolbar" aria-label="Apps abertos"></div></div>
       <div class="ab-cap ab-cap-bandeja">${htmlBandeja(false)}<button type="button" class="tb-area" aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho"></button></div>

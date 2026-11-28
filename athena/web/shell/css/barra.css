@@ -140,9 +140,10 @@ html.vidro, html.vidro body, html.vidro #raiz { background: transparent !importa
 }
 .ab-orbe::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, var(--acc-28), transparent 68%); opacity: .35; transition: opacity .25s; pointer-events: none; z-index: -1; }
 .ab-orbe:hover::after, .ab-orbe.pressionado::after { opacity: .85; }
-.ab-orbe .ic.esfera { width: 64%; height: 64%; filter: drop-shadow(0 0 5px var(--acc-45)); animation: orbe-gira 40s linear infinite; }
+.ab-orbe .ic.esfera { grid-area: 1 / 1; width: 68%; height: 68%; filter: drop-shadow(0 0 5px var(--acc-45)); animation: orbe-gira 40s linear infinite; }
 .ab-orbe:active .ic.esfera { transform: scale(.94); }
 @keyframes orbe-gira { to { transform: rotate(360deg); } }
+.ab-aneis { position: absolute; inset: 0; pointer-events: none; }   /* fora do fluxo: a esfera fica no centro exato */
 .ab-aneis i { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); opacity: 0; pointer-events: none; }
 .ab-orbe.fala .ab-aneis i { animation: anel 1.6s ease-out infinite; }
 .ab-orbe.fala .ab-aneis i + i { animation-delay: .8s; }
