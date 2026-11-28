@@ -341,8 +341,24 @@ function informarForma() {
  * parede alinhado com a tela e passa a lente nele (vidro líquido de verdade, sem depender do compositor).
  * Parâmetros: &fundo=<url do papel de parede>&x=&y= (onde a janela da barra está) &tw=&th= (tamanho da tela).
  */
+let fundoAtual = params.get('fundo') || '';
+/** O papel de parede mudou (Configurações, botão direito na área de trabalho, tema claro/escuro): a lente da barra
+ *  troca de imagem sozinha, sem a página recarregar (a imagem nova é baixada e decodificada antes: nada pisca). */
+async function seguirPapel(p) {
+  if (!fundoAtual || !p || !p.papel_urls) return;
+  const u = p.papel_urls[p.tema === 'escuro' ? 'escuro' : 'claro'];
+  if (!u) return;
+  const tw = +params.get('tw') || screen.width, th = +params.get('th') || screen.height;
+  const px = Math.max(tw, th) * (window.__athenaEscala || window.devicePixelRatio || 1);
+  const novo = px > 2100 ? u.g : u.m;
+  if (!novo || novo === fundoAtual) return;
+  try { const img = new Image(); img.src = novo; await img.decode(); } catch (_) {}
+  fundoAtual = novo;
+  ultimaForma = '';
+  informarForma();
+}
 function espelharFundo(els, rets) {
-  const fundo = params.get('fundo');
+  const fundo = fundoAtual;
   if (!fundo || !window.VidroLiquido || PARTE === 'topo') return;
   const ox = +params.get('x') || 0, oy = +params.get('y') || 0;
   const tela = { largura: +params.get('tw') || screen.width, altura: +params.get('th') || screen.height };
@@ -685,6 +701,7 @@ store.assinar('prefs', () => {
   temaAntes = chave;
   if (trocou && window.Movimento) window.Movimento.transicao(() => { montar(); pintarRelogio(); });
   else { montar(); pintarRelogio(); }
+  seguirPapel(p);
 });
 window.addEventListener('resize', () => { publicarAncoras(); informarForma(); ligarAmpliacao.remedir && ligarAmpliacao.remedir(); });
 

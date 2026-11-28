@@ -150,3 +150,51 @@ def test_musica_estado_comandos_e_central(tmp_path, monkeypatch):
         assert feito == ["midia_alternar"]
     finally:
         sr.difusor.sair(q)
+
+
+def test_papel_de_parede(tmp_path, monkeypatch):
+    monkeypatch.setenv("ATHENA_OS_DIR", str(tmp_path))
+    import base64
+    import importlib
+    import io
+    import shell_rotas as sr
+    importlib.reload(sr)
+    from flask import Flask
+    from PIL import Image
+    bloqueado = {"sim": True}
+    app = Flask(__name__)
+    app.register_blueprint(sr.criar_blueprint(lambda: ("travado", 423) if bloqueado["sim"] else None))
+    c = app.test_client()
+    bloqueado["sim"] = False
+    d = c.get("/api/os/shell/prefs").get_json()
+    assert d["papel"] == "liquido" and d["papel_urls"]["claro"]["g"].endswith("fundo-liquido-claro.svg")
+    # um do sistema: 4K, Full HD e prévia, por tema
+    d = c.post("/api/os/shell/prefs", json={"papel": "aurora"}).get_json()
+    assert d["ok"] and d["papel_urls"]["escuro"] == {"g": "/static/shell/papeis/aurora-escuro.jpg", "m": "/static/shell/papeis/aurora-escuro-fhd.jpg",
+                                                     "mini": "/static/shell/papeis/aurora-escuro-mini.jpg"}
+    assert not c.post("/api/os/shell/prefs", json={"papel": "../../etc/passwd"}).get_json()["ok"]
+    assert not c.post("/api/os/shell/prefs", json={"papel": "meu"}).get_json()["ok"]          # sem imagem ainda
+    # a imagem do Senhor: com EXIF (GPS) e de lado → sai sem metadados, de pé, no máximo 3840 px
+    im = Image.new("RGB", (5000, 2500), (20, 120, 200))
+    ex = Image.Exif(); ex[0x0112] = 6; ex[0x8825] = {2: (1.0, 2.0, 3.0)}
+    b = io.BytesIO(); im.save(b, "JPEG", exif=ex.tobytes()); url = "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+    d = c.post("/api/os/shell/papel", json={"imagem": url}).get_json()
+    assert d["ok"] and d["papel"] == "meu" and d["papel_urls"]["claro"]["g"].startswith("/api/os/shell/papel/meu.jpg?v=")
+    salvo = Image.open(tmp_path / "papel" / "meu.jpg")
+    assert max(salvo.size) == 3840 and salvo.height > salvo.width and not salvo.getexif()
+    assert oct(os.stat(tmp_path / "papel" / "meu.jpg").st_mode & 0o777) == "0o600"
+    assert Image.open(tmp_path / "papel" / "meu-mini.jpg").size == (512, 288)
+    # a imagem carrega mesmo com a tela bloqueada (a área de trabalho fica atrás do bloqueio); o resto não
+    bloqueado["sim"] = True
+    r = c.get(d["papel_urls"]["claro"]["g"])
+    assert r.status_code == 200 and r.mimetype == "image/jpeg"
+    assert c.get("/api/os/shell/prefs").status_code == 423
+    assert c.get("/api/os/shell/papel/../shell.json").status_code == 404
+    bloqueado["sim"] = False
+    # lixo é recusado
+    for ruim in ("oi", "data:image/png;base64,AAAA", "data:text/html;base64,PGgxPm9pPC9oMT4=",
+                 "data:image/png;base64," + base64.b64encode(b"<svg onload=alert(1)>").decode()):
+        assert c.post("/api/os/shell/papel", json={"imagem": ruim}).status_code == 400
+    # remover volta para o Líquido
+    d = c.post("/api/os/shell/papel", json={"remover": True}).get_json()
+    assert d["papel"] == "liquido" and not (tmp_path / "papel" / "meu.jpg").exists() and "meu_mini" not in d["papel_urls"]

@@ -1,0 +1,16 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c"></canvas><script>
+window.render = (src, W, H, tema) => {
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const gl = c.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0,1);}'));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, src)); gl.linkProgram(p); gl.useProgram(p);
+  gl.uniform2f(gl.getUniformLocation(p, 'R'), W, H); gl.uniform1f(gl.getUniformLocation(p, 'T'), tema);
+  // em faixas (o SwiftShader é a CPU: pedaços menores não travam)
+  const faixas = Math.ceil(H / 270);
+  gl.enable(gl.SCISSOR_TEST);
+  for (let i = 0; i < faixas; i++) { gl.scissor(0, i * 270, W, 270); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); }
+  return c.toDataURL('image/png');
+};
+</script></body></html>

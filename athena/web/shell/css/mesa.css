@@ -6,7 +6,22 @@ html.escuro { --tx: #eaf4fa; --mu: #a3b6c2; --vidro: rgba(18, 28, 40, .5); --bor
   --campo: rgba(255, 255, 255, .1); --acx: #4fd8ff; --sombra: 0 14px 40px rgba(0, 0, 0, .35); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1a2e; font-family: Rajdhani, sans-serif; color: var(--tx); user-select: none; }
-#fundo { position: fixed; inset: 0; background: #0b1a2e center / cover no-repeat; transition: opacity .6s; }
+#fundo, .fundo-novo { position: fixed; inset: 0; background: #0b1a2e center / cover no-repeat; }
+.fundo-novo { z-index: 0; will-change: opacity, transform; }
+#widgets { z-index: 1; }
+
+/* menu do botão direito na área de trabalho (vidro) */
+.mesa-menu { position: fixed; z-index: 50; min-width: 236px; padding: 6px; border-radius: 14px; display: flex; flex-direction: column;
+  background: var(--vidro); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8);
+  box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .55), 0 18px 48px rgba(5, 20, 40, .3); }
+html.escuro .mesa-menu { box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .18), 0 18px 48px rgba(0, 0, 0, .5); }
+.mesa-menu button { all: unset; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 12px 0 9px; border-radius: 8px; cursor: default;
+  font-size: 14.5px; font-weight: 600; color: var(--tx); }
+.mesa-menu button svg { width: 18px; height: 18px; color: var(--acx); flex: none; }
+.mesa-menu button:hover, .mesa-menu button:focus-visible { background: var(--acx); color: #fff; }
+html.escuro .mesa-menu button:hover, html.escuro .mesa-menu button:focus-visible { color: #03141c; }
+.mesa-menu button:hover svg, .mesa-menu button:focus-visible svg { color: inherit; }
+.mesa-menu i { height: 1px; margin: 5px 8px; background: var(--linha); }
 /* a coluna de widgets: quando não cabe na altura (ex.: a música apareceu), o que sobra passa para a coluna do lado */
 #widgets { position: absolute; left: 24px; top: calc(24px + var(--cima, 0px)); width: 344px; height: calc(100vh - 24px - var(--cima, 0px) - var(--baixo, 78px));
   display: flex; flex-flow: column wrap; align-content: flex-start; gap: 14px; }

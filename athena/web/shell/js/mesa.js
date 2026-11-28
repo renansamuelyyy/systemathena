@@ -15,13 +15,47 @@
 
   // ---------------------------------------------------------------- tema e papel de parede
   const temaDe = (p) => p.tema === 'escuro' ? 'escuro' : p.tema === 'auto' ? ((h) => (h < 6 || h >= 18 ? 'escuro' : 'claro'))(new Date().getHours()) : 'claro';
-  function pintarTema() {
+  // o papel de parede do tema: até 4K nas telas grandes, Full HD nas outras (menos memória e mais rápido para abrir)
+  const urlFundo = (t) => {
+    const u = prefs.papel_urls && prefs.papel_urls[t];
+    if (!u) return `/static/shell/fundo-liquido-${t}.svg`;
+    const px = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
+    return px > 2100 ? u.g : u.m;
+  };
+  const carregada = new Map();
+  function preparar(url) {     // baixa e decodifica antes de trocar: a troca nunca pisca
+    if (!carregada.has(url)) {
+      const img = new Image(); img.decoding = 'async'; img.src = url;
+      carregada.set(url, (img.decode ? img.decode() : new Promise((ok) => { img.onload = ok; })).catch(() => {}));
+    }
+    return carregada.get(url);
+  }
+  let fundoAtual = '';
+  // papel novo (mesmo tema): o novo aparece por cima do antigo num fade suave, e o antigo sai
+  async function trocarFundo(url) {
+    if (url === fundoAtual) return;
+    fundoAtual = url;
+    await preparar(url);
+    if (url !== fundoAtual) return;
+    const velho = $('#fundo');
+    if (!velho.style.backgroundImage || !MV) { velho.style.backgroundImage = `url("${url}")`; return; }
+    const novo = velho.cloneNode(false);
+    novo.removeAttribute('id'); novo.className = 'fundo-novo';
+    novo.style.backgroundImage = `url("${url}")`;
+    velho.after(novo);
+    const a = MV.animar(novo, [{ opacity: 0, transform: 'scale(1.035)' }, { opacity: 1, transform: 'none' }], { ms: 900, curva: 'cubic-bezier(.2, .7, .2, 1)' });
+    const fim = () => { velho.style.backgroundImage = `url("${url}")`; novo.remove(); };
+    if (a) a.onfinish = fim; else fim();
+  }
+  async function pintarTema() {
     const t = temaDe(prefs);
     const mudou = document.documentElement.dataset.tema !== t;
+    const url = urlFundo(t);
+    if (mudou) await preparar(url);
     const aplica = () => {
       document.documentElement.dataset.tema = t;
       document.documentElement.classList.toggle('escuro', t === 'escuro');
-      $('#fundo').style.backgroundImage = `url("/static/shell/fundo-liquido-${t}.svg")`;
+      if (mudou || !$('#fundo').style.backgroundImage) { fundoAtual = url; $('#fundo').style.backgroundImage = `url("${url}")`; }
       document.documentElement.style.setProperty('--cima', prefs.estilo === 'mac' ? '30px' : '0px');
       // embaixo fica a barra (ou a doca do estilo mac): a coluna de widgets termina antes dela
       const tam = ['p', 'm', 'g'].includes(prefs.tamanho) ? prefs.tamanho : 'm';
@@ -29,6 +63,9 @@
       document.documentElement.style.setProperty('--baixo', baixo + 16 + 'px');
     };
     if (mudou && document.documentElement.dataset.tema && MV) MV.transicao(aplica); else aplica();
+    if (!mudou) trocarFundo(url);
+    // deixa o do outro tema pronto (a troca claro/escuro fica instantânea)
+    setTimeout(() => preparar(urlFundo(t === 'escuro' ? 'claro' : 'escuro')), 1500);
   }
 
   // ---------------------------------------------------------------- clima
@@ -112,7 +149,62 @@
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.wg[role="button"]')) { e.preventDefault(); e.target.click(); }
   });
-  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  // ---------------------------------------------------------------- botão direito na área de trabalho
+  const ICM = {
+    papel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 4.6-4.2a1.5 1.5 0 0 1 2 0L15 17"/><path d="m13.5 15.5 2-1.8a1.5 1.5 0 0 1 2 0L20.5 16"/></svg>',
+    prox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7"/><path d="M20 4v4.7h-4.7"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.3"/><path d="M4 20v-4.7h4.7"/></svg>',
+    aparencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>',
+  };
+  const ORDEM_PAPEIS = ['liquido', 'aurora', 'mare', 'orbita', 'seda', 'dunas'];
+  let menu = null;
+  function fecharMenu() {
+    if (!menu) return;
+    const m = menu; menu = null;
+    const a = MV ? MV.animar(m, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { ms: 140, curva: 'ease-in', preencher: 'forwards' }) : null;
+    if (a) a.onfinish = () => m.remove(); else m.remove();
+  }
+  function abrirMenu(x, y) {
+    fecharMenu();
+    const m = document.createElement('div');
+    m.className = 'mesa-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = `<button type="button" role="menuitem" data-m="papel">${ICM.papel}Mudar papel de parede…</button>
+      <button type="button" role="menuitem" data-m="prox">${ICM.prox}Próximo papel de parede</button>
+      <i role="separator"></i>
+      <button type="button" role="menuitem" data-m="aparencia">${ICM.aparencia}Aparência…</button>`;
+    document.body.appendChild(m);
+    const w = m.offsetWidth, h = m.offsetHeight;
+    const px = Math.min(x, innerWidth - w - 8), py = Math.min(y, innerHeight - h - 8);
+    m.style.left = px + 'px'; m.style.top = py + 'px';
+    m.style.transformOrigin = `${x - px}px ${y - py}px`;
+    if (MV) {
+      MV.animar(m, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { mola: 'viva' });
+      MV.escalonar(m.querySelectorAll('button'), [{ opacity: 0, transform: 'translateY(-3px)' }, { opacity: 1, transform: 'none' }], { mola: 'viva', passo: 22, atraso: 30 });
+    }
+    menu = m;
+    m.querySelector('button').focus({ preventScroll: true });
+    m.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      fecharMenu();
+      if (b.dataset.m === 'papel') acao('abrir_config_pagina', 'papel');
+      else if (b.dataset.m === 'aparencia') acao('abrir_config_pagina', 'aparencia');
+      else {
+        const i = ORDEM_PAPEIS.indexOf(prefs.papel);
+        api('/api/os/shell/prefs', { papel: ORDEM_PAPEIS[(i + 1) % ORDEM_PAPEIS.length] });
+      }
+    });
+    m.addEventListener('keydown', (e) => {
+      const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+      else if (e.key === 'Escape') fecharMenu();
+    });
+  }
+  document.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (e.target.closest('.wg, .mesa-menu')) return;            // nos widgets, nada
+    abrirMenu(e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerdown', (e) => { if (menu && !e.target.closest('.mesa-menu')) fecharMenu(); }, true);
+  addEventListener('blur', fecharMenu);
 
   // ---------------------------------------------------------------- começo e atualizações
   async function iniciar() {

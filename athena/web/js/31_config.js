@@ -115,7 +115,7 @@ const Cfg = (() => {
   document.body.appendChild(raiz);
   const GRUPOS = [
     ['REDE', [['rede', 'Wi‑Fi e Bluetooth', 'wifi']]],
-    ['SISTEMA', [['geral', 'Geral', 'eng'], ['aparencia', 'Aparência', 'paleta'], ['barra', 'Barra e Doca', 'doca']]],
+    ['SISTEMA', [['geral', 'Geral', 'eng'], ['aparencia', 'Aparência', 'paleta'], ['papel', 'Papel de parede', 'imagem'], ['barra', 'Barra e Doca', 'doca']]],
     ['ATHENA', [['personalidade', 'Personalidade', 'cerebro'], ['voz', 'Voz', 'mic'], ['ia', 'IA e chaves', 'brilho']]],
     ['MUNDO', [['mundo', 'Mundo e globo', 'globo'], ['midia', 'Música e imagens', 'nota']]],
     ['PRIVACIDADE', [['memoria', 'Memória', 'livro'], ['vpn', 'VPN', 'escudo'], ['privacidade', 'Tor e anônimo', 'tor'], ['seguranca', 'Segurança', 'cadeado']]],
@@ -146,6 +146,7 @@ const Cfg = (() => {
     ['voz', 'Voz da Athena', 'vozes', 'trocar voz thalita francisca'], ['voz', 'Tom, velocidade e Filtro IA', 'tom', ''], ['voz', 'Ler as respostas em voz alta', '', 'falar'], ['voz', 'Enviar sozinho', '', 'microfone'],
     ['ia', 'Chaves de IA', '', 'groq gemini openrouter provedor modelo'], ['ia', 'Adicionar provedor', '', 'chave'],
     ['aparencia', 'Estilo dos cartões', 'cart', ''], ['aparencia', 'Centro da tela', 'centro', 'esfera'], ['aparencia', 'Posição da barra', '', 'dock em cima embaixo'], ['aparencia', 'Tamanho da interface', 'tam', 'zoom escala letra maior menor resolução tela'], ['aparencia', 'Janelas dos apps', 'jan', 'flutuantes tela cheia soltas maximizar'], ['aparencia', 'Efeitos das janelas', 'efe', 'cantos redondos animações sombra compositor'], ['aparencia', 'Cor de destaque', 'cor', 'tema'],
+    ['papel', 'Papel de parede', '', 'fundo wallpaper imagem foto área de trabalho tela de fundo'], ['papel', 'Usar uma imagem minha', '', 'foto própria wallpaper fundo personalizado'],
     ['aparencia', 'Fluidez das animações', 'flu', 'fps hz'], ['aparencia', 'Modo leve', '', 'desempenho bateria'], ['aparencia', 'Descanso de tela', 'desc', 'protetor'],
     ['mundo', 'Clima e alerta de chuva', 'clima', 'cidade'], ['mundo', 'Notícias', 'noti', 'briefing'], ['mundo', 'Globo e Cérebro Athena', 'globo', 'narração'], ['mundo', 'Voos ao vivo', 'voos', 'avião'], ['mundo', 'GPS e mapa offline', 'gps', 'localização'],
     ['midia', 'Tocar músicas no', 'onde', 'youtube spotify'], ['midia', 'Protocolo festa', 'festa', ''], ['midia', 'Gerador de imagens', 'ger', 'flux'], ['midia', 'Edição de fotos', 'edi', ''],
@@ -1360,7 +1361,112 @@ const Cfg = (() => {
     },
   };
 
-  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, barra: barraDoca, mundo, midia, memoria, vpn, privacidade, seguranca };
+  // ================================================================ PAPEL DE PAREDE
+  // Os do sistema (claro e escuro de cada um, trocam com o tema) e a imagem do Senhor. A imagem é reduzida aqui mesmo
+  // (no máximo 3840 px, JPEG) antes de ir para o servidor, que confere, tira os dados da foto (GPS, câmera) e guarda.
+  const PAPEIS = [
+    ['liquido', 'Líquido', 'as faixas de vidro do Athena System'], ['aurora', 'Aurora', 'aurora boreal sobre o lago e as montanhas'],
+    ['mare', 'Maré', 'a luz dançando no fundo da água rasa'], ['orbita', 'Órbita', 'o planeta visto do espaço, com o sol na borda'],
+    ['seda', 'Seda', 'um tecido de cetim em dobras'], ['dunas', 'Dunas', 'dunas de areia branca, e prateadas sob a lua'],
+  ];
+  const papel = {
+    sub: 'O fundo da área de trabalho. Cada um tem uma versão clara e uma escura, que trocam junto com o tema.',
+    previa: null, enviando: false, erro: '',
+    async carrega() { await aplicaTema(); },
+    cabDir: () => `<span class="cfg-salvo" aria-live="polite"><i></i>SALVO</span>`,
+    corpo() {
+      const p = P.shell || {}, urls = p.papel_urls || {};
+      const atual = urls.nome || p.papel || 'liquido';
+      const h0 = new Date().getHours();
+      const temaAgora = p.tema === 'escuro' || (p.tema === 'auto' && (h0 < 6 || h0 >= 18)) ? 'escuro' : 'claro';
+      const ver = this.previa || temaAgora;
+      const mini = (n, t) => n === 'meu' ? (urls.meu_mini || '') : `/static/shell/papeis/${n}-${t}-mini.jpg`;
+      const info = PAPEIS.find(x => x[0] === atual) || ['meu', 'Sua imagem', 'a mesma imagem no claro e no escuro'];
+      const grande = atual === 'meu' ? mini('meu') : `/static/shell/papeis/${atual}-${ver}-mini.jpg`;
+      const tile = ([n, nome]) => `<button type="button" class="pp-t${n === atual ? ' on' : ''}" data-papel="${n}" aria-pressed="${n === atual}" title="${h(nome)}">
+          <span class="pp-img"><i style="background-image:url('${mini(n, 'claro')}')"></i><i class="esc" style="background-image:url('${mini(n, 'escuro')}')"></i><b class="pp-ok">${ic('ok', 12)}</b></span>
+          <span class="pp-n">${h(nome)}</span></button>`;
+      const temMeu = !!urls.meu_mini;
+      return `<div class="cfg-grupo cfg-mac pp-hero">
+          <div class="pp-tela" style="--img:url('${grande}')">
+            <span class="pp-tela-img"></span>
+            <span class="pp-w a"></span><span class="pp-w b"></span><span class="pp-w c"></span>
+            <span class="pp-barra"><i></i><i></i><i class="o"></i><i></i><i></i></span>
+          </div>
+          <div class="pp-info">
+            <span class="cfg-tx"><b>${h(info[1])}</b><small>${h(info[2])}</small></span>
+            ${atual === 'meu' ? '' : `<span style="width:200px">${seg('pp-ver', [['claro', 'Claro'], ['escuro', 'Escuro']], ver)}</span>`}
+          </div>
+        </div>
+        <div class="cfg-grupo cfg-mac pp-grupo">
+          <span class="pp-tit">Do sistema</span>
+          <div class="pp-grade">${PAPEIS.map(tile).join('')}</div>
+        </div>
+        <div class="cfg-grupo cfg-mac pp-grupo pp-meu-g">
+          <span class="pp-tit">Sua imagem</span>
+          ${temMeu ? `<div class="pp-meu">
+              ${tile(['meu', 'Sua imagem']).replace(`<i class="esc" style="background-image:url('${mini('meu')}')"></i>`, '')}
+              <div class="pp-meu-a"><span class="cfg-tx"><b>Uma imagem sua</b><small>JPG, PNG ou WEBP · fica só neste PC, sem os dados da foto</small></span>
+                <span class="pp-bts">${bt(ic('imagem', 15) + 'Trocar…', 'pp-escolher')}${bt(ic('lixo', 15) + 'Remover', 'pp-remover')}</span></div>
+            </div>` : `<button type="button" class="pp-solta" data-b="pp-escolher">
+              <span class="pp-solta-ic">${ic('imagem', 26)}</span>
+              <span class="cfg-tx"><b>Escolher uma imagem…</b><small>ou arraste uma foto para cá · JPG, PNG ou WEBP · fica só neste PC, sem os dados da foto (GPS, câmera)</small></span>
+            </button>`}
+          ${this.enviando ? `<div class="pp-env"><span class="pp-gira"></span>Preparando a imagem…</div>` : ''}
+          ${this.erro ? `<div class="cfg-erro">${h(this.erro)}</div>` : ''}
+          <input type="file" class="pp-arq" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden>
+        </div>`;
+    },
+    liga(box) {
+      const pg = this;
+      const escolhe = async (n) => {
+        if (n === (P.shell.papel_urls || {}).nome) return;
+        const antes = P.shell;
+        P.shell = { ...P.shell, papel: n, papel_urls: { ...(P.shell.papel_urls || {}), nome: n } }; pg.previa = null; pinta();
+        const r = await api('/api/os/shell/prefs', { papel: n });
+        if (r && r.ok !== false) { P.shell = r; pinta(); salvo(); } else { P.shell = antes; pinta(); avisa((r && r.erro) || 'Não consegui trocar o papel de parede.', true); }
+      };
+      $$('[data-papel]', box).forEach(b => b.onclick = () => escolhe(b.dataset.papel));
+      segs(box, { 'pp-ver': (v) => { pg.previa = v; pinta(); } });
+      const arq = $('.pp-arq', box);
+      $$('[data-a="pp-escolher"], [data-b="pp-escolher"]', box).forEach(b => b.onclick = () => arq.click());
+      arq.onchange = () => { if (arq.files && arq.files[0]) envia(arq.files[0]); };
+      const rem = $('[data-a="pp-remover"]', box);
+      if (rem) rem.onclick = async () => {
+        const r = await api('/api/os/shell/papel', { remover: true });
+        if (r && r.ok !== false) { P.shell = r; pinta(); salvo(); }
+      };
+      // arrastar uma foto para a página
+      const alvo = $('.pp-meu-g', box);
+      box.ondragover = (e) => { if ([...(e.dataTransfer.items || [])].some(i => i.kind === 'file')) { e.preventDefault(); alvo.classList.add('solta'); } };
+      box.ondragleave = (e) => { if (!box.contains(e.relatedTarget)) alvo.classList.remove('solta'); };
+      box.ondrop = (e) => { e.preventDefault(); alvo.classList.remove('solta'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) envia(f); };
+      async function envia(f) {
+        if (!/^image\/(jpeg|png|webp|gif|bmp)$/.test(f.type)) { pg.erro = 'Esse arquivo não é uma imagem que eu consiga usar (JPG, PNG ou WEBP).'; pinta(); return; }
+        if (f.size > 60 * 1024 * 1024) { pg.erro = 'Imagem grande demais (máximo 60 MB).'; pinta(); return; }
+        pg.erro = ''; pg.enviando = true; pinta();
+        try {
+          const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+          if (bmp.width < 320 || bmp.height < 200) throw new Error('pequena');
+          const k = Math.min(1, 3840 / Math.max(bmp.width, bmp.height));
+          const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+          const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#0b1a2e'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+          bmp.close && bmp.close();
+          const dados = cv.toDataURL('image/jpeg', 0.92);
+          const r = await api('/api/os/shell/papel', { imagem: dados });
+          pg.enviando = false;
+          if (r && r.ok !== false) { P.shell = r; pg.previa = null; pinta(); salvo(); }
+          else { pg.erro = (r && r.erro) || 'Não consegui usar essa imagem.'; pinta(); }
+        } catch (e) {
+          pg.enviando = false;
+          pg.erro = e && e.message === 'pequena' ? 'Imagem pequena demais (mínimo 320 × 200).' : 'Não consegui abrir essa imagem.';
+          pinta();
+        }
+      }
+    },
+  };
+
+  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, papel, barra: barraDoca, mundo, midia, memoria, vpn, privacidade, seguranca };
 
   // avisos do painel rápido (como no desenho): "Atualização da Athena" e "Backup feito"
   async function avisosDeFundo() {

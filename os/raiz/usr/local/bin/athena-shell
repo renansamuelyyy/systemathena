@@ -361,18 +361,29 @@ class Shell:
         return f"{BASE}/static/shell/{pagina}" + (("?" + urlencode(q)) if q else "")
 
     def fundo(self) -> str:
+        """O papel de parede do tema (o mesmo que a área de trabalho mostra): a barra desenha ele com a lente."""
         tema = self.prefs.get("tema", "claro")
         if tema == "auto":
             h = time.localtime().tm_hour
             tema = "escuro" if (h < 6 or h >= 18) else "claro"
-        return f"/static/shell/fundo-liquido-{'escuro' if tema == 'escuro' else 'claro'}.svg"
+        tema = "escuro" if tema == "escuro" else "claro"
+        u = (self.prefs.get("papel_urls") or {}).get(tema) or {}
+        try:
+            _x, _y, mw, mh = self.monitor()
+        except Exception:
+            mw = mh = 0
+        url = u.get("g") if max(mw, mh) > 2100 else u.get("m")   # px de verdade do monitor
+        if isinstance(url, str) and url.startswith("/") and len(url) < 200:
+            return url
+        return f"/static/shell/fundo-liquido-{tema}.svg"
 
     # ------------------------------------------------------------------ montar conforme o estilo
     def montar(self) -> None:
         p = self.prefs
         estilo = "mac" if p.get("estilo") == "mac" else "athena"
         tam = p.get("tamanho", "m") if p.get("tamanho") in ("p", "m", "g") else "m"
-        chave = (estilo, tam, self.fundo(), self.E)
+        # o papel de parede não entra aqui: a barra troca o fundo da lente sozinha (sem recriar a janela, sem piscar)
+        chave = (estilo, tam, self.E)
         if chave == self.estilo_atual:
             return
         self.estilo_atual = chave

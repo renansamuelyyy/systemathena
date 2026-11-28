@@ -10,6 +10,8 @@
 - POST     /api/os/shell/athena  → a página da Athena conta o modo, a cor e se está falando/ouvindo (para a esfera da barra)
 - GET/POST /api/os/shell/musica  → o que o player da Athena está tocando (a página da Athena conta; o widget da mesa mostra)
 - POST     /api/os/shell/musica/comando → {acao, valor?}: os botões do widget de música (o SSE "musica_cmd" leva à Athena)
+- POST     /api/os/shell/papel   → {imagem: "data:image/…;base64,…"} vira o papel de parede "meu" (ou {remover: true})
+- GET      /api/os/shell/papel/meu.jpg (e meu-mini.jpg) → a imagem do Senhor, já tratada (sem EXIF, no máximo 4K)
 
 Nada aqui recebe ou devolve senha, chave ou caminho de arquivo pessoal.
 """
@@ -32,11 +34,14 @@ from flask import Blueprint, Response, jsonify, request
 PADRAO = {
     "estilo": "athena", "tema": "claro", "icones": None, "vidro": "translucido", "tamanho": "m", "alinhamento": "centro",
     "rotulos": False, "agrupar": True, "doca_ampliar": True, "doca_ocultar": False, "mostrar_busca": True, "segundos_relogio": False,
-    "liquido": True, "mesa_nova": True,
+    "liquido": True, "mesa_nova": True, "papel": "liquido",
 }
+# papéis de parede do sistema (web/shell/papeis/<nome>-<tema>.jpg, -fhd.jpg e -mini.jpg) + "meu" (a imagem do Senhor)
+PAPEIS = ("liquido", "aurora", "mare", "orbita", "seda", "dunas", "meu")
 _ESCOLHAS = {
     "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha"),
     "vidro": ("translucido", "tonalizado"), "tamanho": ("p", "m", "g"), "alinhamento": ("centro", "esquerda"),
+    "papel": PAPEIS,
 }
 _BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido", "mesa_nova")
 COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar",
@@ -117,7 +122,134 @@ def ler_prefs() -> dict:
             p[k] = v
     if d.get("estilo") == "windows":   # nome antigo
         p["estilo"] = "athena"
+    if isinstance(d.get("papel_v"), str) and re.fullmatch(r"[0-9a-f]{6,16}", d["papel_v"]):
+        p["papel_v"] = d["papel_v"]   # versão da imagem própria (só o envio da imagem muda isto)
     return p
+
+
+def _pasta_papel() -> str:
+    p = os.path.join(_pasta(), "papel")
+    os.makedirs(p, mode=0o700, exist_ok=True)
+    return p
+
+
+def papel_urls(p: dict) -> dict:
+    """Os endereços do papel de parede escolhido, por tema: g (até 4K), m (Full HD, telas menores) e mini (prévia)."""
+    nome = p.get("papel") if p.get("papel") in PAPEIS else "liquido"
+    v = p.get("papel_v") or ""
+    if nome == "meu" and not (v and os.path.exists(os.path.join(_pasta_papel(), "meu.jpg"))):
+        nome = "liquido"
+    out = {}
+    for t in ("claro", "escuro"):
+        if nome == "liquido":
+            u = f"/static/shell/fundo-liquido-{t}.svg"
+            out[t] = {"g": u, "m": u, "mini": f"/static/shell/papeis/liquido-{t}-mini.jpg"}
+        elif nome == "meu":
+            out[t] = {"g": f"/api/os/shell/papel/meu.jpg?v={v}", "m": f"/api/os/shell/papel/meu.jpg?v={v}",
+                      "mini": f"/api/os/shell/papel/meu-mini.jpg?v={v}"}
+        else:
+            b = f"/static/shell/papeis/{nome}-{t}"
+            out[t] = {"g": b + ".jpg", "m": b + "-fhd.jpg", "mini": b + "-mini.jpg"}
+    out["nome"] = nome
+    if v and os.path.exists(os.path.join(_pasta_papel(), "meu-mini.jpg")):
+        out["meu_mini"] = f"/api/os/shell/papel/meu-mini.jpg?v={v}"
+    return out
+
+
+def com_papel(p: dict) -> dict:
+    return {**p, "papel_urls": papel_urls(p)}
+
+
+_TIPOS_IMG = ("JPEG", "PNG", "WEBP", "GIF", "BMP")
+
+
+def salvar_papel(dados_url) -> tuple[dict | None, str]:
+    """Recebe a imagem (data URL), confere que é imagem de verdade, tira os metadados (EXIF/GPS), endireita,
+    limita a 3840 px e grava como JPEG. Devolve (prefs novas, erro)."""
+    import base64
+    import hashlib
+    import io
+    if not isinstance(dados_url, str):
+        return None, "imagem inválida"
+    m = re.fullmatch(r"data:image/[a-z0-9.+-]{2,20};base64,([A-Za-z0-9+/=\s]+)", dados_url[:30_000_000], re.S)
+    if not m:
+        return None, "imagem inválida"
+    try:
+        bruto = base64.b64decode(m.group(1), validate=False)
+    except (ValueError, TypeError):
+        return None, "imagem inválida"
+    if len(bruto) > 15 * 1024 * 1024:
+        return None, "imagem grande demais (máximo 15 MB)"
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return None, "falta o Pillow no sistema"
+    Image.MAX_IMAGE_PIXELS = 60_000_000
+    try:
+        im = Image.open(io.BytesIO(bruto))
+        if im.format not in _TIPOS_IMG:
+            return None, "formato não suportado (use JPG, PNG ou WEBP)"
+        im.load()
+        im = ImageOps.exif_transpose(im)
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+            fundo = Image.new("RGB", im.size, (11, 26, 46))
+            fundo.paste(im, mask=im.split()[-1])
+            im = fundo
+        else:
+            im = im.convert("RGB")
+    except Exception:  # noqa: BLE001  (arquivo estragado, bomba de descompressão…)
+        return None, "não consegui abrir essa imagem"
+    if im.width < 320 or im.height < 200:
+        return None, "imagem pequena demais (mínimo 320 × 200)"
+    im.thumbnail((3840, 3840), Image.LANCZOS)
+    saida = io.BytesIO()
+    im.save(saida, "JPEG", quality=92, subsampling=0, optimize=True, progressive=True)
+    # prévia 16:9 (recorte do meio)
+    pw, ph = 512, 288
+    esc = max(pw / im.width, ph / im.height)
+    mini = im.resize((max(pw, round(im.width * esc)), max(ph, round(im.height * esc))), Image.LANCZOS)
+    x, y = (mini.width - pw) // 2, (mini.height - ph) // 2
+    mini = mini.crop((x, y, x + pw, y + ph))
+    smini = io.BytesIO()
+    mini.save(smini, "JPEG", quality=86, optimize=True)
+    pasta = _pasta_papel()
+    for nome, b in (("meu.jpg", saida.getvalue()), ("meu-mini.jpg", smini.getvalue())):
+        tmp = os.path.join(pasta, nome + ".tmp")
+        with open(tmp, "wb") as f:
+            f.write(b)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, os.path.join(pasta, nome))
+    v = hashlib.sha1(saida.getvalue()).hexdigest()[:10]
+    with _trava:
+        p = ler_prefs()
+        p["papel"], p["papel_v"] = "meu", v
+        _gravar(p)
+    return p, ""
+
+
+def remover_papel() -> dict:
+    pasta = _pasta_papel()
+    for nome in ("meu.jpg", "meu-mini.jpg"):
+        try:
+            os.remove(os.path.join(pasta, nome))
+        except OSError:
+            pass
+    with _trava:
+        p = ler_prefs()
+        p.pop("papel_v", None)
+        if p.get("papel") == "meu":
+            p["papel"] = "liquido"
+        _gravar(p)
+    return p
+
+
+def _gravar(p: dict) -> None:
+    tmp = _arq() + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(p, f, ensure_ascii=False, indent=1)
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, _arq())
 
 
 def mudar_prefs(mudanca: dict) -> tuple[dict, list]:
@@ -140,11 +272,10 @@ def mudar_prefs(mudanca: dict) -> tuple[dict, list]:
                     erros.append(f"{k} precisa ser verdadeiro ou falso")
             else:
                 erros.append(f"preferência desconhecida: {k}")
-        tmp = _arq() + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(p, f, ensure_ascii=False, indent=1)
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, _arq())
+        if p.get("papel") == "meu" and not p.get("papel_v"):
+            p["papel"] = "liquido"
+            erros.append("escolha uma imagem primeiro")
+        _gravar(p)
     return p, erros
 
 
@@ -424,7 +555,7 @@ def sistema(versao: str = "") -> dict:
 def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, acao=None, ao_host=None, painel=None) -> Blueprint:
     bp = Blueprint("shell", __name__, url_prefix="/api/os/shell")
     if guarda:
-        bp.before_request(guarda)
+        bp.before_request(lambda: None if request.endpoint == "shell.papel_img" and request.method == "GET" else guarda())
     estado.configurar(fontes or {})
     estado.iniciar()
 
@@ -522,14 +653,37 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
         difusor.emitir("musica_cmd", ev)
         return jsonify({"ok": True, "entregue": difusor.assinantes})
 
+    @bp.route("/papel", methods=["POST"])
+    def papel():
+        d = request.get_json(silent=True) or {}
+        if d.get("remover") is True:
+            p = com_papel(remover_papel())
+        else:
+            p, erro = salvar_papel(d.get("imagem"))
+            if erro:
+                return jsonify({"ok": False, "erro": erro}), 400
+            p = com_papel(p)
+        difusor.emitir("prefs", p)
+        return jsonify({"ok": True, **p})
+
+    @bp.route("/papel/<arquivo>")
+    def papel_img(arquivo):
+        if arquivo not in ("meu.jpg", "meu-mini.jpg"):
+            return jsonify({"ok": False}), 404
+        from flask import send_from_directory
+        r = send_from_directory(_pasta_papel(), arquivo, mimetype="image/jpeg", max_age=31536000)
+        r.headers["X-Content-Type-Options"] = "nosniff"
+        return r
+
     @bp.route("/prefs", methods=["GET", "POST"])
     def prefs():
         if request.method == "GET":
-            return jsonify({"ok": True, **ler_prefs()})
+            return jsonify({"ok": True, **com_papel(ler_prefs())})
         dados = request.get_json(silent=True)
         if not isinstance(dados, dict):
             return jsonify({"ok": False, "erro": "JSON inválido"}), 400
         p, erros = mudar_prefs(dados)
+        p = com_papel(p)
         difusor.emitir("prefs", p)
         if dados.get("mesa_nova") is True:
             _ligar_host()
@@ -562,7 +716,7 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
 
         def gerar():
             try:
-                yield f"event: prefs\ndata: {json.dumps(ler_prefs(), ensure_ascii=False)}\n\n"
+                yield f"event: prefs\ndata: {json.dumps(com_papel(ler_prefs()), ensure_ascii=False)}\n\n"
                 while True:
                     try:
                         yield q.get(timeout=15)
