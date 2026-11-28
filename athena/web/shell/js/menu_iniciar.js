@@ -321,7 +321,7 @@ export function montar(raiz, ctx) {
   const filtros = $('.mi-filtros'), buscaEl = $('.mi-busca');
   let filtro = 'tudo', filtrosOn = false, filtrosAnim = Promise.resolve(), ultimoT = '';
   // a cor das gotas: a mesma "água" do vidro das cápsulas (branco translúcido, mais fraco no escuro)
-  const corGota = () => document.documentElement.dataset.tema === 'escuro' ? { cor: 'rgba(225, 240, 255, .95)', opacidade: 0.24 } : { cor: 'rgba(255, 255, 255, .95)', opacidade: 0.62 };
+  const corGota = () => (document.documentElement.dataset.tema === 'escuro' || document.documentElement.classList.contains('escuro')) ? { cor: 'rgba(150, 178, 205, .9)', opacidade: 0.42 } : { cor: 'rgba(255, 255, 255, .95)', opacidade: 0.62 };
   function mostrarFiltros(on) {
     if (on === filtrosOn) return;
     filtrosOn = on;
@@ -331,9 +331,9 @@ export function montar(raiz, ctx) {
       const chips = [...filtros.children];
       if (on) {
         filtros.hidden = false;
-        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 38, esticar: 0.08 });
+        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 60 });
       } else {
-        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 30, juntar: true });
+        if (MV && MV.gota) await MV.gota(buscaEl, chips, { ...corGota(), passo: 40, juntar: true });
         if (!filtrosOn) { filtros.hidden = true; chips.forEach(c => { c.style.opacity = ''; }); }
       }
     });

@@ -45,3 +45,4 @@
 html[data-tema="claro"] .mv-brilho { mix-blend-mode: normal; padding: var(--mv-borda, 1.75px); }
 html[data-tema="claro"] .mv-brilho i { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #2bb7e6) 75%, #fff), color-mix(in srgb, var(--accent, #2bb7e6) 45%, transparent) 35%, transparent 70%); }
 html[data-tema="claro"] .mv-halo i { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #2bb7e6) 16%, transparent), transparent 60%); }
+.mv-gota i.mv-pescoco { left: 0; top: 0; width: 100px; height: 10px; border-radius: 5px; transform-origin: 0 50%; opacity: 0; }

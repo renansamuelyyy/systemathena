@@ -89,7 +89,7 @@
   }
 
   // ---------------------------------------------------------------- fila (A seguir)
-  const corGota = () => document.documentElement.classList.contains('escuro') ? { cor: 'rgba(200, 225, 245, .95)', opacidade: 0.2 } : { cor: 'rgba(255, 255, 255, .95)', opacidade: 0.55 };
+  const corGota = () => (document.documentElement.dataset.tema === 'escuro' || document.documentElement.classList.contains('escuro')) ? { cor: 'rgba(150, 178, 205, .9)', opacidade: 0.42 } : { cor: 'rgba(255, 255, 255, .95)', opacidade: 0.62 };
   // fica ao lado do cartão de música, com a "setinha" apontando para a capa; nunca passa do fim da coluna
   function posicionarFila() {
     if (fila.hidden) return;
@@ -110,7 +110,7 @@
       posicionarFila();
       if (MV && MV.gota) {
         // a fila sai do cartão como uma gota de vidro que se estica para o lado e se solta
-        MV.gota(w, [fila], { ...corGota(), passo: 0, esticar: 0.05, mola: 'viva' });
+        MV.gota(w, [fila], { ...corGota(), passo: 0 });
         MV.escalonar(fila.querySelectorAll('.wf-rows li'), [{ transform: 'translateX(-10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 28, atraso: 260 });
       } else if (MV) {
         MV.animar(fila, [{ transform: 'translateX(-22px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'quica' });
@@ -118,7 +118,7 @@
     } else if (semAnim || !MV) {
       fila.hidden = true;
     } else if (MV.gota) {
-      const p = MV.gota(w, [fila], { ...corGota(), passo: 0, juntar: true, ms: 300 });
+      const p = MV.gota(w, [fila], { ...corGota(), passo: 0, juntar: true });
       filaSaindo = { cancel() {} };
       p.then(() => { filaSaindo = null; if (!filaAberta) { fila.hidden = true; fila.style.opacity = ''; } });
     } else {

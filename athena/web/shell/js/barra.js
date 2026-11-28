@@ -127,13 +127,30 @@ function renascer(el) {
   const gl = ic && ic.querySelector('.gl');
   if (!M || !gl || M.reduzido()) return false;
   ic.getAnimations().forEach(a => a.cancel()); gl.getAnimations().forEach(a => a.cancel());
+  // o ladrilho é uma gota: afunda achatando, sobe esticando e assenta tremendo (o volume se conserva)
   M.animar(ic, [
     { transform: 'scale(1)' },
-    { transform: 'scale(.84)', offset: 0.16 },
-    { transform: 'scale(1.06)', offset: 0.5 },
-    { transform: 'scale(.98)', offset: 0.74 },
+    { transform: 'scale(.86, .8)', offset: 0.16 },
+    { transform: 'scale(1.02, 1.1)', offset: 0.42 },
+    { transform: 'scale(1.04, .97)', offset: 0.6 },
+    { transform: 'scale(.99, 1.01)', offset: 0.8 },
     { transform: 'scale(1)' },
-  ], { ms: 820, curva: 'cubic-bezier(.33, .1, .3, 1)', composite: 'add' });
+  ], { ms: 860, curva: 'cubic-bezier(.33, .1, .3, 1)', composite: 'add' });
+  // quando o desenho volta, um anel de vidro se espalha do ladrilho (a "onda" de quem caiu na água)
+  const pai = ic.parentElement;
+  if (pai) {
+    if (getComputedStyle(pai).position === 'static') pai.style.position = 'relative';
+    pai.querySelectorAll(':scope > .rn-onda').forEach(x => x.remove());
+    const r = ic.getBoundingClientRect(), rp = pai.getBoundingClientRect();
+    for (const [atraso, ate, forca] of [[300, 1.6, 0.85], [430, 1.32, 0.45]]) {
+      const o = document.createElement('i');
+      o.className = 'rn-onda';
+      o.style.cssText = `left:${r.left - rp.left}px;top:${r.top - rp.top}px;width:${r.width}px;height:${r.height}px;border-radius:${Math.max(parseFloat(getComputedStyle(ic).borderTopLeftRadius) || 0, r.width * 0.3)}px`;
+      pai.appendChild(o);
+      const a = M.animar(o, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: forca, transform: 'scale(1.04)', offset: 0.18 }, { opacity: 0, transform: `scale(${ate})` }], { ms: 620, atraso, curva: 'cubic-bezier(.2, .7, .3, 1)', preencher: 'backwards' });
+      if (a) a.onfinish = () => o.remove(); else o.remove();
+    }
+  }
   M.animar(gl, [
     { opacity: 1, transform: 'scale(1) rotate(0deg)' },
     { opacity: 0, transform: 'scale(.55) rotate(0deg)', offset: 0.12 },

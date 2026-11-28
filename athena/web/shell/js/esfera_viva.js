@@ -21,7 +21,11 @@ export function esferaViva(btn) {
   const pontos = btn.querySelector('.ic.esfera');
 
   const M = MV();
-  const energia = M ? new M.Mola(0, [0.2, 0.55]) : { x: 0, alvo: 0, passo() { this.x = this.alvo; return false; } };
+  const parada = () => ({ x: 0, v: 0, alvo: 0, passo() { this.x = this.alvo; return false; } });
+  const energia = M ? new M.Mola(0, [0.2, 0.55]) : parada();
+  // pulso: cada pico da voz dá um "soco" de mola (a esfera incha e o aro acende); giro: o redemoinho de quem está pensando
+  const pulso = M ? new M.Mola(0, [0.26, 0.32]) : parada();
+  const giro = M ? new M.Mola(0, [0.6, 0.9]) : parada();
   // cada fita tem velocidade e fase próprias (elas nunca ficam em sincronia: parece líquido, não um gráfico)
   const F = [
     { v: 0.83, f: 0.0, amp: 1.0, alt: 1.0 },
@@ -29,7 +33,7 @@ export function esferaViva(btn) {
     { v: 0.61, f: 4.0, amp: 1.15, alt: 0.7 },
     { v: 1.43, f: 5.3, amp: 0.6, alt: 0.55 },
   ];
-  let ligada = false, tipo = '', nivel = 0, ultimoNivel = 0, t = 0, saindo = null;
+  let ligada = false, tipo = '', nivel = 0, ultimoNivel = 0, t = 0, saindo = null, base = 0, ultimoPico = 0;
 
   function alvoEnergia() {
     const fresco = performance.now() - ultimoNivel < 700 ? nivel : 0;
@@ -43,24 +47,33 @@ export function esferaViva(btn) {
   const laco = M ? M.laco((dt) => {
     t += dt * (tipo === 'pensando' ? 1.6 : 1);
     energia.alvo = alvoEnergia();
-    energia.passo(dt);
-    const e = Math.max(0, energia.x), s = S();
+    energia.passo(dt); pulso.passo(dt);
+    giro.alvo = tipo === 'pensando' ? 1 : 0; giro.passo(dt);
+    const e = Math.max(0, energia.x), s = S(), pu = pulso.x, gi = giro.x;
     for (let k = 0; k < 4; k++) {
       const p = F[k], fi = t * p.v * 2.2 + p.f;
       const dx = Math.sin(fi) * s * 0.11 * p.amp * (0.45 + e * 0.8);
       // a fita sobe e desce um pouco (as cores trocam de lugar: a de cima passa para baixo)
       const dy = Math.sin(fi * 0.53 + k * 1.6) * s * 0.085 * (0.25 + e);
-      const h = Math.max(0.03, (0.1 + e * 1.3) * p.alt * (0.62 + 0.38 * Math.sin(fi * 1.31 + k * 1.9)));
+      const h = Math.max(0.03, (0.1 + e * 1.3 + Math.max(0, pu) * 0.5 * p.alt) * p.alt * (0.62 + 0.38 * Math.sin(fi * 1.31 + k * 1.9)));
       const w = 0.78 + 0.22 * Math.sin(fi * 0.71 + k) + e * 0.12;
       const r = Math.sin(fi * 0.37 + k * 2.3) * 5 * (0.3 + e);
-      fitas[k].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${w.toFixed(3)}, ${h.toFixed(3)})`;
+      // pensando: as fitas viram gotas de luz girando em volta do centro (como lava numa lâmpada), cada uma no seu ritmo
+      const og = t * (1.9 + k * 0.23) + k * Math.PI / 2, raio = s * (0.2 + 0.04 * Math.sin(t * 1.3 + k * 2));
+      const ox = Math.cos(og) * raio, oy = Math.sin(og) * raio * 0.8;
+      const L = (a, z) => a + (z - a) * gi;
+      const X = L(dx, ox), Y = L(dy, oy), R = L(r, (((og * 180 / Math.PI + 90) % 180) + 180) % 180 - 90);   // a fita é simétrica: o ângulo mais curto (sem "estrela" na volta)
+      const W = L(w, 0.3 + 0.05 * Math.sin(t * 2.1 + k)), Hh = L(h, 0.4 + 0.07 * Math.sin(t * 1.7 + k * 1.3));
+      fitas[k].style.transform = `translate(${X.toFixed(2)}px, ${Y.toFixed(2)}px) rotate(${(gi > 0.01 ? R : r).toFixed(2)}deg) scale(${W.toFixed(3)}, ${Hh.toFixed(3)})`;
       fitas[k].style.opacity = (0.55 + e * 0.45).toFixed(3);
     }
+    onda.style.transform = Math.abs(pu) > 0.002 ? `scale(${(1 + pu * 0.07).toFixed(4)})` : '';
+    aroEl.style.transform = gi > 0.01 ? `rotate(${(-t * 70 * gi) % 360}deg)` : '';
     linha.style.transform = `scaleX(${(0.62 + e * 0.38).toFixed(3)})`;
-    linha.style.opacity = (0.45 + e * 0.55).toFixed(3);
+    linha.style.opacity = ((0.45 + e * 0.55) * (1 - gi * 0.85)).toFixed(3);
     aro.style.transform = `rotate(${(t * 40) % 360}deg)`;
-    aroEl.style.opacity = (0.45 + e * 0.5).toFixed(3);
-    return ligada || energia.x > 0.002;
+    aroEl.style.opacity = Math.min(1, 0.45 + e * 0.5 + Math.max(0, pu) * 0.6).toFixed(3);
+    return ligada || energia.x > 0.002 || Math.abs(pulso.x) > 0.002;
   }) : { acordar() {}, parar() {} };
 
   function ligar() {
@@ -107,8 +120,12 @@ export function esferaViva(btn) {
   const aoNivel = (e) => {
     if (!btn.isConnected) { removeEventListener('athena-nivel', aoNivel); laco.parar(); return; }
     const d = e.detail || {};
-    nivel = Math.max(0, Math.min(1, +d.v || 0));
-    ultimoNivel = performance.now();
+    const v = Math.max(0, Math.min(1, +d.v || 0)), agora = performance.now();
+    // pico: a voz subiu bem acima da média recente (e não logo depois de outro pico)
+    if (ligada && v - base > 0.22 && v > 0.3 && agora - ultimoPico > 160) { pulso.v += 4 + v * 5; ultimoPico = agora; }
+    base += (v - base) * 0.25;
+    nivel = v;
+    ultimoNivel = agora;
     if (ligada) laco.acordar();
   };
   addEventListener('athena-nivel', aoNivel);
@@ -120,9 +137,16 @@ export function esferaViva(btn) {
       ev.dataset.modo = btn.dataset.evModo = ['bom', 'medio', 'evil'].includes(st.modo) ? st.modo : 'bom';
       const novo = st.falando ? 'falando' : st.ouvindo ? 'ouvindo' : st.pensando ? 'pensando' : '';
       if (novo === tipo) return;
+      const trocou = !!tipo && !!novo;
       tipo = novo;
       ev.dataset.tipo = tipo;
       if (tipo) ligar(); else desligar();
+      // de um estado vivo para outro (ouvindo → pensando → falando): uma gotinha de energia "pinga" na esfera
+      if (trocou) {
+        pulso.v += 7;
+        const m = MV();
+        if (m && !m.reduzido()) m.animar(btn, [{ transform: 'none' }, { transform: 'scale(1.07, .93)', offset: 0.3 }, { transform: 'scale(.97, 1.03)', offset: 0.65 }, { transform: 'none' }], { ms: 460, curva: 'ease-out', composite: 'add' });
+      }
       laco.acordar();
     },
     get ligada() { return ligada; },

@@ -172,7 +172,11 @@
     if (o.halo === false) halo.hidden = true;
     el.appendChild(halo);
     if (getComputedStyle(el).isolation !== 'isolate') el.style.isolation = 'isolate';   // o halo fica atrás do conteúdo
-    const b = { el, anel, halo: halo.firstChild, luz: anel.firstChild, x: new Mola(0, 'viva'), y: new Mola(0, 'viva'), a: new Mola(0, 'suave'), alcance: o.alcance || 140, forca: o.forca || 1, iniciado: false };
+    const b = { el, anel, halo: halo.firstChild, luz: anel.firstChild, x: new Mola(0, 'viva'), y: new Mola(0, 'viva'), a: new Mola(0, 'suave'), aperto: new Mola(0, [0.32, 0.5]), alcance: o.alcance || 140, forca: o.forca || 1, iniciado: false };
+    // apertar: a luz "acende" no ponto e se espalha (como um dedo no vidro), soltando ela volta com uma molinha
+    el.addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; b.aperto.alvo = 1; b.aperto.v += 6; laçoBrilho && laçoBrilho.acordar(); }, { passive: true });
+    const soltar = () => { b.aperto.alvo = 0; laçoBrilho && laçoBrilho.acordar(); };
+    el.addEventListener('pointerup', soltar, { passive: true }); el.addEventListener('pointerleave', soltar, { passive: true }); el.addEventListener('pointercancel', soltar, { passive: true });
     el._mvBrilho = b;
     brilhos.add(b);
     if (!laçoBrilho) laçoBrilho = laco(quadroBrilho);
@@ -193,11 +197,16 @@
         b.a.alvo = b.forca * (dentro ? 1 : Math.max(0, 1 - fora / b.alcance) * 0.75);
         if (!b.iniciado) { b.x.x = b.x.alvo; b.y.x = b.y.alvo; b.iniciado = true; }
       } else b.a.alvo = 0;
-      const m1 = b.x.passo(dt), m2 = b.y.passo(dt), m3 = b.a.passo(dt);
-      const tr = `translate(${b.x.x.toFixed(1)}px, ${b.y.x.toFixed(1)}px)`, op = Math.max(0, b.a.x).toFixed(3);
+      const m1 = b.x.passo(dt), m2 = b.y.passo(dt), m3 = b.a.passo(dt), m4 = b.aperto.passo(dt);
+      // a luz é líquida: com o ponteiro andando ela se alonga na direção do movimento (e afina na outra)
+      const vel = Math.hypot(b.x.v, b.y.v), est = 1 + Math.min(0.9, vel / 1300), ang = Math.atan2(b.y.v, b.x.v);
+      const ap = Math.max(-0.2, b.aperto.x);
+      const esc = 1 + ap * 0.45;
+      const tr = `translate(${b.x.x.toFixed(1)}px, ${b.y.x.toFixed(1)}px) rotate(${ang.toFixed(3)}rad) scale(${(est * esc).toFixed(3)}, ${(esc / Math.sqrt(est)).toFixed(3)})`;
+      const op = Math.min(1, Math.max(0, b.a.x) * (1 + ap * 0.6) + Math.max(0, ap) * 0.25).toFixed(3);
       b.luz.style.transform = tr; b.luz.style.opacity = op;
-      b.halo.style.transform = tr; b.halo.style.opacity = op;
-      mexendo = mexendo || m1 || m2 || m3;
+      b.halo.style.transform = tr; b.halo.style.opacity = Math.min(1, +op * (1 + Math.max(0, ap) * 1.2)).toFixed(3);
+      mexendo = mexendo || m1 || m2 || m3 || m4;
     }
     return mexendo;
   }
@@ -221,10 +230,13 @@
     a.onfinish = a.oncancel = () => ls.remove();
   };
 
-  // ===================================================================== gota: vidro que estica, se divide e se junta
-  // As formas desenhadas numa camada com o filtro "derretido" (borrão + limiar de alfa): quando estão perto, viram uma
-  // só gota com pescoço; ao se afastar, o pescoço afina e arrebenta. O filtro só existe durante a animação (~0,5 s),
-  // numa área pequena; depois a camada some e ficam os elementos de verdade (com o vidro de verdade).
+  // ===================================================================== gota 2.0: vidro líquido que estica, se divide e se junta
+  // Cada gota é simulada quadro a quadro com molas: ela sai da borda da origem presa por um "pescoço" que vai afinando
+  // enquanto ela se afasta, até arrebentar (a origem dá um recuo, como um "ploc"); no caminho ela estica na direção do
+  // movimento; ao chegar ela treme como gelatina e assenta. Para juntar, o caminho volta: o pescoço se refaz quando ela
+  // chega perto e a origem "engole" cada gota com uma ondinha.
+  // O desenho é uma camada com o filtro de líquido (borrão + limiar de alfa) e luz de vidro (relevo com luz especular e
+  // um aro claro). A camada só existe durante a animação (~0,6 s) e numa área pequena; depois ficam os elementos de verdade.
   let filtroPronto = false;
   function prepararFiltro() {
     if (filtroPronto) return;
@@ -234,105 +246,192 @@
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('width', '0'); s.setAttribute('height', '0');
     s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    s.innerHTML = [6, 9, 13].map(d => `<filter id="mv-goo-${d}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+    s.innerHTML = [4, 6, 9, 13].map(d => `<filter id="mv-goo-${d}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation="${d}" result="b"/>
-      <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${d >= 13 ? 26 : 22} -${d >= 13 ? 11 : 9}"/></filter>`).join('');
+      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${d >= 13 ? 26 : 22} -${d >= 13 ? 11 : 9}" result="goo"/>
+      <feGaussianBlur in="goo" stdDeviation="${(d * 0.38).toFixed(1)}" result="relevo"/>
+      <feSpecularLighting in="relevo" surfaceScale="${(d * 0.55).toFixed(1)}" specularConstant="1.05" specularExponent="26" lighting-color="#ffffff" result="luz">
+        <feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>
+      <feComposite in="luz" in2="goo" operator="in" result="luzDentro"/>
+      <feMorphology in="goo" operator="erode" radius="1.1" result="miolo"/>
+      <feComposite in="goo" in2="miolo" operator="out" result="aro"/>
+      <feColorMatrix in="aro" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .85 0" result="aroClaro"/>
+      <feMerge><feMergeNode in="goo"/><feMergeNode in="luzDentro"/><feMergeNode in="aroClaro"/></feMerge></filter>`).join('');
     document.body.appendChild(s);
   }
   const rect = (x) => (x && x.getBoundingClientRect ? x.getBoundingClientRect() : x);
   const raioDe = (x, padrao) => (x && x.nodeType === 1 ? parseFloat(getComputedStyle(x).borderTopLeftRadius) || 0 : padrao != null ? padrao : 999);
+  const caixa = (l, t, r, b) => ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t });
   /**
-   * brota(origem, alvos, o): as gotas saem da origem (o ponto da borda da origem mais perto de cada alvo) e vão
-   * até o lugar de cada alvo; a origem estica um pouco na direção delas e volta. Os alvos de verdade ficam
-   * escondidos (opacity 0) e aparecem quando as gotas chegam. Devolve uma promessa (termina quando acabou tudo).
-   * o: { cor, opacidade, borrao: 6|9|13, mola, passo (ms entre uma gota e outra), esticar (0..1), juntar (o contrário) }
+   * gota(origem, alvos, o): as gotas saem da origem e vão até o lugar de cada alvo (ou voltam, com o.juntar).
+   * Os alvos de verdade ficam escondidos e aparecem quando as gotas assentam. Devolve uma promessa.
+   * o: { cor, opacidade, borrao: 6|9|13, passo (ms entre gotas), juntar, s0 (tamanho inicial), dentro }
    */
   function gota(origem, alvos, o = {}) {
     alvos = [...alvos].filter(Boolean);
     const reais = alvos.filter(a => a.nodeType === 1);
     if (reduzido() || !alvos.length) { reais.forEach(a => { a.style.opacity = ''; }); return Promise.resolve(); }
     prepararFiltro();
+    const juntar = !!o.juntar;
     const ro = rect(origem), rs = alvos.map(rect);
-    const borrao = o.borrao || (Math.min(ro.height, ...rs.map(r => r.height)) > 60 ? 13 : Math.min(ro.height, ...rs.map(r => r.height)) > 30 ? 9 : 6);
-    const folga = borrao * 3 + 24;
+    const menor = Math.min(ro.height, ...rs.map(r => r.height));
+    // o borrão do líquido não pode ser maior que o vão entre os alvos (senão eles viram uma lâmina só)
+    let vao = Infinity;
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      const a = rs[i], c = rs[j];
+      vao = Math.min(vao, Math.max(0, c.left - a.right, a.left - c.right, c.top - a.bottom, a.top - c.bottom));
+    }
+    let borrao = o.borrao || (menor > 60 ? 13 : menor > 30 ? 9 : 6);
+    if (!o.borrao) borrao = [4, 6, 9, 13].filter(d => d <= Math.max(4, vao * 0.6)).pop() > borrao ? borrao : [4, 6, 9, 13].filter(d => d <= Math.max(4, vao * 0.6)).pop();
+    const folga = borrao * 3 + 40;
     const x0 = Math.min(ro.left, ...rs.map(r => r.left)) - folga, y0 = Math.min(ro.top, ...rs.map(r => r.top)) - folga;
     const x1 = Math.max(ro.right, ...rs.map(r => r.right)) + folga, y1 = Math.max(ro.bottom, ...rs.map(r => r.bottom)) + folga;
     const cam = document.createElement('div');
     cam.className = 'mv-gota';
     cam.setAttribute('aria-hidden', 'true');
     cam.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px;filter:url(#mv-goo-${borrao});opacity:${o.opacidade != null ? o.opacidade : 0.72};--mv-cor:${o.cor || 'rgba(240,248,255,.92)'}`;
-    const forma = (r, raio) => {
+    // direção: de que lado da origem estão as gotas
+    const ccx = ro.left + ro.width / 2, ccy = ro.top + ro.height / 2;
+    const mx = rs.reduce((s, r) => s + r.left + r.width / 2, 0) / rs.length, my = rs.reduce((s, r) => s + r.top + r.height / 2, 0) / rs.length;
+    // horizontal ou vertical: pelo vão entre a origem e o conjunto de alvos (não pelos centros: chips embaixo e à esquerda
+    // da busca ainda saem por baixo)
+    const tl = Math.min(...rs.map(r => r.left)), tr = Math.max(...rs.map(r => r.right)), tt = Math.min(...rs.map(r => r.top)), tb = Math.max(...rs.map(r => r.bottom));
+    const vaoX = Math.max(0, tl - ro.right, ro.left - tr), vaoY = Math.max(0, tt - ro.bottom, ro.top - tb);
+    const hz = vaoX !== vaoY ? vaoX > vaoY : Math.abs(mx - ccx) >= Math.abs(my - ccy);
+    const lado = hz ? Math.sign(mx - ccx) || 1 : Math.sign(my - ccy) || 1;
+    const dirX = hz ? lado : 0, dirY = hz ? 0 : lado;
+    // a camada não desenha por cima da origem: ela continua sendo o vidro de verdade
+    if (origem && origem.nodeType === 1) {
+      const W = x1 - x0, H = y1 - y0, l = ro.left - x0, t = ro.top - y0, w = ro.width, h = ro.height;
+      const k = Math.max(0.5, Math.min(raioDe(origem, h / 2), w / 2, h / 2) - 0.5);
+      const furo = `M${l + k} ${t} H${l + w - k} A${k} ${k} 0 0 1 ${l + w} ${t + k} V${t + h - k} A${k} ${k} 0 0 1 ${l + w - k} ${t + h} H${l + k} A${k} ${k} 0 0 1 ${l} ${t + h - k} V${t + k} A${k} ${k} 0 0 1 ${l + k} ${t} Z`;
+      cam.style.clipPath = `path(evenodd, "M0 0 H${W} V${H} H0 Z ${furo}")`;
+    }
+    const peca = (r, raio, cls) => {
       const d = document.createElement('i');
+      if (cls) d.className = cls;
       d.style.cssText = `left:${r.left - x0}px;top:${r.top - y0}px;width:${r.width}px;height:${r.height}px;border-radius:${Math.min(raio, r.height / 2, r.width / 2)}px`;
       cam.appendChild(d);
       return d;
     };
-    const juntar = !!o.juntar;
-    // da origem só entra a ponta virada para as gotas (o resto dela continua sendo o vidro de verdade, com o texto)
-    const mxx = rs.reduce((s, r) => s + r.left + r.width / 2, 0) / rs.length, myy = rs.reduce((s, r) => s + r.top + r.height / 2, 0) / rs.length;
-    const hz = Math.abs(mxx - (ro.left + ro.width / 2)) >= Math.abs(myy - (ro.top + ro.height / 2));
-    let rp = ro;
-    if (o.ponta !== false) {
-      // a "raiz" das gotas: a parte da borda da origem que fica de frente para elas (só ali o vidro "derrete")
-      const caixa = (l, t, r, b) => ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t });
-      if (hz) {
-        const t = Math.min(ro.width, ro.height * 1.6);
-        const a = Math.max(ro.top, Math.min(...rs.map(r => r.top))), z = Math.min(ro.bottom, Math.max(...rs.map(r => r.bottom)));
-        rp = mxx > ro.left + ro.width / 2 ? caixa(ro.right - t, a, ro.right, Math.max(a + 4, z)) : caixa(ro.left, a, ro.left + t, Math.max(a + 4, z));
-      } else {
-        const t = Math.min(ro.height * 0.6, ro.width);
-        const a = Math.max(ro.left, Math.min(...rs.map(r => r.left)) + 6), z = Math.min(ro.right, Math.max(...rs.map(r => r.right)) - 6);
-        rp = myy > ro.top + ro.height / 2 ? caixa(a, ro.bottom - t, Math.max(a + 4, z), ro.bottom) : caixa(a, ro.top, Math.max(a + 4, z), ro.top + t);
-      }
+    // a "raiz" na borda da origem (só a parte de frente para as gotas): ela incha quando as gotas saem
+    const espessura = Math.min(hz ? ro.width : ro.height, (hz ? ro.height : ro.width) * 0.6, 26);
+    let rp;
+    if (hz) {
+      const a = Math.max(ro.top, Math.min(...rs.map(r => r.top))), z = Math.min(ro.bottom, Math.max(...rs.map(r => r.bottom)));
+      rp = lado > 0 ? caixa(ro.right - espessura, a, ro.right, Math.max(a + 4, z)) : caixa(ro.left, a, ro.left + espessura, Math.max(a + 4, z));
+    } else {
+      const a = Math.max(ro.left, Math.min(...rs.map(r => r.left)) + 6), z = Math.min(ro.right, Math.max(...rs.map(r => r.right)) - 6);
+      rp = lado > 0 ? caixa(a, ro.bottom - espessura, Math.max(a + 4, z), ro.bottom) : caixa(a, ro.top, Math.max(a + 4, z), ro.top + espessura);
     }
-    const mae = forma(rp, raioDe(origem, ro.height / 2));
-    const filhas = rs.map((r, i) => forma(r, raioDe(alvos[i], r.height / 2)));
-    // a camada não desenha por cima da origem (ela continua sendo o vidro de verdade): só o que sai dela aparece
-    if (o.ponta !== false && origem && origem.nodeType === 1) {
-      const W = x1 - x0, H = y1 - y0, l = ro.left - x0, t = ro.top - y0, w = ro.width, h = ro.height;
-      const k = Math.min(raioDe(origem, h / 2), w / 2, h / 2) - 0.5;
-      const furo = `M${l + k} ${t} H${l + w - k} A${k} ${k} 0 0 1 ${l + w} ${t + k} V${t + h - k} A${k} ${k} 0 0 1 ${l + w - k} ${t + h} H${l + k} A${k} ${k} 0 0 1 ${l} ${t + h - k} V${t + k} A${k} ${k} 0 0 1 ${l + k} ${t} Z`;
-      cam.style.clipPath = `path(evenodd, "M0 0 H${W} V${H} H0 Z ${furo}")`;
-    }
+    const raiz = peca(rp, raioDe(origem, ro.height / 2));
+    raiz.style.transformOrigin = hz ? (lado > 0 ? '0 50%' : '100% 50%') : (lado > 0 ? '50% 0' : '50% 100%');
+    const inchaco = new Mola(0, [0.32, 0.5]);
+    // as gotas e os pescoços
+    const G = rs.map((r, i) => {
+      const fx = r.left + r.width / 2, fy = r.top + r.height / 2;
+      const m = Math.min(r.height, r.width) * 0.3;
+      // ponto de saída na borda da origem, alinhado com o destino
+      const ax = hz ? (lado > 0 ? ro.right : ro.left) : Math.max(ro.left + m, Math.min(ro.right - m, fx));
+      const ay = hz ? Math.max(ro.top + m, Math.min(ro.bottom - m, fy)) : (lado > 0 ? ro.bottom : ro.top);
+      const s0 = o.s0 || Math.min(0.55, Math.max(0.1, Math.min(Math.min(ro.height, ro.width) * 0.7, 44) / Math.max(r.width, r.height)));
+      const el = peca(r, raioDe(alvos[i], r.height / 2));
+      const pesc = document.createElement('i');
+      pesc.className = 'mv-pescoco';
+      cam.appendChild(pesc);
+      // a distância (do centro do destino até a saída), menos o meio tamanho da gota já pequena
+      const dx0 = ax - fx + dirX * r.width * s0 * 0.5, dy0 = ay - fy + dirY * r.height * s0 * 0.5;
+      const dist = Math.hypot(dx0, dy0);
+      // alvos grandes (um painel) esticam e tremem menos e andam com mais calma que um chip
+      const k = Math.max(0.22, Math.min(1, 90 / Math.max(r.width, r.height)));
+      const resp = 0.3 + 0.16 * (1 - k);
+      return {
+        k,
+        r, el, pesc, ax, ay, fx, fy, s0, dist, ox: dx0, oy: dy0,
+        larg: Math.min(r.height, r.width, hz ? ro.height : ro.width) * 0.5,
+        arrebenta: Math.max(16, dist * 0.62),
+        px: new Mola(juntar ? 0 : dx0, juntar ? [resp, 0.9] : [resp, 0.6]), py: new Mola(juntar ? 0 : dy0, juntar ? [resp, 0.9] : [resp, 0.6]),
+        esc: new Mola(juntar ? 1 : s0, [resp, 0.42 + 0.2 * (1 - k)]), gel: new Mola(0, [0.2 + 0.1 * (1 - k), 0.26]),
+        alvoX: juntar ? dx0 : 0, alvoY: juntar ? dy0 : 0, alvoEsc: juntar ? s0 * 0.7 : 1,
+        atraso: (o.passo != null ? o.passo : 45) * i, solta: juntar, chegou: false, engolida: false, comecou: false,
+      };
+    });
     (o.dentro || document.body).appendChild(cam);
     reais.forEach(a => { a.style.opacity = '0'; });
-    const cx = ro.left + ro.width / 2, cy = ro.top + ro.height / 2;
-    const anims = [];
-    const ms = o.ms || mola(o.mola || 'quica').ms;
-    const passo = o.passo != null ? o.passo : 45;
-    // a origem estica na direção das gotas (o centro de massa delas) e volta, como mel puxado
-    const mx = rs.reduce((s, r) => s + r.left + r.width / 2, 0) / rs.length, my = rs.reduce((s, r) => s + r.top + r.height / 2, 0) / rs.length;
-    const horiz = Math.abs(mx - cx) >= Math.abs(my - cy);
-    const lado = horiz ? Math.sign(mx - cx) : Math.sign(my - cy);
-    const est = o.esticar != null ? o.esticar : 0.12;
-    mae.style.transformOrigin = horiz ? (lado > 0 ? '0 50%' : '100% 50%') : (lado > 0 ? '50% 0' : '50% 100%');
-    const puxa = horiz ? `scaleX(${1 + est})` : `scaleY(${1 + est})`;
-    const qm = [{ transform: 'none' }, { transform: puxa, offset: 0.32 }, { transform: 'none' }];
-    anims.push(mae.animate(juntar ? qm.slice().reverse() : qm, { duration: ms + passo * rs.length, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'both' }));
-    rs.forEach((r, i) => {
-      // nasce no ponto da borda da origem mais perto do destino, pequena
-      const tx = Math.max(ro.left + ro.height * 0.3, Math.min(ro.right - ro.height * 0.3, r.left + r.width / 2));
-      const ty = Math.max(ro.top + ro.height * 0.3, Math.min(ro.bottom - ro.height * 0.3, r.top + r.height / 2));
-      const px = horiz ? (lado > 0 ? ro.right - r.width * 0.35 : ro.left + r.width * 0.35) : tx;
-      const py = horiz ? ty : (lado > 0 ? ro.bottom - r.height * 0.35 : ro.top + r.height * 0.35);
-      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
-      // gota pequena (~40 px) que cresce até o tamanho do alvo; alvos pequenos (botões) nascem do tamanho da borda
-      const s0 = o.s0 || Math.min(0.55, Math.max(0.1, Math.min(Math.min(ro.height, ro.width) * 0.7, 44) / Math.max(r.width, r.height)));
-      const de = { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s0.toFixed(3)})` }, ate = { transform: 'none' };
-      anims.push(filhas[i].animate(juntar ? [ate, de] : [de, ate], {
-        duration: ms, delay: i * passo, fill: 'both',
-        easing: juntar ? 'cubic-bezier(.5, 0, .75, .4)' : mola(o.mola || 'quica').curva,
-      }));
-    });
-    const total = ms + passo * (rs.length - 1);
+    // a origem de verdade sente: dá um leve recuo quando as gotas saem (ou quando são engolidas)
+    const tremerOrigem = (forca) => {
+      if (!origem || origem.nodeType !== 1) return;
+      const sx = hz ? 1 + 0.03 * forca : 1 - 0.012 * forca, sy = hz ? 1 - 0.012 * forca : 1 + 0.03 * forca;
+      origem.style.transformOrigin = hz ? (lado > 0 ? '0 50%' : '100% 50%') : (lado > 0 ? '50% 0' : '50% 100%');
+      animar(origem, [{ transform: 'scale(1)' }, { transform: `scale(${sx}, ${sy})` }, { transform: 'scale(1)' }], { mola: 'quica', composite: 'add' });
+    };
+    let t = 0, fimTimer = 0;
     return new Promise((ok) => {
-      const fim = () => {
-        // troca: os de verdade aparecem enquanto a camada derretida some (sem "estalo")
-        if (!juntar) reais.forEach(a => { a.style.opacity = ''; animar(a, [{ opacity: 0 }, { opacity: 1 }], { ms: 140, curva: 'linear' }); });
-        const f = cam.animate([{ opacity: getComputedStyle(cam).opacity }, { opacity: 0 }], { duration: juntar ? 90 : 160, easing: 'linear', fill: 'forwards' });
-        f.onfinish = () => { cam.remove(); anims.forEach(a => a.cancel()); ok(); };
+      const terminar = () => {
+        if (fimTimer) return;
+        fimTimer = 1;
+        if (!juntar) reais.forEach(a => { a.style.opacity = ''; animar(a, [{ opacity: 0 }, { opacity: 1 }], { ms: 150, curva: 'linear' }); });
+        const f = cam.animate([{ opacity: getComputedStyle(cam).opacity }, { opacity: 0 }], { duration: juntar ? 110 : 170, easing: 'linear', fill: 'forwards' });
+        f.onfinish = () => { cam.remove(); ok(); };
       };
-      setTimeout(fim, juntar ? total * 0.92 : total * 0.78);
+      if (!juntar) { inchaco.alvo = 1; tremerOrigem(0.6); }
+      const l = laco((dt) => {
+        t += dt * 1000;
+        let ativos = 0, assentadas = 0;
+        for (const g of G) {
+          if (g.engolida) { assentadas++; continue; }
+          if (!g.comecou && t >= g.atraso) {
+            g.comecou = true;
+            g.px.alvo = g.alvoX; g.py.alvo = g.alvoY; g.esc.alvo = g.alvoEsc;
+          }
+          if (g.comecou) {
+            g.px.passo(dt); g.py.passo(dt); g.esc.passo(dt); g.gel.passo(dt);
+          }
+          const vx = g.px.v, vy = g.py.v, d = Math.hypot(g.px.x, g.py.x);
+          const dOrig = Math.hypot(g.px.x - g.ox, g.py.x - g.oy);   // distância da gota até o ponto de saída
+          // chegou: treme como gelatina (uma vez)
+          if (!juntar && !g.chegou && g.comecou && d < 6) { g.chegou = true; g.gel.v += hz ? -5 : 5; }
+          // pescoço: afina conforme a gota se afasta; arrebenta (com recuo da origem) ou se refaz ao voltar
+          const fio = Math.max(0, 1 - dOrig / g.arrebenta);
+          if (!juntar && !g.solta && g.comecou && fio < 0.1) { g.solta = true; inchaco.v -= 6; g.gel.v += hz ? 3 : -3; }
+          if (juntar && g.solta && g.comecou && fio > 0.18) { g.solta = false; inchaco.alvo = 0.7; }
+          if (juntar && g.comecou && dOrig < g.dist * 0.1 + 3 && !g.engolida) {
+            g.engolida = true; g.el.style.opacity = '0'; g.pesc.style.opacity = '0';
+            inchaco.v += 4; tremerOrigem(0.5);
+            assentadas++; continue;
+          }
+          // estica na direção do movimento (e afina na outra), mais o tremido de gelatina
+          const esticaX = 1 + g.k * (Math.min(0.5, Math.abs(vx) / 1500) - Math.min(0.3, Math.abs(vy) / 1800));
+          const esticaY = 1 + g.k * (Math.min(0.5, Math.abs(vy) / 1500) - Math.min(0.3, Math.abs(vx) / 1800));
+          const s = Math.max(0.02, g.esc.x);
+          const sx = s * esticaX * (1 + g.gel.x * 0.11 * g.k), sy = s * esticaY * (1 - g.gel.x * 0.11 * g.k);
+          g.el.style.transform = `translate(${g.px.x.toFixed(2)}px, ${g.py.x.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          if (!g.solta) {
+            // o pescoço vai da saída até o centro da gota
+            const cx = g.fx + g.px.x, cy = g.fy + g.py.x;
+            const ex = g.ax - dirX * 4, ey = g.ay - dirY * 4;
+            const comp = Math.hypot(cx - ex, cy - ey), ang = Math.atan2(cy - ey, cx - ex);
+            const w = Math.max(0.5, g.larg * Math.pow(fio, 0.7) * Math.min(1, s * 1.6));
+            g.pesc.style.transform = `translate(${(ex - x0).toFixed(1)}px, ${(ey - y0 - 5).toFixed(1)}px) rotate(${ang.toFixed(4)}rad) scale(${(comp / 100).toFixed(4)}, ${(w / 10).toFixed(4)})`;
+            g.pesc.style.opacity = '1';
+          } else g.pesc.style.opacity = '0';
+          const parada = Math.abs(g.px.x - g.px.alvo) < 0.4 && Math.abs(g.py.x - g.py.alvo) < 0.4 && Math.abs(g.px.v) + Math.abs(g.py.v) < 8 && Math.abs(g.esc.x - g.esc.alvo) < 0.01 && Math.abs(g.gel.x) < 0.02;
+          if (g.comecou && parada) assentadas++; else ativos++;
+        }
+        // a raiz incha enquanto as gotas saem e volta quando a última se solta
+        if (!juntar && G.every(g => g.solta)) inchaco.alvo = 0;
+        if (juntar && t > (G.length - 1) * (o.passo || 45) + 60) inchaco.alvo = 0;
+        inchaco.passo(dt);
+        const inch = inchaco.x;
+        raiz.style.transform = hz ? `translateX(${(lado * inch * espessura * 0.45).toFixed(2)}px) scale(${(1 + inch * 0.3).toFixed(3)}, ${(1 + inch * 0.12).toFixed(3)})`
+                                  : `translateY(${(lado * inch * espessura * 0.45).toFixed(2)}px) scale(${(1 + inch * 0.12).toFixed(3)}, ${(1 + inch * 0.3).toFixed(3)})`;
+        const tudo = assentadas === G.length;
+        if (tudo || t > 1600) { terminar(); return false; }
+        // ao sair, a troca para os de verdade começa quando quase tudo assentou (sem esperar o último tremidinho)
+        if (!juntar && G.every(g => g.chegou && g.solta && Math.abs(g.gel.x) < 0.12) && t > 200) { terminar(); return false; }
+        return true;
+      });
+      l.acordar();
     });
   }
 
