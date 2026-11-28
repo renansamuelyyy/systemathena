@@ -234,3 +234,42 @@ html.escuro .wf-radio[aria-pressed="true"] { color: #03141c; }
   .wg, .wg[role="button"]:hover { transition: none; transform: none; }
   .wg-mus.tocando .wm-eq i, .wm-tit.rola span { animation: none; }
 }
+
+/* ================================================================ materiais do vidro (Configurações › Aparência › Material)
+   O mesmo vidro da barra, aqui com desfoque de verdade. O chanfro e a luz ficam numa camada própria (::after), por cima
+   da tinta da música e do papel desfocado, e por baixo do conteúdo. */
+:root { --wg-desfoque: 12px; --wg-sat: 1.9; --wg-brilho: 1.04;
+  --vidro: rgba(255, 255, 255, .24);
+  --wg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, .06) 42%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .14));
+  --wg-borda: inset 0 0 0 .75px rgba(255, 255, 255, .6), inset 1.5px 2px 0 -.5px rgba(255, 255, 255, .95), inset -1px -1.5px 0 -.5px rgba(255, 255, 255, .55),
+    inset 0 0 18px rgba(255, 255, 255, .3), inset 0 -10px 16px -12px rgba(255, 255, 255, .6); }
+html.escuro { --vidro: rgba(28, 40, 54, .4); --wg-brilho: 1;
+  --wg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 42%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .05));
+  --wg-borda: inset 0 0 0 .75px rgba(255, 255, 255, .17), inset 1.5px 2px 0 -.5px rgba(255, 255, 255, .7), inset -1px -1.5px 0 -.5px rgba(255, 255, 255, .26),
+    inset 0 0 18px rgba(255, 255, 255, .07), inset 0 -10px 16px -12px rgba(255, 255, 255, .22); }
+html[data-material="fosco"] { --wg-desfoque: 36px; --wg-sat: 1.6; --wg-brilho: 1.03; --vidro: rgba(255, 255, 255, .5);
+  --wg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 55%);
+  --wg-borda: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .7); }
+html.escuro[data-material="fosco"] { --vidro: rgba(205, 220, 240, .13); --wg-brilho: 1.06;
+  --wg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 55%);
+  --wg-borda: inset 0 0 0 1px rgba(255, 255, 255, .15), inset 0 1px 0 rgba(255, 255, 255, .22); }
+html[data-material="cristal"] { --wg-desfoque: 20px; --wg-sat: 1.55; --wg-brilho: 1.05; --vidro: rgba(255, 255, 255, .16);
+  --wg-reflexo: linear-gradient(140deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .13) 34%, rgba(255, 255, 255, .03) 56%, rgba(255, 255, 255, .22) 100%);
+  --wg-borda: inset 0 0 0 1.5px rgba(255, 255, 255, .98), inset 0 0 0 2.5px rgba(40, 90, 160, .14), inset 0 0 7px 3px rgba(255, 255, 255, .55), inset 4px 5px 4px -2px rgba(255, 255, 255, .95), inset -4px -5px 8px -3px rgba(0, 150, 225, .38), inset 0 0 34px rgba(255, 255, 255, .3);
+  --sombra: 0 0 0 .5px rgba(20, 50, 90, .14), 0 16px 40px rgba(20, 40, 90, .2), 0 3px 8px rgba(20, 40, 90, .1); }
+html.escuro[data-material="cristal"] { --vidro: rgba(170, 200, 230, .09); --wg-brilho: 1.08;
+  --wg-reflexo: linear-gradient(140deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .05) 36%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .08) 100%);
+  --wg-borda: inset 0 0 0 1.5px rgba(255, 255, 255, .58), inset 0 0 0 2.5px rgba(0, 0, 0, .28), inset 0 0 7px 3px rgba(255, 255, 255, .11), inset 4px 5px 4px -2px rgba(255, 255, 255, .62), inset -4px -5px 8px -3px rgba(0, 229, 255, .38), inset 0 0 34px rgba(255, 255, 255, .07);
+  --sombra: 0 0 0 .5px rgba(0, 0, 0, .3), 0 16px 42px rgba(0, 0, 0, .42), 0 3px 8px rgba(0, 0, 0, .22); }
+.wg, .mesa-menu {
+  -webkit-backdrop-filter: blur(var(--wg-desfoque)) saturate(var(--wg-sat)) brightness(var(--wg-brilho));
+  backdrop-filter: blur(var(--wg-desfoque)) saturate(var(--wg-sat)) brightness(var(--wg-brilho)); }
+.wg { isolation: isolate; box-shadow: var(--sombra); }
+.wg::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--wg-reflexo); box-shadow: var(--wg-borda); }
+.wg:focus-visible { box-shadow: 0 0 0 3px var(--ac), var(--sombra); }
+.mesa-menu, html.escuro .mesa-menu { background: var(--wg-reflexo), var(--vidro); box-shadow: var(--wg-borda), 0 18px 48px rgba(5, 20, 40, .3); }
+html.escuro .mesa-menu { background: var(--wg-reflexo), rgba(24, 34, 46, .62); }
+html:not(.escuro) .mesa-menu { background: var(--wg-reflexo), rgba(255, 255, 255, .6); }
+#widgets > .wg-fila, html.escuro #widgets > .wg-fila { box-shadow: 0 22px 60px rgba(5, 20, 40, .32); }
+html.escuro #widgets > .wg-fila { box-shadow: 0 22px 60px rgba(0, 0, 0, .5); }

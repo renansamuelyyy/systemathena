@@ -197,7 +197,9 @@ const temaResolvido = (p) => { if (p.tema !== 'auto') return p.tema === 'escuro'
 function montar() {
   const p = store.get('prefs');
   definirEstiloIcones(p.icones, p.estilo, temaResolvido(p), getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  const matAntes = document.documentElement.dataset.material;
   aplicarVidro(p);
+  if (matAntes && matAntes !== document.documentElement.dataset.material) { ultimaForma = ''; requestAnimationFrame(informarForma); }
   const chave = [PARTE, p.estilo, p.tema, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor(), estiloIcones()].join('|');
   if (chave === montadoPara) return;
   montadoPara = chave;
@@ -427,7 +429,14 @@ function espelharFundo(els, rets) {
   if (!fundo || !window.VidroLiquido || PARTE === 'topo') return;
   const ox = +params.get('x') || 0, oy = +params.get('y') || 0;
   const tela = { largura: +params.get('tw') || screen.width, altura: +params.get('th') || screen.height };
-  els.forEach((el, i) => window.VidroLiquido.espelho(el, { url: fundo, tela, pos: { x: ox + rets[i].x, y: oy + rets[i].y }, raio: rets[i].raio, desfoque: 2.4, saturacao: 1.85, brilho: 1.05 }));
+  els.forEach((el, i) => window.VidroLiquido.espelho(el, { url: fundo, tela, pos: { x: ox + rets[i].x, y: oy + rets[i].y }, raio: rets[i].raio, ...materialDaLente() }));
+}
+/** como a lente trata o papel de parede em cada material do vidro */
+function materialDaLente() {
+  const m = document.documentElement.dataset.material, escuro = document.documentElement.dataset.tema === 'escuro';
+  if (m === 'fosco') return { lente: false, desfoque: 28, saturacao: 1.6, brilho: escuro ? 1.08 : 1.04 };
+  if (m === 'cristal') return { lente: false, desfoque: 13, saturacao: 1.55, brilho: escuro ? 1.1 : 1.05 };
+  return { desfoque: 2.4, saturacao: 1.85, brilho: 1.05 };
 }
 
 // ---------------------------------------------------------------------- macOS: barra de cima

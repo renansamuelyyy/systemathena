@@ -155,7 +155,7 @@ const Cfg = (() => {
     ['vpn', 'Wi‑Fi com página de login', 'portal', 'hotel aeroporto shopping liberar'], ['vpn', 'Rede de casa (impressora, TV)', 'lan', 'rede local'],
     ['privacidade', 'Modo Tor', 'tor', 'onion'], ['privacidade', 'Modo anônimo', '', 'privado'], ['privacidade', 'Cérebro do modo anônimo', 'anoncer', ''],
     ['barra', 'Estilo da barra', '', 'athena macos doca windows'], ['barra', 'Tamanho da barra', '', 'ícones grande pequeno'], ['barra', 'Ocultar a doca', '', 'esconder automaticamente'], ['barra', 'Ampliar ícones da doca', '', 'zoom lupa'],
-    ['aparencia', 'Tema claro ou escuro', '', 'modo noturno escuro claro automático'], ['aparencia', 'Vidro', '', 'translúcido tonalizado transparência'], ['aparencia', 'Estilo dos ícones', '', 'colorido linha'],
+    ['aparencia', 'Tema claro ou escuro', '', 'modo noturno escuro claro automático'], ['aparencia', 'Vidro', '', 'translúcido tonalizado transparência'], ['aparencia', 'Material do vidro', '', 'líquido fosco jateado cristal lapidado vidro grosso'], ['aparencia', 'Estilo dos ícones', '', 'colorido linha'],
     ['seguranca', 'Protocolo Guardiã', '', 'vírus verificar'], ['seguranca', 'Senha do sistema', '', 'trocar senha bloqueio'], ['seguranca', 'Pedir senha ao ligar', '', ''], ['seguranca', 'O que a Athena pode fazer sozinha', 'pode', 'permissões'],
   ].map(([p, t, l, k]) => ({ p, t, l, k }));
 
@@ -286,7 +286,10 @@ const Cfg = (() => {
     raiz.classList.toggle('liq', liq);
     raiz.classList.toggle('ton', p.vidro === 'tonalizado');
     const win = $('.cfg-win', raiz);
-    if (liq) VidroLiquido.aplicar(win, { desfoque: p.vidro === 'tonalizado' ? 34 : 22, saturacao: 1.5, brilho: escuro ? 0.92 : 1.03, borda: 34, forca: 44, cromatica: 0.08 });
+    const mat = ['fosco', 'cristal'].includes(p.material) ? p.material : 'liquido';
+    raiz.dataset.material = mat;
+    const desf = p.vidro === 'tonalizado' ? 34 : mat === 'fosco' ? 40 : mat === 'cristal' ? 28 : 22;
+    if (liq) VidroLiquido.aplicar(win, { desfoque: desf, saturacao: 1.5, brilho: escuro ? 0.92 : 1.03, borda: 34, forca: mat === 'liquido' ? 44 : 26, cromatica: mat === 'liquido' ? 0.08 : 0.04 });
     else if (typeof VidroLiquido !== 'undefined' && VidroLiquido._ligados.has(win)) VidroLiquido._ligados.get(win).soltar();
   }
   async function usuario() {
@@ -910,6 +913,8 @@ const Cfg = (() => {
         return 'cantos redondos, brilho ciano e animações no ritmo do monitor';
       };
       const sp = P.shell || {};
+      const mat = ['fosco', 'cristal'].includes(sp.material) ? sp.material : 'liquido';
+      const miniMat = (m) => `<span class="cfg-mini-mat ${m}"><b></b><b></b><b></b><i></i></span>`;
       const tema = sp.tema || 'claro', vidro = sp.vidro || 'translucido', icn = sp.icones || (sp.estilo === 'mac' ? 'cor' : 'linha');
       const NOMES_COR = { '#4fd8ff': 'Ciano', '#4fffb0': 'Verde', '#00ff41': 'Médio', '#ffffff': 'Branco', '#ff0000': 'Evil' };
       const corLivre = !CORES.includes(acc);
@@ -920,6 +925,8 @@ const Cfg = (() => {
           <span class="cfg-escs">${escolha('tema', 'auto', tema, 'Automático', janelinha('auto'))}${escolha('tema', 'claro', tema, 'Tom claro', janelinha('claro'))}${escolha('tema', 'escuro', tema, 'Tom escuro', janelinha('escuro'))}</span></div></div>
         <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Vidro</b><small>como a barra, a doca e os menus aparecem por cima do fundo</small></span>
           <span class="cfg-escs">${escolha('vidro', 'translucido', vidro, 'Translúcido', '<span class="cfg-mini-vidro"><i></i></span>')}${escolha('vidro', 'tonalizado', vidro, 'Tonalizado', '<span class="cfg-mini-vidro ton"><i></i></span>')}</span></div></div>
+        <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Material do vidro</b><small>líquido: lente limpa · fosco: jateado e leitoso · cristal: grosso, borda lapidada</small></span>
+          <span class="cfg-escs">${escolha('material', 'liquido', mat, 'Líquido', miniMat('liquido'))}${escolha('material', 'fosco', mat, 'Fosco', miniMat('fosco'))}${escolha('material', 'cristal', mat, 'Cristal', miniMat('cristal'))}</span></div></div>
         <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-tx"><b>Vidro líquido</b><small>o vidro entorta e separa as cores nas bordas, como uma lente (desligue em PCs mais fracos)</small></span>${tog('ap-liq', sp.liquido !== false, 'Vidro líquido')}</div></div>
         <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Cor de destaque</b><small>a cor do modo Bom (o Evil e o Médio têm as cores deles)</small></span>
           <span class="cfg-pontos">${CORES.map(c => `<button type="button" class="cfg-ponto${c === acc ? ' on' : ''}" data-cor="${c}" style="--c:${c}" aria-label="${NOMES_COR[c] || c}"><i></i><span>${NOMES_COR[c] || ''}</span></button>`).join('')}

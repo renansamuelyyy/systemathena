@@ -39,7 +39,7 @@ export function criarStore(inicial = {}) {
   };
 }
 
-export const PREFS_PADRAO = { estilo: 'athena', tema: 'claro', vidro: 'translucido', liquido: true, icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+export const PREFS_PADRAO = { estilo: 'athena', tema: 'claro', vidro: 'translucido', material: 'liquido', liquido: true, icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
 
 export const store = criarStore({
   apps: [], fixados: { barra: [], menu: [] }, recentes: [], versaoApps: 0,
@@ -199,6 +199,7 @@ export function normalizarPrefs(p) {
   if (r.tema === 'auto') { const h = new Date().getHours(); r.tema = h >= 18 || h < 6 ? 'escuro' : 'claro'; }
   if (r.tema !== 'escuro') r.tema = 'claro';
   if (r.vidro !== 'tonalizado') r.vidro = 'translucido';
+  if (!['liquido', 'fosco', 'cristal'].includes(r.material)) r.material = 'liquido';
   r.liquido = r.liquido !== false;
   return r;
 }
@@ -273,5 +274,6 @@ export function janelasDe(app_id) {
 export function aplicarVidro(p) {
   const h = document.documentElement;
   h.dataset.vidro = p.vidro || 'translucido';
+  h.dataset.material = ['fosco', 'cristal'].includes(p.material) ? p.material : 'liquido';
   h.classList.toggle('lg-sem-refracao', p.liquido === false);
 }

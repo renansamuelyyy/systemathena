@@ -29,11 +29,82 @@ html[data-tema="escuro"], #os-cfg.escuro {
   --lg-linha: rgba(255, 255, 255, .14);
   --lg-sombra: 0 12px 34px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .2);
 }
+/* ================================================================ materiais do vidro (Configurações › Aparência › Material)
+   líquido  lente limpa: quase não desfoca, entorta o fundo perto da borda, luz forte na quina de cima
+   fosco    vidro jateado: desfoque grande, leite claro por cima, borda fina e uniforme (widgets de área de trabalho)
+   cristal  vidro grosso lapidado: desfoque médio, chanfro duplo brilhante, brilho por dentro da espessura e a luz
+            refratada (ciano) na quina de baixo
+   --lg-reflexo é a camada de luz por cima do tom (degradê), --lg-borda o chanfro (sombras internas). */
+html[data-material="liquido"] {
+  --lg-tom: rgba(255, 255, 255, .13);
+  --lg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .06) 46%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, .12));
+  --lg-borda:
+    inset 0 0 0 .75px rgba(255, 255, 255, .55),
+    inset 1.5px 2px 0 -.5px rgba(255, 255, 255, .95),
+    inset -1px -1.5px 0 -.5px rgba(255, 255, 255, .6),
+    inset 0 0 16px rgba(255, 255, 255, .3),
+    inset 0 -9px 14px -11px rgba(255, 255, 255, .6);
+}
+html[data-tema="escuro"][data-material="liquido"] {
+  --lg-tom: rgba(40, 54, 70, .2);
+  --lg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .025) 46%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, .06));
+  --lg-borda:
+    inset 0 0 0 .75px rgba(255, 255, 255, .18),
+    inset 1.5px 2px 0 -.5px rgba(255, 255, 255, .78),
+    inset -1px -1.5px 0 -.5px rgba(255, 255, 255, .3),
+    inset 0 0 16px rgba(255, 255, 255, .08),
+    inset 0 -9px 14px -11px rgba(255, 255, 255, .26);
+}
+html[data-material="fosco"] {
+  --lg-tom: rgba(255, 255, 255, .5);
+  --lg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 56%);
+  --lg-aro-forte: rgba(255, 255, 255, .62); --lg-aro-fraco: rgba(255, 255, 255, .42);
+  --lg-borda: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .75);
+  --lg-sombra: 0 10px 32px rgba(10, 30, 60, .14), 0 2px 6px rgba(10, 30, 60, .07);
+}
+html[data-tema="escuro"][data-material="fosco"] {
+  --lg-tom: rgba(205, 220, 240, .14);
+  --lg-reflexo: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 56%);
+  --lg-aro-forte: rgba(255, 255, 255, .26); --lg-aro-fraco: rgba(255, 255, 255, .16);
+  --lg-borda: inset 0 0 0 1px rgba(255, 255, 255, .15), inset 0 1px 0 rgba(255, 255, 255, .22);
+  --lg-sombra: 0 12px 34px rgba(0, 0, 0, .3), 0 2px 6px rgba(0, 0, 0, .16);
+}
+html[data-material="cristal"] {
+  --lg-tom: rgba(255, 255, 255, .16);
+  --lg-reflexo: linear-gradient(140deg, rgba(255, 255, 255, .52) 0%, rgba(255, 255, 255, .14) 36%, rgba(255, 255, 255, .03) 56%, rgba(255, 255, 255, .22) 100%);
+  --lg-aro-forte: rgba(255, 255, 255, 1); --lg-aro-fraco: rgba(255, 255, 255, .7);
+  --lg-borda:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .98),
+    inset 0 0 0 2.5px rgba(40, 90, 160, .14),
+    inset 0 0 7px 3px rgba(255, 255, 255, .55),
+    inset 4px 5px 4px -2px rgba(255, 255, 255, .95),
+    inset -4px -5px 8px -3px rgba(0, 150, 225, .38),
+    inset 0 0 34px rgba(255, 255, 255, .3);
+  --lg-sombra: 0 0 0 .5px rgba(20, 50, 90, .14), 0 14px 34px rgba(20, 40, 90, .2), 0 3px 8px rgba(20, 40, 90, .1);
+}
+html[data-tema="escuro"][data-material="cristal"] {
+  --lg-tom: rgba(170, 200, 230, .1);
+  --lg-reflexo: linear-gradient(140deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .05) 38%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .08) 100%);
+  --lg-aro-forte: rgba(255, 255, 255, .9); --lg-aro-fraco: rgba(255, 255, 255, .4);
+  --lg-borda:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .58),
+    inset 0 0 0 2.5px rgba(0, 0, 0, .28),
+    inset 0 0 7px 3px rgba(255, 255, 255, .11),
+    inset 4px 5px 4px -2px rgba(255, 255, 255, .62),
+    inset -4px -5px 8px -3px rgba(0, 229, 255, .38),
+    inset 0 0 34px rgba(255, 255, 255, .07);
+  --lg-sombra: 0 0 0 .5px rgba(0, 0, 0, .3), 0 14px 36px rgba(0, 0, 0, .4), 0 3px 8px rgba(0, 0, 0, .22);
+}
+/* o espelho (papel de parede desenhado pela própria barra) fica por cima do fundo da peça: o tom, a luz e o chanfro
+   vão numa camada por cima dele (senão o vidro some e fica só a imagem) */
+.lg-espelho::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--lg-reflexo, none), var(--lg-tom); box-shadow: var(--lg-borda); }
+
 /* tonalizado: mais cor de vidro, menos do fundo (lê melhor sobre fundos agitados) */
 html[data-vidro="tonalizado"] { --lg-tom: rgba(250, 252, 255, .64); }
 html[data-vidro="tonalizado"][data-tema="escuro"] { --lg-tom: rgba(20, 27, 36, .6); }
 
-.lg { background: var(--lg-tom); box-shadow: var(--lg-borda), var(--lg-sombra); }
+.lg { background: var(--lg-reflexo, none), var(--lg-tom); box-shadow: var(--lg-borda), var(--lg-sombra); }
 .lg-aro { position: relative; }
 .lg-aro::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;

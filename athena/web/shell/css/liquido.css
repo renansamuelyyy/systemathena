@@ -14,6 +14,10 @@ html.vidro[data-tema="escuro"] {
   --lg-gota-forte: rgba(255, 255, 255, .22);
   --lg-texto-sombra: 0 1px 2px rgba(0, 0, 0, .45);
 }
+html.vidro[data-material="fosco"] { --lg-pp: rgba(250, 252, 255, .62); }
+html.vidro[data-material="fosco"][data-tema="escuro"] { --lg-pp: rgba(34, 42, 54, .56); }
+html.vidro[data-material="cristal"] { --lg-pp: rgba(250, 252, 255, .5); }
+html.vidro[data-material="cristal"][data-tema="escuro"] { --lg-pp: rgba(22, 30, 42, .5); }
 html.vidro[data-vidro="tonalizado"] { --lg-pp: rgba(250, 252, 255, .84); }
 html.vidro[data-vidro="tonalizado"][data-tema="escuro"] { --lg-pp: rgba(18, 24, 32, .8); }
 
@@ -30,7 +34,7 @@ html.vidro .ab .app.ativo { background: var(--lg-gota-forte); }
 /* =============================================================== estilo Athena: cápsulas de vidro líquido */
 html.vidro .ab-cap {
   border-radius: calc(var(--h) * .44);
-  background: var(--lg-tom);
+  background: var(--lg-reflexo, none), var(--lg-tom);
   box-shadow: var(--lg-borda), var(--lg-sombra);
 }
 html.vidro[data-tema="claro"] .ab-cap { box-shadow: var(--lg-borda), 0 0 0 .5px rgba(16, 32, 48, .06), var(--lg-sombra); }
@@ -59,6 +63,11 @@ html.vidro .ab-orbe::before {
   content: ''; position: absolute; left: 18%; top: 7%; width: 64%; height: 30%; border-radius: 50%; pointer-events: none;
   background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); opacity: .55;
 }
+/* com o espelho (papel desenhado pela barra), a cor da Athena e o chanfro vão na camada de cima dele */
+html.vidro .ab-orbe .lg-espelho::after {
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 62%), var(--lg-reflexo, none), var(--lg-tom);
+  box-shadow: var(--lg-borda), inset 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent);
+}
 html.vidro[data-tema="claro"] .ab-orbe .ic.esfera { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 50%, transparent)); }
 
 /* =============================================================== macOS: barra de cima transparente (como no Tahoe) */
@@ -69,7 +78,7 @@ html.vidro .topo .bj .ic { filter: drop-shadow(var(--lg-texto-sombra)); }
 
 /* =============================================================== macOS: doca de vidro líquido */
 html.vidro .dc-trilho::before, html.vidro[data-tema="claro"] .dc-trilho::before {
-  background: var(--lg-tom) !important; border-radius: 22px;
+  background: var(--lg-reflexo, none), var(--lg-tom) !important; border-radius: 22px;
   box-shadow: var(--lg-borda), var(--lg-sombra) !important;
 }
 html.vidro .dc-trilho::after {
@@ -82,7 +91,7 @@ html.vidro .dc-fixo:not(:has(.ladrilho)) { background: var(--lg-gota); box-shado
 
 /* =============================================================== pop-ups (camada) */
 html.vidro .pp, html.vidro[data-estilo="mac"] .pp, html.vidro[data-tema="claro"] .pp, html.vidro[data-tema="claro"][data-estilo="mac"] .pp {
-  background: var(--lg-pp); border-color: transparent; border-radius: 18px;
+  background: var(--lg-reflexo, none), var(--lg-pp); border-color: transparent; border-radius: 18px;
   box-shadow: var(--lg-borda);
 }
 html.vidro .pp[data-popup="menu_iniciar"] { border-radius: 22px; }

@@ -34,14 +34,14 @@ from flask import Blueprint, Response, jsonify, request
 PADRAO = {
     "estilo": "athena", "tema": "claro", "icones": None, "vidro": "translucido", "tamanho": "m", "alinhamento": "centro",
     "rotulos": False, "agrupar": True, "doca_ampliar": True, "doca_ocultar": False, "mostrar_busca": True, "segundos_relogio": False,
-    "liquido": True, "mesa_nova": True, "papel": "liquido",
+    "liquido": True, "mesa_nova": True, "papel": "liquido", "material": "liquido",
 }
 # papéis de parede do sistema (web/shell/papeis/<nome>-<tema>.jpg, -fhd.jpg e -mini.jpg) + "meu" (a imagem do Senhor)
 PAPEIS = ("liquido", "aurora", "mare", "orbita", "seda", "dunas", "meu")
 _ESCOLHAS = {
     "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha", "vidro", "tinta", "transparente"),
     "vidro": ("translucido", "tonalizado"), "tamanho": ("p", "m", "g"), "alinhamento": ("centro", "esquerda"),
-    "papel": PAPEIS,
+    "papel": PAPEIS, "material": ("liquido", "fosco", "cristal"),
 }
 _BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido", "mesa_nova")
 COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar",

@@ -188,12 +188,16 @@
     const w = el.offsetWidth, h = el.offsetHeight;
     const raio = o.raio ?? (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
     const blur = o.desfoque ?? PADRAO.desfoque;
+    // com a lente, a imagem tem o tamanho exato da peça (o mapa da lente é desse tamanho); sem lente (vidro fosco ou
+    // cristal, desfoque grande) ela sobra para fora, senão o desfoque puxa "nada" da borda e escurece a beirada
+    const lente = o.lente !== false && !reduzir();
+    const m = lente ? 0 : Math.ceil(blur * 2.5);
     Object.assign(c.style, { position: 'absolute', inset: '0', borderRadius: raio + 'px', zIndex: '-1', pointerEvents: 'none', overflow: 'hidden', display: 'block' });
     Object.assign(c.firstChild.style, {
-      position: 'absolute', inset: '0', display: 'block',
+      position: 'absolute', inset: -m + 'px', display: 'block',
       backgroundImage: `url("${o.url}")`, backgroundSize: `${o.tela.largura}px ${o.tela.altura}px`,
-      backgroundPosition: `${-o.pos.x}px ${-o.pos.y}px`, backgroundRepeat: 'no-repeat',
-      filter: (reduzir() ? '' : `url(#${filtro(w, h, raio, o)}) `) + `blur(${blur}px) saturate(${o.saturacao ?? PADRAO.saturacao}) brightness(${o.brilho ?? PADRAO.brilho})`,
+      backgroundPosition: `${-o.pos.x + m}px ${-o.pos.y + m}px`, backgroundRepeat: 'no-repeat',
+      filter: (lente ? `url(#${filtro(w, h, raio, o)}) ` : '') + `blur(${blur}px) saturate(${o.saturacao ?? PADRAO.saturacao}) brightness(${o.brilho ?? PADRAO.brilho})`,
     });
     return c;
   }

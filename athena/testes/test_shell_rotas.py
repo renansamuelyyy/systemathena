@@ -37,6 +37,16 @@ def test_prefs_invalidas_sao_recusadas(cli):
     assert c.post("/api/os/shell/prefs", data="x", content_type="application/json").status_code == 400
 
 
+def test_material_do_vidro(cli):
+    c, sr, _ = cli
+    assert c.get("/api/os/shell/prefs").get_json()["material"] == "liquido"
+    for m in ("fosco", "cristal", "liquido"):
+        r = c.post("/api/os/shell/prefs", json={"material": m}).get_json()
+        assert r["ok"] and r["material"] == m
+    r = c.post("/api/os/shell/prefs", json={"material": "plastico"}).get_json()
+    assert not r["ok"] and r["material"] == "liquido"
+
+
 def test_arquivo_estragado_volta_ao_padrao(cli):
     c, sr, pasta = cli
     (pasta / "shell.json").write_text('{"tema": 7, "estilo": "mac"')

@@ -55,6 +55,7 @@
     const aplica = () => {
       document.documentElement.dataset.tema = t;
       document.documentElement.classList.toggle('escuro', t === 'escuro');
+      document.documentElement.dataset.material = ['fosco', 'cristal'].includes(prefs.material) ? prefs.material : 'liquido';
       if (mudou || !$('#fundo').style.backgroundImage) { fundoAtual = url; $('#fundo').style.backgroundImage = `url("${url}")`; }
       document.documentElement.style.setProperty('--cima', prefs.estilo === 'mac' ? '30px' : '0px');
       // embaixo fica a barra (ou a doca do estilo mac): a coluna de widgets termina antes dela
