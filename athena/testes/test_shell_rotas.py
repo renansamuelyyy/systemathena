@@ -1,0 +1,64 @@
+"""Rotas do shell novo: preferências válidas, inválidas recusadas, eventos e o "Sobre este sistema"."""
+import json
+import os
+import sys
+import threading
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ferramentas"))
+
+
+@pytest.fixture
+def cli(tmp_path, monkeypatch):
+    monkeypatch.setenv("ATHENA_OS_DIR", str(tmp_path))
+    import shell_rotas
+    from flask import Flask
+    app = Flask(__name__)
+    app.register_blueprint(shell_rotas.criar_blueprint(None, lambda: "v54"))
+    return app.test_client(), shell_rotas, tmp_path
+
+
+def test_prefs_padrao_e_mudanca(cli):
+    c, sr, pasta = cli
+    d = c.get("/api/os/shell/prefs").get_json()
+    assert d["estilo"] == "athena" and d["tema"] == "claro" and d["ok"]
+    r = c.post("/api/os/shell/prefs", json={"tema": "escuro", "estilo": "mac", "rotulos": True}).get_json()
+    assert r["ok"] and r["tema"] == "escuro" and r["estilo"] == "mac" and r["rotulos"] is True
+    assert json.load(open(pasta / "shell.json"))["tema"] == "escuro"
+    assert oct(os.stat(pasta / "shell.json").st_mode & 0o777) == "0o600"
+
+
+def test_prefs_invalidas_sao_recusadas(cli):
+    c, sr, _ = cli
+    r = c.post("/api/os/shell/prefs", json={"tema": "roxo", "rotulos": "sim", "hack": 1, "estilo": "windows"}).get_json()
+    assert not r["ok"] and r["tema"] == "claro" and r["rotulos"] is False and "hack" not in r
+    assert r["estilo"] == "athena"   # "windows" é o nome antigo do estilo Athena
+    assert c.post("/api/os/shell/prefs", data="x", content_type="application/json").status_code == 400
+
+
+def test_arquivo_estragado_volta_ao_padrao(cli):
+    c, sr, pasta = cli
+    (pasta / "shell.json").write_text('{"tema": 7, "estilo": "mac"')
+    assert c.get("/api/os/shell/prefs").get_json()["tema"] == "claro"
+
+
+def test_eventos_prefs_e_comando(cli):
+    c, sr, _ = cli
+    q = sr.difusor.assinar()
+    try:
+        c.post("/api/os/shell/prefs", json={"tamanho": "g"})
+        assert '"tamanho": "g"' in q.get(timeout=1) and q.get_nowait  # evento prefs
+        assert c.post("/api/os/shell/comando", json={"comando": "central"}).get_json()["ok"]
+        assert "event: comando" in q.get(timeout=1)
+        assert c.post("/api/os/shell/comando", json={"comando": "rm -rf"}).status_code == 400
+    finally:
+        sr.difusor.sair(q)
+
+
+def test_sistema_tem_os_campos(cli):
+    c, sr, _ = cli
+    d = c.get("/api/os/shell/sistema").get_json()
+    assert d["ok"] and d["nome"] == "Athena System" and d["versao"] == "v54"
+    for k in ("kernel", "cpu", "ram_total", "disco_total", "usuario"):
+        assert d.get(k), k

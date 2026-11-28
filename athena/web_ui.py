@@ -1720,6 +1720,18 @@ if sistema.ativo():
             lambda aid: athena_os.abrir_app_legado(aid.split(":", 1)[1])))
     except Exception as _e:  # noqa: BLE001
         print("[athena] catálogo de apps indisponível:", _e, flush=True)
+    try:
+        import shell_rotas as _shell_rotas
+
+        def _versao_os():
+            try:
+                with open(ajustes_os.VERSAO_ARQ, encoding="utf-8") as _f:
+                    return _f.read().strip()
+            except OSError:
+                return ""
+        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os))
+    except Exception as _e:  # noqa: BLE001
+        print("[athena] rotas do shell indisponíveis:", _e, flush=True)
 
 if sistema.ativo() and not os.environ.get("ATHENA_SISTEMA_SIMULA"):
     import threading as _th

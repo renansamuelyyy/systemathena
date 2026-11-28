@@ -40,8 +40,22 @@ const Cfg = (() => {
     sino: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0', bt: 'm7 7 10 10-5 4V3l5 4L7 17',
     caixa: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', lixo: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
     tarefas: 'M3 4h18v14H3zM7 14l3-4 3 2 4-5M8 21h8', setaB: 'M12 4v12M6 10l6 6 6-6M5 20h14', voltar: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+    doca: 'M3 5h18v10H3zM5 19h14M7 15v4M17 15v4', usuario: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4.5-6 8-6s7 2 8 6', setaE: 'M15 6l-6 6 6 6', setaD: 'M9 6l6 6-6 6',
   };
   const ic = (k, w) => sv(I[k] || I.eng, w);
+  // cor do quadradinho de cada ícone (sem amarelo nem laranja; roxo só para o Tor)
+  const COR_IC = {
+    eng: '#7c8794', busca: '#7c8794', att: '#1f9d6b', disco: '#64748b', som: '#e0447c', relogio: '#2f7fe0', cadeado: '#475569', reini: '#1f9d6b',
+    janela: '#2f7fe0', desl: '#e0434f', wifi: '#2f7fe0', wifi1: '#2f7fe0', wifi2: '#2f7fe0', cel: '#1f9d6b', mic: '#e0447c', balao: '#1f9d6b',
+    lua: '#3b5bdb', mouse: '#64748b', tag: '#64748b', escudo: '#2f7fe0', escudo0: '#64748b', play: '#e0447c', ajuste: '#64748b', livro: '#0e9f8e',
+    orelha: '#e0447c', aviao: '#0ea5e9', enviar: '#0ea5e9', chave: '#64748b', cartao: '#0ea5e9', globo: '#0ea5e9', tela: '#2f7fe0', paleta: 'multi',
+    raio: '#0ea5e9', janelas: '#2f7fe0', brilho: '#0bb5d8', pena: '#1f9d6b', nuvem: '#38a8e8', jornal: '#e0434f', mapa: '#1f9d6b', nota: '#e0447c',
+    festa: '#e0447c', imagem: '#0e9f8e', lapis: '#64748b', cerebro: '#e0447c', tendencia: '#1f9d6b', diario: '#0e9f8e', tor: '#7D4698', mascara: '#475569',
+    olho: '#475569', mao: '#2f7fe0', ok: '#1f9d6b', x: '#e0434f', mais: '#2f7fe0', pasta: '#38a8e8', sino: '#e0434f', bt: '#2f7fe0', caixa: '#2f7fe0',
+    lixo: '#e0434f', tarefas: '#1f9d6b', setaB: '#2f7fe0', voltar: '#64748b', doca: '#2f7fe0', usuario: '#64748b',
+  };
+  const corIc = (k, forcada) => forcada ? forcada : (COR_IC[k] || '#64748b');
+  const estiloIc = (k, forcada) => { const c = corIc(k, forcada); return c === 'multi' ? 'background:conic-gradient(from 210deg,#4fd8ff,#2f7fe0,#e0447c,#e0434f,#1f9d6b,#4fd8ff)' : `--ic-cor:${c}`; };
   const CHEV = (cor = '#4b6470', rot = false) => `<svg class="cfg-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="${rot ? 'transform:rotate(90deg)' : ''}" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
 
   // ---------------------------------------------------------------- peças (iguais às do desenho)
@@ -52,7 +66,7 @@ const Cfg = (() => {
   function linha(o) {
     const aberta = o.exp && P.abertas[o.id];
     const cab = `<div class="cfg-l-cab"${o.exp || o.clique ? ` role="button" tabindex="0" data-abre="${o.id}"` : ''}>
-      <span class="cfg-ic${aberta ? ' viva' : ''}"${o.icCor ? ` style="color:${o.icCor}"` : ''}>${ic(o.ic)}</span>
+      <span class="cfg-ic${aberta ? ' viva' : ''}" style="${estiloIc(o.ic, o.icCor)}">${ic(o.ic)}</span>
       <span class="cfg-tx"><b>${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>
       ${o.dir || ''}${o.exp ? CHEV(aberta ? 'var(--cfg-ac)' : '#4b6470', aberta) : o.chev ? CHEV() : ''}</div>`;
     if (!o.exp) return `<div class="cfg-l${o.cls ? ' ' + o.cls : ''}" data-l="${o.id}">${cab}</div>`;
@@ -67,10 +81,12 @@ const Cfg = (() => {
   const nota = (icone, t) => `<div class="cfg-nota">${ic(icone, 14)}<span>${t}</span></div>`;
   const val = (t) => `<span class="cfg-val">${t}</span>`;
   const barra = (pct, w = 90) => `<span class="cfg-barra" style="width:${w}px"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></span>`;
+  // rótulos nas pontas do deslizante (como no macOS: Lenta … Rápida)
+  const PONTAS = { mouse: ['Lenta', 'Rápida'], vol: ['Mudo', 'Alto'], bri: ['Escuro', 'Claro'], tom: ['Grave', 'Agudo'], velocidade: ['Devagar', 'Rápido'], filtro: ['Humana', 'Robótica'] };
   function slider(id, rot, v, min, max, txt) {
-    const p = ((v - min) / (max - min) * 100).toFixed(1);
+    const p = ((v - min) / (max - min) * 100).toFixed(1), pt = PONTAS[id];
     return `<label class="cfg-sl"><span class="cfg-sl-t"><span>${rot}</span><span class="cfg-mono" data-slv="${id}">${txt}</span></span>
-      <input type="range" min="${min}" max="${max}" value="${v}" data-sl="${id}" style="--p:${p}%"></label>`;
+      <input type="range" min="${min}" max="${max}" value="${v}" data-sl="${id}" style="--p:${p}%">${pt ? `<span class="cfg-sl-pontas" aria-hidden="true"><span>${pt[0]}</span><span>${pt[1]}</span></span>` : ''}</label>`;
   }
 
   // ---------------------------------------------------------------- controles antigos (fonte da verdade)
@@ -84,31 +100,35 @@ const Cfg = (() => {
   const try_ = (f, d) => { try { return f(); } catch (_) { return d; } };
 
   // ---------------------------------------------------------------- janela
-  const P = { pag: 'geral', abertas: {}, dados: {}, montada: false, emprestados: [] };
+  const P = { pag: 'geral', abertas: {}, dados: {}, montada: false, emprestados: [], hist: [], hi: -1 };
   const raiz = document.createElement('div'); raiz.id = 'os-cfg'; raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Configurações');
   raiz.innerHTML = `<div class="cfg-fundo"></div><section class="cfg-win">
     <nav class="cfg-nav" aria-label="Seções dos ajustes">
+      <div class="cfg-semaforo"><button type="button" data-sem="min" aria-label="Minimizar"></button><button type="button" data-sem="max" aria-label="Maximizar"></button><button type="button" data-sem="fechar" class="fechar" aria-label="Fechar"></button></div>
       <div class="cfg-marca">${sv(I.eng, 18)}<span>AJUSTES</span></div>
-      <label class="cfg-busca">${sv(I.busca, 14)}<input type="text" placeholder="Buscar ajuste…" aria-label="Buscar ajuste" autocomplete="off" spellcheck="false"></label>
+      <label class="cfg-busca">${sv(I.busca, 14)}<input type="text" placeholder="Buscar" aria-label="Buscar ajuste" autocomplete="off" spellcheck="false"></label>
+      <button type="button" class="cfg-eu" data-p="seguranca"><span class="cfg-eu-av"></span><span class="cfg-eu-tx"><b>Você</b><small>Conta local · Athena System</small></span></button>
       <div class="cfg-nav-itens"></div>
     </nav>
     <div class="cfg-main"><button type="button" class="cfg-fecha" aria-label="Fechar as configurações">${sv(I.x, 16)}</button><div class="cfg-pagina"></div></div>
   </section>`;
   document.body.appendChild(raiz);
   const GRUPOS = [
-    ['SISTEMA', [['geral', 'Geral'], ['rede', 'Rede e Bluetooth']]],
-    ['ATHENA', [['personalidade', 'Personalidade'], ['voz', 'Voz'], ['ia', 'IA e chaves'], ['aparencia', 'Aparência']]],
-    ['MUNDO', [['mundo', 'Mundo e globo'], ['midia', 'Música e imagens']]],
-    ['PRIVACIDADE', [['memoria', 'Memória'], ['vpn', 'VPN'], ['privacidade', 'Tor e anônimo'], ['seguranca', 'Segurança']]],
+    ['REDE', [['rede', 'Wi‑Fi e Bluetooth', 'wifi']]],
+    ['SISTEMA', [['geral', 'Geral', 'eng'], ['aparencia', 'Aparência', 'paleta'], ['barra', 'Barra e Doca', 'doca']]],
+    ['ATHENA', [['personalidade', 'Personalidade', 'cerebro'], ['voz', 'Voz', 'mic'], ['ia', 'IA e chaves', 'brilho']]],
+    ['MUNDO', [['mundo', 'Mundo e globo', 'globo'], ['midia', 'Música e imagens', 'nota']]],
+    ['PRIVACIDADE', [['memoria', 'Memória', 'livro'], ['vpn', 'VPN', 'escudo'], ['privacidade', 'Tor e anônimo', 'tor'], ['seguranca', 'Segurança', 'cadeado']]],
   ];
   const NOME = Object.fromEntries(GRUPOS.flatMap(([g, its]) => its.map(([k, n]) => [k, { n, g }])));
+  const PAGS_IC = Object.fromEntries(GRUPOS.flatMap(([, its]) => its.map(([k, , i]) => [k, i])));
   function pintaNav(filtro) {
     const box = $('.cfg-nav-itens', raiz);
     if (filtro) {
       const f = sem(filtro), achou = BUSCA.filter(b => sem(b.t + ' ' + (b.k || '')).includes(f)).slice(0, 14);
-      box.innerHTML = `<span class="cfg-nav-g">RESULTADOS</span>` + (achou.length ? achou.map(b => `<button type="button" class="cfg-nav-i res" data-p="${b.p}" data-l="${b.l || ''}"><span></span><span class="cfg-res"><b>${h(b.t)}</b><small>${h(NOME[b.p].n)}</small></span></button>`).join('') : '<span class="cfg-nada">Nada com esse nome.</span>');
+      box.innerHTML = `<span class="cfg-nav-g t">Resultados</span>` + (achou.length ? achou.map(b => `<button type="button" class="cfg-nav-i res" data-p="${b.p}" data-l="${b.l || ''}"><span class="cfg-nav-ic" style="${estiloIc(PAGS_IC[b.p])}">${ic(PAGS_IC[b.p], 14)}</span><span class="cfg-res"><b>${h(b.t)}</b><small>${h(NOME[b.p].n)}</small></span></button>`).join('') : '<span class="cfg-nada">Nada com esse nome.</span>');
     } else {
-      box.innerHTML = GRUPOS.map(([g, its]) => `<span class="cfg-nav-g">${g}</span>` + its.map(([k, n]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span></span>${n}</button>`).join('')).join('');
+      box.innerHTML = GRUPOS.map(([g, its]) => `<span class="cfg-nav-g" aria-hidden="true"></span>` + its.map(([k, n, i]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span class="cfg-nav-ic" style="${estiloIc(i)}">${ic(i, 14)}</span>${n}</button>`).join('')).join('');
     }
     $$('.cfg-nav-i', box).forEach(b => b.onclick = () => { const l = b.dataset.l; if (l) P.abertas[l] = true; if (filtro) { $('.cfg-busca input', raiz).value = ''; } vai(b.dataset.p, l); });
   }
@@ -132,6 +152,8 @@ const Cfg = (() => {
     ['vpn', 'VPN', '', 'proton wireguard ip vazamento trava kill switch esconder ip'], ['vpn', 'Teste de vazamento', 'teste', 'dns ipv6 webrtc vazar ip'],
     ['vpn', 'Wi‑Fi com página de login', 'portal', 'hotel aeroporto shopping liberar'], ['vpn', 'Rede de casa (impressora, TV)', 'lan', 'rede local'],
     ['privacidade', 'Modo Tor', 'tor', 'onion'], ['privacidade', 'Modo anônimo', '', 'privado'], ['privacidade', 'Cérebro do modo anônimo', 'anoncer', ''],
+    ['barra', 'Estilo da barra', '', 'athena macos doca windows'], ['barra', 'Tamanho da barra', '', 'ícones grande pequeno'], ['barra', 'Ocultar a doca', '', 'esconder automaticamente'], ['barra', 'Ampliar ícones da doca', '', 'zoom lupa'],
+    ['aparencia', 'Tema claro ou escuro', '', 'modo noturno escuro claro automático'], ['aparencia', 'Vidro', '', 'translúcido tonalizado transparência'], ['aparencia', 'Estilo dos ícones', '', 'colorido linha'],
     ['seguranca', 'Protocolo Guardiã', '', 'vírus verificar'], ['seguranca', 'Senha do sistema', '', 'trocar senha bloqueio'], ['seguranca', 'Pedir senha ao ligar', '', ''], ['seguranca', 'O que a Athena pode fazer sozinha', 'pode', 'permissões'],
   ].map(([p, t, l, k]) => ({ p, t, l, k }));
 
@@ -146,8 +168,9 @@ const Cfg = (() => {
         if (aberta && typeof athenaSphere !== 'undefined' && document.getElementById('orb-canvas').style.visibility !== 'hidden') { athenaSphere.sleep(true); P.dormiu = true; }
       }, 260);
     }
+    aplicaTema(); usuario();
     pintaNav(''); vai(P.pag);
-    setTimeout(() => { const b = $('.cfg-nav-i.on', raiz); b && b.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { const b = $('.cfg-busca input', raiz); b && b.focus({ preventScroll: true }); }, 60);
   }
   function fechar() {
     if (!aberta) return;
@@ -158,6 +181,24 @@ const Cfg = (() => {
     window.dispatchEvent(new CustomEvent('athena:os-overlay', { detail: false }));
   }
   $('.cfg-fecha', raiz).onclick = fechar;
+  $$('[data-sem]', raiz).forEach(b => b.onclick = () => { if (b.dataset.sem === 'max') raiz.classList.toggle('cheia'); else fechar(); });
+  $('.cfg-eu', raiz).onclick = () => vai('seguranca');
+  // o tema das Configurações acompanha o do sistema (claro, escuro ou automático pelo horário)
+  async function aplicaTema(p) {
+    if (!p) { const r = await api('/api/os/shell/prefs'); p = r && r.ok !== false ? r : { tema: 'claro' }; }
+    P.shell = p;
+    const h = new Date().getHours();
+    const escuro = p.tema === 'escuro' || (p.tema === 'auto' && (h < 6 || h >= 18));
+    raiz.classList.toggle('escuro', escuro); raiz.classList.toggle('claro', !escuro);
+  }
+  async function usuario() {
+    if (P.usuario) return;
+    const r = await api('/api/os/shell/sistema');
+    P.usuario = (r && (r.nome_usuario || r.usuario)) || 'Você';
+    P.sistema = r;
+    $('.cfg-eu-av', raiz).textContent = P.usuario.charAt(0).toUpperCase();
+    $('.cfg-eu b', raiz).textContent = P.usuario;
+  }
   $('.cfg-fundo', raiz).onclick = fechar;
   document.addEventListener('keydown', (e) => {   // Esc fecha mesmo com o foco fora da janela
     if (aberta && e.key === 'Escape' && !raiz.contains(document.activeElement)) { e.stopPropagation(); fechar(); }
@@ -183,7 +224,8 @@ const Cfg = (() => {
   }
   function devolve() { P.emprestados.forEach(({ e, pai, prox }) => { try { pai.insertBefore(e, prox); } catch (_) {} }); P.emprestados = []; }
 
-  async function vai(pag, linhaId) {
+  async function vai(pag, linhaId, doHistorico) {
+    if (!doHistorico && P.hist[P.hi] !== pag) { P.hist = P.hist.slice(0, P.hi + 1); P.hist.push(pag); P.hi = P.hist.length - 1; }
     devolve(); clearInterval(P.tick); P.tick = 0;
     if (P.btLista) { P.btLista.parar(); P.btLista = null; }
     const mudou = pag !== P.pag; P.pag = pag;
@@ -202,10 +244,11 @@ const Cfg = (() => {
     const foco = document.activeElement && raiz.contains(document.activeElement) ? (document.activeElement.dataset.foco || '') : '';
     devolve();
     const box = $('.cfg-pagina', raiz), rolagem = box.scrollTop;
-    box.innerHTML = `<header class="cfg-cab"><div><span class="cfg-crumb">AJUSTES // ${nm.g}</span><h1>${pg.titulo || nm.n}</h1><span class="cfg-sub">${pg.sub}</span></div>${pg.cabDir ? pg.cabDir() : ''}</header>
+    box.innerHTML = `<header class="cfg-cab"><span class="cfg-hist"><button type="button" data-hist="-1" aria-label="Voltar" ${P.hi > 0 ? '' : 'disabled'}>${ic('setaE', 16)}</button><button type="button" data-hist="1" aria-label="Avançar" ${P.hi < P.hist.length - 1 ? '' : 'disabled'}>${ic('setaD', 16)}</button></span><div><span class="cfg-crumb">AJUSTES // ${nm.g}</span><h1>${pg.titulo || nm.n}</h1><span class="cfg-sub">${pg.sub}</span></div>${pg.cabDir ? pg.cabDir() : ''}</header>
       <div class="cfg-corpo">${pg.corpo()}</div>${pg.nota ? pg.nota() : ''}`;
     box.scrollTop = rolagem;
     liga(box); pg.liga && pg.liga(box);
+    $$('[data-hist]', box).forEach(b => b.onclick = () => { const i = P.hi + +b.dataset.hist; if (i < 0 || i >= P.hist.length) return; P.hi = i; vai(P.hist[i], null, true); });
     if (foco) { const f = box.querySelector(`[data-foco="${foco}"]`); f && f.focus(); }
   }
   // sanfonas, botões de ligar e segmentos: comportamentos comuns
@@ -710,7 +753,8 @@ const Cfg = (() => {
   }
   const aparencia = {
     sub: 'Como a Athena aparece na tela.',
-    abertas: { cart: true },
+    abertas: {},
+    async carrega() { await aplicaTema(); },
     cabDir: () => `<span class="cfg-salvo" aria-live="polite"><i></i>SALVO</span>`,
     corpo() {
       const pop = velho.v('pop-style') || 'novo', orb = velho.v('orb-visual') || 'completo', barra = try_(() => AthenaOS.estado.barra, 'embaixo') || 'embaixo';
@@ -732,7 +776,24 @@ const Cfg = (() => {
         if (e === 'ligado xrender') return 'cantos redondos, brilho e animações · modo simples (sem aceleração da placa)';
         return 'cantos redondos, brilho ciano e animações no ritmo do monitor';
       };
-      return grupo([
+      const sp = P.shell || {};
+      const tema = sp.tema || 'claro', vidro = sp.vidro || 'translucido', icn = sp.icones || (sp.estilo === 'mac' ? 'cor' : 'linha');
+      const NOMES_COR = { '#4fd8ff': 'Ciano', '#4fffb0': 'Verde', '#00ff41': 'Médio', '#ffffff': 'Branco', '#ff0000': 'Evil' };
+      const corLivre = !CORES.includes(acc);
+      const escolha = (grupoId, v, atual, rotulo, prev) => `<button type="button" class="cfg-esc${v === atual ? ' on' : ''}" data-esc="${grupoId}" data-v="${v}" aria-pressed="${v === atual}"><span class="cfg-esc-prev">${prev}</span><span class="cfg-esc-t">${rotulo}</span></button>`;
+      const janelinha = (cls) => `<span class="cfg-mini-tela ${cls}"><i class="j"><b></b><b></b><b></b><em></em><em></em></i><i class="d"></i></span>`;
+      const topo = `<div class="cfg-grupo cfg-mac">
+        <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Aparência</b><small>claro, escuro ou automático (claro de dia, escuro à noite)</small></span>
+          <span class="cfg-escs">${escolha('tema', 'auto', tema, 'Automático', janelinha('auto'))}${escolha('tema', 'claro', tema, 'Tom claro', janelinha('claro'))}${escolha('tema', 'escuro', tema, 'Tom escuro', janelinha('escuro'))}</span></div></div>
+        <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Vidro</b><small>como a barra, a doca e os menus aparecem por cima do fundo</small></span>
+          <span class="cfg-escs">${escolha('vidro', 'translucido', vidro, 'Translúcido', '<span class="cfg-mini-vidro"><i></i></span>')}${escolha('vidro', 'tonalizado', vidro, 'Tonalizado', '<span class="cfg-mini-vidro ton"><i></i></span>')}</span></div></div>
+        <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Cor de destaque</b><small>a cor do modo Bom (o Evil e o Médio têm as cores deles)</small></span>
+          <span class="cfg-pontos">${CORES.map(c => `<button type="button" class="cfg-ponto${c === acc ? ' on' : ''}" data-cor="${c}" style="--c:${c}" aria-label="${NOMES_COR[c] || c}"><i></i><span>${NOMES_COR[c] || ''}</span></button>`).join('')}
+            <label class="cfg-ponto livre${corLivre ? ' on' : ''}" style="--c:${corLivre ? acc : '#7c8794'}" title="Outra cor (sem amarelo, Senhor 😉)"><i></i><span>Outra</span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></label></span></div></div>
+        <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Estilo dos ícones</b><small>na barra, na doca e no menu de apps</small></span>
+          <span class="cfg-escs">${escolha('icones', 'cor', icn, 'Colorido', '<span class="cfg-mini-ic cor"><i></i><i></i><i></i></span>')}${escolha('icones', 'linha', icn, 'Linha', '<span class="cfg-mini-ic linha"><i></i><i></i><i></i></span>')}</span></div></div>
+      </div>`;
+      return topo + grupo([
         linha({ id: 'cart', ic: 'cartao', t: 'Estilo dos cartões', s: 'fotos, notícias, clima, GPS, voos… (os hologramas não mudam)', exp: `<div class="cfg-estilos">
           <button type="button" class="cfg-card cfg-est${pop === 'novo' ? ' on' : ''}" data-pop="novo"><span class="cfg-prev novo"></span><span><b>Novo</b> · arredondado</span></button>
           <button type="button" class="cfg-card cfg-est${pop === 'classico' ? ' on' : ''}" data-pop="classico"><span class="cfg-prev classico"><i></i><i></i><i></i><i></i></span><span><b>Clássico</b> · marcadores</span></button></div>` }),
@@ -742,7 +803,6 @@ const Cfg = (() => {
         linhaMouse(),
         linha({ id: 'jan', ic: 'janelas', t: 'Janelas dos apps', s: jan === 'cheias' ? 'cada app ocupa a tela toda entre a barra e o dock' : 'soltas por cima da Athena: arraste, redimensione, Super + setas encaixa', dir: `<span style="width:220px">${seg('jan', [['flutuantes', 'Flutuantes'], ['cheias', 'Tela cheia']], jan)}</span>` }),
         linha({ id: 'efe', ic: 'brilho', t: 'Efeitos das janelas', s: efeTxt(), dir: tog('efe', efe, 'Efeitos das janelas') }),
-        linha({ id: 'cor', ic: 'paleta', t: 'Cor de destaque', s: 'a cor do modo Bom', dir: `<span class="cfg-cores">${CORES.map(c => `<button type="button" class="cfg-cor${c === acc ? ' on' : ''}" data-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}</span>`, exp: `<div class="cfg-campo cfg-flex"><span class="cfg-tx"><b class="m">Outra cor</b><small>qualquer cor (sem amarelo, Senhor 😉)</small></span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></div>` }),
         linha({ id: 'flu', ic: 'raio', t: 'Fluidez das animações', s: `monitor de ${hz} Hz encontrado`, dir: val(fps === '60' ? 'Até 60 quadros' : `Automática · até ${Math.min(hz, 144)} Hz`), exp: seg('fps', [['auto', 'Automática · acompanha o monitor'], ['60', 'No máximo 60 quadros']], fps) + fluTeste() }),
         linha({ id: 'leve', ic: 'pena', t: 'Modo leve', s: 'menos efeitos, 30 quadros por segundo (liga sozinho com a bateria fraca)', dir: tog('leve', leve, 'Modo leve') }),
         linha({ id: 'desc', ic: 'tela', t: 'Descanso de tela', s: 'relógio e "ATHENA SYSTEM // STANDBY"', dir: val((SAVER.find(x => x[0] === sm) || [0, sm + ' min'])[1]), exp: `<div class="cfg-chips">${SAVER.map(([v, t]) => `<button type="button" class="cfg-chip${v === sm ? ' on' : ''}" data-saver="${v}">${t}</button>`).join('')}</div>` }),
@@ -751,6 +811,12 @@ const Cfg = (() => {
     },
     liga(box) {
       $$('[data-pop]', box).forEach(b => b.onclick = () => { setPopStyle(b.dataset.pop); pinta(); salvo(); });
+      $$('[data-esc]', box).forEach(b => b.onclick = async () => {
+        const k = b.dataset.esc, v = b.dataset.v;
+        P.shell = { ...(P.shell || {}), [k]: v }; pinta();
+        const r = await api('/api/os/shell/prefs', { [k]: v });
+        if (r && r.ok !== false) { await aplicaTema(r); pinta(); salvo(); } else avisa((r && r.erro) || 'Não consegui salvar.', true);
+      });
       $$('[data-cor]', box).forEach(b => b.onclick = (e) => { e.stopPropagation(); setAccent(b.dataset.cor); pinta(); salvo(); });
       const ci = $('.cfg-corin', box); ci && ci.addEventListener('change', () => { setAccent(ci.value); pinta(); salvo(); });
       $$('[data-saver]', box).forEach(b => b.onclick = () => { velho.muda('saver-min', b.dataset.saver); try { setSaverMin(+b.dataset.saver); } catch (_) {} pinta(); salvo(); });
@@ -1127,7 +1193,51 @@ const Cfg = (() => {
       const lib = $('[data-vpn="lib"]', box); if (lib && d.liberado_s) lib.textContent = `faltam ${Math.floor(d.liberado_s / 60)}:${String(d.liberado_s % 60).padStart(2, '0')}`;
     },
   };
-  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, mundo, midia, memoria, vpn, privacidade, seguranca };
+  // ================================================================ BARRA E DOCA (a barra nova do Athena System 2.0)
+  const barraDoca = {
+    sub: 'Estilo, tamanho e comportamento da barra e da doca.',
+    async carrega() { await aplicaTema(); },
+    cabDir: () => `<span class="cfg-salvo" aria-live="polite"><i></i>SALVO</span>`,
+    corpo() {
+      const p = P.shell || {};
+      const est = p.estilo || 'athena', mac = est === 'mac';
+      const escolha = (v, rotulo, prev) => `<button type="button" class="cfg-esc grande${v === est ? ' on' : ''}" data-est="${v}" aria-pressed="${v === est}"><span class="cfg-esc-prev">${prev}</span><span class="cfg-esc-t">${rotulo}</span></button>`;
+      const prevAthena = '<span class="cfg-mini-barra athena"><i class="c"></i><i class="c f"></i><i class="o"></i><i class="c a"></i><i class="c b"></i></span>';
+      const prevMac = '<span class="cfg-mini-barra mac"><i class="t"></i><i class="dk"></i></span>';
+      return `<div class="cfg-grupo cfg-mac">
+          <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Estilo</b><small>${mac ? 'barra em cima com o nome do app e doca embaixo' : 'cápsulas de vidro com a esfera no centro'}</small></span>
+            <span class="cfg-escs">${escolha('athena', 'Athena', prevAthena)}${escolha('mac', 'macOS', prevMac)}</span></div></div>
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-tx"><b>Tamanho</b><small>dos ícones da ${mac ? 'doca' : 'barra'}</small></span><span style="width:240px">${seg('b-tam', [['p', 'Pequeno'], ['m', 'Médio'], ['g', 'Grande']], p.tamanho || 'm')}</span></div></div>
+          ${mac ? '' : `<div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-tx"><b>Posição da esfera</b><small>no meio da tela ou no canto esquerdo</small></span><span style="width:220px">${seg('b-al', [['centro', 'Centro'], ['esquerda', 'Esquerda']], p.alinhamento || 'centro')}</span></div></div>`}
+        </div>
+        ${mac ? `<div class="cfg-grupo cfg-mac">
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('brilho')}">${ic('brilho')}</span><span class="cfg-tx"><b>Ampliar ao passar o mouse</b><small>os ícones da doca crescem perto do ponteiro</small></span>${tog('b-amp', p.doca_ampliar !== false, 'Ampliar ao passar o mouse')}</div></div>
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('setaB')}">${ic('setaB')}</span><span class="cfg-tx"><b>Ocultar e mostrar a doca automaticamente</b><small>ela some e volta quando o mouse encosta embaixo</small></span>${tog('b-ocu', !!p.doca_ocultar, 'Ocultar a doca')}</div></div>
+        </div>` : `<div class="cfg-grupo cfg-mac">
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('busca')}">${ic('busca')}</span><span class="cfg-tx"><b>Campo "Perguntar ou buscar"</b><small>na cápsula da esquerda (sem ele, só a lupa)</small></span>${tog('b-busca', p.mostrar_busca !== false, 'Campo de busca')}</div></div>
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('janelas')}">${ic('janelas')}</span><span class="cfg-tx"><b>Mostrar o título das janelas</b><small>cada janela vira um botão com o nome dela</small></span>${tog('b-rot', !!p.rotulos, 'Mostrar o título das janelas')}</div></div>
+        </div>`}
+        <div class="cfg-grupo cfg-mac">
+          <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-ic" style="${estiloIc('relogio')}">${ic('relogio')}</span><span class="cfg-tx"><b>Segundos no relógio</b><small>${mac ? 'na barra de cima' : 'na bandeja'}</small></span>${tog('b-seg', !!p.segundos_relogio, 'Segundos no relógio')}</div></div>
+        </div>
+        ${nota('janelas', 'Atalhos: Super abre o menu de apps · Super+A a central rápida · Super+Z o encaixe de janelas · Super+Tab a visão de tarefas.')}`;
+    },
+    liga(box) {
+      const muda = async (m) => {
+        P.shell = { ...(P.shell || {}), ...m }; pinta();
+        const r = await api('/api/os/shell/prefs', m);
+        if (r && r.ok !== false) { P.shell = r; pinta(); salvo(); } else avisa((r && r.erro) || 'Não consegui salvar.', true);
+      };
+      $$('[data-est]', box).forEach(b => b.onclick = () => muda({ estilo: b.dataset.est }));
+      segs(box, { 'b-tam': (v) => muda({ tamanho: v }), 'b-al': (v) => muda({ alinhamento: v }) });
+      togs(box, {
+        'b-amp': (on) => muda({ doca_ampliar: on }), 'b-ocu': (on) => muda({ doca_ocultar: on }),
+        'b-busca': (on) => muda({ mostrar_busca: on }), 'b-rot': (on) => muda({ rotulos: on }), 'b-seg': (on) => muda({ segundos_relogio: on }),
+      });
+    },
+  };
+
+  const PAGS = { geral, rede, personalidade, voz, ia, aparencia, barra: barraDoca, mundo, midia, memoria, vpn, privacidade, seguranca };
 
   // avisos do painel rápido (como no desenho): "Atualização da Athena" e "Backup feito"
   async function avisosDeFundo() {
