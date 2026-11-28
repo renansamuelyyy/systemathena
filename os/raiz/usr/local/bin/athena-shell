@@ -267,6 +267,44 @@ class Pagina:
             self.shell.mensagem(self, m)
 
 
+class Mesa:
+    """A área de trabalho: papel de parede + widgets (shell/mesa.html), numa janela do tipo "desktop" — o Openbox a põe
+    atrás de todos os apps e de todos os painéis. É ela que aparece onde antes ficava a tela inteira da Athena."""
+
+    def __init__(self, shell: "Shell") -> None:
+        self.shell = shell
+        w = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
+        w.set_wmclass("athena-mesa", "AthenaMesa")
+        w.set_title("Área de trabalho")
+        w.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+        w.set_decorated(False)
+        w.set_skip_taskbar_hint(True); w.set_skip_pager_hint(True)
+        w.set_keep_below(True)
+        try:
+            ctx = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
+            self.v = WebKit2.WebView(web_context=ctx)
+        except Exception:
+            self.v = WebKit2.WebView()
+        self.v.set_zoom_level(shell.E)
+        self.v.connect("context-menu", lambda *a: True)
+        self.v.connect("web-process-terminated", lambda *a: GLib.timeout_add(800, self.recarregar))
+        w.add(self.v)
+        self.w = w
+        self.colocar()
+        self.v.load_uri(shell.url("mesa.html"))
+        w.show_all()
+
+    def colocar(self) -> None:
+        mx, my, mw, mh = self.shell.monitor()
+        self.w.move(mx, my)
+        self.w.resize(mw, mh)
+        self.v.set_zoom_level(self.shell.E)
+
+    def recarregar(self) -> bool:
+        self.v.load_uri(self.shell.url("mesa.html"))
+        return False
+
+
 class Shell:
     def __init__(self) -> None:
         self.E = escala()
@@ -280,6 +318,7 @@ class Shell:
         self.camada_aberta = False
         self.estilo_atual = None
         self.ultimo_evento = time.time()
+        self.mesa = Mesa(self)
         self.montar()
         GLib.timeout_add(700, self._vigiar_tela_cheia)
         GLib.timeout_add(5000, self._vigia_teclado)
@@ -541,6 +580,7 @@ class Shell:
     def _tela_mudou(self) -> bool:
         self.E = escala()
         self.estilo_atual = None
+        self.mesa.colocar()
         self.montar()
         return False
 

@@ -105,9 +105,14 @@ O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:
 - Backend: `/api/os/shell/status` (+ SSE `status`), `/acao`, `/host` (pid em `~/.cache/athena-shell.estado`; ao mudar,
   o Openbox ganha margens 0 e os atalhos novos: Super(xcape)=menu, Super+A central, Super+J JARVIS, Super+Z encaixe,
   Super+Tab visão, Alt+Tab alternador), `/athena` (a página conta modo, cor, falando/ouvindo).
-- Página da Athena (`web/js/35_mesa.js`): com o host ativo vira área de trabalho (papel de parede líquido, sem a barra
-  antiga); a esfera da barra manda `jarvis_alternar` → o painel vem para a frente dos apps; Esc, a esfera ou clicar num
-  app volta. "Ao ligar, abrir" em Barra e Doca. Sem o host (faltou pacote, caiu 5× em 2 min) fica tudo clássico.
+- Área de trabalho: `shell/mesa.html` (papel de parede + widgets de vidro: clima, sistema, tarefas, notícias) numa janela
+  do tipo desktop do host (`AthenaMesa`), atrás de tudo. Clicar num widget pergunta à Athena.
+- Painel da Athena (`web/js/35_mesa.js` + `web/css/35_mesa.css`): com o host ativo, a janela do Chrome da Athena deixa
+  de ser a tela inteira e vira o painel — compacto (440×640, acima da esfera, por cima dos apps, claro/escuro, esfera
+  num palco escuro + conversa) ou grande (ferramentas, Configurações, Tarefas, boas-vindas: o visual de sempre).
+  A página pede o lugar/tamanho em `POST /api/os/shell/painel` (wmctrl; escondido = fora da tela, para a voz seguir
+  ouvindo); nesse modo a `camada()` antiga não mexe na janela. A esfera da barra / Super+J / "Athena" (voz) abrem;
+  Esc, a esfera ou clicar fora escondem. Sem o host fica tudo clássico (`estado: tela`).
 - Prévia num Debian 13 de verdade: `os/previa/shell.sh` (workflow `previa-shell`).
 
 ## Movimento (molas estilo macOS)

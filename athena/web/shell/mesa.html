@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área de trabalho</title>
+  <!-- Athena System 2.0 · a área de trabalho: papel de parede e widgets de vidro (o athena-shell abre esta página numa
+       janela do tipo "desktop", atrás de todos os apps). -->
+  <link rel="stylesheet" href="/static/fontes/fontes.css">
+  <link rel="stylesheet" href="../css/30_movimento.css">
+  <link rel="stylesheet" href="./css/mesa.css">
+</head>
+<body>
+  <div id="fundo" aria-hidden="true"></div>
+  <main id="widgets" aria-label="Widgets">
+    <section class="wg wg-clima" data-wg="clima" tabindex="0" role="button" aria-label="Clima">
+      <div class="wc-topo"><span class="wc-cidade">—</span><span class="wc-ic" aria-hidden="true"></span></div>
+      <div class="wc-temp">--°</div>
+      <div class="wc-desc">carregando o tempo…</div>
+      <div class="wc-mais"><span><b class="wc-sens">--°</b> sensação</span><span><b class="wc-umi">--%</b> umidade</span><span><b class="wc-vento">--</b> km/h</span></div>
+    </section>
+    <div class="wg-par">
+      <section class="wg wg-sis" data-wg="sistema" aria-label="Sistema">
+        <div class="ws-tit">Sistema</div>
+        <div class="ws-aneis">
+          <div class="ws-anel" data-k="cpu"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18"/></svg><b>--</b><small>CPU</small></div>
+          <div class="ws-anel" data-k="ram"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="v" cx="22" cy="22" r="18"/></svg><b>--</b><small>RAM</small></div>
+        </div>
+        <div class="ws-disco"><span>Disco</span><i><em></em></i><b>--</b></div>
+      </section>
+      <section class="wg wg-tar" data-wg="tarefas" tabindex="0" role="button" aria-label="Tarefas">
+        <div class="wt-topo"><span class="wt-n">0</span><span class="wt-tit">tarefas</span></div>
+        <ul class="wt-lista"></ul>
+      </section>
+    </div>
+    <section class="wg wg-not" data-wg="noticias" aria-label="Notícias de hoje">
+      <div class="wn-tit">Notícias de hoje</div>
+      <ul class="wn-lista"><li class="wn-vazio">buscando os destaques…</li></ul>
+    </section>
+  </main>
+  <script src="../js/30_movimento.js"></script>
+  <script src="./js/mesa.js"></script>
+</body>
+</html>

@@ -1,12 +1,79 @@
-/* ---------- Athena System 2.0: área de trabalho nova (com o athena-shell) ----------
-   O papel de parede cobre o painel (z 59: abaixo dos painéis que abrem por cima, como Configurações e Memória).
-   A barra antiga e o dock antigo saem: quem faz esse papel agora são as barras do athena-shell. */
-#mesa { position: fixed; inset: 0; z-index: 59; display: none; pointer-events: none; transform-origin: 50% 92%; }
-#mesa.on { display: block; pointer-events: auto; }
-#mesa .mesa-fundo { position: absolute; inset: 0; background: #0b1a2e center / cover no-repeat; }
-body.mesa-nova #os-dock, body.mesa-nova #os-dock-gatilho { display: none !important; }
-/* no JARVIS o painel ocupa a tela toda: a barra nova (por cima) fica no lugar da antiga */
-body.mesa-nova.jarvis #os-abas { display: none; }
-body.mesa-nova { padding-top: var(--mesa-cima, 0px); box-sizing: border-box; }
-body.mesa-nova #layout { padding-bottom: var(--mesa-baixo, 64px); box-sizing: border-box; }
-body.mesa-nova.os-shell #convo { margin-bottom: 20px; }
+/* ---------- Athena System 2.0: o painel da Athena (com o athena-shell) ----------
+   A página vira uma janela compacta: cabeçalho, a esfera num palco escuro (as partículas brilham no escuro, em qualquer
+   tema), o microfone e a conversa num cartão claro/escuro como o tema. Quando uma ferramenta ou um painel abre, a
+   janela cresce ("grande") e mostra o visual de sempre. A barra antiga e o topo antigo saem: as barras novas cuidam disso. */
+#pn-cab { display: none; }
+body.mesa-nova #os-dock, body.mesa-nova #os-dock-gatilho, body.mesa-nova #os-abas { display: none !important; }
+
+/* ---------------------------------------------------------------- cores do painel (claro e escuro) */
+body.painel { --pn-fundo: #eef1f5; --pn-cartao: #ffffff; --pn-tx: #14202b; --pn-mu: #5b6976; --pn-linha: rgba(16, 32, 48, .09);
+  --pn-campo: rgba(16, 32, 48, .06); --pn-acx: color-mix(in srgb, var(--accent) 55%, #06121c); }
+body.painel.painel-escuro { --pn-fundo: #0c131a; --pn-cartao: #141d26; --pn-tx: #e6f1f7; --pn-mu: #93a8b4; --pn-linha: rgba(255, 255, 255, .08);
+  --pn-campo: rgba(255, 255, 255, .07); --pn-acx: var(--accent); }
+body.painel:not(.painel-grande) { background: var(--pn-fundo); padding-top: 0; display: flex; flex-direction: column; }
+html:has(body.painel:not(.painel-grande)) { background: var(--pn-fundo); }
+
+/* ---------------------------------------------------------------- cabeçalho */
+body.painel #pn-cab { display: flex; flex: none; align-items: center; gap: 10px; height: 46px; padding: 0 10px 0 16px; position: relative; z-index: 30;
+  color: var(--pn-tx); font: 700 16px Rajdhani, sans-serif; user-select: none; }
+body.painel.painel-grande #pn-cab { --pn-tx: #e3f3fa; --pn-mu: #6f8894; --pn-campo: rgba(255, 255, 255, .07); background: rgba(4, 9, 14, .92); border-bottom: 1px solid rgba(79, 216, 255, .1); }
+#pn-cab .pn-marca { display: inline-flex; align-items: center; gap: 9px; letter-spacing: .3px; }
+#pn-cab .pn-marca i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+#pn-cab .pn-sub { font: 600 12.5px 'Share Tech Mono', monospace; color: var(--pn-mu); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#pn-cab .pn-bts { margin-left: auto; display: flex; gap: 6px; }
+#pn-cab .pn-bt { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--pn-campo); color: var(--pn-tx); cursor: pointer;
+  transition: transform var(--m-quica-d, .4s) var(--m-quica, ease), background .15s; }
+#pn-cab .pn-bt:hover { background: color-mix(in srgb, var(--pn-campo) 60%, var(--pn-tx) 12%); }
+#pn-cab .pn-bt:active { transform: scale(.88); transition-duration: var(--m-rapida-d, .2s); }
+#pn-cab .pn-bt.fechar { background: #ff5f57; color: #5a0b07; }
+#pn-cab .pn-bt.fechar:hover { background: #ff3b30; color: #fff; }
+#pn-cab .pn-bt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.painel:not(.painel-grande) #pn-cab .pn-encolhe, body.painel.painel-grande #pn-cab .pn-cresce { display: none; }
+
+/* ---------------------------------------------------------------- painel compacto */
+body.painel:not(.painel-grande) #topbar, body.painel:not(.painel-grande) #left, body.painel:not(.painel-grande) .resize-handle,
+body.painel:not(.painel-grande) #bf-strip, body.painel:not(.painel-grande) #briefing, body.painel:not(.painel-grande) #popup-layer,
+body.painel:not(.painel-grande) #orb-name, body.painel:not(.painel-grande) #mic-hint, body.painel:not(.painel-grande) #convo-head,
+body.painel:not(.painel-grande) #model-row .mr-nota, body.painel:not(.painel-grande) #activity-log { display: none !important; }
+body.painel:not(.painel-grande) #layout { display: flex !important; flex-direction: column; gap: 10px; flex: 1; min-height: 0; height: auto;
+  padding: 0 12px 12px !important; box-sizing: border-box; grid-template-columns: none; }
+/* o palco da esfera: um medalhão escuro (as partículas são luz — no claro elas sumiriam) */
+body.painel:not(.painel-grande) #center { flex: none; height: 244px; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; padding: 8px 0 12px; border-radius: 22px; overflow: hidden; margin: 0;
+  background: radial-gradient(120% 95% at 50% 26%, color-mix(in srgb, var(--accent) 16%, #0b2233) 0%, #071420 48%, #040a10 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 30px rgba(4, 12, 20, .18); }
+body.painel:not(.painel-grande) #orb-wrap { width: 150px; height: 150px; margin: 0; }
+body.painel:not(.painel-grande) #orb-status { font-size: 11px; padding: 3px 12px; margin: 0; }
+body.painel:not(.painel-grande) #mode-badge { display: none; }
+body.painel:not(.painel-grande) #dock { position: absolute; right: 12px; bottom: 12px; margin: 0; gap: 8px; flex-direction: column; }
+body.painel:not(.painel-grande) #dock .dock-btn { width: 38px; height: 38px; }
+body.painel:not(.painel-grande) #dock #mic-btn { width: 44px; height: 44px; }
+/* a conversa: cartão claro/escuro, bolhas no estilo do sistema */
+body.painel:not(.painel-grande) #convo { flex: 1; min-height: 0; margin: 0 !important; display: flex; flex-direction: column; border-radius: 22px !important;
+  border: 0 !important; background: var(--pn-cartao) !important; box-shadow: inset 0 0 0 1px var(--pn-linha), 0 1px 2px rgba(16, 32, 48, .05);
+  --text: var(--pn-tx); --muted: var(--pn-mu); --panel-border: var(--pn-linha); color: var(--pn-tx); }
+body.painel:not(.painel-grande) #chat { flex: 1; min-height: 0; padding: 14px 14px 6px; }
+body.painel:not(.painel-grande) #chat:empty::before { content: 'Pergunte qualquer coisa, Senhor.'; display: block; margin-top: 30px; text-align: center; color: var(--pn-mu); font: 600 14px Rajdhani, sans-serif; }
+body.painel:not(.painel-grande) .msg .label { display: none; }
+body.painel:not(.painel-grande) .bubble { font-size: 14.5px; border: 0; border-radius: 18px; padding: 9px 14px; box-shadow: none; }
+body.painel:not(.painel-grande) .user .bubble { background: var(--accent); color: #04121b; border-bottom-right-radius: 6px; }
+body.painel:not(.painel-grande) .bot .bubble { background: var(--pn-campo); color: var(--pn-tx); border-bottom-left-radius: 6px; }
+body.painel:not(.painel-grande) .msg-time { color: var(--pn-mu); }
+body.painel:not(.painel-grande) .md h1, body.painel:not(.painel-grande) .md h2, body.painel:not(.painel-grande) .md h3 { color: var(--pn-acx); }
+body.painel:not(.painel-grande) .think-head, body.painel:not(.painel-grande) .think-line.info b { color: var(--pn-acx); }
+body.painel:not(.painel-grande) #composer { padding: 8px 10px 10px; border-top: 0; background: transparent; }
+body.painel:not(.painel-grande) #input-row { background: var(--pn-campo); border: 0; border-radius: 22px; box-shadow: none; padding: 4px 4px 4px 6px; }
+body.painel:not(.painel-grande) #input { color: var(--pn-tx); font-size: 15px; }
+body.painel:not(.painel-grande) #input::placeholder { color: var(--pn-mu); }
+body.painel:not(.painel-grande) .tool-btn { color: var(--pn-mu); background: transparent; border: 0; }
+body.painel:not(.painel-grande) .tool-btn:hover { color: var(--pn-acx); background: var(--pn-campo); }
+body.painel:not(.painel-grande) #send-btn { background: var(--accent); color: #04121b; border: 0; border-radius: 50%; width: 34px; height: 34px; box-shadow: none; }
+body.painel:not(.painel-grande) #model-row { padding: 6px 4px 0; justify-content: center; }
+body.painel:not(.painel-grande) #model-chip { color: var(--pn-mu); background: transparent; border-color: var(--pn-linha); }
+body.painel.painel-claro:not(.painel-grande) #chat::-webkit-scrollbar-thumb { background: rgba(16, 32, 48, .18); }
+
+/* ---------------------------------------------------------------- painel grande (ferramentas, Configurações…): o visual de sempre */
+body.painel.painel-grande #topbar { display: none !important; }
+body.painel.painel-grande { padding-top: 0; }
+body.painel.painel-grande #layout { height: calc(100vh - 46px); }
+body.painel.painel-grande.os-shell #convo { margin-bottom: 20px; }

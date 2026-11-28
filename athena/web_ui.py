@@ -1920,7 +1920,7 @@ if sistema.ativo():
                     return _f.read().strip()
             except OSError:
                 return ""
-        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os, _shell_fontes(), _shell_acao, athena_os.aplicar_openbox))
+        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os, _shell_fontes(), _shell_acao, athena_os.aplicar_openbox, athena_os.painel_janela))
         _shell_rotas.estado.acento = (athena_os.opcoes().get("cor_destaque") or "#4fd8ff").lower()
     except Exception as _e:  # noqa: BLE001
         print("[athena] rotas do shell indisponíveis:", _e, flush=True)

@@ -87,3 +87,27 @@ def test_status_acao_e_athena(tmp_path, monkeypatch):
     assert c.get("/api/os/shell/status").get_json()["athena"]["modo"] == "evil"
     assert c.get("/api/os/shell/host").get_json()["ativo"] is False
     assert c.post("/api/os/shell/comando", json={"comando": "jarvis"}).get_json()["ok"]
+
+
+def test_painel(tmp_path, monkeypatch):
+    monkeypatch.setenv("ATHENA_OS_DIR", str(tmp_path))
+    import importlib
+    import shell_rotas as sr
+    importlib.reload(sr)
+    from flask import Flask
+    pedidos = []
+    app = Flask(__name__)
+    app.register_blueprint(sr.criar_blueprint(None, lambda: "", {}, None, None, lambda e, x, y, w, h: pedidos.append((e, x, y, w, h)) or {"ok": True, "estado": e}))
+    c = app.test_client()
+    assert c.post("/api/os/shell/painel", json={"estado": "compacto", "x": 463, "y": 40, "largura": 440, "altura": 640}).get_json()["ok"]
+    assert pedidos == [("compacto", 463, 40, 440, 640)]
+    import sys
+    sys.path.insert(0, "ferramentas")
+    import athena_os
+    monkeypatch.setattr(athena_os.sistema, "_simula", lambda: True)
+    assert athena_os.painel_janela("voando")["ok"] is False
+    assert athena_os.painel_janela("compacto", 0, 0, 50, 50)["ok"] is False
+    assert athena_os.painel_janela("grande", 10, 10, 1200, 760)["ok"] is True
+    assert athena_os.camada(True).get("painel") == "grande"      # no modo painel a "camada" antiga não mexe na janela
+    athena_os.painel_janela("tela", 0, 0, 1366, 768)
+    assert "painel" not in athena_os.camada(False)

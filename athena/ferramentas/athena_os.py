@@ -614,9 +614,43 @@ def janela(acao: str, wid: str) -> dict:
 _CAMADA = {"frente": False}
 
 
+# ---------------------------------------------------------------- painel da Athena (área de trabalho nova)
+# Com o athena-shell, a janela da Athena deixa de ser a tela inteira: vira o "painel" (compacto, por cima dos apps,
+# perto da esfera da barra), cresce para "grande" quando uma ferramenta ou as Configurações abrem, e se esconde fora
+# da tela (fora da tela, não minimizada: assim a voz e o "Athena" de acordar continuam ouvindo).
+_PAINEL = {"estado": "tela"}
+
+
+def painel_janela(estado: str, x: int = 0, y: int = 0, largura: int = 0, altura: int = 0) -> dict:
+    if estado not in ("tela", "escondido", "compacto", "grande"):
+        return {"ok": False, "erro": "estado inválido"}
+    x, y, largura, altura = (int(v) for v in (x, y, largura, altura))
+    if estado != "tela" and (largura < 200 or altura < 200 or largura > 10000 or altura > 10000):
+        return {"ok": False, "erro": "tamanho inválido"}
+    _PAINEL["estado"] = estado
+    if sistema._simula() or not shutil.which("wmctrl"):
+        return {"ok": True, "estado": estado}
+    j = ["wmctrl", "-x", "-r", "AthenaSystem"]
+    if estado == "tela":                                   # volta a ser a tela inteira, atrás dos apps (modo clássico)
+        _x(j + ["-b", "remove,above"]); _x(j + ["-b", "add,below"])
+        if largura and altura:
+            _x(j + ["-e", f"0,0,0,{largura},{altura}"])
+    elif estado == "escondido":
+        _x(j + ["-b", "remove,above"])
+        _x(j + ["-e", f"0,-30000,-30000,{largura},{altura}"])
+    else:
+        _x(j + ["-b", "remove,below"])
+        _x(j + ["-b", ("add,above" if estado == "compacto" else "remove,above")])
+        _x(j + ["-e", f"0,{x},{y},{largura},{altura}"])
+        _x(["wmctrl", "-x", "-a", "AthenaSystem"])
+    return {"ok": True, "estado": estado}
+
+
 def camada(frente: bool) -> dict:
     """frente=True: a Athena fica por cima dos apps (grade, painel, bloqueio, descanso). False: volta para trás."""
     frente = bool(frente)
+    if _PAINEL["estado"] != "tela":                        # no modo painel quem cuida da janela é o painel_janela
+        return {"ok": True, "frente": frente, "painel": _PAINEL["estado"]}
     if sistema._simula():
         _SIM_ESTADO["frente"] = frente
         return {"ok": True, "frente": frente}

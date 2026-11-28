@@ -362,7 +362,7 @@ def sistema(versao: str = "") -> dict:
 
 
 # ------------------------------------------------------------------ rotas
-def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, acao=None, ao_host=None) -> Blueprint:
+def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, acao=None, ao_host=None, painel=None) -> Blueprint:
     bp = Blueprint("shell", __name__, url_prefix="/api/os/shell")
     if guarda:
         bp.before_request(guarda)
@@ -398,6 +398,20 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
             if ao_host:   # margens e atalhos do Openbox mudam junto (thread: o Openbox recarrega sem segurar o pedido)
                 threading.Thread(target=ao_host, daemon=True).start()
         return jsonify({"ok": True, "ativo": host_ativo()})
+
+    @bp.route("/painel", methods=["POST"])
+    def painel_rota():
+        """A página da Athena pede o tamanho/lugar da própria janela (painel compacto, grande, escondido ou tela)."""
+        d = request.get_json(silent=True) or {}
+        if not painel:
+            return jsonify({"ok": False, "erro": "indisponível"})
+        try:
+            r = painel(str(d.get("estado") or ""), d.get("x", 0), d.get("y", 0), d.get("largura", 0), d.get("altura", 0))
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "erro": "medidas inválidas"}), 400
+        if r.get("ok"):
+            difusor.emitir("painel", {"estado": r.get("estado"), "x": d.get("x", 0), "y": d.get("y", 0), "largura": d.get("largura", 0), "altura": d.get("altura", 0)})
+        return jsonify(r)
 
     @bp.route("/athena", methods=["POST"])
     def athena():
