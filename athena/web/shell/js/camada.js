@@ -90,6 +90,7 @@ export async function abrir(pedido) {
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('entra', 'troca-entra')));
   observar(el);
   ultimaForma = JSON.stringify(formaInicial);
+  enviarForma();   // se algo mudou entre medir e mostrar (ex.: a fonte terminou de carregar), corrige o vidro
   canal.enviar({ tipo: 'aberto', popup: atual.popup, origem: atual.origem });
   if (!pedido.semFoco) {
     try { window.focus(); } catch (_) { /* demonstração */ }
@@ -137,6 +138,8 @@ function criarCtx(pedido, el) {
     trocar: (popup, dados = {}, extra = {}) => abrir({ ...pedido, ...extra, popup, dados: { ...pedido.dados, ...dados }, semFoco: false }),
     /** Reposiciona agora (o ResizeObserver já cuida das mudanças de tamanho). */
     ajustar: () => medirEAjustar(),
+    /** As peças de vidro mudaram de tamanho/lugar (sem mudar o tamanho do pop-up): manda a forma de novo. */
+    reformar: () => { if (atual && atual.el === el) enviarForma(); },
   };
 }
 

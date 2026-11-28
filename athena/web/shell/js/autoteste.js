@@ -471,6 +471,11 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     const redondos = [...document.querySelectorAll('#vidros-camada .vidro')].filter(v => parseFloat(v.style.borderRadius) === parseFloat(v.style.width) / 2 && v.style.width === v.style.height);
     ok(redondos.length === camDoc().querySelectorAll('.ct-bola').length && redondos.length >= 8, 'botões redondos com vidro redondo', redondos.length);
     ok(F.camada.classList.contains('pecas'), 'sem a sombra da janela inteira');
+    const casam = await ate(() => {
+      const vs = [...document.querySelectorAll('#vidros-camada .vidro')], ps = [...camDoc().querySelectorAll('.ct-t.lg')];
+      return vs.length === ps.length && ps.every((p, i) => { const r = p.getBoundingClientRect(), v = vs[i].style; return Math.abs(parseFloat(v.left) - r.left) <= 1 && Math.abs(parseFloat(v.width) - r.width) <= 1 && Math.abs(parseFloat(v.top) - r.top) <= 1 && Math.abs(parseFloat(v.height) - r.height) <= 1; });
+    });
+    ok(casam, 'cada vidro bate com a sua peça (posição e tamanho)');
     const wifiAntes = sim.status.wifi.ligado;
     camDoc().querySelector('[data-k="wifi"]').click();
     ok(await ate(() => sim.status.wifi.ligado !== wifiAntes), 'Wi-Fi alterna');

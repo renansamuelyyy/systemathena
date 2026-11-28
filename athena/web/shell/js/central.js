@@ -186,8 +186,12 @@ export function montar(raiz, ctx) {
 
   const desligar = store.assinar(['status', 'prefs'], pintar);
   pintar();
+  // texto que muda de largura (bateria, fontes carregando) mexe nas pílulas do rodapé: o vidro acompanha
+  let quadroForma = 0;
+  const obsPecas = new ResizeObserver(() => { if (!quadroForma) quadroForma = requestAnimationFrame(() => { quadroForma = 0; ctx.reformar && ctx.reformar(); }); });
+  raiz.querySelectorAll('.ct-t.lg').forEach(el => obsPecas.observe(el));
   return {
-    destruir: () => { desligar(); fecharFly(); Object.values(pendente).forEach(clearTimeout); },
+    destruir: () => { desligar(); fecharFly(); Object.values(pendente).forEach(clearTimeout); obsPecas.disconnect(); cancelAnimationFrame(quadroForma); },
     focar: () => $('.ct-t[data-k]')?.focus(),
     /** Peças de vidro (para o sistema desenhar o vidro só embaixo delas), relativas ao pop-up. */
     forma: () => [...raiz.querySelectorAll('.ct-t.lg')].filter(el => el.offsetParent !== null).map(el => {
