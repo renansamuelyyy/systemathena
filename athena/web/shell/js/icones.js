@@ -85,6 +85,45 @@ for (let n = 0; n <= 5; n++) {
 
 export const NOMES = Object.keys(P);
 
+// ====================================================================== ícones coloridos (estilo macOS)
+// Desenho próprio: quadrado arredondado com degradê e o glifo em branco. Sem amarelo nem laranja.
+const CORES = {
+  navegador: ['#5aa9ff', '#1d4ed8'], arquivos: ['#62d6ff', '#0a74c0'], terminal: ['#2b3642', '#0a0f15', '#4fffb0'],
+  codigo: ['#8e80ff', '#4733d6'], notas: ['#3ddbc4', '#0b8a7b'], fotos: ['#ff86c0', '#c0185a'], musica: ['#ff6f91', '#cf1748'],
+  som: ['#45e08d', '#10914a'], tor: ['#b07ad0', '#5a2b78'], config: ['#aab3bf', '#4e5865'], loja: ['#62b0ff', '#2257e6'],
+  instalar: ['#62b0ff', '#2257e6'], app: ['#64748b', '#2a3441'], wifi: ['#5aa9ff', '#1d4ed8'], tarefas: ['#45e08d', '#10914a'],
+  pasta: ['#7fd3ff', '#2f8fd6'], busca: ['#64748b', '#2a3441'], microfone: ['#13202c', '#04070b', '#4fd8ff'],
+};
+let modoCor = false;
+/** Liga/desliga os ícones coloridos (o estilo macOS usa por padrão). Quem desenha precisa redesenhar depois. */
+export function definirIconesCor(sim) { modoCor = !!sim; }
+export const iconesCor = () => modoCor;
+
+const bloco = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`;
+let seqGrad = 0;
+/** Ícone colorido de app (SVG 48×48). */
+export function ladrilho(nome) {
+  const id = 'g' + (++seqGrad).toString(36);
+  const fundo = (a, b) => `${bloco(id, a, b)}<rect x="2" y="2" width="44" height="44" rx="11.5" fill="url(#${id})"/><rect x="2.5" y="2.5" width="43" height="43" rx="11" fill="none" stroke="rgba(255,255,255,.22)"/>`;
+  const glifo = (n, cor = '#fff', larg = 2) => `<g transform="translate(9.6 9.6) scale(1.2)" fill="none" stroke="${cor}" stroke-width="${larg}" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.app}</g>`;
+  let corpo;
+  if (nome === 'apps') {
+    // lançador: 3×3 pontos coloridos sobre o escuro
+    const cs = ['#4fd8ff', '#4fffb0', '#ff86c0', '#8e80ff', '#5aa9ff', '#45e08d', '#b07ad0', '#62d6ff', '#ff6f91'];
+    corpo = fundo('#3a4553', '#161d26') + cs.map((c, i) => `<rect x="${12 + (i % 3) * 9.5}" y="${12 + Math.floor(i / 3) * 9.5}" width="6.5" height="6.5" rx="2" fill="${c}"/>`).join('');
+  } else if (nome === 'lixeira') {
+    corpo = `${bloco(id, 'rgba(225,235,245,.55)', 'rgba(150,165,180,.35)')}<path d="M13 15h22l-2.2 25a3 3 0 0 1-3 2.7H18.2a3 3 0 0 1-3-2.7z" fill="url(#${id})" stroke="rgba(255,255,255,.6)"/><rect x="11" y="11" width="26" height="5" rx="2.5" fill="rgba(235,242,250,.75)"/><path d="M19.5 20v17M24 20v17M28.5 20v17" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-linecap="round"/>`;
+  } else if (nome === 'downloads') {
+    corpo = `${bloco(id, '#8fdcff', '#3a9be0')}<path d="M5 14a4 4 0 0 1 4-4h10l4 4h16a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="url(#${id})"/><path d="M5 19h38" stroke="rgba(255,255,255,.35)"/><path d="M24 22v11M19.5 28.5L24 33l4.5-4.5" fill="none" stroke="rgba(10,40,70,.55)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (nome === 'athena' || nome === 'microfone') {
+    corpo = fundo('#16232f', '#05090e') + `<g transform="translate(6 6) scale(1.5)" fill="#4fd8ff">${esferaAthena().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</g>`;
+  } else {
+    const [a, b, g] = CORES[nome] || CORES.app;
+    corpo = fundo(a, b) + glifo(nome, g || '#fff', 2);
+  }
+  return `<svg class="ic ladrilho" viewBox="0 0 48 48" aria-hidden="true">${corpo}</svg>`;
+}
+
 /** SVG de interface, como texto. `extra` vai no atributo class. */
 export function svg(nome, extra = '') {
   const d = P[nome] || P.app;
@@ -104,8 +143,14 @@ const ehTor = (app) => !!app && (app.icone_chave === 'tor' || /torbrowser|tor-br
  * Os outros: a imagem do servidor; se ela falhar, o SVG "app" entra no mesmo quadrado, sem mudar o tamanho.
  */
 export function iconeApp(app, classe = '') {
-  if (!app) return `<span class="icq ${classe}">${svg('app')}</span>`;
+  if (!app) return modoCor ? `<span class="icq cor ${classe}">${ladrilho('app')}</span>` : `<span class="icq ${classe}">${svg('app')}</span>`;
   const chave = app.icone_chave;
+  if (modoCor) {
+    if (ehTor(app)) return `<span class="icq cor ${classe}">${ladrilho('tor')}</span>`;
+    if (app.origem === 'athena' || temIcone(chave)) return `<span class="icq cor ${classe}">${ladrilho(temIcone(chave) ? chave : 'app')}</span>`;
+    if (app.icone_url) return `<span class="icq img ${classe}"><img src="${esc(app.icone_url)}" alt="" decoding="async" loading="lazy" draggable="false" data-reserva="app"></span>`;
+    return `<span class="icq cor ${classe}">${ladrilho('app')}</span>`;
+  }
   if (ehTor(app)) return `<span class="icq tor ${classe}">${svg('tor')}</span>`;
   if (app.origem === 'athena' || temIcone(chave)) return `<span class="icq ${classe}">${svg(temIcone(chave) ? chave : 'app')}</span>`;
   if (app.icone_url) return `<span class="icq img ${classe}"><img src="${esc(app.icone_url)}" alt="" decoding="async" loading="lazy" draggable="false" data-reserva="app"></span>`;
@@ -114,11 +159,12 @@ export function iconeApp(app, classe = '') {
 
 /** Ícone de janela: o que o programa publica no X; sem ele, o do app; sem app, o genérico. */
 export function iconeJanela(janela, app, classe = '') {
-  if (janela && janela.app_id === 'torbrowser') return `<span class="icq tor ${classe}">${svg('tor')}</span>`;
+  if (janela && janela.app_id === 'torbrowser') return modoCor ? `<span class="icq cor ${classe}">${ladrilho('tor')}</span>` : `<span class="icq tor ${classe}">${svg('tor')}</span>`;
+  if (modoCor && app && !janela.icone_url) return iconeApp(app, classe);
   if (janela && janela.icone_url) return `<span class="icq img ${classe}"><img src="${esc(janela.icone_url)}" alt="" decoding="async" draggable="false" data-reserva="${esc(app && temIcone(app.icone_chave) ? app.icone_chave : 'app')}"></span>`;
   if (app) return iconeApp(app, classe);
-  if (janela && temIcone(janela.icone)) return `<span class="icq ${classe}">${svg(janela.icone)}</span>`;
-  return `<span class="icq ${classe}">${svg('app')}</span>`;
+  if (janela && temIcone(janela.icone)) return modoCor ? `<span class="icq cor ${classe}">${ladrilho(janela.icone)}</span>` : `<span class="icq ${classe}">${svg(janela.icone)}</span>`;
+  return modoCor ? `<span class="icq cor ${classe}">${ladrilho('app')}</span>` : `<span class="icq ${classe}">${svg('app')}</span>`;
 }
 
 /** Troca imagens quebradas pelo SVG de reserva (um ouvinte só, na captura: "error" não borbulha). */
@@ -127,7 +173,9 @@ export function protegerImagens(raiz = document) {
     const im = e.target;
     if (!(im instanceof HTMLImageElement) || !im.dataset.reserva) return;
     const caixa = im.parentElement;
-    if (caixa) { caixa.classList.remove('img'); caixa.innerHTML = svg(im.dataset.reserva); }
+    if (!caixa) return;
+    caixa.classList.remove('img');
+    if (modoCor) { caixa.classList.add('cor'); caixa.innerHTML = ladrilho(im.dataset.reserva); } else caixa.innerHTML = svg(im.dataset.reserva);
   }, true);
 }
 

@@ -67,6 +67,8 @@ input { font: inherit; color: inherit; }
 .icq .ic { width: 62%; height: 62%; }
 .icq.img { background: none; box-shadow: none; border-radius: 0; }
 .icq.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.icq.cor { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.icq.cor .ic.ladrilho { width: 100%; height: 100%; filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, .35)); }
 .icq.tor { background: color-mix(in srgb, var(--tor) 20%, transparent); color: var(--tor-claro); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tor) 45%, transparent); }
 
 /* rótulo técnico de seção */

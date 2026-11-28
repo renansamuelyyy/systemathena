@@ -3,7 +3,7 @@
 ## Arquivos
 
 ```
-web/shell/barra.html        ?parte=tarefas | topo | doca
+web/shell/barra.html        ?parte=tarefas (estilo Athena) | topo | doca (estilo macOS); &vidro=1 quando a janela puder ser transparente
 web/shell/camada.html       janela dos pop-ups
 web/shell/demo.html         demonstração sem servidor (?autoteste=1 roda as verificações)
 web/shell/css/{shell,barra,camada}.css
@@ -19,6 +19,23 @@ web/shell/js/autoteste.js   12 baterias (≈185 verificações)
 Demonstração: `/static/shell/demo.html?estilo=windows&tamanho=m&abrir=menu_iniciar`
 (`abrir` = menu_iniciar | central | calendario | encaixe | visao_tarefas | lista_janelas | contexto_app | contexto_barra | menu_athena;
 também `largura`, `altura`, `acento=FF0000`, `rotulos=1`, `alinhamento=esquerda`).
+
+## Estilos
+
+- `athena` (antes "windows"): cápsulas de vidro flutuando 8 px acima da borda, a esfera (Iniciar) no centro saindo 14 px
+  por cima, fixados à esquerda dela e abertos à direita, busca à esquerda, bandeja à direita. Janela da barra: largura da
+  tela × (altura da cápsula + 22); strut = altura da cápsula + 8. Cápsulas 42/50/58 (p/m/g).
+- `mac`: barra de cima de vidro (30 px, só o nome do app ativo) e doca de vidro com ícones coloridos, lançador "Apps",
+  Downloads e Lixeira. Prefs aceita `icones: "cor" | "linha"` (padrão: cor no mac, linha na Athena).
+
+## Vidro (transparência real)
+
+O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:
+1. a janela precisa ser transparente (ARGB). O Chrome `--app` desenha fundo opaco; o caminho previsto é abrir as páginas
+   do shell num WebKitGTK com fundo transparente (python3-gi + gir1.2-webkit2-4.1, um processo só para as janelas do shell,
+   mesma origem: BroadcastChannel funciona entre elas). Abrir com `&vidro=1`. Sem isso, as páginas ficam opacas e bonitas.
+2. `POST /api/os/superficie {acao:"forma", parte, retangulos:[{x,y,largura,altura,raio}], escondida}` → aplicar XShape
+   (cliques fora das cápsulas passam para o app de baixo) e o picom faz `blur-background` (dual_kawase) e o fade.
 
 ## O que o backend precisa fazer
 

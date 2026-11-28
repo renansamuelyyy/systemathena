@@ -2,7 +2,17 @@
    Só transform e opacity animam. O fundo de cada pop-up é sólido (a janela é opaca; o compositor arredonda e sombreia). */
 
 html, body { background: var(--painel); }
-html.demo, html.demo body { background: transparent; }
+html.demo, html.demo body, html.vidro, html.vidro body { background: transparent; }
+/* vidro: o pop-up pinta só o tom (o desfoque é do compositor / da página-mãe) */
+html.vidro { --painel-2: rgba(255, 255, 255, .05); --painel-3: rgba(255, 255, 255, .085); }
+html.vidro .pp { background: rgba(9, 15, 22, .74); border-color: rgba(255, 255, 255, .1); }
+html.vidro[data-estilo="mac"] .pp { background: rgba(30, 37, 46, .64); border-color: rgba(255, 255, 255, .17); }
+html.vidro .mi-cab-todos, html.vidro .mi-letra { background: rgba(14, 20, 28, .7); backdrop-filter: blur(14px); }
+html.vidro .mi-letras, html.vidro .mi-flyout > div, html.vidro .ct-fly > div { background: rgba(18, 26, 35, .92); }
+html.vidro .mi-rodape, html.vidro .ct-rod, html.vidro .cal-rod { background: rgba(255, 255, 255, .03); }
+html.vidro .vt { background: rgba(4, 7, 11, .62); }
+html.vidro .vt-cartao { background: rgba(255, 255, 255, .04); }
+html.vidro .ct-pino { box-shadow: 0 0 0 4px rgba(20, 28, 36, .9), 0 0 0 5px var(--acc-45); }
 #palco { position: relative; }
 #medir { position: fixed; left: 0; top: 0; width: 3000px; height: 3000px; visibility: hidden; pointer-events: none; contain: layout style; }
 #medir .pp, #palco .pp { position: absolute; left: 0; top: 0; }

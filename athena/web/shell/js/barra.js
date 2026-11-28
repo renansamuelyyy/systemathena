@@ -3,19 +3,21 @@
 // que recebe os pedidos pelo canal com a âncora já em coordenadas de tela.
 
 import { MODO_DEMO, api, acaoShell, canal, retanguloTela, superficie, aplicarAcento } from './ponte.js';
-import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp } from './estado.js';
-import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens } from './icones.js';
+import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp, normalizarPrefs } from './estado.js';
+import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens, ladrilho, definirIconesCor, iconesCor } from './icones.js';
 import { ativarArrasto, flip } from './arrastar.js';
 
 const params = new URLSearchParams(location.search);
 const PARTE = ['tarefas', 'topo', 'doca'].includes(params.get('parte')) ? params.get('parte') : 'tarefas';
 document.body.dataset.parte = PARTE;
 document.documentElement.classList.toggle('demo', MODO_DEMO);
+document.documentElement.classList.toggle('vidro', MODO_DEMO || params.get('vidro') === '1');
 protegerImagens(document);
 
 const $ = (s, r = document) => r.querySelector(s);
 const raiz = $('#raiz');
 const ALTURA = { p: 40, m: 48, g: 56 };
+const ALTURA_ATHENA = { p: 42, m: 50, g: 58 };   // altura das cápsulas (a janela tem +8 embaixo e +12 em cima para a esfera)
 const DOCA = { p: 44, m: 52, g: 60 };
 const agoraS = () => Date.now() / 1000;
 
@@ -63,9 +65,9 @@ function publicarAncoras() {
 function ancoraIniciar() {
   const p = store.get('prefs');
   if (PARTE === 'tarefas') {
-    if (p.alinhamento === 'esquerda') return { ancora: retanguloTela($('.ini')), lado: 'cima', alinhar: 'inicio' };
-    const r = retanguloTela(raiz);
-    return { ancora: { x: r.x + Math.round(r.largura / 2) - 1, y: r.y, largura: 2, altura: r.altura }, lado: 'cima', alinhar: 'centro' };
+    const orbe = $('.ab-orbe');
+    if (!orbe) return null;
+    return { ancora: retanguloTela(orbe), lado: 'cima', alinhar: p.alinhamento === 'esquerda' ? 'inicio' : 'centro' };
   }
   if (PARTE === 'doca') { const t = $('.dc-trilho'); return t ? { ancora: retanguloTela(t), lado: 'cima', alinhar: 'centro' } : null; }
   return null;
@@ -140,9 +142,11 @@ let arrasto = { emAndamento: () => false };
 let montadoPara = '';
 function montar() {
   const p = store.get('prefs');
-  const chave = [PARTE, p.estilo, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar].join('|');
+  definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac');
+  const chave = [PARTE, p.estilo, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor()].join('|');
   if (chave === montadoPara) return;
   montadoPara = chave;
+  document.documentElement.dataset.estilo = p.estilo;
   document.documentElement.dataset.tamanho = p.tamanho;
   arrasto && arrasto.desligar && arrasto.desligar();
   if (PARTE === 'tarefas') montarTarefas(p);
@@ -151,6 +155,7 @@ function montar() {
   itensDesenhados.clear();
   atualizar();
   requestAnimationFrame(publicarAncoras);
+  vigiarForma();
 }
 
 // ---------------------------------------------------------------------- bandeja (Windows e topo do macOS)
@@ -243,31 +248,64 @@ function pintarRelogio() {
 
 // ---------------------------------------------------------------------- Windows
 function montarTarefas(p) {
-  raiz.className = `tb al-${p.alinhamento}${p.rotulos ? ' rotulos' : ''}`;
-  raiz.style.setProperty('--h', ALTURA[p.tamanho] + 'px');
+  // Estilo Athena: cápsulas de vidro flutuando sobre a área de trabalho, a esfera no centro (Iniciar),
+  // fixados à esquerda dela e os abertos à direita. Detalhes de HUD nos cantos.
+  raiz.className = `ab al-${p.alinhamento}${p.rotulos ? ' rotulos' : ''}`;
+  raiz.style.setProperty('--h', ALTURA_ATHENA[p.tamanho] + 'px');
   raiz.innerHTML = `
-    <div class="tb-centro" role="toolbar" aria-label="Barra de tarefas">
-      <button type="button" class="ini" data-origem="iniciar" aria-label="Iniciar (Athena)">${esferaAthena()}</button>
-      ${p.mostrar_busca
-        ? `<button type="button" class="tb-busca" data-origem="iniciar-busca" aria-label="Pesquisar">${svg('busca')}<span>Pesquisar</span></button>`
-        : `<button type="button" class="tb-lupa" data-origem="iniciar-busca" aria-label="Pesquisar">${svg('busca')}</button>`}
-      <button type="button" class="tb-visao" aria-label="Visão de tarefas">${svg('todas-janelas')}</button>
-      <div class="apps" data-lista="barra"></div>
+    <div class="ab-lado ab-esq">
+      <div class="ab-cap ab-cap-busca">
+        ${p.mostrar_busca
+          ? `<button type="button" class="ab-busca" data-origem="iniciar-busca" aria-label="Perguntar ou buscar">${svg('busca')}<span>Perguntar ou buscar…</span><kbd>⊞</kbd></button>`
+          : `<button type="button" class="ab-bt" data-origem="iniciar-busca" aria-label="Pesquisar">${svg('busca')}</button>`}
+        <button type="button" class="ab-bt ab-visao" aria-label="Visão de tarefas" title="Visão de tarefas (Super+Tab)">${svg('todas-janelas')}</button>
+      </div>
+      <div class="ab-cap ab-cap-fix"><div class="apps" data-lista="barra" role="toolbar" aria-label="Apps fixados"></div></div>
     </div>
-    <div class="tb-bandeja">${htmlBandeja(false)}</div>
-    <button type="button" class="tb-area" aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho"></button>`;
+    <div class="ab-meio"><button type="button" class="ini ab-orbe" data-origem="iniciar" aria-label="Iniciar (Athena)"><span class="ab-aneis"><i></i><i></i></span>${esferaAthena()}</button></div>
+    <div class="ab-lado ab-dir">
+      <div class="ab-cap ab-cap-abertos vazia"><div class="apps-abertos" role="toolbar" aria-label="Apps abertos"></div></div>
+      <div class="ab-cap ab-cap-bandeja">${htmlBandeja(false)}<button type="button" class="tb-area" aria-label="Mostrar a área de trabalho" title="Mostrar a área de trabalho"></button></div>
+    </div>`;
   $('.ini', raiz).onclick = () => abrirIniciar();
   $('[data-origem="iniciar-busca"]', raiz).onclick = () => abrirIniciar({ foco: 'busca' });
-  $('.tb-visao', raiz).onclick = () => canal.enviar({ tipo: 'abrir', popup: 'visao_tarefas', origem: 'visao', dados: {}, lado: 'centro' });
-  ligarBandeja($('.tb-bandeja', raiz));
+  $('.ab-visao', raiz).onclick = () => canal.enviar({ tipo: 'abrir', popup: 'visao_tarefas', origem: 'visao', dados: {}, lado: 'centro' });
+  ligarBandeja($('.ab-cap-bandeja', raiz));
   ligarArea($('.tb-area', raiz));
   ligarApps($('.apps', raiz), 'barra');
+  ligarApps($('.apps-abertos', raiz), 'barra', { semArrasto: true });
 }
 function ligarArea(el) {
   let t = 0, previa = false;
   el.addEventListener('pointerenter', () => { t = setTimeout(() => { previa = true; el.classList.add('previa'); acaoShell('mostrar_area_trabalho', 'previa'); }, 600); });
   el.addEventListener('pointerleave', () => { clearTimeout(t); if (previa) { previa = false; el.classList.remove('previa'); acaoShell('mostrar_area_trabalho', 'fim_previa'); } });
   el.addEventListener('click', () => { clearTimeout(t); previa = false; el.classList.remove('previa'); acaoShell('mostrar_area_trabalho'); });
+}
+
+// ---------------------------------------------------------------------- forma da janela
+/**
+ * Retângulos que a barra realmente ocupa (cápsulas, esfera, doca). O sistema usa isso como máscara (XShape) da janela:
+ * fora deles o clique passa para o app de baixo e o vidro (desfoque do compositor) só aparece onde há barra.
+ */
+let ultimaForma = '', obsForma = null, quadroForma = 0;
+/** Observa o tamanho das cápsulas (apps entrando e saindo mudam a largura): a máscara acompanha sozinha. */
+function vigiarForma() {
+  if (obsForma) obsForma.disconnect();
+  obsForma = new ResizeObserver(() => { if (!quadroForma) quadroForma = requestAnimationFrame(() => { quadroForma = 0; informarForma(); }); });
+  for (const el of raiz.querySelectorAll('.ab-cap, .ab-orbe, .dc-trilho')) obsForma.observe(el);
+  obsForma.observe(raiz);
+}
+function informarForma() {
+  const sel = PARTE === 'tarefas' ? '.ab-cap:not(.vazia), .ab-orbe' : PARTE === 'doca' ? '.dc-trilho' : '#raiz';
+  const rets = [...raiz.querySelectorAll(sel), ...(PARTE === 'topo' ? [raiz] : [])].filter(el => el.offsetParent !== null || el === raiz).map(el => {
+    const r = el.getBoundingClientRect();
+    const raio = el.classList.contains('ab-orbe') ? r.width / 2 : el.classList.contains('dc-trilho') ? 22 : parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    return { x: Math.round(r.left), y: Math.round(r.top), largura: Math.round(r.width), altura: Math.round(r.height), raio: Math.round(raio) };
+  });
+  const chave = JSON.stringify(rets);
+  if (chave === ultimaForma) return;
+  ultimaForma = chave;
+  superficie({ acao: 'forma', parte: PARTE, retangulos: rets, escondida: raiz.classList.contains('escondida') });
 }
 
 // ---------------------------------------------------------------------- macOS: barra de cima
@@ -300,12 +338,19 @@ function pintarTopo() {
 function montarDoca(p) {
   raiz.className = `doca${p.doca_ampliar ? ' ampliar' : ''}${p.doca_ocultar ? ' ocultavel' : ''}`;
   raiz.style.setProperty('--ic', DOCA[p.tamanho] + 'px');
-  raiz.innerHTML = `<div class="dc-fundo"></div><div class="dc-trilho">
+  raiz.innerHTML = `<div class="dc-trilho">
+      <button type="button" class="dc-fixo dc-tudo" data-origem="iniciar" aria-label="Apps" title="Apps">${iconesCor() ? ladrilho('apps') : svg('app')}</button>
       <div class="apps" data-lista="barra"></div>
       <span class="dc-sep" aria-hidden="true"></span>
-      <button type="button" class="dc-fixo dc-tudo" data-origem="iniciar" aria-label="Todos os apps">${svg('app')}</button>
+      <button type="button" class="dc-fixo dc-pasta" data-pasta="~/Downloads" aria-label="Downloads" title="Downloads">${iconesCor() ? ladrilho('downloads') : svg('instalar')}</button>
+      <button type="button" class="dc-fixo dc-lixo" data-pasta="trash:///" aria-label="Lixeira" title="Lixeira">${iconesCor() ? ladrilho('lixeira') : svg('lixeira')}</button>
     </div>`;
   $('.dc-tudo', raiz).onclick = () => abrirIniciar();
+  for (const b of raiz.querySelectorAll('[data-pasta]')) b.onclick = () => api('/api/os/apps/abrir', { app_id: 'athena:arquivos', arquivos: [b.dataset.pasta] });
+  for (const b of raiz.querySelectorAll('.dc-fixo')) {
+    b.addEventListener('pointerenter', () => abrirPopup('rotulo', b, { dados: { texto: b.title }, semFoco: true, alternar: false }));
+    b.addEventListener('pointerleave', () => canal.enviar({ tipo: 'fechar', popup: 'rotulo' }));
+  }
   ligarApps($('.apps', raiz), 'doca');
   if (p.doca_ampliar) ligarAmpliacao();
   if (p.doca_ocultar) ligarOcultar();
@@ -355,20 +400,20 @@ function ligarAmpliacao() {
 }
 let relogioOcultar = 0;
 function ligarOcultar() {
-  const agendar = () => { clearTimeout(relogioOcultar); relogioOcultar = setTimeout(() => { if (!raiz.matches(':hover') && !popupAberto) raiz.classList.add('escondida'); }, 1000); };
+  const agendar = () => { clearTimeout(relogioOcultar); relogioOcultar = setTimeout(() => { if (!raiz.matches(':hover') && !popupAberto) raiz.classList.add('escondida'); informarForma(); }, 1000); };
   raiz.addEventListener('pointerenter', mostrarDoca);
   raiz.addEventListener('pointerleave', agendar);
   agendar();
 }
 function mostrarDoca() {
   if (!raiz.classList.contains('doca')) return;
-  raiz.classList.remove('escondida');
-  if (store.get('prefs').doca_ocultar) { clearTimeout(relogioOcultar); relogioOcultar = setTimeout(() => { if (!raiz.matches(':hover') && !popupAberto) raiz.classList.add('escondida'); }, 1600); }
+  if (raiz.classList.contains('escondida')) { raiz.classList.remove('escondida'); informarForma(); }
+  if (store.get('prefs').doca_ocultar) { clearTimeout(relogioOcultar); relogioOcultar = setTimeout(() => { if (!raiz.matches(':hover') && !popupAberto) raiz.classList.add('escondida'); informarForma(); }, 1600); }
 }
 
 // ---------------------------------------------------------------------- apps (barra e doca)
 const itensDesenhados = new Map();   // chave → elemento
-function ligarApps(caixa, tipo) {
+function ligarApps(caixa, tipo, { semArrasto = false } = {}) {
   caixa.addEventListener('click', (e) => {
     const b = e.target.closest('.app'); if (!b) return;
     const item = itensAtuais().find(i => i.id === b.dataset.id); if (!item) return;
@@ -385,7 +430,7 @@ function ligarApps(caixa, tipo) {
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     clearTimeout(relogioHover);
-    abrirPopup('contexto_app', b, { dados: { app_id: b.dataset.id, janela_id: b.dataset.janela || null, estilo: tipo === 'doca' ? 'mac' : 'windows' }, alternar: false });
+    abrirPopup('contexto_app', b, { dados: { app_id: b.dataset.id, janela_id: b.dataset.janela || null, estilo: tipo === 'doca' ? 'mac' : 'athena' }, alternar: false });
   });
   caixa.addEventListener('pointerover', (e) => {
     const b = e.target.closest('.app'); if (!b || b.contains(e.relatedTarget)) return;
@@ -400,6 +445,7 @@ function ligarApps(caixa, tipo) {
     aoSairApp();
   });
   const rotulos = tipo === 'barra' && store.get('prefs').rotulos;
+  if (semArrasto) return;
   arrasto = rotulos ? { emAndamento: () => false } : (() => {
     const d = ativarArrasto(caixa, {
       seletor: '.app', eixo: 'x',
@@ -483,16 +529,26 @@ function pintarApps() {
     return el;
   });
   if (PARTE === 'doca') elementos.forEach((el, i) => el.classList.toggle('primeiro-solto', i > 0 && !lista[i].it.fixado && lista[i - 1].it.fixado));
-  const ordemAtual = [...caixa.children].filter(e => e.classList.contains('app') && !e.classList.contains('saindo'));
-  const mudouOrdem = ordemAtual.length !== elementos.length || ordemAtual.some((e, i) => e !== elementos[i]);
-  const reordenar = () => {
-    for (const el of saindo) { el.classList.add('saindo'); setTimeout(() => el.remove(), 200); }
-    for (const el of elementos) caixa.appendChild(el);
-    for (const el of saindo) if (el.isConnected) caixa.appendChild(el);   // sai do fim, sem empurrar ninguém
-    for (const el of novos) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('entrando')));
-  };
-  if (mudouOrdem || saindo.length) flip(ordemAtual.filter(e => elementos.includes(e)), reordenar);
-  for (const el of novos) if (!el.isConnected) caixa.appendChild(el);
+  // estilo Athena: fixados à esquerda da esfera, abertos não fixados à direita
+  const caixaDir = raiz.querySelector('.apps-abertos');
+  const destino = (x) => (caixaDir && !rotulos && !x.it.fixado) ? caixaDir : caixa;
+  for (const el of saindo) { el.classList.add('saindo'); setTimeout(() => el.remove(), 200); }
+  for (const cx of [caixa, caixaDir].filter(Boolean)) {
+    const els = elementos.filter((_, i) => destino(lista[i]) === cx);
+    const atual = [...cx.children].filter(e => e.classList.contains('app') && !e.classList.contains('saindo'));
+    const mudou = atual.length !== els.length || atual.some((e, i) => e !== els[i]);
+    if (!mudou) continue;
+    flip(atual.filter(e => els.includes(e)), () => {
+      const fim = [...cx.children].find(e => e.classList.contains('saindo')) || null;
+      for (const el of els) cx.insertBefore(el, fim);
+    });
+  }
+  for (const el of novos) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('entrando')));
+  if (caixaDir) {
+    const n = elementos.filter((_, i) => destino(lista[i]) === caixaDir).length;
+    caixaDir.closest('.ab-cap').classList.toggle('vazia', !n);
+  }
+  requestAnimationFrame(informarForma);
   // separador da doca: depois do último fixado
   if (PARTE === 'doca') {
     const sep = raiz.querySelector('.dc-sep');
@@ -551,13 +607,13 @@ function atualizar() {
 }
 async function recarregarPrefsLocal() {
   const d = await api('/api/os/shell/prefs');
-  if (d && d.ok !== false) { const { ok, ...p } = d; store.set('prefs', { ...store.get('prefs'), ...p }); }
+  if (d && d.ok !== false) { const { ok, ...p } = d; store.set('prefs', normalizarPrefs({ ...store.get('prefs'), ...p })); }
 }
 
 store.assinar(['apps', 'fixados', 'janelas', 'ativa', 'abrindo', 'avisos'], atualizar);
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); atualizar(); });
 store.assinar('prefs', () => { montar(); pintarRelogio(); });
-window.addEventListener('resize', () => { publicarAncoras(); ligarAmpliacao.remedir && ligarAmpliacao.remedir(); });
+window.addEventListener('resize', () => { publicarAncoras(); informarForma(); ligarAmpliacao.remedir && ligarAmpliacao.remedir(); });
 
 ligarTeclado();
-iniciarEstado().then(() => { montar(); pintarRelogio(); atualizar(); document.body.classList.add('pronta'); });
+iniciarEstado().then(() => { montar(); pintarRelogio(); atualizar(); document.body.classList.add('pronta'); setTimeout(informarForma, 300); });

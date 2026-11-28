@@ -203,7 +203,7 @@ export class Simulador {
     this.aoPrefs = null;
     this.aoMudar = null;          // a demonstração redesenha as janelas falsas
     this.aoAcao = null;           // a demonstração mostra a prévia da área de trabalho etc.
-    this.prefs = { estilo: 'windows', tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+    this.prefs = { estilo: 'athena', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
     this.status = {
       wifi: { ligado: true, conectado: true, rede: 'Casa_5G', sinal: 3 }, bluetooth: { ligado: true, conectados: 1 },
       volume: { nivel: 62, mudo: false }, brilho: { nivel: 80, disponivel: true },
@@ -261,7 +261,7 @@ export class Simulador {
   origemDe(win) { return this.janelasIframe.get(win) || { x: 0, y: 0 }; }
   monitor() {
     const { largura, altura } = this.tela, p = this.prefs;
-    const hBarra = { p: 40, m: 48, g: 56 }[p.tamanho] || 48;
+    const hBarra = ({ p: 42, m: 50, g: 58 }[p.tamanho] || 50) + 8;   // cápsulas + 8 px de folga embaixo
     const hDoca = ({ p: 44, m: 52, g: 60 }[p.tamanho] || 52) + 16 + 12;
     const area = p.estilo === 'mac' ? { x: 0, y: 30, largura, altura: altura - 30 - (p.doca_ocultar ? 2 : hDoca) } : { x: 0, y: 0, largura, altura: altura - hBarra };
     return { indice: 0, x: 0, y: 0, largura, altura, nome: 'simulado', principal: true, area_util: area };
@@ -474,7 +474,7 @@ export class Simulador {
         return { ok: true, job };
       }
       case '/api/os/superficie': {
-        if (c.acao === 'abrir' || c.acao === 'ajustar' || c.acao === 'fechar' || c.acao === 'barra') {
+        if (['abrir', 'ajustar', 'fechar', 'barra', 'forma'].includes(c.acao)) {
           const r = this.aoSuperficie ? this.aoSuperficie(c) : null;
           return { ok: true, ...(r || {}) };
         }
@@ -483,6 +483,7 @@ export class Simulador {
       case '/api/os/shell/prefs':
         if (metodo === 'GET') return { ok: true, ...this.prefs };
         for (const [k, v] of Object.entries(c)) if (k in this.prefs) this.prefs[k] = v;
+        if (this.prefs.estilo !== 'mac') this.prefs.estilo = 'athena';
         this.aoPrefs && this.aoPrefs({ ...this.prefs });
         this.emitir('/api/os/shell/eventos', 'prefs', this.prefs);
         this._mudouAmbiente();

@@ -237,7 +237,7 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
   }
   await grupo('7 arrastar', async () => {
     const doc = F.tarefas.contentDocument;
-    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'windows' });
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'athena' });
     await espera(120);
     const ordem0 = [...sim.fixados.barra];
     const abrirAntes = chamadas('/api/os/apps/abrir').length + chamadas('/api/os/ambiente/janela').length;
@@ -252,8 +252,8 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     const ids = [...doc.querySelectorAll('.apps .app')].map(b => b.dataset.id).slice(0, 2);
     ok(ids[1] === ordem0[0], 'a barra mostra a ordem nova', ids.join());
     await espera(300);
-    const nBotoes = doc.querySelectorAll('.apps .app:not(.saindo)').length;
-    const nIds = new Set([...doc.querySelectorAll('.apps .app:not(.saindo)')].map(b => b.dataset.id)).size;
+    const todos = [...doc.querySelectorAll('.apps .app:not(.saindo), .apps-abertos .app:not(.saindo)')];
+    const nBotoes = todos.length, nIds = new Set(todos.map(b => b.dataset.id)).size;
     ok(nBotoes === nIds && nBotoes >= 6, 'nenhum botão duplicado depois do arrasto', `${nBotoes} botões, ${nIds} apps`);
     // doca
     sim.rota('POST', '/api/os/shell/prefs', { estilo: 'mac' });
@@ -266,7 +266,7 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     await espera(300);
     const dn = ddoc.querySelectorAll('.apps .app:not(.saindo)');
     ok(dn.length === new Set([...dn].map(b => b.dataset.id)).size, 'doca: nenhum botão duplicado');
-    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'windows' });
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'athena' });
     await espera(300);
     // grade do Menu Iniciar
     sim.comando('menu_iniciar');

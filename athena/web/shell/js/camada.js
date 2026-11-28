@@ -4,7 +4,7 @@
 
 import { MODO_DEMO, canal, superficie, aplicarAcento } from './ponte.js';
 import { store, iniciarEstado } from './estado.js';
-import { esc, protegerImagens } from './icones.js';
+import { esc, protegerImagens, definirIconesCor } from './icones.js';
 import * as menuIniciar from './menu_iniciar.js';
 import * as listaJanelas from './lista_janelas.js';
 import * as menus from './menu_contexto.js';
@@ -14,6 +14,7 @@ import * as calendario from './calendario.js';
 import * as central from './central.js';
 
 document.documentElement.classList.toggle('demo', MODO_DEMO);
+document.documentElement.classList.toggle('vidro', MODO_DEMO || new URLSearchParams(location.search).get('vidro') === '1');
 protegerImagens(document);
 
 const palco = document.getElementById('palco');
@@ -104,7 +105,7 @@ export function fechar(motivo = 'acao') {
   if (!atual || atual.saindo) return;
   const a = atual;
   a.saindo = true;
-  seq++;
+  // (não mexe em "seq": fechar a lista de janelas não pode cancelar o Menu Iniciar que está abrindo no mesmo instante)
   a.el.classList.add('sai');
   a.inst.destruir && a.inst.destruir();
   pararObservar();
@@ -178,7 +179,7 @@ function ancoraDe(chave) {
 export function comando(c) {
   if (!c || !c.comando) return;
   const k = c.comando;
-  if (k === 'fechar') return fechar('pedido');
+  if (k === 'fechar') { seq++; return fechar('pedido'); }   // o comando "fechar" também cancela um pop-up a caminho
   if (k === 'menu_iniciar' || k === 'menu_iniciar_busca') {
     if (atual && atual.popup === 'menu_iniciar' && k === 'menu_iniciar') return fechar('pedido');
     const a = ancoraDe('iniciar');
@@ -227,6 +228,10 @@ document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, 
 
 // ====================================================================== início
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); });
+// estilo macOS: ícones coloridos e vidro claro nos pop-ups
+const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; };
+store.assinar('prefs', aplicarEstilo);
+aplicarEstilo(store.dados);
 iniciarEstado({ aoComando: comando }).then(() => {
   canal.enviar({ tipo: 'pedir_ancoras' });
   document.body.classList.add('pronta');

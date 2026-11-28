@@ -39,7 +39,7 @@ export function criarStore(inicial = {}) {
   };
 }
 
-export const PREFS_PADRAO = { estilo: 'windows', tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+export const PREFS_PADRAO = { estilo: 'athena', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
 
 export const store = criarStore({
   apps: [], fixados: { barra: [], menu: [] }, recentes: [], versaoApps: 0,
@@ -190,9 +190,15 @@ export async function recarregarApps() {
   if (d && d.ok) store.set({ apps: d.apps || [], fixados: d.fixados || { barra: [], menu: [] }, recentes: d.recentes || [], versaoApps: d.versao || 0 });
 }
 export async function recarregarAmbiente() { aplicarAmbiente(await api('/api/os/ambiente')); }
+/** Preferências normalizadas: "windows" (nome antigo) vira "athena". */
+export function normalizarPrefs(p) {
+  const r = { ...PREFS_PADRAO, ...p };
+  if (r.estilo !== 'mac') r.estilo = 'athena';
+  return r;
+}
 export async function recarregarPrefs() {
   const d = await api('/api/os/shell/prefs');
-  if (d && d.ok !== false) { const { ok, ...p } = d; store.set('prefs', { ...PREFS_PADRAO, ...p }); }
+  if (d && d.ok !== false) { const { ok, ...p } = d; store.set('prefs', normalizarPrefs(p)); }
 }
 export async function recarregarStatus() {
   const d = await api('/api/os/shell/status');
@@ -237,7 +243,7 @@ export function iniciarEstado({ aoComando, aoStatus } = {}) {
   ouvir('/api/os/shell/eventos', {
     aberto: () => { recarregarStatus(); recarregarPrefs(); },
     status: (s) => { const { ok, ...r } = s; store.set('status', r); aoStatus && aoStatus(r); },
-    prefs: (p) => { const { ok, ...r } = p; store.set('prefs', { ...PREFS_PADRAO, ...r }); },
+    prefs: (p) => { const { ok, ...r } = p; store.set('prefs', normalizarPrefs(r)); },
     comando: (c) => aoComando && aoComando(c),
   });
   iniciado = Promise.all([recarregarApps(), recarregarAmbiente(), recarregarPrefs(), recarregarStatus()]).then(() => store.set('pronto', true));

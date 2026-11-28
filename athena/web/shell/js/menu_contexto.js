@@ -2,7 +2,7 @@
 // itens desativados com motivo, itens de perigo, confirmação por segundo clique) e os menus prontos do shell.
 
 import { api, acaoShell, canal } from './ponte.js';
-import { store, itensAtuais, appPorId, recarregarApps } from './estado.js';
+import { store, itensAtuais, appPorId, recarregarApps, normalizarPrefs } from './estado.js';
 import { svg, esc, iconeApp, iconeMime } from './icones.js';
 
 // ====================================================================== componente genérico
@@ -131,7 +131,7 @@ export function montarMenu(raiz, itensIniciais, ctx, { titulo = null, tituloHtml
 
 // ====================================================================== ações comuns
 async function salvarPrefs(mudanca) {
-  store.set('prefs', { ...store.get('prefs'), ...mudanca });
+  store.set('prefs', normalizarPrefs({ ...store.get('prefs'), ...mudanca }));
   const r = await api('/api/os/shell/prefs', mudanca);
   canal.enviar({ tipo: 'prefs' });
   return r;
@@ -218,12 +218,12 @@ export const contextoBarra = {
       const tam = (t, n) => ({ id: 'tam-' + t, rotulo: n, marcado: p.tamanho === t, radio: true, acao: () => salvarPrefs({ tamanho: t }) });
       const est = (e, n) => ({ id: 'est-' + e, rotulo: n, marcado: p.estilo === e, radio: true, acao: () => salvarPrefs({ estilo: e }) });
       return [
-        { id: 'config', rotulo: 'Configurações da barra de tarefas', icone: 'config', acao: () => acaoShell('abrir_config_pagina', 'barra') },
+        { id: 'config', rotulo: 'Configurações da barra', icone: 'config', acao: () => acaoShell('abrir_config_pagina', 'barra') },
         { id: 'tarefas', rotulo: 'Gerenciador de tarefas', icone: 'tarefas', atalho: 'Ctrl+Shift+Esc', acao: () => acaoShell('abrir_tarefas') },
         { separador: true },
         { id: 'rotulos', rotulo: 'Mostrar rótulos', marcado: !!p.rotulos, acao: () => salvarPrefs({ rotulos: !p.rotulos }) },
         { id: 'tamanho', rotulo: 'Tamanho', icone: 'maximizar', submenu: [tam('p', 'Pequeno'), tam('m', 'Médio'), tam('g', 'Grande')] },
-        { id: 'estilo', rotulo: 'Estilo', icone: 'encaixe', submenu: [est('windows', 'Windows (barra embaixo)'), est('mac', 'macOS (barra em cima e doca)')] },
+        { id: 'estilo', rotulo: 'Estilo', icone: 'encaixe', submenu: [est('athena', 'Athena (cápsulas e esfera)'), est('mac', 'macOS (barra em cima e doca)')] },
       ];
     };
     return montarMenu(raiz, itens(), ctx);

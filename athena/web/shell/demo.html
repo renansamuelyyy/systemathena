@@ -16,6 +16,14 @@
         radial-gradient(circle at 50% 46%, transparent 0 140px, rgba(255,255,255,.012) 141px, transparent 142px),
         linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px,
         linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px, #04070b; }
+    .tela.ondas .tela-fundo { background: url(./fundo-ondas.svg) center / cover no-repeat, #0a1422; }
+    .tela.ondas .tela-marca { display: none; }
+    /* vidro: desfoque do que está atrás das barras e dos pop-ups (no sistema, quem faz é o compositor) */
+    #vidros { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+    .vidro { position: absolute; backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); transition: opacity .16s; }
+    .vidro.camada { z-index: 19; transition: opacity .16s ease-out; }
+    .vidro.oculto { opacity: 0; }
+    #vidros { z-index: auto; }
     .tela-marca { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: var(--accent); opacity: .5; text-align: center; font: 600 13px var(--mono); letter-spacing: 6px; }
     .tela-marca .ic { width: 150px; height: 150px; margin: 0 auto 18px; opacity: .8; }
     /* janelas falsas (o que o gerenciador de janelas desenharia) */
@@ -65,6 +73,7 @@
     <div class="tela" id="tela">
       <div class="tela-fundo"></div>
       <div class="tela-marca" id="marca"></div>
+      <div id="vidros"></div>
       <div id="janelas"></div>
       <iframe id="if-tarefas" title="Barra de tarefas"></iframe>
       <iframe id="if-topo" title="Barra de cima"></iframe>
@@ -73,7 +82,8 @@
     </div>
     <aside class="painel" aria-label="Controles da demonstração">
       <h1>ATHENA SHELL<small>demonstração · sem servidor</small></h1>
-      <div class="grupo"><span>Estilo</span><div class="seg" data-pref="estilo"><button data-v="windows">Windows</button><button data-v="mac">macOS</button></div></div>
+      <div class="grupo"><span>Estilo</span><div class="seg" data-pref="estilo"><button data-v="athena">Athena</button><button data-v="mac">macOS</button></div></div>
+      <div class="grupo"><span>Papel de parede</span><div class="seg" id="fundos"><button data-f="ondas">Ondas</button><button data-f="escuro">Escuro</button></div></div>
       <div class="grupo"><span>Tamanho</span><div class="seg" data-pref="tamanho"><button data-v="p">P</button><button data-v="m">M</button><button data-v="g">G</button></div></div>
       <div class="grupo"><span>Alinhamento</span><div class="seg" data-pref="alinhamento"><button data-v="centro">Centro</button><button data-v="esquerda">Esquerda</button></div></div>
       <div class="grupo">
@@ -119,7 +129,30 @@
     tela.style.width = W + 'px'; tela.style.height = H + 'px';
     document.getElementById('marca').innerHTML = esferaAthena() + 'ATHENA';
     const F = { tarefas: document.getElementById('if-tarefas'), topo: document.getElementById('if-topo'), doca: document.getElementById('if-doca'), camada: document.getElementById('if-camada') };
-    const ALT = { p: 40, m: 48, g: 56 }, DOC = { p: 44, m: 52, g: 60 };
+    const ALT = { p: 42, m: 50, g: 58 }, DOC = { p: 44, m: 52, g: 60 };
+    const formas = {};          // parte → retângulos que a barra ocupa (para o vidro)
+    const vidros = document.getElementById('vidros');
+    function pintarVidros() {
+      const mac = sim.prefs.estilo === 'mac';
+      const ativos = mac ? ['topo', 'doca'] : ['tarefas'];
+      let h = '';
+      for (const parte of ativos) {
+        const f = formas[parte]; if (!f || f.escondida) continue;
+        const el = F[parte]; const ox = parseFloat(el.style.left), oy = parseFloat(el.style.top);
+        for (const r of f.retangulos) h += `<div class="vidro" style="left:${ox + r.x}px;top:${oy + r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;z-index:9"></div>`;
+      }
+      vidros.innerHTML = h;
+      // vidro da camada: um elemento só, que acende e apaga junto com o pop-up (como o fade do compositor)
+      const cam = F.camada;
+      if (cam.classList.contains('on')) {
+        const raio = ultimoPedido && ultimoPedido.tipo === 'menu_iniciar' ? 16 : ultimoPedido && ultimoPedido.tipo === 'visao_tarefas' ? 18 : 14;
+        Object.assign(vidroCamada.style, { left: cam.style.left, top: cam.style.top, width: cam.style.width, height: cam.style.height, borderRadius: raio + 'px' });
+        if (vidroCamada.classList.contains('oculto')) requestAnimationFrame(() => requestAnimationFrame(() => vidroCamada.classList.remove('oculto')));
+      } else vidroCamada.classList.add('oculto');
+    }
+    const vidroCamada = document.createElement('div');
+    vidroCamada.className = 'vidro camada oculto';
+    tela.appendChild(vidroCamada);
     let docaLargura = 600, docaAltura = 120;
 
     function colocar(el, x, y, w, h) {
@@ -130,7 +163,7 @@
       const p = sim.prefs;
       const mac = p.estilo === 'mac';
       F.tarefas.classList.toggle('oculta', mac); F.topo.classList.toggle('oculta', !mac); F.doca.classList.toggle('oculta', !mac);
-      const h = ALT[p.tamanho] || 48;
+      const h = (ALT[p.tamanho] || 50) + 8 + 14;   // cápsulas + folga embaixo + a esfera saindo por cima
       colocar(F.tarefas, 0, H - h, W, h);
       colocar(F.topo, 0, 0, W, 30);
       const ic = DOC[p.tamanho] || 52;
@@ -140,13 +173,15 @@
       for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', p[seg.dataset.pref] === b.dataset.v);
       for (const c of document.querySelectorAll('input[data-pref]')) c.checked = !!p[c.dataset.pref];
       pintarJanelas();
+      pintarVidros();
     }
     // o "backend" da demonstração: posiciona a camada e a doca
     let ultimoPedido = null;
     sim.aoSuperficie = (c) => {
       const cam = F.camada;
       if (c.acao === 'barra') { docaLargura = c.largura; layout(); return {}; }
-      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; return {}; }
+      if (c.acao === 'forma') { formas[c.parte] = c; pintarVidros(); return {}; }
+      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; vidroCamada.classList.add('oculto'); return {}; }
       if (c.acao === 'abrir') ultimoPedido = c;
       if (!ultimoPedido) return {};
       const pedido = c.acao === 'ajustar' ? { ...ultimoPedido, largura: c.largura, altura: c.altura } : c;
@@ -155,6 +190,7 @@
       const r = posicionar(telaToda, pedido.ancora, pedido.largura, pedido.altura, pedido.lado, pedido.alinhar, 8);
       colocar(cam, r.x, r.y, r.largura, r.altura);
       cam.classList.add('on');
+      pintarVidros();
       if (c.acao === 'abrir' && !c.sem_foco) setTimeout(() => cam.contentWindow.focus(), 0);
       return { x: r.x, y: r.y };
     };
@@ -165,6 +201,7 @@
     };
     canal.onmessage = (e) => {
       const m = e.data || {};
+      if (m.tipo === 'fechado') vidroCamada.classList.add('oculto');   // o pop-up começou a sair: o vidro apaga junto
       if (m.tipo === 'destacar') {
         tela.classList.toggle('espiar', !!m.id);
         for (const el of document.querySelectorAll('.jf')) el.classList.toggle('espiada', el.dataset.id === m.id);
@@ -203,6 +240,11 @@
       if (c) sim.comando(c.dataset.cmd);
     });
 
+    // papel de parede
+    const fundoBts = [...document.querySelectorAll('#fundos button')];
+    const mudarFundo = (f) => { tela.classList.toggle('ondas', f === 'ondas'); fundoBts.forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
+    fundoBts.forEach(b => b.addEventListener('click', () => mudarFundo(b.dataset.f)));
+    mudarFundo(q.get('fundo') || 'ondas');
     // carrega as páginas do shell
     const base = './';
     F.tarefas.src = base + 'barra.html?parte=tarefas';
