@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <link rel="stylesheet" href="/static/fontes/fontes.css">
   <link rel="stylesheet" href="./css/shell.css">
+  <link rel="stylesheet" href="../css/29_vidro_liquido.css">
   <style>
     body.demo-pagina { background: #020407; overflow: auto; user-select: none; }
     .demo-wrap { display: flex; align-items: flex-start; gap: 16px; padding: 16px; width: max-content; }
@@ -18,6 +19,9 @@
         linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px, #04070b; }
     .tela.ondas .tela-fundo { background: url(./fundo-ondas.svg) center / cover no-repeat, #0a1422; }
     .tela.claro-fundo .tela-fundo { background: url(./fundo-claro.svg) center / cover no-repeat, #dfe9f3; }
+    .tela.liq-claro .tela-fundo { background: url(./fundo-liquido-claro.svg) center / cover no-repeat, #dfe9f3; }
+    .tela.liq-escuro .tela-fundo { background: url(./fundo-liquido-escuro.svg) center / cover no-repeat, #050d1d; }
+    .tela.liq-claro .tela-marca, .tela.liq-escuro .tela-marca { display: none; }
     .tela.ondas .tela-marca, .tela.claro-fundo .tela-marca { display: none; }
     /* janelas falsas no tema claro (como os apps ficam com o tema claro do sistema) */
     .tela[data-tema="claro"] .jf { background: #f7f9fc; box-shadow: 0 0 0 1px rgba(16,32,48,.12), 0 18px 50px rgba(16,32,48,.22); }
@@ -30,7 +34,8 @@
     /* vidro: desfoque do que está atrás das barras e dos pop-ups (no sistema, quem faz é o compositor) */
     #vidros { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
     .vidro { position: absolute; backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); transition: opacity .16s; }
-    .vidro.camada { z-index: 19; transition: opacity .16s ease-out; }
+    #vidros-camada { position: absolute; left: 0; top: 0; z-index: 19; pointer-events: none; }
+    #vidros-camada .vidro { transition: opacity .16s ease-out; }
     .vidro.oculto { opacity: 0; }
     #vidros { z-index: auto; }
     .tela-marca { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: var(--accent); opacity: .5; text-align: center; font: 600 13px var(--mono); letter-spacing: 6px; }
@@ -57,6 +62,7 @@
     .tela iframe.oculta { visibility: hidden; }
     #if-camada { visibility: hidden; z-index: 20; border-radius: 14px; box-shadow: 0 18px 48px rgba(0,0,0,.55); }
     #if-camada.on { visibility: visible; }
+    #if-camada.pecas { box-shadow: none; border-radius: 0; }
     #if-tarefas, #if-topo, #if-doca { z-index: 10; }
     #if-tarefas { box-shadow: 0 -1px 0 rgba(255,255,255,.03); }
     /* painel de controle */
@@ -97,7 +103,9 @@
       <h1>ATHENA SHELL<small>demonstração · sem servidor</small></h1>
       <div class="grupo"><span>Estilo</span><div class="seg" data-pref="estilo"><button data-v="athena">Athena</button><button data-v="mac">macOS</button></div></div>
       <div class="grupo"><span>Tema</span><div class="seg" data-pref="tema"><button data-v="claro">Claro</button><button data-v="escuro">Escuro</button></div></div>
-      <div class="grupo"><span>Papel de parede</span><div class="seg" id="fundos"><button data-f="auto">Do tema</button><button data-f="ondas">Ondas</button><button data-f="grade">Grade</button></div></div>
+      <div class="grupo"><span>Papel de parede</span><div class="seg" id="fundos"><button data-f="auto">Líquido</button><button data-f="ceu">Céu</button><button data-f="ondas">Ondas</button><button data-f="grade">Grade</button></div></div>
+      <div class="grupo"><span>Vidro</span><div class="seg" data-pref="vidro"><button data-v="translucido">Translúcido</button><button data-v="tonalizado">Tonalizado</button></div></div>
+      <div class="grupo"><label class="chk">Vidro líquido (refração)<input type="checkbox" data-pref="liquido"></label></div>
       <div class="grupo"><span>Tamanho</span><div class="seg" data-pref="tamanho"><button data-v="p">P</button><button data-v="m">M</button><button data-v="g">G</button></div></div>
       <div class="grupo"><span>Alinhamento</span><div class="seg" data-pref="alinhamento"><button data-v="centro">Centro</button><button data-v="esquerda">Esquerda</button></div></div>
       <div class="grupo">
@@ -119,11 +127,12 @@
       <div class="grupo"><span>Comandos (atalhos)</span><div class="bts">
         <button data-cmd="menu_iniciar">Super · Iniciar</button><button data-cmd="encaixe">Super+Z · Encaixe</button>
         <button data-cmd="visao_tarefas">Super+Tab</button><button data-cmd="central">Super+A · Central</button>
-        <button data-cmd="calendario">Calendário</button><button data-cmd="fechar">Fechar pop-up</button></div></div>
+        <button data-cmd="alternador">Alt+Tab</button><button data-cmd="calendario">Calendário</button><button data-cmd="fechar">Fechar pop-up</button></div></div>
     </aside>
   </div>
   <pre id="autoteste"></pre>
 
+  <script src="../js/29_vidro_liquido.js"></script>
   <script type="module">
     import { Simulador, posicionar, aplicarAcento } from './js/ponte.js';
     import { esferaAthena, iconeApp, iconeJanela, esc } from './js/icones.js';
@@ -146,27 +155,51 @@
     const ALT = { p: 42, m: 50, g: 58 }, DOC = { p: 44, m: 52, g: 60 };
     const formas = {};          // parte → retângulos que a barra ocupa (para o vidro)
     const vidros = document.getElementById('vidros');
+    // vidro líquido: lente + desfoque. Peças pequenas (botões, cápsulas) ficam bem limpas; painéis grandes com texto
+    // (menus) desfocam mais para ler bem. "Tonalizado" desfoca um pouco mais em tudo.
+    const VL = window.VidroLiquido;
+    function estiloVidro(w, h, raio, tipo) {
+      const p = sim.prefs, ton = p.vidro === 'tonalizado';
+      document.documentElement.classList.toggle('lg-sem-refracao', p.liquido === false);
+      if (tipo === 'topo') return `backdrop-filter:blur(${ton ? 22 : 12}px) saturate(1.8)`;
+      const grande = Math.min(w, h) > 120;
+      const v = VL.valorBackdrop(w, h, raio, { desfoque: (grande ? 13 : 2.4) * (ton ? 1.7 : 1), saturacao: grande ? 1.6 : 1.85, brilho: grande ? 1 : 1.05 });
+      return `backdrop-filter:${v};-webkit-backdrop-filter:${v}`;
+    }
     function pintarVidros() {
       const mac = sim.prefs.estilo === 'mac';
       const ativos = mac ? ['topo', 'doca'] : ['tarefas'];
       let h = '';
       for (const parte of ativos) {
-        const f = formas[parte]; if (!f || f.escondida) continue;
+        const f = formas[parte]; if (!f || f.escondida || (parte === 'tarefas' && q.has('espelho'))) continue;
         const el = F[parte]; const ox = parseFloat(el.style.left), oy = parseFloat(el.style.top);
-        for (const r of f.retangulos) h += `<div class="vidro" style="left:${ox + r.x}px;top:${oy + r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;z-index:9"></div>`;
+        for (const r of f.retangulos) h += `<div class="vidro" style="left:${ox + r.x}px;top:${oy + r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;z-index:9;${estiloVidro(r.largura, r.altura, r.raio, parte)}"></div>`;
       }
-      vidros.innerHTML = h;
-      // vidro da camada: um elemento só, que acende e apaga junto com o pop-up (como o fade do compositor)
+      if (vidros.dataset.chave !== h) { vidros.dataset.chave = h; vidros.innerHTML = h; }
+      // vidro da camada: acende e apaga junto com o pop-up (como o fade do compositor). Pop-ups de peças soltas (a
+      // central) mandam os retângulos das peças; os outros, a janela inteira.
       const cam = F.camada;
       if (cam.classList.contains('on')) {
-        const raio = ultimoPedido && ultimoPedido.tipo === 'menu_iniciar' ? 16 : ultimoPedido && ultimoPedido.tipo === 'visao_tarefas' ? 18 : 14;
-        Object.assign(vidroCamada.style, { left: cam.style.left, top: cam.style.top, width: cam.style.width, height: cam.style.height, borderRadius: raio + 'px' });
-        if (vidroCamada.classList.contains('oculto')) requestAnimationFrame(() => requestAnimationFrame(() => vidroCamada.classList.remove('oculto')));
-      } else vidroCamada.classList.add('oculto');
+        const raio = ultimoPedido && ultimoPedido.tipo === 'menu_iniciar' ? 22 : ultimoPedido && ultimoPedido.tipo === 'visao_tarefas' ? 24 : ultimoPedido && ultimoPedido.tipo === 'alternador' ? 30 : 18;
+        const W0 = parseFloat(cam.style.width), H0 = parseFloat(cam.style.height);
+        const rets = formaCamada || [{ x: 0, y: 0, largura: W0, altura: H0, raio }];
+        Object.assign(vidrosCamada.style, { left: cam.style.left, top: cam.style.top });
+        cam.classList.toggle('pecas', !!formaCamada); cam.style.borderRadius = formaCamada ? '' : raio + 'px';
+        const chave = JSON.stringify(rets) + sim.prefs.vidro + sim.prefs.liquido;
+        const novo = vidrosCamada.dataset.chave !== chave;
+        if (novo) {
+          const estavaOculto = !vidrosCamada.firstChild || vidrosCamada.firstChild.classList.contains('oculto');
+          vidrosCamada.dataset.chave = chave;
+          vidrosCamada.innerHTML = rets.map(r => `<div class="vidro${estavaOculto ? ' oculto' : ''}" style="left:${r.x}px;top:${r.y}px;width:${r.largura}px;height:${r.altura}px;border-radius:${r.raio}px;${estiloVidro(r.largura, r.altura, r.raio, 'camada')}"></div>`).join('');
+        }
+        if (vidrosCamada.querySelector('.oculto')) requestAnimationFrame(() => requestAnimationFrame(() => vidrosCamada.querySelectorAll('.vidro').forEach(v => v.classList.remove('oculto'))));
+      } else apagarVidroCamada();
     }
-    const vidroCamada = document.createElement('div');
-    vidroCamada.className = 'vidro camada oculto';
-    tela.appendChild(vidroCamada);
+    const vidrosCamada = document.createElement('div');
+    vidrosCamada.id = 'vidros-camada';
+    tela.appendChild(vidrosCamada);
+    let formaCamada = null;
+    const apagarVidroCamada = () => vidrosCamada.querySelectorAll('.vidro').forEach(v => v.classList.add('oculto'));
     let docaLargura = 600, docaAltura = 120;
 
     function colocar(el, x, y, w, h) {
@@ -186,7 +219,7 @@
       document.body.dataset.estilo = p.estilo;
       tela.dataset.tema = p.tema;
       if (typeof mudarFundo === 'function' && fundoEscolhido === 'auto') mudarFundo('auto');
-      for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', p[seg.dataset.pref] === b.dataset.v);
+      for (const seg of document.querySelectorAll('.seg[data-pref]')) for (const b of seg.children) b.classList.toggle('on', p[seg.dataset.pref] === b.dataset.v);
       for (const c of document.querySelectorAll('input[data-pref]')) c.checked = !!p[c.dataset.pref];
       pintarJanelas();
       pintarVidros();
@@ -196,9 +229,9 @@
     sim.aoSuperficie = (c) => {
       const cam = F.camada;
       if (c.acao === 'barra') { docaLargura = c.largura; layout(); return {}; }
-      if (c.acao === 'forma') { formas[c.parte] = c; pintarVidros(); return {}; }
-      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; vidroCamada.classList.add('oculto'); return {}; }
-      if (c.acao === 'abrir') ultimoPedido = c;
+      if (c.acao === 'forma') { if (c.parte === 'camada') formaCamada = c.retangulos || null; else formas[c.parte] = c; pintarVidros(); return {}; }
+      if (c.acao === 'fechar') { cam.classList.remove('on'); ultimoPedido = null; formaCamada = null; apagarVidroCamada(); return {}; }
+      if (c.acao === 'abrir') { ultimoPedido = c; formaCamada = c.forma || null; }
       if (!ultimoPedido) return {};
       const pedido = c.acao === 'ajustar' ? { ...ultimoPedido, largura: c.largura, altura: c.altura } : c;
       ultimoPedido = pedido;
@@ -217,7 +250,7 @@
     };
     canal.onmessage = (e) => {
       const m = e.data || {};
-      if (m.tipo === 'fechado') vidroCamada.classList.add('oculto');   // o pop-up começou a sair: o vidro apaga junto
+      if (m.tipo === 'fechado') apagarVidroCamada();   // o pop-up começou a sair: o vidro apaga junto
       if (m.tipo === 'destacar') {
         tela.classList.toggle('espiar', !!m.id);
         for (const el of document.querySelectorAll('.jf')) el.classList.toggle('espiada', el.dataset.id === m.id);
@@ -261,7 +294,7 @@
 
     // painel
     const salvar = (m) => sim.rota('POST', '/api/os/shell/prefs', m);
-    for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) salvar({ [seg.dataset.pref]: b.dataset.v }); });
+    for (const seg of document.querySelectorAll('.seg[data-pref]')) seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) salvar({ [seg.dataset.pref]: b.dataset.v }); });
     for (const c of document.querySelectorAll('input[data-pref]')) c.addEventListener('change', () => salvar({ [c.dataset.pref]: c.checked }));
     const corBts = [...document.querySelectorAll('[data-cor]')];
     const mudarCor = (hex) => { sim.mudarAcento(hex); aplicarAcento(hex); corBts.forEach(b => b.classList.toggle('on', b.dataset.cor.toLowerCase() === hex.toLowerCase())); };
@@ -270,7 +303,7 @@
     document.querySelector('.painel').addEventListener('click', (e) => {
       const s = e.target.closest('[data-sim]'), c = e.target.closest('[data-cmd]');
       if (s) ({ abrir: () => sim.simularAbrir('vlc.desktop'), fechar: () => sim.simularFecharUma(), urgente: () => sim.simularUrgente(), fala: () => sim.simularFala(4), instalar: () => sim.simularInstalarNovo(), 'abrir-gimp': () => { sim._gimpTentou = false; sim.abrir('gimp.desktop', true); } })[s.dataset.sim]();
-      if (c) sim.comando(c.dataset.cmd);
+      if (c) sim.comando(c.dataset.cmd, c.dataset.cmd === 'alternador' ? { alt: false } : {});
     });
 
     // papel de parede
@@ -278,15 +311,19 @@
     let fundoEscolhido = q.get('fundo') || 'auto';
     const mudarFundo = (f) => {
       fundoEscolhido = f;
-      const real = f === 'auto' ? (sim.prefs.tema === 'escuro' ? 'ondas' : 'claro') : f;
+      const real = f === 'auto' ? (sim.prefs.tema === 'escuro' ? 'liq-escuro' : 'liq-claro') : f === 'ceu' ? 'claro' : f;
       tela.classList.toggle('ondas', real === 'ondas'); tela.classList.toggle('claro-fundo', real === 'claro');
+      tela.classList.toggle('liq-claro', real === 'liq-claro'); tela.classList.toggle('liq-escuro', real === 'liq-escuro');
       fundoBts.forEach(b => b.classList.toggle('on', b.dataset.f === f));
     };
     fundoBts.forEach(b => b.addEventListener('click', () => mudarFundo(b.dataset.f)));
     mudarFundo(fundoEscolhido);
     // carrega as páginas do shell
     const base = './';
-    F.tarefas.src = base + 'barra.html?parte=tarefas';
+    // ?espelho=1: testa o caminho do sistema instalado (a barra desenha o próprio papel de parede com a lente)
+    const ESPELHO = q.has('espelho');
+    const hT = (ALT[sim.prefs.tamanho] || 50) + 8 + 14;
+    F.tarefas.src = base + 'barra.html?parte=tarefas' + (ESPELHO ? `&fundo=${encodeURIComponent(new URL('./fundo-liquido-' + (sim.prefs.tema === 'escuro' ? 'escuro' : 'claro') + '.svg', location).href)}&x=0&y=${H - hT}&tw=${W}&th=${H}` : '');
     F.topo.src = base + 'barra.html?parte=topo';
     F.doca.src = base + 'barra.html?parte=doca';
     F.camada.src = base + 'camada.html';

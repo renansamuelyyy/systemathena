@@ -3,7 +3,7 @@
 // que recebe os pedidos pelo canal com a âncora já em coordenadas de tela.
 
 import { MODO_DEMO, api, acaoShell, canal, retanguloTela, superficie, aplicarAcento } from './ponte.js';
-import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp, normalizarPrefs } from './estado.js';
+import { store, iniciarEstado, itensAtuais, decidirClique, marcarAbrindo, pararAbrindo, avisar, casarApp, normalizarPrefs, aplicarVidro } from './estado.js';
 import { svg, esc, iconeApp, iconeJanela, esferaAthena, protegerImagens, ladrilho, definirIconesCor, iconesCor } from './icones.js';
 import { ativarArrasto, flip } from './arrastar.js';
 
@@ -149,6 +149,7 @@ let montadoPara = '';
 function montar() {
   const p = store.get('prefs');
   definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac');
+  aplicarVidro(p);
   const chave = [PARTE, p.estilo, p.tema, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor()].join('|');
   if (chave === montadoPara) return;
   montadoPara = chave;
@@ -320,7 +321,8 @@ function vigiarForma() {
 }
 function informarForma() {
   const sel = PARTE === 'tarefas' ? '.ab-cap:not(.vazia), .ab-orbe' : PARTE === 'doca' ? '.dc-trilho' : '#raiz';
-  const rets = [...raiz.querySelectorAll(sel), ...(PARTE === 'topo' ? [raiz] : [])].filter(el => el.offsetParent !== null || el === raiz).map(el => {
+  const els = [...raiz.querySelectorAll(sel), ...(PARTE === 'topo' ? [raiz] : [])].filter(el => el.offsetParent !== null || el === raiz);
+  const rets = els.map(el => {
     const r = el.getBoundingClientRect();
     const raio = el.classList.contains('ab-orbe') ? r.width / 2 : el.classList.contains('dc-trilho') ? 22 : parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     return { x: Math.round(r.left), y: Math.round(r.top), largura: Math.round(r.width), altura: Math.round(r.height), raio: Math.round(raio) };
@@ -328,7 +330,22 @@ function informarForma() {
   const chave = JSON.stringify(rets);
   if (chave === ultimaForma) return;
   ultimaForma = chave;
+  espelharFundo(els, rets);
   superficie({ acao: 'forma', parte: PARTE, retangulos: rets, escondida: raiz.classList.contains('escondida') });
+}
+
+/**
+ * Sistema instalado: a barra é uma janela separada e não enxerga o que está atrás dela. Como as janelas dos apps não
+ * entram embaixo da barra (struts), atrás dela sempre está o papel de parede: a página desenha o próprio papel de
+ * parede alinhado com a tela e passa a lente nele (vidro líquido de verdade, sem depender do compositor).
+ * Parâmetros: &fundo=<url do papel de parede>&x=&y= (onde a janela da barra está) &tw=&th= (tamanho da tela).
+ */
+function espelharFundo(els, rets) {
+  const fundo = params.get('fundo');
+  if (!fundo || !window.VidroLiquido || PARTE === 'topo') return;
+  const ox = +params.get('x') || 0, oy = +params.get('y') || 0;
+  const tela = { largura: +params.get('tw') || screen.width, altura: +params.get('th') || screen.height };
+  els.forEach((el, i) => window.VidroLiquido.espelho(el, { url: fundo, tela, pos: { x: ox + rets[i].x, y: oy + rets[i].y }, raio: rets[i].raio, desfoque: 2.4, saturacao: 1.85, brilho: 1.05 }));
 }
 
 // ---------------------------------------------------------------------- macOS: barra de cima

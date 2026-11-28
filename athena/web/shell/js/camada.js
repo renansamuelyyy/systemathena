@@ -3,7 +3,7 @@
 // ao escolher uma ação ou pelo comando "fechar".
 
 import { MODO_DEMO, canal, superficie, aplicarAcento } from './ponte.js';
-import { store, iniciarEstado } from './estado.js';
+import { store, iniciarEstado, aplicarVidro } from './estado.js';
 import { esc, protegerImagens, definirIconesCor } from './icones.js';
 import * as menuIniciar from './menu_iniciar.js';
 import * as listaJanelas from './lista_janelas.js';
@@ -12,6 +12,7 @@ import * as encaixe from './encaixe.js';
 import * as visao from './visao_tarefas.js';
 import * as calendario from './calendario.js';
 import * as central from './central.js';
+import * as alternador from './alternador.js';
 
 document.documentElement.classList.toggle('demo', MODO_DEMO);
 document.documentElement.classList.toggle('vidro', MODO_DEMO || new URLSearchParams(location.search).get('vidro') === '1');
@@ -32,7 +33,7 @@ const aviso = {
 };
 
 export const POPUPS = {
-  menu_iniciar: menuIniciar, lista_janelas: listaJanelas, encaixe, visao_tarefas: visao, calendario, central,
+  menu_iniciar: menuIniciar, lista_janelas: listaJanelas, encaixe, visao_tarefas: visao, calendario, central, alternador,
   contexto_app: menus.contextoApp, contexto_barra: menus.contextoBarra, menu_athena: menus.menuAthena, menu_app: menus.menuApp,
   energia: menus.menuEnergia, rotulo, aviso,
 };
@@ -70,10 +71,11 @@ export async function abrir(pedido) {
   if (inst.pronto) { try { await inst.pronto; } catch (_) { /* mostra o que tiver */ } }
   if (meu !== seq) { inst.destruir && inst.destruir(); el.remove(); return; }
   const r = el.getBoundingClientRect();
-  const largura = Math.ceil(r.width), altura = Math.ceil(r.height);
+  const largura = Math.max(el.offsetWidth, Math.ceil(r.width)), altura = Math.max(el.offsetHeight, Math.ceil(r.height));   // offset*: sem a escala da animação de entrada
   const area = pedido.lado === 'centro' ? { x: m.x, y: m.y, largura: m.largura, altura: m.altura } : (m.area_util ? { ...m.area_util } : m);
   const tela = pedido.lado === 'centro' ? area : { x: m.x, y: m.y, largura: m.largura, altura: m.altura };
-  const pos = await superficie({ acao: 'abrir', tipo: pedido.popup, largura, altura, ancora: pedido.ancora || null, lado: pedido.lado || 'cima', alinhar: pedido.alinhar || 'centro', sem_foco: !!pedido.semFoco, tela });
+  const formaInicial = inst.forma ? inst.forma() : null;
+  const pos = await superficie({ acao: 'abrir', tipo: pedido.popup, largura, altura, forma: formaInicial, ancora: pedido.ancora || null, lado: pedido.lado || 'cima', alinhar: pedido.alinhar || 'centro', sem_foco: !!pedido.semFoco, tela });
   if (meu !== seq) { inst.destruir && inst.destruir(); el.remove(); return; }
   const anterior = atual;
   atual = { popup: pedido.popup, origem: pedido.origem || pedido.popup, el, inst, semFoco: !!pedido.semFoco, pedido, largura, altura };
@@ -87,6 +89,7 @@ export async function abrir(pedido) {
   }
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('entra', 'troca-entra')));
   observar(el);
+  ultimaForma = JSON.stringify(formaInicial);
   canal.enviar({ tipo: 'aberto', popup: atual.popup, origem: atual.origem });
   if (!pedido.semFoco) {
     try { window.focus(); } catch (_) { /* demonstração */ }
@@ -114,6 +117,7 @@ export function fechar(motivo = 'acao') {
       atual = null;
       a.el.remove();
       document.body.classList.remove('aberta');
+      ultimaForma = '';
       superficie({ acao: 'fechar' });
     } else a.el.remove();
   }, 110);
@@ -149,11 +153,22 @@ function observar(el) {
 function pararObservar() { if (obs) { obs.disconnect(); obs = null; } }
 function medirEAjustar() {
   if (!atual || atual.saindo) return;
-  const r = atual.el.getBoundingClientRect();
-  const largura = Math.ceil(r.width), altura = Math.ceil(r.height);
+  const el = atual.el, r = el.getBoundingClientRect();
+  const largura = Math.max(el.offsetWidth, Math.ceil(r.width)), altura = Math.max(el.offsetHeight, Math.ceil(r.height));
   if (largura === atual.largura && altura === atual.altura) return;
   atual.largura = largura; atual.altura = altura;
   superficie({ acao: 'ajustar', largura, altura });
+  enviarForma();
+}
+/** Pop-ups feitos de peças soltas (a central): o vidro só embaixo das peças. Os outros: a janela inteira. */
+let ultimaForma = '';
+function enviarForma() {
+  if (!atual) return;
+  const rets = atual.inst.forma ? atual.inst.forma() : null;
+  const chave = JSON.stringify(rets);
+  if (chave === ultimaForma) return;
+  ultimaForma = chave;
+  superficie({ acao: 'forma', parte: 'camada', retangulos: rets });
 }
 
 // ====================================================================== pedidos: canal (barra), comandos (teclado)
@@ -189,6 +204,11 @@ export function comando(c) {
     if (atual && atual.popup === k) return fechar('pedido');
     return abrir({ popup: k, origem: k, ...ancoraDe(k), alinhar: 'fim' });
   }
+  if (k === 'alternador' || k === 'alternador_voltar') {
+    // Alt+Tab: abre já no próximo (ou no anterior, com Shift); com ele aberto, cada Alt+Tab anda um
+    if (atual && atual.popup === 'alternador') return atual.inst.andar && atual.inst.andar(k === 'alternador' ? 1 : -1);
+    return abrir({ popup: 'alternador', origem: 'alternador', lado: 'centro', dados: { passo: k === 'alternador' ? 1 : -1, alt: c.alt !== false } });
+  }
   if (k === 'visao_tarefas') {
     if (atual && atual.popup === 'visao_tarefas') return fechar('pedido');
     return abrir({ popup: 'visao_tarefas', origem: 'visao', lado: 'centro', dados: {} });
@@ -214,6 +234,7 @@ document.addEventListener('keydown', (e) => {
   if (atual.inst.tecla && atual.inst.tecla(e)) return;
   if (e.key === 'Escape') { e.preventDefault(); fechar('esc'); }
 });
+document.addEventListener('keyup', (e) => { if (atual && atual.inst.soltou) atual.inst.soltou(e); });
 document.addEventListener('pointerenter', () => { ponteiroDentro = true; }, true);
 document.documentElement.addEventListener('pointerenter', () => { ponteiroDentro = true; });
 document.documentElement.addEventListener('pointerleave', () => {
@@ -229,7 +250,7 @@ document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, 
 // ====================================================================== início
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); });
 // estilo macOS: ícones coloridos e vidro claro nos pop-ups
-const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; document.documentElement.dataset.tema = p.tema; };
+const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; document.documentElement.dataset.tema = p.tema; aplicarVidro(p); };
 store.assinar('prefs', aplicarEstilo);
 aplicarEstilo(store.dados);
 iniciarEstado({ aoComando: comando }).then(() => {

@@ -50,6 +50,29 @@ O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:
 2. `POST /api/os/superficie {acao:"forma", parte, retangulos:[{x,y,largura,altura,raio}], escondida}` → aplicar XShape
    (cliques fora das cápsulas passam para o app de baixo) e o picom faz `blur-background` (dual_kawase) e o fade.
 
+## Vidro líquido ("Liquid Glass")
+
+- Módulo `web/js/29_vidro_liquido.js` (`window.VidroLiquido`, também entra no `athena.js` das Configurações) e
+  `web/css/29_vidro_liquido.css` (luz nas bordas: `.lg`, `.lg-aro`, `.lg-toque`). Estilos do shell em `css/liquido.css`.
+- A lente: para cada tamanho/raio, um mapa de deslocamento (SDF do retângulo arredondado → normal da borda × perfil;
+  R = x, G = y, amostra para dentro) num `<filter>` com 3 `feDisplacementMap` (R/G/B com forças um pouco diferentes =
+  separação das cores na borda). Usado como `backdrop-filter: url(#lg-…) blur() saturate() brightness()`.
+  Mapas e filtros em cache por tamanho. Só o Chromium desenha filtro SVG no backdrop; nos outros fica só desfoque + brilho.
+- Prefs: `vidro` translucido|tonalizado (tom do vidro), `liquido` true|false (refração; desligar em PC fraco),
+  `tema` claro|escuro|auto (auto = escuro das 18 h às 6 h; a escolha fica em `tema_escolhido`).
+- Pop-ups de peças soltas (a central): `inst.forma()` devolve os retângulos das peças (relativos ao pop-up); a camada manda
+  em `superficie({acao:"abrir", …, forma})` e `superficie({acao:"forma", parte:"camada", retangulos})` (null = janela
+  inteira). O sistema deve aplicar XShape com esses retângulos (o picom desenha sombra e desfoque por peça).
+- **Sistema instalado (sem enxergar atrás da janela)**: `barra.html?…&fundo=<url do papel de parede>&x=&y=&tw=&th=`
+  → a barra desenha o próprio papel de parede alinhado com a tela e passa a lente nele (`VidroLiquido.espelho`, filtro
+  normal, funciona no WebKitGTK). Como os apps não entram embaixo da barra (struts), atrás dela sempre está o fundo.
+  Testado na demonstração com `demo.html?espelho=1` (fica igual ao backdrop). A camada (pop-ups sobre janelas) continua
+  com o desfoque do picom + a luz das bordas.
+- Alt+Tab: comando `alternador` (Alt+Shift+Tab: `alternador_voltar`); cada Alt+Tab com ele aberto anda um; soltar o Alt
+  vai para a janela. `{"comando":"alternador","alt":false}` quando aberto sem o Alt (ex.: botão).
+- Central: ações novas `midia_alternar|midia_anterior|midia_proxima` (MPRIS/playerctl) e `captura_tela`;
+  `status.midia = {tem, tocando, titulo, artista, app, cor}`.
+
 ## O que o backend precisa fazer
 
 1. **Janelas do Chrome** (`--app`, mesmo perfil, mesma origem):

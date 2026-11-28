@@ -1,0 +1,212 @@
+/* Athena Shell · vidro líquido (por cima de barra.css e camada.css). Só vale onde há transparência (html.vidro):
+   a página pinta o tom bem leve e a luz nas bordas; a lente/desfoque vem de quem está atrás (página-mãe na demonstração,
+   compositor no sistema). Sem transparência, tudo continua como antes. */
+
+html.vidro {
+  --lg-pp: rgba(248, 250, 253, .6);
+  --lg-gota: rgba(255, 255, 255, .34);
+  --lg-gota-forte: rgba(255, 255, 255, .5);
+  --lg-texto-sombra: 0 1px 1px rgba(255, 255, 255, .45);
+}
+html.vidro[data-tema="escuro"] {
+  --lg-pp: rgba(16, 22, 30, .55);
+  --lg-gota: rgba(255, 255, 255, .13);
+  --lg-gota-forte: rgba(255, 255, 255, .22);
+  --lg-texto-sombra: 0 1px 2px rgba(0, 0, 0, .45);
+}
+html.vidro[data-vidro="tonalizado"] { --lg-pp: rgba(250, 252, 255, .84); }
+html.vidro[data-vidro="tonalizado"][data-tema="escuro"] { --lg-pp: rgba(18, 24, 32, .8); }
+
+/* a "gota": o realce de vidro por trás de um item (passar o mouse, item ativo, escolhido) */
+html.vidro .lg-gota-base,
+html.vidro .ab .app:hover, html.vidro .ab .app.pressionado, html.vidro .ab .app.ativo,
+html.vidro .ab .bj:hover, html.vidro .ab .bj.pressionado, html.vidro .ab-bt:hover,
+html.vidro .topo .bj:hover, html.vidro .topo .bj.pressionado, html.vidro .tp-app:hover, html.vidro .tp-app.pressionado, html.vidro .topo .ini:hover, html.vidro .topo .ini.pressionado {
+  background: var(--lg-gota);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), inset 1px 1.25px 0 -.5px rgba(255, 255, 255, .8), inset -1px -1px 0 -.5px rgba(255, 255, 255, .3);
+}
+html.vidro .ab .app.ativo { background: var(--lg-gota-forte); }
+
+/* =============================================================== estilo Athena: cápsulas de vidro líquido */
+html.vidro .ab-cap {
+  border-radius: calc(var(--h) * .44);
+  background: var(--lg-tom);
+  box-shadow: var(--lg-borda), var(--lg-sombra);
+}
+html.vidro[data-tema="claro"] .ab-cap { box-shadow: var(--lg-borda), 0 0 0 .5px rgba(16, 32, 48, .06), var(--lg-sombra); }
+/* no lugar dos cantos de HUD, o anel de luz do vidro */
+html.vidro .ab-cap::before { display: none; }
+html.vidro .ab-cap::after {
+  inset: 0; width: auto; height: auto; border: 0; border-radius: inherit; padding: 1px;
+  background: conic-gradient(from 300deg, var(--lg-aro-forte), rgba(255, 255, 255, .1) 12%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, .05) 42%, var(--lg-aro-fraco) 50%, rgba(255, 255, 255, .05) 58%, rgba(255, 255, 255, .03) 72%, rgba(255, 255, 255, .1) 88%, var(--lg-aro-forte));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html.vidro .ab .app { border-radius: calc((var(--h) - 8px) * .34); }
+html.vidro .ab-busca { border-radius: 99px; background: var(--lg-gota); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3), inset 1px 1px 0 -.5px rgba(255, 255, 255, .7); color: var(--texto-2); }
+html.vidro .ab-busca:hover, html.vidro .ab-busca.pressionado { background: var(--lg-gota-forte); color: var(--texto); }
+html.vidro .ab .bj, html.vidro .ab-bt { border-radius: 99px; }
+html.vidro .ab .bj-relogio { border-radius: 14px; }
+/* a esfera vira uma gota de vidro com a Athena dentro */
+html.vidro .ab-orbe {
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 62%),
+    var(--lg-tom);
+  box-shadow: var(--lg-borda), inset 0 0 22px color-mix(in srgb, var(--accent) 22%, transparent), var(--lg-sombra);
+}
+html.vidro[data-tema="claro"] .ab-orbe { color: var(--accent-texto); box-shadow: var(--lg-borda), inset 0 0 22px color-mix(in srgb, var(--accent) 26%, transparent), 0 0 0 .5px rgba(16, 32, 48, .08), var(--lg-sombra); }
+html.vidro .ab-orbe::before {
+  content: ''; position: absolute; left: 18%; top: 7%; width: 64%; height: 30%; border-radius: 50%; pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); opacity: .55;
+}
+html.vidro[data-tema="claro"] .ab-orbe .ic.esfera { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 50%, transparent)); }
+
+/* =============================================================== macOS: barra de cima transparente (como no Tahoe) */
+html.vidro .topo, html.vidro[data-tema="claro"] .topo { background: transparent !important; box-shadow: none; }
+html.vidro .topo { text-shadow: var(--lg-texto-sombra); }
+html.vidro .topo .bj, html.vidro .tp-app, html.vidro .topo .ini { border-radius: 99px; }
+html.vidro .topo .bj .ic { filter: drop-shadow(var(--lg-texto-sombra)); }
+
+/* =============================================================== macOS: doca de vidro líquido */
+html.vidro .dc-trilho::before, html.vidro[data-tema="claro"] .dc-trilho::before {
+  background: var(--lg-tom) !important; border-radius: 22px;
+  box-shadow: var(--lg-borda), var(--lg-sombra) !important;
+}
+html.vidro .dc-trilho::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 22px; padding: 1px; pointer-events: none;
+  background: conic-gradient(from 300deg, var(--lg-aro-forte), rgba(255, 255, 255, .1) 12%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, .05) 42%, var(--lg-aro-fraco) 50%, rgba(255, 255, 255, .05) 58%, rgba(255, 255, 255, .03) 72%, rgba(255, 255, 255, .1) 88%, var(--lg-aro-forte));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html.vidro .dc-fixo:not(:has(.ladrilho)) { background: var(--lg-gota); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), inset 1px 1px 0 -.5px rgba(255, 255, 255, .75); }
+
+/* =============================================================== pop-ups (camada) */
+html.vidro .pp, html.vidro[data-estilo="mac"] .pp, html.vidro[data-tema="claro"] .pp, html.vidro[data-tema="claro"][data-estilo="mac"] .pp {
+  background: var(--lg-pp); border-color: transparent; border-radius: 18px;
+  box-shadow: var(--lg-borda);
+}
+html.vidro .pp[data-popup="menu_iniciar"] { border-radius: 22px; }
+html.vidro .pp[data-popup="visao_tarefas"] { border-radius: 24px; }
+html.vidro .pp[data-popup="alternador"] { border-radius: 30px; }
+html.vidro .pp[data-popup="rotulo"] { border-radius: 99px; }
+html.vidro .mn-it:hover, html.vidro .mn-it:focus-visible, html.vidro .mi-app:hover, html.vidro .mi-app:focus-visible,
+html.vidro .mi-rec:hover, html.vidro .mi-linha:hover, html.vidro .lj-cartao:hover, html.vidro .lj-cartao:focus-visible, html.vidro .cal-dia:hover {
+  background: var(--lg-gota);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3), inset 1px 1px 0 -.5px rgba(255, 255, 255, .7);
+}
+html.vidro .mi-busca { border-radius: 99px; background: var(--lg-gota); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), inset 1px 1.25px 0 -.5px rgba(255, 255, 255, .8), inset -1px -1px 0 -.5px rgba(255, 255, 255, .3); }
+
+/* =============================================================== central rápida: peças de vidro soltas */
+.pp[data-popup="central"] { background: transparent !important; box-shadow: none !important; border: 0 !important; overflow: visible; border-radius: 0 !important; }
+.ct-liq { width: auto; padding: 8px; color: var(--texto); }
+/* sombras curtas: entre as peças não pode formar um "painel" escuro */
+.ct-liq .ct-t.lg { box-shadow: var(--lg-borda), 0 4px 10px rgba(0, 14, 36, .12); }
+.ct-liq .ct-bola.on { box-shadow: var(--lg-borda), 0 4px 10px rgba(0, 14, 36, .15); }
+.ct-grade {
+  --c: 66px; --g: 12px;
+  display: grid; grid-template-columns: repeat(4, var(--c)); grid-auto-rows: var(--c); gap: var(--g);
+  grid-template-areas: "wifi wifi midia midia" "bt vpn midia midia" "foco foco ouvir aviao" "tela tela tela tela" "som som som som" "tema calc print energia";
+}
+.ct-t { position: relative; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ct-t.lg { background: var(--lg-tom); }
+/* sem transparência (sistema sem compositor): as peças ficam sólidas e bonitas mesmo assim */
+html:not(.vidro) .ct-t.lg { background: var(--painel-2); box-shadow: inset 0 0 0 1px var(--linha); }
+html:not(.vidro) .pp[data-popup="central"] { background: var(--painel) !important; border-radius: 22px !important; padding: 10px; }
+html.vidro .ct-liq { text-shadow: var(--lg-texto-sombra); }
+.ct-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ct-liq:not(.teclado) .ct-t:focus-visible, .ct-liq:not(.teclado) .ct-trilho:focus-visible { outline: none; }
+
+.ct-bola { border-radius: 50%; display: grid; place-items: center; }
+.ct-bola-ic { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; transition: background-color .22s, color .22s, transform .38s var(--lg-mola); }
+.ct-bola .ct-bola-ic .ic { width: 25px; height: 25px; filter: drop-shadow(var(--lg-texto-sombra)); }
+.ct-pilula { border-radius: 99px; display: flex; align-items: center; gap: 9px; padding: 0 10px 0 11px; }
+.ct-pilula .ct-bola-ic { width: 42px; height: 42px; flex: none; background: var(--lg-gota); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), inset 1px 1px 0 -.5px rgba(255, 255, 255, .7); }
+.ct-pilula .ct-bola-ic .ic { width: 21px; height: 21px; }
+.ct-tx { display: flex; flex-direction: column; min-width: 0; }
+.ct-tx b { font-size: 14.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.ct-tx small { font-size: 12.5px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
+/* ligado: o círculo fica sólido (branco com o ícone na cor de destaque, como no vidro claro da Apple) */
+.ct-t.on .ct-bola-ic { background: #fff; color: color-mix(in srgb, var(--accent) 62%, #062033); box-shadow: 0 2px 8px rgba(0, 20, 50, .18); text-shadow: none; }
+.ct-t.on .ct-bola-ic .ic { filter: none; }
+html[data-tema="claro"] .ct-t.on .ct-bola-ic { background: var(--accent); color: #04121b; }
+.ct-bola.on { box-shadow: var(--lg-borda), var(--lg-sombra); }
+.ct-t.lg-toque:active .ct-bola-ic { transform: scale(.94); }
+.ct-t[data-k="calc"] .ct-bola-ic, .ct-t[data-k="print"] .ct-bola-ic, .ct-t[data-r] .ct-bola-ic { background: none !important; }
+
+/* o que está tocando */
+.ct-midia { border-radius: 26px; display: flex; flex-direction: column; padding: 12px 12px 8px; gap: 2px; }
+.ct-capa { width: 46px; height: 46px; border-radius: 11px; display: grid; place-items: center; color: #fff; margin-bottom: 6px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--capa) 70%, #fff), var(--capa) 55%, color-mix(in srgb, var(--capa) 60%, #000));
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .4), 0 4px 12px color-mix(in srgb, var(--capa) 35%, transparent); transition: transform .4s var(--lg-mola); }
+.ct-midia.tocando .ct-capa { transform: scale(1.04); }
+.ct-capa .ic { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.ct-midia.vazia .ct-capa { background: var(--lg-gota); color: var(--texto-2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); }
+.ct-mtx { display: flex; flex-direction: column; min-width: 0; }
+.ct-mtx b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-mtx small { font-size: 12px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-mbts { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+.ct-mbts button { width: 34px; height: 30px; display: grid; place-items: center; border-radius: 99px; color: inherit; transition: background-color .15s, transform .3s var(--lg-mola); }
+.ct-mbts button:hover:not(:disabled) { background: var(--lg-gota); }
+.ct-mbts button:active:not(:disabled) { transform: scale(.88); }
+.ct-mbts button:disabled { opacity: .35; }
+.ct-mbts .ic { width: 18px; height: 18px; filter: drop-shadow(var(--lg-texto-sombra)); }
+.ct-mbts .ct-play .ic { width: 22px; height: 22px; }
+
+/* tela e som */
+.ct-liq .ct-faixa { height: auto; border-radius: 22px; padding: 10px 14px 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.ct-liq .ct-faixa.sem { opacity: .5; pointer-events: none; }
+.ct-ft { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+.ct-ft .ct-val { font: 500 12.5px var(--mono); font-style: normal; color: var(--texto-2); opacity: 0; transition: opacity .2s; }
+.ct-faixa:hover .ct-val, .ct-faixa.arrastando .ct-val { opacity: 1; }
+.ct-linha { display: flex; align-items: center; gap: 9px; }
+.ct-liq .ct-fic { width: 22px; height: 22px; border-radius: 50%; color: inherit; display: grid; place-items: center; flex: none; }
+.ct-liq .ct-fic .ic { width: 16px; height: 16px; filter: drop-shadow(var(--lg-texto-sombra)); }
+.ct-faixa[data-f="brilho"] .ct-linha > .ct-fic:first-child .ic { width: 12px; height: 12px; }
+.ct-faixa[data-f="brilho"] .ct-linha > .ct-fic:last-child .ic { width: 18px; height: 18px; }
+.ct-liq button.ct-fic:hover { background: var(--lg-gota); }
+.ct-liq .ct-trilho { position: relative; flex: 1; width: auto; height: 22px; cursor: pointer; touch-action: none; }
+.ct-liq .ct-trilho::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 10px; border-radius: 99px;
+  background: rgba(0, 18, 40, .16); box-shadow: inset 0 1px 2px rgba(0, 10, 30, .18), inset 0 0 0 .5px rgba(255, 255, 255, .25); transition: transform .3s var(--lg-mola); }
+html[data-tema="escuro"] .ct-liq .ct-trilho::before { background: rgba(0, 0, 0, .3); }
+.ct-liq .ct-cheio { position: absolute; left: 0; right: 0; top: 6px; height: 10px; border-radius: 99px; background: #fff; transform-origin: 0 50%;
+  box-shadow: 0 0 10px rgba(255, 255, 255, .45); transition: none; }
+html[data-tema="claro"] .ct-liq .ct-cheio { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent); }
+/* arrastando: o trilho "incha" um pouco (o vidro reage ao dedo) */
+.ct-faixa.arrastando .ct-trilho::before, .ct-faixa.arrastando .ct-cheio { transform-origin: 0 50%; }
+.ct-faixa.arrastando .ct-trilho::before { transform: scaleY(1.4); }
+.ct-faixa.arrastando .ct-cheio { scale: 1 1.4; }
+.ct-liq .ct-trilho:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 99px; }
+
+/* rodapé: bateria e Configurações (como o "Editar controles") */
+.ct-rod2 { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+.ct-bat.lg { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 11px; border-radius: 99px; font-size: 13px; }
+.ct-bat .ic { width: 18px; height: 18px; }
+.ct-bat b { font: 600 13px var(--mono); }
+.ct-bat small { color: var(--texto-2); font-size: 12px; }
+.ct-editar { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 15px 0 12px; border-radius: 99px; font-size: 13.5px; font-weight: 700; }
+.ct-editar .ic { width: 16px; height: 16px; }
+.ct-liq .ct-fly { position: absolute; left: 0; top: 0; z-index: 20; transform-origin: 100% 100%; }
+.ct-liq .ct-fly > div { border-radius: 16px; }
+
+/* =============================================================== alternador de janelas (Alt+Tab) */
+.alt { padding: 14px 14px 12px; outline: none; }
+.alt-lista { display: flex; gap: 8px; }
+.alt-it { position: relative; width: 96px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0 0; color: var(--texto); }
+.alt-gota { position: absolute; left: 4px; right: 4px; top: 4px; height: 88px; border-radius: 24px; opacity: 0; transform: scale(.86);
+  background: var(--lg-gota-forte, rgba(255, 255, 255, .3));
+  box-shadow: inset 0 0 0 .75px rgba(255, 255, 255, .45), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .9), inset -1px -1px 0 -.5px rgba(255, 255, 255, .4), 0 8px 22px rgba(0, 10, 30, .18);
+  transition: opacity .18s, transform .34s var(--lg-mola); }
+.alt-it.on .alt-gota { opacity: 1; transform: none; }
+.alt-it .icq { --tam: 64px; position: relative; transition: transform .34s var(--lg-mola); filter: drop-shadow(0 6px 10px rgba(0, 10, 30, .25)); }
+.alt-it .icq:not(.cor):not(.img) { background: var(--lg-gota); border-radius: 16px; }
+.alt-it.on .icq { transform: scale(1.06); }
+.alt-it.min .icq { opacity: .6; }
+.alt-nome { position: relative; max-width: 92px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(-3px); transition: opacity .15s, transform .25s var(--lg-mola); text-shadow: var(--lg-texto-sombra); }
+.alt-it.on .alt-nome { opacity: 1; transform: none; }
+.alt-vazio { padding: 18px 26px; font-weight: 600; color: var(--texto-2); }
+html.vidro .bj-relogio small { color: var(--texto-2); }
+/* cabeçalhos fixos dentro dos pop-ups: sem faixa de cor, só desfocam o que rola por baixo */
+html.vidro .mi-cab-todos, html.vidro .mi-letra, html.vidro .mi-cats, html.vidro[data-tema="claro"] .mi-cab-todos, html.vidro[data-tema="claro"] .mi-letra, html.vidro[data-tema="claro"] .mi-cats { background: transparent; }
+html.vidro .mi-cat[aria-selected="true"] { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5), inset 1px 1.25px 0 -.5px rgba(255, 255, 255, .8); }
+html.vidro .mi-rodape, html.vidro .ct-rod, html.vidro .cal-rod, html.vidro[data-tema="claro"] .mi-rodape, html.vidro[data-tema="claro"] .cal-rod { background: rgba(255, 255, 255, .06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+html.vidro[data-tema="claro"] .mi-rodape, html.vidro[data-tema="claro"] .cal-rod { background: rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }

@@ -130,8 +130,10 @@ export function ativarArrasto(container, op) {
 
   async function soltar(e, cancelar = false) {
     if (!s || (e && e.pointerId !== s.pid)) return;
-    const sess = s; s = null;
+    // o último movimento pode não ter sido desenhado ainda (PC ocupado): calcula o lugar com a posição de soltar
     if (quadro) { cancelAnimationFrame(quadro); quadro = 0; }
+    if (s.ativo && !cancelar && e && typeof e.clientX === 'number') { s.x = e.clientX; s.y = e.clientY; pintar(); }
+    const sess = s; s = null;
     if (!sess.ativo) return;
     engolirClique(sess.el);
     const { el, lista, ret, ini } = sess;

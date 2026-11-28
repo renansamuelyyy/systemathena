@@ -203,7 +203,7 @@ export class Simulador {
     this.aoPrefs = null;
     this.aoMudar = null;          // a demonstração redesenha as janelas falsas
     this.aoAcao = null;           // a demonstração mostra a prévia da área de trabalho etc.
-    this.prefs = { estilo: 'athena', tema: 'claro', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+    this.prefs = { estilo: 'athena', tema: 'claro', vidro: 'translucido', liquido: true, icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
     this.status = {
       wifi: { ligado: true, conectado: true, rede: 'Casa_5G', sinal: 3 }, bluetooth: { ligado: true, conectados: 1 },
       volume: { nivel: 62, mudo: false }, brilho: { nivel: 80, disponivel: true },
@@ -211,6 +211,7 @@ export class Simulador {
       vpn: { ativa: false, local: 'Brasil' }, nao_perturbe: false, notificacoes: 3, teclado: 'BR',
       athena: { falando: false, ouvindo: false, modo: 'bom' }, acento: '#4fd8ff', usuario: { nome: 'Renan' }, hora_rede: true,
       clima: { temp: 28, condicao: 'parcial', descricao: 'Parcialmente nublado', cidade: 'Recife' },
+      midia: { tem: true, tocando: true, titulo: 'Lofi para estudar', artista: 'Lofi Girl · YouTube', app: 'Navegador', cor: '#e0447c' },
     };
     const A = (k, nome, classe, ex = {}) => appSim('athena:' + k, nome, { origem: 'athena', icone_chave: k, classe_janela: classe, ...ex });
     this.apps = [
@@ -573,6 +574,13 @@ export class Simulador {
       case 'vpn_alternar': s.vpn.ativa = !s.vpn.ativa; break;
       case 'aviao_alternar': { const liga = s.wifi.ligado || s.bluetooth.ligado; s.wifi.ligado = s.wifi.conectado = !liga; s.bluetooth.ligado = !liga; break; }
       case 'ouvir_alternar': s.athena.ouvindo = !s.athena.ouvindo; break;
+      case 'midia_alternar': s.midia.tocando = !s.midia.tocando; break;
+      case 'midia_anterior': case 'midia_proxima': {
+        const fx = [['Lofi para estudar', 'Lofi Girl · YouTube', '#e0447c'], ['Noite em Recife', 'Chillhop · Spotify', '#2f7fe0'], ['Chuva e café', 'Ambient · YouTube', '#0e9f8e']];
+        const i = (fx.findIndex(x => x[0] === s.midia.titulo) + (acao === 'midia_proxima' ? 1 : fx.length - 1)) % fx.length;
+        Object.assign(s.midia, { titulo: fx[i][0], artista: fx[i][1], cor: fx[i][2], tocando: true }); break;
+      }
+      case 'captura_tela': break;
       case 'mostrar_area_trabalho':
         if (valor === 'previa' || valor === 'fim_previa') break;
         if (this.janelas.some(j => !j.minimizada)) { this._areaAntes = this.janelas.filter(j => !j.minimizada).map(j => j.id); for (const j of this.janelas) { j.minimizada = true; j.ativa = false; } }

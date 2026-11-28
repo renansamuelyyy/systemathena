@@ -85,6 +85,7 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     ok(nomeBonito('tor-browser-linux-x86_64-14.0') === 'Tor Browser' && nomeBonito('Obsidian-1.7.7.AppImage') === 'Obsidian', 'nome bonito dos baixados');
     // e na barra de verdade: o Firefox minimizado continua com o indicador de aberto
     const doc = F[parteApps()].contentDocument;
+    await ate(() => doc.querySelector('.app[data-id="athena:navegador"].aberto') && doc.querySelector('.app[data-id="athena:tor"]'));
     const ff = doc.querySelector('.app[data-id="athena:navegador"]');
     ok(ff && ff.classList.contains('aberto'), 'Navegador (uma janela minimizada) aparece aberto na barra');
     const tor = doc.querySelector('.app[data-id="athena:tor"]'), nav = doc.querySelector('.app[data-id="athena:navegador"]');
@@ -276,7 +277,9 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     // grade do Menu Iniciar
     sim.comando('menu_iniciar');
     await ate(() => cam().atual && cam().atual.popup === 'menu_iniciar' && camDoc().querySelector('.mi-app'));
-    await espera(200);
+    // espera a grade parar de mexer (entrada do pop-up e as seções que chegam depois)
+    let antes = '';
+    await ate(async () => { const r = JSON.stringify([...camDoc().querySelectorAll('.mi-app')].slice(0, 3).map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top]; })); const igual = r === antes; antes = r; await espera(80); return igual && !cam().atual.el.classList.contains('entra'); }, 2000);
     const m0 = [...sim.fixados.menu];
     const g0 = camDoc().querySelector(`.mi-app[data-id="${m0[0]}"]`), g2 = camDoc().querySelector(`.mi-app[data-id="${m0[2]}"]`);
     await arrastar(camDoc(), g0, g2.getBoundingClientRect().left - g0.getBoundingClientRect().left, 0);
@@ -437,6 +440,72 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     ok(await ate(() => F.tarefas.contentDocument.documentElement.dataset.tema === 'escuro' && camDoc().documentElement.dataset.tema === 'escuro'), 'tema escuro aplica nas barras e na camada');
     sim.rota('POST', '/api/os/shell/prefs', { tema: 'claro' });
     await espera(200);
+  });
+
+  // ------------------------------------------------------------------ 14. vidro líquido, central nova e Alt+Tab
+  await grupo('14 vidro líquido', async () => {
+    const VL = window.VidroLiquido;
+    ok(VL && VL.suporta, 'o Chromium aceita a lente (filtro SVG no backdrop-filter)');
+    // o mapa: neutro no meio, empurra para dentro nas bordas
+    const img = new Image(); img.src = VL.mapa(200, 80, 40, 20);
+    await new Promise(r => { img.onload = r; img.onerror = r; });
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+    const px = (x, y) => [...g.getImageData(Math.round(x * img.width / 200), Math.round(y * img.height / 80), 1, 1).data];
+    const meio = px(100, 40), dir = px(199, 40), cima = px(100, 1);
+    ok(Math.abs(meio[0] - 128) <= 2 && Math.abs(meio[1] - 128) <= 2, 'meio do vidro: sem deslocamento', meio);
+    ok(dir[0] < 60 && Math.abs(dir[1] - 128) <= 6, 'borda direita: puxa para dentro (x)', dir);
+    ok(cima[1] > 196 && Math.abs(cima[0] - 128) <= 6, 'borda de cima: puxa para dentro (y)', cima);
+    const id = VL.filtro(200, 80, 40, {});
+    const fl = document.getElementById(id);
+    ok(fl && fl.querySelectorAll('feDisplacementMap').length === 3 && fl.querySelector('feImage'), 'filtro com 3 camadas (separação das cores)');
+    ok(VL.filtro(200, 80, 40, {}) === id, 'filtro fica em cache por tamanho');
+    // barra: as cápsulas de vidro usam a lente
+    const vids = [...document.querySelectorAll('#vidros .vidro')];
+    ok(vids.length >= 3 && vids.every(v => /url\(["']?#lg-/.test(v.style.backdropFilter)), 'cápsulas da barra com vidro líquido', vids.length);
+    // central: peças soltas, o vidro só embaixo delas
+    sim.comando('central');
+    ok(await ate(() => cam().atual && cam().atual.popup === 'central'), 'central abre');
+    const pecas = camDoc().querySelectorAll('.ct-t.lg').length;
+    ok(await ate(() => document.querySelectorAll('#vidros-camada .vidro').length === pecas && pecas >= 14), 'um vidro por peça da central', `${pecas} peças / ${document.querySelectorAll('#vidros-camada .vidro').length} vidros`);
+    const redondos = [...document.querySelectorAll('#vidros-camada .vidro')].filter(v => parseFloat(v.style.borderRadius) === parseFloat(v.style.width) / 2 && v.style.width === v.style.height);
+    ok(redondos.length === camDoc().querySelectorAll('.ct-bola').length && redondos.length >= 8, 'botões redondos com vidro redondo', redondos.length);
+    ok(F.camada.classList.contains('pecas'), 'sem a sombra da janela inteira');
+    const wifiAntes = sim.status.wifi.ligado;
+    camDoc().querySelector('[data-k="wifi"]').click();
+    ok(await ate(() => sim.status.wifi.ligado !== wifiAntes), 'Wi-Fi alterna');
+    camDoc().querySelector('[data-k="wifi"]').click();
+    camDoc().querySelector('[data-m="midia_proxima"]').click();
+    ok(await ate(() => /Noite em Recife/.test(camDoc().querySelector('.ct-mtx b').textContent)), 'próxima música');
+    camDoc().querySelector('[data-k="tema"]').click();
+    ok(await ate(() => camDoc().documentElement.dataset.tema === 'escuro' && F.tarefas.contentDocument.documentElement.dataset.tema === 'escuro'), 'botão de modo escuro troca o tema de tudo');
+    sim.rota('POST', '/api/os/shell/prefs', { tema: 'claro' });
+    await fecharTudo();
+    ok(await ate(() => [...document.querySelectorAll('#vidros-camada .vidro')].every(v => v.classList.contains('oculto'))), 'fechar apaga o vidro das peças');
+    // outro pop-up depois da central: volta a ser a janela inteira
+    sim.comando('calendario');
+    ok(await ate(() => cam().atual && cam().atual.popup === 'calendario' && document.querySelectorAll('#vidros-camada .vidro').length === 1 && !F.camada.classList.contains('pecas')), 'pop-up comum: um vidro só');
+    await fecharTudo();
+    // Alt+Tab
+    const ativaAntes = sim.janelas.find(j => j.ativa);
+    sim.comando('alternador', { alt: false });
+    ok(await ate(() => cam().atual && cam().atual.popup === 'alternador'), 'Alt+Tab abre o alternador');
+    const its = () => [...camDoc().querySelectorAll('.alt-it')];
+    ok(its().length === sim.janelas.length && its()[1].classList.contains('on'), 'uma por janela, já na segunda (a anterior)');
+    ok(its()[0].dataset.id === ativaAntes.id, 'a ativa vem primeiro');
+    sim.comando('alternador');
+    ok(await ate(() => its()[2].classList.contains('on')), 'Alt+Tab de novo anda um');
+    tecla(camDoc(), 'Tab', { shiftKey: true });
+    ok(its()[1].classList.contains('on'), 'Shift+Tab volta');
+    const alvo = its()[1].dataset.id;
+    tecla(camDoc(), 'Enter');
+    ok(await ate(() => !cam().atual && sim.janelas.find(j => j.id === alvo).ativa), 'Enter vai para a janela escolhida');
+    // vidro tonalizado e refração desligada
+    sim.rota('POST', '/api/os/shell/prefs', { vidro: 'tonalizado', liquido: false });
+    ok(await ate(() => F.tarefas.contentDocument.documentElement.dataset.vidro === 'tonalizado' && camDoc().documentElement.dataset.vidro === 'tonalizado'), 'vidro tonalizado nas barras e na camada');
+    ok(await ate(() => [...document.querySelectorAll('#vidros .vidro')].every(v => !/url\(/.test(v.style.backdropFilter))), 'refração desligada: só desfoque');
+    sim.rota('POST', '/api/os/shell/prefs', { vidro: 'translucido', liquido: true });
+    ok(await ate(() => [...document.querySelectorAll('#vidros .vidro')].every(v => /url\(["']?#lg-/.test(v.style.backdropFilter))), 'refração volta');
   });
 
   await fecharTudo();

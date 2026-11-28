@@ -26,13 +26,15 @@ from flask import Blueprint, Response, jsonify, request
 PADRAO = {
     "estilo": "athena", "tema": "claro", "icones": None, "vidro": "translucido", "tamanho": "m", "alinhamento": "centro",
     "rotulos": False, "agrupar": True, "doca_ampliar": True, "doca_ocultar": False, "mostrar_busca": True, "segundos_relogio": False,
+    "liquido": True,
 }
 _ESCOLHAS = {
     "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha"),
     "vidro": ("translucido", "tonalizado"), "tamanho": ("p", "m", "g"), "alinhamento": ("centro", "esquerda"),
 }
-_BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio")
-COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar")
+_BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido")
+COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar",
+            "alternador", "alternador_voltar")
 
 _trava = threading.Lock()
 
@@ -267,6 +269,8 @@ def criar_blueprint(guarda=None, versao=lambda: "") -> Blueprint:
         ev = {"comando": c}
         if c == "menu_iniciar_busca" and isinstance(d.get("texto"), str):
             ev["texto"] = d["texto"][:200]
+        if c.startswith("alternador") and d.get("alt") is False:
+            ev["alt"] = False   # aberto sem o Alt apertado (ex.: por um botão): soltar o Alt não confirma
         difusor.emitir("comando", ev)
         return jsonify({"ok": True, "entregue": difusor.assinantes})
 

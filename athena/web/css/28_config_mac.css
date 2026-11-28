@@ -232,3 +232,57 @@
   background: repeating-linear-gradient(90deg, var(--cfg-fr) 0 1px, transparent 1px calc(10% - .1px)) 9px 0 / calc(100% - 18px) 5px no-repeat; padding-top: 9px; }
 #os-cfg .cfg-sl-t .cfg-mono { font-family: Rajdhani, sans-serif; font-weight: 700; }
 #os-cfg .cfg-busca input:focus, #os-cfg .cfg-busca input:focus-visible { outline: none; box-shadow: none; }
+
+/* ---------- vidro líquido (Athena System 2.0): a janela é uma lente sobre a Athena ----------
+   A refração/desfoque vem do 29_vidro_liquido.js (backdrop-filter com o mapa da lente). Aqui: o tom do vidro, a luz
+   nas bordas e os controles que viram gotas de vidro quando o Senhor aperta (só transform/opacity animam). */
+#os-cfg.liq .cfg-fundo { background: rgba(2, 5, 8, .28); }
+#os-cfg.liq .cfg-win { background: rgba(240, 243, 247, .74); box-shadow: var(--lg-borda), 0 30px 80px rgba(8, 20, 36, .34), 0 0 0 .5px rgba(16, 32, 48, .1); }
+#os-cfg.liq.escuro .cfg-win { background: rgba(13, 19, 26, .72); box-shadow: var(--lg-borda), 0 30px 80px rgba(0, 0, 0, .6); }
+#os-cfg.liq.ton .cfg-win { background: rgba(242, 245, 248, .9); }
+#os-cfg.liq.ton.escuro .cfg-win { background: rgba(14, 20, 27, .9); }
+#os-cfg.liq .cfg-win::after {
+  content: ''; position: absolute; inset: 0; z-index: 30; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from 300deg, var(--lg-aro-forte), rgba(255, 255, 255, .1) 12%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, .05) 42%, var(--lg-aro-fraco) 50%, rgba(255, 255, 255, .05) 58%, rgba(255, 255, 255, .03) 72%, rgba(255, 255, 255, .1) 88%, var(--lg-aro-forte));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* a barra lateral: uma placa de vidro mais clara por cima, com a luz nas bordas */
+#os-cfg.liq .cfg-nav { background: rgba(255, 255, 255, .62); box-shadow: var(--lg-borda), 0 6px 20px rgba(16, 32, 48, .08); backdrop-filter: none; }
+#os-cfg.liq.escuro .cfg-nav { background: rgba(255, 255, 255, .06); box-shadow: var(--lg-borda), 0 6px 20px rgba(0, 0, 0, .25); }
+/* o cabeçalho fica fixo e desfoca o que rola por baixo */
+#os-cfg.liq .cfg-cab { background: transparent; }
+#os-cfg.liq .cfg-cab { background: rgba(240, 243, 247, .55); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); margin: 0 -28px 0 -22px; padding-left: 22px; padding-right: 28px; box-shadow: 0 1px 0 rgba(16, 32, 48, .05); }
+#os-cfg.liq.escuro .cfg-cab { background: rgba(13, 19, 26, .5); box-shadow: 0 1px 0 rgba(255, 255, 255, .04); }
+#os-cfg.liq .cfg-hist { box-shadow: var(--lg-borda), 0 1px 3px rgba(16, 32, 48, .1); }
+#os-cfg.liq .cfg-hist { background: rgba(255, 255, 255, .55); box-shadow: var(--lg-borda); }
+#os-cfg.liq.escuro .cfg-hist { background: rgba(255, 255, 255, .08); }
+#os-cfg.liq .cfg-busca { background: rgba(16, 32, 48, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .6), inset 0 1px 2px rgba(16, 32, 48, .06); }
+#os-cfg.liq.escuro .cfg-busca { background: rgba(0, 0, 0, .2); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+/* item escolhido da barra lateral: uma gota de vidro na cor de destaque */
+#os-cfg.liq .cfg-nav-i.on { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5), inset 1px 1.5px 0 -.5px rgba(255, 255, 255, .85), inset -1px -1px 0 -.5px rgba(255, 255, 255, .35), 0 3px 10px color-mix(in srgb, var(--cfg-ac) 35%, transparent); }
+#os-cfg.liq .cfg-grupo, #os-cfg.liq .cfg-ban { background: color-mix(in srgb, var(--cfg-card) 88%, transparent); }
+
+/* chave: a bolinha vira uma lente de vidro enquanto o dedo está nela (estica, fica transparente, brilha na borda) */
+#os-cfg .cfg-tog i { background: transparent !important; box-shadow: none; }
+#os-cfg .cfg-tog i::before, #os-cfg .cfg-tog i::after { content: ''; position: absolute; inset: 0; border-radius: inherit; transition: opacity .2s; }
+#os-cfg .cfg-tog i::before { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25), 0 0 0 .5px rgba(0, 0, 0, .06); }
+#os-cfg .cfg-tog i::after { opacity: 0; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), rgba(255, 255, 255, .12) 60%, rgba(255, 255, 255, .25));
+  box-shadow: inset 0 0 0 .75px rgba(255, 255, 255, .85), inset 1px 1.5px 0 -.5px #fff, 0 3px 10px rgba(0, 20, 50, .25); }
+#os-cfg .cfg-tog i { transition: transform .42s var(--lg-mola); transform-origin: 50% 50%; }
+#os-cfg .cfg-tog:active:not(:disabled) i { transform: scale(1.45, 1.25); transition-duration: .18s; }
+#os-cfg .cfg-tog.on:active:not(:disabled) i { transform: translateX(16px) scale(1.45, 1.25); }
+#os-cfg .cfg-tog:active:not(:disabled) i::before { opacity: 0; }
+#os-cfg .cfg-tog:active:not(:disabled) i::after { opacity: 1; }
+/* deslizante: o botão vira lente ao arrastar */
+#os-cfg input[type=range]::-webkit-slider-thumb { transition: transform .4s var(--lg-mola); }
+#os-cfg input[type=range]:active::-webkit-slider-thumb { transform: scale(1.5, 1.3); transition-duration: .16s;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .75), rgba(255, 255, 255, .15) 62%, rgba(255, 255, 255, .3));
+  box-shadow: inset 0 0 0 .75px rgba(255, 255, 255, .9), 0 3px 10px rgba(0, 20, 50, .28); }
+/* controle segmentado: o escolhido é uma gota com luz */
+#os-cfg .cfg-seg button.on { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5), inset 1px 1.25px 0 -.5px rgba(255, 255, 255, .8), 0 2px 6px color-mix(in srgb, var(--cfg-ac) 30%, transparent); }
+#os-cfg .cfg-seg button { transition: transform .35s var(--lg-mola); }
+#os-cfg .cfg-seg button:active { transform: scale(.96); }
+#os-cfg .cfg-bt { transition: transform .35s var(--lg-mola); }
+#os-cfg .cfg-bt:active:not(:disabled) { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { #os-cfg .cfg-tog i, #os-cfg .cfg-bt, #os-cfg .cfg-seg button { transition: none; } }

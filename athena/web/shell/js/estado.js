@@ -39,7 +39,7 @@ export function criarStore(inicial = {}) {
   };
 }
 
-export const PREFS_PADRAO = { estilo: 'athena', tema: 'claro', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+export const PREFS_PADRAO = { estilo: 'athena', tema: 'claro', vidro: 'translucido', liquido: true, icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
 
 export const store = criarStore({
   apps: [], fixados: { barra: [], menu: [] }, recentes: [], versaoApps: 0,
@@ -194,7 +194,12 @@ export async function recarregarAmbiente() { aplicarAmbiente(await api('/api/os/
 export function normalizarPrefs(p) {
   const r = { ...PREFS_PADRAO, ...p };
   if (r.estilo !== 'mac') r.estilo = 'athena';
+  // "auto": claro de dia, escuro à noite (das 18 h às 6 h). A escolha fica em tema_escolhido.
+  r.tema_escolhido = ['auto', 'escuro', 'claro'].includes(r.tema) ? r.tema : 'claro';
+  if (r.tema === 'auto') { const h = new Date().getHours(); r.tema = h >= 18 || h < 6 ? 'escuro' : 'claro'; }
   if (r.tema !== 'escuro') r.tema = 'claro';
+  if (r.vidro !== 'tonalizado') r.vidro = 'translucido';
+  r.liquido = r.liquido !== false;
   return r;
 }
 export async function recarregarPrefs() {
@@ -261,4 +266,11 @@ export const appPorId = (id) => store.get('apps').find(a => a.id === id) || null
 export function janelasDe(app_id) {
   const it = itensAtuais().find(i => i.id === app_id);
   return it ? it.janelas : [];
+}
+
+/** Vidro na página: tom (translúcido/tonalizado) e a refração do vidro líquido (pode ser desligada em PCs fracos). */
+export function aplicarVidro(p) {
+  const h = document.documentElement;
+  h.dataset.vidro = p.vidro || 'translucido';
+  h.classList.toggle('lg-sem-refracao', p.liquido === false);
 }

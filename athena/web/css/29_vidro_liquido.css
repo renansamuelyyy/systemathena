@@ -1,0 +1,54 @@
+/* ---------- Athena System · Vidro líquido: o brilho do vidro (a refração vem do 29_vidro_liquido.js) ----------
+   Peças:
+   .lg          superfície de vidro: tom bem leve + luz nas bordas (de cima à esquerda forte, de baixo à direita fraca)
+                + sombra macia. O desfoque/refração do que está atrás vem do backdrop (página-mãe, compositor ou JS).
+   .lg-aro      anel de luz em degradê (curvo, como reflexo no vidro grosso) — usa ::after
+   .lg-toque    aperta com mola (só transform) e acende um brilho por dentro
+   Variáveis: --lg-tom (cor do vidro), --lg-aro-forte, --lg-aro-fraco, --lg-sombra
+   Tudo que anima é transform/opacity. */
+:root {
+  --lg-tom: rgba(255, 255, 255, .34);
+  --lg-tom-forte: rgba(255, 255, 255, .5);
+  --lg-aro-forte: rgba(255, 255, 255, .85);
+  --lg-aro-fraco: rgba(255, 255, 255, .32);
+  --lg-linha: rgba(255, 255, 255, .22);
+  --lg-sombra: 0 10px 30px rgba(4, 16, 40, .18), 0 2px 6px rgba(4, 16, 40, .1);
+  --lg-mola: cubic-bezier(.34, 1.56, .64, 1);
+  --lg-borda:
+    inset 0 0 0 .75px var(--lg-linha),
+    inset 1.25px 1.5px 0 -.5px var(--lg-aro-forte),
+    inset -1px -1.25px 0 -.5px var(--lg-aro-fraco),
+    inset 0 0 18px rgba(255, 255, 255, .07);
+}
+/* escuro: o vidro escurece um pouco o que está atrás e a luz fica mais contida */
+html[data-tema="escuro"], #os-cfg.escuro {
+  --lg-tom: rgba(28, 36, 48, .2);
+  --lg-tom-forte: rgba(22, 30, 40, .6);
+  --lg-aro-forte: rgba(255, 255, 255, .6);
+  --lg-aro-fraco: rgba(255, 255, 255, .2);
+  --lg-linha: rgba(255, 255, 255, .14);
+  --lg-sombra: 0 12px 34px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .2);
+}
+/* tonalizado: mais cor de vidro, menos do fundo (lê melhor sobre fundos agitados) */
+html[data-vidro="tonalizado"] { --lg-tom: rgba(250, 252, 255, .64); }
+html[data-vidro="tonalizado"][data-tema="escuro"] { --lg-tom: rgba(20, 27, 36, .6); }
+
+.lg { background: var(--lg-tom); box-shadow: var(--lg-borda), var(--lg-sombra); }
+.lg-aro { position: relative; }
+.lg-aro::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: conic-gradient(from 300deg, var(--lg-aro-forte), rgba(255, 255, 255, .1) 12%, rgba(255, 255, 255, .03) 30%, rgba(255, 255, 255, .05) 42%, var(--lg-aro-fraco) 50%, rgba(255, 255, 255, .05) 58%, rgba(255, 255, 255, .03) 72%, rgba(255, 255, 255, .1) 88%, var(--lg-aro-forte));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* toque: o vidro "estica" com mola e acende por dentro (Liquid Glass reage ao dedo) */
+.lg-toque { transition: transform .38s var(--lg-mola); }
+.lg-toque:active { transform: scale(1.06); transition-duration: .16s; }
+.lg-toque::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 70%);
+  opacity: 0; transition: opacity .3s;
+}
+.lg-toque:hover::before { opacity: .5; }
+.lg-toque:active::before { opacity: 1; transition-duration: .1s; }
+@media (prefers-reduced-motion: reduce) { .lg-toque, .lg-toque:active { transition: none; transform: none; } }

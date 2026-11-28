@@ -190,6 +190,14 @@ const Cfg = (() => {
     const h = new Date().getHours();
     const escuro = p.tema === 'escuro' || (p.tema === 'auto' && (h < 6 || h >= 18));
     raiz.classList.toggle('escuro', escuro); raiz.classList.toggle('claro', !escuro);
+    // vidro líquido: a janela vira uma lente sobre a Athena (refração nas bordas, desfoque no meio).
+    // Desliga no modo leve e quando o Senhor desliga a refração.
+    const liq = p.liquido !== false && !document.body.classList.contains('lite') && typeof VidroLiquido !== 'undefined';
+    raiz.classList.toggle('liq', liq);
+    raiz.classList.toggle('ton', p.vidro === 'tonalizado');
+    const win = $('.cfg-win', raiz);
+    if (liq) VidroLiquido.aplicar(win, { desfoque: p.vidro === 'tonalizado' ? 34 : 22, saturacao: 1.5, brilho: escuro ? 0.92 : 1.03, borda: 34, forca: 44, cromatica: 0.08 });
+    else if (typeof VidroLiquido !== 'undefined' && VidroLiquido._ligados.has(win)) VidroLiquido._ligados.get(win).soltar();
   }
   async function usuario() {
     if (P.usuario) return;
@@ -787,6 +795,7 @@ const Cfg = (() => {
           <span class="cfg-escs">${escolha('tema', 'auto', tema, 'Automático', janelinha('auto'))}${escolha('tema', 'claro', tema, 'Tom claro', janelinha('claro'))}${escolha('tema', 'escuro', tema, 'Tom escuro', janelinha('escuro'))}</span></div></div>
         <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Vidro</b><small>como a barra, a doca e os menus aparecem por cima do fundo</small></span>
           <span class="cfg-escs">${escolha('vidro', 'translucido', vidro, 'Translúcido', '<span class="cfg-mini-vidro"><i></i></span>')}${escolha('vidro', 'tonalizado', vidro, 'Tonalizado', '<span class="cfg-mini-vidro ton"><i></i></span>')}</span></div></div>
+        <div class="cfg-l"><div class="cfg-l-cab"><span class="cfg-tx"><b>Vidro líquido</b><small>o vidro entorta e separa as cores nas bordas, como uma lente (desligue em PCs mais fracos)</small></span>${tog('ap-liq', sp.liquido !== false, 'Vidro líquido')}</div></div>
         <div class="cfg-l"><div class="cfg-l-cab alto"><span class="cfg-tx"><b>Cor de destaque</b><small>a cor do modo Bom (o Evil e o Médio têm as cores deles)</small></span>
           <span class="cfg-pontos">${CORES.map(c => `<button type="button" class="cfg-ponto${c === acc ? ' on' : ''}" data-cor="${c}" style="--c:${c}" aria-label="${NOMES_COR[c] || c}"><i></i><span>${NOMES_COR[c] || ''}</span></button>`).join('')}
             <label class="cfg-ponto livre${corLivre ? ' on' : ''}" style="--c:${corLivre ? acc : '#7c8794'}" title="Outra cor (sem amarelo, Senhor 😉)"><i></i><span>Outra</span><input type="color" class="cfg-corin" value="${h(acc)}" aria-label="Escolher outra cor"></label></span></div></div>
@@ -866,7 +875,8 @@ const Cfg = (() => {
         }
       });
       togs(box, {
-        leve: (on) => { setLite(on); try { localStorage.setItem('athena_lite_auto', '0'); } catch (_) {} pinta(); salvo(); },
+        'ap-liq': async (on) => { const r = await api('/api/os/shell/prefs', { liquido: on }); if (r && r.ok !== false) { await aplicaTema(r); pinta(); salvo(); } else avisa((r && r.erro) || 'Não consegui salvar.', true); },
+        leve: (on) => { setLite(on); aplicaTema(P.shell); try { localStorage.setItem('athena_lite_auto', '0'); } catch (_) {} pinta(); salvo(); },
         bloq: async (on) => { await api('/api/os/opcoes', { bloquear_descanso: on }); if (AthenaOS.estado) AthenaOS.estado.bloquear_descanso = on; pinta(); salvo(); },
         efe: async (on) => {
           if (AthenaOS.estado) AthenaOS.estado.efeitos = on;
