@@ -27,6 +27,11 @@
   --perigo: #ff5b6e;
   --tor: #7D4698;
   --tor-claro: #a46cc4;
+  --accent-texto: var(--accent);        /* acento usado em texto e ícones de linha (no tema claro fica mais escuro) */
+  --hov-1: rgba(255, 255, 255, .04);
+  --hov-2: rgba(255, 255, 255, .06);
+  --hov-3: rgba(255, 255, 255, .08);
+  --ok-texto: var(--ok);
   --fonte: 'Rajdhani', sans-serif;
   --mono: 'Share Tech Mono', monospace;
   --saida: cubic-bezier(.2, .8, .2, 1);
@@ -84,3 +89,30 @@ input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* =============================================================== tema claro (padrão) */
+html[data-tema="claro"] {
+  --bg: #e8eef4;
+  --painel: #f7f9fc;
+  --painel-2: #eef2f7;
+  --painel-3: #e3e9f0;
+  --borda: rgba(16, 32, 48, .1);
+  --borda-forte: rgba(16, 32, 48, .18);
+  --linha: rgba(16, 32, 48, .09);
+  --texto: #0d1924;
+  --texto-2: #34444f;
+  --mudo: #6a7a87;
+  --perigo: #e0434f;
+  --ok-texto: #0d9e63;
+  --accent-texto: color-mix(in srgb, var(--accent) 56%, #06121c);
+  --acc-04: color-mix(in srgb, var(--accent) 7%, transparent);
+  --acc-08: color-mix(in srgb, var(--accent) 13%, transparent);
+  --acc-11: color-mix(in srgb, var(--accent) 17%, transparent);
+  --acc-16: color-mix(in srgb, var(--accent) 24%, transparent);
+  --hov-1: rgba(16, 32, 48, .04);
+  --hov-2: rgba(16, 32, 48, .065);
+  --hov-3: rgba(16, 32, 48, .09);
+  color-scheme: light;
+}
+html[data-tema="claro"] .icq:not(.cor):not(.img):not(.tor) { color: var(--accent-texto); background: color-mix(in srgb, var(--accent) 16%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+html[data-tema="claro"] .icq.tor { color: #6a3290; background: color-mix(in srgb, var(--tor) 16%, #fff); }

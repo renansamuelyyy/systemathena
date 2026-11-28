@@ -4,7 +4,7 @@
 
 import { api, acaoShell } from './ponte.js';
 import { store, normalizar, nomeBonito, TIPO_TXT, haQuanto, appPorId, itensAtuais } from './estado.js';
-import { svg, esc, iconeApp } from './icones.js';
+import { svg, esc, iconeApp, iconeMime } from './icones.js';
 import { ativarArrasto } from './arrastar.js';
 import { montarMenu, itensEnergia, fixar } from './menu_contexto.js';
 
@@ -31,7 +31,60 @@ export const SINONIMOS = [
   [['voz', 'athena', 'assistente', 'falar'], 'voz', 'Voz da Athena'],
   [['armazenamento', 'disco', 'espaco', 'memoria', 'ssd', 'pendrive'], 'armazenamento', 'Armazenamento'],
   [['usuario', 'conta', 'nome', 'foto de perfil'], 'conta', 'Sua conta'],
+  [['sobre', 'informacoes', 'versao do sistema'], 'sobre', 'Sobre este sistema'],
 ];
+// Categorias do lançador. As do sistema vêm do .desktop (XDG); as embutidas da Athena, deste mapa.
+export const CATEGORIAS = [
+  ['todos', 'Todos os aplicativos'], ['escritorio', 'Escritório'], ['graficos', 'Gráficos'], ['internet', 'Internet'],
+  ['jogos', 'Jogos'], ['multimidia', 'Multimídia'], ['desenvolvimento', 'Desenvolvimento'], ['educacao', 'Educação'],
+  ['sistema', 'Sistema'], ['utilitarios', 'Utilitários'],
+];
+const XDG = [
+  [/^(Office|Spreadsheet|WordProcessor|Presentation|Calendar|ContactManagement|Finance)$/, 'escritorio'],
+  [/^(Graphics|Photography|2DGraphics|3DGraphics|RasterGraphics|VectorGraphics|Viewer|Scanning)$/, 'graficos'],
+  [/^(Network|WebBrowser|Email|Chat|InstantMessaging|IRCClient|FileTransfer|P2P|RemoteAccess|News|Feed)$/, 'internet'],
+  [/^(Game|ActionGame|AdventureGame|ArcadeGame|BoardGame|CardGame|LogicGame|StrategyGame|Emulator)$/, 'jogos'],
+  [/^(AudioVideo|Audio|Video|Player|Recorder|Music|Midi|Mixer|TV|DiscBurning)$/, 'multimidia'],
+  [/^(Development|IDE|Debugger|WebDevelopment|RevisionControl|GUIDesigner)$/, 'desenvolvimento'],
+  [/^(Education|Science|Math|Astronomy|Languages|Geography)$/, 'educacao'],
+  [/^(System|Settings|Monitor|PackageManager|HardwareSettings|Security|TerminalEmulator|Filesystem|DesktopSettings)$/, 'sistema'],
+  [/^(Utility|Accessories|FileManager|TextEditor|Archiving|Compression|Calculator|Clock|Core)$/, 'utilitarios'],
+];
+const EMBUTIDOS = { navegador: 'internet', tor: 'internet', arquivos: 'utilitarios', terminal: 'sistema', codigo: 'desenvolvimento', notas: 'utilitarios', fotos: 'graficos', som: 'multimidia', musica: 'multimidia', loja: 'sistema', config: 'sistema' };
+/** Categoria do lançador para um app (a primeira que casar; sem nenhuma, "utilitarios"). */
+export function categoriaDe(app) {
+  if (app.origem === 'athena') return EMBUTIDOS[app.icone_chave] || 'utilitarios';
+  for (const c of app.categorias || []) for (const [re, k] of XDG) if (re.test(c)) return k;
+  return 'utilitarios';
+}
+
+// Informações do sistema que a busca mostra (o valor vem de /api/os/shell/sistema)
+export const INFOS = [
+  [['sobre', 'sistema', 'versao', 'athena system', 'info'], 'Sobre este sistema', (s) => `${s.nome || 'Athena System'} ${s.versao || ''}`.trim()],
+  [['memoria', 'ram'], 'Memória', (s) => s.ram_total ? `${s.ram_total} · ${s.ram_livre} livre` : ''],
+  [['disco', 'armazenamento', 'espaco', 'ssd', 'hd'], 'Armazenamento', (s) => s.disco_total ? `${s.disco_livre} livres de ${s.disco_total}` : ''],
+  [['processador', 'cpu'], 'Processador', (s) => s.cpu || ''],
+  [['placa', 'video', 'gpu', 'grafico'], 'Placa de vídeo', (s) => s.gpu || ''],
+  [['kernel', 'linux', 'debian'], 'Kernel e base', (s) => [s.kernel, s.base].filter(Boolean).join(' · ')],
+  [['ip', 'endereco', 'rede local'], 'Endereço IP', (s) => s.ip || ''],
+  [['resolucao', 'monitor', 'tela'], 'Tela', (s) => s.resolucao || ''],
+  [['tempo ligado', 'uptime', 'ligado ha'], 'Tempo ligado', (s) => s.uptime || ''],
+];
+const casaTermo = (t, termo) => t === termo || (t.length >= 3 && termo.startsWith(t)) || t.startsWith(termo + ' ') || t.includes(' ' + termo);
+export function infosPara(texto) {
+  const t = normalizar(texto);
+  if (t.length < 2) return [];
+  return INFOS.filter(([termos]) => termos.some(termo => casaTermo(t, termo)));
+}
+/** Todas as páginas das Configurações que combinam com o texto (sem repetir). */
+export function configuracoesPara(texto) {
+  const t = normalizar(texto);
+  if (t.length < 2) return [];
+  const r = [];
+  for (const [termos, pagina, rotulo] of SINONIMOS) if (termos.some(termo => casaTermo(t, termo)) && !r.some(x => x.pagina === pagina)) r.push({ pagina, rotulo });
+  if (/^(sobre|sist|vers|info)/.test(t) && !r.some(x => x.pagina === 'sobre')) r.unshift({ pagina: 'sobre', rotulo: 'Sobre este sistema' });
+  return r;
+}
 export function configuracaoPara(texto) {
   const t = normalizar(texto);
   if (t.length < 2) return null;
@@ -59,9 +112,9 @@ export function montar(raiz, ctx) {
         <div class="mi-bloco"><div class="mi-cab"><span class="rotulo-sec">Recomendados</span></div><div class="mi-recs"></div></div>
       </section>
       <section class="mi-vista mi-todos" hidden aria-label="Todos os apps">
-        <div class="mi-cab mi-cab-todos"><button type="button" class="mi-link volta" data-vai="inicio">${svg('seta-esq')} Voltar</button><span class="rotulo-sec">Todos os apps</span></div>
-        <div class="mi-lista-todos"></div>
-        <div class="mi-letras" hidden></div>
+        <div class="mi-cab mi-cab-todos"><button type="button" class="mi-link volta" data-vai="inicio">${svg('seta-esq')} Voltar</button><span class="rotulo-sec">Aplicativos</span><span class="mi-conta"></span></div>
+        <div class="mi-cats" role="tablist" aria-label="Categorias"></div>
+        <div class="mi-grade mi-grade-todos" role="grid" aria-label="Todos os apps"></div>
       </section>
       <section class="mi-vista mi-resultados" hidden aria-label="Resultados"></section>
     </div>
@@ -92,7 +145,7 @@ export function montar(raiz, ctx) {
   }
   raiz.addEventListener('click', (e) => {
     const vai = e.target.closest('[data-vai]');
-    if (vai) { irPara(vai.dataset.vai); if (vai.dataset.vai === 'todos') setTimeout(() => raiz.querySelector('.mi-todos .mi-linha')?.focus(), 30); }
+    if (vai) { irPara(vai.dataset.vai); if (vai.dataset.vai === 'todos') setTimeout(() => raiz.querySelector('.mi-grade-todos .mi-app')?.focus(), 30); }
   });
 
   // ------------------------------------------------------------------ abrir apps
@@ -225,32 +278,27 @@ export function montar(raiz, ctx) {
   }
 
   // ------------------------------------------------------------------ todos os apps
+  let categoria = 'todos';
   function pintarTodos() {
     const apps = [...store.get('apps')].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
-    const grupos = new Map();
-    for (const a of apps) {
-      const l = normalizar(a.nome).charAt(0).toUpperCase();
-      const k = /[A-Z]/.test(l) ? l : '#';
-      if (!grupos.has(k)) grupos.set(k, []);
-      grupos.get(k).push(a);
-    }
-    const chaves = [...grupos.keys()].sort((a, b) => a === '#' ? -1 : b === '#' ? 1 : a.localeCompare(b));
-    $('.mi-lista-todos').innerHTML = chaves.map(k => `<div class="mi-grupo" data-letra="${k}">
-        <button type="button" class="mi-letra" data-letra="${k}" aria-label="Letra ${k}: pular para outra letra">${k}</button>
-        ${grupos.get(k).map(a => `<button type="button" class="mi-linha" data-id="${esc(a.id)}">${iconeApp(a, 'mi-ic-p')}<span><b>${esc(a.nome)}</b>${a.nome_generico ? `<small>${esc(a.nome_generico)}</small>` : ''}</span>${a.novo ? '<em class="mi-novo">novo</em>' : ''}</button>`).join('')}
-      </div>`).join('');
-    const tem = new Set(chaves);
-    $('.mi-letras').innerHTML = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button type="button" data-pula="${l}" ${tem.has(l) ? '' : 'disabled'}>${l}</button>`).join('');
+    const porCat = new Map(CATEGORIAS.map(([k]) => [k, []]));
+    for (const a of apps) { porCat.get('todos').push(a); porCat.get(categoriaDe(a)).push(a); }
+    if (!porCat.get(categoria).length) categoria = 'todos';
+    $('.mi-cats').innerHTML = CATEGORIAS.filter(([k]) => porCat.get(k).length).map(([k, nome]) =>
+      `<button type="button" role="tab" class="mi-cat" data-cat="${k}" aria-selected="${k === categoria}">${esc(nome)}</button>`).join('');
+    const lista = porCat.get(categoria);
+    $('.mi-conta').textContent = `${lista.length} ${lista.length === 1 ? 'app' : 'apps'}`;
+    const grade = $('.mi-grade-todos');
+    grade.innerHTML = lista.map(a => htmlApp(a)).join('');
+    const pri = grade.querySelector('.mi-app'); if (pri) pri.tabIndex = 0;
   }
   $('.mi-todos').addEventListener('click', (e) => {
-    const l = e.target.closest('.mi-letra');
-    if (l) { const g = $('.mi-letras'); g.hidden = false; g.classList.remove('entra'); void g.offsetWidth; g.classList.add('entra'); g.querySelector(`[data-pula="${l.dataset.letra}"]`)?.focus(); return; }
-    const p = e.target.closest('[data-pula]');
-    if (p) {
-      $('.mi-letras').hidden = true;
-      const alvo = raiz.querySelector(`.mi-grupo[data-letra="${p.dataset.pula}"]`);
-      if (alvo) { meio.scrollTo({ top: alvo.offsetTop - $('.mi-cab-todos').offsetHeight - 6, behavior: 'smooth' }); setTimeout(() => alvo.querySelector('.mi-linha')?.focus({ preventScroll: true }), 320); }
-    }
+    const c = e.target.closest('.mi-cat');
+    if (!c) return;
+    categoria = c.dataset.cat;
+    pintarTodos();
+    const g = $('.mi-grade-todos'); g.classList.remove('vista-entra'); void g.offsetWidth; g.classList.add('vista-entra');
+    meio.scrollTop = 0;
   });
 
   // ------------------------------------------------------------------ busca
@@ -268,38 +316,38 @@ export function montar(raiz, ctx) {
     if (ctl.signal.aborted || !vivo || input.value.trim() !== t) return;
     pintarResultados(t, r.ok ? r.apps || [] : []);
   }
+  // informações do sistema para a seção "Informações do sistema" (busca uma vez, na primeira busca)
+  let sistema = null, pedindoSistema = null;
+  const obterSistema = () => sistema ? Promise.resolve(sistema) : (pedindoSistema = pedindoSistema || api('/api/os/shell/sistema').then(d => { sistema = d && d.ok !== false ? d : {}; return sistema; }));
   function pintarResultados(t, apps) {
     irPara('resultados');
-    const conf = configuracaoPara(t);
+    const confs = configuracoesPara(t);
+    const infos = infosPara(t);
     resultados = [];
-    const [melhor, ...outros] = apps;
     let h = '';
-    if (melhor) {
-      resultados.push({ tipo: 'app', id: melhor.id });
-      const acoes = (melhor.acoes || []).slice(0, 3);
-      h += `<div class="rotulo-sec mi-res-cab">Melhor resultado</div>
-        <div class="mi-melhor mi-res" data-r="0" data-id="${esc(melhor.id)}" tabindex="-1">
-          ${iconeApp(melhor, 'mi-ic-g')}
-          <div class="mi-melhor-tx"><b>${esc(melhor.nome)}</b><small>${esc(melhor.descricao || melhor.nome_generico || ({ athena: 'App da Athena', sistema: 'App do sistema', baixado: 'Programa baixado', appimage: 'AppImage', flatpak: 'Flathub' }[melhor.origem] || 'App'))}</small>
-            <div class="mi-melhor-acoes">
-              <button type="button" class="mi-chip forte" data-abrir="${esc(melhor.id)}">${svg('seta-dir')}Abrir</button>
-              <button type="button" class="mi-chip" data-nova="${esc(melhor.id)}">${svg('nova-janela')}Nova janela</button>
-              ${acoes.map(a => `<button type="button" class="mi-chip" data-acao-app="${esc(a.id)}" data-id="${esc(melhor.id)}">${esc(a.nome)}</button>`).join('')}
-            </div>
-          </div>
-        </div>`;
+    const linha = (r, icHtml, nome, dir, cls = '') => {
+      resultados.push(r);
+      return `<button type="button" class="mi-linha mi-res ${cls}" data-r="${resultados.length - 1}" ${r.id ? `data-id="${esc(r.id)}"` : ''} tabindex="-1">${icHtml}<span><b>${nome}</b></span>${dir ? `<small class="mi-dir">${dir}</small>` : ''}</button>`;
+    };
+    if (apps.length) {
+      h += '<div class="rotulo-sec mi-res-cab">Aplicativos</div>';
+      for (const a of apps) h += linha({ tipo: 'app', id: a.id }, iconeApp(a, 'mi-ic-p'), esc(a.nome), esc(a.nome_generico || a.descricao || ''));
     }
-    if (outros.length) {
-      h += `<div class="rotulo-sec mi-res-cab">Apps</div>`;
-      for (const a of outros) { resultados.push({ tipo: 'app', id: a.id }); h += `<button type="button" class="mi-linha mi-res" data-r="${resultados.length - 1}" data-id="${esc(a.id)}" tabindex="-1">${iconeApp(a, 'mi-ic-p')}<span><b>${esc(a.nome)}</b>${a.nome_generico ? `<small>${esc(a.nome_generico)}</small>` : ''}</span></button>`; }
+    if (confs.length) {
+      h += '<div class="rotulo-sec mi-res-cab">Configurações do sistema</div>';
+      for (const c of confs) h += linha({ tipo: c.pagina === 'sobre' ? 'sobre' : 'config', pagina: c.pagina }, `<span class="icq mi-ic-p">${svg(c.pagina === 'sobre' ? 'info' : 'config')}</span>`, esc(c.rotulo), c.pagina === 'sobre' ? 'Informações sobre este sistema' : 'Abrir nas Configurações');
     }
-    if (conf) {
-      resultados.push({ tipo: 'config', pagina: conf.pagina });
-      h += `<div class="rotulo-sec mi-res-cab">Configurações</div><button type="button" class="mi-linha mi-res mi-cfg" data-r="${resultados.length - 1}" tabindex="-1"><span class="icq">${svg('config')}</span><span><b>${esc(conf.rotulo)}</b><small>Abrir nas Configurações</small></span></button>`;
+    if (infos.length) {
+      h += '<div class="rotulo-sec mi-res-cab">Informações do sistema</div>';
+      for (const [, rotulo, valor] of infos) h += linha({ tipo: 'sobre' }, `<span class="icq mi-ic-p">${svg('info')}</span>`, esc(rotulo), `<span class="mi-info" data-info="${esc(rotulo)}">${esc(sistema ? valor(sistema) : '…')}</span>`);
+      if (!sistema) obterSistema().then(sis => {
+        if (!vivo) return;
+        for (const el of vistas.resultados.querySelectorAll('.mi-info')) { const it = INFOS.find(x => x[1] === el.dataset.info); if (it) el.textContent = it[2](sis) || '—'; }
+      });
     }
-    if (!apps.length && !conf) h += `<div class="mi-vazio">Nenhum app com “${esc(t)}”.</div>`;
-    resultados.push({ tipo: 'athena', texto: t });
-    h += `<button type="button" class="mi-linha mi-res mi-perguntar" data-r="${resultados.length - 1}" tabindex="-1"><span class="icq">${svg('microfone')}</span><span><b>Perguntar à Athena: “${esc(t)}”</b><small>Ela pesquisa, abre e faz por você</small></span>${svg('seta-dir', 'mi-seta')}</button>`;
+    if (!apps.length && !confs.length && !infos.length) h += `<div class="mi-vazio">Nenhum app ou configuração com “${esc(t)}”.</div>`;
+    h += '<div class="mi-res-sep"></div>';
+    h += linha({ tipo: 'athena', texto: t }, `<span class="icq mi-ic-p">${svg('microfone')}</span>`, `Perguntar à Athena: “${esc(t)}”`, 'Ela pesquisa, abre e faz por você', 'mi-perguntar');
     vistas.resultados.innerHTML = h;
     selecionar(0);
   }
@@ -316,22 +364,17 @@ export function montar(raiz, ctx) {
     if (r.tipo === 'app') return abrir(r.id, nova);
     ctx.fechar('acao');
     if (r.tipo === 'config') acaoShell('abrir_config_pagina', r.pagina);
+    else if (r.tipo === 'sobre') acaoShell('sobre');
     else acaoShell('perguntar_athena', r.texto);
   }
   vistas.resultados.addEventListener('click', (e) => {
-    const c = e.target.closest('[data-abrir], [data-nova], [data-acao-app]');
-    if (c) {
-      if (c.dataset.abrir) return abrir(c.dataset.abrir);
-      if (c.dataset.nova) return abrir(c.dataset.nova, true);
-      return abrir(c.dataset.id, false, { acao: c.dataset.acaoApp });
-    }
     const r = e.target.closest('.mi-res');
     if (r) executar(+r.dataset.r, e.ctrlKey);
   });
 
   // ------------------------------------------------------------------ clique nos apps (grade, recomendados, todos)
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('.mi-app, .mi-rec, .mi-todos .mi-linha');
+    const b = e.target.closest('.mi-app, .mi-rec, .mi-resultados .mi-linha[data-id]');
     if (b) abrir(b.dataset.id, e.ctrlKey || e.shiftKey);
   });
   raiz.addEventListener('auxclick', (e) => { const b = e.target.closest('.mi-app, .mi-rec, .mi-linha[data-id]'); if (b && e.button === 1) { e.preventDefault(); abrir(b.dataset.id, true); } });
@@ -403,7 +446,6 @@ export function montar(raiz, ctx) {
       if (e.key === 'Escape') { e.preventDefault(); fecharFlyout(); return true; }
       if (menuFly.tecla(e)) return true;
     }
-    if (!$('.mi-letras').hidden && e.key === 'Escape') { e.preventDefault(); $('.mi-letras').hidden = true; return true; }
     const ativo = document.activeElement;
     if (e.key === 'Escape') {
       if (input.value) { e.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); return true; }
@@ -423,10 +465,11 @@ export function montar(raiz, ctx) {
       else if (e.key === 'ArrowDown') n = i + COLUNAS; else if (e.key === 'ArrowUp') n = i - COLUNAS;
       if (n != null) {
         e.preventDefault();
-        if (n >= botoes.length && e.key === 'ArrowRight' && pagina < $('.mi-trilho').children.length - 1) { irPagina(pagina + 1, true); return true; }
-        if (n < 0 && e.key === 'ArrowLeft' && pagina > 0) { irPagina(pagina - 1); const g = raiz.querySelector(`.mi-grade[data-pag="${pagina}"]`); g.lastElementChild.focus(); return true; }
-        if (n < 0 && e.key === 'ArrowUp') { input.focus(); return true; }
-        if (n >= botoes.length && e.key === 'ArrowDown') { raiz.querySelector('.mi-bx-btn, .mi-rec')?.focus(); return true; }
+        const naGradeFix = !!ativo.closest('.mi-trilho');
+        if (naGradeFix && n >= botoes.length && e.key === 'ArrowRight' && pagina < $('.mi-trilho').children.length - 1) { irPagina(pagina + 1, true); return true; }
+        if (naGradeFix && n < 0 && e.key === 'ArrowLeft' && pagina > 0) { irPagina(pagina - 1); const g = raiz.querySelector(`.mi-grade[data-pag="${pagina}"]`); g.lastElementChild.focus(); return true; }
+        if (n < 0 && e.key === 'ArrowUp') { (naGradeFix ? input : (raiz.querySelector('.mi-cat[aria-selected="true"]') || input)).focus(); return true; }
+        if (naGradeFix && n >= botoes.length && e.key === 'ArrowDown') { raiz.querySelector('.mi-bx-btn, .mi-rec')?.focus(); return true; }
         const alvo = botoes[Math.max(0, Math.min(botoes.length - 1, n))];
         ativo.tabIndex = -1; alvo.tabIndex = 0; alvo.focus();
         return true;
@@ -436,7 +479,7 @@ export function montar(raiz, ctx) {
     if (ativo === input && e.key === 'ArrowDown' && vista === 'inicio') { e.preventDefault(); raiz.querySelector('.mi-trilho .mi-app[tabindex="0"]')?.focus(); return true; }
     if (ativo && (ativo.classList.contains('mi-linha') || ativo.classList.contains('mi-rec')) && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();
-      const todos = [...raiz.querySelectorAll(vista === 'todos' ? '.mi-todos .mi-linha' : '.mi-rec')];
+      const todos = [...raiz.querySelectorAll('.mi-rec')];
       const i = todos.indexOf(ativo);
       const alvo = todos[i + (e.key === 'ArrowDown' ? 1 : -1)];
       if (alvo) alvo.focus(); else if (e.key === 'ArrowUp') input.focus();
@@ -465,6 +508,7 @@ export function montar(raiz, ctx) {
   // não segura a abertura mais que 150 ms esperando esses dois (o menu se ajusta quando chegarem)
   const prontoRapido = Promise.race([pronto, new Promise(r => setTimeout(r, 150))]);
   if (ctx.dados.texto) { input.value = ctx.dados.texto; buscar(ctx.dados.texto.trim()); }
+  else if (ctx.dados.vista === 'todos') irPara('todos');
   return {
     pronto: prontoRapido,
     focar: () => { input.focus(); const n = input.value.length; input.setSelectionRange(n, n); },

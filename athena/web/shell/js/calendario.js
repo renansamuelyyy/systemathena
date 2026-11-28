@@ -34,7 +34,7 @@ export function montar(raiz, ctx) {
   const hoje = new Date();
   let ano = hoje.getFullYear(), mes = hoje.getMonth();
   raiz.innerHTML = `
-    <div class="cal-relogio"><b class="cal-hora"></b><span class="cal-data"></span></div>
+    <div class="cal-relogio"><b class="cal-hora"></b><span class="cal-data"></span><span class="cal-clima" hidden></span></div>
     <div class="cal-mes">
       <div class="cal-nav"><button type="button" class="cal-seta" data-d="-1" aria-label="Mês anterior">${svg('seta-esq')}</button>
         <button type="button" class="cal-titulo" aria-label="Voltar para hoje"></button>
@@ -77,6 +77,9 @@ export function montar(raiz, ctx) {
     $('.cal-data').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const st = store.get('status');
     const rede = st ? st.hora_rede : null;
+    const c = st && st.clima, cl = $('.cal-clima');
+    cl.hidden = !c || c.temp == null;
+    if (c && c.temp != null) cl.innerHTML = `${svg({ sol: 'sol', limpo: 'sol', parcial: 'parcial', nublado: 'nuvem', nuvem: 'nuvem', chuva: 'chuva', garoa: 'chuva', tempestade: 'tempestade', neblina: 'neblina', noite: 'lua' }[c.condicao] || 'parcial')}<b>${Math.round(c.temp)} °C</b><span>${esc([c.descricao, c.cidade].filter(Boolean).join(' · '))}</span>`;
     $('.cal-rede').innerHTML = `<i class="${rede ? 'ok' : ''}"></i>Hora pela internet: ${rede ? 'ativa' : 'desligada'}`;
   }
   raiz.addEventListener('click', (e) => {

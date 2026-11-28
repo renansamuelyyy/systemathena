@@ -17,7 +17,16 @@
         linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px,
         linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px) 0 0 / 48px 48px, #04070b; }
     .tela.ondas .tela-fundo { background: url(./fundo-ondas.svg) center / cover no-repeat, #0a1422; }
-    .tela.ondas .tela-marca { display: none; }
+    .tela.claro-fundo .tela-fundo { background: url(./fundo-claro.svg) center / cover no-repeat, #dfe9f3; }
+    .tela.ondas .tela-marca, .tela.claro-fundo .tela-marca { display: none; }
+    /* janelas falsas no tema claro (como os apps ficam com o tema claro do sistema) */
+    .tela[data-tema="claro"] .jf { background: #f7f9fc; box-shadow: 0 0 0 1px rgba(16,32,48,.12), 0 18px 50px rgba(16,32,48,.22); }
+    .tela[data-tema="claro"] .jf.ativa { box-shadow: 0 0 0 1px rgba(16,32,48,.18), 0 24px 60px rgba(16,32,48,.3); }
+    .tela[data-tema="claro"] .jf-barra { background: #eef2f7; color: #4a5a66; }
+    .tela[data-tema="claro"] .jf.ativa .jf-barra { color: #0d1924; }
+    .tela[data-tema="claro"] .jf-corpo { background: repeating-linear-gradient(0deg, rgba(16,32,48,.035) 0 1px, transparent 1px 22px), #f7f9fc; }
+    .tela[data-tema="claro"] .jf-bts i { background: color-mix(in srgb, var(--accent) 75%, #fff); }
+    .tela[data-tema="claro"] .jf-bts i:last-child { background: #ff5f57; }
     /* vidro: desfoque do que está atrás das barras e dos pop-ups (no sistema, quem faz é o compositor) */
     #vidros { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
     .vidro { position: absolute; backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); transition: opacity .16s; }
@@ -36,11 +45,15 @@
     .jf-bts { display: flex; gap: 7px; }
     .jf-bts i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 60%, #0b141c); }
     .jf-bts i:last-child { background: #ff5f57; }
-    .jf-corpo { flex: 1; background: repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 22px), #0b141c; }
+    .tela .jf-corpo iframe { position: static; width: 100%; height: 100%; border: 0; display: block; }
+    .jf-bts i { cursor: pointer; }
+    .jf-corpo { flex: 1; min-height: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 22px), #0b141c; }
     .tela.previa .jf { opacity: .12; }
     .tela.espiar .jf:not(.espiada) { opacity: .18; }
     /* páginas do shell (as "janelas" da barra e da camada) */
     .tela iframe { position: absolute; border: 0; background: transparent; color-scheme: dark; }
+    /* o color-scheme do iframe tem de ser o mesmo da página de dentro; se não, o navegador pinta um fundo opaco */
+    .tela[data-tema="claro"] iframe { color-scheme: light; }
     .tela iframe.oculta { visibility: hidden; }
     #if-camada { visibility: hidden; z-index: 20; border-radius: 14px; box-shadow: 0 18px 48px rgba(0,0,0,.55); }
     #if-camada.on { visibility: visible; }
@@ -83,7 +96,8 @@
     <aside class="painel" aria-label="Controles da demonstração">
       <h1>ATHENA SHELL<small>demonstração · sem servidor</small></h1>
       <div class="grupo"><span>Estilo</span><div class="seg" data-pref="estilo"><button data-v="athena">Athena</button><button data-v="mac">macOS</button></div></div>
-      <div class="grupo"><span>Papel de parede</span><div class="seg" id="fundos"><button data-f="ondas">Ondas</button><button data-f="escuro">Escuro</button></div></div>
+      <div class="grupo"><span>Tema</span><div class="seg" data-pref="tema"><button data-v="claro">Claro</button><button data-v="escuro">Escuro</button></div></div>
+      <div class="grupo"><span>Papel de parede</span><div class="seg" id="fundos"><button data-f="auto">Do tema</button><button data-f="ondas">Ondas</button><button data-f="grade">Grade</button></div></div>
       <div class="grupo"><span>Tamanho</span><div class="seg" data-pref="tamanho"><button data-v="p">P</button><button data-v="m">M</button><button data-v="g">G</button></div></div>
       <div class="grupo"><span>Alinhamento</span><div class="seg" data-pref="alinhamento"><button data-v="centro">Centro</button><button data-v="esquerda">Esquerda</button></div></div>
       <div class="grupo">
@@ -119,7 +133,7 @@
     const W = +q.get('largura') || 1366, H = +q.get('altura') || 768;
     const AUTO = q.has('autoteste');
     const sim = window.AthenaSim = new Simulador({ largura: W, altura: H, automatico: !AUTO, latencia: AUTO ? [5, 20] : [60, 180] });
-    for (const k of ['estilo', 'tamanho', 'alinhamento']) if (q.get(k)) sim.prefs[k] = q.get(k);
+    for (const k of ['estilo', 'tamanho', 'alinhamento', 'tema']) if (q.get(k)) sim.prefs[k] = q.get(k);
     for (const k of ['rotulos', 'doca_ampliar', 'doca_ocultar', 'mostrar_busca', 'segundos_relogio']) if (q.has(k)) sim.prefs[k] = q.get(k) !== '0';
     if (q.get('acento')) sim.mudarAcento('#' + q.get('acento').replace('#', ''));
     const canal = new BroadcastChannel('athena-shell-demo-' + sim.idCanal);
@@ -170,6 +184,8 @@
       docaAltura = ic + 16 + 6 + (p.doca_ampliar ? Math.ceil(ic * 0.62) : 0);
       colocar(F.doca, Math.round((W - docaLargura) / 2), H - docaAltura, docaLargura, docaAltura);
       document.body.dataset.estilo = p.estilo;
+      tela.dataset.tema = p.tema;
+      if (typeof mudarFundo === 'function' && fundoEscolhido === 'auto') mudarFundo('auto');
       for (const seg of document.querySelectorAll('.seg')) for (const b of seg.children) b.classList.toggle('on', p[seg.dataset.pref] === b.dataset.v);
       for (const c of document.querySelectorAll('input[data-pref]')) c.checked = !!p[c.dataset.pref];
       pintarJanelas();
@@ -208,15 +224,32 @@
       }
     };
     // janelas falsas
+    // janelas falsas, por chave: a Loja e o "Sobre" são páginas de verdade dentro da janela (não recarregam a cada mudança)
+    const PAGINAS = { 'athena:loja': './loja.html', 'athena:sobre': './sobre.html' };
+    const jfs = new Map();
     function pintarJanelas() {
       const caixa = document.getElementById('janelas');
-      const js = sim.janelas.filter(j => !j.minimizada).sort((a, b) => a.empilhamento - b.empilhamento);
-      caixa.innerHTML = js.map((j, i) => {
-        const a = casarApp(sim.apps, j);
-        return `<div class="jf${j.ativa ? ' ativa' : ''}" data-id="${j.id}" style="left:${j.x}px;top:${j.y}px;width:${j.largura}px;height:${j.altura}px;z-index:${i + 1}">
-          <div class="jf-barra">${iconeJanela(j, a)}<span>${esc(j.titulo)}</span><span class="jf-bts"><i></i><i></i><i></i></span></div><div class="jf-corpo"></div></div>`;
-      }).join('');
+      const vivas = new Set();
+      const js = [...sim.janelas].sort((a, b) => a.empilhamento - b.empilhamento);
+      js.forEach((j, i) => {
+        vivas.add(j.id);
+        let el = jfs.get(j.id);
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'jf'; el.dataset.id = j.id;
+          const a = casarApp(sim.apps, j);
+          el.innerHTML = `<div class="jf-barra">${iconeJanela(j, a)}<span class="jf-tit"></span><span class="jf-bts"><i data-a="minimizar"></i><i data-a="alternar_maximizar"></i><i data-a="fechar"></i></span></div><div class="jf-corpo">${PAGINAS[j.app_id] ? `<iframe src="${PAGINAS[j.app_id]}" title="${esc(j.titulo)}"></iframe>` : ''}</div>`;
+          caixa.appendChild(el);
+          jfs.set(j.id, el);
+        }
+        el.querySelector('.jf-tit').textContent = j.titulo;
+        el.classList.toggle('ativa', !!j.ativa);
+        el.hidden = !!j.minimizada;
+        Object.assign(el.style, { left: j.x + 'px', top: j.y + 'px', width: j.largura + 'px', height: j.altura + 'px', zIndex: i + 1 });
+      });
+      for (const [id, el] of jfs) if (!vivas.has(id)) { el.remove(); jfs.delete(id); }
     }
+    document.getElementById('janelas').addEventListener('click', (e) => { const b = e.target.closest('.jf-bts i'); if (b) sim.acaoJanela(b.dataset.a, b.closest('.jf').dataset.id); });
     document.getElementById('janelas').addEventListener('pointerdown', (e) => { const j = e.target.closest('.jf'); if (j) sim.acaoJanela('ativar', j.dataset.id); });
     sim.aoMudar = pintarJanelas;
     // doca oculta: encostar o mouse na borda de baixo mostra
@@ -242,9 +275,15 @@
 
     // papel de parede
     const fundoBts = [...document.querySelectorAll('#fundos button')];
-    const mudarFundo = (f) => { tela.classList.toggle('ondas', f === 'ondas'); fundoBts.forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
+    let fundoEscolhido = q.get('fundo') || 'auto';
+    const mudarFundo = (f) => {
+      fundoEscolhido = f;
+      const real = f === 'auto' ? (sim.prefs.tema === 'escuro' ? 'ondas' : 'claro') : f;
+      tela.classList.toggle('ondas', real === 'ondas'); tela.classList.toggle('claro-fundo', real === 'claro');
+      fundoBts.forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    };
     fundoBts.forEach(b => b.addEventListener('click', () => mudarFundo(b.dataset.f)));
-    mudarFundo(q.get('fundo') || 'ondas');
+    mudarFundo(fundoEscolhido);
     // carrega as páginas do shell
     const base = './';
     F.tarefas.src = base + 'barra.html?parte=tarefas';

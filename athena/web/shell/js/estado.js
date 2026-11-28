@@ -39,7 +39,7 @@ export function criarStore(inicial = {}) {
   };
 }
 
-export const PREFS_PADRAO = { estilo: 'athena', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+export const PREFS_PADRAO = { estilo: 'athena', tema: 'claro', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
 
 export const store = criarStore({
   apps: [], fixados: { barra: [], menu: [] }, recentes: [], versaoApps: 0,
@@ -194,6 +194,7 @@ export async function recarregarAmbiente() { aplicarAmbiente(await api('/api/os/
 export function normalizarPrefs(p) {
   const r = { ...PREFS_PADRAO, ...p };
   if (r.estilo !== 'mac') r.estilo = 'athena';
+  if (r.tema !== 'escuro') r.tema = 'claro';
   return r;
 }
 export async function recarregarPrefs() {

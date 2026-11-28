@@ -28,6 +28,19 @@ também `largura`, `altura`, `acento=FF0000`, `rotulos=1`, `alinhamento=esquerda
 - `mac`: barra de cima de vidro (30 px, só o nome do app ativo) e doca de vidro com ícones coloridos, lançador "Apps",
   Downloads e Lixeira. Prefs aceita `icones: "cor" | "linha"` (padrão: cor no mac, linha na Athena).
 
+## Tema, janelas próprias, clima
+
+- `prefs.tema`: `"claro"` (padrão) ou `"escuro"`; as páginas aplicam `html[data-tema]`. As janelas dos apps (GTK) devem
+  seguir o mesmo tema (tema GTK claro/escuro escolhido pelo sistema quando o tema muda).
+- `sobre.html` ("Sobre este sistema") e `loja.html` (Loja) são janelas normais de app (gerenciadas pelo xfwm4).
+  Abrir com `acao: "sobre"` e `acao: "abrir_loja"`; `fechar_sobre` fecha a do Sobre. O app `athena:loja` do catálogo
+  abre a Loja.
+- `GET /api/os/shell/sistema` → `{nome, versao, base, kernel, sessao, maquina, cpu, ram_total, ram_livre, gpu,
+  disco_total, disco_livre, resolucao, ip, uptime, usuario, navegador, athena}` (textos prontos para mostrar).
+- `status.clima = {temp, condicao: sol|parcial|nublado|chuva|tempestade|neblina|noite, descricao, cidade}`.
+- Lançador: "Todos os apps" em grade com abas por categoria (XDG); o botão "Apps" da doca abre direto nele.
+- Busca com seções: Aplicativos, Configurações do sistema, Informações do sistema (valores de `/api/os/shell/sistema`).
+
 ## Vidro (transparência real)
 
 O shell pinta só o tom (rgba). Para o vidro aparecer no sistema:

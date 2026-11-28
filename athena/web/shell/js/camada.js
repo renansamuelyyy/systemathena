@@ -229,7 +229,7 @@ document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input, 
 // ====================================================================== início
 store.assinar('status', (d) => { if (d.status) aplicarAcento(d.status.acento); });
 // estilo macOS: ícones coloridos e vidro claro nos pop-ups
-const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; };
+const aplicarEstilo = (d) => { const p = d.prefs; definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac'); document.documentElement.dataset.estilo = p.estilo; document.documentElement.dataset.tema = p.tema; };
 store.assinar('prefs', aplicarEstilo);
 aplicarEstilo(store.dados);
 iniciarEstado({ aoComando: comando }).then(() => {

@@ -65,6 +65,13 @@ const P = {
   athena: '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M12 3.5v17"/>',
   alerta: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17v.2"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  // clima
+  nuvem: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.3 4.6 4.6 0 0 0 7 18.5z"/>',
+  parcial: '<circle cx="8.5" cy="8.5" r="3.2"/><path d="M8.5 2.6v1.3M3.9 4l.9.9M2.6 8.5h1.3M13.1 4l-.9.9"/><path d="M9.5 19.5h8a3.4 3.4 0 0 0 .5-6.77 5 5 0 0 0-9.4-1A3.9 3.9 0 0 0 9.5 19.5z"/>',
+  chuva: '<path d="M7 15h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 5.8 4.6 4.6 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>',
+  tempestade: '<path d="M7 14.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 5.3 4.6 4.6 0 0 0 7 14.5z"/><path d="M12.5 14.5l-2.2 3.6h3.2l-2 3.4"/>',
+  neblina: '<path d="M4 9h16M6 13h12M4 17h16"/>',
+  controles: '<rect x="3.5" y="5" width="17" height="6" rx="3"/><circle cx="16.5" cy="8" r="1.6" fill="currentColor"/><rect x="3.5" y="13" width="17" height="6" rx="3"/><circle cx="7.5" cy="16" r="1.6" fill="currentColor"/>',
 };
 
 // variações por nível: Wi-Fi 0–4, volume 0–3, bateria 0–5

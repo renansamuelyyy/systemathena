@@ -4,7 +4,7 @@
 import { decidirClique, casarApp, itensBarra, nomeBonito } from './estado.js';
 import { posicionar } from './ponte.js';
 import { feriados, pascoa } from './calendario.js';
-import { configuracaoPara } from './menu_iniciar.js';
+import { configuracaoPara, categoriaDe } from './menu_iniciar.js';
 
 const espera = (ms) => new Promise(r => setTimeout(r, ms));
 async function ate(cond, ms = 2500, passo = 25) {
@@ -201,9 +201,10 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     ok(camDoc().activeElement === input, 'busca já focada ao abrir');
     const antes = chamadas('/api/os/apps/buscar').length;
     for (const ch of 'nav') { input.value += ch; input.dispatchEvent(new Event('input')); await espera(15); }
-    await ate(() => camDoc().querySelector('.mi-melhor'));
+    await ate(() => camDoc().querySelector('.mi-resultados .mi-res'));
     ok(chamadas('/api/os/apps/buscar').length - antes === 1, 'debounce: 3 letras seguidas = 1 busca', chamadas('/api/os/apps/buscar').length - antes);
-    ok(camDoc().querySelector('.mi-melhor b').textContent === 'Navegador', 'melhor resultado');
+    ok(camDoc().querySelector('.mi-res.sel b').textContent === 'Navegador', 'primeiro resultado (selecionado) é o melhor');
+    ok([...camDoc().querySelectorAll('.mi-res-cab')].some(c => c.textContent === 'Aplicativos'), 'seção "Aplicativos"');
     ok(/Perguntar à Athena: “nav”/.test(camDoc().querySelector('.mi-perguntar').textContent), 'linha "Perguntar à Athena"');
     // AbortController: uma busca lenta é cancelada pela seguinte
     const lat = sim.latencia; sim.latencia = [160, 160];
@@ -211,11 +212,15 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
     input.value = 'vl'; input.dispatchEvent(new Event('input'));
     await espera(130);
     input.value = 'vlc'; input.dispatchEvent(new Event('input'));
-    await ate(() => camDoc().querySelector('.mi-melhor b')?.textContent === 'VLC', 1500);
+    await ate(() => camDoc().querySelector('.mi-res.sel b')?.textContent === 'VLC', 1500);
     sim.latencia = lat;
     ok(chamadas('/api/os/apps/buscar').length - n0 === 1 && chamadas('/api/os/apps/buscar').at(-1).caminho.includes('q=vlc'), 'a busca anterior é cancelada (AbortController)', chamadas('/api/os/apps/buscar').slice(n0).map(c => c.caminho).join(' '));
     input.value = 'wifi'; input.dispatchEvent(new Event('input'));
-    ok(await ate(() => camDoc().querySelector('.mi-cfg')), 'sinônimo de configuração ("wifi") vira atalho');
+    ok(await ate(() => [...camDoc().querySelectorAll('.mi-res b')].some(b => b.textContent === 'Wi-Fi e rede')), 'sinônimo de configuração ("wifi") vira atalho na seção Configurações');
+    input.value = 'memoria'; input.dispatchEvent(new Event('input'));
+    ok(await ate(() => [...camDoc().querySelectorAll('.mi-res-cab')].some(c => c.textContent === 'Informações do sistema') && /8 GB/.test(camDoc().querySelector('.mi-info')?.textContent || '')), 'seção "Informações do sistema" com o valor (Memória: 8 GB)');
+    input.value = 'sobre'; input.dispatchEvent(new Event('input'));
+    ok(await ate(() => [...camDoc().querySelectorAll('.mi-res b')].some(b => b.textContent === 'Sobre este sistema')), '"sobre" mostra Sobre este sistema');
     ok(configuracaoPara('brilho').pagina === 'tela' && configuracaoPara('bluet').pagina === 'bluetooth' && configuracaoPara('atualizar').pagina === 'atualizacoes' && configuracaoPara('xyzzy') === null, 'dicionário de sinônimos');
     // Esc limpa e depois fecha
     tecla(camDoc(), 'Escape');
@@ -373,6 +378,65 @@ export async function rodar({ sim, F, canal, W, H, ancoraEm }) {
       ok(regras > 5, `${nome}: folhas lidas (${regras} transições)`);
       ok(!ruins.length, `${nome}: nenhuma transição/keyframe de layout`, ruins.join(' | '));
     }
+  });
+
+  // ------------------------------------------------------------------ 13. lançador, Sobre, Loja, clima e tema
+  await grupo('13 lançador, Sobre, Loja, tema', async () => {
+    ok(categoriaDe({ origem: 'sistema', categorias: ['AudioVideo', 'Player'] }) === 'multimidia' && categoriaDe({ origem: 'athena', icone_chave: 'navegador' }) === 'internet' && categoriaDe({ origem: 'sistema', categorias: [] }) === 'utilitarios', 'categorias XDG e dos embutidos');
+    sim.comando('menu_iniciar');
+    await ate(() => cam().atual && cam().atual.popup === 'menu_iniciar' && camDoc().querySelector('[data-vai="todos"]'));
+    camDoc().querySelector('[data-vai="todos"]').click();
+    ok(await ate(() => camDoc().querySelectorAll('.mi-grade-todos .mi-app').length === sim.apps.length), 'Todos os apps em grade (todos os apps do catálogo)');
+    camDoc().querySelector('.mi-cat[data-cat="graficos"]').click();
+    const nomes = [...camDoc().querySelectorAll('.mi-grade-todos .mi-app-nome')].map(e => e.textContent);
+    ok(await ate(() => camDoc().querySelector('.mi-cat[data-cat="graficos"][aria-selected="true"]')) && nomes.includes('GIMP') && nomes.includes('Fotos') && !nomes.includes('VLC'), 'aba Gráficos filtra', nomes.join());
+    await fecharTudo();
+    // botão Apps da doca abre direto no lançador
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'mac' });
+    await espera(400);
+    F.doca.contentDocument.querySelector('.dc-tudo').click();
+    ok(await ate(() => cam().atual && cam().atual.popup === 'menu_iniciar' && camDoc().querySelector('.mi-todos') && !camDoc().querySelector('.mi-todos').hidden), 'botão Apps da doca abre a grade de apps');
+    await fecharTudo();
+    // clima e ícones de status na barra de cima
+    const topo = F.topo.contentDocument;
+    ok(await ate(() => /28 °C/.test(topo.querySelector('.bj-clima b')?.textContent || '') && !topo.querySelector('.bj-clima').hidden), 'clima na barra de cima');
+    ok(!topo.querySelector('.bj-bt').hidden && topo.querySelector('.bj-ctl'), 'Bluetooth e central na barra de cima');
+    sim.acaoShell('nao_perturbe_alternar');
+    ok(await ate(() => !topo.querySelector('.bj-np').hidden), 'ícone de não perturbe aparece quando ativo');
+    sim.acaoShell('nao_perturbe_alternar');
+    sim.rota('POST', '/api/os/shell/prefs', { estilo: 'athena' });
+    await espera(300);
+    // Sobre este sistema
+    sim.acaoShell('sobre');
+    const sobreIf = () => document.querySelector('.jf iframe[src*="sobre"]');
+    ok(await ate(() => sobreIf() && sobreIf().contentDocument && sobreIf().contentDocument.body.classList.contains('pronta')), 'janela "Sobre este sistema" abre');
+    const sd = sobreIf().contentDocument;
+    ok(/Athena System/.test(sd.querySelector('h1').textContent) && [...sd.querySelectorAll('dd')].some(d => d.textContent === 'Intel UHD Graphics 620'), 'mostra sistema e hardware');
+    ok(sim.janelas.some(j => j.app_id === 'athena:sobre') && F.tarefas.contentDocument.querySelector('.app[data-id="solto:athena-sobre"]'), 'a janela aparece na barra');
+    sd.querySelector('[data-a="fechar"]').click();
+    ok(await ate(() => !sim.janelas.some(j => j.app_id === 'athena:sobre')), 'Fechar fecha a janela');
+    // Loja: instalar com progresso e remover com confirmação
+    sim.acaoShell('abrir_loja');
+    const lojaIf = () => document.querySelector('.jf iframe[src*="loja"]');
+    ok(await ate(() => lojaIf() && lojaIf().contentDocument && lojaIf().contentDocument.querySelector('.lj-app')), 'Loja abre com a vitrine');
+    const ld = lojaIf().contentDocument;
+    const linhaDe = (nome) => [...ld.querySelectorAll('.lj-app')].find(l => l.querySelector('.lj-nome b').textContent === nome);
+    linhaDe('OBS Studio').querySelector('[data-acao="instalar"]').click();
+    ok(await ate(() => linhaDe('OBS Studio').querySelector('.lj-prog')), 'instalar mostra a barra de progresso');
+    ok(await ate(() => linhaDe('OBS Studio').querySelector('[data-acao="remover"]'), 6000), 'terminou: vira botão de remover');
+    linhaDe('OBS Studio').querySelector('[data-acao="remover"]').click();
+    ok(await ate(() => linhaDe('OBS Studio').querySelector('.confirmando')), 'remover pede confirmação');
+    linhaDe('OBS Studio').querySelector('[data-acao="remover"]').click();
+    ok(await ate(() => linhaDe('OBS Studio').querySelector('[data-acao="instalar"]'), 6000), 'removido: volta o botão de instalar');
+    ld.querySelector('[data-aba="atualizacoes"]').click();
+    ok(await ate(() => ld.querySelectorAll('.lj-app').length === 2 && ld.querySelector('.lj-tudo')), 'aba Atualizações lista as pendentes');
+    const jl = sim.janelas.find(j => j.app_id === 'athena:loja'); if (jl) sim.acaoJanela('fechar', jl.id);
+    // tema claro é o padrão; escuro troca na hora
+    ok(F.tarefas.contentDocument.documentElement.dataset.tema === 'claro' && camDoc().documentElement.dataset.tema === 'claro', 'tema claro é o padrão');
+    sim.rota('POST', '/api/os/shell/prefs', { tema: 'escuro' });
+    ok(await ate(() => F.tarefas.contentDocument.documentElement.dataset.tema === 'escuro' && camDoc().documentElement.dataset.tema === 'escuro'), 'tema escuro aplica nas barras e na camada');
+    sim.rota('POST', '/api/os/shell/prefs', { tema: 'claro' });
+    await espera(200);
   });
 
   await fecharTudo();

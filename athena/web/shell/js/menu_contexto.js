@@ -224,6 +224,9 @@ export const contextoBarra = {
         { id: 'rotulos', rotulo: 'Mostrar rótulos', marcado: !!p.rotulos, acao: () => salvarPrefs({ rotulos: !p.rotulos }) },
         { id: 'tamanho', rotulo: 'Tamanho', icone: 'maximizar', submenu: [tam('p', 'Pequeno'), tam('m', 'Médio'), tam('g', 'Grande')] },
         { id: 'estilo', rotulo: 'Estilo', icone: 'encaixe', submenu: [est('athena', 'Athena (cápsulas e esfera)'), est('mac', 'macOS (barra em cima e doca)')] },
+        { id: 'tema', rotulo: 'Tema', icone: 'sol', submenu: [
+          { id: 'tema-claro', rotulo: 'Claro', marcado: p.tema !== 'escuro', radio: true, acao: () => salvarPrefs({ tema: 'claro' }) },
+          { id: 'tema-escuro', rotulo: 'Escuro', marcado: p.tema === 'escuro', radio: true, acao: () => salvarPrefs({ tema: 'escuro' }) }] },
       ];
     };
     return montarMenu(raiz, itens(), ctx);

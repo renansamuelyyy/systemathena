@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <!-- Papel de parede claro da demonstração (desenho próprio): céu claro e faixas azuis com brilho nas bordas -->
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".45" stop-color="#dfe9f3"/><stop offset="1" stop-color="#c9dbee"/></linearGradient>
+    <linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fc8ff"/><stop offset=".55" stop-color="#2f7fe0"/><stop offset="1" stop-color="#1a4fb8"/></linearGradient>
+    <linearGradient id="a2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e4ff"/><stop offset="1" stop-color="#3b8ef0"/></linearGradient>
+    <linearGradient id="a3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fd8ff"/><stop offset="1" stop-color="#2b6fd6"/></linearGradient>
+    <linearGradient id="brilho" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="suave" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="leve"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#ceu)"/>
+  <g filter="url(#suave)">
+    <path d="M-200 700 C 260 520, 520 760, 900 600 S 1500 260, 2140 380 L 2140 1300 L -200 1300 Z" fill="url(#a2)" opacity=".55"/>
+    <path d="M-200 900 C 380 640, 760 980, 1200 760 S 1800 520, 2140 640 L 2140 1300 L -200 1300 Z" fill="url(#a1)" opacity=".8"/>
+    <path d="M700 1300 C 900 980, 1180 860, 1460 820 S 1900 760, 2140 700 L 2140 1300 Z" fill="url(#a3)" opacity=".55"/>
+  </g>
+  <g filter="url(#leve)" fill="none" stroke-linecap="round">
+    <path d="M-100 905 C 390 645, 770 985, 1210 765 S 1800 525, 2060 640" stroke="url(#brilho)" stroke-width="4" opacity=".85"/>
+    <path d="M-100 705 C 270 525, 530 765, 910 605 S 1500 265, 2060 385" stroke="url(#brilho)" stroke-width="2.6" opacity=".7"/>
+    <path d="M720 1180 C 910 980, 1190 865, 1470 825 S 1900 765, 2060 705" stroke="url(#brilho)" stroke-width="2.2" opacity=".6"/>
+  </g>
+</svg>

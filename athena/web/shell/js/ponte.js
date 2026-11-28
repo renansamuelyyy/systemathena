@@ -203,13 +203,14 @@ export class Simulador {
     this.aoPrefs = null;
     this.aoMudar = null;          // a demonstração redesenha as janelas falsas
     this.aoAcao = null;           // a demonstração mostra a prévia da área de trabalho etc.
-    this.prefs = { estilo: 'athena', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
+    this.prefs = { estilo: 'athena', tema: 'claro', icones: null, tamanho: 'm', alinhamento: 'centro', rotulos: false, agrupar: true, doca_ampliar: true, doca_ocultar: false, mostrar_busca: true, segundos_relogio: false };
     this.status = {
       wifi: { ligado: true, conectado: true, rede: 'Casa_5G', sinal: 3 }, bluetooth: { ligado: true, conectados: 1 },
       volume: { nivel: 62, mudo: false }, brilho: { nivel: 80, disponivel: true },
       bateria: { tem: true, nivel: 84, carregando: false, minutos: 312 },
       vpn: { ativa: false, local: 'Brasil' }, nao_perturbe: false, notificacoes: 3, teclado: 'BR',
       athena: { falando: false, ouvindo: false, modo: 'bom' }, acento: '#4fd8ff', usuario: { nome: 'Renan' }, hora_rede: true,
+      clima: { temp: 28, condicao: 'parcial', descricao: 'Parcialmente nublado', cidade: 'Recife' },
     };
     const A = (k, nome, classe, ex = {}) => appSim('athena:' + k, nome, { origem: 'athena', icone_chave: k, classe_janela: classe, ...ex });
     this.apps = [
@@ -220,11 +221,16 @@ export class Simulador {
       A('notas', 'Notas', 'Mousepad', { descricao: 'Bloco de notas', palavras: ['texto', 'editor', 'anotar'] }),
       A('fotos', 'Fotos', 'Ristretto', { palavras: ['imagem', 'galeria'] }),
       A('tor', 'Tor Browser', 'Tor Browser', { descricao: 'Navegação anônima pela rede Tor', palavras: ['anonimo', 'onion', 'privado'] }),
-      appSim('libreoffice-writer.desktop', 'LibreOffice Writer', { icone_url: tile('#2a6fd6', 'W'), classe_janela: 'libreoffice-writer', nome_generico: 'Processador de texto', descricao: 'Crie e edite documentos', categorias: ['Office'], palavras: ['documento', 'word', 'texto'], instalado_em: agora() - 86400 * 40 }),
-      appSim('vlc.desktop', 'VLC', { icone_url: tile('#e0447c', 'V'), classe_janela: 'vlc', nome_generico: 'Reprodutor de mídia', descricao: 'Vídeos e músicas', categorias: ['AudioVideo'], palavras: ['video', 'filme', 'musica'], acoes: [{ id: 'play-dvd', nome: 'Reproduzir DVD' }] }),
+      A('loja', 'Loja', 'athena-loja', { descricao: 'Instalar e remover apps', palavras: ['instalar', 'apps', 'programas', 'flathub'] }),
+      appSim('libreoffice-writer.desktop', 'LibreOffice Writer', { icone_url: tile('#2a6fd6', 'W'), classe_janela: 'libreoffice-writer', nome_generico: 'Processador de texto', descricao: 'Crie e edite documentos', categorias: ['Office', 'WordProcessor'], palavras: ['documento', 'word', 'texto'], instalado_em: agora() - 86400 * 40 }),
+      appSim('vlc.desktop', 'VLC', { icone_url: tile('#e0447c', 'V'), classe_janela: 'vlc', nome_generico: 'Reprodutor de mídia', descricao: 'Vídeos e músicas', categorias: ['AudioVideo', 'Player'], palavras: ['video', 'filme', 'musica'], acoes: [{ id: 'play-dvd', nome: 'Reproduzir DVD' }] }),
       appSim('gimp.desktop', 'GIMP', { icone_url: 'data:image/png;base64,AAAA', classe_janela: 'Gimp', nome_generico: 'Editor de imagens', descricao: 'Edição de fotos e desenhos', categorias: ['Graphics'], palavras: ['foto', 'imagem', 'photoshop'] }), // ícone quebrado de propósito: testa a reserva
-      appSim('discord.desktop', 'Discord', { icone_url: tile('#5865f2', 'D'), classe_janela: 'discord', origem: 'baixado', nome_generico: 'Chat de voz e texto', removivel: true, instalado_em: agora() - 86400 * 3 }),
-      appSim('com.spotify.Client.desktop', 'Spotify', { icone_url: tile('#1db954', 'S'), classe_janela: 'Spotify', origem: 'flatpak', removivel: true, palavras: ['musica', 'playlist'] }),
+      appSim('discord.desktop', 'Discord', { icone_url: tile('#5865f2', 'D'), classe_janela: 'discord', origem: 'baixado', nome_generico: 'Chat de voz e texto', categorias: ['Network', 'Chat'], removivel: true, instalado_em: agora() - 86400 * 3 }),
+      appSim('com.spotify.Client.desktop', 'Spotify', { icone_url: tile('#1db954', 'S'), classe_janela: 'Spotify', origem: 'flatpak', removivel: true, palavras: ['musica', 'playlist'], categorias: ['AudioVideo', 'Audio'], nome_generico: 'Música' }),
+      appSim('org.gnome.Chess.desktop', 'Xadrez', { icone_url: tile('#4b5563', '♞'), classe_janela: 'gnome-chess', origem: 'flatpak', removivel: true, categorias: ['Game', 'BoardGame'], nome_generico: 'Jogo de xadrez' }),
+      appSim('org.gnome.Calculator.desktop', 'Calculadora', { icone_url: tile('#0f766e', '='), classe_janela: 'gnome-calculator', categorias: ['Utility', 'Calculator'], nome_generico: 'Calculadora' }),
+      appSim('org.inkscape.Inkscape.desktop', 'Inkscape', { icone_url: tile('#111827', 'I'), classe_janela: 'Inkscape', categorias: ['Graphics', 'VectorGraphics'], nome_generico: 'Editor de vetores' }),
+      appSim('thunderbird.desktop', 'Thunderbird', { icone_url: tile('#1d4ed8', 'T'), classe_janela: 'thunderbird', categorias: ['Network', 'Email'], nome_generico: 'E-mail' }),
     ];
     this.fixados = { barra: ['athena:navegador', 'athena:arquivos', 'athena:terminal', 'athena:codigo'], menu: ['athena:navegador', 'athena:arquivos', 'athena:terminal', 'athena:codigo', 'athena:notas', 'athena:fotos', 'athena:tor', 'libreoffice-writer.desktop', 'vlc.desktop', 'gimp.desktop', 'discord.desktop', 'com.spotify.Client.desktop'] };
     const t = agora();
@@ -234,6 +240,34 @@ export class Simulador {
       { caminho: '/home/renan/Downloads/Obsidian-1.7.7.AppImage', nome_sugerido: 'Obsidian-1.7.7.AppImage', tipo: 'appimage', tamanho: 121_800_000 },
     ];
     this.jobs = new Map();
+    const L = (id, nome, resumo, cor, letra, extra = {}) => ({ fonte: 'flathub', id, nome, resumo, icone_url: tile(cor, letra), desenvolvedor: extra.dev || '', verificado: !!extra.verif, instalado: !!extra.inst, versao: extra.ver || '', tamanho: extra.tam || 0, tags: extra.tags || '' });
+    this.lojaApps = [
+      L('com.obsproject.Studio', 'OBS Studio', 'Grave a tela e faça lives', '#302e31', 'O', { dev: 'OBS Project', verif: true, ver: '31.0.2', tam: 412e6, tags: 'video gravar' }),
+      L('org.blender.Blender', 'Blender', 'Criação 3D livre e de código aberto', '#265787', 'B', { dev: 'Blender Foundation', verif: true, ver: '4.3.2', tam: 384e6, tags: 'graphics 3d' }),
+      L('com.discordapp.Discord', 'Discord', 'Converse, jogue e passe o tempo', '#5865f2', 'D', { dev: 'Discord', ver: '0.0.131', tam: 287e6, inst: true, tags: 'chat browser' }),
+      L('com.spotify.Client', 'Spotify', 'Música e podcasts', '#1db954', 'S', { dev: 'Spotify', ver: '1.2.53', tam: 211e6, inst: true, tags: 'audio video' }),
+      L('org.telegram.desktop', 'Telegram', 'Mensagens rápidas e seguras', '#229ed9', 'T', { dev: 'Telegram', verif: true, ver: '5.10', tam: 168e6, tags: 'chat browser' }),
+      L('com.valvesoftware.Steam', 'Steam', 'Loja e biblioteca de jogos', '#1b2838', 'S', { dev: 'Valve', ver: '1.0.0.81', tam: 41e6, tags: 'game jogos' }),
+      L('com.visualstudio.code', 'Visual Studio Code', 'Editor de código', '#0f72c5', '<', { dev: 'Microsoft', ver: '1.96', tam: 356e6, tags: 'code editor' }),
+      L('org.kde.krita', 'Krita', 'Pintura digital', '#3b3bb3', 'K', { dev: 'KDE', verif: true, ver: '5.2.6', tam: 189e6, tags: 'graphics desenho' }),
+      L('org.libreoffice.LibreOffice', 'LibreOffice', 'Escritório completo', '#18a303', 'L', { dev: 'The Document Foundation', verif: true, ver: '24.8', tam: 912e6, tags: 'office' }),
+      L('org.audacityteam.Audacity', 'Audacity', 'Edite áudio', '#1e40af', 'A', { dev: 'Audacity Team', ver: '3.7.1', tam: 79e6, tags: 'audio video' }),
+      L('org.gnome.Chess', 'Xadrez', 'Jogue xadrez', '#4b5563', '♞', { dev: 'GNOME', verif: true, ver: '47.0', tam: 6e6, inst: true, tags: 'game' }),
+      L('org.kde.kalzium', 'Kalzium', 'Tabela periódica', '#0e7490', 'K', { dev: 'KDE', ver: '24.12', tam: 52e6, tags: 'education' }),
+    ];
+    this.lojaDebian = [
+      { fonte: 'debian', id: 'htop', nome: 'htop', resumo: 'Visualizador de processos interativo', versao: '3.3.0-5', tamanho: 0.4e6, instalado: false, tags: 'utility' },
+      { fonte: 'debian', id: 'gimp', nome: 'gimp', resumo: 'Programa de manipulação de imagens do GNU', versao: '2.10.38', tamanho: 152e6, instalado: true, tags: 'graphics' },
+      { fonte: 'debian', id: 'vlc', nome: 'vlc', resumo: 'Reprodutor multimídia', versao: '3.0.21', tamanho: 42e6, instalado: true, tags: 'video' },
+    ];
+    this.lojaAtualizacoes = [{ id: 'com.spotify.Client', nome: 'Spotify', versao: '1.2.55' }, { id: 'com.discordapp.Discord', nome: 'Discord', versao: '0.0.132' }];
+    this.lojaTarefas = new Map();
+    this.sistema = {
+      nome: 'Athena System', versao: 'v53', base: 'Debian GNU/Linux 13 (trixie)', kernel: '6.12.48-amd64', sessao: 'X11 · xfwm4',
+      maquina: 'Notebook do Renan', cpu: 'Intel Core i5-8250U · 8 núcleos', ram_total: '8 GB', ram_livre: '4,1 GB', gpu: 'Intel UHD Graphics 620',
+      disco_total: '238 GB', disco_livre: '161 GB', resolucao: '1366 × 768 · 60 Hz', ip: '192.168.0.23', uptime: '2 h 41 min', usuario: 'renan',
+      navegador: 'Chromium 131', athena: 'Athena 2.0 (Groq · Gemini · OpenRouter)',
+    };
     this.arquivosRecentes = {
       'athena:arquivos': [['/home/renan/Downloads', 'Downloads', 'inode/directory'], ['/home/renan/Documentos/Faculdade', 'Faculdade', 'inode/directory'], ['/home/renan/Imagens/Capturas', 'Capturas', 'inode/directory']],
       'athena:notas': [['/home/renan/Documentos/ideias.txt', 'ideias.txt', 'text/plain'], ['/home/renan/Documentos/compras.md', 'compras.md', 'text/markdown']],
@@ -369,6 +403,7 @@ export class Simulador {
   abrir(app_id, nova_janela, arquivos) {
     const app = this.apps.find(a => a.id === app_id);
     if (!app) return { ok: false, erro: 'App não encontrado' };
+    if (app_id === 'athena:loja') { this.acaoShell('abrir_loja'); return { ok: true, feito: 'abriu' }; }
     const js = this._janelasDoApp(app).sort((a, b) => b.empilhamento - a.empilhamento);
     if (js.length && !nova_janela && !(arquivos && arquivos.length)) { this._ativar(js[0].id); this._mudouAmbiente(); return { ok: true, feito: 'focou', id: js[0].id }; }
     if (this.abrindo.has(app_id)) return { ok: true, feito: 'aguardando' };
@@ -489,6 +524,33 @@ export class Simulador {
         this._mudouAmbiente();
         return { ok: true, ...this.prefs };
       case '/api/os/shell/status': return { ok: true, ...JSON.parse(JSON.stringify(this.status)) };
+      case '/api/os/shell/sistema': return { ok: true, ...this.sistema };
+      case '/api/os/loja/vitrine': return { ok: true, vitrine: { popular: this.lojaApps.slice(0, 7), recentes: this.lojaApps.slice(7) } };
+      case '/api/os/loja/buscar': {
+        const t = (q.get('q') || '').toLowerCase(), fonte = q.get('fonte') || 'todas';
+        const r = this.lojaApps.concat(this.lojaDebian).filter(a => (fonte === 'todas' || a.fonte === fonte) && t.split(/\s+/).some(p => (a.nome + ' ' + a.resumo + ' ' + a.id + ' ' + (a.tags || '')).toLowerCase().includes(p)));
+        return { ok: true, apps: r };
+      }
+      case '/api/os/loja/atualizacoes': return { ok: true, atualizacoes: this.lojaAtualizacoes.map(u => ({ ...u })) };
+      case '/api/os/loja/tarefas': return { ok: true, tarefas: [...this.lojaTarefas.values()].map(t => ({ ...t })) };
+      case '/api/os/loja/instalar': case '/api/os/loja/remover': case '/api/os/loja/atualizar': {
+        const tipo = rota.split('/').pop();
+        const id = 'tl' + Math.random().toString(36).slice(2, 8);
+        const t = { id, tipo, fonte: c.fonte || 'flathub', app: c.id || 'todos', estado: 'fila', progresso: 0, texto: 'Na fila…' };
+        this.lojaTarefas.set(id, t);
+        const t0 = Date.now() + 500;
+        const passo = setInterval(() => {
+          const p = Math.round((Date.now() - t0) / 35);
+          if (p < 0) return;
+          t.estado = 'rodando'; t.progresso = Math.min(100, p); t.texto = tipo === 'remover' ? 'Removendo' : 'Baixando e instalando';
+          if (p >= 100) {
+            clearInterval(passo); t.estado = 'ok'; t.texto = 'Pronto';
+            for (const a of this.lojaApps.concat(this.lojaDebian)) if (a.id === c.id) a.instalado = tipo !== 'remover';
+            if (tipo === 'atualizar') this.lojaAtualizacoes = c.id ? this.lojaAtualizacoes.filter(u => u.id !== c.id) : [];
+          }
+        }, 100);
+        return { ok: true, tarefa: id };
+      }
       case '/api/os/shell/acao': return this.acaoShell(c.acao, c.valor);
       default:
         if (rota.startsWith('/api/os/apps/instalacao/')) {
@@ -517,8 +579,22 @@ export class Simulador {
         else { for (const id of this._areaAntes || []) { const j = this._j(id); if (j) j.minimizada = false; } this._reativar(); }
         this._mudouAmbiente();
         break;
+      case 'sobre': case 'abrir_loja': {
+        const [app_id, classe, titulo, w, h] = acao === 'sobre' ? ['athena:sobre', 'athena-sobre.Athena-sobre', 'Sobre este sistema', 620, 640] : ['athena:loja', 'athena-loja.Athena-loja', 'Loja de apps', 980, 640];
+        const ja = this.janelas.find(j => j.app_id === app_id);
+        if (ja) this._ativar(ja.id);
+        else {
+          const m = this.monitor().area_util;
+          const id = this._criarJanela(app_id, classe, titulo, { x: Math.round(m.x + (m.largura - w) / 2), y: Math.round(m.y + Math.max(8, (m.altura - h) / 2)), largura: w, altura: Math.min(h, m.altura - 16) });
+          this._j(id).icone = acao === 'sobre' ? 'info' : 'loja';
+          this._ativar(id);
+        }
+        this._mudouAmbiente();
+        break;
+      }
+      case 'fechar_sobre': { const j = this.janelas.find(o => o.app_id === 'athena:sobre'); if (j) this.acaoJanela('fechar', j.id); break; }
       case 'bloquear': case 'suspender': case 'reiniciar': case 'desligar': case 'sair': case 'abrir_config': case 'abrir_config_pagina':
-      case 'abrir_athena': case 'perguntar_athena': case 'abrir_notificacoes': case 'abrir_tarefas': case 'abrir_loja': case 'forcar_encerrar': case 'sobre':
+      case 'abrir_athena': case 'perguntar_athena': case 'abrir_notificacoes': case 'abrir_tarefas': case 'forcar_encerrar':
         break;
       default: return { ok: false, erro: 'ação inválida' };
     }

@@ -69,7 +69,13 @@ function ancoraIniciar() {
     if (!orbe) return null;
     return { ancora: retanguloTela(orbe), lado: 'cima', alinhar: p.alinhamento === 'esquerda' ? 'inicio' : 'centro' };
   }
-  if (PARTE === 'doca') { const t = $('.dc-trilho'); return t ? { ancora: retanguloTela(t), lado: 'cima', alinhar: 'centro' } : null; }
+  if (PARTE === 'doca') {
+    const t = $('.dc-trilho');
+    if (!t) return null;
+    // deixa o espaço da ampliação: os ícones crescem para cima e não podem ficar por baixo do menu
+    const r = retanguloTela(t), folga = p.doca_ampliar ? Math.ceil(DOCA[p.tamanho] * 0.62) : 0;
+    return { ancora: { ...r, y: r.y - folga, altura: r.altura + folga }, lado: 'cima', alinhar: 'centro' };
+  }
   return null;
 }
 function abrirIniciar(dados = {}, alternar = true) {
@@ -143,10 +149,11 @@ let montadoPara = '';
 function montar() {
   const p = store.get('prefs');
   definirIconesCor(p.icones ? p.icones === 'cor' : p.estilo === 'mac');
-  const chave = [PARTE, p.estilo, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor()].join('|');
+  const chave = [PARTE, p.estilo, p.tema, p.tamanho, p.alinhamento, p.rotulos, p.agrupar, p.mostrar_busca, p.doca_ampliar, iconesCor()].join('|');
   if (chave === montadoPara) return;
   montadoPara = chave;
   document.documentElement.dataset.estilo = p.estilo;
+  document.documentElement.dataset.tema = p.tema;
   document.documentElement.dataset.tamanho = p.tamanho;
   arrasto && arrasto.desligar && arrasto.desligar();
   if (PARTE === 'tarefas') montarTarefas(p);
@@ -159,14 +166,18 @@ function montar() {
 }
 
 // ---------------------------------------------------------------------- bandeja (Windows e topo do macOS)
+const ICONE_CLIMA = { sol: 'sol', limpo: 'sol', parcial: 'parcial', nublado: 'nuvem', nuvem: 'nuvem', chuva: 'chuva', garoa: 'chuva', tempestade: 'tempestade', neblina: 'neblina', noite: 'lua' };
 function htmlBandeja(compacta) {
   return `
+    <button type="button" class="bj bj-clima" data-acao="calendario" data-origem="clima" aria-label="Clima" hidden><span class="bj-clima-ic"></span><b></b></button>
+    ${compacta ? `<button type="button" class="bj bj-bt" data-acao="central" data-origem="central-bt" aria-label="Bluetooth" hidden>${svg('bluetooth')}</button>
+    <button type="button" class="bj bj-np" data-acao="central" data-origem="central-np" aria-label="Não perturbe ativo" hidden>${svg('lua')}</button>` : ''}
     <button type="button" class="bj bj-athena" data-acao="athena" aria-label="Athena"><span class="bj-ponto"></span>${svg('microfone')}</button>
     <button type="button" class="bj bj-vpn" data-acao="central" data-origem="central-vpn" aria-label="VPN ativa" hidden>${svg('vpn')}</button>
     <button type="button" class="bj bj-grupo" data-acao="central" data-origem="central" aria-label="Central rápida: Wi-Fi, volume e bateria">
       <span class="bj-wifi"></span><span class="bj-vol"></span><span class="bj-bat"></span>
     </button>
-    ${compacta ? '' : '<button type="button" class="bj bj-teclado" data-acao="central" data-origem="central-teclado" aria-label="Teclado">BR</button>'}
+    ${compacta ? `<button type="button" class="bj bj-ctl" data-acao="central" data-origem="central-ctl" aria-label="Central rápida">${svg('controles')}</button>` : '<button type="button" class="bj bj-teclado" data-acao="central" data-origem="central-teclado" aria-label="Teclado">BR</button>'}
     <button type="button" class="bj bj-relogio" data-acao="calendario" data-origem="calendario" aria-label="Relógio e calendário"><b class="rel-h"></b>${compacta ? '' : '<small class="rel-d"></small>'}</button>
     <button type="button" class="bj bj-sino" data-acao="notificacoes" aria-label="Notificações">${svg('sino')}<i class="bj-cont" hidden></i></button>`;
 }
@@ -177,7 +188,7 @@ function ligarBandeja(caixa) {
     const a = b.dataset.acao;
     if (a === 'athena') acaoShell('abrir_athena');
     else if (a === 'central') abrirPopup('central', b.closest('.bj-grupo') || b, { alinhar: 'fim' });
-    else if (a === 'calendario') abrirPopup('calendario', b, { alinhar: 'fim' });
+    else if (a === 'calendario') abrirPopup('calendario', b, { alinhar: b.classList.contains('bj-clima') ? 'centro' : 'fim' });
     else if (a === 'notificacoes') acaoShell('abrir_notificacoes');
   });
   // roda do mouse sobre o grupo: volume ±5 %, com o número aparecendo no lugar do ícone
@@ -207,6 +218,18 @@ function pintarBandeja() {
     athena.setAttribute('aria-label', `Athena${st.athena.falando ? ' falando' : st.athena.ouvindo ? ' ouvindo' : ''} · modo ${({ bom: 'Bom', medio: 'Médio', evil: 'Evil' })[st.athena.modo] || ''}`);
   }
   const vpn = q('.bj-vpn'); if (vpn) vpn.hidden = !st.vpn.ativa;
+  const bt = q('.bj-bt'); if (bt) { bt.hidden = !st.bluetooth.ligado; bt.title = st.bluetooth.conectados ? `Bluetooth: ${st.bluetooth.conectados} conectado(s)` : 'Bluetooth ligado'; }
+  const np = q('.bj-np'); if (np) np.hidden = !st.nao_perturbe;
+  const cl = q('.bj-clima'), c = st.clima;
+  if (cl) {
+    cl.hidden = !c || c.temp == null;
+    if (c && c.temp != null) {
+      const ic = ICONE_CLIMA[c.condicao] || 'parcial';
+      if (cl.dataset.ic !== ic) { cl.dataset.ic = ic; cl.querySelector('.bj-clima-ic').innerHTML = svg(ic); }
+      cl.querySelector('b').textContent = `${Math.round(c.temp)} °C`;
+      cl.title = `${c.descricao || ''}${c.cidade ? ' · ' + c.cidade : ''}`;
+    }
+  }
   const w = st.wifi, v = st.volume, b = st.bateria;
   const iw = !w.ligado ? 'wifi-off' : !w.conectado ? 'wifi-0' : 'wifi-' + Math.max(1, Math.min(4, w.sinal + 1 > 4 ? 4 : w.sinal + 1));
   const iv = v.mudo || v.nivel === 0 ? 'volume-mudo' : 'volume-' + (v.nivel < 34 ? 1 : v.nivel < 67 ? 2 : 3);
@@ -345,7 +368,7 @@ function montarDoca(p) {
       <button type="button" class="dc-fixo dc-pasta" data-pasta="~/Downloads" aria-label="Downloads" title="Downloads">${iconesCor() ? ladrilho('downloads') : svg('instalar')}</button>
       <button type="button" class="dc-fixo dc-lixo" data-pasta="trash:///" aria-label="Lixeira" title="Lixeira">${iconesCor() ? ladrilho('lixeira') : svg('lixeira')}</button>
     </div>`;
-  $('.dc-tudo', raiz).onclick = () => abrirIniciar();
+  $('.dc-tudo', raiz).onclick = () => abrirIniciar({ vista: 'todos' });   // como o Launchpad: abre direto na grade de apps
   for (const b of raiz.querySelectorAll('[data-pasta]')) b.onclick = () => api('/api/os/apps/abrir', { app_id: 'athena:arquivos', arquivos: [b.dataset.pasta] });
   for (const b of raiz.querySelectorAll('.dc-fixo')) {
     b.addEventListener('pointerenter', () => abrirPopup('rotulo', b, { dados: { texto: b.title }, semFoco: true, alternar: false }));
