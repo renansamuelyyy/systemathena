@@ -30,13 +30,13 @@ from flask import Blueprint, Response, jsonify, request
 PADRAO = {
     "estilo": "athena", "tema": "claro", "icones": None, "vidro": "translucido", "tamanho": "m", "alinhamento": "centro",
     "rotulos": False, "agrupar": True, "doca_ampliar": True, "doca_ocultar": False, "mostrar_busca": True, "segundos_relogio": False,
-    "liquido": True,
+    "liquido": True, "mesa_nova": True,
 }
 _ESCOLHAS = {
     "estilo": ("athena", "mac"), "tema": ("claro", "escuro", "auto"), "icones": (None, "cor", "linha"),
     "vidro": ("translucido", "tonalizado"), "tamanho": ("p", "m", "g"), "alinhamento": ("centro", "esquerda"),
 }
-_BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido")
+_BOOLS = ("rotulos", "agrupar", "doca_ampliar", "doca_ocultar", "mostrar_busca", "segundos_relogio", "liquido", "mesa_nova")
 COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "central", "calendario", "fechar",
             "alternador", "alternador_voltar")
 # a página da Athena (modo JARVIS) também ouve estes, pelo evento "athena"
@@ -221,6 +221,18 @@ class Estado:
 
 estado = Estado()
 _HOST = {"pid": None}
+
+
+def _ligar_host() -> None:
+    """Voltou para a área de trabalho nova pelas Configurações: abre o athena-shell (ele mesmo avisa quando estiver pronto)."""
+    exe = "/usr/local/bin/athena-shell"
+    if host_ativo() or os.environ.get("ATHENA_SISTEMA_SIMULA") or not os.path.exists(exe) or not os.environ.get("DISPLAY"):
+        return
+    try:
+        log = open(os.path.join(os.path.expanduser("~"), ".cache", "athena-shell.log"), "a")
+        subprocess.Popen([exe], stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
 
 
 def host_ativo() -> bool:
@@ -410,6 +422,8 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
             return jsonify({"ok": False, "erro": "JSON inválido"}), 400
         p, erros = mudar_prefs(dados)
         difusor.emitir("prefs", p)
+        if dados.get("mesa_nova") is True:
+            _ligar_host()
         return jsonify({"ok": not erros, **p, **({"erro": "; ".join(erros)} if erros else {})})
 
     @bp.route("/comando", methods=["POST"])

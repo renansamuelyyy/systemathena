@@ -279,8 +279,10 @@ class Shell:
         self.grab = None
         self.camada_aberta = False
         self.estilo_atual = None
+        self.ultimo_evento = time.time()
         self.montar()
         GLib.timeout_add(700, self._vigiar_tela_cheia)
+        GLib.timeout_add(5000, self._vigia_teclado)
         tela.connect("size-changed", lambda *_: GLib.timeout_add(400, self._tela_mudou))
         threading.Thread(target=self._eventos, daemon=True).start()
         open(ESTADO, "w").write(str(os.getpid()))
@@ -359,8 +361,9 @@ class Shell:
             self.paginas["camada"] = cam
             cam.colocar(mx, my, 10, 10)
             cam.carregar(self.url("camada.html"))
-            cam.w.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+            cam.w.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.KEY_PRESS_MASK)
             cam.w.connect("button-press-event", self._clique_fora)
+            cam.w.connect("key-press-event", lambda *a: setattr(self, "ultimo_evento", time.time()) or False)
             cam.w.connect("grab-broken-event", lambda *a: self._fora())
 
     def struts(self, cima: int, baixo: int) -> None:
@@ -448,6 +451,7 @@ class Shell:
 
     # ------------------------------------------------------------------ teclado da camada (menu com busca, Alt+Tab)
     def _pegar_teclado(self) -> bool:
+        self.ultimo_evento = time.time()
         cam = self.paginas.get("camada")
         if not cam or not cam.visivel:
             return False
@@ -480,6 +484,22 @@ class Shell:
         cam = self.paginas.get("camada")
         if cam and self.camada_aberta:
             cam.js("window.__athenaFora&&window.__athenaFora();")
+            # segurança: se a página não fechar (travou), o host fecha sozinho e solta o teclado
+            GLib.timeout_add(450, self._fechar_a_forca)
+
+    def _fechar_a_forca(self) -> bool:
+        cam = self.paginas.get("camada")
+        if cam and self.camada_aberta:
+            self._soltar_teclado()
+            self.camada_aberta = False
+            cam.mostrar(False)
+        return False
+
+    def _vigia_teclado(self) -> bool:
+        # nunca prende o teclado por muito tempo: 2 min com a camada parada = fecha e solta
+        if self.grab and time.time() - self.ultimo_evento > 120:
+            self._fechar_a_forca()
+        return True
 
     # ------------------------------------------------------------------ apps em tela cheia: as barras saem da frente
     def _vigiar_tela_cheia(self) -> bool:
@@ -530,6 +550,9 @@ class Shell:
         if isinstance(p, dict):
             p.pop("ok", None)
             self.prefs = p
+            if p.get("mesa_nova") is False:   # o Senhor voltou para a área de trabalho clássica (Configurações)
+                self.sair()
+                return False
             self.montar()
         return False
 
@@ -545,11 +568,14 @@ class Shell:
 def principal() -> int:
     # espera o servidor da Athena responder (a sessão começa junto)
     for _ in range(240):
-        if get_json("/api/os/shell/prefs", 1.5):
+        p = get_json("/api/os/shell/prefs", 1.5)
+        if p:
             break
         time.sleep(0.5)
     else:
         return 4
+    if p.get("mesa_nova") is False:
+        return 0                     # área de trabalho clássica escolhida nas Configurações
     GLib.set_prgname("athena-shell")
     ctx = WebKit2.WebContext.get_default()
     try:
