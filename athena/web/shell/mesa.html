@@ -19,6 +19,51 @@
       <div class="wc-desc">carregando o tempo…</div>
       <div class="wc-mais"><span><b class="wc-sens">--°</b> sensação</span><span><b class="wc-umi">--%</b> umidade</span><span><b class="wc-vento">--</b> km/h</span></div>
     </section>
+    <!-- música: aparece (pop-up de vidro) quando a Athena toca algo; some quando para -->
+    <section class="wg wg-mus" data-wg="musica" aria-label="Tocando agora" hidden>
+      <div class="wm-tinta" aria-hidden="true"><i></i><i></i></div>
+      <div class="wm-topo">
+        <button type="button" class="wm-capa" aria-label="Tocar ou pausar"><span class="wm-img"></span><span class="wm-img"></span><span class="wm-capa-ic" aria-hidden="true"></span></button>
+        <div class="wm-txt">
+          <div class="wm-fonte"><span class="wm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="wm-fonte-n">YouTube</span><span class="wm-pos"></span></div>
+          <div class="wm-tit"><span></span></div>
+          <div class="wm-art"></div>
+        </div>
+        <button type="button" class="wm-x" data-c="fechar" title="Parar e fechar o player" aria-label="Parar e fechar o player"></button>
+      </div>
+      <div class="wm-prog">
+        <div class="wm-trilho" role="slider" tabindex="0" aria-label="Posição da música" aria-valuemin="0">
+          <span class="wm-faixa"><i class="wm-cheio"></i></span><span class="wm-bola-w"><i class="wm-bola"></i></span><span class="wm-dica"></span>
+        </div>
+        <div class="wm-tempos"><span class="wm-cur">0:00</span><span class="wm-rest">-0:00</span></div>
+      </div>
+      <div class="wm-ctl">
+        <button type="button" class="wm-b wm-modo" data-c="aleatorio" title="Aleatório" aria-label="Aleatório" aria-pressed="false"></button>
+        <button type="button" class="wm-b wm-salto" data-c="anterior" title="Anterior" aria-label="Anterior"></button>
+        <button type="button" class="wm-play" data-c="alternar" aria-label="Tocar"><span class="wm-pi wm-pi-tocar"></span><span class="wm-pi wm-pi-pausar"></span></button>
+        <button type="button" class="wm-b wm-salto" data-c="proxima" title="Próxima" aria-label="Próxima"></button>
+        <button type="button" class="wm-b wm-modo" data-c="repetir" title="Repetir" aria-label="Repetir" aria-pressed="false"></button>
+      </div>
+      <div class="wm-pe">
+        <div class="wm-vol">
+          <button type="button" class="wm-b wm-p" data-c="mudo" title="Mudo" aria-label="Mudo"></button>
+          <div class="wm-vtrilho" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><span class="wm-faixa"><i class="wm-cheio"></i></span><span class="wm-bola-w"><i class="wm-bola"></i></span></div>
+        </div>
+        <span class="wm-sem-vol">volume pelo sistema</span>
+        <div class="wm-pe-d">
+          <button type="button" class="wm-b wm-p" data-c="video" title="Ver o vídeo no painel da Athena" aria-label="Ver o vídeo" aria-pressed="false"></button>
+          <button type="button" class="wm-b wm-p wm-filab" data-c="fila" title="A seguir" aria-label="A seguir" aria-expanded="false"><b class="wm-n"></b></button>
+        </div>
+      </div>
+    </section>
+    <section class="wg wg-fila" aria-label="A seguir" hidden>
+      <div class="wf-cab"><span class="wf-tit">A seguir</span><span class="wf-lista"></span></div>
+      <ol class="wf-rows"></ol>
+      <div class="wf-pe">
+        <button type="button" class="wf-radio" data-c="radio" aria-pressed="false"><span class="wf-radio-ic" aria-hidden="true"></span>Modo rádio</button>
+        <span class="wf-dica"></span>
+      </div>
+    </section>
     <div class="wg-par">
       <section class="wg wg-sis" data-wg="sistema" aria-label="Sistema">
         <div class="ws-tit">Sistema</div>
@@ -40,5 +85,6 @@
   </main>
   <script src="../js/30_movimento.js"></script>
   <script src="./js/mesa.js"></script>
+  <script src="./js/mesa_musica.js"></script>
 </body>
 </html>

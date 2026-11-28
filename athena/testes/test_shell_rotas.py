@@ -111,3 +111,42 @@ def test_painel(tmp_path, monkeypatch):
     assert athena_os.camada(True).get("painel") == "grande"      # no modo painel a "camada" antiga não mexe na janela
     athena_os.painel_janela("tela", 0, 0, 1366, 768)
     assert "painel" not in athena_os.camada(False)
+
+
+def test_musica_estado_comandos_e_central(tmp_path, monkeypatch):
+    monkeypatch.setenv("ATHENA_OS_DIR", str(tmp_path))
+    import importlib
+    import shell_rotas as sr
+    importlib.reload(sr)
+    from flask import Flask
+    feito = []
+    app = Flask(__name__)
+    app.register_blueprint(sr.criar_blueprint(None, lambda: "", {"midia": lambda: {"tem": False}}, lambda n, v: feito.append(n) or {"ok": True}))
+    c = app.test_client()
+    assert c.get("/api/os/shell/musica").get_json()["ativo"] is False
+    q = sr.difusor.assinar()
+    try:
+        c.post("/api/os/shell/musica", json={"ativo": True, "fonte": "youtube", "titulo": "Música\u0000 boa", "artista": "Banda", "tocando": True,
+                                             "pos": 12, "dur": 200, "capa": "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg",
+                                             "fila": [{"i": 1, "titulo": "Outra", "capa": "https://ataque.exemplo/x.jpg"}] * 20})
+        ev = q.get(timeout=1)
+        assert ev.startswith("event: musica") and "Música  boa" in ev
+        m = c.get("/api/os/shell/musica").get_json()
+        assert m["ativo"] and m["dur"] == 200 and len(m["fila"]) == 8 and m["fila"][0]["capa"] == ""   # capa de endereço estranho cai fora
+        # a central mostra a música da Athena e os botões dela vão para a Athena (não para o playerctl)
+        st = c.get("/api/os/shell/status").get_json()
+        assert st["midia"]["athena"] and st["midia"]["titulo"] == "Música  boa" and "YouTube" in st["midia"]["artista"]
+        while not q.empty():
+            q.get_nowait()
+        assert c.post("/api/os/shell/acao", json={"acao": "midia_proxima"}).get_json()["ok"] and feito == []
+        assert '"acao": "proxima"' in q.get(timeout=1)
+        assert c.post("/api/os/shell/musica/comando", json={"acao": "buscar", "valor": "999999"}).get_json()["ok"]
+        assert '"valor": 86400' in q.get(timeout=1)
+        assert c.post("/api/os/shell/musica/comando", json={"acao": "rm -rf"}).status_code == 400
+        # parou: volta o que o sistema tocar (playerctl)
+        c.post("/api/os/shell/musica", json={"ativo": False})
+        assert c.get("/api/os/shell/status").get_json()["midia"] == {"tem": False}
+        c.post("/api/os/shell/acao", json={"acao": "midia_alternar"})
+        assert feito == ["midia_alternar"]
+    finally:
+        sr.difusor.sair(q)

@@ -1,0 +1,13 @@
+/* Athena System 2.0 · o vídeo da música no palco do painel (área de trabalho nova). O player em si continua sendo o
+   #music-frame, posicionado em cima de .mpp-video a cada quadro (07_musica.js). */
+#mp-palco { position: absolute; inset: 8px; z-index: 25; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 18px;
+  background: #050b14; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 30px rgba(0, 0, 0, .35); }
+#mp-palco .mpp-cab { flex: none; display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 2px 0 8px; }
+#mp-palco .mpp-tit { display: flex; align-items: center; gap: 7px; font: 600 12.5px Rajdhani, sans-serif; letter-spacing: .6px; color: #cfe6f2; }
+#mp-palco .mpp-tit i { width: 7px; height: 7px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 8px #ff2d55; }
+#mp-palco .mpp-fechar { width: 22px; height: 22px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #ff5f57;
+  cursor: pointer; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .2); transition: transform var(--m-quica-d, .4s) var(--m-quica, ease); }
+#mp-palco .mpp-fechar:hover { transform: scale(1.1); }
+#mp-palco .mpp-fechar:active { transform: scale(.9); transition-duration: var(--m-rapida-d, .2s); }
+#mp-palco .mpp-video { flex: 1; min-height: 0; border-radius: 12px; background: #000; }
+body.mesa-nova #music-frame.reveal { outline: none; border-radius: 12px; }

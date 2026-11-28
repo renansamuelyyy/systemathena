@@ -307,6 +307,7 @@ function musicStop(silent) {
   cancelAnimationFrame(M.raf); M.raf = 0;
   musicFrame.style.left = '-10000px'; M.syncChave = 'fora';
   if (silent !== true) logLine('info', 'player de música fechado');
+  musicaMesa('marcar');
 }
 function setPlaying(on) {
   M.playing = !!on;
@@ -315,6 +316,7 @@ function setPlaying(on) {
   document.querySelectorAll('.mp-state').forEach(e => e.textContent = M.playing ? 'TOCANDO' : 'PAUSADO');
   if (M.el) M.el.classList.toggle('playing', M.playing);
   document.querySelectorAll('.eq').forEach(e => e.classList.toggle('on', M.playing));
+  musicaMesa('marcar');
 }
 function musicActive() { return !!M.source; }
 function musicNow() { const it = M.source && M.items ? M.items[M.idx] : null; return it ? { titulo: it.title || '', artista: it.artist || '', fonte: M.source } : null; }
@@ -336,10 +338,15 @@ function removeMusicUI() {
   if (M.el) { M.el.remove(); M.el = null; }
   M.slot = null;
 }
+// Área de trabalho nova (athena-shell): o player vira o widget de vidro da mesa (36_musica_mesa.js) e o pop-up daqui some.
+// O vídeo continua tocando escondido nesta página; só aparece no painel quando o Senhor pede para vê-lo.
+function naMesa() { try { return !!(typeof Mesa !== 'undefined' && Mesa.nova); } catch (_) { return false; } }
+const musicaMesa = (f) => { try { if (window.MusicaMesa) window.MusicaMesa[f](); } catch (_) {} };
 function renderMusicUI() {
   removeMusicUI();
-  if (!M.source) return;
-  if (M.mode === 'dock' && document.getElementById('left').style.display !== 'none') buildDock();
+  if (!M.source) { musicaMesa('marcar'); return; }
+  if (naMesa()) musicaMesa('montar');
+  else if (M.mode === 'dock' && document.getElementById('left').style.display !== 'none') buildDock();
   else if (M.mode === 'bar') buildBar();
   else { M.mode = 'popup'; buildPopup(); }
   updateMusicInfo();
@@ -348,6 +355,7 @@ function renderMusicUI() {
   if (!M.raf) syncLoop();
 }
 function setMusicMode(mode, at) {
+  if (naMesa()) return;
   M.mode = mode;
   if (mode === 'popup' && at) M.popPos = at;
   try { localStorage.setItem('athena_music_mode', mode); if (M.popPos) localStorage.setItem('athena_music_pos', JSON.stringify(M.popPos)); } catch (_) {}
@@ -500,6 +508,10 @@ function musicReveal() {
   clearInterval(revealTimer);
   if (musicFrame.classList.contains('reveal')) { endReveal(); return; }
   musicFrame.classList.add('reveal');
+  if (naMesa()) {   // área de trabalho nova: o vídeo fica no palco do painel até o Senhor fechar (sem contagem)
+    document.querySelectorAll('.mp-reveal').forEach(b => b.classList.add('on'));
+    musicaMesa('revelar'); logLine('info', 'mostrando o vídeo no painel da Athena'); return;
+  }
   let left = 10;
   const paint = () => {
     document.querySelectorAll('.mp-reveal').forEach(b => b.classList.add('on'));
@@ -511,6 +523,7 @@ function musicReveal() {
 }
 function endReveal() {
   clearInterval(revealTimer);
+  if (musicFrame.classList.contains('reveal')) musicaMesa('esconderVideo');
   musicFrame.classList.remove('reveal');
   document.querySelectorAll('.mp-reveal').forEach(b => b.classList.remove('on'));
   document.querySelectorAll('.mp-reveal-t').forEach(t => t.textContent = '');
@@ -540,6 +553,7 @@ function paintVolume() {
     if (+r.value !== M.volume) r.value = M.volume;
     r.style.setProperty('--v', (M.muted ? 0 : M.volume) + '%');
   });
+  musicaMesa('marcar');
 }
 function paintProgress() {
   const f = M.dur > 0 ? Math.min(1, M.pos / M.dur) : 0;
@@ -552,6 +566,7 @@ function paintProgress() {
   const c = fmtTime(M.pos), d = fmtTime(M.dur);
   document.querySelectorAll('.mp-cur').forEach(e => { if (e.textContent !== c) e.textContent = c; });
   document.querySelectorAll('.mp-dur').forEach(e => { if (e.textContent !== d) e.textContent = d; });
+  musicaMesa('marcar');
 }
 function pollProgress(now) {
   if (now - M.lastPoll < 250 || M.seeking) return;   // 4 vezes por segundo é suficiente
@@ -641,6 +656,7 @@ function buildBar() {
 }
 
 function updateMusicInfo() {
+  musicaMesa('marcar');
   const it = M.items[M.idx] || {};
   document.querySelectorAll('.music-pop .mp-title, .music-dock .mp-title').forEach(e => e.textContent = it.title || '—');
   document.querySelectorAll('.music-pop .mp-artist, .music-dock .mp-artist').forEach(e =>
@@ -676,6 +692,7 @@ function paintModes() {
   document.querySelectorAll('.mp-next').forEach(b => b.classList.toggle('dim', !hasNext));
   document.querySelectorAll('.mp-prev').forEach(b => b.classList.toggle('dim', M.embedMode && !M.yt));
   document.querySelectorAll('.mp-shuffle, .mp-repeat, .mp-qbtn').forEach(b => b.classList.toggle('dim', M.embedMode));
+  musicaMesa('marcar');
 }
 function toggleQueue() {
   M.qOpen = !M.qOpen;

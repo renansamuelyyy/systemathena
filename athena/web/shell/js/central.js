@@ -92,8 +92,16 @@ export function montar(raiz, ctx) {
     const midia = $('.ct-midia');
     midia.classList.toggle('vazia', !m.tem);
     midia.classList.toggle('tocando', !!(m.tem && m.tocando));
-    $('.ct-capa').style.setProperty('--capa', m.cor || '#2f7fe0');
-    if (!$('.ct-capa').firstChild) $('.ct-capa').innerHTML = svg('musica');
+    const capa = $('.ct-capa');
+    capa.style.setProperty('--capa', m.cor || '#2f7fe0');
+    if (!capa.firstChild) capa.innerHTML = svg('musica');
+    // capa de verdade (a Athena manda a do YouTube/Spotify; o endereço já vem conferido pelo servidor)
+    const img = m.tem && typeof m.capa === 'string' && /^https:\/\//.test(m.capa) ? m.capa : '';
+    if (capa.dataset.img !== img) {
+      capa.dataset.img = img;
+      capa.classList.toggle('com-img', !!img);
+      capa.style.setProperty('--img', img ? `url("${img.replace(/["\\]/g, '')}")` : 'none');
+    }
     $('.ct-mtx b').textContent = m.tem ? m.titulo : 'Nada tocando';
     $('.ct-mtx small').textContent = m.tem ? m.artista : 'Toque algo e aparece aqui';
     const play = $('.ct-play'), icp = m.tem && m.tocando ? 'pausar' : 'tocar';

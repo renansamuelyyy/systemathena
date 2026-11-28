@@ -7,7 +7,11 @@ html.escuro { --tx: #eaf4fa; --mu: #a3b6c2; --vidro: rgba(18, 28, 40, .5); --bor
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1a2e; font-family: Rajdhani, sans-serif; color: var(--tx); user-select: none; }
 #fundo { position: fixed; inset: 0; background: #0b1a2e center / cover no-repeat; transition: opacity .6s; }
-#widgets { position: absolute; left: 24px; top: calc(24px + var(--cima, 0px)); width: 344px; display: flex; flex-direction: column; gap: 14px; }
+/* a coluna de widgets: quando não cabe na altura (ex.: a música apareceu), o que sobra passa para a coluna do lado */
+#widgets { position: absolute; left: 24px; top: calc(24px + var(--cima, 0px)); width: 344px; height: calc(100vh - 24px - var(--cima, 0px) - var(--baixo, 78px));
+  display: flex; flex-flow: column wrap; align-content: flex-start; gap: 14px; }
+#widgets > * { flex: none; width: 344px; }
+[hidden] { display: none !important; }
 .wg { position: relative; border-radius: 22px; padding: 14px 16px; background: var(--vidro);
   -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
   box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .55), var(--sombra);
@@ -63,4 +67,155 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1a2e; fon
 .wn-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.28; }
 .wn-lista button:hover .wn-t { color: var(--acx); }
 .wn-vazio { color: var(--mu); font-size: 13px; font-weight: 600; box-shadow: none !important; }
-@media (prefers-reduced-motion: reduce) { .wg, .wg[role="button"]:hover { transition: none; transform: none; } }
+
+/* ================================================================ música (Tocando agora)
+   Vidro com a cor da capa por dentro (a capa borrada, como no macOS), a capa em destaque, progresso que anda a 144 Hz
+   pelo compositor (só transform), controles com mola. */
+.wg-mus { --mc: var(--ac); overflow: hidden; padding: 14px 14px 10px; isolation: isolate; }
+.wm-tinta { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden; }
+.wm-tinta i { position: absolute; inset: -40%; background: var(--img, none) center / cover no-repeat, radial-gradient(circle at 30% 30%, var(--ac), #2f6fe0 70%);
+  filter: blur(36px) saturate(1.9); opacity: 0; transform: translateZ(0); }
+.wm-tinta i.on { opacity: .62; }
+html.escuro .wm-tinta i.on { opacity: .5; }
+.wm-tinta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .5));
+  box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .55); }
+html.escuro .wm-tinta::after { background: linear-gradient(180deg, rgba(8, 14, 22, .22), rgba(8, 14, 22, .46)); }
+
+.wm-topo { display: flex; align-items: center; gap: 13px; position: relative; }
+.wm-capa { all: unset; position: relative; flex: none; width: 74px; height: 74px; border-radius: 17px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ac) 70%, #fff), #2f6fe0);
+  box-shadow: 0 10px 24px rgba(5, 20, 40, .28), inset 0 0 0 .5px rgba(255, 255, 255, .35);
+  transform: scale(.9); transition: transform var(--m-quica-d, .55s) var(--m-quica, cubic-bezier(.3, 1.45, .45, 1)), box-shadow .4s; }
+.wg-mus.tocando .wm-capa { transform: none; box-shadow: 0 14px 30px rgba(5, 20, 40, .34), inset 0 0 0 .5px rgba(255, 255, 255, .35); }
+.wm-capa:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+.wm-img { position: absolute; inset: 0; background: var(--img, none) center / cover no-repeat; opacity: 0; }
+.wm-img.on { opacity: 1; }
+.wm-img.vazia { background: none; }
+.wm-capa-ic { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(4, 12, 22, .38);
+  opacity: 0; transition: opacity .2s; }
+.wm-capa-ic svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); transform: scale(.8); transition: transform var(--m-quica-d, .5s) var(--m-quica, ease); }
+.wm-capa:hover .wm-capa-ic, .wm-capa:focus-visible .wm-capa-ic { opacity: 1; }
+.wm-capa:hover .wm-capa-ic svg { transform: none; }
+.wm-capa.sem-img .wm-capa-ic { opacity: 1; background: none; }
+
+.wm-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding-right: 18px; }
+.wm-fonte { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--mu); }
+.wm-fonte-n::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 5px 1px 0; vertical-align: middle; background: var(--fonte, #ff2d55); }
+.wg-mus[data-fonte="spotify"] { --fonte: #1ed760; }
+.wm-pos { font-weight: 600; letter-spacing: .4px; text-transform: none; opacity: .85; }
+.wm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.wm-eq i { width: 2.5px; height: 11px; border-radius: 1.5px; background: var(--acx); transform-origin: 50% 100%; transform: scaleY(.25);
+  transition: transform .35s var(--m-suave, ease); }
+.wg-mus.tocando .wm-eq i { animation: wmEq .9s ease-in-out infinite alternate; }
+.wg-mus.tocando .wm-eq i:nth-child(2) { animation-duration: .62s; animation-delay: -.3s; }
+.wg-mus.tocando .wm-eq i:nth-child(3) { animation-duration: .78s; animation-delay: -.5s; }
+.wg-mus.tocando .wm-eq i:nth-child(4) { animation-duration: .55s; animation-delay: -.15s; }
+@keyframes wmEq { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+.wm-tit { position: relative; overflow: hidden; white-space: nowrap; font-size: 17.5px; font-weight: 700; line-height: 1.25; margin-top: 2px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 22px), transparent);
+  margin-left: -8px; padding-left: 8px; }
+.wm-tit span { position: relative; }
+.wm-tit:not(.rola) { -webkit-mask-image: none; mask-image: none; text-overflow: ellipsis; }
+.wm-tit span { display: inline-block; }
+.wm-tit.rola span { animation: wmRola var(--rola-t, 12s) linear infinite; padding-right: 22px; }
+@keyframes wmRola { 0%, 18% { transform: translateX(0); } 82%, 100% { transform: translateX(var(--rola-dx, 0px)); } }
+.wm-art { font-size: 14px; font-weight: 600; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-x { all: unset; position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: var(--mu); background: var(--campo); opacity: 0; transform: scale(.7);
+  transition: opacity .2s, transform var(--m-quica-d, .5s) var(--m-quica, ease), background .15s, color .15s; }
+.wm-x svg { width: 11px; height: 11px; }
+.wg-mus:hover .wm-x, .wm-x:focus-visible { opacity: 1; transform: none; }
+.wm-x:hover { background: #ff5f57; color: #fff; }
+.wm-x:active { transform: scale(.88); transition-duration: var(--m-rapida-d, .2s); }
+
+/* progresso e volume: a faixa engrossa no hover (scaleY), a bolinha cresce; o enchimento é scaleX */
+.wm-prog { margin-top: 12px; }
+.wm-trilho, .wm-vtrilho { position: relative; height: 16px; cursor: pointer; touch-action: none; outline: none; }
+.wm-faixa { position: absolute; left: 0; right: 0; top: 5.5px; height: 5px; border-radius: 3px; overflow: hidden; background: var(--campo);
+  transition: transform .25s var(--m-viva, ease); }
+.wm-cheio { position: absolute; inset: 0; background: var(--tx); opacity: .78; transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+.wm-bola-w { position: absolute; inset: 0; pointer-events: none; transform: translateX(0); will-change: transform; }
+.wm-bola { position: absolute; left: -7px; top: 1px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3), inset 0 0 0 .5px rgba(0, 0, 0, .1); transform: scale(0); transition: transform var(--m-quica-d, .5s) var(--m-quica, ease); }
+.wm-trilho:hover .wm-faixa, .wm-trilho.ativo .wm-faixa, .wm-vtrilho:hover .wm-faixa, .wm-vtrilho.ativo .wm-faixa { transform: scaleY(1.45); }
+.wm-trilho:hover .wm-bola, .wm-trilho.ativo .wm-bola, .wm-trilho:focus-visible .wm-bola,
+.wm-vtrilho:hover .wm-bola, .wm-vtrilho.ativo .wm-bola, .wm-vtrilho:focus-visible .wm-bola { transform: none; }
+.wm-trilho.ativo .wm-bola, .wm-vtrilho.ativo .wm-bola { transform: scale(1.15); }
+.wm-dica { position: absolute; bottom: 19px; left: 0; padding: 2px 7px; border-radius: 7px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--tx); background: var(--vidro); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 .5px var(--borda), 0 4px 12px rgba(0, 0, 0, .14);
+  opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
+.wm-trilho:hover .wm-dica, .wm-trilho.ativo .wm-dica { opacity: 1; }
+.wm-tempos { display: flex; justify-content: space-between; margin-top: 1px; font-size: 12px; font-weight: 700; color: var(--mu); font-variant-numeric: tabular-nums; }
+.wg-mus.sem-tempo .wm-prog { opacity: .45; pointer-events: none; }
+
+/* controles */
+.wm-ctl { display: flex; align-items: center; justify-content: space-between; margin: 6px 4px 2px; }
+.wm-b { all: unset; position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--tx);
+  transition: background .15s, color .2s, opacity .2s; }
+.wm-b svg { width: 22px; height: 22px; }
+.wm-salto svg { width: 26px; height: 26px; }
+.wm-b:hover { background: var(--campo); }
+.wm-b:focus-visible, .wm-play:focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+.wm-b:disabled, .wm-b.apagado { opacity: .3; pointer-events: none; }
+.wm-modo { color: var(--mu); }
+.wm-modo[aria-pressed="true"] { color: var(--acx); }
+.wm-modo::after { content: ''; position: absolute; bottom: 2px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--acx);
+  transform: scale(0); transition: transform var(--m-quica-d, .5s) var(--m-quica, ease); }
+.wm-modo[aria-pressed="true"]::after { transform: none; }
+.wm-play { all: unset; position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: #fff; background: var(--acx); box-shadow: 0 8px 22px color-mix(in srgb, var(--acx) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35); }
+html.escuro .wm-play { color: #03141c; }
+.wm-pi { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .18s, transform var(--m-quica-d, .5s) var(--m-quica, ease); }
+.wm-pi svg { width: 24px; height: 24px; }
+.wm-pi-tocar svg { margin-left: 3px; }
+.wg-mus.tocando .wm-pi-tocar, .wg-mus:not(.tocando) .wm-pi-pausar { opacity: 0; transform: scale(.4) rotate(-30deg); }
+
+/* rodapé: volume e os botões pequenos */
+.wm-pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px; }
+.wm-vol { display: flex; align-items: center; gap: 4px; flex: 1; max-width: 170px; }
+.wm-vtrilho { flex: 1; }
+.wm-p { width: 30px; height: 30px; color: var(--mu); }
+.wm-p svg { width: 18px; height: 18px; }
+.wm-p[aria-pressed="true"], .wm-p[aria-expanded="true"] { color: var(--acx); background: var(--campo); }
+.wm-pe-d { display: flex; gap: 2px; margin-left: auto; }
+.wm-sem-vol { font-size: 12px; font-weight: 600; color: var(--mu); display: none; }
+.wg-mus.sem-vol .wm-vol { display: none; }
+.wg-mus.sem-vol .wm-sem-vol { display: block; }
+.wm-n { position: absolute; top: 0; right: -2px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 15px;
+  text-align: center; color: #fff; background: var(--acx); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vidro) 90%, transparent); }
+html.escuro .wm-n { color: #03141c; }
+.wm-n:empty { display: none; }
+
+/* A seguir (a fila): um pop-over de vidro preso ao lado do cartão de música (abre com mola, não empurra os outros) */
+#widgets > .wg-fila { position: absolute; z-index: 6; width: 318px; padding: 12px 10px 8px; transform-origin: 0 30px;
+  box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .55), 0 22px 60px rgba(10, 30, 60, .28); }
+html.escuro #widgets > .wg-fila { box-shadow: inset 0 0 0 .75px var(--borda), inset 1.5px 1.5px 0 -.5px rgba(255, 255, 255, .2), 0 22px 60px rgba(0, 0, 0, .5); }
+.wg-fila::before { content: ''; position: absolute; left: -6px; top: calc(var(--seta, 30px) - 6px); width: 12px; height: 12px; border-radius: 2px; transform: rotate(45deg);
+  background: var(--vidro); box-shadow: inset .75px -.75px 0 0 var(--borda); clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.wf-cab { display: flex; align-items: baseline; gap: 8px; padding: 0 6px 6px; }
+.wf-tit { font-size: 13px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: 1.2px; flex: none; }
+.wf-lista { font-size: 13px; font-weight: 600; color: var(--acx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.wf-rows button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px;
+  padding: 5px 6px; border-radius: 12px; cursor: pointer; transition: background .15s; }
+.wf-rows button:hover { background: var(--campo); }
+.wf-rows button:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+.wf-th { width: 38px; height: 38px; border-radius: 9px; background: var(--campo) center / cover no-repeat; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .3); }
+.wf-tx { min-width: 0; display: flex; flex-direction: column; }
+.wf-tx b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-tx i { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--mu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-d { font-size: 12px; font-weight: 700; color: var(--mu); font-variant-numeric: tabular-nums; }
+.wf-vazio { padding: 10px 6px 12px; font-size: 13.5px; font-weight: 600; color: var(--mu); }
+.wf-pe { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 2px; box-shadow: inset 0 1px 0 var(--linha); margin-top: 4px; }
+.wf-radio { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 8px; border-radius: 14px; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--mu); background: var(--campo); transition: background .2s, color .2s; }
+.wf-radio svg { width: 16px; height: 16px; }
+.wf-radio[aria-pressed="true"] { color: #fff; background: var(--acx); }
+html.escuro .wf-radio[aria-pressed="true"] { color: #03141c; }
+.wf-radio:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.wf-dica { font-size: 12px; font-weight: 600; color: var(--mu); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wg, .wg[role="button"]:hover { transition: none; transform: none; }
+  .wg-mus.tocando .wm-eq i, .wm-tit.rola span { animation: none; }
+}

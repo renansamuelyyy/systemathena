@@ -8,6 +8,8 @@
 - POST     /api/os/shell/acao    → {acao, valor?}: o que os botões da barra e da central fazem
 - GET/POST /api/os/shell/host    → o athena-shell (barras de verdade) está rodando? (a tela da Athena vira área de trabalho)
 - POST     /api/os/shell/athena  → a página da Athena conta o modo, a cor e se está falando/ouvindo (para a esfera da barra)
+- GET/POST /api/os/shell/musica  → o que o player da Athena está tocando (a página da Athena conta; o widget da mesa mostra)
+- POST     /api/os/shell/musica/comando → {acao, valor?}: os botões do widget de música (o SSE "musica_cmd" leva à Athena)
 
 Nada aqui recebe ou devolve senha, chave ou caminho de arquivo pessoal.
 """
@@ -41,8 +43,52 @@ COMANDOS = ("menu_iniciar", "menu_iniciar_busca", "encaixe", "visao_tarefas", "c
             "alternador", "alternador_voltar")
 # a página da Athena (modo JARVIS) também ouve estes, pelo evento "athena"
 COMANDOS_ATHENA = ("jarvis", "jarvis_alternar", "mesa")
+# botões do widget de música (e da central, quando quem toca é a Athena)
+COMANDOS_MUSICA = ("alternar", "tocar", "pausar", "anterior", "proxima", "buscar", "volume", "mudo", "aleatorio", "repetir",
+                   "radio", "fila_tocar", "fechar", "video")
+# capas só destes endereços (YouTube e Spotify): nada de URL qualquer vinda de fora indo para a área de trabalho
+_CAPA_OK = re.compile(r"https://(?:i\.ytimg\.com/vi/[\w-]{6,20}/[a-z0-9_]{4,20}\.(?:jpg|webp)"
+                      r"|(?:i|mosaic|image-cdn-[a-z0-9]+)\.(?:scdn\.co|spotifycdn\.com)/[\w./-]{4,200})")
 
 _trava = threading.Lock()
+
+
+def _txt(v, n: int = 140) -> str:
+    return re.sub(r"[\x00-\x1f\x7f]", " ", v).strip()[:n] if isinstance(v, str) else ""
+
+
+def _num(v, lo: float, hi: float, padrao: float = 0.0) -> float:
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return padrao
+    return padrao if f != f else max(lo, min(hi, f))
+
+
+def _capa(v) -> str:
+    return v if isinstance(v, str) and len(v) < 300 and _CAPA_OK.fullmatch(v) else ""
+
+
+def limpar_musica(d) -> dict:
+    """O estado do player, só com o que a mesa precisa (textos curtos, números com limite, capas de endereço conhecido)."""
+    if not isinstance(d, dict) or not d.get("ativo"):
+        return {"ativo": False}
+    fila = []
+    for x in (d.get("fila") if isinstance(d.get("fila"), list) else [])[:8]:
+        if isinstance(x, dict):
+            fila.append({"i": int(_num(x.get("i"), 0, 9999)), "titulo": _txt(x.get("titulo")), "artista": _txt(x.get("artista"), 80),
+                         "capa": _capa(x.get("capa")), "duracao": _txt(x.get("duracao"), 10), "radio": bool(x.get("radio"))})
+    return {
+        "ativo": True, "fonte": "spotify" if d.get("fonte") == "spotify" else "youtube",
+        "titulo": _txt(d.get("titulo")) or "—", "artista": _txt(d.get("artista"), 100), "capa": _capa(d.get("capa")),
+        "tocando": bool(d.get("tocando")), "pos": _num(d.get("pos"), 0, 86400), "dur": _num(d.get("dur"), 0, 86400),
+        "t": _num(d.get("t"), 0, 1e14), "volume": int(_num(d.get("volume"), 0, 100, 70)), "mudo": bool(d.get("mudo")),
+        "tem_volume": bool(d.get("tem_volume")), "tem_video": bool(d.get("tem_video")), "video": bool(d.get("video")), "aleatorio": bool(d.get("aleatorio")),
+        "repetir": d.get("repetir") if d.get("repetir") in ("off", "all", "one") else "off", "radio": bool(d.get("radio")),
+        "tem_proxima": bool(d.get("tem_proxima")), "tem_anterior": d.get("tem_anterior") is not False, "embed": bool(d.get("embed")),
+        "lista": _txt(d.get("lista"), 80), "posicao": _txt(d.get("posicao"), 12), "seguinte": _txt(d.get("seguinte"), 160),
+        "qi": int(_num(d.get("qi"), 0, 9999)), "total": int(_num(d.get("total"), 0, 9999)), "fila": fila,
+    }
 
 
 def _pasta() -> str:
@@ -148,6 +194,7 @@ class Estado:
         self.fontes: dict = {}
         self.ultimo: dict = {}
         self.athena = {"falando": False, "ouvindo": False, "modo": "bom"}
+        self.musica: dict = {"ativo": False}
         self.acento = "#4fd8ff"
         self._t = threading.Lock()
         self._lento: dict = {}
@@ -184,16 +231,28 @@ class Estado:
             d["nao_perturbe"] = bool(n.get("nao_perturbe"))
             d["notificacoes"] = int(n.get("total") or 0)
         d["athena"] = dict(self.athena)
+        self._com_musica(d)
         if "acento" not in d:
             d["acento"] = self.acento
         d["hora_rede"] = d.get("hora_rede", True)
+        return d
+
+    def _com_musica(self, d: dict) -> dict:
+        """A música da Athena tem prioridade na central (os botões dela voltam para a Athena)."""
+        m = self.musica
+        if m.get("ativo"):
+            d["midia"] = {"tem": True, "tocando": m["tocando"], "titulo": m["titulo"],
+                          "artista": " · ".join(x for x in (m["artista"], "YouTube" if m["fonte"] == "youtube" else "Spotify") if x),
+                          "app": "Athena", "capa": m["capa"], "cor": "#ff2d55" if m["fonte"] == "youtube" else "#1ed760", "athena": True}
+        elif isinstance(d.get("midia"), dict) and d["midia"].get("athena"):
+            d["midia"] = self._fonte("midia") or {"tem": False}
         return d
 
     def atual(self) -> dict:
         with self._t:
             if not self.ultimo:
                 self.ultimo = self.montar()
-            return dict(self.ultimo)
+            return self._com_musica(dict(self.ultimo))
 
     def atualizar(self, forcar: bool = False) -> None:
         novo = self.montar()
@@ -379,6 +438,9 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
         nome = d.get("acao")
         if not isinstance(nome, str) or not re.fullmatch(r"[a-z_]{2,40}", nome):
             return jsonify({"ok": False, "erro": "ação inválida"}), 400
+        if nome in ("midia_alternar", "midia_anterior", "midia_proxima") and estado.musica.get("ativo"):
+            difusor.emitir("musica_cmd", {"acao": {"midia_alternar": "alternar", "midia_anterior": "anterior", "midia_proxima": "proxima"}[nome]})
+            return jsonify({"ok": True})
         if not acao:
             return jsonify({"ok": False, "erro": "indisponível"})
         try:
@@ -426,6 +488,39 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
             estado.acento = d["acento"].lower()
         estado.atualizar()
         return jsonify({"ok": True})
+
+    _CHAVE_CENTRAL = ("ativo", "tocando", "titulo", "artista", "capa", "fonte")
+
+    @bp.route("/musica", methods=["GET", "POST"])
+    def musica():
+        if request.method == "GET":
+            return jsonify({"ok": True, **estado.musica})
+        m = limpar_musica(request.get_json(silent=True))
+        antes = estado.musica
+        estado.musica = m
+        difusor.emitir("musica", m)
+        if any(antes.get(k) != m.get(k) for k in _CHAVE_CENTRAL):   # a central mostra o que toca: avisa já
+            threading.Thread(target=estado.atualizar, daemon=True).start()
+        return jsonify({"ok": True})
+
+    @bp.route("/musica/comando", methods=["POST"])
+    def musica_comando():
+        d = request.get_json(silent=True) or {}
+        a = d.get("acao")
+        if a not in COMANDOS_MUSICA:
+            return jsonify({"ok": False, "erro": "comando inválido"}), 400
+        ev: dict = {"acao": a}
+        v = d.get("valor")
+        if a == "buscar":
+            ev["valor"] = _num(v, 0, 86400)
+        elif a == "volume":
+            ev["valor"] = int(_num(v, 0, 100, 70))
+        elif a == "fila_tocar":
+            ev["valor"] = int(_num(v, 0, 9999))
+        elif a == "mudo" and isinstance(v, bool):
+            ev["valor"] = v
+        difusor.emitir("musica_cmd", ev)
+        return jsonify({"ok": True, "entregue": difusor.assinantes})
 
     @bp.route("/prefs", methods=["GET", "POST"])
     def prefs():

@@ -160,6 +160,8 @@ const Mesa = (() => {
       api('/api/os/shell/painel', { estado: 'tela', ...telaInteira() });
       esfera(true);
     }
+    // o player de música troca de forma junto: widget da mesa (sem pop-up aqui) ↔ pop-up/painel/barra de sempre
+    try { if (typeof M !== 'undefined' && M.source) { if (!on && musicFrame.classList.contains('reveal')) endReveal(); renderMusicUI(); } } catch (_) {}
   }
 
   // ---------------------------------------------------------------- pedidos da barra (esfera, central, busca…)
@@ -214,6 +216,7 @@ const Mesa = (() => {
       es.addEventListener('prefs', (e) => { try { P.prefs = JSON.parse(e.data); if (P.nova) { pintarTema(); if (P.visivel) ajustar(true); } } catch (_) {} });
       es.addEventListener('host', (e) => { try { ligar(!!JSON.parse(e.data).ativo); } catch (_) {} });
       es.addEventListener('athena', (e) => { try { pedidoBarra(JSON.parse(e.data)); } catch (_) {} });
+      es.addEventListener('musica_cmd', (e) => { try { if (window.MusicaMesa) window.MusicaMesa.comando(JSON.parse(e.data)); } catch (_) {} });
       es.onerror = () => { es.close(); setTimeout(conectar, 3000); };
     };
     conectar();

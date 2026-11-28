@@ -23,6 +23,10 @@
       document.documentElement.classList.toggle('escuro', t === 'escuro');
       $('#fundo').style.backgroundImage = `url("/static/shell/fundo-liquido-${t}.svg")`;
       document.documentElement.style.setProperty('--cima', prefs.estilo === 'mac' ? '30px' : '0px');
+      // embaixo fica a barra (ou a doca do estilo mac): a coluna de widgets termina antes dela
+      const tam = ['p', 'm', 'g'].includes(prefs.tamanho) ? prefs.tamanho : 'm';
+      const baixo = prefs.estilo === 'mac' ? { p: 44, m: 52, g: 60 }[tam] + 28 : { p: 42, m: 50, g: 58 }[tam] + 14;
+      document.documentElement.style.setProperty('--baixo', baixo + 16 + 'px');
     };
     if (mudou && document.documentElement.dataset.tema && MV) MV.transicao(aplica); else aplica();
   }
@@ -126,6 +130,9 @@
       let es;
       try { es = new EventSource('/api/os/shell/eventos'); } catch (_) { return; }
       es.addEventListener('prefs', (e) => { try { prefs = JSON.parse(e.data); pintarTema(); } catch (_) {} });
+      es.addEventListener('musica', (e) => { try { dispatchEvent(new CustomEvent('athena-musica', { detail: JSON.parse(e.data) })); } catch (_) {} });
+      // reconectou (o servidor reiniciou?): busca o estado da música de novo
+      es.addEventListener('open', () => fetch('/api/os/shell/musica', { cache: 'no-store' }).then((r) => r.json()).then((d) => dispatchEvent(new CustomEvent('athena-musica', { detail: d }))).catch(() => {}));
       es.onerror = () => { es.close(); setTimeout(conectar, 4000); };
     };
     conectar();
