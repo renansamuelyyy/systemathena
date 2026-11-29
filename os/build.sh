@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
-# Monta o athena-os.iso. Roda dentro de um Debian 13 (trixie) como root (o GitHub Actions faz isso sozinho).
+# Monta a ISO. Roda dentro de um Debian 13 (trixie) como root (o GitHub Actions faz isso sozinho).
+# Dois sistemas saem do mesmo código (VARIANTE):
+#   system → Athena System: a Athena clássica em tela cheia (sem a área de trabalho nova) — athena-system.iso
+#   os     → Athena OS: a área de trabalho nova (barra, menu, central, widgets) com a Athena dentro — athena-os.iso
 set -euo pipefail
+VARIANTE="${VARIANTE:-os}"
+case "$VARIANTE" in
+  system) NOME="Athena System"; ARQ="athena-system"; VOL="ATHENA_SYSTEM" ;;
+  os)     NOME="Athena OS";     ARQ="athena-os";     VOL="ATHENA_OS" ;;
+  *) echo "VARIANTE inválida: $VARIANTE (system ou os)"; exit 1 ;;
+esac
+echo "=== montando $NOME ($ARQ.iso) ==="
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"
 OBRA="${OBRA:-/tmp/athena-os-obra}"
 rm -rf "$OBRA"; mkdir -p "$OBRA"; cd "$OBRA"
@@ -14,8 +24,8 @@ lb config \
   --binary-images iso-hybrid \
   --firmware-binary true --firmware-chroot true \
   --chroot-squashfs-compression-type xz \
-  --iso-volume "ATHENA_OS" --iso-application "Athena OS" --iso-publisher "Renan S. P" \
-  --image-name athena-os \
+  --iso-volume "$VOL" --iso-application "$NOME" --iso-publisher "Renan S. P" \
+  --image-name "$ARQ" \
   --bootappend-live "boot=live components persistence persistence-media=removable-usb quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 username=athena hostname=athena-os locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo"
 
 # programas
@@ -51,6 +61,12 @@ if find config/includes.chroot -name '.env' | grep -q .; then echo "ERRO: .env n
 chmod 440 config/includes.chroot/etc/sudoers.d/athena-ao-vivo config/includes.chroot/etc/sudoers.d/athena-apps config/includes.chroot/etc/sudoers.d/athena-pacotes
 # ferramentas do Linux (instaladas uma a uma pelo gancho 0150, sem derrubar a montagem se faltar alguma)
 grep -v '^\s*#' "$AQUI/os/pacotes-extras.list" | tr ' ' '\n' | sed '/^\s*$/d' > config/includes.chroot/usr/share/athena-os/pacotes-extras.list
+# qual dos dois sistemas é este (fica fora da raiz/: as atualizações nunca trocam um pelo outro)
+echo "$VARIANTE" > config/includes.chroot/etc/athena-variante
+if [ "$VARIANTE" = system ]; then
+  sed -i 's/Athena OS/Athena System/g' config/includes.chroot/etc/default/grub.d/athena.cfg \
+    config/includes.chroot/usr/share/athena-os/calamares/branding/athena/branding.desc
+fi
 # versão (Configurações → Geral; o botão Atualizar compara com a última do GitHub)
 echo "${VERSAO:-dev}" > config/includes.chroot/usr/share/athena-os/versao
 
@@ -92,7 +108,7 @@ for DIR in /boot/grub /isolinux; do
     chmod -R u+w "$FIX$DIR"
     for f in "$FIX$DIR"/*.cfg; do
       [ -f "$f" ] || continue
-      sed -i -E 's/Live system \(([a-z0-9]+)\)/Athena OS/g; s/Live system/Athena OS/g; s/Debian GNU\/Linux/Athena OS/g; s/Debian Live/Athena OS/g' "$f"
+      sed -i -E "s/Live system \(([a-z0-9]+)\)/$NOME/g; s/Live system/$NOME/g; s/Debian GNU\/Linux/$NOME/g; s/Debian Live/$NOME/g" "$f"
       sed -i -E 's/^(\s*set timeout=)[0-9]+/\13/; s/^(\s*timeout )[0-9]+/\130/' "$f"
     done
     [ -f "$FIX$DIR/splash.png" ] && { case "$DIR" in /isolinux) cp "$AQUI/os/boot/splash-isolinux.png" "$FIX$DIR/splash.png";; *) cp "$AQUI/os/boot/splash-grub.png" "$FIX$DIR/splash.png";; esac; }
@@ -101,10 +117,10 @@ for DIR in /boot/grub /isolinux; do
   fi
 done
 if [ "${#MAPAS[@]}" -gt 0 ]; then
-  xorriso -indev "$ISO" -outdev "$OBRA/athena-os-fix.iso" -boot_image any replay "${MAPAS[@]}" -commit >/dev/null 2>&1 \
-    && mv -f "$OBRA/athena-os-fix.iso" "$ISO" && echo "menu de boot: Athena OS" \
+  xorriso -indev "$ISO" -outdev "$OBRA/$ARQ-fix.iso" -boot_image any replay "${MAPAS[@]}" -commit >/dev/null 2>&1 \
+    && mv -f "$OBRA/$ARQ-fix.iso" "$ISO" && echo "menu de boot: $NOME" \
     || echo "AVISO: não consegui trocar o menu de boot (o .iso segue com o menu padrão)"
 fi
-mv "$ISO" "$AQUI/athena-os.iso"
-ls -lh "$AQUI/athena-os.iso"
-sha256sum "$AQUI/athena-os.iso" | tee "$AQUI/athena-os.iso.sha256"
+mv "$ISO" "$AQUI/$ARQ.iso"
+ls -lh "$AQUI/$ARQ.iso"
+( cd "$AQUI" && sha256sum "$ARQ.iso" | tee "$ARQ.iso.sha256" )

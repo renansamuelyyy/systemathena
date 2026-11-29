@@ -74,6 +74,17 @@ def _capa(v) -> str:
     return v if isinstance(v, str) and len(v) < 300 and _CAPA_OK.fullmatch(v) else ""
 
 
+def variante() -> str:
+    """Qual dos dois sistemas é este: "system" (Athena System, a clássica em tela cheia) ou "os" (Athena OS, a área de
+    trabalho nova). Vem da montagem da ISO (/etc/athena-variante) e as atualizações nunca mudam."""
+    try:
+        with open("/etc/athena-variante", encoding="utf-8") as f:
+            v = f.read().strip()
+    except OSError:
+        return "os"
+    return v if v in ("system", "os") else "os"
+
+
 def limpar_musica(d) -> dict:
     """O estado do player, só com o que a mesa precisa (textos curtos, números com limite, capas de endereço conhecido)."""
     if not isinstance(d, dict) or not d.get("ativo"):
@@ -416,7 +427,7 @@ _HOST = {"pid": None}
 def _ligar_host() -> None:
     """Voltou para a área de trabalho nova pelas Configurações: abre o athena-shell (ele mesmo avisa quando estiver pronto)."""
     exe = "/usr/local/bin/athena-shell"
-    if host_ativo() or os.environ.get("ATHENA_SISTEMA_SIMULA") or not os.path.exists(exe) or not os.environ.get("DISPLAY"):
+    if variante() == "system" or host_ativo() or os.environ.get("ATHENA_SISTEMA_SIMULA") or not os.path.exists(exe) or not os.environ.get("DISPLAY"):
         return
     try:
         log = open(os.path.join(os.path.expanduser("~"), ".cache", "athena-shell.log"), "a")
@@ -693,7 +704,7 @@ def criar_blueprint(guarda=None, versao=lambda: "", fontes: dict | None = None, 
     @bp.route("/prefs", methods=["GET", "POST"])
     def prefs():
         if request.method == "GET":
-            return jsonify({"ok": True, **com_papel(ler_prefs())})
+            return jsonify({"ok": True, **com_papel(ler_prefs()), "variante": variante()})
         dados = request.get_json(silent=True)
         if not isinstance(dados, dict):
             return jsonify({"ok": False, "erro": "JSON inválido"}), 400

@@ -64,5 +64,6 @@ open(p, "w", encoding="utf-8").write(s)
 PY
 grep -q 'C-A-w' /etc/xdg/openbox/rc.xml && echo "atalhos ok"
 # nome do sistema
-sed -i -E 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS (Debian 13)"/' /usr/lib/os-release
+NOME_SO="Athena OS"; [ "$(cat /etc/athena-variante 2>/dev/null)" = system ] && NOME_SO="Athena System"
+sed -i -E "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$NOME_SO (Debian 13)\"/" /usr/lib/os-release
 printf 'Athena OS \\n \\l\n\n' > /etc/issue

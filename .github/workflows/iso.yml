@@ -1,8 +1,18 @@
-name: Montar athena-os.iso
+name: Montar a ISO
 
-# só quando o Senhor pedir (Actions → Montar athena-os.iso → Run workflow): nada de build a cada envio
+# só quando o Senhor pedir (Actions → Montar a ISO → Run workflow): nada de build a cada envio.
+# Dois sistemas saem do mesmo código:
+#   system → athena-system.iso: a Athena System, a Athena clássica em tela cheia (estável, leve)
+#   os     → athena-os.iso: o Athena OS, a área de trabalho nova (barra, menu, central, widgets)
+# Cada ISO leva uns 16 minutos de Actions: monte só a que for testar.
 on:
   workflow_dispatch:
+    inputs:
+      sistema:
+        description: "Qual sistema montar"
+        type: choice
+        options: [system, os, ambos]
+        default: system
 
 permissions:
   contents: write
@@ -14,14 +24,20 @@ concurrency:
 jobs:
   iso:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
       # o repositório mudou de casa (agora renansamuelyyy/systemathena) e a v64 já existiu pelo .run: a numeração
-      # continua de onde parou (a Athena compara pelo número). A 1ª execução foi cancelada, então a 2ª vira a v65.
-      - name: Número da versão
-        run: echo "VERSAO=v$(( ${{ github.run_number }} + 63 ))" >> "$GITHUB_ENV"
+      # continua de onde parou (a Athena compara pelo número). A 1ª execução foi cancelada, então a 2ª virou a v65.
+      - name: Número da versão e o que montar
+        run: |
+          echo "VERSAO=v$(( ${{ github.run_number }} + 63 ))" >> "$GITHUB_ENV"
+          case "${{ inputs.sistema }}" in
+            ambos) echo "VARIANTES=system os" >> "$GITHUB_ENV" ;;
+            os)    echo "VARIANTES=os" >> "$GITHUB_ENV" ;;
+            *)     echo "VARIANTES=system" >> "$GITHUB_ENV" ;;
+          esac
 
       - name: Liberar espaço no disco
         run: |
@@ -29,52 +45,43 @@ jobs:
           sudo docker image prune -af || true
           df -h /
 
-      - name: Montar o sistema (Debian 13 + Athena)
+      - name: Montar (Debian 13 + Athena)
         run: |
-          sudo docker run --rm --privileged -v "$PWD:/w" -e OBRA=/w/.obra -e VERSAO="$VERSAO" debian:trixie bash -c '
-            set -e
-            apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y live-build ca-certificates xorriso python3 curl
-            /w/os/build.sh
-          '
-          sudo chown -R "$(id -u):$(id -g)" .
-          ls -lh athena-os.iso
+          for V in $VARIANTES; do
+            echo "::group::montando $V"
+            sudo docker run --rm --privileged -v "$PWD:/w" -e OBRA=/w/.obra -e VERSAO="$VERSAO" -e VARIANTE="$V" debian:trixie bash -c '
+              set -e
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y live-build ca-certificates xorriso python3 curl
+              /w/os/build.sh
+            '
+            sudo rm -rf .obra
+            sudo chown -R "$(id -u):$(id -g)" .
+            [ -f build.log ] && mv build.log "build-$V.log"
+            echo "::endgroup::"
+          done
+          ls -lh *.iso
 
-      - name: Guardar o log
+      - name: Guardar os logs
         if: always()
         continue-on-error: true   # cota de artefatos cheia não pode impedir a release
         uses: actions/upload-artifact@v4
         with:
-          name: log-da-montagem
-          path: build.log
+          name: logs-da-montagem
+          path: build-*.log
           if-no-files-found: ignore
           retention-days: 3
-
-      - name: Ver o tamanho da ISO
-        id: tam
-        run: echo "grande=$([ $(stat -c%s athena-os.iso) -ge 2147483648 ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
-
-      # a ISO vai como artefato só quando passa de 2 GB (aí ela não cabe na release); senão a release basta
-      - name: Guardar o athena-os.iso
-        if: steps.tam.outputs.grande == '1'
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: athena-os-iso
-          path: |
-            athena-os.iso
-            athena-os.iso.sha256
-            athena-atualizacao.tar.gz
-            athena-atualizacao.tar.gz.sha256
-          compression-level: 0
-          retention-days: 7
 
       - name: Publicar em Releases (link direto)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          T=$(stat -c%s athena-os.iso)
           ARQS="athena-atualizacao.tar.gz athena-atualizacao.tar.gz.sha256"
-          if [ "$T" -lt 2147483648 ]; then ARQS="athena-os.iso athena-os.iso.sha256 $ARQS"; else echo "ISO passou de 2 GB: o .iso fica só no artefato (a atualização vai na release)"; fi
+          NOMES=""
+          for ISO in athena-system.iso athena-os.iso; do
+            [ -f "$ISO" ] || continue
+            if [ "$(stat -c%s "$ISO")" -lt 2147483648 ]; then ARQS="$ISO $ISO.sha256 $ARQS"; else echo "AVISO: $ISO passou de 2 GB e não cabe na release"; fi
+            case "$ISO" in athena-system.iso) NOMES="$NOMES Athena System";; *) NOMES="$NOMES Athena OS";; esac
+          done
           gh release create "$VERSAO" $ARQS \
-            --title "Athena System $VERSAO" --notes "Montado automaticamente a partir de ${{ github.sha }}." --latest
+            --title "$VERSAO ·$NOMES" --notes "Montado automaticamente a partir de ${{ github.sha }}." --latest

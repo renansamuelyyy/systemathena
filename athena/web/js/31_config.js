@@ -128,7 +128,9 @@ const Cfg = (() => {
       const f = sem(filtro), achou = BUSCA.filter(b => sem(b.t + ' ' + (b.k || '')).includes(f)).slice(0, 14);
       box.innerHTML = `<span class="cfg-nav-g t">Resultados</span>` + (achou.length ? achou.map(b => `<button type="button" class="cfg-nav-i res" data-p="${b.p}" data-l="${b.l || ''}"><span class="cfg-nav-ic" style="${estiloIc(PAGS_IC[b.p])}">${ic(PAGS_IC[b.p], 14)}</span><span class="cfg-res"><b>${h(b.t)}</b><small>${h(NOME[b.p].n)}</small></span></button>`).join('') : '<span class="cfg-nada">Nada com esse nome.</span>');
     } else {
-      box.innerHTML = `<span class="cfg-nav-gota" aria-hidden="true"><i></i></span>` + GRUPOS.map(([g, its]) => `<span class="cfg-nav-g" aria-hidden="true"></span>` + its.map(([k, n, i]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span class="cfg-nav-ic" style="${estiloIc(i)}">${ic(i, 14)}</span>${n}</button>`).join('')).join('');
+      const SO_OS = ['barra', 'papel'];   // só existem no Athena OS (a área de trabalho nova)
+      const grupos = P.sistemaClassico ? GRUPOS.map(([g, its]) => [g, its.filter(([k]) => !SO_OS.includes(k))]) : GRUPOS;
+      box.innerHTML = `<span class="cfg-nav-gota" aria-hidden="true"><i></i></span>` + grupos.map(([g, its]) => `<span class="cfg-nav-g" aria-hidden="true"></span>` + its.map(([k, n, i]) => `<button type="button" class="cfg-nav-i${k === P.pag ? ' on' : ''}" data-p="${k}" ${k === P.pag ? 'aria-current="page"' : ''}><span class="cfg-nav-ic" style="${estiloIc(i)}">${ic(i, 14)}</span>${n}</button>`).join('')).join('');
     }
     $$('.cfg-nav-i', box).forEach(b => b.onclick = () => { const l = b.dataset.l; if (l) P.abertas[l] = true; if (filtro) { $('.cfg-busca input', raiz).value = ''; } vai(b.dataset.p, l); });
     requestAnimationFrame(() => moveGota(true));
@@ -311,6 +313,8 @@ const Cfg = (() => {
   async function aplicaTema(p) {
     if (!p) { const r = await api('/api/os/shell/prefs'); p = r && r.ok !== false ? r : { tema: 'claro' }; }
     P.shell = p;
+    const sys = p.variante === 'system';
+    if (sys !== !!P.sistemaClassico) { P.sistemaClassico = sys; if (aberta) pintaNav(''); }
     const h = new Date().getHours();
     const escuro = p.tema === 'escuro' || (p.tema === 'auto' && (h < 6 || h >= 18));
     // trocar de tema com a janela aberta: fade cruzado do compositor (View Transitions), sem piscar

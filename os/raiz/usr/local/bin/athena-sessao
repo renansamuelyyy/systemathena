@@ -58,7 +58,8 @@ command -v xss-lock >/dev/null && { xss-lock --transfer-sleep-lock -- /usr/local
 /usr/local/bin/athena-tela &
 # área de trabalho nova: barras, doca e pop-ups do athena-shell (WebKitGTK). Se faltar algo ou cair 5 vezes em 2 minutos,
 # fica a área de trabalho clássica (a barra antiga dentro da Athena) — o Senhor nunca fica sem barra.
-(
+# Na Athena System (a clássica) ela nem liga: lá a Athena em tela cheia é a interface.
+[ "$(cat /etc/athena-variante 2>/dev/null)" != system ] && (
   rm -f "$HOME/.cache/athena-shell.estado"
   QUEDAS=""
   while true; do

@@ -208,3 +208,18 @@ def test_papel_de_parede(tmp_path, monkeypatch):
     # remover volta para o Líquido
     d = c.post("/api/os/shell/papel", json={"remover": True}).get_json()
     assert d["papel"] == "liquido" and not (tmp_path / "papel" / "meu.jpg").exists() and "meu_mini" not in d["papel_urls"]
+
+
+def test_variante_vem_da_montagem(cli, monkeypatch, tmp_path):
+    c, sr, _ = cli
+    assert c.get("/api/os/shell/prefs").get_json()["variante"] in ("os", "system")
+    arq = tmp_path / "athena-variante"
+    arq.write_text("system\n")
+    real = open
+
+    def abre(caminho, *a, **k):
+        return real(arq if caminho == "/etc/athena-variante" else caminho, *a, **k)
+
+    monkeypatch.setattr("builtins.open", abre)
+    assert sr.variante() == "system"
+    assert c.get("/api/os/shell/prefs").get_json()["variante"] == "system"
