@@ -719,10 +719,18 @@ class Catalogo:
         self._ocultar = ocultar
         self._simulado = simulado if simulado is not None else (os.environ.get("ATHENA_SISTEMA_SIMULA") == "1")
 
-        # Cria pastas
+        # Cria pastas: só as do próprio usuário. As do sistema (/usr/share, /var/lib/flatpak, /var/lib/snapd) podem nem
+        # existir (sem Flatpak/Snap instalados) e o usuário comum não pode criá-las — antes isso derrubava o catálogo
+        # inteiro e o menu e a barra ficavam sem nenhum app.
         os.makedirs(self._pasta_config, exist_ok=True)
+        casa = os.path.expanduser("~")
         for p in self._pasta_apps:
-            os.makedirs(p, exist_ok=True)
+            if not p.startswith(casa + os.sep):
+                continue
+            try:
+                os.makedirs(p, exist_ok=True)
+            except OSError as e:
+                logger.debug("Não deu para criar %s: %s", p, e)
 
         # Estado
         self._apps: dict[str, dict] = {}

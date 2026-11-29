@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Athena System · vigia da memória (RAM).
+# Rodando do pendrive sem "Guardar tudo no pendrive", tudo o que é gravado (downloads, prints, cache do navegador) fica
+# na RAM: ela enche sem ninguém perceber e o PC congela. Este vigia:
+#   · avisa uma vez, logo depois de ligar, que o sistema está rodando só na memória (e onde ligar a persistência);
+#   · avisa quando a memória passa de 85% (e de novo, mais forte, de 93%), sugerindo o que fechar.
+# Os avisos usam o notify-send (aparecem no canto, com a cara da Athena, pelo dunst).
+exec 9>"$HOME/.cache/athena-memoria.trava"; flock -n 9 || exit 0
+avisar() {   # $1 urgência, $2 título, $3 texto
+  command -v notify-send >/dev/null || return 0
+  notify-send -a "Athena" -u "$1" -i dialog-warning "$2" "$3" 2>/dev/null || true
+}
+ao_vivo_sem_persistencia() {
+  [ -d /run/live/medium ] || return 1
+  local d
+  for d in /run/live/persistence/*; do mountpoint -q "$d" 2>/dev/null && return 1; done
+  return 0
+}
+uso() {   # % da RAM em uso (MemAvailable é o que os programas ainda podem pegar)
+  awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{ if (t>0) printf "%d", (t-a)*100/t; else print 0 }' /proc/meminfo
+}
+
+sleep 25
+if ao_vivo_sem_persistencia; then
+  avisar normal "Rodando só na memória" "Nada fica salvo ao desligar, e o que você baixar ocupa a RAM. Para guardar tudo no pendrive: Configurações › Geral › Guardar tudo no pendrive."
+fi
+
+NIVEL=0          # 0 normal · 1 avisou 85% · 2 avisou 93%
+ULTIMO=0
+while sleep 10; do
+  U="$(uso)"; AGORA=$(date +%s)
+  if [ "$U" -ge 93 ] && { [ "$NIVEL" -lt 2 ] || [ $((AGORA - ULTIMO)) -ge 120 ]; }; then
+    MSG="A RAM está em ${U}%. Feche o navegador ou abas pesadas agora para o sistema não travar."
+    ao_vivo_sem_persistencia && MSG="$MSG Arquivos baixados também ocupam a memória: apague os que não precisa (e esvazie a lixeira)."
+    avisar critical "Memória quase cheia" "$MSG"
+    NIVEL=2; ULTIMO=$AGORA
+  elif [ "$U" -ge 85 ] && [ "$NIVEL" -lt 1 ]; then
+    avisar normal "Memória ficando cheia" "A RAM está em ${U}%. Se o sistema ficar lento, feche o que não estiver usando."
+    NIVEL=1; ULTIMO=$AGORA
+  elif [ "$U" -lt 78 ]; then
+    NIVEL=0
+  fi
+done

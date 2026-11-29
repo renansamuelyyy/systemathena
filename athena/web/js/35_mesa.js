@@ -92,7 +92,9 @@ const Mesa = (() => {
     return false;
   }
   // compacto (só a Athena), grande (ferramenta aberta) ou config (só as Configurações, como um app: a Athena não aparece)
-  const modoAgora = () => ferramentaAberta() ? 'grande' : cfgAberta() ? 'config' : 'compacto';
+  // primeira vez (boas-vindas): a tela inteira por cima de tudo, sem a barra e a área de trabalho misturadas
+  const boasVindas = () => document.body.classList.contains('os-bv-on');
+  const modoAgora = () => boasVindas() ? 'cheia' : ferramentaAberta() ? 'grande' : cfgAberta() ? 'config' : 'compacto';
   const precisaGrande = () => modoAgora() !== 'compacto';
   const chaveModo = () => { const m = modoAgora(); return m === 'config' && cfgCheia() ? 'config-cheia' : m; };
   let pedido = 0;
@@ -105,9 +107,11 @@ const Mesa = (() => {
     document.body.classList.toggle('painel-grande', g);
     document.body.classList.toggle('painel-config', modo === 'config');
     const meu = ++pedido;
-    await api('/api/os/shell/painel', { estado: g ? 'grande' : 'compacto', ...geometria(modo === 'config' ? 'config' : g) });
+    const corpo = modo === 'cheia' ? { estado: 'cheia', x: 0, y: 0, ...telaInteira() }
+      : { estado: g ? 'grande' : 'compacto', ...geometria(modo === 'config' ? 'config' : g) };
+    await api('/api/os/shell/painel', corpo);
     if (meu !== pedido) return;
-    if (mudou && !semAnim && MV && modo !== 'config') {
+    if (mudou && !semAnim && MV && modo !== 'config' && modo !== 'cheia') {
       // a janela já mudou de tamanho; o conteúdo assenta com mola (sem pulo)
       MV.animar(document.getElementById('layout'), [{ transform: `scale(${g ? 0.97 : 1.03})`, opacity: 0.55 }, { transform: 'none', opacity: 1 }], { mola: 'viva' });
     }
@@ -291,7 +295,12 @@ const Mesa = (() => {
       es.onerror = () => { es.close(); setTimeout(conectar, 3000); };
     };
     conectar();
-    setInterval(async () => { const r = await api('/api/os/shell/host'); if (r && r.ok !== false) ligar(!!r.ativo); }, 15000);
+    setInterval(async () => {
+      const r = await api('/api/os/shell/host');
+      if (r && r.ok !== false) ligar(!!r.ativo);
+      // reafirma o lugar da janela: se algo de fora (o Openbox, um script) mexeu nela, ela volta para onde deve estar
+      if (P.nova && !P.visivel) api('/api/os/shell/painel', { estado: 'escondido', ...geometria(false) });
+    }, 15000);
   }
   setTimeout(iniciar, 400);
 

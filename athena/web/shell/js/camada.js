@@ -84,10 +84,6 @@ export async function abrir(pedido) {
   const anterior = atual;
   atual = { popup: pedido.popup, origem: pedido.origem || pedido.popup, el, inst, semFoco: !!pedido.semFoco, pedido, largura, altura };
   palco.appendChild(el);
-  if (window.Movimento && document.documentElement.classList.contains('vidro')) {
-    window.Movimento.brilho(el, { alcance: 60, tam: 180 });
-    if (!anterior) window.Movimento.brilho.varrer(el, { atraso: 140 });   // uma passada de luz quando o vidro aparece
-  }
   document.body.classList.add('aberta');
   if (anterior) {
     anterior.el.classList.add('troca');

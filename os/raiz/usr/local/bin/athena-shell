@@ -64,6 +64,24 @@ def escala() -> float:
         return 1.0
 
 
+def contexto_web():
+    """Um contexto WebKit efêmero (nada em disco) e enxuto: sem cache de páginas e de recursos além do mínimo.
+    Rodando do pendrive sem persistência, tudo o que é gravado vai para a RAM; e cada janela tem o seu processo."""
+    try:
+        ctx = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
+    except Exception:
+        return None
+    try:
+        ctx.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER)
+    except Exception:
+        pass
+    return ctx
+
+
+def log(*a) -> None:
+    print("athena-shell:", *a, file=sys.stderr, flush=True)
+
+
 def get_json(caminho: str, tempo: float = 3.0) -> dict:
     try:
         with urllib.request.urlopen(BASE + caminho, timeout=tempo) as r:
@@ -165,9 +183,9 @@ class Pagina:
         self.ucm = ucm
         # cada janela com a sua sessão de rede (efêmera): as páginas mantêm 3 conexões de eventos (SSE) abertas e o
         # limite de ~6 conexões por servidor é por sessão — numa sessão só, a terceira janela travaria os pedidos
+        ctx = contexto_web()
         try:
-            ctx = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
-            self.v = WebKit2.WebView(web_context=ctx, user_content_manager=ucm)
+            self.v = WebKit2.WebView(web_context=ctx, user_content_manager=ucm) if ctx else WebKit2.WebView.new_with_user_content_manager(ucm)
         except Exception:
             self.v = WebKit2.WebView.new_with_user_content_manager(ucm)
         self.v.set_background_color(Gdk.RGBA(0, 0, 0, 0))
@@ -176,6 +194,9 @@ class Pagina:
         st.set_enable_write_console_messages_to_stdout(True)
         st.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.ALWAYS) if hasattr(WebKit2, "HardwareAccelerationPolicy") else None
         self.v.set_zoom_level(shell.E)
+        # o zoom (a escala da Athena) é refeito a cada página carregada: em algumas versões do WebKit ele volta a 100%
+        # na navegação, e aí a página fica maior que a janela (barra, menu e central cortados embaixo e à direita)
+        self.v.connect("load-changed", lambda v, ev: v.set_zoom_level(self.shell.E) if ev in (WebKit2.LoadEvent.COMMITTED, WebKit2.LoadEvent.FINISHED) else None)
         self.v.connect("context-menu", lambda *a: True)          # sem o menu do WebKit
         self.v.connect("decide-policy", self._politica)
         self.v.connect("web-process-terminated", lambda *a: GLib.timeout_add(800, self.recarregar))
@@ -280,12 +301,13 @@ class Mesa:
         w.set_decorated(False)
         w.set_skip_taskbar_hint(True); w.set_skip_pager_hint(True)
         w.set_keep_below(True)
+        ctx = contexto_web()
         try:
-            ctx = WebKit2.WebContext.new_with_website_data_manager(WebKit2.WebsiteDataManager.new_ephemeral())
-            self.v = WebKit2.WebView(web_context=ctx)
+            self.v = WebKit2.WebView(web_context=ctx) if ctx else WebKit2.WebView()
         except Exception:
             self.v = WebKit2.WebView()
         self.v.set_zoom_level(shell.E)
+        self.v.connect("load-changed", lambda v, ev: v.set_zoom_level(self.shell.E) if ev in (WebKit2.LoadEvent.COMMITTED, WebKit2.LoadEvent.FINISHED) else None)
         self.v.connect("context-menu", lambda *a: True)
         self.v.connect("web-process-terminated", lambda *a: GLib.timeout_add(800, self.recarregar))
         w.add(self.v)
@@ -317,6 +339,8 @@ class Shell:
         self.grab = None
         self.camada_aberta = False
         self.estilo_atual = None
+        self.oculto = False          # primeira vez (boas-vindas): a Athena ocupa a tela e a barra some
+        self.medidas_erradas = 0
         self.ultimo_evento = time.time()
         self.mesa = Mesa(self)
         self.montar()
@@ -399,10 +423,10 @@ class Shell:
             pg = Pagina(self, "tarefas", "AthenaBarra")
             self.paginas["tarefas"] = pg
             pg.colocar(mx, my + mh - h, mw, h)
-            # vidro líquido de verdade na barra: ela desenha o próprio papel de parede com a lente (atrás dela só há fundo)
-            pg.carregar(self.url("barra.html", parte="tarefas", fundo=self.fundo(), x=round(mx / E), y=round((my + mh - h) / E),
-                                 tw=round(mw / E), th=round(mh / E)))
-            pg.mostrar(True, vidro=False)
+            # o vidro da barra é o do picom (desfoque de verdade atrás das peças), como na doca e na barra de cima.
+            # (a lente desenhada pela própria página, com o papel de parede dentro, saía branca e pesada no WebKitGTK)
+            pg.carregar(self.url("barra.html", parte="tarefas"))
+            pg.mostrar(True)
             self.struts(baixo=round((ALT_ATHENA[tam] + 8) * E), cima=0)
         else:
             topo = Pagina(self, "topo", "AthenaBarra")
@@ -428,6 +452,8 @@ class Shell:
             cam.w.connect("button-press-event", self._clique_fora)
             cam.w.connect("key-press-event", lambda *a: setattr(self, "ultimo_evento", time.time()) or False)
             cam.w.connect("grab-broken-event", lambda *a: self._fora())
+        if self.oculto:
+            self._aplicar_oculto()
 
     def struts(self, cima: int, baixo: int) -> None:
         """Reserva o espaço das barras para os apps (janelinha dock gerenciada pelo Openbox, invisível)."""
@@ -491,6 +517,8 @@ class Shell:
                     GLib.idle_add(self._pegar_teclado)
                 else:
                     self._soltar_teclado()
+        elif a == "medida":
+            self._medida(pg, m)
         elif a == "camada_fechar":
             cam = self.paginas.get("camada")
             self._soltar_teclado()
@@ -517,6 +545,37 @@ class Shell:
                 self.struts(cima=round(30 * E), baixo=faixa)
             else:
                 self.struts(cima=round(30 * E), baixo=0)
+
+    def _medida(self, pg, m: dict) -> None:
+        """A página conta a largura que enxerga (px CSS). Com o zoom certo, largura × escala = largura da janela."""
+        try:
+            lw = float(m.get("largura") or 0)
+        except (TypeError, ValueError):
+            return
+        jw = pg.geo[2]
+        if lw <= 0 or jw < 50 or abs(self.E - 1.0) < 0.01:
+            return
+        esperado = jw / self.E
+        if abs(lw - esperado) / esperado > 0.03:
+            self.medidas_erradas += 1
+            log(f"medida: {pg.parte} enxerga {lw:.0f}px, esperado {esperado:.0f}px (escala {self.E}); tentativa {self.medidas_erradas}")
+            if self.medidas_erradas == 1:
+                for p_ in self.paginas.values():
+                    p_.v.set_zoom_level(self.E)
+                self.mesa.v.set_zoom_level(self.E)
+            elif self.medidas_erradas >= 2 and lw > esperado:
+                # o zoom não funciona neste WebKit: tudo em 100% (um pouco maior, mas nunca cortado)
+                log("o zoom não pega neste WebKit: usando escala 1.0 nas barras e pop-ups")
+                self.E = 1.0
+                self.medidas_erradas = -1000
+                for p_ in self.paginas.values():
+                    p_.v.set_zoom_level(1.0)
+                    p_._injetar()
+                self.mesa.colocar()
+                self.estilo_atual = None
+                self.montar()
+                for p_ in self.paginas.values():
+                    p_.recarregar()
 
     # ------------------------------------------------------------------ teclado da camada (menu com busca, Alt+Tab)
     def _pegar_teclado(self) -> bool:
@@ -605,6 +664,12 @@ class Shell:
                         l = linha.decode("utf-8", "replace").rstrip("\n")
                         if l.startswith("event:"):
                             evento = l[6:].strip()
+                        elif l.startswith("data:") and evento == "painel":
+                            try:
+                                d = json.loads(l[5:].strip())
+                                GLib.idle_add(self._painel, str(d.get("estado") or ""))
+                            except ValueError:
+                                pass
                         elif l.startswith("data:") and evento == "prefs":
                             try:
                                 p = json.loads(l[5:].strip())
@@ -615,6 +680,22 @@ class Shell:
                             evento = None
             except Exception:
                 time.sleep(2)
+
+    def _painel(self, estado: str) -> bool:
+        oculto = estado == "cheia"
+        if oculto != self.oculto:
+            self.oculto = oculto
+            self._aplicar_oculto()
+        return False
+
+    def _aplicar_oculto(self) -> None:
+        for pg in self.paginas.values():
+            if pg.parte == "camada":
+                if self.oculto and pg.visivel:
+                    self._soltar_teclado(); self.camada_aberta = False
+                    pg.mostrar(False)
+                continue
+            pg.mostrar(not self.oculto)
 
     def _novas_prefs(self, p: dict) -> bool:
         if isinstance(p, dict):

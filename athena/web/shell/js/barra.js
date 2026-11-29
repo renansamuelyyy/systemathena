@@ -372,7 +372,7 @@ function vigiarForma() {
   for (const el of raiz.querySelectorAll('.ab-cap, .ab-orbe, .dc-trilho')) obsForma.observe(el);
   // a luz que corre pela borda do vidro, seguindo o ponteiro (só com o vidro líquido)
   if (window.Movimento && document.documentElement.classList.contains('vidro')) {
-    for (const el of raiz.querySelectorAll('.ab-cap, .dc-trilho, .topo-cap')) window.Movimento.brilho(el, { alcance: 90, tam: 120 });
+    // (sem a luz que seguia o ponteiro: o Senhor preferiu sem, e ela era refeita a cada movimento do mouse)
   }
   obsForma.observe(raiz);
 }

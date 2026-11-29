@@ -702,3 +702,27 @@ class TestAppsPadraoTipo:
         from ferramentas.apps_padrao import AppsPadrao
         ap = AppsPadrao(mock_catalogo)
         assert ap.tipo_de("README.md") == "text/markdown"
+
+
+def test_catalogo_sobe_sem_poder_criar_pastas_do_sistema(tmp_path, monkeypatch):
+    """No sistema de verdade o usuário não é administrador e nem sempre há Flatpak/Snap: criar /var/lib/snapd/...
+    dava PermissionError e derrubava o catálogo inteiro (menu e barra sem nenhum app)."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ferramentas"))
+    import catalogo as cat
+    monkeypatch.setenv("HOME", str(tmp_path))
+    criar = os.makedirs
+
+    def makedirs_de_usuario(p, *a, **k):
+        if not str(p).startswith(str(tmp_path)):
+            raise PermissionError(13, "Permission denied", str(p))
+        return criar(p, *a, **k)
+
+    monkeypatch.setattr(cat.os, "makedirs", makedirs_de_usuario)
+    pastas = [str(tmp_path / ".local/share/applications"), "/var/lib/snapd/desktop/applications", "/nao/existe/applications"]
+    emb = [{"id": f"athena:{k}", "nome": k, "icone_chave": k, "argv": None, "classes": []} for k in ("navegador", "arquivos", "terminal", "notas")]
+    c = cat.Catalogo(embutidos=emb, janelas=lambda: [], ativar_janela=lambda w: True,
+                     pasta_config=str(tmp_path / "cfg"), pastas_apps=pastas, pastas_icones=[], simulado=False)
+    assert "athena:navegador" in c.apps
+    assert c.fixados["barra"] == ["athena:navegador", "athena:arquivos", "athena:terminal"]
+    assert "athena:notas" in c.fixados["menu"]

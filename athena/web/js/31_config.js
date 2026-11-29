@@ -593,6 +593,7 @@ const Cfg = (() => {
         linhaProg(),
         linhaNoti(),
         linhaEne(),
+        linha({ id: 'rel', ic: 'disco', t: 'Relatório de diagnóstico', s: P.dados.relArq ? 'salvo em ' + h(P.dados.relArq.replace(/^.*\/([^/]+\/[^/]+)$/, '$1')) + ' · mande esse arquivo para quem for ajudar' : 'tela, escala, memória e registros num arquivo de texto (sem chaves, senhas ou conversas)', dir: bt('Gerar', 'rel-gerar') }),
         linha({ id: 'tar', ic: 'tarefas', t: 'Gerenciador de tarefas', s: 'o que está gastando processador e memória · forçar fechar um app travado', dir: `<span class="cfg-kbd">Ctrl+Shift+Esc</span>${bt('Abrir', 'tarefas')}` }),
         linha({ id: 'data', ic: 'relogio', t: 'Data, hora e idioma', s: `${h(dh.cidade || 'cidade não definida')} · português do Brasil · teclado ${dh.teclado === 'br' ? 'ABNT2' : 'americano'}`, exp: `
           <div class="cfg-campo"><span class="cfg-campo-t">Cidade (clima, alerta de chuva, ISS)</span><div class="cfg-in-linha"><input type="text" data-foco="cidade" value="${h(dh.cidade || '')}" placeholder="Ex.: Recife" maxlength="60" autocomplete="off">${bt('Salvar', 'cidade')}</div></div>
@@ -619,6 +620,7 @@ const Cfg = (() => {
         suspender: () => { fechar(); AthenaOS.suspender(); },
         'pd-criar': (b) => arma(b, 'Clique de novo para ligar', async () => { const r = await api('/api/os/pendrive', { acao: 'criar', tamanho: P.dados.pdTam || 'tudo' }); if (!r.ok) avisa(r.erro, true); P.dados.pd = await api('/api/os/pendrive'); pinta(); }),
         tarefas: () => { fechar(); Tarefas.abrir(); },
+        'rel-gerar': async (b) => { b.disabled = true; b.textContent = 'Gerando…'; const r = await api('/api/os/relatorio', {}); if (!r.ok) avisa(r.erro || 'não deu para gerar', true); else P.dados.relArq = r.arquivo; pinta(); },
         'seg-agora': async (b) => { b.disabled = true; const r = await api('/api/os/seguranca', { acao: 'agora' }); if (!r.ok) avisa(r.erro, true); P.dados.seg = await api('/api/os/seguranca'); pinta(); },
         'seg-rein': () => { fechar(); Sistema.energia({ acao: 'reiniciar' }); },
         'np-limpa': async () => { await api('/api/os/notificacoes', { acao: 'limpar' }); P.dados.noti = await api('/api/os/notificacoes'); pinta(); },

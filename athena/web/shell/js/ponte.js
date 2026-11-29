@@ -25,6 +25,16 @@ export function sim() {
 const HOST = (() => { try { return (!MODO_DEMO && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.athenaShell) || null; } catch (_) { return null; } })();
 export const NO_HOST = !!HOST;
 function hostEnviar(m) { try { HOST.postMessage(JSON.stringify(m)); } catch (e) { console.error('[shell] host', e); } }
+// a página conta ao host a largura que enxerga (px CSS): com ela o host confere se o zoom (a escala da Athena) pegou
+if (HOST) {
+  let ultimaMedida = 0;
+  const medir = () => {
+    const w = window.innerWidth;
+    if (w > 0 && w !== ultimaMedida) { ultimaMedida = w; hostEnviar({ acao: 'medida', largura: w, altura: window.innerHeight }); }
+  };
+  addEventListener('load', () => setTimeout(medir, 300));
+  addEventListener('resize', () => { clearTimeout(medir.t); medir.t = setTimeout(medir, 400); });
+}
 
 // ====================================================================== API
 const TEMPO_LIMITE = 8000;

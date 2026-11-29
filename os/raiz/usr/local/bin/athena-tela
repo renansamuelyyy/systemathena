@@ -12,10 +12,17 @@ INICIO="file:///usr/share/athena-os/carregando.html?porta=${PORTA:-8080}"
 DIRETO="$HOME/.cache/athena-tela.direto"; rm -f "$DIRETO"
 # a Athena é a área de trabalho: janela do tamanho da tela, sem moldura, na camada de baixo (os apps abrem por cima)
 TELA="$(xdotool getdisplaygeometry 2>/dev/null | tr ' ' ',')"; TELA="${TELA:-1920,1080}"
+shell_ativo() {   # a área de trabalho nova (athena-shell) está rodando: aí a janela da Athena é o "painel" dela
+  local P; P="$(cat "$HOME/.cache/athena-shell.estado" 2>/dev/null)"
+  [ -n "$P" ] && kill -0 "$P" 2>/dev/null
+}
 ajeita() {   # a Athena ocupa a tela inteira (as margens do Openbox são só para os apps) e fica na camada de baixo
   L="${TELA%,*}"; A="${TELA#*,}"
   for t in 2 3 5 8 12 20; do
     sleep "$t"
+    # com a área de trabalho nova, quem decide o tamanho e o lugar da janela é o painel (escondido, compacto, grande):
+    # puxar ela de volta para a tela inteira deixava a Athena aberta por trás de tudo
+    shell_ativo && continue
     for W in $(xdotool search --onlyvisible --class AthenaSystem 2>/dev/null); do
       xdotool windowmove "$W" 0 0 windowsize "$W" "$L" "$A" 2>/dev/null
     done
@@ -76,6 +83,7 @@ except Exception: print("X")' 2>/dev/null)"
     --no-first-run --no-default-browser-check --noerrdialogs --disable-infobars --disable-session-crashed-bubble --hide-crash-restore-bubble \
     --ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy \
     --check-for-update-interval=31536000 \
+    --disk-cache-size=33554432 --media-cache-size=16777216 \
     --autoplay-policy=no-user-gesture-required --password-store=basic \
     --overscroll-history-navigation=0 --disable-pinch \
     --disable-hang-monitor --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows \

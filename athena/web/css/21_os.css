@@ -302,7 +302,7 @@ body.os-bv-on .sis-vivo { display: none; }
 .osv-bts .txt { border: 0 !important; background: none !important; color: #9fb6c1; padding: 0 6px; }
 .osv-bts .txt:hover { color: var(--text); }
 .osv-bts .prim { height: 48px; padding: 0 28px; font-size: 17px; border-radius: 12px; }
-.osv-bts .prim:disabled { opacity: .5; }
+.osv-bts .prim:disabled { opacity: 1; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); cursor: default; }   /* desligado (falta a senha): legível, sem parecer apagado */
 .osv-rot { color: var(--accent) !important; }
 
 .osb-ola b { color: var(--accent); }

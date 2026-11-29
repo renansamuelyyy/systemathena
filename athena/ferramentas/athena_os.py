@@ -621,8 +621,24 @@ _CAMADA = {"frente": False}
 _PAINEL = {"estado": "tela"}
 
 
+def _athena_invisivel(sim: bool) -> None:
+    """Escondida, a janela da Athena fica fora da tela; mas o Openbox não deixa uma janela sair inteira (sobra uma
+    pontinha num canto — o "bloco escuro" no canto de cima). Por isso ela também fica transparente (o picom respeita a
+    opacidade da janela); visível, a opacidade volta ao normal."""
+    if not shutil.which("xdotool") or not shutil.which("xprop"):
+        return
+    _c, saida = _x(["xdotool", "search", "--class", "AthenaSystem"])
+    for wid in (saida or "").split():
+        if not wid.isdigit():
+            continue
+        if sim:
+            _x(["xprop", "-id", wid, "-f", "_NET_WM_WINDOW_OPACITY", "32c", "-set", "_NET_WM_WINDOW_OPACITY", "0"])
+        else:
+            _x(["xprop", "-id", wid, "-remove", "_NET_WM_WINDOW_OPACITY"])
+
+
 def painel_janela(estado: str, x: int = 0, y: int = 0, largura: int = 0, altura: int = 0) -> dict:
-    if estado not in ("tela", "escondido", "compacto", "grande"):
+    if estado not in ("tela", "escondido", "compacto", "grande", "cheia"):
         return {"ok": False, "erro": "estado inválido"}
     x, y, largura, altura = (int(v) for v in (x, y, largura, altura))
     if estado != "tela" and (largura < 200 or altura < 200 or largura > 10000 or altura > 10000):
@@ -631,19 +647,36 @@ def painel_janela(estado: str, x: int = 0, y: int = 0, largura: int = 0, altura:
     if sistema._simula() or not shutil.which("wmctrl"):
         return {"ok": True, "estado": estado}
     j = ["wmctrl", "-x", "-r", "AthenaSystem"]
+    if estado != "escondido":
+        _athena_invisivel(False)
     if estado == "tela":                                   # volta a ser a tela inteira, atrás dos apps (modo clássico)
         _x(j + ["-b", "remove,above"]); _x(j + ["-b", "add,below"])
         if largura and altura:
             _x(j + ["-e", f"0,0,0,{largura},{altura}"])
+    elif estado == "cheia":                                # primeira vez: a tela inteira, por cima de tudo (a barra some)
+        _x(j + ["-b", "remove,below"]); _x(j + ["-b", "add,above"])
+        _x(j + ["-e", f"0,0,0,{largura},{altura}"])
+        _x(["wmctrl", "-x", "-a", "AthenaSystem"])
     elif estado == "escondido":
         _x(j + ["-b", "remove,above"])
         _x(j + ["-e", f"0,-30000,-30000,{largura},{altura}"])
+        _athena_invisivel(True)
+        return {"ok": True, "estado": estado}
     else:
         _x(j + ["-b", "remove,below"])
         _x(j + ["-b", ("add,above" if estado == "compacto" else "remove,above")])
         _x(j + ["-e", f"0,{x},{y},{largura},{altura}"])
         _x(["wmctrl", "-x", "-a", "AthenaSystem"])
     return {"ok": True, "estado": estado}
+
+
+def painel_ao_ligar_shell(largura: int = 1920, altura: int = 1080) -> dict:
+    """A área de trabalho nova acabou de ligar e a janela da Athena ainda é a tela inteira (a página nem carregou: é a
+    tela de "Acordando…"): ela sai da frente. Quando a página carregar, ela mesma decide (painel, ou a tela inteira por
+    cima na primeira vez). Antes, a tela de carregamento ficava por cima da área de trabalho nova."""
+    if _PAINEL["estado"] != "tela":
+        return {"ok": True, "estado": _PAINEL["estado"]}
+    return painel_janela("escondido", 0, 0, max(200, int(largura)), max(200, int(altura)))
 
 
 def camada(frente: bool) -> dict:

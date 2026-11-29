@@ -52,7 +52,10 @@ html.escuro .mesa-menu button:hover, html.escuro .mesa-menu button:focus-visible
 .ws-aneis { display: flex; justify-content: space-around; margin: 10px 0 8px; }
 .ws-anel { position: relative; width: 58px; height: 58px; display: grid; place-items: center; }
 .ws-anel svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.ws-anel circle { fill: none; stroke: var(--campo); stroke-width: 4.5; }
+.ws-anel circle { fill: none; stroke-width: 4.5; }
+.ws-anel circle:not(.v) { stroke: rgba(20, 40, 60, .16); }
+html.escuro .ws-anel circle:not(.v) { stroke: rgba(255, 255, 255, .16); }
+.ws-anel circle.v.zero { opacity: 0; }
 .ws-anel circle.v { stroke: var(--ac); stroke-linecap: round; stroke-dasharray: 113.1; stroke-dashoffset: 113.1; transition: stroke-dashoffset .8s cubic-bezier(.2, .9, .25, 1); }
 .ws-anel[data-k="ram"] circle.v { stroke: #4fffb0; }
 .ws-anel b { font-size: 15px; font-weight: 700; margin-top: -8px; }

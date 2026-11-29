@@ -94,11 +94,27 @@
     const h = new Date().getHours();
     return h < 6 || h >= 18 ? 'noite' : 'sol';
   }
+  let semCidade = false;
   async function clima() {
     if (!cidade) { const st = await api('/api/os/shell/status'); cidade = (st && st.clima && st.clima.cidade) || ''; }
-    const d = await api('/api/weather' + (cidade ? '?city=' + encodeURIComponent(cidade) : ''));
     const w = $('.wg-clima');
-    if (!d || d.temp == null) { $('.wc-desc', w).textContent = 'sem previsão agora'; return; }
+    let d = null;
+    try { const r = await fetch('/api/weather' + (cidade ? '?city=' + encodeURIComponent(cidade) : ''), { cache: 'no-store' }); d = await r.json(); } catch (_) {}
+    // sistema novo: ninguém disse ainda qual é a cidade (ela fica no .env, que não vem no pendrive)
+    semCidade = !cidade && !!(d && /WEATHER_CITY/.test(d.error || ''));
+    w.classList.toggle('sem-cidade', semCidade);
+    if (semCidade) {
+      $('.wc-cidade', w).textContent = 'Clima';
+      $('.wc-temp', w).textContent = '';
+      $('.wc-desc', w).textContent = 'Toque para escolher a sua cidade';
+      $('.wc-ic', w).innerHTML = IC.parcial;
+      return true;
+    }
+    if (!d || d.temp == null) {
+      $('.wc-cidade', w).textContent = cidade || 'Clima';
+      $('.wc-desc', w).textContent = navigator.onLine === false ? 'sem internet agora' : 'buscando a previsão…';
+      return false;
+    }
     $('.wc-cidade', w).textContent = d.city || cidade || '';
     $('.wc-temp', w).textContent = Math.round(d.temp) + '°';
     $('.wc-desc', w).textContent = d.description || '';
@@ -106,6 +122,7 @@
     $('.wc-sens', w).textContent = d.feels_like != null ? Math.round(d.feels_like) + '°' : '--°';
     $('.wc-umi', w).textContent = d.humidity != null ? Math.round(d.humidity) + '%' : '--%';
     $('.wc-vento', w).textContent = d.wind != null ? Math.round(d.wind) : '--';
+    return true;
   }
 
   // ---------------------------------------------------------------- sistema
@@ -116,6 +133,7 @@
       const a = $(`.ws-anel[data-k="${k}"]`);
       $('b', a).textContent = Math.round(v) + '%';
       $('circle.v', a).style.strokeDashoffset = (113.1 * (1 - Math.max(0, Math.min(100, v)) / 100)).toFixed(1);
+      $('circle.v', a).classList.toggle('zero', v < 2);   // 0–1%: sem o pontinho solto no topo do anel
     };
     anel('cpu', d.cpu_percent || 0);
     anel('ram', d.ram_percent || 0);
@@ -140,8 +158,18 @@
     const itens = ((d && d.items) || []).filter((n) => n.title && !vistos.has(n.title) && vistos.add(n.title)).slice(0, 3);
     $('.wn-lista').innerHTML = itens.length
       ? itens.map((n) => `<li><button type="button" data-t="${esc(n.title)}"><span class="wn-cat">${esc(n.cat_name || n.source || 'Notícia')}</span><span class="wn-t">${esc(n.title)}</span></button></li>`).join('')
-      : '<li class="wn-vazio">Sem notícias agora.</li>';
+      : `<li class="wn-vazio">${navigator.onLine === false ? 'Sem internet agora.' : 'Buscando as notícias…'}</li>`;
+    return itens.length > 0;
   }
+  // logo depois de ligar o Wi-Fi ainda não chegou (a primeira tentativa é antes da internet): tenta de novo a cada
+  // 30 s até dar certo, e também assim que a internet voltar
+  function insistir(fn, ms) {
+    let t = 0;
+    const vai = async () => { clearTimeout(t); let ok = false; try { ok = await fn(); } catch (_) {} if (!ok) t = setTimeout(vai, ms); };
+    addEventListener('online', () => setTimeout(vai, 1500));
+    return vai;
+  }
+  const climaInsistente = insistir(clima, 30000), noticiasInsistente = insistir(noticias, 30000);
 
   // ---------------------------------------------------------------- cliques: conversar com a Athena
   document.addEventListener('click', (e) => {
@@ -149,7 +177,7 @@
     if (n) { acao('perguntar_athena', 'Me conta mais sobre esta notícia: ' + n.dataset.t); return; }
     const w = e.target.closest('.wg[role="button"]');
     if (!w) return;
-    if (w.dataset.wg === 'clima') acao('perguntar_athena', 'Como vai ficar o tempo hoje e amanhã?');
+    if (w.dataset.wg === 'clima') { if (semCidade) acao('abrir_config_pagina', 'geral'); else acao('perguntar_athena', 'Como vai ficar o tempo hoje e amanhã?'); }
     else if (w.dataset.wg === 'tarefas') acao('perguntar_athena', 'Quais são as minhas tarefas de hoje?');
   });
   document.addEventListener('keydown', (e) => {
@@ -218,10 +246,11 @@
     if (p) prefs = p;
     pintarTema();
     if (MV) MV.escalonar(document.querySelectorAll('.wg'), [{ transform: 'translateY(14px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { mola: 'viva', passo: 70, max: 300, atraso: 120 });
-    await Promise.all([clima(), sistema(), tarefas(), noticias()]);
+    await Promise.all([climaInsistente(), sistema(), tarefas(), noticiasInsistente()]);
     setInterval(sistema, 4000);
     setInterval(tarefas, 30000);
     setInterval(clima, 15 * 60000);
+    setInterval(() => { if (semCidade) clima(); }, 20000);   // o Senhor acabou de escolher a cidade nas Configurações
     setInterval(noticias, 20 * 60000);
     setInterval(() => { if (prefs.tema === 'auto') pintarTema(); }, 60000);
     const conectar = () => {
@@ -237,5 +266,4 @@
   }
   iniciar();
   // a luz da borda nos widgets de vidro
-  if (MV) document.querySelectorAll('#widgets > .wg').forEach((w) => MV.brilho(w, { alcance: 120, tam: 200 }));
 })();

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Athena System · relatório de diagnóstico (Configurações › Geral › Gerar relatório).
+# Junta num arquivo de texto o que ajuda a achar problemas na tela e na memória: tamanho da tela e escala, memória e os
+# programas que mais gastam, persistência, versões, e o fim dos registros da área de trabalho.
+# NÃO entra: o .env (chaves), senhas de Wi‑Fi, histórico, conversas, nomes de redes ou arquivos pessoais.
+set -u
+DIR="$(xdg-user-dir DOCUMENTS 2>/dev/null)"; [ -d "$DIR" ] || DIR="$HOME/Documentos"; mkdir -p "$DIR"
+ARQ="$DIR/athena-relatorio-$(date +%Y%m%d-%H%M%S).txt"
+{
+  echo "== Athena System · relatório ($(date '+%d/%m/%Y %H:%M:%S'))"
+  echo "versão: $(cat /usr/share/athena-os/versao 2>/dev/null || echo '?')"
+  echo "kernel: $(uname -r)"
+  echo
+  echo "== Tela"
+  echo "geometria (xdotool): $(xdotool getdisplaygeometry 2>/dev/null)"
+  xrandr --current 2>/dev/null | grep -E ' connected|\*' | head -6
+  echo "escala da Athena: $(cat "$HOME/.cache/athena-escala" 2>/dev/null)"
+  echo "Xft.dpi: $(xrdb -query 2>/dev/null | awk '/Xft.dpi/{print $2}')"
+  echo "estilo/tamanho: $(python3 -c 'import json,os;d=json.load(open(os.path.expanduser("~/.config/athena-os/shell.json")));print(d.get("estilo"),d.get("tamanho"),d.get("tema"),d.get("material"))' 2>/dev/null)"
+  echo
+  echo "== Memória"
+  free -m
+  echo
+  echo "-- programas que mais gastam (MB)"
+  ps -eo rss,comm --sort=-rss | head -16 | awk 'NR==1{print "   MB  programa"; next}{printf "%5d  %s\n", $1/1024, $2}'
+  echo
+  echo "-- WebKit (barra, doca, menu, área de trabalho): $(ps -eo comm | grep -c WebKitWebProces) processos, $(ps -eo rss,comm | awk '/WebKitWebProces/{s+=$1} END{printf "%d", s/1024}') MB"
+  echo "-- Chrome (Athena): $(ps -eo rss,args | awk '/athena-tela/ && !/awk/{s+=$1} END{printf "%d", s/1024}') MB"
+  echo
+  echo "== Pendrive e persistência"
+  if [ -d /run/live/medium ]; then
+    echo "rodando do pendrive (live)"
+    P=0; for d in /run/live/persistence/*; do mountpoint -q "$d" 2>/dev/null && P=1; done
+    [ "$P" = 1 ] && echo "persistência: LIGADA" || echo "persistência: desligada (tudo fica na RAM)"
+    df -h / /run/live/overlay 2>/dev/null | sed 's/^/  /'
+  else
+    echo "instalado no disco"
+    df -h / | sed 's/^/  /'
+  fi
+  echo
+  echo "== Efeitos e programas"
+  echo "picom: $(pgrep -x picom >/dev/null && echo rodando || echo parado) ($(cat "$HOME/.cache/athena-efeitos" 2>/dev/null))"
+  echo "athena-shell: $(pgrep -f /usr/local/bin/athena-shell >/dev/null && echo rodando || echo parado)"
+  echo "WebKitGTK: $(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0 2>/dev/null || dpkg-query -W -f '${Version}' libwebkit2gtk-4.0-37 2>/dev/null)"
+  echo "placa de vídeo: $(lspci 2>/dev/null | grep -iE 'vga|3d|display' | head -2 | cut -d: -f3- | tr '\n' ';')"
+  echo "OpenGL: $(glxinfo -B 2>/dev/null | grep -E 'renderer string' | cut -d: -f2-)"
+  echo
+  echo "-- janelas"
+  wmctrl -lxG 2>/dev/null | awk '{printf "  %s %s %s %s %s %s\n", $3, $4, $5, $6, $7, $8}' | grep -iE 'athena|firefox|thunar' | head -20
+  echo
+  echo "== Registros (fim)"
+  echo "-- athena-shell.log"
+  tail -n 60 "$HOME/.cache/athena-shell.log" 2>/dev/null | grep -viE 'senha|password|token|key='
+  echo "-- athena-efeitos.log"
+  tail -n 15 "$HOME/.cache/athena-efeitos.log" 2>/dev/null
+} > "$ARQ" 2>&1
+chmod 600 "$ARQ"
+echo "$ARQ"

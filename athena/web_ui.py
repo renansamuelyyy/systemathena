@@ -1794,6 +1794,13 @@ def _shell_fontes() -> dict:
 _SHELL_AREA = {"on": False}
 
 
+def _shell_ao_host() -> None:
+    """A área de trabalho nova ligou ou desligou: margens/atalhos do Openbox e, ao ligar, a janela da Athena sai da frente."""
+    athena_os.aplicar_openbox()
+    if _shell_rotas.host_ativo():
+        athena_os.painel_ao_ligar_shell()
+
+
 def _shell_athena(acao: str, **extra) -> dict:
     """Pede algo à página da Athena (modo JARVIS, Configurações, perguntar…) e a traz para a frente."""
     _shell_rotas.difusor.emitir("athena", {"acao": acao, **extra})
@@ -1920,7 +1927,7 @@ if sistema.ativo():
                     return _f.read().strip()
             except OSError:
                 return ""
-        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os, _shell_fontes(), _shell_acao, athena_os.aplicar_openbox, athena_os.painel_janela))
+        app.register_blueprint(_shell_rotas.criar_blueprint(_guarda_os, _versao_os, _shell_fontes(), _shell_acao, _shell_ao_host, athena_os.painel_janela))
         _shell_rotas.estado.acento = (athena_os.opcoes().get("cor_destaque") or "#4fd8ff").lower()
     except Exception as _e:  # noqa: BLE001
         print("[athena] rotas do shell indisponíveis:", _e, flush=True)
@@ -2418,6 +2425,25 @@ def api_os_vpn():
         vpn_os._SIM["caida"] = bool(b.get("on", True)); vpn_os._CACHE["d"] = None
         return jsonify({"ok": True})
     return jsonify(vpn_os.acao(acao, b.get("on")))
+
+
+@app.route("/api/os/relatorio", methods=["POST"])
+def api_os_relatorio():
+    """Relatório de diagnóstico (tela, escala, memória, registros) em ~/Documentos — sem .env, senhas ou conversas."""
+    _b, err = _os_json()
+    if err or _os_travado():
+        return err or _os_travado()
+    exe = "/usr/local/bin/athena-relatorio"
+    if sistema._simula() or not os.path.isfile(exe):
+        return jsonify({"ok": True, "arquivo": os.path.expanduser("~/Documentos/athena-relatorio-simulado.txt")})
+    try:
+        r = subprocess.run([exe], capture_output=True, text=True, timeout=40)
+    except Exception as e:  # noqa: BLE001
+        return jsonify({"ok": False, "erro": f"não deu: {type(e).__name__}"})
+    arq = (r.stdout or "").strip().splitlines()[-1:] or [""]
+    if r.returncode != 0 or not arq[0]:
+        return jsonify({"ok": False, "erro": "não deu para gerar o relatório"})
+    return jsonify({"ok": True, "arquivo": arq[0]})
 
 
 @app.route("/api/os/pendrive", methods=["GET", "POST"])
