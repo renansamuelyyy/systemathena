@@ -27,7 +27,7 @@ import time
 import athena_os
 import sistema
 
-REPO = "popeyebrook-wq/athena-system"
+REPO = "renansamuelyyy/systemathena"   # a casa da Athena (as atualizações vêm das Releases daqui)
 VERSAO_ARQ = "/usr/share/athena-os/versao"
 _RAIZ = {"dir": os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}
 _TRAVA = threading.Lock()

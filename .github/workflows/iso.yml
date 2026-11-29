@@ -18,9 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # o repositório mudou de casa: a v52 já existiu: a numeração continua de onde parou (a Athena compara pelo número)
+      # o repositório mudou de casa (agora renansamuelyyy/systemathena) e a v64 já existiu pelo .run: a numeração
+      # continua de onde parou (a Athena compara pelo número). A 1ª execução foi cancelada, então a 2ª vira a v65.
       - name: Número da versão
-        run: echo "VERSAO=v$(( ${{ github.run_number }} + 52 ))" >> "$GITHUB_ENV"
+        run: echo "VERSAO=v$(( ${{ github.run_number }} + 63 ))" >> "$GITHUB_ENV"
 
       - name: Liberar espaço no disco
         run: |
