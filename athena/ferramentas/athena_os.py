@@ -659,7 +659,9 @@ def painel_janela(estado: str, x: int = 0, y: int = 0, largura: int = 0, altura:
         _x(["wmctrl", "-x", "-a", "AthenaSystem"])
     elif estado == "escondido":
         _x(j + ["-b", "remove,above"])
-        _x(j + ["-e", f"0,-30000,-30000,{largura},{altura}"])
+        # o Openbox não deixa uma janela sair inteira da tela: sempre sobra 10% dela num canto. Por isso, escondida, ela
+        # também fica pequena (sobra só um pontinho, transparente) — ao voltar, o painel manda o tamanho certo de novo
+        _x(j + ["-e", "0,-30000,-30000,160,120"])
         _athena_invisivel(True)
         return {"ok": True, "estado": estado}
     else:
