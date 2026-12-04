@@ -100,11 +100,25 @@ Window {
                     height: 61
                     readonly property bool aberto: !model.IsLauncher || model.IsStartup === true
 
-                    Kirigami.Icon {
+                    Item {
                         id: icone
                         width: 54; height: 54
-                        source: item.model.decoration
-                        roundToIconSize: false
+                        readonly property string appId: item.model.AppId || ""
+                        readonly property bool doTema: Apps.conhecido(appId)
+                        Image {
+                            anchors.fill: parent
+                            visible: icone.doTema
+                            source: icone.doTema ? "image://app/" + icone.appId : ""
+                            sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
+                            smooth: true
+                            asynchronous: false
+                        }
+                        Kirigami.Icon {
+                            anchors.fill: parent
+                            visible: !icone.doTema
+                            source: item.model.decoration
+                            roundToIconSize: false
+                        }
                         layer.enabled: true
                         layer.effect: MultiEffect {
                             shadowEnabled: true

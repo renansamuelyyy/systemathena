@@ -1,9 +1,12 @@
 // Doca da Athena OS: janela de camada (Wayland) presa embaixo, com desfoque, sombra e área de clique exatas.
 // Medidas do desenho (1920 × 1080 a 100%): ícones 54 px, 4 px entre eles, padding 5/6/3, ponto 4 px,
 // cantos 22 px, 10 px da borda de baixo, sombra 0 14px 34px rgba(15,20,45,.22).
+#include <KDesktopFile>
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QQuickImageProvider>
 #include <QPainterPath>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -24,6 +27,43 @@ public:
         const QRegion r(p.toFillPolygon().toPolygon());
         w->setMask(r);
         KWindowEffects::enableBlurBehind(w, true, r);
+        // backdrop-filter do desenho: blur(24px) saturate(1.8)
+        KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.8, r);
+    }
+};
+
+// Ícone do app pelo id (arquivo .desktop → Icon=). Pede o ícone no dobro do tamanho e reduz com
+// filtro suave: os 54 px do desenho saem nítidos em vez de ampliados a partir do de 48 px.
+class IconeApp : public QQuickImageProvider
+{
+public:
+    IconeApp() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+    QPixmap requestPixmap(const QString &id, QSize *size, const QSize &pedido) override
+    {
+        const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(54, 54);
+        QString nome = id;
+        const QString arq = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop"));
+        if (!arq.isEmpty()) {
+            const QString i = KDesktopFile(arq).readIcon();
+            if (!i.isEmpty()) nome = i;
+        }
+        QIcon icone = nome.startsWith(QLatin1Char('/')) ? QIcon(nome) : QIcon::fromTheme(nome);
+        if (icone.isNull()) icone = QIcon::fromTheme(QStringLiteral("application-x-executable"));
+        QPixmap p = icone.pixmap(alvo * 2, 1.0);
+        if (p.size() != alvo) p = p.scaled(alvo, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (size) *size = p.size();
+        return p;
+    }
+};
+
+class Apps : public QObject
+{
+    Q_OBJECT
+public:
+    // o app tem arquivo .desktop? (senão a doca usa o ícone que a própria janela manda)
+    Q_INVOKABLE bool conhecido(const QString &id) const
+    {
+        return !id.isEmpty() && !QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop")).isEmpty();
     }
 };
 
@@ -48,7 +88,10 @@ int main(int argc, char **argv)
     }
 
     Forma forma;
+    Apps apps;
     QQmlApplicationEngine engine;
+    engine.addImageProvider(QStringLiteral("app"), new IconeApp);
+    engine.rootContext()->setContextProperty(QStringLiteral("Apps"), &apps);
     engine.rootContext()->setContextProperty(QStringLiteral("Forma"), &forma);
     engine.rootContext()->setContextProperty(QStringLiteral("lancadores"), lancadores);
     engine.load(QUrl(QStringLiteral("qrc:/Doca.qml")));

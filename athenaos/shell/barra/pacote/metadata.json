@@ -1,0 +1,13 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": {
+  "Id": "org.athena.barra",
+  "Name": "Barra da Athena",
+  "Description": "Marca, app ativo, menu global, estado e relógio",
+  "Authors": [{"Name": "Athena OS"}],
+  "License": "GPL-2.0-only OR GPL-3.0-only",
+  "Version": "1.0",
+  "Icon": "preferences-desktop"
+ },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

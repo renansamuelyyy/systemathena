@@ -15,7 +15,7 @@ ButtonsOnRight=IAX
 [Plugins]
 kwin4_effect_shapecornersEnabled=true
 blurEnabled=true
-contrastEnabled=false
+contrastEnabled=true
 
 [Round-Corners]
 Size=22

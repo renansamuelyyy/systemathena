@@ -90,7 +90,7 @@ sh_menu = sombra(14, 18, 50, .25)
 moldura("dialogs/background.svg", 14, .78, True, sh_menu)
 moldura("widgets/background.svg", 14, .78, True, None)
 moldura("widgets/tooltip.svg", 8, .86, True, sombra(8, 6, 16, .18))
-moldura("widgets/panel-background.svg", 1, .25, False, None, margem=0)
+moldura("widgets/panel-background.svg", 1, 0, False, None, margem=0)
 moldura("solid/dialogs/background.svg", 14, 1, True, sh_menu)
 moldura("solid/widgets/panel-background.svg", 1, 1, False, None)
 moldura("opaque/dialogs/background.svg", 14, 1, True, sh_menu)
@@ -100,5 +100,5 @@ json.dump({"KPlugin": {"Id": "athena", "Name": "Athena", "Description": "Vidro d
                        "License": "GPL-2.0+", "Version": "1.0"},
            "X-Plasma-API-Minimum-Version": "6.0"}, open(os.path.join(BASE, "metadata.json"), "w"), ensure_ascii=False, indent=1)
 open(os.path.join(BASE, "plasmarc"), "w").write(
-    "[ContrastEffect]\nenabled=false\n\n[AdaptiveTransparency]\nenabled=false\n\n[BlurBehindEffect]\nenabled=true\n\n[Settings]\nFallbackTheme=default\n")
+    "[ContrastEffect]\nenabled=true\ncontrast=1\nintensity=1\nsaturation=1.8\n\n[AdaptiveTransparency]\nenabled=false\n\n[BlurBehindEffect]\nenabled=true\n\n[Settings]\nFallbackTheme=default\n")
 print("tema do Plasma gerado")

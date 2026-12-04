@@ -125,9 +125,4 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
         "[Wallpaper]\nImage=AthenaFloresta\n")
 import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "plasma", "gerar_plasma.py"), RAIZ], check=True)
-# widgets da barra (plasmoides em QML)
-pl = os.path.join(SHARE, "plasma/plasmoids")
-os.makedirs(pl, exist_ok=True)
-for p in os.listdir(os.path.join(AQUI, "..", "shell", "barra")):
-    shutil.copytree(os.path.join(AQUI, "..", "shell", "barra", p), os.path.join(pl, p), dirs_exist_ok=True)
 print("tema gerado em", RAIZ)
