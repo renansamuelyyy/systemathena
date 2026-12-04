@@ -10,7 +10,7 @@ Window {
     flags: Qt.FramelessWindowHint
 
     // tema claro/escuro vem do esquema de cores do sistema (troca ao vivo)
-    readonly property bool esc: Kirigami.Theme.backgroundColor.hslLightness < 0.5
+    readonly property bool esc: Tema.escuro
     readonly property int lado: 56      // espaço para a sombra nos lados
     readonly property int topo: 40      // e em cima
     readonly property int folga: 10     // da borda de baixo da tela

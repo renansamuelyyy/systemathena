@@ -7,6 +7,11 @@ ram(){ awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{print int((t-a)/1024)}' /pro
 foto(){ diz "ATHENA_FOTO $1"; sleep "${2:-4}"; }
 
 diz "ATHENA_INFO plasma_pronto_s $(cut -d' ' -f1 /proc/uptime)"
+# O KWin escolhe a escala sozinho pelo tamanho físico que a tela informa; a tela virtual do QEMU diz ~100 dpi
+# e o KWin põe 105%. O PC do Renan é 1920×1080 a 100%: o teste roda em 100%, como lá.
+diz "ATHENA_ESCALA antes $(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -iE 'scale|Escala' | head -2 | tr -s ' ' | tr '\n' ' ')"
+kscreen-doctor output.Virtual-1.scale.1 >/dev/null 2>&1; sleep 3
+diz "ATHENA_ESCALA depois $(kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -iE 'scale|Escala' | head -2 | tr -s ' ' | tr '\n' ' ')"
 sleep 20   # deixa o sistema assentar
 diz "ATHENA_RAM repouso_mb $(ram)"
 diz "ATHENA_BOOT $(systemd-analyze 2>&1 | head -1)"
@@ -113,6 +118,7 @@ foto 17-vidro-menu-floresta-escuro 2
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1
 
 # ── Fase 3: barra do topo e doca ──
+diz "ATHENA_BARRA $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-barra:' | tail -n 4 | tr '\n' ' ')"
 diz "ATHENA_DOCA processo=$(pgrep -x athena-doca | head -1) pss_mb=$(( $(awk '/^Pss:/{print $2}' /proc/$(pgrep -x athena-doca | head -1)/smaps_rollup 2>/dev/null || echo 0) / 1024 ))"
 journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-doca|org.athena|Doca.qml|main.qml' | tail -n 25 | while read -r l; do diz "ATHENA_LOG $l"; done
 foto 22-escuro-barra-doca 1

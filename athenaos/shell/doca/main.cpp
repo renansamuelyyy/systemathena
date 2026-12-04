@@ -1,10 +1,14 @@
 // Doca da Athena OS: janela de camada (Wayland) presa embaixo, com desfoque, sombra e área de clique exatas.
 // Medidas do desenho (1920 × 1080 a 100%): ícones 54 px, 4 px entre eles, padding 5/6/3, ponto 4 px,
 // cantos 22 px, 10 px da borda de baixo, sombra 0 14px 34px rgba(15,20,45,.22).
+#include <KConfigGroup>
+#include <KConfigWatcher>
 #include <KDesktopFile>
+#include <KSharedConfig>
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
 #include <QGuiApplication>
+#include <QColor>
 #include <QIcon>
 #include <QQuickImageProvider>
 #include <QPainterPath>
@@ -56,6 +60,38 @@ public:
     }
 };
 
+// Claro ou escuro, lido do esquema de cores do sistema e atualizado na hora em que ele muda
+class Tema : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool escuro READ escuro NOTIFY mudou)
+public:
+    Tema()
+        : m_cfg(KSharedConfig::openConfig(QStringLiteral("kdeglobals")))
+        , m_vigia(KConfigWatcher::create(m_cfg))
+    {
+        connect(m_vigia.data(), &KConfigWatcher::configChanged, this, [this]() { ler(); });
+        ler();
+    }
+    bool escuro() const { return m_escuro; }
+Q_SIGNALS:
+    void mudou();
+private:
+    void ler()
+    {
+        m_cfg->reparseConfiguration();
+        const QStringList p = KConfigGroup(m_cfg, QStringLiteral("Colors:Window")).readEntry("BackgroundNormal", QStringLiteral("255,255,255")).split(QLatin1Char(','));
+        const bool e = p.size() >= 3 && QColor(p[0].toInt(), p[1].toInt(), p[2].toInt()).lightnessF() < 0.5;
+        if (e != m_escuro) {
+            m_escuro = e;
+            Q_EMIT mudou();
+        }
+    }
+    KSharedConfigPtr m_cfg;
+    KConfigWatcher::Ptr m_vigia;
+    bool m_escuro = false;
+};
+
 class Apps : public QObject
 {
     Q_OBJECT
@@ -89,9 +125,11 @@ int main(int argc, char **argv)
 
     Forma forma;
     Apps apps;
+    Tema tema;
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("app"), new IconeApp);
     engine.rootContext()->setContextProperty(QStringLiteral("Apps"), &apps);
+    engine.rootContext()->setContextProperty(QStringLiteral("Tema"), &tema);
     engine.rootContext()->setContextProperty(QStringLiteral("Forma"), &forma);
     engine.rootContext()->setContextProperty(QStringLiteral("lancadores"), lancadores);
     engine.load(QUrl(QStringLiteral("qrc:/Doca.qml")));

@@ -65,7 +65,10 @@ PlasmoidItem {
 
         // a faixa ocupa a janela inteira da barra, sem depender das margens do painel
         property point origem: Qt.point(0, 0)
-        function medir() { origem = cheio.mapToItem(null, 0, 0) }
+        function medir() {
+            origem = cheio.mapToItem(null, 0, 0)
+            console.log("athena-barra: origem", origem.x, origem.y, "janela", larguraJanela, "nome", nome.implicitWidth, "direita", direita.x, direita.width)
+        }
         onWidthChanged: Qt.callLater(medir)
         onHeightChanged: Qt.callLater(medir)
         Component.onCompleted: Qt.callLater(medir)
@@ -109,6 +112,7 @@ PlasmoidItem {
                 }
                 Text {
                     id: nome
+                    width: Math.round(implicitWidth)
                     anchors.verticalCenter: parent.verticalCenter
                     text: raiz.nomeApp
                     color: raiz.tx
@@ -143,7 +147,7 @@ PlasmoidItem {
                                 // a busca nos menus do KDE não está no desenho: fica de fora da barra
                                 visible: texto.text !== "" && model.activeActions && model.activeActions.visible
                                          && model.activeActions.objectName !== "appmenu"
-                                width: visible ? texto.implicitWidth + 20 : 0
+                                width: visible ? Math.round(texto.implicitWidth) + 20 : 0
                                 height: 30
                                 Rectangle {
                                     x: 3; width: parent.width - 6
@@ -176,7 +180,7 @@ PlasmoidItem {
             // ── direita: bateria, rede, busca, central, relógio ──
             Row {
                 id: direita
-                x: parent.width - 16 - width
+                x: Math.round(parent.width - 16 - width)
                 height: 30
                 spacing: 20
 
