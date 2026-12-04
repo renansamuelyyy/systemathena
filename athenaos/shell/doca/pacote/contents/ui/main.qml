@@ -123,6 +123,7 @@ PlasmoidItem {
 
                         // posição do ícone na tela: o KWin anima o minimizar até aqui
                         function publicar() {
+                            if (typeof tarefas === "undefined" || !tarefas || index < 0) return   // o ícone já saiu da doca
                             const p = icone.mapToItem(null, 0, 0)
                             tarefas.requestPublishDelegateGeometry(tarefas.makeModelIndex(index),
                                 Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, 54, 54), item)
