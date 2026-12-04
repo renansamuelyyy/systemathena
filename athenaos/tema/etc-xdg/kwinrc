@@ -11,3 +11,16 @@ library=org.athena.decoracao
 theme=Athena
 ButtonsOnLeft=
 ButtonsOnRight=IAX
+
+[Plugins]
+kwin4_effect_shapecornersEnabled=true
+
+[Round-Corners]
+Size=22
+InactiveCornerRadius=22
+UseSquircleShape=false
+UseNativeDecorationShadows=true
+OutlineThickness=0
+InactiveOutlineThickness=0
+SecondOutlineThickness=0
+InactiveSecondOutlineThickness=0

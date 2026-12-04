@@ -19,6 +19,16 @@ echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources
 apt-get update -q >/dev/null 2>&1 || true
 echo "VERSOES_KWIN:"; apt-cache policy kwin-wayland libkdecorations3-dev | grep -E "^[a-z]|Candidate|[0-9]+:|[0-9]\.[0-9]" | head -12 || true
 rm -f /etc/apt/sources.list.d/bp.list
+# cantos arredondados nos 4 cantos de toda janela (efeito do KWin, pela placa de vídeo).
+# O Plasma 6.3 do Debian 13 ainda não deixa a decoração recortar a janela; com o 6.4+, a decoração faz isso sozinha.
+# Projeto: KDE-Rounded-Corners (GPL-3.0), versão fixa v0.9.0 — aprovado pelo Renan.
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends git kwin-dev qt6-base-private-dev qt6-base-dev-tools libkf6kcmutils-dev libkf6configwidgets-dev libkf6i18n-dev libdrm-dev libepoxy-dev gettext >/dev/null
+rm -rf "$SAIDA/cantos" && git clone -q --depth 1 --branch v0.9.0 https://github.com/matinlotfali/KDE-Rounded-Corners "$SAIDA/cantos"
+cmake -S "$SAIDA/cantos" -B "$SAIDA/cantos/build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF > "$SAIDA/cantos.log" 2>&1 || { tail -30 "$SAIDA/cantos.log"; exit 1; }
+cmake --build "$SAIDA/cantos/build" -j"$(nproc)" >> "$SAIDA/cantos.log" 2>&1 || { tail -40 "$SAIDA/cantos.log"; exit 1; }
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cantos/build" >> "$SAIDA/cantos.log" 2>&1
+grep -E "Found KWin|Installing:.*\.so" "$SAIDA/cantos.log" | head -5
+
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ

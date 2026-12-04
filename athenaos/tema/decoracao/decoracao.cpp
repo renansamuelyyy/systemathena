@@ -66,7 +66,7 @@ static void camada(QImage &alvo, const QRectF &forma, qreal dy, qreal blur, qrea
         p.setBrush(QColor(0, 0, 0, 255));
         p.drawRoundedRect(forma.translated(0, dy), RAIO, RAIO);
     }
-    desfocar(tmp, int(std::round(blur / 2 / 1.7)));  // sigma = blur/2; 3 caixas ≈ gauss
+    desfocar(tmp, int(std::round(blur / 2)));  // CSS: sigma = blur/2; 3 passadas de caixa de raio r ≈ gauss de sigma r
     QPainter p(&alvo);
     QImage cor_img(alvo.size(), QImage::Format_ARGB32_Premultiplied);
     cor_img.fill(cor);
