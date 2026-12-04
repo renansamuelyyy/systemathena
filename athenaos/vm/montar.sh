@@ -15,7 +15,10 @@ cmake -S "$AQUI/tema/decoracao" -B "$SAIDA/decoracao-build" -DCMAKE_INSTALL_PREF
 cmake --build "$SAIDA/decoracao-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/decoracao-build"
 find "$TEMA_RAIZ" -name "org.athena.decoracao.so"
-grep -rn "BorderRadius" /usr/include/KDecoration3/ 2>/dev/null | head -20 || true
+echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/bp.list
+apt-get update -q >/dev/null 2>&1 || true
+echo "VERSOES_KWIN:"; apt-cache policy kwin-wayland libkdecorations3-dev | grep -E "^[a-z]|Candidate|[0-9]+:|[0-9]\.[0-9]" | head -12 || true
+rm -f /etc/apt/sources.list.d/bp.list
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ

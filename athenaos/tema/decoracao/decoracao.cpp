@@ -228,7 +228,7 @@ private:
     {
         // padding = alcance da sombra maior (deslocamento 30 + desfoque 80)
         const int pe = 80, pt = 50, pb = 110;
-        const int miolo = int(2 * RAIO + 2);
+        const int miolo = int(2 * RAIO + 2 * 100);   // miolo grande: a sombra não perde força no centro esticado
         const QSize tam(pe * 2 + miolo, pt + pb + miolo);
         QImage img(tam, QImage::Format_ARGB32_Premultiplied);
         img.fill(Qt::transparent);
@@ -251,7 +251,7 @@ private:
         auto s = std::make_shared<KDecoration3::DecorationShadow>();
         s->setShadow(img);
         s->setPadding(QMarginsF(pe, pt, pe, pb));
-        s->setInnerShadowRect(QRectF(pe + RAIO, pt + RAIO, 1, 1));
+        s->setInnerShadowRect(QRectF(forma.center(), QSizeF(1, 1)));
         return s;
     }
 
