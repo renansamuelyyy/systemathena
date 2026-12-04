@@ -102,6 +102,15 @@ plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaLamina >/dev/null 2>&1; 
 konsole >/dev/null 2>&1 & sleep 3
 foto 15-sombra-lamina 2
 pkill -x konsole; sleep 1
+# vidro: menu do Plasma (pop-up) sobre a Lâmina e sobre a Floresta
+diz "ATHENA_PLASMA_TEMA $(kreadconfig6 --file plasmarc --group Theme --key name) cursor=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)"
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
+foto 16-vidro-menu-lamina 2
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1
+plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1; plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; sleep 4
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
+foto 17-vidro-menu-floresta-escuro 2
+busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1
 
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

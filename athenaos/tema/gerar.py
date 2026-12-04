@@ -96,7 +96,9 @@ for pid, rot, cores in (("org.athena.claro", "Athena Claro", "AthenaClaro"), ("o
               open(os.path.join(SHARE, "plasma/look-and-feel", pid, "metadata.json"), "w"), ensure_ascii=False, indent=1)
     open(os.path.join(base, "defaults"), "w").write(
         f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
-        "[plasmarc][Theme]\nname=default\n\n[kcminputrc][Mouse]\ncursorTheme=breeze_cursors\n\n"
+        "[plasmarc][Theme]\nname=athena\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"
         "[kwinrc][org.kde.kdecoration2]\nlibrary=org.athena.decoracao\ntheme=Athena\nButtonsOnLeft=\nButtonsOnRight=IAX\n\n"
         "[Wallpaper]\nImage=AthenaFloresta\n")
+import subprocess
+subprocess.run([sys.executable, os.path.join(AQUI, "plasma", "gerar_plasma.py"), RAIZ], check=True)
 print("tema gerado em", RAIZ)

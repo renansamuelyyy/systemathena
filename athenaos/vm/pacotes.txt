@@ -4,7 +4,7 @@ dbus dbus-user-session initramfs-tools
 # vídeo (na máquina virtual é renderização por software; no PC real usa a placa de vídeo)
 libgl1-mesa-dri libegl-mesa0 libgbm1 xwayland
 # Plasma 6 mínimo (Wayland)
-kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze
+kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze breeze-cursor-theme
 # apps do sistema para medir
 konsole dolphin systemsettings
 # miniaturas de fotos e vídeos no Arquivos
