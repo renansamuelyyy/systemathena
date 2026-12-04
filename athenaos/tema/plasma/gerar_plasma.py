@@ -44,7 +44,7 @@ def sombra(raio, dy, blur, opac):
     return out, {"left": alc, "top": alc - dy, "right": alc, "bottom": alc + dy}
 
 
-def moldura(nome, raio, opac_fundo, borda_op, sh=None, prefixo=""):
+def moldura(nome, raio, opac_fundo, borda_op, sh=None, prefixo="", margem=None):
     R = raio; C = 4  # miolo 4 px (o Plasma estica)
     S = 2 * R + C
     css = (".ColorScheme-Background{color:#fafafc;}\n.ColorScheme-Text{color:#1c1f26;}")
@@ -77,7 +77,8 @@ def moldura(nome, raio, opac_fundo, borda_op, sh=None, prefixo=""):
             el.append(f'<rect id="{prefixo}shadow-hint-{lado}-margin" x="0" y="0" width="{v}" height="{v}" fill="none"/>')
             el.append(f'<rect id="{prefixo}shadow-hint-{lado}-inset" x="0" y="0" width="0" height="0" fill="none"/>')
     for lado in ("left", "top", "right", "bottom"):
-        el.append(f'<rect id="{prefixo}hint-{lado}-margin" x="0" y="0" width="{max(6, R // 2)}" height="{max(6, R // 2)}" fill="none"/>')
+        m = max(6, R // 2) if margem is None else margem
+        el.append(f'<rect id="{prefixo}hint-{lado}-margin" x="0" y="0" width="{m}" height="{m}" fill="none"/>')
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{S}" height="{S + 400}" viewBox="0 0 {S} {S + 400}">'
            f'<style id="current-color-scheme" type="text/css">{css}</style>' + "".join(el) + "".join(imgs) + "</svg>")
     caminho = os.path.join(BASE, nome)
@@ -89,7 +90,7 @@ sh_menu = sombra(14, 18, 50, .25)
 moldura("dialogs/background.svg", 14, .78, True, sh_menu)
 moldura("widgets/background.svg", 14, .78, True, None)
 moldura("widgets/tooltip.svg", 8, .86, True, sombra(8, 6, 16, .18))
-moldura("widgets/panel-background.svg", 1, .62, False, None)
+moldura("widgets/panel-background.svg", 1, .25, False, None, margem=0)
 moldura("solid/dialogs/background.svg", 14, 1, True, sh_menu)
 moldura("solid/widgets/panel-background.svg", 1, 1, False, None)
 moldura("opaque/dialogs/background.svg", 14, 1, True, sh_menu)

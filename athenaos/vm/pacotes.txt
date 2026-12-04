@@ -5,6 +5,8 @@ dbus dbus-user-session initramfs-tools
 libgl1-mesa-dri libegl-mesa0 libgbm1 xwayland
 # Plasma 6 mínimo (Wayland)
 kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze breeze-cursor-theme
+# doca e barra (camada do Wayland, efeitos do QtQuick, formas)
+liblayershellqtinterface6 qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
 # apps do sistema para medir
 konsole dolphin systemsettings
 # miniaturas de fotos e vídeos no Arquivos

@@ -112,5 +112,18 @@ busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activate
 foto 17-vidro-menu-floresta-escuro 2
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1
 
+# ── Fase 3: barra do topo e doca ──
+diz "ATHENA_DOCA processo=$(pgrep -x athena-doca | head -1) pss_mb=$(( $(awk '/^Pss:/{print $2}' /proc/$(pgrep -x athena-doca | head -1)/smaps_rollup 2>/dev/null || echo 0) / 1024 ))"
+journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-doca|org.athena|Doca.qml|main.qml' | tail -n 25 | while read -r l; do diz "ATHENA_LOG $l"; done
+foto 22-escuro-barra-doca 1
+konsole >/dev/null 2>&1 & sleep 4
+foto 23-escuro-barra-doca-konsole 2
+pkill -x konsole; sleep 1
+plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons Athena >/dev/null 2>&1; sleep 4
+foto 20-claro-barra-doca 1
+konsole >/dev/null 2>&1 & sleep 4
+foto 21-claro-barra-doca-konsole 2
+pkill -x konsole; sleep 1
+
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

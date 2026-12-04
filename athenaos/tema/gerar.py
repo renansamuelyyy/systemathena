@@ -116,6 +116,8 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
     json.dump({"KPlugin": {"Id": pid, "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "GPL-2.0+"},
                "KPackageStructure": "Plasma/LookAndFeel", "X-Plasma-MainScript": "defaults"},
               open(os.path.join(SHARE, "plasma/look-and-feel", pid, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+    os.makedirs(os.path.join(base, "layouts"), exist_ok=True)
+    shutil.copy(os.path.join(AQUI, "..", "shell", "aparencia", "layout.js"), os.path.join(base, "layouts", "org.kde.plasma.desktop-layout.js"))
     open(os.path.join(base, "defaults"), "w").write(
         f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
         "[plasmarc][Theme]\nname=athena\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"
@@ -123,4 +125,9 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
         "[Wallpaper]\nImage=AthenaFloresta\n")
 import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "plasma", "gerar_plasma.py"), RAIZ], check=True)
+# widgets da barra (plasmoides em QML)
+pl = os.path.join(SHARE, "plasma/plasmoids")
+os.makedirs(pl, exist_ok=True)
+for p in os.listdir(os.path.join(AQUI, "..", "shell", "barra")):
+    shutil.copytree(os.path.join(AQUI, "..", "shell", "barra", p), os.path.join(pl, p), dirs_exist_ok=True)
 print("tema gerado em", RAIZ)

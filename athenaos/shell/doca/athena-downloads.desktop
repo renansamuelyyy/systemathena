@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Downloads
+Exec=sh -c 'exec dolphin "$(xdg-user-dir DOWNLOAD)"'
+Icon=folder-downloads
+NoDisplay=true

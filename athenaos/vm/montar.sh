@@ -7,7 +7,7 @@ mkdir -p "$SAIDA"
 rm -rf "$SAIDA/raiz"
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
-TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build"; mkdir -p "$TEMA_RAIZ"
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build" "$SAIDA/doca-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
@@ -28,6 +28,12 @@ cmake -S "$SAIDA/cantos" -B "$SAIDA/cantos/build" -DCMAKE_INSTALL_PREFIX=/usr -D
 cmake --build "$SAIDA/cantos/build" -j"$(nproc)" >> "$SAIDA/cantos.log" 2>&1 || { tail -40 "$SAIDA/cantos.log"; exit 1; }
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cantos/build" >> "$SAIDA/cantos.log" 2>&1
 grep -E "Found KWin|Installing:.*\.so" "$SAIDA/cantos.log" | head -5
+
+# doca (C++/QML, janela de camada do Wayland)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev qt6-declarative-dev >/dev/null
+cmake -S "$AQUI/shell/doca" -B "$SAIDA/doca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/doca-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
 
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
