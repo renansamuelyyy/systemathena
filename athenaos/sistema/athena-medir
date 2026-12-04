@@ -86,18 +86,18 @@ foto 10-claro-icones-vidro 2
 konsole >/dev/null 2>&1 & sleep 3
 foto 11-claro-janelas 2
 pkill -x konsole; pkill -x dolphin; sleep 1
-plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; sleep 4
+plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaEscuro >/dev/null 2>&1; sleep 4
 dolphin /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
 konsole >/dev/null 2>&1 & sleep 3
 foto 12-escuro-janelas 2
 pkill -x konsole; pkill -x dolphin; sleep 1
-/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaPlano >/dev/null 2>&1; sleep 3
+/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaPlanoEscuro >/dev/null 2>&1; sleep 3
 dolphin /usr/share/icons/AthenaPlano/256x256/apps >/dev/null 2>&1 & sleep 4
 foto 13-escuro-icones-plano 2
 pkill -x dolphin; sleep 1
 foto 14-escuro-area-de-trabalho 1
 # sombra e cantos sobre um fundo liso (Lâmina) + troca de papel de parede funcionando
-plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1
+plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons Athena >/dev/null 2>&1
 plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaLamina >/dev/null 2>&1; sleep 4
 konsole >/dev/null 2>&1 & sleep 3
 foto 15-sombra-lamina 2
@@ -107,7 +107,7 @@ diz "ATHENA_PLASMA_TEMA $(kreadconfig6 --file plasmarc --group Theme --key name)
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
 foto 16-vidro-menu-lamina 2
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1
-plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1; plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; sleep 4
+plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1; plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaEscuro >/dev/null 2>&1; sleep 4
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
 foto 17-vidro-menu-floresta-escuro 2
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 1

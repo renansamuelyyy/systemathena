@@ -61,7 +61,29 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
 
 
 tema_icones("Athena", "Athena (Vidro)", "vidro", "breeze,hicolor", True)
-tema_icones("AthenaPlano", "Athena (Plano)", "plano", "Athena,breeze,hicolor", False)
+tema_icones("AthenaPlano", "Athena (Plano)", "plano", "breeze,hicolor", True)
+# Plano usa os mesmos ícones de terceiros do Vidro (Firefox, Discord, Tor)
+for t in TAMANHOS:
+    for chave, alvo in TERCEIROS.items():
+        for n in alvo:
+            de = os.path.join(SHARE, "icons/Athena", f"{t}x{t}/apps", n + ".png")
+            para = os.path.join(SHARE, "icons/AthenaPlano", f"{t}x{t}/apps", n + ".png")
+            if os.path.exists(de):
+                if os.path.lexists(para): os.remove(para)
+                os.symlink(f"../../../Athena/{t}x{t}/apps/{n}.png", para)
+
+# versões escuras: mesmos ícones de apps, símbolos (setas, lupa, engrenagem) do Breeze escuro
+def tema_escuro(nome, base, rotulo):
+    d = os.path.join(SHARE, "icons", nome)
+    os.makedirs(d, exist_ok=True)
+    idx = open(os.path.join(SHARE, "icons", base, "index.theme")).read()
+    for sub in sorted(os.listdir(os.path.join(SHARE, "icons", base))):
+        if sub.endswith("x" + sub.split("x")[0]) and os.path.isdir(os.path.join(SHARE, "icons", base, sub)):
+            os.symlink(f"../{base}/{sub}", os.path.join(d, sub))
+    idx = idx.replace("Inherits=breeze,hicolor", "Inherits=breeze-dark,hicolor").replace(f"Name=", f"Name={rotulo}\nX-Antigo=", 1)
+    open(os.path.join(d, "index.theme"), "w").write(idx)
+tema_escuro("AthenaEscuro", "Athena", "Athena (Vidro, escuro)")
+tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
 
 # papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho)
 PAPEIS = [("Floresta", "floresta", .38), ("Aurora", "aurora", .18), ("Estrelas no mar", "estrelas", .18),
@@ -88,7 +110,7 @@ for f in os.listdir(os.path.join(AQUI, "cores")):
     shutil.copy(os.path.join(AQUI, "cores", f), os.path.join(SHARE, "color-schemes", f))
 
 # aparência global (Configurações › Aparência): claro e escuro
-for pid, rot, cores in (("org.athena.claro", "Athena Claro", "AthenaClaro"), ("org.athena.escuro", "Athena Escuro", "AthenaEscuro")):
+for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClaro", "Athena"), ("org.athena.escuro", "Athena Escuro", "AthenaEscuro", "AthenaEscuro")):
     base = os.path.join(SHARE, "plasma/look-and-feel", pid, "contents")
     os.makedirs(base, exist_ok=True)
     json.dump({"KPlugin": {"Id": pid, "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "GPL-2.0+"},
