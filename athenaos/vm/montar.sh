@@ -6,6 +6,19 @@ SAIDA=${SAIDA:-/w/.vm}
 mkdir -p "$SAIDA"
 rm -rf "$SAIDA/raiz"
 
+# ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build"; mkdir -p "$TEMA_RAIZ"
+DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
+echo "pacote de desenvolvimento da decoração: $DEV"
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
+cmake -S "$AQUI/tema/decoracao" -B "$SAIDA/decoracao-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build "$SAIDA/decoracao-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/decoracao-build"
+grep -q ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeCache.txt" && grep ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeCache.txt"
+python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
+mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
+export TEMA_RAIZ
+
 PACOTES=$(grep -v '^#' "$AQUI/vm/pacotes.txt" | tr -s ' \n' ',' | sed 's/^,//;s/,$//')
 
 mmdebstrap \

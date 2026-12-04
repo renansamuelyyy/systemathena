@@ -76,5 +76,25 @@ foto 04-dez-misturados 3
 pkill -x konsole; pkill -x dolphin; pkill -x systemsettings; sleep 3
 diz "ATHENA_RAM depois_mb $(ram)"
 
+# ── Fase 2: tema ──
+diz "ATHENA_DECORACAO $(busctl --user call org.kde.KWin /KWin org.kde.KWin supportInformation 2>/dev/null | tr '\\' '\n' | grep -iE 'Plugin:|decoration' | head -3 | tr '\n' ' ')"
+diz "ATHENA_TEMA cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) fonte=$(kreadconfig6 --file kdeglobals --group General --key font | cut -d, -f1-2)"
+diz "ATHENA_PAPEL $(grep -h '^Image=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc 2>/dev/null | head -1)"
+dolphin /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
+foto 10-claro-icones-vidro 2
+konsole >/dev/null 2>&1 & sleep 3
+foto 11-claro-janelas 2
+pkill -x konsole; pkill -x dolphin; sleep 1
+plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; sleep 4
+dolphin /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
+konsole >/dev/null 2>&1 & sleep 3
+foto 12-escuro-janelas 2
+pkill -x konsole; pkill -x dolphin; sleep 1
+/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaPlano >/dev/null 2>&1; sleep 3
+dolphin /usr/share/icons/AthenaPlano/256x256/apps >/dev/null 2>&1 & sleep 4
+foto 13-escuro-icones-plano 2
+pkill -x dolphin; sleep 1
+foto 14-escuro-area-de-trabalho 1
+
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

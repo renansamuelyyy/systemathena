@@ -51,6 +51,9 @@ WantedBy=multi-user.target
 X
 ln -sf /etc/systemd/system/athena-diagnostico.service "$R/etc/systemd/system/multi-user.target.wants/athena-diagnostico.service"
 
+# tema da Athena (decoração, ícones, papéis de parede, cores, fontes)
+cp -a "${TEMA_RAIZ:-/w/.vm/tema-raiz}"/. "$R"/
+
 # medição
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"

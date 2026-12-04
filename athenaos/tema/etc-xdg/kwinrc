@@ -1,0 +1,13 @@
+[org.kde.kdecoration2]
+library=org.athena.decoracao
+theme=Athena
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+BorderSize=None
+BorderSizeAuto=false
+
+[org.kde.kdecoration3]
+library=org.athena.decoracao
+theme=Athena
+ButtonsOnLeft=
+ButtonsOnRight=IAX

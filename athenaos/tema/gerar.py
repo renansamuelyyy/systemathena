@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Gera os arquivos do tema da Athena OS numa raiz de instalação (argumento 1).
+Ícones Vidro/Plano em todos os tamanhos, papéis de parede (claro/escuro), cores e aparência."""
+import json, os, shutil, sys
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = sys.argv[1]
+SHARE = os.path.join(RAIZ, "usr/share")
+TAMANHOS = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]
+
+# nome do ícone no tema -> arquivo de origem (o mesmo desenho para os nomes que os apps usam)
+MAPA = {
+    "arquivos": ["system-file-manager", "org.kde.dolphin", "folder-open"],
+    "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "org.kde.konqueror"],
+    "musica": ["org.kde.elisa", "multimedia-audio-player", "audio-player"],
+    "fotos": ["org.kde.gwenview", "image-viewer", "multimedia-photo-viewer"],
+    "videos": ["org.kde.haruna", "org.kde.dragonplayer", "multimedia-video-player", "video-player"],
+    "calendario": ["office-calendar", "org.kde.merkuro.calendar", "org.kde.kalendar"],
+    "notas": ["knotes", "org.kde.knotes", "accessories-text-editor", "org.kde.kwrite"],
+    "calculadora": ["accessories-calculator", "org.kde.kcalc", "kcalc"],
+    "terminal": ["utilities-terminal", "org.kde.konsole", "konsole", "terminal"],
+    "loja": ["plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
+    "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard"],
+    "configuracoes": ["preferences-system", "systemsettings", "org.kde.systemsettings"],
+    "downloads": ["folder-downloads", "folder-download"],
+    "lixeira": ["user-trash", "user-trash-full", "trashcan_empty", "trashcan_full"],
+}
+TERCEIROS = {"firefox": ["firefox", "firefox-esr"], "discord": ["discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
+LUGARES = {"downloads", "lixeira"}
+
+
+def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
+    base = os.path.join(SHARE, "icons", nome)
+    dirs = []
+    for t in TAMANHOS:
+        for ctx in ("apps", "places"):
+            os.makedirs(os.path.join(base, f"{t}x{t}", ctx), exist_ok=True)
+            dirs.append((f"{t}x{t}/{ctx}", t, "Applications" if ctx == "apps" else "Places"))
+    fontes = {k: os.path.join(AQUI, "icones-fonte", pasta, k + ".png") for k in MAPA}
+    if incluir_terceiros:
+        fontes.update({k: os.path.join(AQUI, "icones-fonte", "terceiros", k + ".png") for k in TERCEIROS})
+    nomes = {**MAPA, **(TERCEIROS if incluir_terceiros else {})}
+    for chave, alvo in nomes.items():
+        img = Image.open(fontes[chave]).convert("RGBA")
+        ctx = "places" if chave in LUGARES else "apps"
+        for t in TAMANHOS:
+            if t > img.width:  # não amplia além do original
+                continue
+            r = img.resize((t, t), Image.LANCZOS)
+            p0 = os.path.join(base, f"{t}x{t}", ctx, alvo[0] + ".png")
+            r.save(p0, optimize=True)
+            for extra in alvo[1:]:
+                l = os.path.join(base, f"{t}x{t}", ctx, extra + ".png")
+                if not os.path.exists(l):
+                    os.symlink(alvo[0] + ".png", l)
+    linhas = [f"[Icon Theme]\nName={rotulo}\nComment=Ícones da Athena OS\nInherits={herda}\nDirectories=" + ",".join(d for d, _, _ in dirs) + "\n"]
+    for d, t, c in dirs:
+        linhas.append(f"[{d}]\nSize={t}\nContext={c}\nType=Fixed\n")
+    open(os.path.join(base, "index.theme"), "w").write("\n".join(linhas))
+
+
+tema_icones("Athena", "Athena (Vidro)", "vidro", "breeze,hicolor", True)
+tema_icones("AthenaPlano", "Athena (Plano)", "plano", "Athena,breeze,hicolor", False)
+
+# papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho)
+PAPEIS = [("Floresta", "floresta", .38), ("Aurora", "aurora", .18), ("Estrelas no mar", "estrelas", .18),
+          ("Pássaros", "passaros", .18), ("Poste", "poste", .18), ("Montanhas", "montanhas", .38), ("Lâmina", "lamina", None)]
+for rot, chave, veu in PAPEIS:
+    base = os.path.join(SHARE, "wallpapers", "Athena" + chave.capitalize())
+    os.makedirs(os.path.join(base, "contents/images"), exist_ok=True)
+    os.makedirs(os.path.join(base, "contents/images_dark"), exist_ok=True)
+    if veu is None:
+        claro = Image.open(os.path.join(AQUI, "papeis", "lamina-claro.jpg")).convert("RGB")
+        escuro = Image.open(os.path.join(AQUI, "papeis", "lamina-escuro.jpg")).convert("RGB")
+    else:
+        claro = Image.open(os.path.join(AQUI, "papeis", chave + ".jpg")).convert("RGB")
+        escuro = Image.blend(claro, Image.new("RGB", claro.size, (6, 8, 10)), veu)
+    claro.save(os.path.join(base, f"contents/images/{claro.width}x{claro.height}.jpg"), quality=95)
+    escuro.save(os.path.join(base, f"contents/images_dark/{escuro.width}x{escuro.height}.jpg"), quality=95)
+    claro.resize((400, int(400 * claro.height / claro.width)), Image.LANCZOS).save(os.path.join(base, "contents/screenshot.jpg"), quality=88)
+    json.dump({"KPlugin": {"Id": "Athena" + chave.capitalize(), "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"}},
+              open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+
+# cores
+os.makedirs(os.path.join(SHARE, "color-schemes"), exist_ok=True)
+for f in os.listdir(os.path.join(AQUI, "cores")):
+    shutil.copy(os.path.join(AQUI, "cores", f), os.path.join(SHARE, "color-schemes", f))
+
+# aparência global (Configurações › Aparência): claro e escuro
+for pid, rot, cores in (("org.athena.claro", "Athena Claro", "AthenaClaro"), ("org.athena.escuro", "Athena Escuro", "AthenaEscuro")):
+    base = os.path.join(SHARE, "plasma/look-and-feel", pid, "contents")
+    os.makedirs(base, exist_ok=True)
+    json.dump({"KPlugin": {"Id": pid, "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "GPL-2.0+"},
+               "KPackageStructure": "Plasma/LookAndFeel", "X-Plasma-MainScript": "defaults"},
+              open(os.path.join(SHARE, "plasma/look-and-feel", pid, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+    open(os.path.join(base, "defaults"), "w").write(
+        f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
+        "[plasmarc][Theme]\nname=default\n\n[kcminputrc][Mouse]\ncursorTheme=breeze_cursors\n\n"
+        "[kwinrc][org.kde.kdecoration2]\nlibrary=org.athena.decoracao\ntheme=Athena\nButtonsOnLeft=\nButtonsOnRight=IAX\n\n"
+        "[Wallpaper]\nImage=AthenaFloresta\n")
+print("tema gerado em", RAIZ)

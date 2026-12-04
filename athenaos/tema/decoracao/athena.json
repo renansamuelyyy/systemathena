@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "org.athena.decoracao",
+        "Name": "Athena",
+        "Description": "Decoração das janelas da Athena OS"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "kcmodule": false
+    }
+}
