@@ -14,7 +14,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cma
 cmake -S "$AQUI/tema/decoracao" -B "$SAIDA/decoracao-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build "$SAIDA/decoracao-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/decoracao-build"
-grep -q ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeCache.txt" && grep ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeCache.txt"
+grep ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeCache.txt" || true
+find "$TEMA_RAIZ" -name "org.athena.decoracao.so"
+grep -A30 ATHENA_TEM_RAIO "$SAIDA/decoracao-build/CMakeFiles/CMakeConfigureLog.yaml" 2>/dev/null | grep -iE "error" | head -5 || true
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ
