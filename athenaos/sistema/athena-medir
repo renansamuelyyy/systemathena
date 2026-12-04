@@ -129,7 +129,21 @@ plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/
 foto 20-claro-barra-doca 1
 konsole >/dev/null 2>&1 & sleep 4
 foto 21-claro-barra-doca-konsole 2
+# menu global de verdade: clica no 1º título, passa o mouse para o 2º (troca sozinho), Esc fecha
+toque(){ diz "ATHENA_TOQUE $1 $2 $3"; sleep "${4:-2}"; }
+move(){ diz "ATHENA_MOVE $1 $2 $3"; sleep "${4:-2}"; }
+tecla(){ diz "ATHENA_TECLA $1 $2"; sleep "${3:-1}"; }
+diz "ATHENA_BARRA_MENUS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-barra: menus' | tail -n 2 | tr '\n' ' ')"
+toque 101 150 15 3
+foto 24-claro-menu-arquivo 2
+move 102 214 15 3
+foto 25-claro-menu-trocou 2
+tecla 103 esc 2
 pkill -x konsole; sleep 1
+# doca de verdade: clica no ícone de Arquivos (1º da doca) e o app abre; o ponto aparece embaixo
+toque 104 844 1033 5
+foto 26-claro-doca-abriu-arquivos 2
+pkill -x dolphin; sleep 1
 
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

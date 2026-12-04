@@ -73,16 +73,16 @@ Window {
         height: 69
         radius: 22
         color: janela.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.42) : Qt.rgba(1, 1, 1, 0.36)
-        // contorno de fora: 0,5 px rgba(0,0,0,.1)
+        // contornos de 0,5 px do desenho: numa tela a 100% cobrem meio pixel, então viram 1 px com metade da opacidade
+        // (fora: rgba(0,0,0,.1) → .05; dentro: branco .7 → .35 no claro, .14 → .07 no escuro)
         Rectangle {
-            anchors.fill: parent; anchors.margins: -0.5; radius: 22.5
-            color: "transparent"; border.width: 0.5; border.color: Qt.rgba(0, 0, 0, 0.1)
+            anchors.fill: parent; anchors.margins: -1; radius: 23
+            color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.05)
         }
-        // contorno de dentro: 0,5 px claro
         Rectangle {
             anchors.fill: parent; radius: 22
-            color: "transparent"; border.width: 0.5
-            border.color: janela.esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.7)
+            color: "transparent"; border.width: 1
+            border.color: janela.esc ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.35)
         }
 
         Row {

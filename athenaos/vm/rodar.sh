@@ -6,6 +6,7 @@ OUT=${OUT:-resultados}
 mkdir -p "$OUT"
 ls -lh "$V" > "$OUT/disco.txt" 2>&1
 MON=/tmp/athena-mon.sock
+QMP=/tmp/athena-qmp.sock
 SER="$OUT/serial.log"
 : > "$SER"
 
@@ -16,7 +17,9 @@ qemu-system-x86_64 \
   -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe \
   -device virtio-vga,xres=1920,yres=1080 \
   -display none \
+  -device qemu-xhci -device usb-tablet \
   -monitor unix:$MON,server,nowait \
+  -qmp unix:$QMP,server,nowait \
   -serial file:"$SER" 2> "$OUT/qemu.log" &
 QEMU=$!
 
@@ -27,12 +30,42 @@ s.sendall((sys.argv[2] + "\n").encode()); time.sleep(1.5); s.close()
 P
 }
 
-T0=$(date +%s); feitas=""
+# mouse de verdade (tablet USB, posição absoluta): o sistema pede "ATHENA_TOQUE n x y" (clique) ou "ATHENA_MOVE n x y"
+mouse(){ python3 - "$QMP" "$@" <<'P'
+import json, socket, sys, time
+sock, acao, x, y = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+s = socket.socket(socket.AF_UNIX); s.connect(sock); f = s.makefile("rw")
+f.readline()
+def cmd(c, a=None):
+    f.write(json.dumps({"execute": c, **({"arguments": a} if a else {})}) + "\n"); f.flush()
+    while True:
+        r = json.loads(f.readline())
+        if "return" in r or "error" in r: return r
+cmd("qmp_capabilities")
+ax = lambda v, t: round((v + 0.5) * 32767 / t)
+cmd("input-send-event", {"events": [{"type": "abs", "data": {"axis": "x", "value": ax(x, 1920)}},
+                                    {"type": "abs", "data": {"axis": "y", "value": ax(y, 1080)}}]})
+if acao == "TOQUE":
+    time.sleep(0.15)
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]})
+    time.sleep(0.08)
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]})
+s.close()
+P
+}
+
+T0=$(date +%s); feitas=""; acoes=""
 while kill -0 $QEMU 2>/dev/null; do
   for n in $(grep -ao 'ATHENA_FOTO [0-9a-z-]*' "$SER" | awk '{print $2}'); do
     case " $feitas " in *" $n "*) continue ;; esac
     monitor "screendump $PWD/$OUT/$n.png -f png" && feitas="$feitas $n" && echo "print: $n"
   done
+  while read -r tipo n x y; do
+    case " $acoes " in *" $n "*) continue ;; esac
+    acoes="$acoes $n"
+    if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
+    echo "ação $n: $tipo $x $y"
+  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
   grep -aq ATHENA_FIM "$SER" && break
   grep -aq ATHENA_DIAG_FIM "$SER" && grep -aq ATHENA_PLASMA_SAIU "$SER" && { sleep 2; monitor "screendump $PWD/$OUT/98-plasma-saiu.png -f png"; break; }
   if [ $(( $(date +%s) - T0 )) -gt 900 ]; then

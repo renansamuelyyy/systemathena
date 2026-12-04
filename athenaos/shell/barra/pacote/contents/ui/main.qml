@@ -123,12 +123,16 @@ PlasmoidItem {
                     // cada título tem 10 px clicáveis de cada lado: o espaço visível entre eles fica 20
                     width: Math.max(0, menus.width - 20)
                     height: 30
-                    visible: menus.width > 0
                     Row {
                         id: menus
                         x: -10
                         height: 30
                         Component.onCompleted: Plasmoid.buttonGrid = menus
+                        onWidthChanged: {
+                            let t = []
+                            for (let i = 0; i < repetidor.count; i++) { const b = repetidor.itemAt(i); if (b && b.visible) t.push(Math.round(b.mapToItem(null, 0, 0).x + 10) + ":" + b.rotulo) }
+                            console.log("athena-barra: menus", t.join(" "))
+                        }
                         Connections {
                             target: Plasmoid
                             function onRequestActivateIndex(i) {
@@ -144,6 +148,7 @@ PlasmoidItem {
                                 required property int index
                                 required property var model
                                 readonly property int buttonIndex: index
+                                readonly property string rotulo: texto.text
                                 // a busca nos menus do KDE não está no desenho: fica de fora da barra
                                 visible: texto.text !== "" && model.activeActions && model.activeActions.visible
                                          && model.activeActions.objectName !== "appmenu"
