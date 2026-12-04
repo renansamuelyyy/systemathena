@@ -10,7 +10,8 @@ diz "ATHENA_INFO plasma_pronto_s $(cut -d' ' -f1 /proc/uptime)"
 sleep 20   # deixa o sistema assentar
 diz "ATHENA_RAM repouso_mb $(ram)"
 diz "ATHENA_BOOT $(systemd-analyze 2>&1 | head -1)"
-diz "ATHENA_ZRAM $(swapon --show=NAME,SIZE --noheadings 2>/dev/null | tr "\n" " ")"
+diz "ATHENA_ZRAM $(tail -n +2 /proc/swaps | awk '{print $1, int($3/1024) "MB"}' | tr "\n" " ")"
+diz "ATHENA_KDED $(busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules 2>&1 | tr -d '"' | cut -c1-600)"
 diz "ATHENA_PROC $(ps -e --no-headers | wc -l) processos"
 # memória real (PSS: a parte compartilhada dividida entre quem usa)
 for p in /proc/[0-9]*; do
