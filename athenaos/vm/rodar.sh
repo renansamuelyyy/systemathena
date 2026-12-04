@@ -4,6 +4,7 @@ set -uo pipefail
 V=${V:-.vm}
 OUT=${OUT:-resultados}
 mkdir -p "$OUT"
+ls -lh "$V" > "$OUT/disco.txt" 2>&1
 MON=/tmp/athena-mon.sock
 SER="$OUT/serial.log"
 : > "$SER"
@@ -16,7 +17,7 @@ qemu-system-x86_64 \
   -device virtio-vga,xres=1920,yres=1080 \
   -display none \
   -monitor unix:$MON,server,nowait \
-  -serial file:"$SER" &
+  -serial file:"$SER" 2> "$OUT/qemu.log" &
 QEMU=$!
 
 monitor(){ python3 - "$MON" "$1" <<'P'

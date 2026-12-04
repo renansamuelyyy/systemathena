@@ -16,6 +16,10 @@ concurrency:
   group: athenaos-vm
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   vm:
     runs-on: ubuntu-latest

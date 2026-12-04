@@ -19,7 +19,8 @@ mmdebstrap \
 
 echo "TAMANHO_RAIZ $(du -sh --apparent-size "$SAIDA/raiz" | cut -f1)"
 echo "PACOTES_INSTALADOS $(chroot "$SAIDA/raiz" dpkg-query -f '.\n' -W | wc -l)"
-chroot "$SAIDA/raiz" dpkg-query -W -f '${Installed-Size}\t${Package}\n' | sort -rn | head -25 > "$SAIDA/maiores-pacotes.txt"
+chroot "$SAIDA/raiz" dpkg-query -W -f '${Installed-Size}\t${Package}\n' | sort -rn > "$SAIDA/maiores-pacotes.txt"
+sed -i '26,$d' "$SAIDA/maiores-pacotes.txt"
 
 cp "$SAIDA"/raiz/boot/vmlinuz-* "$SAIDA/vmlinuz"
 cp "$SAIDA"/raiz/boot/initrd.img-* "$SAIDA/initrd"
