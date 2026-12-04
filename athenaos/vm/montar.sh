@@ -30,7 +30,7 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cantos/build" >> "$SAIDA/cantos.log
 grep -E "Found KWin|Installing:.*\.so" "$SAIDA/cantos.log" | head -5
 
 # doca (C++/QML, janela de camada do Wayland)
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev libkf6config-dev qt6-declarative-dev libplasma-dev >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev libkf6config-dev libkf6package-dev qt6-declarative-dev libplasma-dev >/dev/null
 cmake -S "$AQUI/shell/doca" -B "$SAIDA/doca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/doca-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
