@@ -34,6 +34,7 @@ P
 mouse(){ python3 - "$QMP" "$@" <<'P'
 import json, socket, sys, time
 sock, acao, x, y = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+botao = "right" if acao == "DIREITO" else "left"
 s = socket.socket(socket.AF_UNIX); s.connect(sock); f = s.makefile("rw")
 f.readline()
 def cmd(c, a=None):
@@ -45,11 +46,11 @@ cmd("qmp_capabilities")
 ax = lambda v, t: round((v + 0.5) * 32767 / t)
 cmd("input-send-event", {"events": [{"type": "abs", "data": {"axis": "x", "value": ax(x, 1920)}},
                                     {"type": "abs", "data": {"axis": "y", "value": ax(y, 1080)}}]})
-if acao == "TOQUE":
+if acao in ("TOQUE", "DIREITO"):
     time.sleep(0.15)
-    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]})
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": botao}}]})
     time.sleep(0.08)
-    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]})
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": botao}}]})
 s.close()
 P
 }
@@ -65,7 +66,7 @@ while kill -0 $QEMU 2>/dev/null; do
     acoes="$acoes $n"
     if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
     echo "ação $n: $tipo $x $y"
-  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
+  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
   grep -aq ATHENA_FIM "$SER" && break
   grep -aq ATHENA_DIAG_FIM "$SER" && grep -aq ATHENA_PLASMA_SAIU "$SER" && { sleep 2; monitor "screendump $PWD/$OUT/98-plasma-saiu.png -f png"; break; }
   if [ $(( $(date +%s) - T0 )) -gt 900 ]; then

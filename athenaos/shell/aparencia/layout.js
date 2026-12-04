@@ -12,3 +12,4 @@ barra.floating = false;
 barra.hiding = "none";
 barra.alignment = "left";
 barra.addWidget("org.athena.barra");
+barra.addWidget("org.athena.doca");   // não ocupa espaço: a doca é uma janela própria embaixo da tela

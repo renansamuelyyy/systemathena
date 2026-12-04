@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Doca
-Exec=/usr/bin/athena-doca
-X-KDE-autostart-phase=1
-NoDisplay=true

@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Doca
-Comment=Doca da Athena OS
-Exec=/usr/bin/athena-doca
-NoDisplay=true
-X-KDE-Wayland-Interfaces=org_kde_plasma_window_management

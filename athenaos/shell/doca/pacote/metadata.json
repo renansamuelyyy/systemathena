@@ -1,0 +1,13 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": {
+  "Id": "org.athena.doca",
+  "Name": "Doca da Athena",
+  "Description": "Apps fixos e abertos, embaixo da tela",
+  "Authors": [{"Name": "Athena OS"}],
+  "License": "GPL-2.0-or-later",
+  "Version": "1.0",
+  "Icon": "preferences-desktop"
+ },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}
