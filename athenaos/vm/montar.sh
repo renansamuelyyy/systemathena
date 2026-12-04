@@ -44,6 +44,10 @@ mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ
 
 PACOTES=$(grep -v '^#' "$AQUI/vm/pacotes.txt" | tr -s ' \n' ',' | sed 's/^,//;s/,$//')
+# kscreen-doctor (ajuste de tela pela linha de comando): o nome do pacote muda entre versões do Debian
+KSB=$(apt-cache --names-only search 'screen.*-bin$' | awk '{print $1}' | grep -iE 'kscreen|kf6screen' | head -1)
+echo "pacote do kscreen-doctor: ${KSB:-nenhum}"
+[ -n "$KSB" ] && PACOTES="$PACOTES,$KSB"
 
 mmdebstrap \
   --variant=apt \
