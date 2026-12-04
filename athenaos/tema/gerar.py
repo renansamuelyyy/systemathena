@@ -11,7 +11,7 @@ TAMANHOS = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]
 
 # nome do ícone no tema -> arquivo de origem (o mesmo desenho para os nomes que os apps usam)
 MAPA = {
-    "arquivos": ["system-file-manager", "org.kde.dolphin", "folder-open"],
+    "arquivos": ["system-file-manager", "org.kde.dolphin"],
     "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "org.kde.konqueror"],
     "musica": ["org.kde.elisa", "multimedia-audio-player", "audio-player"],
     "fotos": ["org.kde.gwenview", "image-viewer", "multimedia-photo-viewer"],
@@ -23,20 +23,58 @@ MAPA = {
     "loja": ["plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
     "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard"],
     "configuracoes": ["preferences-system", "systemsettings", "org.kde.systemsettings"],
-    "downloads": ["folder-downloads", "folder-download"],
+    "downloads": ["athena-downloads"],
     "lixeira": ["user-trash", "user-trash-full", "trashcan_empty", "trashcan_full"],
 }
 TERCEIROS = {"firefox": ["firefox", "firefox-esr"], "discord": ["discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
-LUGARES = {"downloads", "lixeira"}
+LUGARES = {"lixeira"}
+
+# pastas e arquivos (desenho do app Arquivos): os mesmos no Vidro e no Plano
+PASTAS = {
+    "pasta": ["folder", "inode-directory", "folder-blue", "folder-open", "folder-blue-open", "folder-saved-search", "folder-root"],
+    "pasta-documentos": ["folder-documents", "folder-document", "folder-text"],
+    "pasta-downloads": ["folder-downloads", "folder-download"],
+    "pasta-musica": ["folder-music", "folder-sound", "folder-audio"],
+    "pasta-imagens": ["folder-pictures", "folder-images", "folder-image", "folder-photos"],
+    "pasta-videos": ["folder-videos", "folder-video", "folder-movies"],
+    "pasta-modelos": ["folder-templates"],
+    "pasta-publica": ["folder-publicshare", "folder-public"],
+    "pasta-area-de-trabalho": ["user-desktop", "folder-desktop"],
+    "pasta-inicio": ["user-home", "folder-home"],
+    "pasta-rede": ["folder-network", "folder-remote", "network-workgroup"],
+    "pasta-recentes": ["folder-recent", "document-open-recent-folder"],
+}
+ARQUIVOS = {
+    "documento": ["text-x-generic", "text-plain", "x-office-document", "application-vnd.oasis.opendocument.text",
+                  "application-msword", "application-vnd.openxmlformats-officedocument.wordprocessingml.document",
+                  "application-rtf", "text-markdown", "text-x-readme", "application-vnd.oasis.opendocument.text-template"],
+    "pdf": ["application-pdf", "application-x-pdf"],
+    "audio": ["audio-x-generic", "audio-mpeg", "audio-mp3", "audio-flac", "audio-x-flac", "audio-x-wav", "audio-wav", "audio-ogg",
+              "audio-x-vorbis+ogg", "audio-aac", "audio-mp4", "audio-x-m4a", "audio-x-ms-wma", "audio-x-opus+ogg"],
+    "planilha": ["x-office-spreadsheet", "application-vnd.oasis.opendocument.spreadsheet", "application-vnd.ms-excel",
+                 "application-vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text-csv", "text-x-csv"],
+    "apresentacao": ["x-office-presentation", "application-vnd.oasis.opendocument.presentation", "application-vnd.ms-powerpoint",
+                     "application-vnd.openxmlformats-officedocument.presentationml.presentation"],
+    "imagem": ["image-x-generic", "image-png", "image-jpeg", "image-gif", "image-webp", "image-bmp", "image-tiff", "image-svg+xml", "image-heif", "image-avif"],
+    "video": ["video-x-generic", "video-mp4", "video-x-matroska", "video-webm", "video-mpeg", "video-quicktime", "video-x-msvideo", "video-ogg"],
+    "compactado": ["package-x-generic", "application-zip", "application-x-zip", "application-x-tar", "application-x-compressed-tar",
+                   "application-x-bzip-compressed-tar", "application-x-xz-compressed-tar", "application-x-7z-compressed",
+                   "application-x-rar", "application-vnd.rar", "application-gzip", "application-x-zstd-compressed-tar", "application-x-archive"],
+    "codigo": ["text-x-script", "text-x-python", "text-x-csrc", "text-x-c++src", "text-x-chdr", "text-html", "text-css",
+               "application-javascript", "text-javascript", "application-json", "application-x-shellscript", "text-x-java", "application-xml", "text-xml"],
+    "executavel": ["application-x-executable", "application-x-ms-dos-executable", "application-x-msdownload", "application-x-msi",
+                   "application-x-sharedlib", "application-x-appimage"],
+    "generico": ["unknown", "application-octet-stream", "empty"],
+}
 
 
 def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
     base = os.path.join(SHARE, "icons", nome)
     dirs = []
     for t in TAMANHOS:
-        for ctx in ("apps", "places"):
+        for ctx, nomectx in (("apps", "Applications"), ("places", "Places"), ("mimetypes", "MimeTypes")):
             os.makedirs(os.path.join(base, f"{t}x{t}", ctx), exist_ok=True)
-            dirs.append((f"{t}x{t}/{ctx}", t, "Applications" if ctx == "apps" else "Places"))
+            dirs.append((f"{t}x{t}/{ctx}", t, nomectx))
     fontes = {k: os.path.join(AQUI, "icones-fonte", pasta, k + ".png") for k in MAPA}
     if incluir_terceiros:
         fontes.update({k: os.path.join(AQUI, "icones-fonte", "terceiros", k + ".png") for k in TERCEIROS})
@@ -54,6 +92,18 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
                 l = os.path.join(base, f"{t}x{t}", ctx, extra + ".png")
                 if not os.path.exists(l):
                     os.symlink(alvo[0] + ".png", l)
+    # pastas (places) e tipos de arquivo (mimetypes)
+    for grupo, ctx in ((PASTAS, "places"), (ARQUIVOS, "mimetypes")):
+        for chave, alvo in grupo.items():
+            img = Image.open(os.path.join(AQUI, "icones-fonte", "arquivos", chave + ".png")).convert("RGBA")
+            for t in TAMANHOS:
+                if t > img.width:
+                    continue
+                img.resize((t, t), Image.LANCZOS).save(os.path.join(base, f"{t}x{t}", ctx, alvo[0] + ".png"), optimize=True)
+                for extra in alvo[1:]:
+                    l = os.path.join(base, f"{t}x{t}", ctx, extra + ".png")
+                    if not os.path.lexists(l):
+                        os.symlink(alvo[0] + ".png", l)
     linhas = [f"[Icon Theme]\nName={rotulo}\nComment=Ícones da Athena OS\nInherits={herda}\nDirectories=" + ",".join(d for d, _, _ in dirs) + "\n"]
     for d, t, c in dirs:
         linhas.append(f"[{d}]\nSize={t}\nContext={c}\nType=Fixed\n")

@@ -147,6 +147,18 @@ diz "ATHENA_DIREITO 105 844 1033"; sleep 2
 foto 27-claro-doca-menu-direito 2
 tecla 106 esc 1
 pkill -x dolphin; sleep 1
+# pastas e ícones de arquivo (dados só de teste, como no desenho do app Arquivos)
+DESK=$(xdg-user-dir DESKTOP); DOCS=$(xdg-user-dir DOCUMENTS)
+mkdir -p "$DESK/Projetos" "$DESK/Faculdade" "$DOCS/Projetos" "$DOCS/Faculdade" "$DOCS/Viagem" "$DOCS/Trabalho" "$DOCS/Fotos 2026"
+for f in "Relatório final.pdf" "Orçamento.ods" "Anotações.odt" "Trilha.mp3" "Currículo.pdf" "Contrato.pdf" "Metas.ods" "Ideias.odt" "Apresentação.odp" "Projeto.zip" "script.py"; do : > "$DOCS/$f"; done
+sleep 3
+foto 28-claro-area-de-trabalho-pastas 2
+dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
+foto 29-claro-arquivos-documentos 2
+dolphin "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 4
+foto 30-claro-arquivos-inicio 2
+pkill -x dolphin; sleep 1
+pkill -x dolphin; sleep 1
 
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

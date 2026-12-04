@@ -2,5 +2,5 @@
 Type=Application
 Name=Downloads
 Exec=sh -c 'exec dolphin "$(xdg-user-dir DOWNLOAD)"'
-Icon=folder-downloads
+Icon=athena-downloads
 NoDisplay=true
