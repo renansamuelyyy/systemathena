@@ -11,14 +11,20 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui)
 find_package(KF6 REQUIRED COMPONENTS CoreAddons)
 find_package(KDecoration3 REQUIRED)
 
-# o KWin recorta os cantos de baixo da janela quando a decoração informa o raio (KDecoration3 recente)
-include(CheckCXXSourceCompiles)
-set(CMAKE_REQUIRED_LIBRARIES KDecoration3::KDecoration Qt6::Core Qt6::Gui)
-set(CMAKE_REQUIRED_FLAGS -fPIC)
-check_cxx_source_compiles("
-#include <KDecoration3/Decoration>
-struct D : KDecoration3::Decoration { void t() { setBorderRadius(KDecoration3::BorderRadius(22)); } };
-int main() { return 0; }" ATHENA_TEM_RAIO)
+# o KWin recorta os cantos de baixo quando a decoração informa o raio (KDecoration3 6.3+): procura no cabeçalho instalado
+get_target_property(_kdec_inc KDecoration3::KDecoration INTERFACE_INCLUDE_DIRECTORIES)
+set(ATHENA_TEM_RAIO OFF)
+foreach(_d ${_kdec_inc})
+  file(GLOB_RECURSE _hs "${_d}/*ecoration.h")
+  foreach(_h ${_hs})
+    file(STRINGS "${_h}" _l REGEX "setBorderRadius|class.*BorderRadius|BorderRadius\\(")
+    if(_l)
+      message(STATUS "ATHENA raio em ${_h}: ${_l}")
+      set(ATHENA_TEM_RAIO ON)
+    endif()
+  endforeach()
+endforeach()
+message(STATUS "ATHENA_TEM_RAIO=${ATHENA_TEM_RAIO}")
 
 kcoreaddons_add_plugin(org.athena.decoracao SOURCES decoracao.cpp INSTALL_NAMESPACE "org.kde.kdecoration3")
 if(ATHENA_TEM_RAIO)

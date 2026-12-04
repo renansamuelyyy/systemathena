@@ -95,6 +95,12 @@ dolphin /usr/share/icons/AthenaPlano/256x256/apps >/dev/null 2>&1 & sleep 4
 foto 13-escuro-icones-plano 2
 pkill -x dolphin; sleep 1
 foto 14-escuro-area-de-trabalho 1
+# sombra e cantos sobre um fundo liso (Lâmina) + troca de papel de parede funcionando
+plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1
+plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaLamina >/dev/null 2>&1; sleep 4
+konsole >/dev/null 2>&1 & sleep 3
+foto 15-sombra-lamina 2
+pkill -x konsole; sleep 1
 
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"
