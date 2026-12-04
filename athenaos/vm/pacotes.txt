@@ -11,3 +11,5 @@ konsole dolphin systemsettings
 pipewire wireplumber pipewire-pulse network-manager
 # fontes do design
 fonts-inter fonts-dejavu-core
+# memória comprimida (não é serviço rodando)
+systemd-zram-generator

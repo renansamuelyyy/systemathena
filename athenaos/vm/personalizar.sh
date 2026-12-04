@@ -58,6 +58,27 @@ cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
 echo 'QT_LOGGING_RULES=kwin_scripting.debug=true' > "$H/.config/environment.d/athena-teste.conf"
 
+# ── enxugar: nada rodando por trás sem função (regra 9) ──
+# relatório de travamentos e filtro de áudio sem uso
+chroot "$R" systemctl --global mask drkonqi-coredump-pickup.service >/dev/null 2>&1 || true
+chroot "$R" systemctl --global disable filter-chain.service >/dev/null 2>&1 || true
+# módulos de fundo do KDE sem uso
+for f in kded5rc kded6rc; do
+  cat > "$R/etc/xdg/$f" <<'X'
+[Module-donationmessage]
+autoload=false
+[Module-browserintegrationreminder]
+autoload=false
+[Module-remotenotifier]
+autoload=false
+X
+done
+# registro do sistema limitado
+mkdir -p "$R/etc/systemd/journald.conf.d"
+printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\n' > "$R/etc/systemd/journald.conf.d/athena.conf"
+# memória comprimida (zram): cabe mais app aberto na mesma RAM
+printf '[zram0]\nzram-size = min(ram / 2, 4096)\ncompression-algorithm = zstd\n' > "$R/etc/systemd/zram-generator.conf"
+
 # teclado ABNT2
 cat > "$H/.config/kxkbrc" <<'X'
 [Layout]
