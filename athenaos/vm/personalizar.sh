@@ -44,7 +44,7 @@ cat > "$R/etc/systemd/system/athena-diagnostico.service" <<'X'
 [Unit]
 Description=Athena teste: diagnóstico pela serial
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/bin/sh -c 'sleep 150; { echo ATHENA_DIAG_INICIO; journalctl -b -p warning --no-pager -n 150; echo ATHENA_DIAG_FIM; } > /dev/ttyS0'
 [Install]
 WantedBy=multi-user.target

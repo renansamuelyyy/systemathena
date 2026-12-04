@@ -11,7 +11,14 @@ sleep 20   # deixa o sistema assentar
 diz "ATHENA_RAM repouso_mb $(ram)"
 diz "ATHENA_BOOT $(systemd-analyze 2>&1 | head -1)"
 diz "ATHENA_PROC $(ps -e --no-headers | wc -l) processos"
-ps -eo rss=,comm= --sort=-rss | head -15 | while read -r r c; do diz "ATHENA_TOP $c $((r/1024))MB"; done
+# memória real (PSS: a parte compartilhada dividida entre quem usa)
+for p in /proc/[0-9]*; do
+  v=$(awk '/^Pss:/{print $2}' "$p/smaps_rollup" 2>/dev/null); [ -n "$v" ] || continue
+  echo "$v $(cat "$p/comm" 2>/dev/null)"
+done | sort -rn | head -25 | while read -r k c; do diz "ATHENA_PSS $c $((k/1024))MB"; done
+systemctl --user list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r u; do diz "ATHENA_SVC_USUARIO $u"; done
+systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r u; do diz "ATHENA_SVC_SISTEMA $u"; done
+systemctl list-timers --all --no-legend 2>/dev/null | awk '{print $(NF-1)}' | while read -r u; do diz "ATHENA_TIMER $u"; done
 foto 01-area-de-trabalho
 
 # o KWin anota cada janela nova com o horário
