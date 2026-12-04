@@ -1,0 +1,13 @@
+# núcleo
+linux-image-amd64 systemd-sysv libpam-systemd udev kmod procps sudo locales tzdata
+dbus dbus-user-session initramfs-tools
+# vídeo (na máquina virtual é renderização por software; no PC real usa a placa de vídeo)
+libgl1-mesa-dri libegl-mesa0 libgbm1 xwayland
+# Plasma 6 mínimo (Wayland)
+kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze
+# apps do sistema para medir
+konsole dolphin systemsettings
+# som e rede
+pipewire wireplumber pipewire-pulse network-manager
+# fontes do design
+fonts-inter fonts-dejavu-core

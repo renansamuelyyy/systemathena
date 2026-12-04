@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Athena medir (teste)
+Exec=/usr/local/bin/athena-medir
+X-KDE-autostart-phase=2
+NoDisplay=true

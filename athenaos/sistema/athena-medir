@@ -1,0 +1,71 @@
+#!/bin/bash
+# SOMENTE TESTE: mede o sistema e avisa o anfitrião pela porta serial.
+S=/dev/ttyS0
+diz(){ echo "$*" > "$S"; }
+ms(){ date +%s%3N; }
+ram(){ awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{print int((t-a)/1024)}' /proc/meminfo; }
+foto(){ diz "ATHENA_FOTO $1"; sleep "${2:-4}"; }
+
+diz "ATHENA_INFO plasma_pronto_s $(cut -d' ' -f1 /proc/uptime)"
+sleep 20   # deixa o sistema assentar
+diz "ATHENA_RAM repouso_mb $(ram)"
+diz "ATHENA_BOOT $(systemd-analyze 2>&1 | head -1)"
+diz "ATHENA_PROC $(ps -e --no-headers | wc -l) processos"
+ps -eo rss=,comm= --sort=-rss | head -15 | while read -r r c; do diz "ATHENA_TOP $c $((r/1024))MB"; done
+foto 01-area-de-trabalho
+
+# o KWin anota cada janela nova com o horário
+cat > /tmp/janelas.js <<'X'
+workspace.windowAdded.connect(function (w) { print("ATHENA_WIN " + w.resourceClass + " " + Date.now()); });
+X
+busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/janelas.js athena >/dev/null 2>&1
+busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting start >/dev/null 2>&1
+: > /tmp/win.log
+journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' > /tmp/win.log &
+JPID=$!
+sleep 2
+
+espera(){ # classe t0 quantas -> ms até aparecer a N-ésima janela (ou vazio)
+  local c=$1 t0=$2 n=${3:-1} i v
+  for i in $(seq 1 500); do
+    v=$(grep -i "$c" /tmp/win.log | awk -v t="$t0" '$3>=t{print $3}' | sed -n "${n}p")
+    [ -n "$v" ] && { echo $((v - t0)); return; }
+    sleep 0.02
+  done
+}
+
+abrir(){ # comando classe nome
+  local cmd=$1 c=$2 nome=$3 k t0 d
+  for k in 1 2 3; do
+    t0=$(ms); $cmd >/dev/null 2>&1 & local p=$!
+    d=$(espera "$c" "$t0")
+    diz "ATHENA_ABRIR $nome tentativa$k ${d:-sem_janela}ms"
+    [ "$k" = 1 ] && foto "02-$nome" 2
+    kill "$p" 2>/dev/null; sleep 1.5
+  done
+}
+abrir konsole konsole terminal
+abrir dolphin dolphin arquivos
+abrir systemsettings systemsettings configuracoes
+
+# 10 terminais ao mesmo tempo
+t0=$(ms)
+for i in $(seq 1 10); do konsole >/dev/null 2>&1 & done
+d=$(espera konsole "$t0" 10)
+diz "ATHENA_DEZ terminais ${d:-incompleto}ms ram_mb $(ram)"
+foto 03-dez-terminais 3
+pkill -x konsole; sleep 2
+
+# 10 apps misturados
+t0=$(ms)
+for i in 1 2 3 4; do konsole >/dev/null 2>&1 & done
+for i in 1 2 3; do dolphin >/dev/null 2>&1 & done
+for i in 1 2 3; do systemsettings >/dev/null 2>&1 & done
+sleep 6
+diz "ATHENA_DEZ misturados janelas $(awk -v t="$t0" '$3>=t' /tmp/win.log | wc -l) ram_mb $(ram)"
+foto 04-dez-misturados 3
+pkill -x konsole; pkill -x dolphin; pkill -x systemsettings; sleep 3
+diz "ATHENA_RAM depois_mb $(ram)"
+
+kill $JPID 2>/dev/null
+diz "ATHENA_FIM"
