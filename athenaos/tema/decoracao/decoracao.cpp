@@ -1,6 +1,6 @@
 // Decoração das janelas da Athena OS.
 // Medidas do desenho (1920 × 1080 a 100%): cantos de 22 px, botões de 13 px à direita
-// (minimizar #FEBC2E, maximizar #28C840, fechar #FF5F57), 8 px entre eles, 16 px da borda,
+// (minimizar #FEBC2E, maximizar #28C840, fechar #FF5F57), 8 px entre eles, 14 px da borda,
 // sombra 0 30px 80px + 0 8px 24px e contorno de 0,5 px.
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/Decoration>
@@ -21,7 +21,7 @@ constexpr qreal RAIO = 22;
 constexpr qreal ALTURA = 38;     // barra de título dos apps de terceiros (os apps da Athena desenham o próprio cabeçalho)
 constexpr qreal BOTAO = 13;
 constexpr qreal ESPACO = 8;
-constexpr qreal MARGEM = 16;
+constexpr qreal MARGEM = 14;   // medido no desenho: 14 px do último botão até a borda
 
 static bool escuro(const QColor &c) { return c.lightness() < 128; }
 
@@ -212,7 +212,7 @@ private:
         setBorders(QMarginsF(0, ALTURA, 0, 0));
         setResizeOnlyBorders(max ? QMarginsF() : QMarginsF(5, 5, 5, 5));
         setTitleBar(QRectF(0, 0, w->width(), ALTURA));
-        m_direita->setPos(QPointF(w->width() - MARGEM - m_direita->geometry().width(), (ALTURA - BOTAO) / 2));
+        m_direita->setPos(QPointF(std::round(w->width() - MARGEM - m_direita->geometry().width()), std::floor((ALTURA - BOTAO) / 2)));   // pixel inteiro: sem meia-borda borrada
 #ifdef ATHENA_TEM_RAIO
         setBorderRadius(max ? KDecoration3::BorderRadius() : KDecoration3::BorderRadius(RAIO));
 #endif
