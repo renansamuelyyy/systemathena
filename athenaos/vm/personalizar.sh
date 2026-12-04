@@ -28,12 +28,28 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin athena --noclear %I $TERM
 X
 cat >> "$H/.bash_profile" <<'X'
-if [ "$(tty)" = /dev/tty1 ]; then exec startplasma-wayland > "$HOME/.plasma.log" 2>&1; fi
+if [ "$(tty)" = /dev/tty1 ]; then
+  startplasma-wayland > "$HOME/.plasma.log" 2>&1
+  { echo "ATHENA_PLASMA_SAIU codigo $?"; tail -n 120 "$HOME/.plasma.log"; journalctl --user -b --no-pager -n 120 2>&1; } > /dev/ttyS0
+  sleep infinity
+fi
 X
 
 # SOMENTE TESTE: a porta serial leva os resultados para fora da máquina virtual
 ln -sf /dev/null "$R/etc/systemd/system/serial-getty@ttyS0.service"
 echo 'KERNEL=="ttyS0", MODE="0666"' > "$R/etc/udev/rules.d/99-athena-teste.rules"
+
+# SOMENTE TESTE: aos 150 s manda os avisos do sistema pela serial (para achar erros)
+cat > "$R/etc/systemd/system/athena-diagnostico.service" <<'X'
+[Unit]
+Description=Athena teste: diagnóstico pela serial
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 150; { echo ATHENA_DIAG_INICIO; journalctl -b -p warning --no-pager -n 150; echo ATHENA_DIAG_FIM; } > /dev/ttyS0'
+[Install]
+WantedBy=multi-user.target
+X
+ln -sf /etc/systemd/system/athena-diagnostico.service "$R/etc/systemd/system/multi-user.target.wants/athena-diagnostico.service"
 
 # medição
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"

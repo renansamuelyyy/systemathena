@@ -34,7 +34,8 @@ while kill -0 $QEMU 2>/dev/null; do
     monitor "screendump $PWD/$OUT/$n.png -f png" && feitas="$feitas $n" && echo "print: $n"
   done
   grep -aq ATHENA_FIM "$SER" && break
-  if [ $(( $(date +%s) - T0 )) -gt 1500 ]; then
+  grep -aq ATHENA_DIAG_FIM "$SER" && grep -aq ATHENA_PLASMA_SAIU "$SER" && { sleep 2; monitor "screendump $PWD/$OUT/98-plasma-saiu.png -f png"; break; }
+  if [ $(( $(date +%s) - T0 )) -gt 900 ]; then
     echo "tempo esgotado: tirando um print de como está"; monitor "screendump $PWD/$OUT/99-tempo-esgotado.png -f png"; break
   fi
   # print de segurança aos 3 minutos, caso o Plasma não suba
@@ -52,6 +53,11 @@ kill $QEMU 2>/dev/null; wait $QEMU 2>/dev/null
   echo
   echo '```'
   grep -a 'ATHENA_' "$SER" | grep -v ATHENA_FOTO | sed 's/\r//'
+  echo '```'
+  echo
+  echo '## Serial completa (final)'
+  echo '```'
+  tail -c 20000 "$SER" | sed 's/\r//'
   echo '```'
 } > "$OUT/RESULTADOS.md"
 cat "$OUT/RESULTADOS.md"
