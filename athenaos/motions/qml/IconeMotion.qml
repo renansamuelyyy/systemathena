@@ -22,6 +22,7 @@ Item {
     readonly property bool tocando: passo.running
     readonly property bool carregada: folha.status === Image.Ready
     property bool _ativo: false
+    property bool _primeiro: false           // o 1º quadro mostra o quadro 0 (o tempo até ele não conta)
 
     signal terminou()
 
@@ -32,7 +33,7 @@ Item {
         if (carregada) _comecar()
     }
     function _comecar() {
-        pos = 0; travadas = 0
+        pos = 0; travadas = 0; _primeiro = true
         passo.start()
     }
 
@@ -70,8 +71,9 @@ Item {
     FrameAnimation {
         id: passo
         onTriggered: {
-            const dt = Math.min(frameTime, 0.034)
-            if (frameTime > 0.034) raiz.travadas++
+            const dt = raiz._primeiro ? 0 : Math.min(frameTime, 0.034)
+            if (!raiz._primeiro && frameTime > 0.034) raiz.travadas++
+            raiz._primeiro = false
             raiz.pos += dt * raiz.dados.fps / raiz.fator
             if (raiz.pos >= raiz.dados.n) {
                 raiz.pos = raiz.dados.n
