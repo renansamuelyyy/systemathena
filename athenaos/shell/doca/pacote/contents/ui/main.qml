@@ -32,7 +32,15 @@ PlasmoidItem {
     // janela aberta) e um app aberto pelo menu pode ainda nem ter ícone: o ícone novo continua o motion daqui.
     property var emMotion: ({})
     signal tocarMotion(string appId)
-    function pedirMotion(appId) { emMotion[appId] = Date.now(); console.warn("athena-motion: pedido", appId, motions[appId] || "(sem motion)"); tocarMotion(appId) }
+    // o mesmo app aparece como "org.kde.dolphin.desktop" (lançador) ou "org.kde.dolphin" (janela aberta)
+    function semDesktop(appId) { return (appId || "").replace(/\.desktop$/, "") }
+    function motionDe(appId) { return motions[semDesktop(appId)] || "" }
+    function pedirMotion(appId) {
+        const id = semDesktop(appId)
+        emMotion[id] = Date.now()
+        console.warn("athena-motion: pedido", id, motionDe(id) || "(sem motion)")
+        tocarMotion(id)
+    }
 
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
     // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
@@ -166,7 +174,7 @@ PlasmoidItem {
                             id: icone
                             width: 54; height: 54
                             readonly property bool doTema: Plasmoid.conhecido(item.appId)
-                            readonly property string chaveMotion: raiz.motions[item.appId] || ""
+                            readonly property string chaveMotion: raiz.motionDe(item.appId)
                             Image {
                                 anchors.fill: parent
                                 visible: icone.doTema && icone.chaveMotion === ""
@@ -183,13 +191,13 @@ PlasmoidItem {
                                 animacoes: raiz.animacoes
                                 // (aqui dentro "icone" é a propriedade do motion, não o Item de fora: por isso raiz.motions)
                                 function seguir() {
-                                    const t0 = raiz.emMotion[item.appId]
-                                    if (t0 !== undefined && (raiz.motions[item.appId] || "") !== "") motion.tocarDesde(Date.now() - t0)
+                                    const t0 = raiz.emMotion[raiz.semDesktop(item.appId)]
+                                    if (t0 !== undefined && raiz.motionDe(item.appId) !== "") motion.tocarDesde(Date.now() - t0)
                                 }
-                                onTerminou: { delete raiz.emMotion[item.appId] }
+                                onTerminou: { delete raiz.emMotion[raiz.semDesktop(item.appId)] }
                                 Connections {
                                     target: raiz
-                                    function onTocarMotion(id) { if (id === item.appId) motion.seguir() }
+                                    function onTocarMotion(id) { if (id === raiz.semDesktop(item.appId)) motion.seguir() }
                                 }
                                 Component.onCompleted: seguir()
                             }
