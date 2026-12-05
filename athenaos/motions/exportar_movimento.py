@@ -15,8 +15,8 @@ def exportar(arq, saida, passo_q=2, janela=7):
     V = np.array([d["quadros"][str(i)][0] for i in idx])
     # repouso nas pontas
     rep = []
-    for _, campos, _b in modelo:
-        rep += [1.0 if c in ("sx", "sy", "op") else 0.0 for c in campos]
+    for ent in modelo:
+        rep += [1.0 if c in ("sx", "sy", "op") else 0.0 for c in ent[1]]
     rep = np.array(rep)
     if idx[0] != 0: idx = [0] + idx; V = np.vstack([rep, V])
     if idx[-1] != n - 1: idx = idx + [n - 1]; V = np.vstack([V, rep])
@@ -32,11 +32,16 @@ def exportar(arq, saida, passo_q=2, janela=7):
     G[0] = rep; G[-1] = rep
     pecas, origens = {}, {}
     j = 0
-    for nome, campos, base in modelo:
+    for ent in modelo:
+        nome, campos, base = ent[:3]
         origens[nome] = {c: base[c] for c in ("ox", "oy") if c in base}
         pecas[nome] = {}
         for c in campos:
             pecas[nome][c] = [round(float(x), 3) for x in G[:, j]]; j += 1
+        for outro, sobre in (ent[3] if len(ent) > 3 else []):
+            b2 = {**base, **sobre}
+            origens[outro] = {c: b2[c] for c in ("ox", "oy") if c in b2}
+            pecas[outro] = pecas[nome]
     out = {"icone": k, "duracao_ms": round(n * 1000 / FPS, 3), "passo_ms": round(passo_q * 1000 / FPS, 6),
            "pecas": pecas, "origens": origens}
     json.dump(out, open(saida, "w"), separators=(",", ":"))

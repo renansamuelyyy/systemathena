@@ -26,11 +26,14 @@ def encaixe(pasta, k):
 def montar(modelo, v):
     """vetor -> params por camada"""
     p = {}; i = 0
-    for nome, campos, base in modelo:
+    for ent in modelo:
+        nome, campos, base = ent[:3]
         d = dict(base)
         for c in campos:
             d[c] = float(v[i]); i += 1
         p[nome] = d
+        for outro, sobre in (ent[3] if len(ent) > 3 else []):   # peças que seguem o mesmo movimento
+            p[outro] = {**d, **sobre}
     return p
 
 
@@ -64,8 +67,8 @@ def custo_quadro(pasta, k, enc, modelo, v, q, borda=6, delta=True):
 
 def repouso(modelo):
     v = []
-    for _, campos, _b in modelo:
-        for c in campos:
+    for ent in modelo:
+        for c in ent[1]:
             v.append(1.0 if c in ("sx", "sy", "op") else 0.0)
     return v
 
@@ -100,8 +103,8 @@ def rastrear(pasta, k, modelo, enc, inicio, x_inicio, quadros, reg=0.02, maxfev=
     """Segue o movimento quadro a quadro a partir de uma posição boa (warm start), com uma pequena
     penalidade para mudanças bruscas (peças escondidas não ficam 'pulando')."""
     escala = []
-    for _, campos, _b in modelo:
-        for c in campos:
+    for ent in modelo:
+        for c in ent[1]:
             escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1}.get(c, 1))
     escala = np.array(escala)
     v = np.array(x_inicio, float)

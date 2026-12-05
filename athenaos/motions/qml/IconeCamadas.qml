@@ -25,8 +25,24 @@ Item {
         limpar()
         if (!spec || width <= 0) return
         let estagio = estagioComp.createObject(raiz)
+        const mascaras = {}
+        // máscaras dos vidros usadas como recorte por peças anteriores a eles
         for (const c of spec.camadas) {
-            if (c.tipo === "fundo" || c.tipo === "solido") {
+            if (c.recorte && !mascaras[c.recorte]) {
+                const v = spec.camadas.find(x => x.nome === c.recorte)
+                const it = estagioComp.createObject(raiz)
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + v.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(v.nome)) })
+                mascaras[c.recorte] = fonteComp.createObject(raiz, { sourceItem: it })
+            }
+        }
+        for (const c of spec.camadas) {
+            if (c.tipo === "solido" && c.recorte) {
+                const nome = c.nome
+                const it = estagioComp.createObject(raiz)
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                const f = fonteComp.createObject(raiz, { sourceItem: it })
+                recorteComp.createObject(estagio, { source: f, mascara: mascaras[c.recorte] })
+            } else if (c.tipo === "fundo" || c.tipo === "solido") {
                 pecaComp.createObject(estagio, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k),
                                                   p: Qt.binding(() => raiz._p(c.nome || c.tipo)) })
             } else if (c.tipo === "vidro") {
@@ -39,7 +55,8 @@ Item {
                 const fv = fonteComp.createObject(raiz, { sourceItem: v })
                 const mItem = estagioComp.createObject(raiz)
                 pecaComp.createObject(mItem, { source: raiz.pasta + "/" + c.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
-                const fm = fonteComp.createObject(raiz, { sourceItem: mItem })
+                const fm = mascaras[nome] || fonteComp.createObject(raiz, { sourceItem: mItem })
+                if (mascaras[nome]) mItem.destroy()
                 const sItem = estagioComp.createObject(raiz)
                 pecaComp.createObject(sItem, { source: raiz.pasta + "/" + c.sombra, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
                 const fs = fonteComp.createObject(raiz, { sourceItem: sItem })
@@ -100,6 +117,15 @@ Item {
             property real satur
             width: raiz.width; height: raiz.height
             fragmentShader: Qt.resolvedUrl("shaders/vidro.frag.qsb")
+        }
+    }
+    Component {
+        id: recorteComp
+        ShaderEffect {
+            property var source
+            property var mascara
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/recortar.frag.qsb")
         }
     }
     Component {

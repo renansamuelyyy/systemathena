@@ -80,6 +80,7 @@ def compor(pasta, params=None, res=1024, spec=None):
     spec = spec or json.load(open(os.path.join(pasta, "pilha.json")))
     k = res / 1024.0
     L = None  # pré-multiplicada, opaca
+    mascaras = {}
     yy = (np.arange(res, dtype=np.float32) + 0.5) / res
     topo = np.clip(0.2 * (1 - yy / 0.45), 0, 1)[:, None, None] * np.ones((1, res, 1), np.float32)
     for c in spec["camadas"]:
@@ -87,10 +88,18 @@ def compor(pasta, params=None, res=1024, spec=None):
         if c["tipo"] == "fundo":
             L = transformar(carregar(pasta, c["img"], res), p, res)
         elif c["tipo"] == "solido":
-            L = sobre(L, transformar(carregar(pasta, c["img"], res), p, res))
+            img = transformar(carregar(pasta, c["img"], res), p, res)
+            if c.get("recorte"):
+                nm = c["recorte"]
+                if nm not in mascaras:
+                    cv_ = next(x for x in spec["camadas"] if x.get("nome") == nm)
+                    mascaras[nm] = transformar(carregar(pasta, cv_["mascara"], res), params.get(nm), res)[..., 3:4]
+                img = img * mascaras[nm]
+            L = sobre(L, img)
         else:
             som = transformar(carregar(pasta, c["sombra"], res), p, res)
             m = transformar(carregar(pasta, c["mascara"], res), p, res)[..., 3:4]
+            mascaras[c["nome"]] = m
             bri = transformar(carregar(pasta, c["brilho"], res), p, res)
             abaixo = L[..., :3]  # opaca: pré-multiplicada = cor
             sig = c["refr"] * k

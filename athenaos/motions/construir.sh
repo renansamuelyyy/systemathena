@@ -6,7 +6,7 @@ set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$1"; TESTES="$2"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends librsvg2-bin fonts-inter python3-pil \
-  qt6-shader-baker qt6-declarative-dev qml6-module-qtquick qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri qt6-qpa-plugins >/dev/null
+  qt6-shader-baker qt6-declarative-dev qml6-module-qtquick qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri qt6-qpa-plugins
 MOD="$RAIZ/usr/lib/x86_64-linux-gnu/qt6/qml/org/athena/motions"
 mkdir -p "$MOD/shaders" "$MOD/pecas"
 cp "$AQUI"/qml/*.qml "$MOD/"
