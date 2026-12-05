@@ -39,11 +39,12 @@ r0 = img(rep); q0 = quadro(k, 0)[..., :3]
 
 
 def resolver(i):
+    # comparação direta (não pela mudança desde o repouso): o "1.024" do nosso ícone não é a mesma letra do
+    # pacote, então "a mudança" carregaria essa diferença e o ajuste deixaria um fantasma do 1.024 aceso
     q = quadro(k, i)[..., :3]
-    dq = cv2.GaussianBlur(np.ascontiguousarray(q - q0), (0, 0), SIG)[B:n - B, B:n - B]
-    alvo = (r0 + dq - base).ravel().astype(np.float64)
+    alvo = (cv2.GaussianBlur(np.ascontiguousarray(q), (0, 0), SIG)[B:n - B, B:n - B] - base).ravel().astype(np.float64)
     q = quadro(k, i)
-    f = lambda v: AJ.custo_quadro(pasta, k, enc, modelo, v, q)
+    f = lambda v: AJ.custo_quadro(pasta, k, enc, modelo, v, q, delta=False)
     x = vet(lsq_linear(A, alvo, bounds=(0, 1)).x)
     # o "1.024" do fim aparece da direita para a esquerda: testa algumas bordas de partida
     cands = [x]

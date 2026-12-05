@@ -108,12 +108,18 @@ def musica():
             + lg("refl", "#fff", "#fff", 0, 0, 1, 1, '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>'))
     I = Pilha("musica", fundo("bg"), defs)
     I.solido(f'''<circle cx="660" cy="380" r="226" fill="url(#disco)"/>{sulcos}
-<path d="M660 380 L820 220 A226 226 0 0 1 878 300z" fill="#fff" opacity=".10"/>
-<path d="M660 380 L500 540 A226 226 0 0 1 442 460z" fill="#fff" opacity=".07"/>
 <circle cx="660" cy="380" r="86" fill="url(#selo)"/><circle cx="660" cy="380" r="86" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
 <circle cx="660" cy="380" r="13" fill="#1A1422"/>
 <circle cx="660" cy="380" r="226" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>''',
-             sombra="#7A0014", sombra_op=.4, sombra_y=22, sombra_b=26, nome="disco", sombra_separada=True, giro=[660, 380])
+             sombra="#7A0014", sombra_op=.4, sombra_y=22, sombra_b=26, nome="disco", sombra_separada=True)
+    # o disco é igual em todo ângulo (sulcos redondos): o que mostra o giro são os reflexos. Cada reflexo é uma
+    # peça que gira em torno do centro; o motion aprovado ainda tem um reflexo avermelhado que só aparece girando.
+    selo = '<circle cx="660" cy="380" r="88" fill="#000"/>'
+    for nome, cor, opac, d, rep in (("reflexo_a", "#fff", .10, "M660 380 L820 220 A226 226 0 0 1 878 300z", None),
+                                    ("reflexo_b", "#fff", .07, "M660 380 L500 540 A226 226 0 0 1 442 460z", None),
+                                    ("reflexo_r", "#FF2D55", .16, "M660 380 L820 220 A226 226 0 0 1 878 300z", {"op": 0})):
+        I.solido(f'<mask id="m{nome}"><rect width="1024" height="1024" fill="#fff"/>{selo}</mask>'
+                 f'<path d="{d}" fill="{cor}" opacity="{opac}" mask="url(#m{nome})"/>', nome=nome, repouso=rep)
     nota = ('<ellipse cx="330" cy="716" rx="124" ry="96" transform="rotate(-24 330 716)" fill="#fff"/>'
             '<rect x="386" y="250" width="66" height="476" rx="22" fill="#fff"/>'
             '<path d="M386 276 C386 254 402 242 424 246 C452 252 452 300 500 336 C560 382 600 430 596 512 C594 548 584 572 572 590 C580 510 548 462 496 430 C478 418 462 408 452 402 L386 396 Z" fill="#fff"/>')
