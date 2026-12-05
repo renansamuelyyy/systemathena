@@ -16,7 +16,7 @@ qemu-system-x86_64 \
   -append "root=/dev/vda rw quiet console=ttyS0,115200 video=Virtual-1:1920x1080" \
   -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe \
   -device virtio-vga,xres=1920,yres=1080 \
-  -display none \
+  -display none -vnc 127.0.0.1:0 \
   -device qemu-xhci -device usb-tablet \
   -monitor unix:$MON,server,nowait \
   -qmp unix:$QMP,server,nowait \
@@ -55,6 +55,26 @@ s.close()
 P
 }
 
+# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), um visor VNC abre a tela da máquina virtual numa tela
+# virtual do X e o ffmpeg grava essa tela a 30 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
+GRAVANDO=""; GRAVOU=""
+gravar_inicio(){
+  command -v ffmpeg >/dev/null && command -v Xvfb >/dev/null || { echo "vídeo: ffmpeg/Xvfb ausentes"; GRAVOU=sim; return; }
+  Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 & XVFB=$!
+  sleep 1
+  DISPLAY=:99 xtigervncviewer -geometry 1920x1080+0+0 -DotWhenNoCursor=0 -RemoteResize=0 -AutoSelect=0 -PreferredEncoding=raw \
+    127.0.0.1:0 > "$OUT/vnc.log" 2>&1 & VISOR=$!
+  sleep 2
+  ffmpeg -loglevel error -y -f x11grab -draw_mouse 0 -framerate 30 -video_size 1920x1080 -i :99 \
+    -c:v libx264 -preset ultrafast -crf 14 "$OUT/video-bruto.mkv" < /dev/null > "$OUT/ffmpeg.log" 2>&1 & GRAVANDO=$!
+  echo "vídeo: gravando"
+}
+gravar_fim(){
+  [ -n "$GRAVANDO" ] && { kill -INT $GRAVANDO; wait $GRAVANDO 2>/dev/null; }
+  kill ${VISOR:-} ${XVFB:-} 2>/dev/null
+  GRAVANDO=""; GRAVOU=sim; echo "vídeo: fim"
+}
+
 T0=$(date +%s); feitas=""; acoes=""
 while kill -0 $QEMU 2>/dev/null; do
   for n in $(grep -ao 'ATHENA_FOTO [0-9a-z-]*' "$SER" | awk '{print $2}'); do
@@ -67,6 +87,8 @@ while kill -0 $QEMU 2>/dev/null; do
     if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
     echo "ação $n: $tipo $x $y"
   done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
+  [ -z "$GRAVANDO$GRAVOU" ] && grep -aq ATHENA_GRAVAR_INICIO "$SER" && gravar_inicio
+  [ -n "$GRAVANDO" ] && grep -aq ATHENA_GRAVAR_FIM "$SER" && gravar_fim
   grep -aq ATHENA_FIM "$SER" && break
   grep -aq ATHENA_DIAG_FIM "$SER" && grep -aq ATHENA_PLASMA_SAIU "$SER" && { sleep 2; monitor "screendump $PWD/$OUT/98-plasma-saiu.png -f png"; break; }
   if [ $(( $(date +%s) - T0 )) -gt 900 ]; then
@@ -76,7 +98,14 @@ while kill -0 $QEMU 2>/dev/null; do
   if [ $(( $(date +%s) - T0 )) -ge 180 ] && [ ! -f "$OUT/00-aos-3min.png" ]; then monitor "screendump $PWD/$OUT/00-aos-3min.png -f png"; fi
   sleep 1
 done
+[ -n "$GRAVANDO" ] && gravar_fim
 kill $QEMU 2>/dev/null; wait $QEMU 2>/dev/null
+# vídeo final: H.264 comum (abre em qualquer lugar), sem perder qualidade visível
+if [ -s "$OUT/video-bruto.mkv" ]; then
+  ffmpeg -loglevel error -y -i "$OUT/video-bruto.mkv" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart \
+    "$OUT/athena-motions-na-doca.mp4" && rm -f "$OUT/video-bruto.mkv"
+  ls -lh "$OUT"/athena-motions-na-doca.mp4 2>/dev/null
+fi
 
 # resumo
 {

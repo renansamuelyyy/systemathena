@@ -204,5 +204,38 @@ foto 30-claro-arquivos-inicio 2
 pkill -x dolphin; sleep 1
 pkill -x dolphin; sleep 1
 
+# ── vídeo dos motions na doca (o anfitrião grava a tela entre GRAVAR_INICIO e GRAVAR_FIM) ──
+# Abre cada app pela doca, do jeito que o usuário faz: um clique no ícone; o app abre e o motion toca junto.
+# A doca põe os apps na ordem do desenho e só os instalados (a mesma lista de doca.cpp).
+pkill -x dolphin; pkill -x konsole; sleep 2
+ORDEM="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor systemsettings discord torbrowser athena-downloads athena-lixeira"
+NA_DOCA=""
+for id in $ORDEM; do
+  for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
+    [ -f "$d/$id.desktop" ] && { NA_DOCA="$NA_DOCA $id"; break; }
+  done
+done
+set -- $NA_DOCA; N=$#
+diz "ATHENA_VIDEO_DOCA $N apps:$NA_DOCA"
+processo(){ case "$1" in
+  org.kde.dolphin|athena-downloads|athena-lixeira) echo dolphin ;; org.kde.merkuro.calendar) echo merkuro-calendar ;;
+  org.kde.discover) echo plasma-discover ;; org.kde.plasma-systemmonitor) echo plasma-systemmonitor ;;
+  firefox-esr) echo firefox-esr ;; *) echo "${1##*.}" ;; esac; }
+diz "ATHENA_GRAVAR_INICIO"; sleep 6
+i=0
+for id in $NA_DOCA; do
+  x=$(( 960 + (2 * i - (N - 1)) * 29 ))       # ícones de 54 px a cada 58 px, doca centrada
+  toque $((300 + i)) "$x" 1033 6
+  pkill -x "$(processo "$id")"; sleep 2
+  i=$((i + 1))
+done
+# e pelo menu de apps: esfera, digita "calc", Enter — o motion toca no ícone da Calculadora na doca
+toque 330 24 15 2
+tecla 331 c 0; tecla 332 a 0; tecla 333 l 0; tecla 334 c 0; sleep 1.5
+tecla 335 ret 6
+pkill -x kcalc; sleep 2
+diz "ATHENA_GRAVAR_FIM"; sleep 3
+diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion' | tail -n 20 | cut -c1-90 | tr '\n' ' ' | cut -c1-1800)"
+
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

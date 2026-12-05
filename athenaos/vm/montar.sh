@@ -56,6 +56,13 @@ BQ=$(apt-cache --names-only search 'bluezqt' | awk '{print $1}' | grep -E '^qml6
 echo "módulo QML do bluetooth: ${BQ:-nenhum}"
 [ -n "$BQ" ] && PACOTES="$PACOTES,$BQ"
 
+# apps da doca (os do desenho): entra cada um que existir no Debian. Agenda e Notas usam o Akonadi do KDE;
+# o banco dele fica no SQLite (sem servidor de banco rodando) e ele só liga quando um desses apps abre.
+for app in $(grep -v '^#' "$AQUI/vm/apps.txt"); do
+  if apt-cache show "$app" >/dev/null 2>&1; then PACOTES="$PACOTES,$app"; echo "app da doca: $app"; else echo "app da doca ausente no Debian: $app"; fi
+done
+case ",$PACOTES," in *,merkuro,*|*,knotes,*) apt-cache show akonadi-backend-sqlite >/dev/null 2>&1 && PACOTES="$PACOTES,akonadi-backend-sqlite" ;; esac
+
 mmdebstrap \
   --variant=apt \
   --components=main,contrib,non-free-firmware \

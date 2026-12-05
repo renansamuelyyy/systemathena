@@ -55,6 +55,17 @@ ln -sf /etc/systemd/system/athena-diagnostico.service "$R/etc/systemd/system/mul
 cp -a "${TEMA_RAIZ:-/w/.vm/tema-raiz}"/. "$R"/
 
 # medição
+# nada de app rodando escondido ao entrar: lembretes da Agenda, aviso de atualizações da Loja, Notas e Akonadi
+# só ligam quando o usuário abre o app (desviados com dpkg-divert, assim uma atualização não os traz de volta)
+for f in "$R"/etc/xdg/autostart/*.desktop; do
+  [ -e "$f" ] || continue
+  case "$(basename "$f")" in
+    *discover*|*merkuro*|*kalendarac*|*knotes*|*akonadi*|*elisa*|*kdeconnect*)
+      b=/etc/xdg/autostart/$(basename "$f")
+      chroot "$R" dpkg-divert --quiet --local --rename --divert "$b.athena-desligado" --add "$b"
+      echo "início automático desligado: $b" ;;
+  esac
+done
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
 # nomes da Athena para os apps (e de novo depois de cada apt)
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"

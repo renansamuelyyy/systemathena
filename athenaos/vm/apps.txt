@@ -1,0 +1,10 @@
+# apps da doca, na ordem do desenho (cada um só entra se existir no Debian)
+falkon
+elisa
+gwenview
+haruna
+merkuro
+knotes
+kcalc
+plasma-discover
+plasma-systemmonitor
