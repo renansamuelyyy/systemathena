@@ -229,7 +229,16 @@ processo(){ case "$1" in
   org.kde.dolphin|athena-downloads|athena-lixeira) echo dolphin ;; org.kde.merkuro.calendar) echo merkuro-calendar ;;
   org.kde.discover) echo plasma-discover ;; org.kde.plasma-systemmonitor) echo plasma-systemmonitor ;;
   firefox-esr) echo firefox-esr ;; *) echo "${1##*.}" ;; esac; }
-diz "ATHENA_GRAVAR_INICIO"; sleep 6
+# trecho 1: só os motions (pedidos à doca pelo D-Bus, sem abrir app nenhum) — o motion sozinho
+diz "ATHENA_GRAVAR_INICIO motions"; sleep 5
+for id in $NA_DOCA; do
+  busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca TocarMotion s "$id" >/dev/null 2>&1 || diz "ATHENA_DBUS_DOCA falhou $id"
+  sleep 3.6
+done
+sleep 1
+diz "ATHENA_GRAVAR_FIM motions"; sleep 4
+# trecho 2: abrindo os apps de verdade (o motion toca enquanto o app abre)
+diz "ATHENA_GRAVAR_INICIO apps"; sleep 6
 i=0
 for id in $NA_DOCA; do
   x=$(( 960 + (2 * i - (N - 1)) * 29 ))       # ícones de 54 px a cada 58 px, doca centrada
@@ -242,7 +251,7 @@ toque 330 24 15 2
 tecla 331 c 0; tecla 332 a 0; tecla 333 l 0; tecla 334 c 0; sleep 1.5
 tecla 335 ret 6
 fechar_janela; sleep 2; fechar kcalc
-diz "ATHENA_GRAVAR_FIM"; sleep 3
+diz "ATHENA_GRAVAR_FIM apps"; sleep 3
 diz "ATHENA_CGROUP controles $(cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers 2>&1) | sessão $(cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/session.slice/cpu.weight 2>&1) | apps $(cat /sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/cpu.weight 2>&1) | kwin em $(cat /proc/$(pgrep -x kwin_wayland | head -1)/cgroup 2>&1)"
 diz "ATHENA_LINHA_DESENHO $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a -i 'render loop\|threaded\|renderloop' | sort -u | head -n 5 | tr '\n' ' ' | cut -c1-600)"
 diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion: fim' | tail -n 16 | cut -c15-130 | tr '\n' ' ' | cut -c1-1800)"

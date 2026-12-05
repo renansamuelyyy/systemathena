@@ -33,6 +33,10 @@ PlasmoidItem {
     // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
     property var emMotion: ({})      // app → quando começou
     property int versaoIcones: 0     // muda quando um ícone da doca é criado ou refeito
+    Connections {
+        target: Plasmoid
+        function onPedidoMotion(app) { raiz.pedirMotion(app) }      // pedido pelo D-Bus (org.athena.Doca)
+    }
 
     // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)
     property int _quadrosGui: 0

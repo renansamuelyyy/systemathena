@@ -13,6 +13,7 @@
 #include <Plasma/Applet>
 #include <Plasma/Containment>
 #include <Plasma/Corona>
+#include <QDBusConnection>
 #include <QDir>
 #include <QIcon>
 #include <QImage>
@@ -141,6 +142,20 @@ private:
     }
 };
 
+// pelo D-Bus da sessão (org.athena.Doca /org/athena/Doca): pede o motion de um app na doca, sem abrir o app.
+// Serve para testes e para outros pedaços da Athena (ex.: um app aberto por outro caminho).
+class MotionsDBus : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.athena.Doca")
+public:
+    using QObject::QObject;
+public Q_SLOTS:
+    Q_SCRIPTABLE void TocarMotion(const QString &app) { Q_EMIT pedido(app); }
+Q_SIGNALS:
+    void pedido(const QString &app);
+};
+
 class Doca : public Plasma::Applet
 {
     Q_OBJECT
@@ -150,7 +165,17 @@ public:
     Doca(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
         : Plasma::Applet(parent, data, args)
     {
+        auto *dbus = new MotionsDBus(this);
+        connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
+        auto bus = QDBusConnection::sessionBus();
+        if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
+            bus.registerService(QStringLiteral("org.athena.Doca"));
     }
+
+Q_SIGNALS:
+    void pedidoMotion(const QString &app);
+
+public:
 
     // ordem do desenho; entram só os apps instalados (nada de ícone que não abre)
     QStringList padrao() const

@@ -56,17 +56,19 @@ s.close()
 P
 }
 
-# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), gravar_tela.py pega a tela da máquina virtual pelo QMP
-# (uma conexão só dele) e o ffmpeg grava a 60 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
-GRAVANDO=""; GRAVOU=""
+# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO <nome>), gravar_tela.py pega a tela da máquina virtual
+# pelo QMP (uma conexão só dele) e o ffmpeg grava a 60 quadros por segundo, até ATHENA_GRAVAR_FIM <nome>.
+# Pode haver mais de um trecho (um arquivo por nome). Fora deles nada roda.
+GRAVANDO=""; TRECHO=""; GRAVADOS=""
 gravar_inicio(){
-  command -v ffmpeg >/dev/null || { echo "vídeo: ffmpeg ausente"; GRAVOU=sim; return; }
-  python3 "$(dirname "$0")/gravar_tela.py" /tmp/athena-qmp-video.sock "$OUT/video-bruto.mkv" > "$OUT/gravar.log" 2>&1 & GRAVANDO=$!
-  echo "vídeo: gravando"
+  command -v ffmpeg >/dev/null || { echo "vídeo: ffmpeg ausente"; GRAVADOS="$GRAVADOS $1"; return; }
+  TRECHO=$1
+  python3 "$(dirname "$0")/gravar_tela.py" /tmp/athena-qmp-video.sock "$OUT/video-$1.mkv" > "$OUT/gravar-$1.log" 2>&1 & GRAVANDO=$!
+  echo "vídeo: gravando $1"
 }
 gravar_fim(){
   [ -n "$GRAVANDO" ] && { kill -TERM $GRAVANDO; wait $GRAVANDO 2>/dev/null; }
-  GRAVANDO=""; GRAVOU=sim; echo "vídeo: fim"; cat "$OUT/gravar.log"
+  GRAVADOS="$GRAVADOS $TRECHO"; echo "vídeo: fim $TRECHO"; cat "$OUT/gravar-$TRECHO.log"; GRAVANDO=""; TRECHO=""
 }
 
 T0=$(date +%s); feitas=""; acoes=""
@@ -81,8 +83,13 @@ while kill -0 $QEMU 2>/dev/null; do
     if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
     echo "ação $n: $tipo $x $y"
   done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
-  [ -z "$GRAVANDO$GRAVOU" ] && grep -aq ATHENA_GRAVAR_INICIO "$SER" && gravar_inicio
-  [ -n "$GRAVANDO" ] && grep -aq ATHENA_GRAVAR_FIM "$SER" && gravar_fim
+  [ -n "$GRAVANDO" ] && grep -aq "ATHENA_GRAVAR_FIM $TRECHO" "$SER" && gravar_fim
+  if [ -z "$GRAVANDO" ]; then
+    for t in $(grep -ao 'ATHENA_GRAVAR_INICIO [a-z0-9-]*' "$SER" | awk '{print $2}'); do
+      case " $GRAVADOS " in *" $t "*) continue ;; esac
+      gravar_inicio "$t"; break
+    done
+  fi
   grep -aq ATHENA_FIM "$SER" && break
   grep -aq ATHENA_DIAG_FIM "$SER" && grep -aq ATHENA_PLASMA_SAIU "$SER" && { sleep 2; monitor "screendump $PWD/$OUT/98-plasma-saiu.png -f png"; break; }
   if [ $(( $(date +%s) - T0 )) -gt 900 ]; then
@@ -94,12 +101,12 @@ while kill -0 $QEMU 2>/dev/null; do
 done
 [ -n "$GRAVANDO" ] && gravar_fim
 kill $QEMU 2>/dev/null; wait $QEMU 2>/dev/null
-# vídeo final: H.264 comum (abre em qualquer lugar), sem perder qualidade visível
-if [ -s "$OUT/video-bruto.mkv" ]; then
-  ffmpeg -loglevel error -y -i "$OUT/video-bruto.mkv" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart \
-    "$OUT/athena-motions-na-doca.mp4" && rm -f "$OUT/video-bruto.mkv"
-  ls -lh "$OUT"/athena-motions-na-doca.mp4 2>/dev/null
-fi
+# vídeos finais: H.264 comum (abre em qualquer lugar), sem perder qualidade visível
+for v in "$OUT"/video-*.mkv; do
+  [ -s "$v" ] || continue
+  ffmpeg -loglevel error -y -i "$v" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "${v%.mkv}.mp4" && rm -f "$v"
+  ls -lh "${v%.mkv}.mp4"
+done
 
 # resumo
 {
