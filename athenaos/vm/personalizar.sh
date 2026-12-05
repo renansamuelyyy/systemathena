@@ -78,6 +78,12 @@ autoload=false
 autoload=false
 [Module-remotenotifier]
 autoload=false
+[Module-wpad-detector]
+autoload=false
+[Module-smbwatcher]
+autoload=false
+[Module-baloosearchmodule]
+autoload=false
 X
 done
 # registro do sistema limitado

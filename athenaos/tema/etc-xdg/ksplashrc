@@ -1,0 +1,4 @@
+# sem a tela de carregamento do KDE: a área de trabalho da Athena aparece direto (e 100+ MB a menos durante a entrada)
+[KSplash]
+Engine=none
+Theme=None

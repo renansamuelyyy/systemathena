@@ -10,7 +10,7 @@ for (var i = 0; i < telas.length; i++) {
     telas[i].writeConfig("arrangement", 1);
     telas[i].writeConfig("iconSize", 4);
     // widgets do desenho: grade a 24 px da esquerda e 50 px do topo (o widget se ajusta ao pixel sozinho)
-    telas[i].addWidget("org.athena.widgets", 0, 0, 400, 620);
+    telas[i].addWidget("org.athena.widgets", 4, 4, 400, 620);   // (0, 0) o Plasma trata como "sem posição"
 }
 var barra = new Panel;
 barra.location = "top";
