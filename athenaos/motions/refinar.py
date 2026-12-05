@@ -14,7 +14,10 @@ def mapear(antigo_modelo, valores, novo_modelo):
     old = {}; i = 0
     for ent in antigo_modelo:
         for c in ent[1]:
-            old[(ent[0], c)] = valores[i]; i += 1
+            old[(ent[0], c)] = valores[i]
+            for outro, _s in (ent[3] if len(ent) > 3 else []):   # peças ligadas herdam o valor
+                old[(outro, c)] = valores[i]
+            i += 1
     x = AJ.repouso(novo_modelo); i = 0
     for ent in novo_modelo:
         for c in ent[1]:

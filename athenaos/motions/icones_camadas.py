@@ -240,6 +240,41 @@ def calculadora():
     return I
 
 
+@pilha
+def fotos():
+    I = Pilha("fotos", '<rect width="1024" height="1024" fill="url(#bg)"/>', lg("bg", "#FFFFFF", "#E9ECF3"))
+    cores = [("#FF1F3D", "#A3001A"), ("#FF8A00", "#9A4A00"), ("#FFD600", "#8F7000"), ("#00E05A", "#007A2E"), ("#0A6CFF", "#00308A"), ("#B620FF", "#5E0090")]
+    for n, (tom, somb) in enumerate(cores):
+        a = math.radians(-90 + n * 60); cx = 512 + 150 * math.cos(a); cy = 512 + 150 * math.sin(a)
+        I.vidro(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="128" fill="#fff"/>', tom=tom, corpo=.9, refr=12, clarear=0, satur=1.4,
+                sombra=somb, sombra_op=.22, sombra_y=14, sombra_b=18, esp=6, brilho_int=.6, nome=f"p{n}")
+    return I
+
+
+@pilha
+def notas():
+    defs = lg("bg", "#FFFFFF", "#EEF0F5") + lg("capa", "#FFE600", "#FFB300")
+    linhas = "".join(f'<rect x="150" y="{y}" width="724" height="6" rx="3" fill="#D1D1D6" opacity=".9"/>' for y in (446, 546, 646, 746))
+    I = Pilha("notas", f'<rect width="1024" height="1024" fill="url(#bg)"/>{linhas}', defs)
+    I.solido('<rect x="0" y="0" width="1024" height="296" fill="url(#capa)"/>'
+             + "".join(f'<circle cx="{x}" cy="296" r="14" fill="#FFFFFF" opacity=".9"/>' for x in range(170, 900, 76)),
+             sombra="#8A6A00", sombra_op=.22, sombra_y=8, sombra_b=14, nome="capa")
+    I.solido('<path d="M214 596 c34-50 62 10 92-10 s30-60 64-56 26 52 58 46 34-58 70-58 30 40 60 30" stroke="#3A3A3C" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+             nome="rabisco", revelar=True)
+    T = 'translate(560 610) rotate(135) scale(1.16) translate(-600 -600)'
+    lapis = (f'<g transform="{T}">'
+             '<rect x="530" y="540" width="400" height="120" rx="34" fill="#fff"/>'
+             '<path d="M546 545 L420 600 L546 655 Z" fill="#fff" stroke="#fff" stroke-width="20" stroke-linejoin="round"/></g>')
+    pontas = (f'<g transform="{T}"><path d="M448 588 L414 600 L448 612 Z" fill="#3A3A3C"/>'
+              '<rect x="852" y="540" width="78" height="120" rx="34" fill="#FF8FA3" opacity=".75"/>'
+              '<rect x="830" y="540" width="20" height="120" fill="#fff" opacity=".7"/></g>')
+    # dois lápis: o motion passa de um para o outro (o segundo fica invisível no repouso)
+    for suf, rep in (("", None), ("2", {"op": 0})):
+        I.vidro(lapis, tom="#FFF1B8", corpo=.5, refr=10, clarear=.08, sombra="#6B5200", sombra_op=.3, esp=5, nome="lapis" + suf, repouso=rep)
+        I.solido(pontas, nome="lapis_pontas" + suf, repouso=rep)
+    return I
+
+
 if __name__ == "__main__":
     # uso: icones_camadas.py <saida> [tamanho] [icone ...]
     tam = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1024

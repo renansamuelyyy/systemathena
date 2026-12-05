@@ -21,25 +21,33 @@ MODELOS = {
             ("luz_azul", ["tx", "ty", "sx", "sy"], {"ox": 660, "oy": 610}), ("luz_roxa", ["tx", "ty", "sx", "sy"], {"ox": 640, "oy": 380})],
  "terminal": [("brilho_seta", ["tx", "ty", "sx", "sy", "op"], {"ox": 365, "oy": 512, "op": .55}, [("seta", {"op": 1})]),
               ("brilho_cursor", ["tx", "ty", "sx", "sy", "op"], {"ox": 612, "oy": 642, "op": .55}, [("cursor", {"op": 1})])],
- "loja": [("alca", ["tx", "ty", "rot", "sx", "sy"], {"ox": 512, "oy": 600}, [("lado_e", {}), ("lado_d", {}), ("base", {}), ("topo", {})])],
+ "loja": [(n, ["tx", "ty", "rot", "sx", "sy"], {"ox": 512, "oy": 600}) for n in ("alca", "lado_e", "lado_d", "base", "topo")],
  "monitor": [*[(f"luz{n}", ["sy"], {"ox": x, "oy": 820}, [(f"barra{n}", {})]) for n, x in enumerate((226, 369, 512, 655, 798), 1)],
              ("pulso", ["tx", "ty", "sx", "op"], {"ox": 170, "oy": 400, "op": 0})],
  "calculadora": [*[(n, ["op"], {"op": 1 if n == "visor_1024" else 0}) for n in ("visor_1024", "visor_512", "visor_512mais", "visor_5", "visor_51")],
                  *[(n, ["op"], {"op": 0}) for n in ("aperta_mais", "aperta_5", "aperta_1", "aperta_2", "aperta_igual")]],
+ "fotos": [("p0", ["tx", "ty", "sx", "sy", "op"], {"ox": 512.0, "oy": 362.0}), ("p1", ["tx", "ty", "sx", "sy", "op"], {"ox": 641.9, "oy": 437.0}), ("p2", ["tx", "ty", "sx", "sy", "op"], {"ox": 641.9, "oy": 587.0}), ("p3", ["tx", "ty", "sx", "sy", "op"], {"ox": 512.0, "oy": 662.0}), ("p4", ["tx", "ty", "sx", "sy", "op"], {"ox": 382.1, "oy": 587.0}), ("p5", ["tx", "ty", "sx", "sy", "op"], {"ox": 382.1, "oy": 437.0})],
+ "notas": [("lapis", ["tx", "ty", "rot", "op"], {"ox": 560, "oy": 610}, [("lapis_pontas", {})]),
+           ("lapis2", ["tx", "ty", "rot", "op"], {"ox": 560, "oy": 610, "op": 0}, [("lapis2_pontas", {})]),
+           ("rabisco", ["rx", "op"], {"rx": 1024})],
 }
 # ponto de partida da volta (fim → meio) quando o fim não é o mesmo lugar do início
 VOLTA = {"monitor": {"pulso.tx": 684, "pulso.ty": -40}}
+# ponto de partida da ida (início → meio) quando o início não é o ícone inteiro (a Fotos começa vazia)
+IDA = {"fotos": {f"p{n}.{c}": v for n in range(6) for c, v in (("op", 0.0), ("sx", 0.3), ("sy", 0.3))},
+       "notas": {"lapis2.tx": -137, "lapis2.ty": 54, "lapis2.rot": -115}}
 
 def parte(args):
     k, quadros, volta = args
     modelo = MODELOS[k]
     enc = json.load(open(f'/tmp/enc_{k}.json'))
     x0 = AJ.repouso(modelo)
-    if volta and k in VOLTA:
+    tab = (VOLTA if volta else IDA).get(k)
+    if tab:
         i = 0
         for ent in modelo:
             for c in ent[1]:
-                x0[i] = VOLTA[k].get(f"{ent[0]}.{c}", x0[i]); i += 1
+                x0[i] = tab.get(f"{ent[0]}.{c}", x0[i]); i += 1
     return AJ.rastrear(P + k, k, modelo, enc, quadros[0], x0, quadros, log=True)
 
 if __name__ == '__main__':

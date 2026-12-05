@@ -91,6 +91,11 @@ def compor(pasta, params=None, res=1024, spec=None):
             L = transformar(carregar(pasta, c["img"], res), p, res)
         elif c["tipo"] == "solido":
             base_img = carregar(pasta, c["img"], res)
+            if c.get("revelar") and p and p.get("rx", 1024) < 1024:
+                # traço sendo escrito: só aparece até x = rx (borda suave de 8 unidades)
+                x = (np.arange(res, dtype=np.float32) + 0.5) * 1024 / res
+                g = np.clip((p["rx"] - x) / 8 + 0.5, 0, 1)
+                base_img = base_img.copy(); base_img[..., 3] *= g[None, :]
             if c.get("degrade") and p and p.get("gv", 0) > 0:
                 ya, yb = c["degrade"]
                 y = (np.arange(res, dtype=np.float32) + 0.5) * 1024 / res

@@ -29,7 +29,10 @@ def exportar(arq, saida, passo_q=2, janela=7):
     quieto = d.get("quieto", [])
     for a, b in quieto:
         G[(grade >= a) & (grade <= b)] = rep
-    G[0] = rep; G[-1] = rep
+    import ajustar
+    if ajustar.REF.get(k, 0) == 0:
+        G[0] = rep
+    G[-1] = rep
     pecas, origens = {}, {}
     j = 0
     for ent in modelo:
@@ -40,8 +43,10 @@ def exportar(arq, saida, passo_q=2, janela=7):
             pecas[nome][c] = [round(float(x), 3) for x in G[:, j]]; j += 1
         for outro, sobre in (ent[3] if len(ent) > 3 else []):
             b2 = {**base, **sobre}
+            # valores fixos da peça ligada (ex.: op=1 no vidro que acompanha o brilho) ficam em "origens"
             origens[outro] = {c: b2[c] for c in ("ox", "oy") if c in b2}
-            pecas[outro] = pecas[nome]
+            origens[outro].update({c: v for c, v in sobre.items() if c not in ("ox", "oy")})
+            pecas[outro] = {c: a for c, a in pecas[nome].items() if c not in sobre}
     out = {"icone": k, "duracao_ms": round(n * 1000 / FPS, 3), "passo_ms": round(passo_q * 1000 / FPS, 6),
            "pecas": pecas, "origens": origens}
     json.dump(out, open(saida, "w"), separators=(",", ":"))

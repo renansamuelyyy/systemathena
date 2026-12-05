@@ -31,7 +31,7 @@ Item {
             if (c.recorte && !mascaras[c.recorte]) {
                 const v = spec.camadas.find(x => x.nome === c.recorte)
                 const it = estagioComp.createObject(raiz)
-                pecaComp.createObject(it, { source: raiz.pasta + "/" + v.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(v.nome)) })
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + v.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(v.nome, v.repouso)) })
                 mascaras[c.recorte] = fonteComp.createObject(raiz, { sourceItem: it })
             }
         }
@@ -60,7 +60,8 @@ Item {
                 recorteComp.createObject(estagio, { source: f, mascara: mascaras[c.recorte] })
             } else if (c.tipo === "fundo" || c.tipo === "solido") {
                 pecaComp.createObject(estagio, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k),
-                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo, c.repouso)), degrade: c.degrade || null })
+                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo, c.repouso)), degrade: c.degrade || null,
+                                                  revelar: !!c.revelar })
             } else if (c.tipo === "vidro") {
                 const nome = c.nome
                 const abaixo = fonteComp.createObject(raiz, { sourceItem: estagio })
@@ -70,17 +71,17 @@ Item {
                 const v = desfoqueComp.createObject(raiz, { source: fh, passo: Qt.point(0, 1 / (raiz.width * Screen.devicePixelRatio)), sigma: sig })
                 const fv = fonteComp.createObject(raiz, { sourceItem: v })
                 const mItem = estagioComp.createObject(raiz)
-                pecaComp.createObject(mItem, { source: raiz.pasta + "/" + c.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                pecaComp.createObject(mItem, { source: raiz.pasta + "/" + c.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
                 const fm = mascaras[nome] || fonteComp.createObject(raiz, { sourceItem: mItem })
                 if (mascaras[nome]) mItem.destroy()
                 const sItem = estagioComp.createObject(raiz)
-                pecaComp.createObject(sItem, { source: raiz.pasta + "/" + c.sombra, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                pecaComp.createObject(sItem, { source: raiz.pasta + "/" + c.sombra, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
                 const fs = fonteComp.createObject(raiz, { sourceItem: sItem })
                 const novo = estagioComp.createObject(raiz)
                 const t = Qt.color(c.tom)
                 vidroComp.createObject(novo, { abaixo: abaixo, desfocado: fv, mascara: fm, sombra: fs, tom: Qt.vector4d(t.r, t.g, t.b, 1),
                                                corpo: c.corpo, clarear: c.clarear, satur: c.satur })
-                pecaComp.createObject(novo, { source: raiz.pasta + "/" + c.brilho, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                pecaComp.createObject(novo, { source: raiz.pasta + "/" + c.brilho, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
                 estagio = novo
             }
         }

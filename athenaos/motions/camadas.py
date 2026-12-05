@@ -40,7 +40,7 @@ class Pilha:
         s.k = 0
         s.esps = set()
 
-    def solido(s, svg, sombra=None, sombra_op=.28, sombra_y=14, sombra_b=16, nome=None, recorte=None, sombra_separada=False, repouso=None, degrade=None, forma=None, giro=None):
+    def solido(s, svg, sombra=None, sombra_op=.28, sombra_y=14, sombra_b=16, nome=None, recorte=None, sombra_separada=False, repouso=None, degrade=None, forma=None, giro=None, revelar=False):
         s.k += 1; k = s.k
         s.defs.append(f'<g id="S{k}">{svg}</g>')
         corpo = f'<use href="#S{k}"/>'
@@ -56,11 +56,11 @@ class Pilha:
                 s.pecas.append(("solido", (nome or f"s{k}") + "_sombra", {"svg": f'<use href="#S{k}" filter="url(#ss{k})"/>', "recorte": recorte}))
             else:
                 corpo = f'<use href="#S{k}" filter="url(#ss{k})"/>' + corpo
-        s.pecas.append(("solido", nome or f"s{k}", {"svg": corpo, "recorte": recorte, "repouso": repouso, "degrade": degrade, "forma": forma, "giro": giro}))
+        s.pecas.append(("solido", nome or f"s{k}", {"svg": corpo, "recorte": recorte, "repouso": repouso, "degrade": degrade, "forma": forma, "giro": giro, "revelar": revelar}))
 
     def vidro(s, forma, tom="#fff", corpo=.38, refr=24, clarear=.18, satur=1.35,
               sombra="#000", sombra_op=.3, sombra_y=18, sombra_b=20, aresta=1, esp=5,
-              brilho_int=.9, tom_op=None, extra="", nome=None):
+              brilho_int=.9, tom_op=None, extra="", nome=None, repouso=None):
         s.k += 1; k = s.k
         s.esps.add(esp)
         s.defs.append(f'<g id="F{k}">{forma}</g>')
@@ -76,7 +76,7 @@ class Pilha:
             "sombra": f'<use href="#F{k}" filter="url(#sv{k})"/>',
             "mascara": f'<use href="#F{k}"/>',
             "brilho": f'<use href="#F{k}" filter="url(#brilhoInt)" opacity="{brilho_int}"/><use href="#F{k}" filter="url(#ar{esp})" opacity="{aresta}"/>',
-            "tom": tom, "corpo": corpo, "refr": refr, "clarear": clarear, "satur": satur}))
+            "tom": tom, "corpo": corpo, "refr": refr, "clarear": clarear, "satur": satur, "repouso": repouso}))
 
     # ── exportação ──
     def _svg(s, corpo):
@@ -93,6 +93,8 @@ class Pilha:
             if tipo == "solido":
                 rsvg(s._svg(d["svg"]), os.path.join(pasta, f"{nome}.png"), tam)
                 c = {"tipo": "solido", "nome": nome, "img": f"{nome}.png"}
+                if d.get("revelar"):
+                    c["revelar"] = True   # parâmetro rx: o traço aparece até x = rx
                 if d.get("giro"):
                     c["giro"] = d["giro"]   # centro do giro (o QML gira e borra no shader)
                 if d.get("forma"):
@@ -110,7 +112,8 @@ class Pilha:
                 for parte in ("sombra", "mascara", "brilho"):
                     rsvg(s._svg(d[parte]), os.path.join(pasta, f"{nome}-{parte}.png"), tam)
                 spec["camadas"].append({"tipo": "vidro", "nome": nome, "sombra": f"{nome}-sombra.png", "mascara": f"{nome}-mascara.png",
-                                        "brilho": f"{nome}-brilho.png", **{k: d[k] for k in ("tom", "corpo", "refr", "clarear", "satur")}})
+                                        "brilho": f"{nome}-brilho.png", **{k: d[k] for k in ("tom", "corpo", "refr", "clarear", "satur")},
+                                        **({"repouso": d["repouso"]} if d.get("repouso") else {})})
         # acabamento (igual ao salvar() do motor), recortado no squircle
         acab = (f'<g clip-path="url(#sq)"><rect width="1024" height="1024" fill="url(#brilhoTopo)" opacity=".28"/>'
                 f'<rect width="1024" height="1024" fill="url(#sombraBase)"/>'

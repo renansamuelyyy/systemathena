@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 // Motion de um ícone da Athena: as peças do ícone se mexem como no motion aprovado (mesma duração e
 // mesmo caminho, quadro a quadro). Em repouso mostra o ícone normal do tema; o motion só existe enquanto toca.
@@ -27,10 +28,13 @@ Item {
         return true
     }
 
+    // segue a "velocidade das animações" do sistema (0 = sem animações; 2 = duas vezes mais lento...)
+    readonly property real fator: Kirigami.Units.longDuration / 200
+
     function tocar() {
         if (tocando) return
-        if (!animacoes || !carregar()) { terminou(); return }
-        anim.duration = mov.duracao_ms
+        if (!animacoes || fator <= 0 || !carregar()) { terminou(); return }
+        anim.duration = mov.duracao_ms * fator
         anim.restart()
     }
 

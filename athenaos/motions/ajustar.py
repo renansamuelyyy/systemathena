@@ -10,12 +10,14 @@ from alvo import quadro, para96, CNT, geo
 import cv2
 
 RES = 256
+# quadro do flipbook que é o "repouso" (o ícone inteiro); quase sempre o primeiro, mas a Fotos começa vazia
+REF = {"fotos": 300}
 
 
 def encaixe(pasta, k):
     """escala/deslocamento do nosso desenho dentro do ícone do pacote (pelo quadro 0)"""
     im = compor(pasta, res=1024)
-    q = quadro(k, 0); m = geo(k)[0]; n = 96 - 2 * m
+    q = quadro(k, REF.get(k, 0)); m = geo(k)[0]; n = 96 - 2 * m
     def custo(v):
         r = para96(im, v[0] / 1024, v[1], v[2])[m:96 - m, m:96 - m]
         return np.abs(r[8:n - 8, 8:n - 8, :3] - q[8:n - 8, 8:n - 8, :3]).mean() * 255
@@ -57,7 +59,7 @@ def custo_quadro(pasta, k, enc, modelo, v, q, borda=6, delta=True):
     if delta:
         chave = (pasta, k, RES, tuple(enc))
         if chave not in _rep:
-            _rep[chave] = render(pasta, k, enc, modelo, repouso(modelo)), quadro(k, 0)
+            _rep[chave] = render(pasta, k, enc, modelo, repouso(modelo)), quadro(k, REF.get(k, 0))
         r0, q0 = _rep[chave]
         d = (r - r0) - (q - q0)
     else:
@@ -105,7 +107,7 @@ def rastrear(pasta, k, modelo, enc, inicio, x_inicio, quadros, reg=0.02, maxfev=
     escala = []
     for ent in modelo:
         for c in ent[1]:
-            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1, "gv": .1}.get(c, 1))
+            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1, "gv": .1, "rx": 40}.get(c, 1))
     escala = np.array(escala)
     v = np.array(x_inicio, float)
     res = {}
