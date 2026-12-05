@@ -32,7 +32,7 @@ PlasmoidItem {
     // janela aberta) e um app aberto pelo menu pode ainda nem ter ícone: o ícone novo continua o motion daqui.
     property var emMotion: ({})
     signal tocarMotion(string appId)
-    function pedirMotion(appId) { emMotion[appId] = Date.now(); tocarMotion(appId) }
+    function pedirMotion(appId) { emMotion[appId] = Date.now(); console.warn("athena-motion: pedido", appId, motions[appId] || "(sem motion)"); tocarMotion(appId) }
 
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
     // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
@@ -181,11 +181,12 @@ PlasmoidItem {
                                 icone: icone.chaveMotion || "arquivos"
                                 imagemRepouso: icone.doTema && icone.chaveMotion !== "" ? "image://athena-app/" + item.appId : ""
                                 animacoes: raiz.animacoes
+                                // (aqui dentro "icone" é a propriedade do motion, não o Item de fora: por isso raiz.motions)
                                 function seguir() {
                                     const t0 = raiz.emMotion[item.appId]
-                                    if (t0 !== undefined && icone.chaveMotion !== "") motion.tocarDesde(Date.now() - t0)
+                                    if (t0 !== undefined && (raiz.motions[item.appId] || "") !== "") motion.tocarDesde(Date.now() - t0)
                                 }
-                                onTerminou: delete raiz.emMotion[item.appId]
+                                onTerminou: { delete raiz.emMotion[item.appId] }
                                 Connections {
                                     target: raiz
                                     function onTocarMotion(id) { if (id === item.appId) motion.seguir() }

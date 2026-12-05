@@ -153,6 +153,7 @@ kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFact
 sleep 3
 foto 26-claro-doca-abriu-arquivos 2
 diz "ATHENA_MOTION $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion\|IconeMotion\|IconeCamadas\|org.athena.motions' | tail -n 5 | tr '\n' ' ' | cut -c1-900)"
+diz "ATHENA_DOCA_ERROS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'org.athena.doca\|doca/contents\|motions/.*qml' | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
 diz "ATHENA_DIREITO 105 844 1033"; sleep 2
 foto 27-claro-doca-menu-direito 2
 tecla 106 esc 1
