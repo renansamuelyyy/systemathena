@@ -43,7 +43,8 @@ Window {
 
     function abrir(posX) {
         x = posX - width
-        y = 0
+        // o Qt posiciona o pop-up a partir da borda de baixo da barra (30 px): sobe essa altura para a caixa ficar a 38 px do topo da tela
+        y = -(transientParent ? transientParent.height : 0)
         pagina = ""
         atualizarVpn()
         forma()
@@ -204,7 +205,7 @@ Window {
                     Conexao {
                         ligado: central.vpn !== null && central.vpn.estado === 2
                         titulo: "VPN"
-                        subtitulo: central.vpn === null ? "Nenhuma configurada" : (ligado ? central.vpn.nome : "Desligada")
+                        subtitulo: central.vpn === null ? "Nenhuma" : (ligado ? central.vpn.nome : "Desligada")
                         icone: "M12 3l7.5 3v5.2c0 4.6-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.2-7.5-9.8V6z"
                         onAlternar: {
                             if (central.vpn === null) { central.executar("systemsettings kcm_networkmanagement"); central.close() }
@@ -272,7 +273,7 @@ Window {
                 Text {
                     anchors.right: parent.right; anchors.rightMargin: 14; y: 13
                     width: parent.width / 2; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                    text: moduloSom.saida ? (moduloSom.saida.description || moduloSom.saida.name) : "Sem saída de som"
+                    text: !moduloSom.saida || moduloSom.saida.name === "auto_null" ? "Sem saída de som" : (moduloSom.saida.description || moduloSom.saida.name)
                     color: central.tx2; font.family: "Inter"; font.pixelSize: 12; font.weight: 500
                 }
                 Deslizador {
@@ -452,8 +453,8 @@ Window {
             width: cx.width - 42
             Text { width: parent.width; elide: Text.ElideRight; text: cx.titulo; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
             Text { width: parent.width; elide: Text.ElideRight; text: cx.subtitulo; color: central.tx2; font.family: "Inter"; font.pointSize: 8.625 }
-            MouseArea { anchors.fill: parent; onClicked: cx.detalhes() }
         }
+        MouseArea { x: 42; width: cx.width - 42; height: cx.height; onClicked: cx.detalhes() }
     }
     component Atalho: Modulo {
         id: at

@@ -57,7 +57,7 @@ PlasmoidItem {
     readonly property var dias: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
     readonly property var meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
-    readonly property color acento: Kirigami.Theme.highlightColor
+    readonly property color acento: "#3478F6"   // acento do desenho (vai virar opção nas Configurações)
 
     fullRepresentation: Item {
         id: cheio
