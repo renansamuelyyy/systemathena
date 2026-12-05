@@ -31,11 +31,18 @@ Item {
     // segue a "velocidade das animações" do sistema (0 = sem animações; 2 = duas vezes mais lento...)
     readonly property real fator: Kirigami.Units.longDuration / 200
 
-    function tocar() {
+    function tocar() { tocarDesde(0) }
+
+    // continua um motion que já começou há "decorrido" ms (de relógio): quando o ícone da doca é refeito no meio
+    // do motion (o lançador vira a janela aberta), o ícone novo segue do ponto em que o antigo estava
+    function tocarDesde(decorrido) {
         if (tocando) return
         if (!animacoes || fator <= 0 || !carregar()) { console.warn("athena-motion:", icone, "não tocou; fator", fator); terminou(); return }
-        anim.duration = mov.duracao_ms * fator
-        console.warn("athena-motion:", icone, "tocando", Math.round(anim.duration), "ms")
+        const total = mov.duracao_ms * fator
+        if (decorrido >= total) { terminou(); return }
+        anim.from = decorrido / fator
+        anim.duration = total - decorrido
+        console.warn("athena-motion:", icone, "tocando", Math.round(anim.duration), "ms a partir de", Math.round(anim.from))
         anim.restart()
     }
 
@@ -56,7 +63,7 @@ Item {
         return out
     }
 
-    NumberAnimation { id: anim; target: raiz; property: "t"; from: 0; to: mov ? mov.duracao_ms : 0; easing.type: Easing.Linear
+    NumberAnimation { id: anim; target: raiz; property: "t"; to: mov ? mov.duracao_ms : 0; easing.type: Easing.Linear
                       onFinished: { raiz.t = 0; raiz.terminou() } }
 
     Image {

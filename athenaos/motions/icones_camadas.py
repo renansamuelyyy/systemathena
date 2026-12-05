@@ -214,9 +214,13 @@ def calculadora():
     defs = lg("bg", "#48484A", "#1C1C1E") + lg("op", "#FFB800", "#FF7000")
     I = Pilha("calculadora", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
     # visor: um texto por estado (o motion troca de um para outro por transparência)
-    for nome, txt in (("visor_1024", "1.024"), ("visor_512", "512"), ("visor_512mais", "512 +"), ("visor_5", "5"), ("visor_51", "51")):
-        I.solido(f'<text x="834" y="320" text-anchor="end" font-family="Inter Display" font-weight="300" font-size="168" letter-spacing="-4" fill="#F4F6FA">{txt}</text>',
-                 nome=nome, repouso={"op": 1 if nome == "visor_1024" else 0})
+    # "1.024" é o do ícone aprovado; os textos que só aparecem no meio da conta usam a letra do motion aprovado
+    # (DejaVu Sans, medida contra os quadros dele: texto_visor.py)
+    I.solido('<text x="834" y="320" text-anchor="end" font-family="Inter Display" font-weight="300" font-size="168" letter-spacing="-4" fill="#F4F6FA">1.024</text>',
+             nome="visor_1024", repouso={"op": 1}, revelar=True)
+    for nome, txt in (("visor_512", "512"), ("visor_512mais", "512 +"), ("visor_5", "5"), ("visor_51", "51")):
+        I.solido(f'<text x="829.4" y="317.4" text-anchor="end" font-family="DejaVu Sans" font-weight="400" font-size="143.8" letter-spacing="2.2" fill="#F4F6FA">{txt}</text>',
+                 nome=nome, repouso={"op": 0})
     X = [196, 362, 528, 694]; Y = [400, 566, 732]; T = 140
     teclas = "".join(f'<rect x="{x}" y="{y}" width="{T}" height="{T}" rx="46" fill="#fff"/>' for x in X[:3] for y in Y)
     I.vidro(teclas, tom="#D1D1D6", corpo=.2, refr=10, clarear=.14, sombra="#000", sombra_op=.45, sombra_y=10, sombra_b=12, esp=5, brilho_int=.6, nome="teclas")
@@ -260,10 +264,8 @@ def notas():
     pontas = (f'<g transform="{T}"><path d="M448 588 L414 600 L448 612 Z" fill="#3A3A3C"/>'
               '<rect x="852" y="540" width="78" height="120" rx="34" fill="#FF8FA3" opacity=".75"/>'
               '<rect x="830" y="540" width="20" height="120" fill="#fff" opacity=".7"/></g>')
-    # dois lápis: o motion passa de um para o outro (o segundo fica invisível no repouso)
-    for suf, rep in (("", None), ("2", {"op": 0})):
-        I.vidro(lapis, tom="#FFF1B8", corpo=.5, refr=10, clarear=.08, sombra="#6B5200", sombra_op=.3, esp=5, nome="lapis" + suf, repouso=rep)
-        I.solido(pontas, nome="lapis_pontas" + suf, repouso=rep)
+    I.vidro(lapis, tom="#FFF1B8", corpo=.5, refr=10, clarear=.08, sombra="#6B5200", sombra_op=.3, esp=5, nome="lapis")
+    I.solido(pontas, nome="lapis_pontas")
     return I
 
 

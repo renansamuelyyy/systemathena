@@ -28,10 +28,11 @@ PlasmoidItem {
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
     })
     property bool animacoes: true
-    // apps abertos pelo menu: o motion toca no ícone da doca (assim que o ícone existir)
-    property var pendentes: ({})
+    // motions em andamento (app → quando começou). Abrir um app refaz o ícone dele na doca (o lançador vira a
+    // janela aberta) e um app aberto pelo menu pode ainda nem ter ícone: o ícone novo continua o motion daqui.
+    property var emMotion: ({})
     signal tocarMotion(string appId)
-    function pedirMotion(appId) { pendentes[appId] = Date.now(); tocarMotion(appId) }
+    function pedirMotion(appId) { emMotion[appId] = Date.now(); tocarMotion(appId) }
 
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
     // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
@@ -180,14 +181,16 @@ PlasmoidItem {
                                 icone: icone.chaveMotion || "arquivos"
                                 imagemRepouso: icone.doTema && icone.chaveMotion !== "" ? "image://athena-app/" + item.appId : ""
                                 animacoes: raiz.animacoes
+                                function seguir() {
+                                    const t0 = raiz.emMotion[item.appId]
+                                    if (t0 !== undefined && icone.chaveMotion !== "") motion.tocarDesde(Date.now() - t0)
+                                }
+                                onTerminou: delete raiz.emMotion[item.appId]
                                 Connections {
                                     target: raiz
-                                    function onTocarMotion(id) { if (id === item.appId && icone.chaveMotion !== "") { delete raiz.pendentes[id]; motion.tocar() } }
+                                    function onTocarMotion(id) { if (id === item.appId) motion.seguir() }
                                 }
-                                Component.onCompleted: {
-                                    const p = raiz.pendentes[item.appId]
-                                    if (p && Date.now() - p < 3000 && icone.chaveMotion !== "") { delete raiz.pendentes[item.appId]; motion.tocar() }
-                                }
+                                Component.onCompleted: seguir()
                             }
                             Kirigami.Icon {
                                 anchors.fill: parent
@@ -257,7 +260,7 @@ PlasmoidItem {
                                 else if (m.button === Qt.RightButton) menu.abrir(item)
                                 else {
                                     tarefas.requestActivate(i)          // o app abre na hora...
-                                    if (!item.aberto) motion.tocar()     // ...e o motion toca junto
+                                    if (!item.aberto) raiz.pedirMotion(item.appId)   // ...e o motion toca junto
                                     if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
                                 }
                             }

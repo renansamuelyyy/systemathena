@@ -7,13 +7,15 @@ Image {
     required property real k          // tamanho / 1024
     property var p: ({})              // tx, ty, rot, sx, sy, ox, oy, op, gv
     property var degrade: null        // [ya, yb]: com gv > 0, o topo da peça se apaga aos poucos
-    property bool revelar: false      // com rx < 1024, só aparece até x = rx (traço sendo escrito)
-    layer.enabled: (degrade !== null && (p.gv || 0) > 0) || (revelar && p.rx !== undefined && p.rx < 1024)
+    property bool revelar: false      // com rx < 1024, só aparece até x = rx (traço sendo escrito); com lx > 0, só a partir de lx
+    layer.enabled: (degrade !== null && (p.gv || 0) > 0) || (revelar && ((p.rx !== undefined && p.rx < 1024) || (p.lx || 0) > 0))
     layer.effect: ShaderEffect {
         property real gv: peca.p.gv || 0
         property real ya: peca.degrade ? peca.degrade[0] : 0
         property real yb: peca.degrade ? peca.degrade[1] : 1
         property real rx: peca.revelar && peca.p.rx !== undefined ? peca.p.rx : 4096
+        property real lx: peca.revelar && peca.p.lx !== undefined ? peca.p.lx : 0
+        property real lw: peca.revelar && peca.p.lw !== undefined ? peca.p.lw : 8
         fragmentShader: Qt.resolvedUrl("shaders/degrade.frag.qsb")
     }
     width: parent ? parent.width : 0

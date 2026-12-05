@@ -24,12 +24,12 @@ MODELOS = {
  "loja": [("alca", ["tx", "ty", "rot", "sx", "sy"], {"ox": 512, "oy": 600}, [("lado_e", {}), ("lado_d", {}), ("base", {}), ("topo", {})])],
  "monitor": [*[(f"luz{n}", ["sy"], {"ox": x, "oy": 820}, [(f"barra{n}", {})]) for n, x in enumerate((226, 369, 512, 655, 798), 1)],
              ("pulso", ["tx", "ty", "sx", "op"], {"ox": 170, "oy": 400, "op": 0})],
- "calculadora": [*[(n, ["op"], {"op": 1 if n == "visor_1024" else 0}) for n in ("visor_1024", "visor_512", "visor_512mais", "visor_5", "visor_51")],
+ "calculadora": [("visor_1024", ["op", "lx", "lw"], {"op": 1, "lx": 0, "lw": 8}),
+                 *[(n, ["op"], {"op": 0}) for n in ("visor_512", "visor_512mais", "visor_5", "visor_51")],
                  *[(n, ["op"], {"op": 0}) for n in ("aperta_mais", "aperta_5", "aperta_1", "aperta_2", "aperta_igual")]],
  "fotos": [("p0", ["tx", "ty", "sx", "sy", "op"], {"ox": 512.0, "oy": 362.0}), ("p1", ["tx", "ty", "sx", "sy", "op"], {"ox": 641.9, "oy": 437.0}), ("p2", ["tx", "ty", "sx", "sy", "op"], {"ox": 641.9, "oy": 587.0}), ("p3", ["tx", "ty", "sx", "sy", "op"], {"ox": 512.0, "oy": 662.0}), ("p4", ["tx", "ty", "sx", "sy", "op"], {"ox": 382.1, "oy": 587.0}), ("p5", ["tx", "ty", "sx", "sy", "op"], {"ox": 382.1, "oy": 437.0})],
  "calendario": [("folha", ["op", "ang", "d0", "R", "bw", "sv", "so"], {"op": 0, "ang": 45, "d0": 2000, "R": 60, "bw": .8, "sv": .3, "so": .3})],
- "notas": [("lapis", ["tx", "ty", "rot", "op"], {"ox": 560, "oy": 610}, [("lapis_pontas", {})]),
-           ("lapis2", ["tx", "ty", "rot", "op"], {"ox": 560, "oy": 610, "op": 0}, [("lapis2_pontas", {})]),
+ "notas": [("lapis", ["tx", "ty", "rot"], {"ox": 560, "oy": 610}, [("lapis_pontas", {})]),
            ("rabisco", ["rx", "op"], {"rx": 1024})],
 }
 # ponto de partida da volta (fim → meio) quando o fim não é o mesmo lugar do início

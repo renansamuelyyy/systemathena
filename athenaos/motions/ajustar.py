@@ -105,7 +105,7 @@ def ajustar(pasta, k, modelo, x0=None, passo=2, saida=None, enc=None, quadros=No
     return out
 
 
-LIMITES = {"op": (0, 1), "gv": (0, 1), "sx": (0.02, 4), "sy": (0.02, 4), "R": (4, 600), "gb": (0, 400), "bw": (0, 1), "sv": (0, 1), "so": (0, 1)}
+LIMITES = {"op": (0, 1), "gv": (0, 1), "sx": (0.02, 4), "sy": (0.02, 4), "R": (4, 600), "gb": (0, 400), "bw": (0, 1), "sv": (0, 1), "so": (0, 1), "lx": (0, 1024), "lw": (4, 600)}
 
 
 def limites(modelo):

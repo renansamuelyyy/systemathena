@@ -137,10 +137,12 @@ def compor(pasta, params=None, res=1024, spec=None):
             L = folha(L, carregar(pasta, c["img"], res), p or {}, res)
         elif c["tipo"] == "solido":
             base_img = carregar(pasta, c["img"], res)
-            if c.get("revelar") and p and p.get("rx", 1024) < 1024:
-                # traço sendo escrito: só aparece até x = rx (borda suave de 8 unidades)
+            if c.get("revelar") and p and (p.get("rx", 1024) < 1024 or p.get("lx", 0) > 0):
+                # traço sendo escrito: só aparece até x = rx (borda suave de 8 unidades);
+                # e/ou aparecendo da direita para a esquerda: só a partir de x = lx (borda suave de lw unidades)
                 x = (np.arange(res, dtype=np.float32) + 0.5) * 1024 / res
-                g = np.clip((p["rx"] - x) / 8 + 0.5, 0, 1)
+                g = np.clip((p.get("rx", 4096) - x) / 8 + 0.5, 0, 1)
+                g = g * np.clip((x - p.get("lx", 0)) / max(p.get("lw", 8), 1) + 0.5, 0, 1)
                 base_img = base_img.copy(); base_img[..., 3] *= g[None, :]
             if c.get("degrade") and p and p.get("gv", 0) > 0:
                 ya, yb = c["degrade"]
