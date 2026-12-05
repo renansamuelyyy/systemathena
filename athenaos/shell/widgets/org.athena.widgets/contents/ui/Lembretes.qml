@@ -39,7 +39,7 @@ Item {
                 visible: false
                 width: parent.width; height: 26
                 verticalAlignment: TextInput.AlignVCenter
-                color: c.tx; font.family: "Inter"; font.pointSize: 9.375
+                color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * 72 / (Screen.logicalPixelDensity * 25.4)
                 Text { visible: !novo.text; anchors.verticalCenter: parent.verticalCenter; text: "Novo lembrete"; color: c.tx2; font: novo.font }
                 Keys.onReturnPressed: { if (text.trim()) raiz.salvar([text.trim()].concat(raiz.itens)); text = ""; visible = false }
                 Keys.onEscapePressed: { text = ""; visible = false }
@@ -68,7 +68,7 @@ Item {
                         x: 21; width: parent.width - 21; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        color: c.tx; font.family: "Inter"; font.pointSize: 9.375
+                        color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * 72 / (Screen.logicalPixelDensity * 25.4)
                     }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(c.linha, c.linha.a * 0.5) }
                 }
