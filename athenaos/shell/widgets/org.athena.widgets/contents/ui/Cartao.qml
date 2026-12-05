@@ -5,7 +5,10 @@ import org.kde.kirigami as Kirigami
 // A sombra é uma imagem de 9 partes feita uma vez na instalação: nada é desfocado enquanto a tela roda.
 Item {
     id: c
-    readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
+    // na área de trabalho o Plasma usa texto claro por cima do papel de parede; o tema certo vem das cores de janela
+    Kirigami.Theme.colorSet: Kirigami.Theme.Window
+    Kirigami.Theme.inherit: false
+    readonly property bool esc: Kirigami.Theme.backgroundColor.hslLightness < 0.5
     property color cor1: esc ? "#23262E" : "#FFFFFF"
     property color cor2: esc ? "#1B1D23" : "#FAFAFB"
     property bool padding: true
