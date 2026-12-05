@@ -45,7 +45,7 @@ Item {
                 const P = () => raiz._p(nome, c.repouso)
                 folhaComp.createObject(novo, { abaixo: abaixo, pagina: pag,
                     op: Qt.binding(() => P().op || 0), ang: Qt.binding(() => P().ang || 45), d0: Qt.binding(() => P().d0 !== undefined ? P().d0 : 2000),
-                    R: Qt.binding(() => P().R || 60), bw: Qt.binding(() => P().bw !== undefined ? P().bw : .8),
+                    raio: Qt.binding(() => P().R || 60), bw: Qt.binding(() => P().bw !== undefined ? P().bw : .8),
                     sv: Qt.binding(() => P().sv !== undefined ? P().sv : .3), so: Qt.binding(() => P().so !== undefined ? P().so : .3) })
                 estagio = novo
             } else if (c.tipo === "solido" && c.giro) {
@@ -153,7 +153,7 @@ Item {
         ShaderEffect {
             property var abaixo
             property var pagina
-            property real op; property real ang; property real d0; property real R
+            property real op; property real ang; property real d0; property real raio
             property real bw; property real sv; property real so
             property real k: 1
             width: raiz.width; height: raiz.height
