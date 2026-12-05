@@ -24,7 +24,9 @@ Window {
 
     // margens para a sombra (0 24px 60px): à direita a Central encosta 12 px da borda da tela
     readonly property int mE: 70
-    readonly property int mT: 38
+    // o KWin mantém pop-ups dentro da área útil da tela (abaixo da barra de 30 px): a janela começa em y = 30,
+    // então 8 px de margem deixam a caixa a 38 px do topo, como no desenho
+    readonly property int mT: 8
     readonly property int mB: 100
     readonly property int mD: 12
     width: mE + 348 + mD
@@ -43,8 +45,7 @@ Window {
 
     function abrir(posX) {
         x = posX - width
-        // o Qt posiciona o pop-up a partir da borda de baixo da barra (30 px): sobe essa altura para a caixa ficar a 38 px do topo da tela
-        y = -(transientParent ? transientParent.height : 0)
+        y = transientParent ? transientParent.height : 30
         pagina = ""
         atualizarVpn()
         forma()
