@@ -63,8 +63,10 @@ def inicio(i):
 
 def resolver(i):
     q = quadro(k, i)
-    f = lambda v: AJ.custo_quadro(pasta, k, enc, modelo, v, q)
-    b = AJ.limites(modelo)
+    # comparação direta: no começo a flor do pacote ainda não existe, e "a mudança desde o repouso" carregaria
+    # as diferenças de desenho da flor inteira (o ajuste inventava pétalas gigantes para compensar)
+    f = lambda v: AJ.custo_quadro(pasta, k, enc, modelo, v, q, delta=False)
+    b = [((.02, 1.6) if c in ("sx", "sy") else (-420, 420) if c in ("tx", "ty") else lim) for c, lim in zip([c for e in modelo for c in e[1]], AJ.limites(modelo))]
     x0 = inicio(i)
     r = minimize(f, x0, method="Powell", bounds=b, options={"xtol": 1e-2, "ftol": 1e-4, "maxfev": 5000})
     c0 = f(x0)
