@@ -71,7 +71,7 @@ Item {
                         }
                     }
                     Text {
-                        x: 21; width: parent.width - 21; elide: Text.ElideRight
+                        x: 21; width: parent.width - 21 + 6; elide: Text.ElideRight   // pode entrar 6 px na margem, como no desenho
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
                         color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt; font.hintingPreference: Font.PreferNoHinting
