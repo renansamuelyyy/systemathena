@@ -10,6 +10,7 @@ Item {
     property bool animacoes: true
     property string imagemRepouso: ""        // ícone do tema (quando vazio, usa as próprias camadas em repouso)
     readonly property bool tocando: anim.running
+    readonly property bool pronto: tocando && camadas.pronto     // tocando e já desenhado
     property real t: 0                       // ms desde o início
 
     signal terminou()
