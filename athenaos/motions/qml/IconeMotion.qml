@@ -33,8 +33,9 @@ Item {
 
     function tocar() {
         if (tocando) return
-        if (!animacoes || fator <= 0 || !carregar()) { terminou(); return }
+        if (!animacoes || fator <= 0 || !carregar()) { console.warn("athena-motion:", icone, "não tocou; fator", fator); terminou(); return }
         anim.duration = mov.duracao_ms * fator
+        console.warn("athena-motion:", icone, "tocando", Math.round(anim.duration), "ms")
         anim.restart()
     }
 

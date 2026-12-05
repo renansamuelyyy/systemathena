@@ -143,12 +143,13 @@ pkill -x konsole; sleep 1
 # doca de verdade: clica no ícone de Arquivos (1º da doca) e o app abre; o ponto aparece embaixo
 # motion na doca: clica em Arquivos e fotografa durante o motion (o app abre junto)
 # (animações 6× mais lentas só para dar tempo de fotografar o meio do motion)
-kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 6; sleep 2
-diz "ATHENA_TOQUE 104 844 1033"; sleep 3
+# --notify: sem ele o Plasma só lê a velocidade nova no próximo login
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 6; sleep 2
+diz "ATHENA_TOQUE 104 844 1033"; sleep 1.2
 foto 26a-claro-doca-motion-arquivos 0
 sleep 2.5; foto 26b-claro-doca-motion-arquivos 0
 sleep 6
-kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 1
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1
 sleep 3
 foto 26-claro-doca-abriu-arquivos 2
 diz "ATHENA_MOTION $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion\|IconeMotion\|IconeCamadas\|org.athena.motions' | tail -n 5 | tr '\n' ' ' | cut -c1-900)"
