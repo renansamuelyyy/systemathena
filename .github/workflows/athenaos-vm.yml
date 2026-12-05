@@ -48,7 +48,7 @@ jobs:
         run: |
           sudo docker run --rm --device /dev/kvm -v "$PWD:/w" -w /w debian:trixie bash -c '
             apt-get update -q >/dev/null
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 python3 xvfb tigervnc-viewer ffmpeg >/dev/null
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 python3 ffmpeg >/dev/null
             V=.vm OUT=resultados athenaos/vm/rodar.sh
           '
           sudo chown -R "$(id -u):$(id -g)" resultados

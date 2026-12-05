@@ -55,26 +55,17 @@ s.close()
 P
 }
 
-# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), um visor VNC abre a tela da máquina virtual numa tela
-# virtual do X e o ffmpeg grava essa tela a 30 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
+# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), um cliente VNC mínimo (gravar_vnc.py) lê a tela da
+# máquina virtual e o ffmpeg grava a 30 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
 GRAVANDO=""; GRAVOU=""
 gravar_inicio(){
-  command -v ffmpeg >/dev/null && command -v Xvfb >/dev/null || { echo "vídeo: ffmpeg/Xvfb ausentes"; GRAVOU=sim; return; }
-  Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 & XVFB=$!
-  sleep 1
-  # tela cheia: sem barras de rolagem nem borda, a tela da máquina virtual ocupa a tela virtual inteira
-  DISPLAY=:99 xtigervncviewer -FullScreen=1 -FullScreenMode=Current -DotWhenNoCursor=0 -RemoteResize=0 -AutoSelect=0 \
-    -PreferredEncoding=raw 127.0.0.1:0 > "$OUT/vnc.log" 2>&1 & VISOR=$!
-  sleep 3
-  ffmpeg -loglevel error -y -f x11grab -video_size 1920x1080 -i :99 -frames:v 1 "$OUT/video-conferencia.png" 2>/dev/null
-  ffmpeg -loglevel error -y -f x11grab -draw_mouse 0 -framerate 30 -video_size 1920x1080 -i :99 \
-    -c:v libx264 -preset ultrafast -crf 14 "$OUT/video-bruto.mkv" < /dev/null > "$OUT/ffmpeg.log" 2>&1 & GRAVANDO=$!
+  command -v ffmpeg >/dev/null || { echo "vídeo: ffmpeg ausente"; GRAVOU=sim; return; }
+  python3 "$(dirname "$0")/gravar_vnc.py" 127.0.0.1 5900 "$OUT/video-bruto.mkv" > "$OUT/gravar.log" 2>&1 & GRAVANDO=$!
   echo "vídeo: gravando"
 }
 gravar_fim(){
-  [ -n "$GRAVANDO" ] && { kill -INT $GRAVANDO; wait $GRAVANDO 2>/dev/null; }
-  kill ${VISOR:-} ${XVFB:-} 2>/dev/null
-  GRAVANDO=""; GRAVOU=sim; echo "vídeo: fim"
+  [ -n "$GRAVANDO" ] && { kill -TERM $GRAVANDO; wait $GRAVANDO 2>/dev/null; }
+  GRAVANDO=""; GRAVOU=sim; echo "vídeo: fim"; cat "$OUT/gravar.log"
 }
 
 T0=$(date +%s); feitas=""; acoes=""
