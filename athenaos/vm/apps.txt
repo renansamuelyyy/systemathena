@@ -5,6 +5,7 @@ gwenview
 haruna
 merkuro
 knotes
+marknote
 kcalc
 plasma-discover
 plasma-systemmonitor

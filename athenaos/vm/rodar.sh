@@ -62,9 +62,11 @@ gravar_inicio(){
   command -v ffmpeg >/dev/null && command -v Xvfb >/dev/null || { echo "vídeo: ffmpeg/Xvfb ausentes"; GRAVOU=sim; return; }
   Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp >/dev/null 2>&1 & XVFB=$!
   sleep 1
-  DISPLAY=:99 xtigervncviewer -geometry 1920x1080+0+0 -DotWhenNoCursor=0 -RemoteResize=0 -AutoSelect=0 -PreferredEncoding=raw \
-    127.0.0.1:0 > "$OUT/vnc.log" 2>&1 & VISOR=$!
-  sleep 2
+  # tela cheia: sem barras de rolagem nem borda, a tela da máquina virtual ocupa a tela virtual inteira
+  DISPLAY=:99 xtigervncviewer -FullScreen=1 -FullScreenMode=Current -DotWhenNoCursor=0 -RemoteResize=0 -AutoSelect=0 \
+    -PreferredEncoding=raw 127.0.0.1:0 > "$OUT/vnc.log" 2>&1 & VISOR=$!
+  sleep 3
+  ffmpeg -loglevel error -y -f x11grab -video_size 1920x1080 -i :99 -frames:v 1 "$OUT/video-conferencia.png" 2>/dev/null
   ffmpeg -loglevel error -y -f x11grab -draw_mouse 0 -framerate 30 -video_size 1920x1080 -i :99 \
     -c:v libx264 -preset ultrafast -crf 14 "$OUT/video-bruto.mkv" < /dev/null > "$OUT/ffmpeg.log" 2>&1 & GRAVANDO=$!
   echo "vídeo: gravando"

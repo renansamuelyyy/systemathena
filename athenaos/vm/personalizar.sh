@@ -61,11 +61,13 @@ for f in "$R"/etc/xdg/autostart/*.desktop; do
   [ -e "$f" ] || continue
   case "$(basename "$f")" in
     *discover*|*merkuro*|*kalendarac*|*knotes*|*akonadi*|*elisa*|*kdeconnect*)
-      b=/etc/xdg/autostart/$(basename "$f")
-      chroot "$R" dpkg-divert --quiet --local --rename --divert "$b.athena-desligado" --add "$b"
+      b=/etc/xdg/autostart/$(basename "$f"); mkdir -p "$R/usr/share/athena/inicio-desligado"
+      chroot "$R" dpkg-divert --quiet --local --rename --divert "/usr/share/athena/inicio-desligado/$(basename "$f")" --add "$b"
       echo "início automático desligado: $b" ;;
   esac
 done
+# sem tela de carregamento do KDE também na configuração do usuário (o tema do Plasma pode escrever a dele)
+mkdir -p "$R/home/athena/.config"; printf '[KSplash]\nEngine=none\nTheme=None\n' > "$R/home/athena/.config/ksplashrc"
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
 # nomes da Athena para os apps (e de novo depois de cada apt)
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"

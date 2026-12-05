@@ -31,7 +31,7 @@ Window {
         Component.onCompleted: menuApps.recarregar()
     }
     readonly property var ordemAthena: ["org.kde.dolphin", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
-        "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.kcalc", "org.kde.konsole", "org.kde.discover",
+        "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole", "org.kde.discover",
         "org.kde.plasma-systemmonitor", "systemsettings", "discord", "torbrowser"]
     property var lista: []
     function semAcento(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }

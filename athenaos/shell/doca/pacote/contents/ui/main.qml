@@ -24,7 +24,7 @@ PlasmoidItem {
     readonly property var motions: ({
         "org.kde.dolphin": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes",
         "athena-downloads": "downloads", "athena-lixeira": "lixeira", "org.kde.elisa": "musica", "org.kde.gwenview": "fotos",
-        "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.kcalc": "calculadora",
+        "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.marknote": "notas", "org.kde.kcalc": "calculadora",
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
     })
     property bool animacoes: true
