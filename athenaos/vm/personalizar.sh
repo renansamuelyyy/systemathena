@@ -78,6 +78,12 @@ cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
 printf 'QT_LOGGING_RULES=kwin_scripting.debug=true\nQSG_INFO=1\n' > "$H/.config/environment.d/athena-teste.conf"   # QSG_INFO: tipo de linha de desenho do Qt
 
+# prioridade de processador: a tela (KWin, Plasma) vem antes dos apps quando o processador está cheio, como
+# quando um app está abrindo — as animações não travam esperando o app. Só vale quando há disputa.
+mkdir -p "$R/etc/systemd/user/session.slice.d" "$R/etc/systemd/user/app.slice.d"
+printf '[Slice]\nCPUWeight=1000\nIOWeight=1000\n' > "$R/etc/systemd/user/session.slice.d/athena.conf"
+printf '[Slice]\nCPUWeight=100\nIOWeight=100\n' > "$R/etc/systemd/user/app.slice.d/athena.conf"
+
 # ── enxugar: nada rodando por trás sem função (regra 9) ──
 # relatório de travamentos e filtro de áudio sem uso
 chroot "$R" systemctl --global mask drkonqi-coredump-pickup.service >/dev/null 2>&1 || true

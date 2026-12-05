@@ -39,7 +39,8 @@ def captura():
 
 L, A, atual = captura()
 trava = threading.Lock(); capturas = [0]
-ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{L}x{A}",
+os.nice(10)                                   # a gravação nunca disputa processador com a máquina virtual
+ff = subprocess.Popen(["nice", "-n", "19", "ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{L}x{A}",
                        "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "14", saida],
                       stdin=subprocess.PIPE)
 
@@ -60,10 +61,15 @@ def entregar():
 
 th = threading.Thread(target=entregar, daemon=True); th.start()
 try:
+    prox = time.monotonic()
     while not parar.is_set():
         _, _, img = captura()
         with trava: atual = img
         capturas[0] += 1
+        prox += 1 / FPS                            # no máximo 60 imagens por segundo (não pesa à toa)
+        espera = prox - time.monotonic()
+        if espera > 0: time.sleep(espera)
+        else: prox = time.monotonic()
 finally:
     parar.set(); th.join(timeout=5)
     try: ff.stdin.close()
