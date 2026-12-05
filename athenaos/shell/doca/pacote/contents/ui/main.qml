@@ -19,6 +19,22 @@ PlasmoidItem {
 
     readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
 
+    // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
+    // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
+    Connections {
+        target: Plasmoid
+        function onActivated() {
+            if (!carregaApps.active) carregaApps.active = true      // ao carregar, ele já abre
+            else if (carregaApps.item) carregaApps.item.alternar()
+        }
+    }
+    Loader {
+        id: carregaApps
+        active: false
+        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc } }
+        onLoaded: item.alternar()
+    }
+
     TaskManager.TasksModel {
         id: tarefas
         groupMode: TaskManager.TasksModel.GroupApplications
@@ -208,7 +224,10 @@ PlasmoidItem {
                                 const i = tarefas.makeModelIndex(item.index)
                                 if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
                                 else if (m.button === Qt.RightButton) menu.abrir(item)
-                                else tarefas.requestActivate(i)
+                                else {
+                                    tarefas.requestActivate(i)
+                                    if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
+                                }
                             }
                         }
                     }

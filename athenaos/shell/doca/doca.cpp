@@ -5,19 +5,28 @@
     SPDX-FileCopyrightText: 2026 Athena OS
     SPDX-License-Identifier: GPL-2.0-or-later
 */
+#include <KConfigGroup>
 #include <KDesktopFile>
 #include <KPluginFactory>
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
 #include <Plasma/Applet>
+#include <Plasma/Containment>
+#include <Plasma/Corona>
+#include <QDir>
 #include <QIcon>
+#include <QImage>
+#include <QPainter>
+#include <QtMath>
 #include <QPainterPath>
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegion>
+#include <QFileInfo>
 #include <QStandardPaths>
+#include <QUrl>
 
 namespace
 {
@@ -48,6 +57,87 @@ public:
         if (p.size() != alvo) p = p.scaled(alvo, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (size) *size = p.size();
         return p;
+    }
+};
+
+// Fundo do menu de apps, como no desenho: o papel de parede "cover" numa caixa 80 px maior que a tela
+// em cada lado, ampliado 1,06×, com blur(46px) e saturate(1.5). O desfoque é feito em 1/8 da resolução
+// (desvio de 46/8 px) e ampliado de volta: o mesmo resultado visual, em poucos milissegundos.
+class FundoApps : public QQuickImageProvider
+{
+public:
+    FundoApps() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &id, QSize *size, const QSize &) override
+    {
+        // id: "<largura>x<altura>/<caminho do arquivo>"
+        const int barra = id.indexOf(QLatin1Char('/'));
+        const QStringList wh = id.left(barra).split(QLatin1Char('x'));
+        const QString arq = id.mid(barra);
+        const int W = wh.value(0).toInt(), H = wh.value(1).toInt();
+        QImage org(arq);
+        if (org.isNull() || W <= 0 || H <= 0) return {};
+        const int k = 8;
+        const double cx = (W + 160) * 1.06, cy = (H + 160) * 1.06;          // caixa ampliada
+        const double esc = qMax(cx / org.width(), cy / org.height());          // background-size: cover
+        const int w = qCeil(W / double(k)) + 2 * 24, h = qCeil(H / double(k)) + 2 * 24;   // tela + margem para o desfoque
+        QImage pq(w, h, QImage::Format_RGB32);
+        {
+            QPainter p(&pq);
+            p.setRenderHint(QPainter::SmoothPixmapTransform);
+            // centro da imagem no centro da tela
+            const double s = esc / k;
+            const QSizeF tam(org.width() * s, org.height() * s);
+            p.drawImage(QRectF(QPointF(w / 2.0 - tam.width() / 2, h / 2.0 - tam.height() / 2), tam), org);
+        }
+        borrar(pq, 46.0 / k);
+        saturar(pq, 1.5);
+        QImage tela = pq.copy(24, 24, w - 48, h - 48).scaled(W, H, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        if (size) *size = tela.size();
+        return tela;
+    }
+
+private:
+    static void borrar(QImage &img, double sigma)
+    {
+        const int r = qCeil(sigma * 3);
+        QList<double> nucleo(2 * r + 1);
+        double soma = 0;
+        for (int i = -r; i <= r; ++i) soma += nucleo[i + r] = qExp(-(i * i) / (2 * sigma * sigma));
+        for (double &v : nucleo) v /= soma;
+        const int w = img.width(), h = img.height();
+        QImage tmp(img.size(), QImage::Format_RGB32);
+        auto passo = [&](const QImage &de, QImage &para, bool horizontal) {
+            for (int y = 0; y < h; ++y) {
+                QRgb *dst = reinterpret_cast<QRgb *>(para.scanLine(y));
+                for (int x = 0; x < w; ++x) {
+                    double rr = 0, gg = 0, bb = 0;
+                    for (int i = -r; i <= r; ++i) {
+                        const int xx = horizontal ? qBound(0, x + i, w - 1) : x, yy = horizontal ? y : qBound(0, y + i, h - 1);
+                        const QRgb c = reinterpret_cast<const QRgb *>(de.constScanLine(yy))[xx];
+                        const double n = nucleo[i + r];
+                        rr += qRed(c) * n; gg += qGreen(c) * n; bb += qBlue(c) * n;
+                    }
+                    dst[x] = qRgb(qRound(rr), qRound(gg), qRound(bb));
+                }
+            }
+        };
+        passo(img, tmp, true);
+        passo(tmp, img, false);
+    }
+    // saturate() do CSS (matriz de luminância Rec. 709, a mesma do filtro do navegador)
+    static void saturar(QImage &img, double s)
+    {
+        const double a = 0.2126, b = 0.7152, c = 0.0722;
+        for (int y = 0; y < img.height(); ++y) {
+            QRgb *l = reinterpret_cast<QRgb *>(img.scanLine(y));
+            for (int x = 0; x < img.width(); ++x) {
+                const double R = qRed(l[x]), G = qGreen(l[x]), B = qBlue(l[x]);
+                const double r2 = (a + (1 - a) * s) * R + (b - b * s) * G + (c - c * s) * B;
+                const double g2 = (a - a * s) * R + (b + (1 - b) * s) * G + (c - c * s) * B;
+                const double b2 = (a - a * s) * R + (b - b * s) * G + (c + (1 - c) * s) * B;
+                l[x] = qRgb(qBound(0, qRound(r2), 255), qBound(0, qRound(g2), 255), qBound(0, qRound(b2), 255));
+            }
+        }
     }
 };
 
@@ -82,13 +172,58 @@ public:
     Q_INVOKABLE void preparar(QQuickWindow *w, int reserva)
     {
         if (!w) return;
-        if (auto *e = qmlEngine(w); e && !e->imageProvider(QStringLiteral("athena-app"))) e->addImageProvider(QStringLiteral("athena-app"), new IconeApp);
+        if (auto *e = qmlEngine(w); e && !e->imageProvider(QStringLiteral("athena-app"))) {
+            e->addImageProvider(QStringLiteral("athena-app"), new IconeApp);
+            e->addImageProvider(QStringLiteral("athena-fundo"), new FundoApps);
+        }
         auto *c = LayerShellQt::Window::get(w);
         c->setLayer(LayerShellQt::Window::LayerTop);
         c->setAnchors(LayerShellQt::Window::AnchorBottom);
         c->setExclusiveZone(reserva);
         c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
         c->setScope(QStringLiteral("athena-doca"));
+    }
+
+    // menu de apps: tela inteira, por cima da barra, recebe o teclado (para a busca)
+    Q_INVOKABLE void prepararApps(QQuickWindow *w)
+    {
+        if (!w) return;
+        auto *c = LayerShellQt::Window::get(w);
+        c->setLayer(LayerShellQt::Window::LayerTop);
+        c->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorBottom
+                                                    | LayerShellQt::Window::AnchorLeft | LayerShellQt::Window::AnchorRight));
+        c->setExclusiveZone(-1);
+        c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
+        c->setScope(QStringLiteral("athena-apps"));
+    }
+
+    // a doca fica por cima do menu de apps enquanto ele está aberto (como no desenho)
+    Q_INVOKABLE void doca_porCima(QQuickWindow *w, bool sim)
+    {
+        if (w) LayerShellQt::Window::get(w)->setLayer(sim ? LayerShellQt::Window::LayerOverlay : LayerShellQt::Window::LayerTop);
+    }
+
+    // papel de parede atual da área de trabalho (arquivo da versão clara ou escura), lido da memória do plasmashell
+    Q_INVOKABLE QString papelDeParede(bool escuro) const
+    {
+        QString img;
+        if (containment() && containment()->corona()) {
+            const auto conts = containment()->corona()->containments();
+            for (Plasma::Containment *c : conts) {
+                if (c->containmentType() != Plasma::Containment::Desktop || c->wallpaperPlugin() != QLatin1String("org.kde.image")) continue;
+                img = c->config().group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image");
+                if (!img.isEmpty()) break;
+            }
+        }
+        if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
+        if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaFloresta/");
+        if (QFileInfo(img).isDir()) {
+            // pacote de papel de parede: a maior imagem da pasta certa
+            QDir d(img + (escuro && QDir(img + QStringLiteral("/contents/images_dark")).exists() ? QStringLiteral("/contents/images_dark") : QStringLiteral("/contents/images")));
+            const auto lista = d.entryInfoList(QDir::Files, QDir::Size);
+            return lista.isEmpty() ? QString() : lista.first().absoluteFilePath();
+        }
+        return img;
     }
 
     // só a caixa da doca recebe clique, desfoque e saturação (blur 24 px + saturate 1.8 do desenho);

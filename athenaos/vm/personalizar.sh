@@ -56,6 +56,10 @@ cp -a "${TEMA_RAIZ:-/w/.vm/tema-raiz}"/. "$R"/
 
 # medição
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
+# nomes da Athena para os apps (e de novo depois de cada apt)
+install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"
+echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-nomes ] && /usr/libexec/athena/athena-nomes || true"; };' > "$R/etc/apt/apt.conf.d/90athena-nomes"
+chroot "$R" /usr/libexec/athena/athena-nomes
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"
 cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)

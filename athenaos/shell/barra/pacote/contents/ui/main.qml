@@ -97,7 +97,12 @@ PlasmoidItem {
                 Item {
                     width: 18; height: 18
                     anchors.verticalCenter: parent.verticalCenter
-                    Accessible.name: "Athena"
+                    Accessible.name: "Apps"
+                    // a esfera abre o menu de apps (o mesmo da tecla Meta)
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -6
+                        onClicked: rodar.connectSource("busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu")
+                    }
                     Repeater {
                         model: [[93.9,573.2,44.8],[903.3,372.9,44.8],[191.0,746.6,52.9],[892.0,573.2,59.1],[349.1,172.5,62.5],[370.6,846.7,67.1],[611.3,172.5,70.0],[775.3,746.6,70.4],[584.5,846.7,73.1],[206.1,385.1,75.9],[730.4,385.1,89.7],[325.2,597.6,95.0],[456.5,350.9,98.0],[587.4,597.6,101.4]]
                         Rectangle {

@@ -1,0 +1,295 @@
+import QtQuick
+import QtQuick.Effects
+import org.kde.plasma.plasmoid
+import org.kde.plasma.private.kicker as Kicker
+import org.kde.kirigami as Kirigami
+
+// Menu de apps em tela cheia (desenho "Menu de apps"): fundo = papel de parede com blur(46px) saturate(1.5)
+// e véu; busca no topo; grade de 7 colunas × 150 px, ícones 96 px, linhas a cada 162 px; pontos das páginas.
+Window {
+    id: menuApps
+    visible: false
+    transientParent: null
+    color: "transparent"
+    flags: Qt.FramelessWindowHint
+
+    required property var doca          // janela da doca (fica por cima enquanto o menu está aberto)
+    required property bool esc
+    property bool aberto: false
+    property int pagina: 0
+    property int selecionado: -1        // navegação pelo teclado
+
+    // ── apps instalados (os mesmos do menu do KDE), na ordem da Athena e depois em ordem alfabética ──
+    Kicker.AppsModel {
+        id: todos
+        flat: true
+        sorted: true
+        showSeparators: false
+        showTopLevelItems: true
+        appletInterface: Plasmoid
+        onCountChanged: menuApps.recarregar()
+        Component.onCompleted: menuApps.recarregar()
+    }
+    readonly property var ordemAthena: ["org.kde.dolphin", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
+        "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.kcalc", "org.kde.konsole", "org.kde.discover",
+        "org.kde.plasma-systemmonitor", "systemsettings", "discord", "torbrowser"]
+    property var lista: []
+    function semAcento(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }
+    function recarregar() {
+        let l = []
+        for (let i = 0; i < todos.count; i++) {
+            const ix = todos.index(i, 0)
+            let id = String(todos.data(ix, Qt.UserRole + 3) || "")          // FavoriteIdRole: "org.kde.dolphin.desktop"
+            id = id.replace(/^applications:/, "").replace(/\.desktop$/, "")
+            if (id === "athena-downloads" || id === "athena-lixeira") continue
+            l.push({ linha: i, id: id, nome: String(todos.data(ix, Qt.DisplayRole) || ""), desc: String(todos.data(ix, Qt.UserRole + 1) || "") })
+        }
+        l.sort((a, b) => {
+            const pa = ordemAthena.indexOf(a.id), pb = ordemAthena.indexOf(b.id)
+            if (pa >= 0 || pb >= 0) return (pa < 0 ? 999 : pa) - (pb < 0 ? 999 : pb)
+            return a.nome.localeCompare(b.nome, "pt-BR")
+        })
+        lista = l
+    }
+    readonly property var filtrados: {
+        const q = semAcento(busca.text.trim())
+        if (!q) return lista
+        return lista.filter(a => semAcento(a.nome).includes(q) || semAcento(a.desc).includes(q) || semAcento(a.id).includes(q))
+    }
+
+    // ── medidas (desenho a 1920 × 1080; outras telas mantêm as proporções) ──
+    readonly property int colunas: Math.max(3, Math.min(7, Math.floor((width - 200) / 150)))
+    readonly property int topoGrade: Math.round(height * 300 / 1080)
+    readonly property int yPontos: height - 145
+    readonly property int linhas: Math.max(1, Math.floor((yPontos - 20 - topoGrade + 40) / 162))
+    readonly property int porPagina: colunas * linhas
+    readonly property int paginas: Math.max(1, Math.ceil(filtrados.length / porPagina))
+
+    function abrir() {
+        recarregar()
+        busca.text = ""
+        pagina = 0
+        selecionado = -1
+        Plasmoid.prepararApps(menuApps)
+        Plasmoid.doca_porCima(doca, true)
+        fundo.source = "image://athena-fundo/" + Screen.width + "x" + Screen.height + Plasmoid.papelDeParede(esc)
+        visible = true
+        aberto = true
+        busca.forceActiveFocus()
+    }
+    function fechar() {
+        if (!aberto) return
+        aberto = false
+        saida.start()
+    }
+    function alternar() { aberto ? fechar() : abrir() }
+    function iniciar(a) {
+        if (!a) return
+        todos.trigger(a.linha, "", null)
+        fechar()
+    }
+
+    // abrir: aparece em 200 ms (opacidade) e a grade assenta de 1,06× para 1× — tudo pela placa de vídeo
+    Item {
+        id: conteudo
+        anchors.fill: parent
+        opacity: menuApps.aberto ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        SequentialAnimation {
+            id: saida
+            PauseAnimation { duration: 200 }
+            ScriptAction { script: { menuApps.visible = false; Plasmoid.doca_porCima(menuApps.doca, false) } }
+        }
+
+        Image {
+            id: fundo
+            anchors.fill: parent
+            fillMode: Image.Stretch
+            cache: true
+            asynchronous: false
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: menuApps.esc ? Qt.rgba(6 / 255, 8 / 255, 14 / 255, 0.4) : Qt.rgba(20 / 255, 24 / 255, 44 / 255, 0.34)
+        }
+        // clicar fora dos ícones fecha
+        MouseArea {
+            anchors.fill: parent
+            onClicked: menuApps.fechar()
+            onWheel: (w) => {
+                if (Math.abs(w.angleDelta.y) + Math.abs(w.angleDelta.x) < 60) return
+                const d = (w.angleDelta.y || -w.angleDelta.x) < 0 ? 1 : -1
+                menuApps.pagina = Math.max(0, Math.min(menuApps.paginas - 1, menuApps.pagina + d))
+            }
+        }
+
+        // busca: 280 × 32, raio 16, fundo branco .16, contorno .5 px branco .35, texto 13 px
+        Rectangle {
+            id: caixaBusca
+            x: Math.round((parent.width - width) / 2)
+            y: 38
+            width: 280; height: 32; radius: 16
+            color: Qt.rgba(1, 1, 1, 0.16)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.175)
+            Item {
+                x: 12; width: 14; height: 14
+                anchors.verticalCenter: parent.verticalCenter
+                Canvas {
+                    anchors.fill: parent
+                    onPaint: {
+                        const c = getContext("2d"); const k = 14 / 24
+                        c.reset(); c.scale(k, k); c.strokeStyle = "rgba(255,255,255,0.75)"; c.lineCap = "round"
+                        c.lineWidth = 2; c.beginPath(); c.arc(10.5, 10.5, 6.5, 0, 2 * Math.PI); c.stroke()
+                        c.lineWidth = 2.2; c.beginPath(); c.moveTo(15.5, 15.5); c.lineTo(20.5, 20.5); c.stroke()
+                    }
+                }
+            }
+            TextInput {
+                id: busca
+                x: 34; width: parent.width - 46
+                anchors.verticalCenter: parent.verticalCenter
+                color: "white"
+                selectionColor: Qt.rgba(1, 1, 1, 0.3)
+                font.family: "Inter"; font.pixelSize: 13
+                clip: true
+                onTextChanged: { menuApps.pagina = 0; menuApps.selecionado = text ? 0 : -1 }
+                Text {
+                    visible: !busca.text
+                    text: "Buscar apps"
+                    color: Qt.rgba(1, 1, 1, 0.75)
+                    font: busca.font
+                }
+                Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
+                Keys.onReturnPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
+                Keys.onEnterPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
+                Keys.onPressed: (e) => {
+                    const n = menuApps.filtrados.length
+                    let s = menuApps.selecionado
+                    if (e.key === Qt.Key_Right && (!busca.text || busca.cursorPosition === busca.text.length)) s = Math.min(n - 1, s + 1)
+                    else if (e.key === Qt.Key_Left && (!busca.text || busca.cursorPosition === 0)) s = Math.max(0, s - 1)
+                    else if (e.key === Qt.Key_Down) s = Math.min(n - 1, s < 0 ? 0 : s + menuApps.colunas)
+                    else if (e.key === Qt.Key_Up) s = Math.max(0, s - menuApps.colunas)
+                    else if (e.key === Qt.Key_PageDown) { menuApps.pagina = Math.min(menuApps.paginas - 1, menuApps.pagina + 1); e.accepted = true; return }
+                    else if (e.key === Qt.Key_PageUp) { menuApps.pagina = Math.max(0, menuApps.pagina - 1); e.accepted = true; return }
+                    else return
+                    e.accepted = true
+                    menuApps.selecionado = s
+                    menuApps.pagina = Math.floor(Math.max(0, s) / menuApps.porPagina)
+                }
+            }
+        }
+
+        // ── páginas ──
+        Item {
+            id: paginasArea
+            x: 0; y: menuApps.topoGrade
+            width: parent.width; height: menuApps.linhas * 162
+            scale: menuApps.aberto ? 1 : 1.06
+            Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+            Row {
+                id: trilho
+                x: -menuApps.pagina * paginasArea.width
+                Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                Repeater {
+                    model: menuApps.paginas
+                    delegate: Item {
+                        id: pag
+                        required property int index
+                        width: paginasArea.width; height: paginasArea.height
+                        readonly property var itens: menuApps.filtrados.slice(index * menuApps.porPagina, (index + 1) * menuApps.porPagina)
+                        readonly property int x0: Math.round((width - menuApps.colunas * 150) / 2)
+
+                        // ícones (sombra do desenho: drop-shadow 0 8px 14px rgba(0,0,0,.28)), numa camada só
+                        Item {
+                            anchors.fill: parent
+                            layer.enabled: menuApps.visible
+                            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, 0.28); shadowVerticalOffset: 8; blurMax: 28; shadowBlur: 1.0 }
+                            Repeater {
+                                model: pag.itens
+                                delegate: Image {
+                                    required property var modelData
+                                    required property int index
+                                    x: pag.x0 + (index % menuApps.colunas) * 150 + 27
+                                    y: Math.floor(index / menuApps.colunas) * 162
+                                    width: 96; height: 96
+                                    source: "image://athena-app/" + modelData.id
+                                    sourceSize: Qt.size(96 * Screen.devicePixelRatio, 96 * Screen.devicePixelRatio)
+                                    smooth: true
+                                }
+                            }
+                        }
+                        // nomes (13 px, peso 500, branco; sombra 0 1px 3px rgba(0,0,0,.45))
+                        Item {
+                            anchors.fill: parent
+                            layer.enabled: menuApps.visible
+                            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, 0.45); shadowVerticalOffset: 1; blurMax: 6; shadowBlur: 1.0 }
+                            Repeater {
+                                model: pag.itens
+                                delegate: Text {
+                                    required property var modelData
+                                    required property int index
+                                    x: pag.x0 + (index % menuApps.colunas) * 150
+                                    y: Math.floor(index / menuApps.colunas) * 162 + 96 + 10
+                                    width: 150
+                                    horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
+                                    text: modelData.nome
+                                    color: "white"
+                                    font.family: "Inter"; font.pixelSize: 13; font.weight: 500
+                                }
+                            }
+                        }
+                        // clique, mouse por cima e seleção do teclado
+                        Repeater {
+                            model: pag.itens
+                            delegate: MouseArea {
+                                id: celula
+                                required property var modelData
+                                required property int index
+                                readonly property int global: pag.index * menuApps.porPagina + index
+                                x: pag.x0 + (index % menuApps.colunas) * 150 + 15
+                                y: Math.floor(index / menuApps.colunas) * 162 - 8
+                                width: 120; height: 140
+                                hoverEnabled: true
+                                onClicked: menuApps.iniciar(modelData)
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 22
+                                    color: Qt.rgba(1, 1, 1, celula.pressed ? 0.22 : 0.14)
+                                    visible: celula.pressed || menuApps.selecionado === celula.global
+                                    z: -1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // pontos das páginas: 7 px, 9 px entre eles
+        Row {
+            x: Math.round((parent.width - width) / 2)
+            y: menuApps.yPontos
+            spacing: 9
+            visible: menuApps.paginas > 1
+            Repeater {
+                model: menuApps.paginas
+                delegate: Rectangle {
+                    required property int index
+                    width: 7; height: 7; radius: 3.5
+                    color: index === menuApps.pagina ? "white" : Qt.rgba(1, 1, 1, 0.4)
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: menuApps.pagina = parent.index }
+                }
+            }
+        }
+
+        Text {
+            visible: busca.text && menuApps.filtrados.length === 0
+            anchors.centerIn: parent
+            text: "Nenhum app encontrado"
+            color: Qt.rgba(1, 1, 1, 0.75)
+            font.family: "Inter"; font.pixelSize: 15; font.weight: 500
+        }
+    }
+}

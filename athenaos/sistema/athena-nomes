@@ -1,0 +1,37 @@
+#!/bin/sh
+# Nomes da Athena para os apps (como no desenho): "Arquivos" em vez de "Dolphin", "Terminal" em vez de "Konsole"...
+# Usa a regra normal do XDG: um .desktop em /usr/local/share/applications vale mais que o de /usr/share/applications.
+# Roda de novo depois de cada instalação/atualização do apt (gancho em /etc/apt/apt.conf.d/), para nunca ficar desatualizado.
+set -u
+ORIG=/usr/share/applications
+DEST=/usr/local/share/applications
+mkdir -p "$DEST"
+while IFS='|' read -r id nome; do
+  [ -n "$id" ] || continue
+  if [ -f "$ORIG/$id.desktop" ]; then
+    # troca o Name= (e o Name[pt_BR]=) só do grupo principal; o resto (Exec, ícone, ações) fica igual ao original
+    awk -v n="$nome" '
+      /^\[/ { principal = ($0 == "[Desktop Entry]") }
+      principal && /^Name(\[pt_BR\]|\[pt\])?=/ { if (!feito) { print "Name=" n; print "Name[pt_BR]=" n; feito = 1 } ; next }
+      { print }
+    ' "$ORIG/$id.desktop" > "$DEST/$id.desktop.novo" && mv "$DEST/$id.desktop.novo" "$DEST/$id.desktop"
+  else
+    rm -f "$DEST/$id.desktop"
+  fi
+done <<'LISTA'
+org.kde.dolphin|Arquivos
+org.kde.konsole|Terminal
+systemsettings|Configurações
+org.kde.discover|Loja
+org.kde.plasma-systemmonitor|Monitor
+org.kde.elisa|Música
+org.kde.gwenview|Fotos
+org.kde.haruna|Vídeos
+org.kde.kcalc|Calculadora
+org.kde.knotes|Notas
+org.kde.merkuro.calendar|Calendário
+org.kde.falkon|Navegador
+firefox-esr|Firefox
+LISTA
+command -v update-desktop-database >/dev/null && update-desktop-database -q "$DEST" 2>/dev/null
+exit 0

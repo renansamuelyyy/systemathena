@@ -153,6 +153,15 @@ mkdir -p "$DESK/Projetos" "$DESK/Faculdade" "$DOCS/Projetos" "$DOCS/Faculdade" "
 for f in "Relatório final.pdf" "Orçamento.ods" "Anotações.odt" "Trilha.mp3" "Currículo.pdf" "Contrato.pdf" "Metas.ods" "Ideias.odt" "Apresentação.odp" "Projeto.zip" "script.py"; do : > "$DOCS/$f"; done
 sleep 3
 foto 28-claro-area-de-trabalho-pastas 2
+# menu de apps: clica na esfera, digita "ter", Enter abre o Terminal
+t0=$(date +%s%N); toque 107 24 15 3
+foto 31-claro-menu-de-apps 2
+tecla 110 t 0; tecla 111 e 0; tecla 112 r 0
+sleep 2
+foto 32-claro-menu-de-apps-busca 2
+tecla 109 ret 3
+foto 33-claro-menu-de-apps-abriu 2
+pkill -x konsole; sleep 1
 dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
 foto 29-claro-arquivos-documentos 2
 dolphin "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 4
