@@ -3,8 +3,8 @@
 já no tamanho exato em que aparecem na doca, numa folha por ícone e por tamanho.
 
 Cada quadro é montado como o tocador do pacote monta (ícone do pacote + o quadro do atlas por cima; no
-Calendário e no Notas o quadro é o ícone inteiro), encaixado no quadrado do nosso ícone (a mesma forma
-ocupa o mesmo lugar) e reduzido com filtro de área, em alfa pré-multiplicado (sem borda escura).
+Calendário e no Notas o quadro é o ícone inteiro), sem a borda escura da exportação do pacote (sem_borda),
+encaixado no quadrado do nosso ícone e reduzido com filtro de área; a forma (transparência) é a do nosso ícone.
 Quadros separados por 2 px vazios, para a redução da placa de vídeo nunca puxar o vizinho.
 
 uso: flipbook.py <pasta-do-pacote> <pasta-dos-nossos-ícones-png> <saída> <tamanho>...
@@ -41,13 +41,36 @@ def encaixe(icone_pacote, nosso):
     return esc, cxp - esc * cxn / n, cyp - esc * cyn / n
 
 
+def _borrar(x, r=3, sigma=1.2):
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
+    pad = np.pad(x, [(r, r), (r, r)] + [(0, 0)] * (x.ndim - 2), mode="edge")
+    out = sum(k[i] * pad[i:i + x.shape[0]] for i in range(2 * r + 1))
+    return sum(k[i] * out[:, i:i + x.shape[1]] for i in range(2 * r + 1))
+
+
+def sem_borda(img):
+    """Tira a borda escura dos quadros do pacote: na exportação deles, os pixels semitransparentes da beirada
+    ficaram com a cor misturada com preto. Aqui a cor desses pixels vira a cor do próprio ícone logo ao lado
+    (a cor de dentro "escorre" para fora), e a forma passa a ser dada pela transparência do nosso ícone."""
+    a = np.asarray(img, np.float32) / 255
+    rgb = a[..., :3].copy(); w = (a[..., 3] >= 250 / 255).astype(np.float32)
+    for _ in range(6):                      # cada passada leva a cor de dentro ~2 px para fora
+        num = _borrar(rgb * w[..., None]); den = _borrar(w)
+        novo = den > 0.02
+        fora = (w < 1) & novo
+        rgb[fora] = num[fora] / den[fora, None]
+        w = np.where(novo, 1.0, w).astype(np.float32)
+    return Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+
+
 def gerar(pacote, nossos, saida, tamanhos):
     os.makedirs(saida, exist_ok=True)
     info = {}
     for k, n in CNT.items():
         atlas = Image.open(f"{pacote}/{k}/atlas.png").convert("RGBA")
         base = Image.open(f"{pacote}/{k}/icon.png").convert("RGBA")
-        esc, ox, oy = encaixe(base, Image.open(f"{nossos}/{k}.png").convert("RGBA"))
+        nosso = Image.open(f"{nossos}/{k}.png").convert("RGBA")
+        esc, ox, oy = encaixe(base, nosso)
         m = margem(k); fp = 96 - 2 * m; st = fp + 4; cols_at = 2048 // st
         quadros96 = []
         for i in range(n):
@@ -63,9 +86,11 @@ def gerar(pacote, nossos, saida, tamanhos):
             inv = (esc / G, 0, ox, 0, esc / G, oy)     # pixel do destino → pixel do quadro do pacote
             cols = int(np.ceil(np.sqrt(n))); lin = int(np.ceil(n / cols)); p = S + VAO
             folha = Image.new("RGBa", (cols * p, lin * p))
+            forma_s = nosso.getchannel("A").resize((S, S), Image.Resampling.BOX)   # a mesma forma do ícone parado
             for i, q in enumerate(quadros96):
-                g = q.convert("RGBa").transform((G, G), Image.Transform.AFFINE, inv, resample=Image.Resampling.BICUBIC)
-                folha.paste(g.resize((S, S), Image.Resampling.BOX), ((i % cols) * p, (i // cols) * p))
+                g = sem_borda(q).transform((G, G), Image.Transform.AFFINE, inv, resample=Image.Resampling.BICUBIC)
+                r = g.resize((S, S), Image.Resampling.BOX).convert("RGBA"); r.putalpha(forma_s)
+                folha.paste(r.convert("RGBa"), ((i % cols) * p, (i // cols) * p))
             folha.convert("RGBA").save(f"{saida}/{k}-{S}.png", optimize=True)
             info[k][f"c{S}"] = cols
         print(f"{k}: {n} quadros, encaixe {esc:.2f} px ({ox:+.2f}, {oy:+.2f})", flush=True)
