@@ -1,0 +1,18 @@
+{
+ "KPlugin": {
+  "Id": "org.athena.lembretes",
+  "Name": "Lembretes",
+  "Description": "Lista rápida de lembretes",
+  "Authors": [
+   {
+    "Name": "Athena OS"
+   }
+  ],
+  "License": "GPL-2.0-or-later",
+  "Version": "1.0",
+  "Icon": "view-task",
+  "Category": "Athena"
+ },
+ "KPackageStructure": "Plasma/Applet",
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

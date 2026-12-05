@@ -1,0 +1,18 @@
+{
+ "KPlugin": {
+  "Id": "org.athena.calendario",
+  "Name": "Calendário",
+  "Description": "Mês atual, com o dia de hoje marcado",
+  "Authors": [
+   {
+    "Name": "Athena OS"
+   }
+  ],
+  "License": "GPL-2.0-or-later",
+  "Version": "1.0",
+  "Icon": "office-calendar",
+  "Category": "Athena"
+ },
+ "KPackageStructure": "Plasma/Applet",
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -282,7 +282,7 @@ Window {
                 }
                 Deslizador {
                     x: 14; y: 37; width: parent.width - 28
-                    ativo: !!moduloSom.saida
+                    ativo: !!moduloSom.saida && moduloSom.saida.name !== "auto_null"
                     valor: moduloSom.saida && !moduloSom.saida.muted ? Math.min(1, moduloSom.saida.volume / Vol.PulseAudio.NormalVolume) : 0
                     icone: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z"
                     traco: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
@@ -468,7 +468,6 @@ Window {
         property string icone: ""
         property string traco: ""
         signal clicado()
-        onClicado: console.log("athena-barra: Central atalho", rotulo)
         width: grade.col; height: 76
         opacity: disponivel ? 1 : 0.55
         Column {

@@ -1,0 +1,18 @@
+{
+ "KPlugin": {
+  "Id": "org.athena.baterias",
+  "Name": "Baterias",
+  "Description": "Bateria do computador e dos aparelhos Bluetooth",
+  "Authors": [
+   {
+    "Name": "Athena OS"
+   }
+  ],
+  "License": "GPL-2.0-or-later",
+  "Version": "1.0",
+  "Icon": "battery-good",
+  "Category": "Athena"
+ },
+ "KPackageStructure": "Plasma/Applet",
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

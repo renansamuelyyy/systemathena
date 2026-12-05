@@ -9,6 +9,12 @@ for (var i = 0; i < telas.length; i++) {
     telas[i].writeConfig("alignment", 1);
     telas[i].writeConfig("arrangement", 1);
     telas[i].writeConfig("iconSize", 4);
+    // widgets do desenho: grade de 2 colunas a 24 px da esquerda e 50 px do topo, cartões de 158 px, 16 px entre eles
+    telas[i].addWidget("org.athena.calendario", 24, 50, 158, 158);
+    telas[i].addWidget("org.athena.tempo", 198, 50, 158, 158);
+    telas[i].addWidget("org.athena.lembrancas", 24, 224, 332, 158);
+    telas[i].addWidget("org.athena.baterias", 24, 398, 158, 158);
+    telas[i].addWidget("org.athena.lembretes", 198, 398, 158, 158);
 }
 var barra = new Panel;
 barra.location = "top";
