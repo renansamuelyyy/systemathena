@@ -36,7 +36,14 @@ Item {
             }
         }
         for (const c of spec.camadas) {
-            if (c.tipo === "solido" && c.forma) {
+            if (c.tipo === "solido" && c.giro) {
+                // peça que gira com borrão de movimento (o giro e o borrão são feitos no shader)
+                const nome = c.nome
+                const img = imgComp.createObject(raiz, { source: raiz.pasta + "/" + c.img })
+                const o = c.giro
+                giroComp.createObject(estagio, { source: img, centro: Qt.point(o[0] / 1024, o[1] / 1024),
+                                                 rot: Qt.binding(() => raiz._p(nome).rot || 0), gb: Qt.binding(() => raiz._p(nome).gb || 0) })
+            } else if (c.tipo === "solido" && c.forma) {
                 // luz parada, forma se mexendo: imagem fixa recortada pela forma em movimento
                 const nome = c.nome
                 const img = imgComp.createObject(raiz, { source: raiz.pasta + "/" + c.img })
@@ -126,6 +133,17 @@ Item {
             property real satur
             width: raiz.width; height: raiz.height
             fragmentShader: Qt.resolvedUrl("shaders/vidro.frag.qsb")
+        }
+    }
+    Component {
+        id: giroComp
+        ShaderEffect {
+            property var source
+            property real rot
+            property real gb
+            property point centro
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/giro.frag.qsb")
         }
     }
     Component {

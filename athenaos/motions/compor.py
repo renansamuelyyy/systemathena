@@ -96,7 +96,14 @@ def compor(pasta, params=None, res=1024, spec=None):
                 y = (np.arange(res, dtype=np.float32) + 0.5) * 1024 / res
                 g = 1 - p["gv"] * np.clip((yb - y) / (yb - ya), 0, 1)
                 base_img = base_img.copy(); base_img[..., 3] *= g[:, None]
-            if c.get("forma"):
+            if p and p.get("gb", 0) > 0.05:
+                # borrão de giro (peça girando rápido): média de cópias espalhadas no ângulo
+                N = 24; acc = 0
+                for j in range(N):
+                    pj = dict(p); pj["rot"] = p.get("rot", 0) + p["gb"] * (j / (N - 1) - 0.5)
+                    acc = acc + transformar(base_img, pj, res)
+                img = acc / N
+            elif c.get("forma"):
                 img = premult(base_img) * transformar(carregar(pasta, c["forma"], res), p, res)[..., 3:4]
             else:
                 img = transformar(base_img, p, res)

@@ -121,7 +121,7 @@ def musica():
 <circle cx="660" cy="380" r="86" fill="url(#selo)"/><circle cx="660" cy="380" r="86" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
 <circle cx="660" cy="380" r="13" fill="#1A1422"/>
 <circle cx="660" cy="380" r="226" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>''',
-             sombra="#7A0014", sombra_op=.4, sombra_y=22, sombra_b=26, nome="disco", sombra_separada=True)
+             sombra="#7A0014", sombra_op=.4, sombra_y=22, sombra_b=26, nome="disco", sombra_separada=True, giro=[660, 380])
     nota = ('<ellipse cx="330" cy="716" rx="124" ry="96" transform="rotate(-24 330 716)" fill="#fff"/>'
             '<rect x="386" y="250" width="66" height="476" rx="22" fill="#fff"/>'
             '<path d="M386 276 C386 254 402 242 424 246 C452 252 452 300 500 336 C560 382 600 430 596 512 C594 548 584 572 572 590 C580 510 548 462 496 430 C478 418 462 408 452 402 L386 396 Z" fill="#fff"/>')

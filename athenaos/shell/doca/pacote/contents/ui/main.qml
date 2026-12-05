@@ -6,6 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
+import org.athena.motions as Motions
 
 // Doca da Athena: a janela é criada aqui e presa embaixo da tela; o widget em si não ocupa espaço na barra.
 PlasmoidItem {
@@ -19,6 +20,19 @@ PlasmoidItem {
 
     readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
 
+    // motions dos ícones (peças animadas ao vivo): app → motion
+    readonly property var motions: ({
+        "org.kde.dolphin": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes",
+        "athena-downloads": "downloads", "athena-lixeira": "lixeira", "org.kde.elisa": "musica", "org.kde.gwenview": "fotos",
+        "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.kcalc": "calculadora",
+        "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
+    })
+    property bool animacoes: true
+    // apps abertos pelo menu: o motion toca no ícone da doca (assim que o ícone existir)
+    property var pendentes: ({})
+    signal tocarMotion(string appId)
+    function pedirMotion(appId) { pendentes[appId] = Date.now(); tocarMotion(appId) }
+
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
     // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
     Connections {
@@ -31,7 +45,7 @@ PlasmoidItem {
     Loader {
         id: carregaApps
         active: false
-        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc } }
+        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc; onAbriu: (id) => raiz.pedirMotion(id) } }
         onLoaded: item.alternar()
     }
 
@@ -151,12 +165,29 @@ PlasmoidItem {
                             id: icone
                             width: 54; height: 54
                             readonly property bool doTema: Plasmoid.conhecido(item.appId)
+                            readonly property string chaveMotion: raiz.motions[item.appId] || ""
                             Image {
                                 anchors.fill: parent
-                                visible: icone.doTema
-                                source: icone.doTema ? "image://athena-app/" + item.appId : ""
+                                visible: icone.doTema && icone.chaveMotion === ""
+                                source: icone.doTema && icone.chaveMotion === "" ? "image://athena-app/" + item.appId : ""
                                 sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
                                 smooth: true
+                            }
+                            Motions.IconeMotion {
+                                id: motion
+                                anchors.fill: parent
+                                visible: icone.doTema && icone.chaveMotion !== ""
+                                icone: icone.chaveMotion || "arquivos"
+                                imagemRepouso: icone.doTema && icone.chaveMotion !== "" ? "image://athena-app/" + item.appId : ""
+                                animacoes: raiz.animacoes
+                                Connections {
+                                    target: raiz
+                                    function onTocarMotion(id) { if (id === item.appId && icone.chaveMotion !== "") { delete raiz.pendentes[id]; motion.tocar() } }
+                                }
+                                Component.onCompleted: {
+                                    const p = raiz.pendentes[item.appId]
+                                    if (p && Date.now() - p < 3000 && icone.chaveMotion !== "") { delete raiz.pendentes[item.appId]; motion.tocar() }
+                                }
                             }
                             Kirigami.Icon {
                                 anchors.fill: parent
@@ -225,7 +256,8 @@ PlasmoidItem {
                                 if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
                                 else if (m.button === Qt.RightButton) menu.abrir(item)
                                 else {
-                                    tarefas.requestActivate(i)
+                                    tarefas.requestActivate(i)          // o app abre na hora...
+                                    if (!item.aberto) motion.tocar()     // ...e o motion toca junto
                                     if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
                                 }
                             }

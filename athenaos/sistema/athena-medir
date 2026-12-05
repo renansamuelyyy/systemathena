@@ -141,8 +141,13 @@ foto 25-claro-menu-trocou 2
 tecla 103 esc 2
 pkill -x konsole; sleep 1
 # doca de verdade: clica no ícone de Arquivos (1º da doca) e o app abre; o ponto aparece embaixo
-toque 104 844 1033 5
+# motion na doca: clica em Arquivos e fotografa durante o motion (o app abre junto)
+diz "ATHENA_TOQUE 104 844 1033"; sleep 0.6
+foto 26a-claro-doca-motion-arquivos 0
+sleep 0.5; foto 26b-claro-doca-motion-arquivos 0
+sleep 3
 foto 26-claro-doca-abriu-arquivos 2
+diz "ATHENA_MOTION $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion\|IconeMotion\|IconeCamadas\|org.athena.motions' | tail -n 5 | tr '\n' ' ' | cut -c1-900)"
 diz "ATHENA_DIREITO 105 844 1033"; sleep 2
 foto 27-claro-doca-menu-direito 2
 tecla 106 esc 1

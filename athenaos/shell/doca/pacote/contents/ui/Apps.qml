@@ -93,10 +93,12 @@ Window {
         saida.start()
     }
     function alternar() { aberto ? fechar() : abrir() }
+    signal abriu(string id)
     function iniciar(a) {
         if (!a) return
         const ok = a.modelo.trigger(a.linha, "", null)
         console.log("athena-apps: abrir", a.id, ok ? "ok" : "falhou")
+        if (ok) abriu(a.id)
         fechar()
     }
 
