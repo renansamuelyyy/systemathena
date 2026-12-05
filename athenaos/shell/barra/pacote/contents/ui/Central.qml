@@ -96,7 +96,7 @@ Window {
         for (let i = 0; i < bt.adapters.length; i++) bt.adapters[i].powered = ligar
     }
 
-    NotificationManager.Settings { id: avisos }
+    NotificationManager.Settings { id: avisos; live: true }
     readonly property bool naoPerturbe: {
         const ate = avisos.notificationsInhibitedUntil
         return (ate && !isNaN(ate.getTime()) && Date.now() < ate.getTime()) || avisos.notificationsInhibitedByApplication

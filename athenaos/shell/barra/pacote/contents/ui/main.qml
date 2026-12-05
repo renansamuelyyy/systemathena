@@ -77,6 +77,13 @@ PlasmoidItem {
         Timer { interval: 400; running: true; onTriggered: cheio.medir() }
         readonly property real larguraJanela: cheio.Window.window ? cheio.Window.window.width : width
 
+        // avisos (notificações do sistema): sempre ativos
+        Loader {
+            source: "Avisos.qml"
+            onLoaded: item.esc = Qt.binding(() => raiz.esc)
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Avisos não carregou")
+        }
+
         // Central: carregada só na primeira vez que abre (e fica pronta para as próximas)
         Loader {
             id: carregaCentral

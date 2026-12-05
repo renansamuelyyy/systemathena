@@ -10,6 +10,7 @@
 #include <KPluginFactory>
 #include <KSharedConfig>
 #include <KWindowEffects>
+#include <LayerShellQt/Window>
 #include <KWindowSystem>
 #include <Plasma/Applet>
 #include <QAbstractItemModel>
@@ -93,6 +94,34 @@ public:
         w->setMask(r);
         KWindowEffects::enableBlurBehind(w, true, r);
         KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, saturacao, r);
+    }
+
+    // avisos: camada do Wayland no canto de cima à direita, sem pegar o teclado
+    Q_INVOKABLE void prepararAvisos(QQuickWindow *w)
+    {
+        if (!w) return;
+        auto *c = LayerShellQt::Window::get(w);
+        c->setLayer(LayerShellQt::Window::LayerTop);
+        c->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorRight));
+        c->setExclusiveZone(-1);
+        c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+        c->setScope(QStringLiteral("athena-avisos"));
+    }
+    // vários cartões: desfoque exatamente nos cantos arredondados; clique numa área 8 px maior (botão de fechar no canto)
+    Q_INVOKABLE void formaVarias(QQuickWindow *w, const QVariantList &caixas, qreal raio)
+    {
+        if (!w) return;
+        QRegion vidro, toque;
+        for (const QVariant &v : caixas) {
+            const QRectF r = v.toRectF();
+            QPainterPath p;
+            p.addRoundedRect(r, raio, raio);
+            vidro += QRegion(p.toFillPolygon().toPolygon());
+            toque += r.adjusted(-8, -8, 8, 8).toAlignedRect();
+        }
+        w->setMask(toque.isEmpty() ? QRegion(0, 0, 1, 1) : toque);
+        KWindowEffects::enableBlurBehind(w, true, vidro);
+        KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.9, vidro);
     }
 
     // claro ↔ escuro: esquema de cores e a variante dos ícones (Vidro ou Plano); o papel de parede troca sozinho

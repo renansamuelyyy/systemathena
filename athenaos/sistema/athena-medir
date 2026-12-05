@@ -170,7 +170,12 @@ toque 114 1609 524 6
 foto 35-escuro-central-depois-do-tema 2
 toque 115 1609 524 6
 tecla 116 esc 2
-diz "ATHENA_CENTRAL $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -aiE 'Central.qml|athena-barra: Central' | tail -n 6 | tr '\n' ' ' | cut -c1-900)"
+# aviso (notificação) de verdade pelo D-Bus, como qualquer app faz
+busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify susssasa{sv}i \
+  "Arquivos" 0 "folder-downloads" "Download concluído" "Relatório final.pdf foi salvo em Downloads" 2 abrir "Abrir" 0 0 >/dev/null 2>&1
+sleep 2
+foto 36-claro-aviso 2
+diz "ATHENA_CENTRAL $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -aiE 'Central.qml|Avisos.qml|athena-barra: (Central|Avisos)' | tail -n 6 | tr '\n' ' ' | cut -c1-900)"
 dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
 foto 29-claro-arquivos-documentos 2
 dolphin "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 4
