@@ -14,17 +14,16 @@ Item {
     signal terminou()
 
     property var mov: null
+    // os dados (peças e movimento) ficam num Dados.qml gerado na instalação, ao lado das peças
     function carregar() {
         if (mov) return true
-        const x = new XMLHttpRequest()
-        x.open("GET", base + "/movimento.json", false)
-        x.send()
-        if (x.status !== 200 && x.status !== 0) return false
-        try { mov = JSON.parse(x.responseText) } catch (e) { return false }
-        const y = new XMLHttpRequest()
-        y.open("GET", base + "/pilha.json", false)
-        y.send()
-        try { camadas.spec = JSON.parse(y.responseText) } catch (e) { return false }
+        const c = Qt.createComponent(base + "/Dados.qml", Component.PreferSynchronous)
+        if (c.status !== Component.Ready) { console.log("athena-motion:", icone, c.errorString()); return false }
+        const d = c.createObject(raiz)
+        if (!d) return false
+        camadas.spec = d.pilha
+        mov = d.movimento
+        d.destroy()
         return true
     }
 

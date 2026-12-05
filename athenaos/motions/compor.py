@@ -90,7 +90,16 @@ def compor(pasta, params=None, res=1024, spec=None):
         if c["tipo"] == "fundo":
             L = transformar(carregar(pasta, c["img"], res), p, res)
         elif c["tipo"] == "solido":
-            img = transformar(carregar(pasta, c["img"], res), p, res)
+            base_img = carregar(pasta, c["img"], res)
+            if c.get("degrade") and p and p.get("gv", 0) > 0:
+                ya, yb = c["degrade"]
+                y = (np.arange(res, dtype=np.float32) + 0.5) * 1024 / res
+                g = 1 - p["gv"] * np.clip((yb - y) / (yb - ya), 0, 1)
+                base_img = base_img.copy(); base_img[..., 3] *= g[:, None]
+            if c.get("forma"):
+                img = premult(base_img) * transformar(carregar(pasta, c["forma"], res), p, res)[..., 3:4]
+            else:
+                img = transformar(base_img, p, res)
             if c.get("recorte"):
                 nm = c["recorte"]
                 if nm not in mascaras:

@@ -41,7 +41,7 @@ def downloads():
              sombra="#06406E", sombra_op=.2, sombra_y=8, sombra_b=12, nome="papel")
     I.vidro('<path d="M176 446 h672 a42 42 0 0 1 41.6 47.8 l-37.4 266 A50 50 0 0 1 802.7 803 H221.3 A50 50 0 0 1 171.8 759.8 l-37.4-266 A42 42 0 0 1 176 446z" fill="#fff"/>',
             tom="#C2E6FF", corpo=.52, refr=16, clarear=.08, sombra="#043E6E", sombra_op=.32, esp=6, nome="frente")
-    I.solido(seta, sombra="#FFFFFF", sombra_op=.6, sombra_y=4, sombra_b=6, nome="seta", recorte="frente")
+    I.solido(seta, sombra="#FFFFFF", sombra_op=.6, sombra_y=4, sombra_b=6, nome="seta", recorte="frente", degrade=[521, 733])
     return I
 
 from icones import engr  # noqa: E402
@@ -56,9 +56,18 @@ def configuracoes():
     escovado = '<g clip-path="url(#eng)" fill="none" stroke="#fff" stroke-width="2">' + "".join(
         f'<circle cx="512" cy="512" r="{r}" stroke-opacity="{.06 + (r % 7) * .012:.3f}"/>' for r in range(190, 372, 5)) + '</g>'
     I = Pilha("configuracoes", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
-    I.solido(f'<path d="{engr(512, 512, 300, 372, 12)} M512 334 a178 178 0 1 0 0.1 0z" fill="url(#metal)" fill-rule="evenodd" stroke="url(#metal)" stroke-width="18" stroke-linejoin="round"/>{escovado}'
-             '<circle cx="512" cy="512" r="178" fill="none" stroke="url(#chanfro)" stroke-width="14"/>', sombra="#2A3040", sombra_op=.35, sombra_y=22, sombra_b=24,
-             nome="engrenagem", sombra_separada=True)
+    caminho = f'{engr(512, 512, 300, 372, 12)} M512 334 a178 178 0 1 0 0.1 0z'
+    # sombra (gira junto, com o deslocamento para baixo mantido)
+    I.solido(f'<path d="{caminho}" fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="18" stroke-linejoin="round"/>', sombra="#2A3040",
+             sombra_op=.35, sombra_y=22, sombra_b=24, nome="engrenagem", sombra_separada=True)
+    I.pecas.pop()   # da chamada acima só fica a sombra
+    # metal: a luz do metal fica parada; só o recorte da engrenagem gira
+    metal = (f'<circle cx="512" cy="512" r="381" fill="url(#metal)"/>'
+             '<g fill="none" stroke="#fff" stroke-width="2">' + "".join(
+                 f'<circle cx="512" cy="512" r="{r}" stroke-opacity="{.06 + (r % 7) * .012:.3f}"/>' for r in range(190, 372, 5)) + '</g>'
+             '<circle cx="512" cy="512" r="178" fill="none" stroke="url(#chanfro)" stroke-width="14"/>')
+    I.solido(metal, nome="engrenagem",
+             forma=f'<path d="{caminho}" fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>')
     I.solido('<g filter="url(#nevoa2)"><circle cx="512" cy="512" r="120" fill="#0A6CFF" opacity=".35"/></g>', nome="luz")
     I.vidro('<circle cx="512" cy="512" r="150" fill="#fff"/>', tom="#EEF2FA", corpo=.3, refr=14, clarear=.1, sombra="#2A3040", sombra_op=.3, esp=7, nome="lente")
     I.solido('<circle cx="512" cy="512" r="46" fill="url(#metal)"/><circle cx="512" cy="512" r="46" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>'
@@ -205,6 +214,29 @@ def monitor():
              '<circle cx="530" cy="230" r="20" fill="#fff"/>', sombra="#00FF66", sombra_op=.9, sombra_y=0, sombra_b=14, nome="linha")
     # o pulso que corre pela linha (só existe durante o motion; no repouso fica invisível)
     I.solido('<circle cx="170" cy="400" r="18" fill="#fff"/>', sombra="#00FF66", sombra_op=.9, sombra_y=0, sombra_b=18, nome="pulso", repouso={"op": 0})
+    return I
+
+
+@pilha
+def calculadora():
+    defs = lg("bg", "#48484A", "#1C1C1E") + lg("op", "#FFB800", "#FF7000")
+    I = Pilha("calculadora", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
+    # visor: um texto por estado (o motion troca de um para outro por transparência)
+    for nome, txt in (("visor_1024", "1.024"), ("visor_512", "512"), ("visor_512mais", "512 +"), ("visor_5", "5"), ("visor_51", "51")):
+        I.solido(f'<text x="834" y="320" text-anchor="end" font-family="Inter Display" font-weight="300" font-size="168" letter-spacing="-4" fill="#F4F6FA">{txt}</text>',
+                 nome=nome, repouso={"op": 1 if nome == "visor_1024" else 0})
+    X = [196, 362, 528, 694]; Y = [400, 566, 732]; T = 140
+    teclas = "".join(f'<rect x="{x}" y="{y}" width="{T}" height="{T}" rx="46" fill="#fff"/>' for x in X[:3] for y in Y)
+    I.vidro(teclas, tom="#D1D1D6", corpo=.2, refr=10, clarear=.14, sombra="#000", sombra_op=.45, sombra_y=10, sombra_b=12, esp=5, brilho_int=.6, nome="teclas")
+    I.solido("".join(f'<rect x="{X[3]}" y="{y}" width="{T}" height="{T}" rx="46" fill="url(#op)"/>' for y in Y), sombra="#000", sombra_op=.4, sombra_y=10, sombra_b=12, nome="operacoes")
+    I.vidro("".join(f'<rect x="{X[3]}" y="{y}" width="{T}" height="{T}" rx="46" fill="#fff"/>' for y in Y), tom="#FFE3B8", corpo=.12, refr=4, clarear=.05,
+            sombra="#000", sombra_op=0, esp=5, brilho_int=.8, nome="vidro_operacoes")
+    sc = '#fff'; cx = X[3] + 70
+    I.solido(f'<g stroke="{sc}" stroke-width="19" stroke-linecap="round"><path d="M{cx-30} 470 h60 M{cx} 440 v60"/><path d="M{cx-30} 636 h60"/>'
+             f'<path d="M{cx-30} 788 h60 M{cx-30} 816 h60"/></g>', nome="sinais")
+    # tecla apertada: escurece (uma sombra por tecla usada no motion: +, 5, 1, 2, =)
+    for nome, (x, y) in (("aperta_mais", (X[3], Y[0])), ("aperta_5", (X[1], Y[1])), ("aperta_1", (X[0], Y[2])), ("aperta_2", (X[1], Y[2])), ("aperta_igual", (X[3], Y[2]))):
+        I.solido(f'<rect x="{x}" y="{y}" width="{T}" height="{T}" rx="46" fill="#000"/>', nome=nome, repouso={"op": 0})
     return I
 
 

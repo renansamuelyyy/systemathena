@@ -28,6 +28,13 @@ for m in "$AQUI"/movimentos/*.movimento.json; do
   ic=$(basename "$m" .movimento.json)
   python3 "$AQUI/icones_camadas.py" "$MOD/pecas" 256 "$ic"
   cp "$m" "$MOD/pecas/$ic/movimento.json"
+  python3 - "$MOD/pecas/$ic" <<'PY'
+import json, sys
+d = sys.argv[1]
+pilha = json.load(open(d + "/pilha.json")); mov = json.load(open(d + "/movimento.json"))
+open(d + "/Dados.qml", "w").write("import QtQml\nQtObject {\n    readonly property var pilha: " + json.dumps(pilha, ensure_ascii=False)
+                                  + "\n    readonly property var movimento: " + json.dumps(mov, separators=(",", ":")) + "\n}\n")
+PY
 done
 du -sh "$MOD"
 

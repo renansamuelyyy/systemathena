@@ -36,15 +36,24 @@ Item {
             }
         }
         for (const c of spec.camadas) {
-            if (c.tipo === "solido" && c.recorte) {
+            if (c.tipo === "solido" && c.forma) {
+                // luz parada, forma se mexendo: imagem fixa recortada pela forma em movimento
+                const nome = c.nome
+                const img = imgComp.createObject(raiz, { source: raiz.pasta + "/" + c.img })
+                const it = estagioComp.createObject(raiz)
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.forma, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
+                const fm = fonteComp.createObject(raiz, { sourceItem: it })
+                recorteComp.createObject(estagio, { source: img, mascara: fm })
+            } else if (c.tipo === "solido" && c.recorte) {
                 const nome = c.nome
                 const it = estagioComp.createObject(raiz)
-                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)),
+                                            degrade: c.degrade || null })
                 const f = fonteComp.createObject(raiz, { sourceItem: it })
                 recorteComp.createObject(estagio, { source: f, mascara: mascaras[c.recorte] })
             } else if (c.tipo === "fundo" || c.tipo === "solido") {
                 pecaComp.createObject(estagio, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k),
-                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo, c.repouso)) })
+                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo, c.repouso)), degrade: c.degrade || null })
             } else if (c.tipo === "vidro") {
                 const nome = c.nome
                 const abaixo = fonteComp.createObject(raiz, { sourceItem: estagio })

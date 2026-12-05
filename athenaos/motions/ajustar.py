@@ -105,7 +105,7 @@ def rastrear(pasta, k, modelo, enc, inicio, x_inicio, quadros, reg=0.02, maxfev=
     escala = []
     for ent in modelo:
         for c in ent[1]:
-            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1}.get(c, 1))
+            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1, "gv": .1}.get(c, 1))
     escala = np.array(escala)
     v = np.array(x_inicio, float)
     res = {}

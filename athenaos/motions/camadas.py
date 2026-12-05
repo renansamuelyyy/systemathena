@@ -40,7 +40,7 @@ class Pilha:
         s.k = 0
         s.esps = set()
 
-    def solido(s, svg, sombra=None, sombra_op=.28, sombra_y=14, sombra_b=16, nome=None, recorte=None, sombra_separada=False, repouso=None):
+    def solido(s, svg, sombra=None, sombra_op=.28, sombra_y=14, sombra_b=16, nome=None, recorte=None, sombra_separada=False, repouso=None, degrade=None, forma=None):
         s.k += 1; k = s.k
         s.defs.append(f'<g id="S{k}">{svg}</g>')
         corpo = f'<use href="#S{k}"/>'
@@ -56,7 +56,7 @@ class Pilha:
                 s.pecas.append(("solido", (nome or f"s{k}") + "_sombra", {"svg": f'<use href="#S{k}" filter="url(#ss{k})"/>', "recorte": recorte}))
             else:
                 corpo = f'<use href="#S{k}" filter="url(#ss{k})"/>' + corpo
-        s.pecas.append(("solido", nome or f"s{k}", {"svg": corpo, "recorte": recorte, "repouso": repouso}))
+        s.pecas.append(("solido", nome or f"s{k}", {"svg": corpo, "recorte": recorte, "repouso": repouso, "degrade": degrade, "forma": forma}))
 
     def vidro(s, forma, tom="#fff", corpo=.38, refr=24, clarear=.18, satur=1.35,
               sombra="#000", sombra_op=.3, sombra_y=18, sombra_b=20, aresta=1, esp=5,
@@ -93,6 +93,12 @@ class Pilha:
             if tipo == "solido":
                 rsvg(s._svg(d["svg"]), os.path.join(pasta, f"{nome}.png"), tam)
                 c = {"tipo": "solido", "nome": nome, "img": f"{nome}.png"}
+                if d.get("forma"):
+                    # luz fixa: a imagem não gira; só a forma (máscara) se mexe — como um objeto girando sob a mesma luz
+                    rsvg(s._svg(d["forma"]), os.path.join(pasta, f"{nome}-forma.png"), tam)
+                    c["forma"] = f"{nome}-forma.png"
+                if d.get("degrade"):
+                    c["degrade"] = d["degrade"]   # [y do topo, y da base]: o parâmetro gv apaga o topo aos poucos
                 if d.get("repouso"):
                     c["repouso"] = d["repouso"]   # valores da peça parada (ex.: opacidade .55)
                 if d.get("recorte"):

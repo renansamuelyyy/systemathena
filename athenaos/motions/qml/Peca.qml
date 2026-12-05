@@ -5,7 +5,15 @@ import QtQuick
 Image {
     id: peca
     required property real k          // tamanho / 1024
-    property var p: ({})              // tx, ty, rot, sx, sy, ox, oy, op
+    property var p: ({})              // tx, ty, rot, sx, sy, ox, oy, op, gv
+    property var degrade: null        // [ya, yb]: com gv > 0, o topo da peça se apaga aos poucos
+    layer.enabled: degrade !== null && (p.gv || 0) > 0
+    layer.effect: ShaderEffect {
+        property real gv: peca.p.gv || 0
+        property real ya: peca.degrade ? peca.degrade[0] : 0
+        property real yb: peca.degrade ? peca.degrade[1] : 1
+        fragmentShader: Qt.resolvedUrl("shaders/degrade.frag.qsb")
+    }
     width: parent ? parent.width : 0
     height: parent ? parent.height : 0
     sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
