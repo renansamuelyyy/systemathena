@@ -35,15 +35,25 @@ Window {
         "org.kde.plasma-systemmonitor", "systemsettings", "discord", "torbrowser"]
     property var lista: []
     function semAcento(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }
+    // a raiz do menu do KDE vem em categorias (Sistema, Utilitários...): junta os apps de todas, sem repetir
     function recarregar() {
-        let l = []
-        for (let i = 0; i < todos.count; i++) {
-            const ix = todos.index(i, 0)
-            let id = String(todos.data(ix, Qt.UserRole + 3) || "")          // FavoriteIdRole: "org.kde.dolphin.desktop"
-            id = id.replace(/^applications:/, "").replace(/\.desktop$/, "")
-            if (id === "athena-downloads" || id === "athena-lixeira") continue
-            l.push({ linha: i, id: id, nome: String(todos.data(ix, Qt.DisplayRole) || ""), desc: String(todos.data(ix, Qt.UserRole + 1) || "") })
+        let l = [], vistos = {}
+        function coletar(modelo, profundidade) {
+            if (!modelo || profundidade > 4) return
+            for (let i = 0; i < modelo.count; i++) {
+                const ix = modelo.index(i, 0)
+                if (modelo.data(ix, Qt.UserRole + 6)) {                       // IsParentRole: é uma categoria
+                    coletar(modelo.modelForRow(i), profundidade + 1)
+                    continue
+                }
+                let id = String(modelo.data(ix, Qt.UserRole + 3) || "")       // FavoriteIdRole: "org.kde.dolphin.desktop"
+                id = id.replace(/^applications:/, "").replace(/\.desktop$/, "")
+                if (!id || vistos[id] || id === "athena-downloads" || id === "athena-lixeira") continue
+                vistos[id] = true
+                l.push({ modelo: modelo, linha: i, id: id, nome: String(modelo.data(ix, Qt.DisplayRole) || ""), desc: String(modelo.data(ix, Qt.UserRole + 1) || "") })
+            }
         }
+        coletar(todos, 0)
         l.sort((a, b) => {
             const pa = ordemAthena.indexOf(a.id), pb = ordemAthena.indexOf(b.id)
             if (pa >= 0 || pb >= 0) return (pa < 0 ? 999 : pa) - (pb < 0 ? 999 : pb)
@@ -85,7 +95,7 @@ Window {
     function alternar() { aberto ? fechar() : abrir() }
     function iniciar(a) {
         if (!a) return
-        todos.trigger(a.linha, "", null)
+        a.modelo.trigger(a.linha, "", null)
         fechar()
     }
 
