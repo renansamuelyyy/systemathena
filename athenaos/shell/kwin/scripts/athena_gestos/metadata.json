@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Description": "Gestos de três dedos no touchpad: para cima mostra todas as janelas, para baixo mostra a área de trabalho, pinça abre o menu de apps",
+        "EnabledByDefault": false,
+        "Id": "athena_gestos",
+        "License": "GPL",
+        "Name": "Gestos da Athena"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

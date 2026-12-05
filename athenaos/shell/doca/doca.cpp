@@ -152,8 +152,11 @@ public:
     using QObject::QObject;
 public Q_SLOTS:
     Q_SCRIPTABLE void TocarMotion(const QString &app) { Q_EMIT pedido(app); }
+    // ícones animados (motion) ou simples (toque de zoom); o mesmo que o item "Ícones animados" do menu da doca
+    Q_SCRIPTABLE void DefinirIconesAnimados(bool sim) { Q_EMIT iconesAnimados(sim); }
 Q_SIGNALS:
     void pedido(const QString &app);
+    void iconesAnimados(bool sim);
 };
 
 class Doca : public Plasma::Applet
@@ -167,6 +170,7 @@ public:
     {
         auto *dbus = new MotionsDBus(this);
         connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
+        connect(dbus, &MotionsDBus::iconesAnimados, this, &Doca::pedidoIconesAnimados);
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
             bus.registerService(QStringLiteral("org.athena.Doca"));
@@ -174,6 +178,7 @@ public:
 
 Q_SIGNALS:
     void pedidoMotion(const QString &app);
+    void pedidoIconesAnimados(bool sim);
 
 public:
 

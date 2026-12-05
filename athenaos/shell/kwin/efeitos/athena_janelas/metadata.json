@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Category": "Window Open/Close Animation",
+        "Description": "Janelas abrem crescendo a partir do ícone na doca e fecham diminuindo de leve",
+        "EnabledByDefault": false,
+        "Id": "athena_janelas",
+        "License": "GPL",
+        "Name": "Janelas da Athena"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}

@@ -5,5 +5,7 @@
   <group name="General">
     <!-- apps fixos na doca, na ordem do usuário (vazio = ordem padrão da Athena) -->
     <entry name="lancadores" type="StringList"><default></default></entry>
+    <!-- ícones animados (motion ao abrir o app) ou simples (o ícone dá um toque de zoom ao clicar) -->
+    <entry name="iconesAnimados" type="Bool"><default>true</default></entry>
   </group>
 </kcfg>

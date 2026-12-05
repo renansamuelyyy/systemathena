@@ -14,6 +14,13 @@ ButtonsOnRight=IAX
 
 [Plugins]
 kwin4_effect_shapecornersEnabled=true
+# abrir/fechar: o da Athena (cresce do ícone da doca) no lugar do "Scale"; minimizar: Lâmpada Mágica (até o ícone)
+athena_janelasEnabled=true
+scaleEnabled=false
+magiclampEnabled=true
+squashEnabled=false
+# gestos de três dedos (para cima, para baixo, pinça)
+athena_gestosEnabled=true
 blurEnabled=true
 contrastEnabled=true
 

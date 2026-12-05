@@ -204,6 +204,34 @@ foto 30-claro-arquivos-inicio 2
 pkill -x dolphin; sleep 1
 pkill -x dolphin; sleep 1
 
+# ── Fase 3: janelas e gestos ──
+# animações 8× mais lentas só para fotografar o meio delas
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 8; sleep 2
+diz "ATHENA_GESTOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-gestos\|athena_gestos\|athena_janelas' | tail -n 5 | tr '\n' ' ' | cut -c1-600)"
+diz "ATHENA_EFEITOS $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s athena_janelas 2>&1) magiclamp $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s magiclamp 2>&1) scale $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s scale 2>&1)"
+# abrir pela doca: a janela cresce saindo do ícone (Calculadora)
+pkill -x kcalc; sleep 1
+ORD0="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor systemsettings discord torbrowser athena-downloads athena-lixeira"
+LISTA0=""; for id in $ORD0; do for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { LISTA0="$LISTA0 $id"; break; }; done; done
+set -- $LISTA0; N0=$#; i=0; XC=960
+for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
+diz "ATHENA_TOQUE 401 $XC 1033"; sleep 1.0
+foto 39a-claro-janela-abrindo-da-doca 0
+sleep 1.2; foto 39b-claro-janela-abrindo-da-doca 0
+sleep 3
+# minimizar: Lâmpada Mágica até o ícone da doca
+busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Window Minimize" >/dev/null 2>&1; sleep 0.9
+foto 40-claro-minimizando-para-a-doca 0
+sleep 4; pkill -x kcalc; sleep 1
+# ícones simples: o ícone afunda e volta com um quique ao clicar (aqui a Calculadora de novo)
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b false >/dev/null 2>&1 || diz "ATHENA_DBUS_DOCA falhou icones"
+sleep 1
+diz "ATHENA_TOQUE 402 $XC 1033"; sleep 0.5
+foto 41-claro-icone-simples-zoom 0
+sleep 5; pkill -x kcalc; sleep 1
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1; sleep 2
+
 # ── vídeo dos motions na doca (o anfitrião grava a tela entre GRAVAR_INICIO e GRAVAR_FIM) ──
 # Abre cada app pela doca, do jeito que o usuário faz: um clique no ícone; o app abre e o motion toca junto.
 # A doca põe os apps na ordem do desenho e só os instalados (a mesma lista de doca.cpp).

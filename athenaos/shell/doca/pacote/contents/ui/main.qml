@@ -28,6 +28,7 @@ PlasmoidItem {
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
     })
     property bool animacoes: true
+    readonly property real fatorAnim: Kirigami.Units.longDuration / 200     // velocidade das animações do sistema
     // motions em andamento. O motion não fica dentro do ícone da doca: o Plasma refaz o ícone quando o app abre
     // (o lançador vira a janela aberta), e um app aberto pelo menu pode ainda nem ter ícone. Então cada motion
     // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
@@ -36,6 +37,7 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onPedidoMotion(app) { raiz.pedirMotion(app) }      // pedido pelo D-Bus (org.athena.Doca)
+        function onPedidoIconesAnimados(sim) { Plasmoid.configuration.iconesAnimados = sim }
     }
 
     // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)
@@ -54,8 +56,12 @@ PlasmoidItem {
     // o mesmo app aparece como "org.kde.dolphin.desktop" (lançador) ou "org.kde.dolphin" (janela aberta)
     function semDesktop(appId) { return (appId || "").replace(/\.desktop$/, "") }
     function motionDe(appId) { return motions[semDesktop(appId)] || "" }
+    // ícones animados (motion) ou simples (toque de zoom): escolha do usuário no menu do botão direito
+    readonly property bool iconesAnimados: Plasmoid.configuration.iconesAnimados
+    signal tocarZoom(string appId)
     function pedirMotion(appId) {
         const id = semDesktop(appId)
+        if (!iconesAnimados) { tocarZoom(id); return }
         if (!motionDe(id) || emMotion[id] !== undefined) return
         emMotion[id] = Date.now()
         console.warn("athena-motion: pedido", id, motionDe(id))
@@ -209,6 +215,25 @@ PlasmoidItem {
                         Item {
                             id: icone
                             width: 54; height: 54
+                            // ícones simples: afunda um pouco ao apertar e volta com um leve quique ao soltar
+                            // (ScaleAnimator roda na linha de desenho: fluido mesmo com o app abrindo)
+                            readonly property bool afundado: !raiz.iconesAnimados && area.pressed && (area.pressedButtons & Qt.LeftButton) && !area.arrastando
+                            onAfundadoChanged: {
+                                if (afundado) { volta.stop(); quique.stop(); desce.restart() }
+                                else if (!quique.running) { desce.stop(); volta.restart() }
+                            }
+                            function pular() { desce.stop(); volta.stop(); quique.restart() }
+                            ScaleAnimator { id: desce; target: icone; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
+                            ScaleAnimator { id: volta; target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+                            SequentialAnimation {
+                                id: quique        // aberto por outro caminho (menu de apps): o mesmo toque, sem o dedo
+                                ScaleAnimator { target: icone; from: 1.0; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
+                                ScaleAnimator { target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+                            }
+                            Connections {
+                                target: raiz
+                                function onTocarZoom(id) { if (id === raiz.semDesktop(item.appId) && !icone.afundado && !volta.running) icone.pular() }
+                            }
                             readonly property bool doTema: Plasmoid.conhecido(item.appId)
                             Image {
                                 anchors.fill: parent
@@ -352,6 +377,13 @@ PlasmoidItem {
             PlasmaExtras.MenuItem {
                 id: fechar; text: "Fechar"
                 onClicked: tarefas.requestClose(tarefas.makeModelIndex(menu.alvo.index))
+            }
+            PlasmaExtras.MenuItem { separator: true }
+            PlasmaExtras.MenuItem {
+                text: "Ícones animados"
+                checkable: true
+                checked: raiz.iconesAnimados
+                onClicked: Plasmoid.configuration.iconesAnimados = !Plasmoid.configuration.iconesAnimados
             }
         }
     }
