@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- cartões mostrados, na ordem (calendario, tempo, lembrancas, baterias, lembretes) -->
+    <entry name="cartoes" type="StringList"><default>calendario,tempo,lembrancas,baterias,lembretes</default></entry>
+    <entry name="cidade" type="String"><default>Recife</default></entry>
+    <entry name="itens" type="StringList"><default></default></entry>
+    <!-- onde a grade fica dentro do widget (o Plasma encaixa widgets numa grade própria; isto deixa a posição exata) -->
+    <entry name="dx" type="Int"><default>-1</default></entry>
+    <entry name="dy" type="Int"><default>-1</default></entry>
+    <entry name="alvoX" type="Int"><default>24</default></entry>
+    <entry name="alvoY" type="Int"><default>50</default></entry>
+  </group>
+</kcfg>

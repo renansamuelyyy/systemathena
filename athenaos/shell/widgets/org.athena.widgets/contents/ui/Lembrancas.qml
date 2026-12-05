@@ -1,16 +1,12 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Effects
 import QtCore
 import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 
 // Lembranças (desenho): uma foto da pasta Imagens por dia, com o nome dela; clicar abre a foto.
-PlasmoidItem {
+Item {
     id: raiz
-    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
 
     FolderListModel {
         id: fotos
@@ -31,12 +27,11 @@ PlasmoidItem {
         return n.charAt(0).toUpperCase() + n.slice(1)
     }
 
-    fullRepresentation: Cartao {
+    Cartao {
+        anchors.fill: parent
         id: c
         padding: false
         cor1: "#1B2235"; cor2: "#1B2235"
-        Layout.preferredWidth: 332; Layout.preferredHeight: 158
-        Layout.minimumWidth: 158; Layout.minimumHeight: 120
 
         Item {
             anchors.fill: parent

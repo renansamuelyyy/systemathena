@@ -180,4 +180,7 @@ pl = os.path.join(SHARE, "plasma/plasmoids")
 os.makedirs(pl, exist_ok=True)
 for w in os.listdir(os.path.join(AQUI, "..", "shell", "widgets")):
     shutil.copytree(os.path.join(AQUI, "..", "shell", "widgets", w), os.path.join(pl, w), dirs_exist_ok=True)
+# sombra dos cartões (imagem de 9 partes)
+import subprocess
+subprocess.run([sys.executable, os.path.join(AQUI, "sombras_widgets.py"), os.path.join(pl, "org.athena.widgets/contents/ui")], check=True)
 print("tema gerado em", RAIZ)

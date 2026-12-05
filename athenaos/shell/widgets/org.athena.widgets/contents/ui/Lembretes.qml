@@ -1,21 +1,16 @@
 import QtQuick
-import QtQuick.Layouts
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 
 // Lembretes (desenho): quantos são, em azul, e os três primeiros com um círculo para marcar como feito.
 // Clicar no título adiciona um lembrete; tudo fica salvo.
-PlasmoidItem {
+Item {
     id: raiz
-    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
     readonly property var itens: Plasmoid.configuration.itens || []
     function salvar(l) { Plasmoid.configuration.itens = l }
 
-    fullRepresentation: Cartao {
+    Cartao {
+        anchors.fill: parent
         id: c
-        Layout.preferredWidth: 158; Layout.preferredHeight: 158
-        Layout.minimumWidth: 158; Layout.minimumHeight: 158
 
         Item {
             id: topo

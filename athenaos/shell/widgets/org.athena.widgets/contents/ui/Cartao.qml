@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Effects
 import org.kde.kirigami as Kirigami
 
-// Cartão dos widgets (desenho): raio 22, padding 14 × 15, sombra 0 12px 30px, contorno .5 px
+// Cartão dos widgets (desenho): raio 22, padding 14 × 15, contorno .5 px e sombra 0 12px 30px + 0 1px 2px.
+// A sombra é uma imagem de 9 partes feita uma vez na instalação: nada é desfocado enquanto a tela roda.
 Item {
     id: c
     readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
@@ -15,6 +15,14 @@ Item {
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.08)
     readonly property color acento: "#3478F6"
 
+    // sombra: imagem com margem M = 48 px; a parte de baixo tem +12 px (deslocamento da sombra)
+    BorderImage {
+        x: -48; y: -48
+        width: parent.width + 96; height: parent.height + 96 + 12
+        source: Qt.resolvedUrl(c.esc ? "sombra-escuro.png" : "sombra-claro.png")
+        border { left: 70; right: 70; top: 70; bottom: 82 }
+        smooth: true
+    }
     Rectangle {
         anchors.fill: parent
         radius: 22
@@ -24,14 +32,6 @@ Item {
         }
         border.width: 1
         border.color: c.esc ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(0, 0, 0, 0.025)
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: c.esc ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(20 / 255, 25 / 255, 45 / 255, 0.12)
-            shadowVerticalOffset: 12
-            blurMax: 30
-            shadowBlur: 1.0
-        }
     }
     Item {
         id: dentro

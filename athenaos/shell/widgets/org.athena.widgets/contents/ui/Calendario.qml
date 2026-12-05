@@ -1,12 +1,8 @@
 import QtQuick
-import QtQuick.Layouts
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 
-PlasmoidItem {
+Item {
     id: raiz
-    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
     property date hoje: new Date()
     Timer {   // vira o dia à meia-noite
         running: true; repeat: true; triggeredOnStart: true
@@ -15,10 +11,9 @@ PlasmoidItem {
     }
     readonly property var meses: ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"]
 
-    fullRepresentation: Cartao {
+    Cartao {
+        anchors.fill: parent
         id: c
-        Layout.preferredWidth: 158; Layout.preferredHeight: 158
-        Layout.minimumWidth: 158; Layout.minimumHeight: 158
 
         Text {
             text: raiz.meses[raiz.hoje.getMonth()]

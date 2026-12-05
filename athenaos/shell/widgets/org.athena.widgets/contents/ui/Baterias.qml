@@ -1,16 +1,12 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.bluezqt as BluezQt
 
 // Baterias (desenho): anéis de 54 px (computador em verde, aparelhos Bluetooth no acento), % grande e legenda.
-PlasmoidItem {
+Item {
     id: raiz
-    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
 
     P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }
     readonly property bool temBateria: energia.data["Battery"] ? energia.data["Battery"]["Has Battery"] === true : false
@@ -35,11 +31,10 @@ PlasmoidItem {
         return a
     }
 
-    fullRepresentation: Cartao {
+    Cartao {
+        anchors.fill: parent
         id: c
         cor1: "#2A2D35"; cor2: "#1B1D23"
-        Layout.preferredWidth: 158; Layout.preferredHeight: 158
-        Layout.minimumWidth: 158; Layout.minimumHeight: 158
 
         Row {
             spacing: 12

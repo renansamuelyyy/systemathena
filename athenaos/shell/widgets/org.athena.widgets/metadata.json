@@ -1,0 +1,14 @@
+{
+ "KPackageStructure": "Plasma/Applet",
+ "KPlugin": {
+  "Id": "org.athena.widgets",
+  "Name": "Widgets da Athena",
+  "Description": "Calendário, tempo, lembranças, baterias e lembretes, na grade do desenho",
+  "Authors": [{"Name": "Athena OS"}],
+  "License": "GPL-2.0-or-later",
+  "Version": "1.0",
+  "Icon": "view-grid",
+  "Category": "Athena"
+ },
+ "X-Plasma-API-Minimum-Version": "6.0"
+}

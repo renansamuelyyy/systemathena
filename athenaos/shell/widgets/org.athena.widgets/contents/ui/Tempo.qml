@@ -1,23 +1,19 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
 
 // Tempo (desenho): fundo azul #2E6FD8 → #4B8FEA, cidade, temperatura 44 px, ícone, condição e máx./mín.
 // Dados reais do Open-Meteo (gratuito, sem conta), atualizados a cada 30 minutos.
-PlasmoidItem {
+Item {
     id: raiz
-    Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
-    preferredRepresentation: fullRepresentation
 
     readonly property string cidade: Plasmoid.configuration.cidade || "Recife"
     property string nome: cidade
     property real lat: NaN
     property real lon: NaN
-    property int temp: NaN
-    property int max: NaN
-    property int min: NaN
+    property var temp: NaN
+    property var max: NaN
+    property var min: NaN
     property int codigo: -1
     property bool dia: true
     property string erro: ""
@@ -71,11 +67,10 @@ PlasmoidItem {
     }
     readonly property string tipoIcone: codigo === 0 ? (dia ? "sol" : "lua") : (codigo <= 2 ? "sol-nuvem" : (codigo === 3 || codigo === 45 || codigo === 48 ? "nuvem" : (codigo >= 95 ? "raio" : "chuva")))
 
-    fullRepresentation: Cartao {
+    Cartao {
+        anchors.fill: parent
         id: c
         cor1: "#2E6FD8"; cor2: "#4B8FEA"
-        Layout.preferredWidth: 158; Layout.preferredHeight: 158
-        Layout.minimumWidth: 158; Layout.minimumHeight: 158
 
         Row {
             spacing: 4

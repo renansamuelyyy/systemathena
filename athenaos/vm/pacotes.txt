@@ -17,5 +17,7 @@ kio-extras
 pipewire wireplumber pipewire-pulse network-manager
 # fontes do design
 fonts-inter fonts-dejavu-core
+# certificados (HTTPS: previsão do tempo, navegador, atualizações)
+ca-certificates
 # memória comprimida (não é serviço rodando)
 systemd-zram-generator
