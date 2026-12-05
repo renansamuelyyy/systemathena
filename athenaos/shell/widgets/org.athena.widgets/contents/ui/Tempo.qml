@@ -108,7 +108,7 @@ Item {
             ShapePath { fillColor: "transparent"; strokeColor: raiz.tipoIcone === "chuva" ? "#CFE3FF" : (raiz.tipoIcone === "raio" ? "#FFE9A6" : "transparent"); strokeWidth: 1.8; capStyle: ShapePath.RoundCap
                 PathSvg { path: raiz.tipoIcone === "raio" ? "M12.5 18l-2 3.5h3l-2 3" : "M8 19.5l-1 2.5M12 19.5l-1 2.5M16 19.5l-1 2.5" } }
         }
-        Text { y: 96; text: raiz.condicao; color: "white"; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt; font.weight: 600 }
+        Text { y: 96; text: raiz.condicao; color: "white"; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 600 }
         Text {
             y: 111
             text: isNaN(raiz.max) ? "" : "Máx. " + raiz.max + "° Mín. " + raiz.min + "°"

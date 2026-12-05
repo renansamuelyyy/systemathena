@@ -138,12 +138,12 @@ Window {
                             Text {
                                 width: parent.width - 50; elide: Text.ElideRight
                                 text: cartao.model.applicationName || ""
-                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.weight: 500
+                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 500
                             }
                             Text {
                                 anchors.right: parent.right
                                 text: "agora"
-                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt
+                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting
                             }
                         }
                         Text {

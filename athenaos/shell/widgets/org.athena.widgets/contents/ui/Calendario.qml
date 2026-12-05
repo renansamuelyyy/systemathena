@@ -44,7 +44,7 @@ Item {
                         anchors.centerIn: parent
                         text: modelData
                         color: c.esc ? Qt.rgba(235 / 255, 238 / 255, 245 / 255, 0.42) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.38)
-                        font.family: "Inter"; font.pointSize: 9.5 * raiz.kPt; font.weight: 600
+                        font.family: "Inter"; font.pointSize: 9.5 * raiz.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 600
                     }
                 }
             }
@@ -66,7 +66,7 @@ Item {
                         visible: parent.dia > 0
                         text: parent.dia
                         color: parent.eHoje ? "white" : c.tx
-                        font.family: "Inter"; font.pointSize: 10.5 * raiz.kPt; font.weight: parent.eHoje ? 650 : 500
+                        font.family: "Inter"; font.pointSize: 10.5 * raiz.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: parent.eHoje ? 650 : 500
                         font.features: { "tnum": 1, "cv11": 1 }
                     }
                 }

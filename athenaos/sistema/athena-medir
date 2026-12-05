@@ -178,7 +178,8 @@ foto 36-claro-aviso 2
 # widgets da área de trabalho: lembretes de teste (os mesmos do desenho) pelo script do Plasma
 busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s \
   'var d = desktops(); for (var i in d) { var ws = d[i].widgets("org.athena.widgets"); for (var j in ws) { ws[j].currentConfigGroup = ["General"]; ws[j].writeConfig("itens", ["Comprar pão", "Estudar física", "Testar o pendrive"]); } }' >/dev/null 2>&1
-sleep 8
+sleep 3
+plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons Athena >/dev/null 2>&1; sleep 6
 foto 37-claro-widgets 2
 diz "ATHENA_WIDGETS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -aE 'org.athena.widgets|Open-Meteo|athena-widgets' | tail -n 6 | tr '\n' ' ' | cut -c1-900)"
 plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaEscuro >/dev/null 2>&1; sleep 5

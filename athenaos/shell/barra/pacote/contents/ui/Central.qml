@@ -462,7 +462,7 @@ Window {
             x: 42; anchors.verticalCenter: parent.verticalCenter
             width: cx.width - 42
             Text { width: parent.width; elide: Text.ElideRight; text: cx.titulo; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
-            Text { width: parent.width; elide: Text.ElideRight; text: cx.subtitulo; color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt }
+            Text { width: parent.width; elide: Text.ElideRight; text: cx.subtitulo; color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt; font.hintingPreference: Font.PreferNoHinting }
         }
         MouseArea { x: 42; width: cx.width - 42; height: cx.height; onClicked: cx.detalhes() }
     }
@@ -569,7 +569,7 @@ Window {
         Text {
             anchors.right: parent.right; anchors.rightMargin: 10; y: 11
             text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 ? "Conectando…" : (rd.protegida ? "🔒" : ""))
-            color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt
+            color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt; font.hintingPreference: Font.PreferNoHinting
         }
         MouseArea {
             id: area
