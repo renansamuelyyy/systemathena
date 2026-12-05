@@ -16,7 +16,7 @@ def exportar(arq, saida, passo_q=2, janela=7):
     # repouso nas pontas
     rep = []
     for ent in modelo:
-        rep += [1.0 if c in ("sx", "sy", "op") else 0.0 for c in ent[1]]
+        rep += [float(ent[2].get(c, 1.0 if c in ("sx", "sy", "op") else 0.0)) for c in ent[1]]
     rep = np.array(rep)
     if idx[0] != 0: idx = [0] + idx; V = np.vstack([rep, V])
     if idx[-1] != n - 1: idx = idx + [n - 1]; V = np.vstack([V, rep])

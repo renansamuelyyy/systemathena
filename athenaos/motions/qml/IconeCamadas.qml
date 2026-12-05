@@ -11,7 +11,7 @@ Item {
     readonly property bool pronto: _final !== null
     property var _final: null
 
-    function _p(nome) { return raiz.params[nome] || ({}) }
+    function _p(nome, repouso) { return Object.assign({}, repouso || {}, raiz.params[nome] || {}) }
 
     onSpecChanged: Qt.callLater(montar)
     onWidthChanged: if (spec) Qt.callLater(montar)
@@ -39,12 +39,12 @@ Item {
             if (c.tipo === "solido" && c.recorte) {
                 const nome = c.nome
                 const it = estagioComp.createObject(raiz)
-                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                pecaComp.createObject(it, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome, c.repouso)) })
                 const f = fonteComp.createObject(raiz, { sourceItem: it })
                 recorteComp.createObject(estagio, { source: f, mascara: mascaras[c.recorte] })
             } else if (c.tipo === "fundo" || c.tipo === "solido") {
                 pecaComp.createObject(estagio, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k),
-                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo)) })
+                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo, c.repouso)) })
             } else if (c.tipo === "vidro") {
                 const nome = c.nome
                 const abaixo = fonteComp.createObject(raiz, { sourceItem: estagio })

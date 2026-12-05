@@ -85,6 +85,8 @@ def compor(pasta, params=None, res=1024, spec=None):
     topo = np.clip(0.2 * (1 - yy / 0.45), 0, 1)[:, None, None] * np.ones((1, res, 1), np.float32)
     for c in spec["camadas"]:
         p = params.get(c.get("nome", c["tipo"]))
+        if c.get("repouso"):
+            p = {**c["repouso"], **(p or {})}
         if c["tipo"] == "fundo":
             L = transformar(carregar(pasta, c["img"], res), p, res)
         elif c["tipo"] == "solido":

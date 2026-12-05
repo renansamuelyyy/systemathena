@@ -16,7 +16,9 @@ IconeMotion 1.0 IconeMotion.qml
 IconeCamadas 1.0 IconeCamadas.qml
 Peca 1.0 Peca.qml
 X
-QSB=$(command -v qsb || ls /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb 2>/dev/null | head -1)
+QSB=""
+for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb; do [ -n "$c" ] && [ -x "$c" ] && { QSB="$c"; break; }; done
+[ -n "$QSB" ] || { echo "qsb não encontrado"; exit 1; }
 for f in "$AQUI"/qml/shaders/*.frag; do
   "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/$(basename "$f").qsb" "$f"
 done

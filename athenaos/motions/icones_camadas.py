@@ -144,6 +144,70 @@ def navegador():
     return I
 
 
+@pilha
+def videos():
+    defs = lg("bg", "#3A3A3C", "#000000", 0, 0, .6, 1) + BLOOM + lg("play", "#FFFFFF", "#E6E4FF")
+    I = Pilha("videos", fundo("bg"), defs)
+    I.solido('<g filter="url(#nevoa)"><circle cx="380" cy="420" r="170" fill="#FF0A54" opacity=".95"/></g>', nome="luz_rosa")
+    I.solido('<g filter="url(#nevoa)"><circle cx="660" cy="610" r="190" fill="#0066FF"/></g>', nome="luz_azul")
+    I.solido('<g filter="url(#nevoa)"><circle cx="640" cy="380" r="120" fill="#C21FFF"/></g>', nome="luz_roxa")
+    I.vidro('<rect x="196" y="292" width="632" height="440" rx="70" fill="#fff"/>', tom="#F4F2FF", corpo=.2, refr=34, clarear=.12,
+            sombra="#000000", sombra_op=.5, sombra_y=24, sombra_b=28, esp=7, nome="tela")
+    I.solido('<path d="M452 418 c0-26 28-42 51-29 l154 94 c22 13 22 45 0 58 l-154 94 c-23 13-51-3-51-29z" fill="url(#play)"/>',
+             sombra="#1A1A40", sombra_op=.45, sombra_y=10, sombra_b=14, nome="play")
+    return I
+
+
+@pilha
+def terminal():
+    defs = lg("bg", "#3A3A3C", "#000000") + rg("halo", "#FFFFFF", "#FFFFFF", cx=.32, cy=.62, r=.55,
+              extra='<stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/>').replace('<stop offset="1" stop-color="#FFFFFF"/>', '<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>')
+    linhas = "".join(f'<rect x="0" y="{y}" width="1024" height="2" fill="#fff" opacity=".025"/>' for y in range(0, 1024, 12))
+    I = Pilha("terminal", f'<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#halo)"/>{linhas}', defs)
+    # brilho exportado com força total; no repouso a peça fica com opacidade .55 (como no desenho)
+    I.solido('<g filter="url(#nevoa2)"><path d="M292 372 L438 512 L292 652" stroke="#E5E5EA" stroke-width="100" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>', nome="brilho_seta", repouso={"op": .55})
+    I.solido('<g filter="url(#nevoa2)"><rect x="484" y="594" width="256" height="96" rx="48" fill="#E5E5EA"/></g>', nome="brilho_cursor", repouso={"op": .55})
+    kw = dict(tom="#F2F2F7", corpo=.55, refr=10, clarear=.12, sombra="#000000", sombra_op=.5, esp=5)
+    I.vidro('<path d="M292 372 L438 512 L292 652" stroke="#fff" stroke-width="80" stroke-linecap="round" stroke-linejoin="round" fill="none"/>', nome="seta", **kw)
+    I.vidro('<rect x="494" y="604" width="236" height="76" rx="38" fill="#fff"/>', nome="cursor", **kw)
+    return I
+
+
+def _vareta(x1, y1, x2, y2, w):
+    return f'<path d="M{x1} {y1} L{x2} {y2}" stroke="#fff" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
+
+
+@pilha
+def loja():
+    defs = lg("bg", "#00E8FF", "#0038FF", 0, 0, .55, 1, '<stop offset=".5" stop-color="#0084FF"/>') + BLOOM
+    I = Pilha("loja", fundo("bg") + '<g filter="url(#nevoa)"><circle cx="512" cy="560" r="230" fill="#FFFFFF" opacity=".18"/></g>', defs)
+    kw = dict(tom="#EEF8FF", corpo=.5, refr=12, clarear=.2, sombra="#0A3FA8", sombra_op=.32, sombra_y=14, sombra_b=16, esp=5)
+    I.vidro('<path d="M418 404 V356 a94 94 0 0 1 188 0 V404" stroke="#fff" stroke-width="54" stroke-linecap="round" fill="none"/>', nome="alca", **kw)
+    I.vidro(_vareta(268, 430, 318, 772, 88), nome="lado_e", **kw)
+    I.vidro(_vareta(756, 430, 706, 772, 88), nome="lado_d", **kw)
+    I.vidro(_vareta(318, 772, 706, 772, 88), nome="base", **kw)
+    I.vidro(_vareta(268, 430, 756, 430, 88), nome="topo", **kw)
+    return I
+
+
+@pilha
+def monitor():
+    defs = lg("bg", "#3A3A3C", "#000000") + lg("linha", "#5CF5C8", "#36C7FF", 0, 0, 1, 0)
+    I = Pilha("monitor", '<rect width="1024" height="1024" fill="url(#bg)"/>'
+              + "".join(f'<rect x="150" y="{y}" width="724" height="2" fill="#fff" opacity=".06"/>' for y in (300, 420, 540, 660, 780)), defs)
+    barras = [(226, 650, "#00F060"), (369, 560, "#3DFF8A"), (512, 680, "#00F060"), (655, 520, "#3DFF8A"), (798, 610, "#00F060")]
+    for n, (x, y, c) in enumerate(barras, 1):
+        I.solido(f'<g filter="url(#nevoa2)"><rect x="{x-46}" y="{y}" width="92" height="{820-y}" rx="30" fill="{c}" opacity=".85"/></g>', nome=f"luz{n}")
+    for n, (x, y, c) in enumerate(barras, 1):
+        I.vidro(f'<rect x="{x-46}" y="{y}" width="92" height="{820-y}" rx="30" fill="#fff"/>',
+                tom="#D9FBE3", corpo=.18, refr=10, clarear=.1, sombra="#000", sombra_op=.4, esp=5, nome=f"barra{n}")
+    I.solido('<path d="M170 400 L330 400 L390 300 L460 470 L530 230 L600 430 L660 360 L854 360" stroke="#fff" stroke-width="18" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+             '<circle cx="530" cy="230" r="20" fill="#fff"/>', sombra="#00FF66", sombra_op=.9, sombra_y=0, sombra_b=14, nome="linha")
+    # o pulso que corre pela linha (só existe durante o motion; no repouso fica invisível)
+    I.solido('<circle cx="170" cy="400" r="18" fill="#fff"/>', sombra="#00FF66", sombra_op=.9, sombra_y=0, sombra_b=18, nome="pulso", repouso={"op": 0})
+    return I
+
+
 if __name__ == "__main__":
     # uso: icones_camadas.py <saida> [tamanho] [icone ...]
     tam = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 1024

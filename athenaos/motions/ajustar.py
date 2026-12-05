@@ -69,7 +69,7 @@ def repouso(modelo):
     v = []
     for ent in modelo:
         for c in ent[1]:
-            v.append(1.0 if c in ("sx", "sy", "op") else 0.0)
+            v.append(float(ent[2].get(c, 1.0 if c in ("sx", "sy", "op") else 0.0)))
     return v
 
 
