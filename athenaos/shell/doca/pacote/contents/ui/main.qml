@@ -32,6 +32,20 @@ PlasmoidItem {
     // (o lançador vira a janela aberta), e um app aberto pelo menu pode ainda nem ter ícone. Então cada motion
     // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
     property var emMotion: ({})      // app → quando começou
+    property int versaoIcones: 0     // muda quando um ícone da doca é criado ou refeito
+
+    // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)
+    property int _quadrosGui: 0
+    property int _pausasGui: 0
+    property real _maiorPausaGui: 0
+    FrameAnimation {
+        running: ativos.count > 0
+        onTriggered: {
+            raiz._quadrosGui++
+            if (frameTime > 0.034) raiz._pausasGui++
+            raiz._maiorPausaGui = Math.max(raiz._maiorPausaGui, frameTime)
+        }
+    }
     ListModel { id: ativos }
     // o mesmo app aparece como "org.kde.dolphin.desktop" (lançador) ou "org.kde.dolphin" (janela aberta)
     function semDesktop(appId) { return (appId || "").replace(/\.desktop$/, "") }
@@ -44,6 +58,9 @@ PlasmoidItem {
         ativos.append({ app: id })
     }
     function fimMotion(id) {
+        console.warn("athena-motion: fim", id, "| linha principal:", _quadrosGui, "quadros,", _pausasGui, "pausas > 34 ms, maior",
+                     Math.round(_maiorPausaGui * 1000), "ms")
+        _quadrosGui = 0; _pausasGui = 0; _maiorPausaGui = 0
         delete emMotion[id]
         for (let i = 0; i < ativos.count; ++i) if (ativos.get(i).app === id) { ativos.remove(i); break }
     }
@@ -163,6 +180,8 @@ PlasmoidItem {
                 Repeater {
                     id: repetidor
                     model: tarefas
+                    onItemAdded: raiz.versaoIcones++
+                    onItemRemoved: raiz.versaoIcones++
                     delegate: Item {
                         id: item
                         required property int index
@@ -192,6 +211,7 @@ PlasmoidItem {
                                 visible: icone.doTema
                                 source: icone.doTema ? "image://athena-app/" + item.appId : ""
                                 sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
+                                asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
                                 smooth: true
                             }
                             Kirigami.Icon {
@@ -280,7 +300,7 @@ PlasmoidItem {
                     required property string app
                     width: 54; height: 54
                     // segue o ícone do app (ele pode ser refeito ou mudar de lugar no meio do motion)
-                    readonly property Item alvo: { anim.pos; return raiz.iconeDe(anim.app) }
+                    readonly property Item alvo: { raiz.versaoIcones; return raiz.iconeDe(anim.app) }
                     x: alvo ? fila.x + alvo.x : -200
                     y: fila.y
                     visible: alvo !== null

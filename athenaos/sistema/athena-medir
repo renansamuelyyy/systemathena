@@ -243,7 +243,8 @@ tecla 331 c 0; tecla 332 a 0; tecla 333 l 0; tecla 334 c 0; sleep 1.5
 tecla 335 ret 6
 fechar_janela; sleep 2; fechar kcalc
 diz "ATHENA_GRAVAR_FIM"; sleep 3
-diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion' | tail -n 20 | cut -c1-90 | tr '\n' ' ' | cut -c1-1800)"
+diz "ATHENA_LINHA_DESENHO $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a -i 'render loop\|threaded\|renderloop' | sort -u | head -n 5 | tr '\n' ' ' | cut -c1-600)"
+diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion: fim' | tail -n 16 | cut -c15-130 | tr '\n' ' ' | cut -c1-1800)"
 
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

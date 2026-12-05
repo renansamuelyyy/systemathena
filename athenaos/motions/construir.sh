@@ -6,12 +6,16 @@
 set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$1"; TESTES="$2"
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends python3-pil python3-numpy \
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends python3-pil python3-numpy qt6-shader-baker \
   qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri \
   qt6-qpa-plugins qml6-module-org-kde-kirigami cmake g++ make
 MOD="$RAIZ/usr/lib/x86_64-linux-gnu/qt6/qml/org/athena/motions"
-rm -rf "$MOD"; mkdir -p "$MOD/quadros"
+rm -rf "$MOD"; mkdir -p "$MOD/quadros" "$MOD/shaders"
 cp "$AQUI/qml/IconeMotion.qml" "$MOD/"
+QSB=""
+for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb; do [ -n "$c" ] && [ -x "$c" ] && { QSB="$c"; break; }; done
+[ -n "$QSB" ] || { echo "qsb não encontrado"; exit 1; }
+"$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/quadro.frag.qsb" "$AQUI/qml/shaders/quadro.frag"
 printf 'module org.athena.motions\nIconeMotion 1.0 IconeMotion.qml\n' > "$MOD/qmldir"
 python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 108
 mv "$MOD/quadros/quadros.js" "$MOD/"

@@ -76,7 +76,7 @@ chroot "$R" /usr/libexec/athena/athena-nomes
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"
 cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
-echo 'QT_LOGGING_RULES=kwin_scripting.debug=true' > "$H/.config/environment.d/athena-teste.conf"
+printf 'QT_LOGGING_RULES=kwin_scripting.debug=true\nQSG_INFO=1\n' > "$H/.config/environment.d/athena-teste.conf"   # QSG_INFO: tipo de linha de desenho do Qt
 
 # ── enxugar: nada rodando por trás sem função (regra 9) ──
 # relatório de travamentos e filtro de áudio sem uso
