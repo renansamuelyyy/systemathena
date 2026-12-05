@@ -1,0 +1,44 @@
+#!/bin/bash
+# Motions da Athena: exporta as peças dos ícones, compila os shaders e instala o módulo QML org.athena.motions.
+# Depois desenha quadros de teste (mesmo componente da Athena) para conferir pixel a pixel com o motion aprovado.
+# uso: construir.sh <raiz-de-instalação> <pasta-de-saída-dos-testes>
+set -euo pipefail
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+RAIZ="$1"; TESTES="$2"
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends librsvg2-bin fonts-inter python3-pil \
+  qt6-shader-baker qt6-declarative-dev qml6-module-qtquick qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri qt6-qpa-plugins >/dev/null
+MOD="$RAIZ/usr/lib/x86_64-linux-gnu/qt6/qml/org/athena/motions"
+mkdir -p "$MOD/shaders" "$MOD/pecas"
+cp "$AQUI"/qml/*.qml "$MOD/"
+cat > "$MOD/qmldir" <<'X'
+module org.athena.motions
+IconeMotion 1.0 IconeMotion.qml
+IconeCamadas 1.0 IconeCamadas.qml
+Peca 1.0 Peca.qml
+X
+QSB=$(command -v qsb || ls /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb 2>/dev/null | head -1)
+for f in "$AQUI"/qml/shaders/*.frag; do
+  "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/$(basename "$f").qsb" "$f"
+done
+# peças: só dos ícones que já têm o movimento medido
+for m in "$AQUI"/movimentos/*.movimento.json; do
+  [ -e "$m" ] || continue
+  ic=$(basename "$m" .movimento.json)
+  python3 "$AQUI/icones_camadas.py" "$MOD/pecas" 256 "$ic"
+  cp "$m" "$MOD/pecas/$ic/movimento.json"
+done
+du -sh "$MOD"
+
+# ── quadros de teste ──
+cmake -S "$AQUI/ferramenta" -B /tmp/mq-build -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build /tmp/mq-build -j"$(nproc)" >/dev/null
+mkdir -p "$TESTES"
+for m in "$AQUI"/movimentos/*.movimento.json; do
+  [ -e "$m" ] || continue
+  ic=$(basename "$m" .movimento.json)
+  # um quadro a cada 8 do flipbook (192 por segundo)
+  ms=$(python3 -c "import json;d=json.load(open('$m'));n=round(d['duracao_ms']*192/1000);print(' '.join(str(round(i*1000/192,4)) for i in range(0,n,8)))")
+  QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 640x480x24" \
+    /tmp/mq-build/athena-motion-quadros "$MOD" "$ic" 96 "$TESTES/$ic" $ms 2>&1 | tail -5
+done
+ls "$TESTES" | head

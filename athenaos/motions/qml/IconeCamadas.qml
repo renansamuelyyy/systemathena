@@ -1,0 +1,116 @@
+import QtQuick
+
+// Ícone montado em camadas (mesma pilha do desenho), desenhado ao vivo pela placa de vídeo.
+// pasta: onde estão as peças (pilha.json + PNGs). params: posição de cada peça agora (vem do motion).
+Item {
+    id: raiz
+    property url pasta
+    property var spec: null
+    property var params: ({})
+    readonly property real k: width / 1024
+    readonly property bool pronto: _final !== null
+    property var _final: null
+
+    function _p(nome) { return raiz.params[nome] || ({}) }
+
+    onSpecChanged: Qt.callLater(montar)
+    onWidthChanged: if (spec) Qt.callLater(montar)
+
+    function limpar() {
+        for (let i = raiz.children.length - 1; i >= 0; --i) raiz.children[i].destroy()
+        _final = null
+    }
+
+    function montar() {
+        limpar()
+        if (!spec || width <= 0) return
+        let estagio = estagioComp.createObject(raiz)
+        for (const c of spec.camadas) {
+            if (c.tipo === "fundo" || c.tipo === "solido") {
+                pecaComp.createObject(estagio, { source: raiz.pasta + "/" + c.img, k: Qt.binding(() => raiz.k),
+                                                  p: Qt.binding(() => raiz._p(c.nome || c.tipo)) })
+            } else if (c.tipo === "vidro") {
+                const nome = c.nome
+                const abaixo = fonteComp.createObject(raiz, { sourceItem: estagio })
+                const sig = c.refr * raiz.width * Screen.devicePixelRatio / 1024
+                const h = desfoqueComp.createObject(raiz, { source: abaixo, passo: Qt.point(1 / (raiz.width * Screen.devicePixelRatio), 0), sigma: sig })
+                const fh = fonteComp.createObject(raiz, { sourceItem: h })
+                const v = desfoqueComp.createObject(raiz, { source: fh, passo: Qt.point(0, 1 / (raiz.width * Screen.devicePixelRatio)), sigma: sig })
+                const fv = fonteComp.createObject(raiz, { sourceItem: v })
+                const mItem = estagioComp.createObject(raiz)
+                pecaComp.createObject(mItem, { source: raiz.pasta + "/" + c.mascara, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                const fm = fonteComp.createObject(raiz, { sourceItem: mItem })
+                const sItem = estagioComp.createObject(raiz)
+                pecaComp.createObject(sItem, { source: raiz.pasta + "/" + c.sombra, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                const fs = fonteComp.createObject(raiz, { sourceItem: sItem })
+                const novo = estagioComp.createObject(raiz)
+                const t = Qt.color(c.tom)
+                vidroComp.createObject(novo, { abaixo: abaixo, desfocado: fv, mascara: fm, sombra: fs, tom: Qt.vector4d(t.r, t.g, t.b, 1),
+                                               corpo: c.corpo, clarear: c.clarear, satur: c.satur })
+                pecaComp.createObject(novo, { source: raiz.pasta + "/" + c.brilho, k: Qt.binding(() => raiz.k), p: Qt.binding(() => raiz._p(nome)) })
+                estagio = novo
+            }
+        }
+        const fc = fonteComp.createObject(raiz, { sourceItem: estagio })
+        _final = finalComp.createObject(raiz, { cena: fc, viva: spec.viva || 1.08,
+                                                recorte: imgComp.createObject(raiz, { source: raiz.pasta + "/recorte.png" }),
+                                                acabamento: imgComp.createObject(raiz, { source: raiz.pasta + "/acabamento.png" }) })
+    }
+
+    component Estagio: Item { width: raiz.width; height: raiz.height }
+    Component { id: estagioComp; Estagio {} }
+    Component { id: pecaComp; Peca {} }
+    Component {
+        id: fonteComp
+        ShaderEffectSource {
+            width: raiz.width; height: raiz.height
+            hideSource: true; live: true; smooth: true
+            textureSize: Qt.size(raiz.width * Screen.devicePixelRatio, raiz.height * Screen.devicePixelRatio)
+            wrapMode: ShaderEffectSource.ClampToEdge
+            visible: false
+        }
+    }
+    Component {
+        id: imgComp
+        Image {
+            width: raiz.width; height: raiz.height; visible: false; smooth: true
+            sourceSize: Qt.size(raiz.width * Screen.devicePixelRatio, raiz.height * Screen.devicePixelRatio)
+        }
+    }
+    Component {
+        id: desfoqueComp
+        ShaderEffect {
+            property var source
+            property point passo
+            property real sigma
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/desfoque.frag.qsb")
+        }
+    }
+    Component {
+        id: vidroComp
+        ShaderEffect {
+            property var abaixo
+            property var desfocado
+            property var mascara
+            property var sombra
+            property vector4d tom
+            property real corpo
+            property real clarear
+            property real satur
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/vidro.frag.qsb")
+        }
+    }
+    Component {
+        id: finalComp
+        ShaderEffect {
+            property var cena
+            property var recorte
+            property var acabamento
+            property real viva
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/final.frag.qsb")
+        }
+    }
+}

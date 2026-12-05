@@ -53,6 +53,7 @@ jobs:
           '
           sudo chown -R "$(id -u):$(id -g)" resultados
           cp montar.log .vm/maiores-pacotes.txt resultados/ || true
+          cp -r .vm/motion-quadros resultados/ 2>/dev/null || true
 
       - name: Guardar os resultados no ramo athenaos-resultados
         if: always()

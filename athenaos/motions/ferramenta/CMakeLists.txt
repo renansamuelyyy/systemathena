@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(athena-motion-quadros LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(Qt6 REQUIRED COMPONENTS Gui Quick Qml)
+qt_add_executable(athena-motion-quadros quadros.cpp)
+target_link_libraries(athena-motion-quadros PRIVATE Qt6::Gui Qt6::Quick Qt6::Qml)

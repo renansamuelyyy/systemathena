@@ -39,6 +39,9 @@ cmake -S "$AQUI/shell/barra" -B "$SAIDA/barra-build" -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$SAIDA/barra-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/barra-build"
 
+# motions dos ícones (camadas ao vivo) + quadros de teste
+bash "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros" 2>&1 | tail -n 30
+
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ
