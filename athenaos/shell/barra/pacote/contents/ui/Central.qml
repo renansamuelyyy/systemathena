@@ -127,7 +127,10 @@ Window {
 
     property string pagina: ""     // "" = grade; "wifi" = lista de redes
     property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
-    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+    onVisibleChanged: {
+        if (!visible) fechadaEm = Date.now()
+        console.log("athena-barra: Central", visible ? "aberta" : "fechada", x, y, width, height, "caixa", caixa.x, caixa.y, caixa.height)
+    }
 
     // ── desenho ──
     Item {
@@ -465,6 +468,7 @@ Window {
         property string icone: ""
         property string traco: ""
         signal clicado()
+        onClicado: console.log("athena-barra: Central atalho", rotulo)
         width: grade.col; height: 76
         opacity: disponivel ? 1 : 0.55
         Column {
