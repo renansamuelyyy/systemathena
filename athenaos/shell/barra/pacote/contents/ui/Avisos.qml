@@ -8,6 +8,12 @@ import org.kde.kirigami as Kirigami
 // no mesmo estilo da Central (348 px, raio 20). Este componente também é o servidor de notificações do sistema.
 Window {
     id: avisos
+    // tamanhos fracionados do desenho (11,5 e 12,5 px): o Qt só aceita pixel inteiro, então convertemos para pontos
+    // medindo a fonte de verdade (o DPI de fonte do sistema pode não ser 96)
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
+
     visible: lista.count > 0
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
@@ -132,12 +138,12 @@ Window {
                             Text {
                                 width: parent.width - 50; elide: Text.ElideRight
                                 text: cartao.model.applicationName || ""
-                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * 72 / (Screen.logicalPixelDensity * 25.4); font.weight: 500
+                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.weight: 500
                             }
                             Text {
                                 anchors.right: parent.right
                                 text: "agora"
-                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * 72 / (Screen.logicalPixelDensity * 25.4)
+                                color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt
                             }
                         }
                         Text {

@@ -6,6 +6,12 @@ import org.kde.plasma.plasmoid
 // Dados reais do Open-Meteo (gratuito, sem conta), atualizados a cada 30 minutos.
 Item {
     id: raiz
+    // tamanhos fracionados do desenho (11,5 e 12,5 px): o Qt só aceita pixel inteiro, então convertemos para pontos
+    // medindo a fonte de verdade (o DPI de fonte do sistema pode não ser 96)
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
+
 
     readonly property string cidade: Plasmoid.configuration.cidade || "Recife"
     property string nome: cidade
@@ -102,7 +108,7 @@ Item {
             ShapePath { fillColor: "transparent"; strokeColor: raiz.tipoIcone === "chuva" ? "#CFE3FF" : (raiz.tipoIcone === "raio" ? "#FFE9A6" : "transparent"); strokeWidth: 1.8; capStyle: ShapePath.RoundCap
                 PathSvg { path: raiz.tipoIcone === "raio" ? "M12.5 18l-2 3.5h3l-2 3" : "M8 19.5l-1 2.5M12 19.5l-1 2.5M16 19.5l-1 2.5" } }
         }
-        Text { y: 96; text: raiz.condicao; color: "white"; font.family: "Inter"; font.pointSize: 12.5 * 72 / (Screen.logicalPixelDensity * 25.4); font.weight: 600 }
+        Text { y: 96; text: raiz.condicao; color: "white"; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt; font.weight: 600 }
         Text {
             y: 111
             text: isNaN(raiz.max) ? "" : "Máx. " + raiz.max + "° Mín. " + raiz.min + "°"

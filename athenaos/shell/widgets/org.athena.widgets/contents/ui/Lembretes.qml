@@ -5,6 +5,12 @@ import org.kde.plasma.plasmoid
 // Clicar no título adiciona um lembrete; tudo fica salvo.
 Item {
     id: raiz
+    // tamanhos fracionados do desenho (11,5 e 12,5 px): o Qt só aceita pixel inteiro, então convertemos para pontos
+    // medindo a fonte de verdade (o DPI de fonte do sistema pode não ser 96)
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
+
     readonly property var itens: Plasmoid.configuration.itens || []
     function salvar(l) { Plasmoid.configuration.itens = l }
 
@@ -39,7 +45,7 @@ Item {
                 visible: false
                 width: parent.width; height: 26
                 verticalAlignment: TextInput.AlignVCenter
-                color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * 72 / (Screen.logicalPixelDensity * 25.4)
+                color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt
                 Text { visible: !novo.text; anchors.verticalCenter: parent.verticalCenter; text: "Novo lembrete"; color: c.tx2; font: novo.font }
                 Keys.onReturnPressed: { if (text.trim()) raiz.salvar([text.trim()].concat(raiz.itens)); text = ""; visible = false }
                 Keys.onEscapePressed: { text = ""; visible = false }
@@ -68,7 +74,7 @@ Item {
                         x: 21; width: parent.width - 21; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
-                        color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * 72 / (Screen.logicalPixelDensity * 25.4)
+                        color: c.tx; font.family: "Inter"; font.pointSize: 12.5 * raiz.kPt
                     }
                     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Qt.alpha(c.linha, c.linha.a * 0.5) }
                 }
