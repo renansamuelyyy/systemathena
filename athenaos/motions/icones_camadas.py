@@ -56,18 +56,10 @@ def configuracoes():
     escovado = '<g clip-path="url(#eng)" fill="none" stroke="#fff" stroke-width="2">' + "".join(
         f'<circle cx="512" cy="512" r="{r}" stroke-opacity="{.06 + (r % 7) * .012:.3f}"/>' for r in range(190, 372, 5)) + '</g>'
     I = Pilha("configuracoes", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
-    caminho = f'{engr(512, 512, 300, 372, 12)} M512 334 a178 178 0 1 0 0.1 0z'
-    # sombra (gira junto, com o deslocamento para baixo mantido)
-    I.solido(f'<path d="{caminho}" fill="#000" fill-rule="evenodd" stroke="#000" stroke-width="18" stroke-linejoin="round"/>', sombra="#2A3040",
-             sombra_op=.35, sombra_y=22, sombra_b=24, nome="engrenagem", sombra_separada=True)
-    I.pecas.pop()   # da chamada acima só fica a sombra
-    # metal: a luz do metal fica parada; só o recorte da engrenagem gira
-    metal = (f'<circle cx="512" cy="512" r="381" fill="url(#metal)"/>'
-             '<g fill="none" stroke="#fff" stroke-width="2">' + "".join(
-                 f'<circle cx="512" cy="512" r="{r}" stroke-opacity="{.06 + (r % 7) * .012:.3f}"/>' for r in range(190, 372, 5)) + '</g>'
-             '<circle cx="512" cy="512" r="178" fill="none" stroke="url(#chanfro)" stroke-width="14"/>')
-    I.solido(metal, nome="engrenagem",
-             forma=f'<path d="{caminho}" fill="#fff" fill-rule="evenodd" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>')
+    # a engrenagem gira inteira (a luz do metal gira junto, como no motion aprovado); a sombra é peça à parte
+    I.solido(f'<path d="{engr(512, 512, 300, 372, 12)} M512 334 a178 178 0 1 0 0.1 0z" fill="url(#metal)" fill-rule="evenodd" stroke="url(#metal)" stroke-width="18" stroke-linejoin="round"/>{escovado}'
+             '<circle cx="512" cy="512" r="178" fill="none" stroke="url(#chanfro)" stroke-width="14"/>', sombra="#2A3040", sombra_op=.35, sombra_y=22, sombra_b=24,
+             nome="engrenagem", sombra_separada=True)
     I.solido('<g filter="url(#nevoa2)"><circle cx="512" cy="512" r="120" fill="#0A6CFF" opacity=".35"/></g>', nome="luz")
     I.vidro('<circle cx="512" cy="512" r="150" fill="#fff"/>', tom="#EEF2FA", corpo=.3, refr=14, clarear=.1, sombra="#2A3040", sombra_op=.3, esp=7, nome="lente")
     I.solido('<circle cx="512" cy="512" r="46" fill="url(#metal)"/><circle cx="512" cy="512" r="46" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>'
@@ -272,6 +264,26 @@ def notas():
     for suf, rep in (("", None), ("2", {"op": 0})):
         I.vidro(lapis, tom="#FFF1B8", corpo=.5, refr=10, clarear=.08, sombra="#6B5200", sombra_op=.3, esp=5, nome="lapis" + suf, repouso=rep)
         I.solido(pontas, nome="lapis_pontas" + suf, repouso=rep)
+    return I
+
+
+@pilha
+def calendario():
+    defs = lg("bg", "#FFFFFF", "#ECEEF3") + lg("num", "#2C2C2E", "#1C1C1E")
+    I = Pilha("calendario", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
+    texto = lambda dia, num: ('<text x="512" y="318" text-anchor="middle" font-family="Inter Display" font-weight="600" font-size="128" letter-spacing="10" fill="#FF1F2E">' + dia + '</text>'
+                              '<text x="512" y="806" text-anchor="middle" font-family="Inter Display" font-weight="400" font-size="500" letter-spacing="-26" fill="url(#num)">' + num + '</text>')
+    I.solido(texto("DOM", "29"), sombra="#3A3F50", sombra_op=.12, sombra_y=6, sombra_b=8, nome="hoje")
+    # a folha de ontem (SÁB 28) por cima: aparece, e depois vira para revelar o dia de hoje
+    k = I.k + 1; I.k = k
+    I.defs.append(f'<g id="S{k}">{texto("SÁB", "28")}</g>')
+    I.defs.append(f'<filter id="ss{k}" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">'
+                  f'<feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="6" result="o"/>'
+                  f'<feFlood flood-color="#3A3F50" flood-opacity=".12"/><feComposite in2="o" operator="in" result="a"/>'
+                  f'<feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3" result="o2"/>'
+                  f'<feFlood flood-color="#3A3F50" flood-opacity="{.12*.6}"/><feComposite in2="o2" operator="in" result="b"/>'
+                  f'<feMerge><feMergeNode in="a"/><feMergeNode in="b"/></feMerge></filter>')
+    I.folha(f'<rect width="1024" height="1024" fill="url(#bg)"/><use href="#S{k}" filter="url(#ss{k})"/><use href="#S{k}"/>', nome="folha")
     return I
 
 

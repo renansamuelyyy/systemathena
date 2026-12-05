@@ -20,6 +20,13 @@ def exportar(arq, saida, passo_q=2, janela=7):
     rep = np.array(rep)
     if idx[0] != 0: idx = [0] + idx; V = np.vstack([rep, V])
     if idx[-1] != n - 1: idx = idx + [n - 1]; V = np.vstack([V, rep])
+    # giros: sem saltos de 360° (a ida e a volta do ajuste podem ter contado voltas diferentes)
+    j = 0
+    for ent in modelo:
+        for c in ent[1]:
+            if c == "rot":
+                V[:, j] = np.degrees(np.unwrap(np.radians(V[:, j])))
+            j += 1
     grade = np.arange(0, n, passo_q)
     if grade[-1] != n - 1: grade = np.append(grade, n - 1)
     G = np.vstack([np.interp(grade, idx, V[:, j]) for j in range(V.shape[1])]).T

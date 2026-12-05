@@ -31,7 +31,12 @@ def um(args):
     modelo = MODELOS[k]; d = json.load(open(f'/home/claude/systemathena/athenaos/motions/movimentos/{k}.json'))
     q = AJ.quadro(k, i)
     f = lambda x: AJ.custo_quadro(P + k, k, d["encaixe"], modelo, x, q)
-    r = minimize(f, x0, method="Powell", options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 3000})
+    b = AJ.limites(modelo)
+    lo = np.array([x[0] if x[0] is not None else -np.inf for x in b]); hi = np.array([x[1] if x[1] is not None else np.inf for x in b])
+    x0 = np.clip(x0, lo, hi); c0 = f(x0)
+    r = minimize(f, x0, method="Powell", bounds=b, options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": 3000})
+    if not r.fun < c0:   # nunca piora um quadro
+        return i, (list(map(float, x0)), float(c0))
     return i, (list(map(float, r.x)), float(r.fun))
 
 

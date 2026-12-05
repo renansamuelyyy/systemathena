@@ -78,6 +78,10 @@ class Pilha:
             "brilho": f'<use href="#F{k}" filter="url(#brilhoInt)" opacity="{brilho_int}"/><use href="#F{k}" filter="url(#ar{esp})" opacity="{aresta}"/>',
             "tom": tom, "corpo": corpo, "refr": refr, "clarear": clarear, "satur": satur, "repouso": repouso}))
 
+    def folha(s, svg, nome):
+        """página que vira (só o calendário): imagem opaca da página inteira"""
+        s.pecas.append(("folha", nome, {"svg": svg}))
+
     # ── exportação ──
     def _svg(s, corpo):
         esps = "".join(AR.replace("ESP", str(e)) for e in sorted(s.esps or {5}))
@@ -90,6 +94,10 @@ class Pilha:
         rsvg(s._svg(s.fundo), os.path.join(pasta, "fundo.png"), tam)
         spec["camadas"].append({"tipo": "fundo", "img": "fundo.png"})
         for tipo, nome, d in s.pecas:
+            if tipo == "folha":
+                rsvg(s._svg(d["svg"]), os.path.join(pasta, f"{nome}.png"), tam)
+                spec["camadas"].append({"tipo": "folha", "nome": nome, "img": f"{nome}.png", "repouso": {"op": 0}})
+                continue
             if tipo == "solido":
                 rsvg(s._svg(d["svg"]), os.path.join(pasta, f"{nome}.png"), tam)
                 c = {"tipo": "solido", "nome": nome, "img": f"{nome}.png"}

@@ -36,7 +36,19 @@ Item {
             }
         }
         for (const c of spec.camadas) {
-            if (c.tipo === "solido" && c.giro) {
+            if (c.tipo === "folha") {
+                // página virando: tudo o que já foi desenhado vai por baixo, a folha por cima com a dobra
+                const nome = c.nome
+                const abaixo = fonteComp.createObject(raiz, { sourceItem: estagio })
+                const pag = imgComp.createObject(raiz, { source: raiz.pasta + "/" + c.img })
+                const novo = estagioComp.createObject(raiz)
+                const P = () => raiz._p(nome, c.repouso)
+                folhaComp.createObject(novo, { abaixo: abaixo, pagina: pag,
+                    op: Qt.binding(() => P().op || 0), ang: Qt.binding(() => P().ang || 45), d0: Qt.binding(() => P().d0 !== undefined ? P().d0 : 2000),
+                    R: Qt.binding(() => P().R || 60), bw: Qt.binding(() => P().bw !== undefined ? P().bw : .8),
+                    sv: Qt.binding(() => P().sv !== undefined ? P().sv : .3), so: Qt.binding(() => P().so !== undefined ? P().so : .3) })
+                estagio = novo
+            } else if (c.tipo === "solido" && c.giro) {
                 // peça que gira com borrão de movimento (o giro e o borrão são feitos no shader)
                 const nome = c.nome
                 const img = imgComp.createObject(raiz, { source: raiz.pasta + "/" + c.img })
@@ -134,6 +146,18 @@ Item {
             property real satur
             width: raiz.width; height: raiz.height
             fragmentShader: Qt.resolvedUrl("shaders/vidro.frag.qsb")
+        }
+    }
+    Component {
+        id: folhaComp
+        ShaderEffect {
+            property var abaixo
+            property var pagina
+            property real op; property real ang; property real d0; property real R
+            property real bw; property real sv; property real so
+            property real k: 1
+            width: raiz.width; height: raiz.height
+            fragmentShader: Qt.resolvedUrl("shaders/folha.frag.qsb")
         }
     }
     Component {

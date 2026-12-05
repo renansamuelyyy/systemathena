@@ -12,6 +12,8 @@ import cv2
 RES = 256
 # quadro do flipbook que é o "repouso" (o ícone inteiro); quase sempre o primeiro, mas a Fotos começa vazia
 REF = {"fotos": 300}
+# ícones com texto: a letra de cada renderizador sai um pouco diferente; compara com um leve desfoque
+SUAVE = {"calendario": 2.0}
 
 
 def encaixe(pasta, k):
@@ -64,6 +66,8 @@ def custo_quadro(pasta, k, enc, modelo, v, q, borda=6, delta=True):
         d = (r - r0) - (q - q0)
     else:
         d = r - q
+    if k in SUAVE:
+        d = cv2.GaussianBlur(np.ascontiguousarray(d), (0, 0), SUAVE[k])
     return np.abs(d[borda:n - borda, borda:n - borda, :3]).mean() * 255
 
 
@@ -101,13 +105,24 @@ def ajustar(pasta, k, modelo, x0=None, passo=2, saida=None, enc=None, quadros=No
     return out
 
 
+LIMITES = {"op": (0, 1), "gv": (0, 1), "sx": (0.02, 4), "sy": (0.02, 4), "R": (4, 600), "gb": (0, 400), "bw": (0, 1), "sv": (0, 1), "so": (0, 1)}
+
+
+def limites(modelo):
+    b = []
+    for ent in modelo:
+        for c in ent[1]:
+            b.append(LIMITES.get(c, (None, None)))
+    return b
+
+
 def rastrear(pasta, k, modelo, enc, inicio, x_inicio, quadros, reg=0.02, maxfev=4000, log=None):
     """Segue o movimento quadro a quadro a partir de uma posição boa (warm start), com uma pequena
     penalidade para mudanças bruscas (peças escondidas não ficam 'pulando')."""
     escala = []
     for ent in modelo:
         for c in ent[1]:
-            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1, "gv": .1, "rx": 40}.get(c, 1))
+            escala.append({"tx": 40, "ty": 40, "rot": 4, "sx": .05, "sy": .05, "op": .1, "gv": .1, "rx": 40, "ang": 4, "gb": 20, "d0": 40, "R": 15, "bw": .1, "sv": .1, "so": .1}.get(c, 1))
     escala = np.array(escala)
     v = np.array(x_inicio, float)
     res = {}
@@ -115,7 +130,9 @@ def rastrear(pasta, k, modelo, enc, inicio, x_inicio, quadros, reg=0.02, maxfev=
         q = quadro(k, i)
         ant = v.copy()
         f = lambda x: custo_quadro(pasta, k, enc, modelo, x, q) + reg * float((((x - ant) / escala) ** 2).sum())
-        r = minimize(f, v, method="Powell", options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": maxfev})
+        lo = np.array([x[0] if x[0] is not None else -np.inf for x in limites(modelo)])
+        hi = np.array([x[1] if x[1] is not None else np.inf for x in limites(modelo)])
+        r = minimize(f, np.clip(v, lo, hi), method="Powell", bounds=limites(modelo), options={"xtol": 1e-3, "ftol": 1e-4, "maxfev": maxfev})
         v = r.x
         res[i] = (list(map(float, v)), float(custo_quadro(pasta, k, enc, modelo, v, q)))
         if log:
