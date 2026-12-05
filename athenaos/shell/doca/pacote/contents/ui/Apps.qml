@@ -95,7 +95,8 @@ Window {
     function alternar() { aberto ? fechar() : abrir() }
     function iniciar(a) {
         if (!a) return
-        a.modelo.trigger(a.linha, "", null)
+        const ok = a.modelo.trigger(a.linha, "", null)
+        console.log("athena-apps: abrir", a.id, ok ? "ok" : "falhou")
         fechar()
     }
 
@@ -173,6 +174,7 @@ Window {
                 Keys.onReturnPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
                 Keys.onEnterPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
                 Keys.onPressed: (e) => {
+                    e.accepted = false
                     const n = menuApps.filtrados.length
                     let s = menuApps.selecionado
                     if (e.key === Qt.Key_Right && (!busca.text || busca.cursorPosition === busca.text.length)) s = Math.min(n - 1, s + 1)

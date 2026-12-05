@@ -159,7 +159,8 @@ foto 31-claro-menu-de-apps 2
 tecla 110 t 0; tecla 111 e 0; tecla 112 r 0
 sleep 2
 foto 32-claro-menu-de-apps-busca 2
-tecla 109 ret 3
+tecla 109 ret 5
+diz "ATHENA_APPS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -n 3 | tr '\n' ' ')"
 foto 33-claro-menu-de-apps-abriu 2
 pkill -x konsole; sleep 1
 dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
