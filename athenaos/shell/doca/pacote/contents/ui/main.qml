@@ -30,10 +30,8 @@ PlasmoidItem {
     property bool animacoes: true
     // motions em andamento. O motion não fica dentro do ícone da doca: o Plasma refaz o ícone quando o app abre
     // (o lançador vira a janela aberta), e um app aberto pelo menu pode ainda nem ter ícone. Então cada motion
-    // toca numa peça própria por cima da doca, seguindo a posição do ícone do app; o ícone some só enquanto o
-    // motion está desenhado por cima.
+    // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
     property var emMotion: ({})      // app → quando começou
-    property var cobertos: ({})      // apps com o motion já desenhado por cima (o ícone de baixo some)
     ListModel { id: ativos }
     // o mesmo app aparece como "org.kde.dolphin.desktop" (lançador) ou "org.kde.dolphin" (janela aberta)
     function semDesktop(appId) { return (appId || "").replace(/\.desktop$/, "") }
@@ -45,13 +43,7 @@ PlasmoidItem {
         console.warn("athena-motion: pedido", id, motionDe(id))
         ativos.append({ app: id })
     }
-    function cobrir(id, sim) {
-        const c = Object.assign({}, cobertos)
-        if (sim) c[id] = true; else delete c[id]
-        cobertos = c
-    }
     function fimMotion(id) {
-        cobrir(id, false)
         delete emMotion[id]
         for (let i = 0; i < ativos.count; ++i) if (ativos.get(i).app === id) { ativos.remove(i); break }
     }
@@ -195,7 +187,6 @@ PlasmoidItem {
                             id: icone
                             width: 54; height: 54
                             readonly property bool doTema: Plasmoid.conhecido(item.appId)
-                            opacity: raiz.cobertos[raiz.semDesktop(item.appId)] ? 0 : 1
                             Image {
                                 anchors.fill: parent
                                 visible: icone.doTema
@@ -280,35 +271,23 @@ PlasmoidItem {
                 }
             }
 
-            // motions tocando, por cima do ícone de cada app (ver emMotion)
+            // motions tocando, por cima do ícone de cada app (ver emMotion). O ícone parado continua por baixo
+            // (com a sombra dele); o motion entra e sai suave sobre ele.
             Repeater {
                 model: ativos
-                delegate: Item {
-                    id: sobre
+                delegate: Motions.IconeMotion {
+                    id: anim
                     required property string app
                     width: 54; height: 54
-                    // segue o ícone do app a cada quadro (ele pode ser refeito ou mudar de lugar no meio)
-                    readonly property Item alvo: { anim.t; return raiz.iconeDe(sobre.app) }
+                    // segue o ícone do app (ele pode ser refeito ou mudar de lugar no meio do motion)
+                    readonly property Item alvo: { anim.pos; return raiz.iconeDe(anim.app) }
                     x: alvo ? fila.x + alvo.x : -200
                     y: fila.y
-                    visible: alvo !== null && anim.pronto
-                    onVisibleChanged: raiz.cobrir(sobre.app, visible)
-                    Motions.IconeMotion {
-                        id: anim
-                        anchors.fill: parent
-                        icone: raiz.motionDe(sobre.app)
-                        animacoes: raiz.animacoes
-                        onTerminou: Qt.callLater(raiz.fimMotion, sobre.app)
-                        Component.onCompleted: tocarDesde(Date.now() - raiz.emMotion[sobre.app])
-                    }
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        shadowEnabled: true
-                        shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
-                        shadowVerticalOffset: 3
-                        blurMax: 10
-                        shadowBlur: 0.5
-                    }
+                    visible: alvo !== null
+                    icone: raiz.motionDe(anim.app)
+                    animacoes: raiz.animacoes
+                    onTerminou: Qt.callLater(raiz.fimMotion, anim.app)
+                    Component.onCompleted: tocar()
                 }
             }
         }

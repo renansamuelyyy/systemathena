@@ -16,10 +16,11 @@ qemu-system-x86_64 \
   -append "root=/dev/vda rw quiet console=ttyS0,115200 video=Virtual-1:1920x1080" \
   -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe \
   -device virtio-vga,xres=1920,yres=1080 \
-  -display none -vnc 127.0.0.1:0 \
+  -display none \
   -device qemu-xhci -device usb-tablet \
   -monitor unix:$MON,server,nowait \
   -qmp unix:$QMP,server,nowait \
+  -qmp unix:/tmp/athena-qmp-video.sock,server,nowait \
   -serial file:"$SER" 2> "$OUT/qemu.log" &
 QEMU=$!
 
@@ -55,12 +56,12 @@ s.close()
 P
 }
 
-# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), um cliente VNC mínimo (gravar_vnc.py) lê a tela da
-# máquina virtual e o ffmpeg grava a 30 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
+# vídeo: quando o sistema pede (ATHENA_GRAVAR_INICIO), gravar_tela.py pega a tela da máquina virtual pelo QMP
+# (uma conexão só dele) e o ffmpeg grava a 60 quadros por segundo, até ATHENA_GRAVAR_FIM. Fora disso nada roda.
 GRAVANDO=""; GRAVOU=""
 gravar_inicio(){
   command -v ffmpeg >/dev/null || { echo "vídeo: ffmpeg ausente"; GRAVOU=sim; return; }
-  python3 "$(dirname "$0")/gravar_vnc.py" 127.0.0.1 5900 "$OUT/video-bruto.mkv" > "$OUT/gravar.log" 2>&1 & GRAVANDO=$!
+  python3 "$(dirname "$0")/gravar_tela.py" /tmp/athena-qmp-video.sock "$OUT/video-bruto.mkv" > "$OUT/gravar.log" 2>&1 & GRAVANDO=$!
   echo "vídeo: gravando"
 }
 gravar_fim(){

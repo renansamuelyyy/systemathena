@@ -1,84 +1,77 @@
 import QtQuick
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
+import "quadros.js" as Q
 
-// Motion de um ícone da Athena: as peças do ícone se mexem como no motion aprovado (mesma duração e
-// mesmo caminho, quadro a quadro). Em repouso mostra o ícone normal do tema; o motion só existe enquanto toca.
+// Motion de um ícone da Athena: os quadros do motion aprovado (flipbook, 192 por segundo), já no tamanho
+// exato da doca (54 px, ou 108 px em tela com escala). Nada é calculado por quadro: a placa de vídeo só mostra
+// o pedaço certo de uma folha de quadros. A folha é lida só quando o motion toca e sai da memória no fim.
+// Em repouso este item não desenha nada: o ícone parado é o do tema, que fica por baixo.
 Item {
     id: raiz
     required property string icone          // "arquivos", "musica", ...
-    property url base: Qt.resolvedUrl("pecas/" + icone)
     property bool animacoes: true
-    property string imagemRepouso: ""        // ícone do tema (quando vazio, usa as próprias camadas em repouso)
+    property bool teste: false               // ferramenta de quadros: mostra o quadro de "pos", sem tocar
+    readonly property var dados: Q.info[icone] || null
+    readonly property real fator: Kirigami.Units.longDuration / 200      // segue a velocidade das animações do sistema
+    readonly property int tam: width * Screen.devicePixelRatio > 56 ? 108 : 54
     readonly property bool tocando: anim.running
-    readonly property bool pronto: tocando && camadas.pronto     // tocando e já desenhado
-    property real t: 0                       // ms desde o início
+    readonly property bool carregada: folha.status === Image.Ready
+    property real pos: 0                     // quadro atual (0 .. n), em quadros de 1/192 s
+    property bool _ativo: false
 
     signal terminou()
 
-    property var mov: null
-    // os dados (peças e movimento) ficam num Dados.qml gerado na instalação, ao lado das peças
-    function carregar() {
-        if (mov) return true
-        const c = Qt.createComponent(base + "/Dados.qml", Component.PreferSynchronous)
-        if (c.status !== Component.Ready) { console.log("athena-motion:", icone, c.errorString()); return false }
-        const d = c.createObject(raiz)
-        if (!d) return false
-        camadas.spec = d.pilha
-        mov = d.movimento
-        d.destroy()
-        return true
+    // entra e sai em 90 ms sobre o ícone parado: o desenho do motion aprovado é quase igual ao nosso ícone,
+    // e a troca fica sem salto
+    readonly property real _rampa: 0.09 * (dados ? dados.fps : 192)
+    readonly property real cobertura: teste ? 1 : !dados ? 0 : Math.max(0, Math.min(1, pos / _rampa, (dados.n - pos) / _rampa))
+
+    function tocar() {
+        if (_ativo) return
+        if (!animacoes || fator <= 0 || !dados) { terminou(); return }
+        pos = 0
+        _ativo = true                         // pede a folha; o motion começa quando ela estiver pronta
+        if (carregada) _comecar()
     }
-
-    // segue a "velocidade das animações" do sistema (0 = sem animações; 2 = duas vezes mais lento...)
-    readonly property real fator: Kirigami.Units.longDuration / 200
-
-    function tocar() { tocarDesde(0) }
-
-    // continua um motion que já começou há "decorrido" ms (de relógio): quando o ícone da doca é refeito no meio
-    // do motion (o lançador vira a janela aberta), o ícone novo segue do ponto em que o antigo estava
-    function tocarDesde(decorrido) {
-        if (tocando) return
-        if (!animacoes || fator <= 0 || !carregar()) { console.warn("athena-motion:", icone, "não tocou; fator", fator); terminou(); return }
-        const total = mov.duracao_ms * fator
-        if (decorrido >= total) { terminou(); return }
-        anim.from = decorrido / fator
-        anim.duration = total - decorrido
-        console.warn("athena-motion:", icone, "tocando", Math.round(anim.duration), "ms a partir de", Math.round(anim.from))
+    function _comecar() {
+        anim.duration = dados.n * 1000 / dados.fps * fator
         anim.restart()
     }
 
-    // valor de cada peça no instante t (amostras a cada passo_ms, interpoladas)
-    readonly property var params: {
-        if (!mov) return ({})
-        const f = Math.max(0, raiz.t / mov.passo_ms)
-        const out = {}
-        for (const nome in mov.pecas) {
-            const peca = mov.pecas[nome], o = Object.assign({}, mov.origens[nome] || {})
-            for (const campo in peca) {
-                const a = peca[campo], n = a.length
-                const i = Math.min(n - 1, Math.floor(f)), j = Math.min(n - 1, i + 1), u = Math.min(1, f - i)
-                o[campo] = a[i] + (a[j] - a[i]) * u
+    Item {
+        anchors.fill: parent
+        clip: true
+        visible: raiz.carregada && (raiz.tocando || raiz.teste)
+        opacity: raiz.cobertura
+        Image {
+            id: folha
+            readonly property int i: raiz.dados ? Math.min(raiz.dados.n - 1, Math.floor(raiz.pos)) : 0
+            readonly property int c: raiz.dados ? raiz.dados["c" + raiz.tam] : 1
+            readonly property real k: raiz.width / raiz.tam
+            readonly property real passo: (raiz.tam + Q.vao) * k
+            source: (raiz._ativo || raiz.teste) && raiz.dados ? Qt.resolvedUrl("quadros/" + raiz.icone + "-" + raiz.tam + ".png") : ""
+            asynchronous: true
+            cache: false
+            smooth: true
+            width: sourceSize.width * k
+            height: sourceSize.height * k
+            x: -(i % c) * passo
+            y: -Math.floor(i / c) * passo
+            onStatusChanged: {
+                if (status === Image.Ready && raiz._ativo && !anim.running) raiz._comecar()
+                else if (status === Image.Error && raiz._ativo) { console.warn("athena-motion:", raiz.icone, "sem quadros"); raiz._ativo = false; raiz.terminou() }
             }
-            out[nome] = o
         }
-        return out
     }
 
-    NumberAnimation { id: anim; target: raiz; property: "t"; to: mov ? mov.duracao_ms : 0; easing.type: Easing.Linear
-                      onFinished: { raiz.t = 0; raiz.terminou() } }
-
-    Image {
-        anchors.fill: parent
-        visible: !raiz.tocando && raiz.imagemRepouso !== ""
-        source: raiz.imagemRepouso
-        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-        smooth: true
-    }
-    IconeCamadas {
-        id: camadas
-        anchors.fill: parent
-        visible: raiz.tocando || raiz.imagemRepouso === ""
-        pasta: raiz.base
-        params: raiz.params
+    NumberAnimation {
+        id: anim
+        target: raiz
+        property: "pos"
+        from: 0
+        to: raiz.dados ? raiz.dados.n : 1
+        easing.type: Easing.Linear
+        onFinished: { raiz._ativo = false; raiz.terminou() }   // a folha sai da memória (source vazio, sem cache)
     }
 }

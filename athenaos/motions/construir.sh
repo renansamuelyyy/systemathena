@@ -1,53 +1,34 @@
 #!/bin/bash
-# Motions da Athena: exporta as peças dos ícones, compila os shaders e instala o módulo QML org.athena.motions.
-# Depois desenha quadros de teste (mesmo componente da Athena) para conferir pixel a pixel com o motion aprovado.
+# Motions da Athena (flipbook): monta as folhas de quadros do motion aprovado no tamanho exato da doca
+# (54 px e 108 px para telas com escala) e instala o módulo QML org.athena.motions.
+# Depois desenha quadros de teste com o mesmo componente da Athena, para conferir com o motion aprovado.
 # uso: construir.sh <raiz-de-instalação> <pasta-de-saída-dos-testes>
 set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 RAIZ="$1"; TESTES="$2"
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends librsvg2-bin fonts-inter fonts-dejavu-core python3-pil \
-  qt6-shader-baker qt6-declarative-dev qml6-module-qtquick qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri qt6-qpa-plugins qml6-module-org-kde-kirigami
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends python3-pil python3-numpy \
+  qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml-workerscript xvfb xauth libgl1-mesa-dri \
+  qt6-qpa-plugins qml6-module-org-kde-kirigami cmake g++ make
 MOD="$RAIZ/usr/lib/x86_64-linux-gnu/qt6/qml/org/athena/motions"
-mkdir -p "$MOD/shaders" "$MOD/pecas"
-cp "$AQUI"/qml/*.qml "$MOD/"
-cat > "$MOD/qmldir" <<'X'
-module org.athena.motions
-IconeMotion 1.0 IconeMotion.qml
-IconeCamadas 1.0 IconeCamadas.qml
-Peca 1.0 Peca.qml
-X
-QSB=""
-for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb; do [ -n "$c" ] && [ -x "$c" ] && { QSB="$c"; break; }; done
-[ -n "$QSB" ] || { echo "qsb não encontrado"; exit 1; }
-for f in "$AQUI"/qml/shaders/*.frag; do
-  "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/$(basename "$f").qsb" "$f"
-done
-# peças: só dos ícones que já têm o movimento medido
-for m in "$AQUI"/movimentos/*.movimento.json; do
-  [ -e "$m" ] || continue
-  ic=$(basename "$m" .movimento.json)
-  python3 "$AQUI/icones_camadas.py" "$MOD/pecas" 256 "$ic"
-  cp "$m" "$MOD/pecas/$ic/movimento.json"
-  python3 - "$MOD/pecas/$ic" <<'PY'
-import json, sys
-d = sys.argv[1]
-pilha = json.load(open(d + "/pilha.json")); mov = json.load(open(d + "/movimento.json"))
-open(d + "/Dados.qml", "w").write("import QtQml\nQtObject {\n    readonly property var pilha: " + json.dumps(pilha, ensure_ascii=False)
-                                  + "\n    readonly property var movimento: " + json.dumps(mov, separators=(",", ":")) + "\n}\n")
-PY
-done
+rm -rf "$MOD"; mkdir -p "$MOD/quadros"
+cp "$AQUI/qml/IconeMotion.qml" "$MOD/"
+printf 'module org.athena.motions\nIconeMotion 1.0 IconeMotion.qml\n' > "$MOD/qmldir"
+python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 108
+mv "$MOD/quadros/quadros.js" "$MOD/"
 du -sh "$MOD"
 
-# ── quadros de teste ──
+# ── quadros de teste: o componente de verdade, a 54 px, um quadro a cada 8 do flipbook ──
 cmake -S "$AQUI/ferramenta" -B /tmp/mq-build -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build /tmp/mq-build -j"$(nproc)" >/dev/null
 mkdir -p "$TESTES"
-for m in "$AQUI"/movimentos/*.movimento.json; do
-  [ -e "$m" ] || continue
-  ic=$(basename "$m" .movimento.json)
-  # um quadro a cada 8 do flipbook (192 por segundo)
-  ms=$(python3 -c "import json;d=json.load(open('$m'));n=round(d['duracao_ms']*192/1000);print(' '.join(str(round(i*1000/192,4)) for i in range(0,n,8)))")
+python3 - "$MOD/quadros.js" > /tmp/mq-lista <<'PY'
+import json, re, sys
+info = json.loads(re.search(r"var info = (\{.*\})", open(sys.argv[1]).read(), re.S).group(1))
+for k, d in info.items():
+    print(k, " ".join(str(i) for i in range(0, d["n"], 8)))
+PY
+while read -r ic qs; do
   QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 640x480x24" \
-    /tmp/mq-build/athena-motion-quadros "$MOD" "$ic" 96 "$TESTES/$ic" $ms 2>&1 | tail -5
-done
+    /tmp/mq-build/athena-motion-quadros "$MOD" "$ic" 54 "$TESTES/$ic" $qs 2>&1 | tail -3
+done < /tmp/mq-lista
 ls "$TESTES" | head

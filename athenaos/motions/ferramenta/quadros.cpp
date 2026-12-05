@@ -1,6 +1,6 @@
 // Ferramenta de teste: desenha o motion de um ícone (o mesmo componente QML da Athena) em instantes
 // escolhidos e salva cada quadro em PNG, para comparar pixel a pixel com o motion aprovado.
-// uso: athena-motion-quadros <pasta-qml> <icone> <tamanho> <saida> <ms1> <ms2> ...
+// uso: athena-motion-quadros <pasta-qml> <icone> <tamanho> <saida> <quadro1> <quadro2> ...
 #include <QDir>
 #include <QGuiApplication>
 #include <QQmlComponent>
@@ -28,9 +28,8 @@ int main(int argc, char **argv)
     view.engine()->addImportPath(pasta + QStringLiteral("/.."));
     const QString qml = QStringLiteral(
         "import QtQuick\nimport \"file://%1\" as M\nItem { width: %2; height: %2\n"
-        " property alias t: m.t\n property alias pronto: m.carregado\n"
-        " M.IconeMotion { id: m; anchors.fill: parent; icone: \"%3\"; base: \"file://%1/pecas/%3\"; imagemRepouso: \"\"\n"
-        "   property bool carregado: false\n   Component.onCompleted: carregado = carregar() } }\n").arg(pasta).arg(tam).arg(icone);
+        " property alias pos: m.pos\n property alias pronto: m.carregada\n"
+        " M.IconeMotion { id: m; anchors.fill: parent; icone: \"%3\"; teste: true } }\n").arg(pasta).arg(tam).arg(icone);
     QQmlComponent comp(view.engine());
     comp.setData(qml.toUtf8(), QUrl::fromLocalFile(pasta + QStringLiteral("/teste.qml")));
     if (comp.isError()) { for (const auto &e : comp.errors()) std::fprintf(stderr, "%s\n", qPrintable(e.toString())); return 1; }
@@ -38,14 +37,14 @@ int main(int argc, char **argv)
     if (!raiz) return 1;
     view.setContent(QUrl(), &comp, raiz);
     view.show();
-    for (int i = 0; i < 20; ++i) { app.processEvents(); QThread::msleep(20); }
-    std::printf("carregado: %d\n", raiz->property("pronto").toBool());
+    for (int i = 0; i < 400 && !raiz->property("pronto").toBool(); ++i) { app.processEvents(); QThread::msleep(10); }
+    std::printf("folha carregada: %d\n", raiz->property("pronto").toBool());
+    // argumentos: números de quadro do flipbook (192 por segundo)
     for (int i = 5; i < a.size(); ++i) {
-        const double ms = a[i].toDouble();
-        raiz->setProperty("t", ms);
-        for (int j = 0; j < 6; ++j) { app.processEvents(); QThread::msleep(5); }
+        raiz->setProperty("pos", a[i].toDouble() + 0.5);
+        for (int j = 0; j < 4; ++j) { app.processEvents(); QThread::msleep(4); }
         const QImage img = view.grabWindow();
-        img.save(QStringLiteral("%1/%2-%3.png").arg(saida, icone).arg(a[i]));
+        img.save(QStringLiteral("%1/%2-%3.png").arg(saida, icone).arg(a[i].toInt(), 4, 10, QLatin1Char('0')));
     }
     std::printf("ok %s\n", qPrintable(icone));
     return 0;
