@@ -78,6 +78,10 @@ cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
 printf 'QT_LOGGING_RULES=kwin_scripting.debug=true\nQSG_INFO=1\n' > "$H/.config/environment.d/athena-teste.conf"   # QSG_INFO: tipo de linha de desenho do Qt
 
+# KWin em tempo real: com CAP_SYS_NICE o kwin_wayland passa a SCHED_RR (prioridade mínima de tempo real) e cria
+# contextos de vídeo de alta prioridade; depois ele mesmo larga a permissão. A tela continua desenhando mesmo
+# com o processador cheio (um app pesado abrindo). O pacote do Debian nem sempre traz isso.
+if command -v setcap >/dev/null; then setcap cap_sys_nice+ep "$R/usr/bin/kwin_wayland" && echo "kwin_wayland: cap_sys_nice"; else echo "AVISO: setcap ausente"; fi
 # prioridade de processador: a tela (KWin, Plasma) vem antes dos apps quando o processador está cheio, como
 # quando um app está abrindo — as animações não travam esperando o app. Só vale quando há disputa.
 mkdir -p "$R/etc/systemd/user/session.slice.d" "$R/etc/systemd/user/app.slice.d"

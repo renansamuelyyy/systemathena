@@ -39,7 +39,7 @@ jobs:
           sudo docker run --rm --privileged -v "$PWD:/w" debian:trixie bash -c '
             set -e
             apt-get update -q
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin
             /w/athenaos/vm/montar.sh
           ' 2>&1 | tee montar.log
           sudo chown -R "$(id -u):$(id -g)" .vm

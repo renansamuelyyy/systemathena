@@ -310,7 +310,7 @@ PlasmoidItem {
                     visible: alvo !== null
                     icone: raiz.motionDe(anim.app)
                     animacoes: raiz.animacoes
-                    onTerminou: Qt.callLater(raiz.fimMotion, anim.app)
+                    onTerminou: { console.warn("athena-motion: travadas", anim.app, anim.travadas); Qt.callLater(raiz.fimMotion, anim.app) }
                     Component.onCompleted: tocar()
                 }
             }
