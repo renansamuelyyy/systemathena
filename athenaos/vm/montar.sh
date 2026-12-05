@@ -48,6 +48,10 @@ PACOTES=$(grep -v '^#' "$AQUI/vm/pacotes.txt" | tr -s ' \n' ',' | sed 's/^,//;s/
 KSB=$(apt-cache --names-only search 'screen.*-bin$' | awk '{print $1}' | grep -iE 'kscreen|kf6screen' | head -1)
 echo "pacote do kscreen-doctor: ${KSB:-nenhum}"
 [ -n "$KSB" ] && PACOTES="$PACOTES,$KSB"
+# módulo QML do Bluetooth (o nome muda entre versões)
+BQ=$(apt-cache --names-only search 'bluezqt' | awk '{print $1}' | grep -E '^qml6?-module-org-kde-bluezqt$' | grep qml6 | head -1)
+echo "módulo QML do bluetooth: ${BQ:-nenhum}"
+[ -n "$BQ" ] && PACOTES="$PACOTES,$BQ"
 
 mmdebstrap \
   --variant=apt \

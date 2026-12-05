@@ -6,17 +6,24 @@
     SPDX-FileCopyrightText: 2026 Athena OS
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
+#include <KConfigGroup>
 #include <KPluginFactory>
+#include <KSharedConfig>
+#include <KWindowEffects>
 #include <KWindowSystem>
 #include <Plasma/Applet>
 #include <QAbstractItemModel>
 #include <QAction>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QProcess>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
+#include <QPainterPath>
 #include <QPointer>
+#include <QRegion>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QScreen>
@@ -74,6 +81,44 @@ public:
         if (KWindowSystem::isPlatformWayland()) menu->popup(pos);
         definirAtual(idx);
         connect(menu, &QMenu::aboutToHide, this, &Barra::fechou, Qt::UniqueConnection);
+    }
+
+    // janelas da barra (Central, calendário): só a caixa arredondada recebe clique, desfoque e saturação
+    Q_INVOKABLE void forma(QQuickWindow *w, const QRectF &caixa, qreal raio, qreal saturacao)
+    {
+        if (!w) return;
+        QPainterPath p;
+        p.addRoundedRect(caixa, raio, raio);
+        const QRegion r(p.toFillPolygon().toPolygon());
+        w->setMask(r);
+        KWindowEffects::enableBlurBehind(w, true, r);
+        KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, saturacao, r);
+    }
+
+    // claro ↔ escuro: esquema de cores e a variante dos ícones (Vidro ou Plano); o papel de parede troca sozinho
+    Q_INVOKABLE void alternarTema()
+    {
+        KSharedConfig::Ptr g = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
+        g->reparseConfiguration();
+        const bool escuro = KConfigGroup(g, QStringLiteral("General")).readEntry("ColorScheme") == QLatin1String("AthenaEscuro");
+        const QString icones = KConfigGroup(g, QStringLiteral("Icons")).readEntry("Theme", QStringLiteral("Athena"));
+        const bool plano = icones.startsWith(QLatin1String("AthenaPlano"));
+        const QString novosIcones = plano ? (escuro ? QStringLiteral("AthenaPlano") : QStringLiteral("AthenaPlanoEscuro"))
+                                          : (escuro ? QStringLiteral("Athena") : QStringLiteral("AthenaEscuro"));
+        QProcess::startDetached(QStringLiteral("plasma-apply-colorscheme"), {escuro ? QStringLiteral("AthenaClaro") : QStringLiteral("AthenaEscuro")});
+        QProcess::startDetached(QStringLiteral("/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons"), {novosIcones});
+    }
+
+    // Luz noturna do KWin ligada/desligada na hora (modo constante; horários ficam nas Configurações)
+    Q_INVOKABLE void luzNoturna(bool ligar)
+    {
+        KSharedConfig::Ptr k = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+        KConfigGroup g(k, QStringLiteral("NightColor"));
+        g.writeEntry("Active", ligar);
+        if (ligar && !g.hasKey("Mode")) g.writeEntry("Mode", QStringLiteral("Constant"));
+        k->sync();
+        QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"),
+                                                                          QStringLiteral("org.kde.KWin"), QStringLiteral("reconfigure")), QDBus::NoBlock);
     }
 
 Q_SIGNALS:

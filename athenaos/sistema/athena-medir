@@ -163,6 +163,14 @@ tecla 109 ret 5
 diz "ATHENA_APPS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -n 3 | tr '\n' ' ')"
 foto 33-claro-menu-de-apps-abriu 2
 pkill -x konsole; sleep 1
+# Central: abre pelo ícone da barra, troca para o escuro pelo atalho "Tema escuro", volta para o claro
+toque 113 1760 15 4
+foto 34-claro-central 2
+toque 114 1609 524 6
+foto 35-escuro-central-depois-do-tema 2
+toque 115 1609 524 6
+tecla 116 esc 2
+diz "ATHENA_CENTRAL $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -aiE 'Central.qml|athena-barra: Central' | tail -n 6 | tr '\n' ' ' | cut -c1-900)"
 dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
 foto 29-claro-arquivos-documentos 2
 dolphin "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 4

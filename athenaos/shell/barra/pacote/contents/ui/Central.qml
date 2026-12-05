@@ -1,0 +1,588 @@
+import QtQuick
+import QtQuick.Effects
+import QtQuick.Shapes
+import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
+import org.kde.plasma.networkmanagement as PlasmaNM
+import org.kde.plasma.private.volume as Vol
+import org.kde.plasma.private.mpris as Mpris
+import org.kde.plasma.private.brightnesscontrolplugin as Brilho
+import org.kde.notificationmanager as NotificationManager
+import org.kde.bluezqt as BluezQt
+import org.kde.kirigami as Kirigami
+
+// Central (desenho "Central"): 348 px de largura, a 12 px da direita e 38 px do topo, raio 26, padding 12,
+// grade de 4 colunas com 10 px entre os módulos; vidro com blur(34px) saturate(1.9).
+Window {
+    id: central
+    visible: false
+    color: "transparent"
+    flags: Qt.Popup | Qt.FramelessWindowHint
+
+    property bool esc: false
+    property color acento: "#3478F6"
+
+    // margens para a sombra (0 24px 60px): à direita a Central encosta 12 px da borda da tela
+    readonly property int mE: 70
+    readonly property int mT: 38
+    readonly property int mB: 100
+    readonly property int mD: 12
+    width: mE + 348 + mD
+    height: mT + caixa.height + mB
+
+    // cores do desenho
+    readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
+    readonly property color cc: esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.5) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, 0.5)
+    readonly property color mod: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.62)
+    readonly property color modBorda: esc ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.425)   // .5 px → 1 px com metade
+    readonly property color desl: esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+    readonly property color trilho: esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+    readonly property color enche: esc ? "#F2F4F8" : "#FFFFFF"
+    readonly property color iconeDesl: esc ? "#1C1F26" : "#6E7280"
+
+    function abrir(posX) {
+        x = posX - width
+        y = 0
+        pagina = ""
+        atualizarVpn()
+        forma()
+        visible = true
+        requestActivate()
+    }
+    function forma() { Plasmoid.forma(central, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), 26, 1.9) }
+    onHeightChanged: forma()
+
+    P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
+    function executar(cmd) { rodar.connectSource(cmd) }
+
+    // ── dados de verdade ──
+    PlasmaNM.EnabledConnections { id: conexoes }
+    PlasmaNM.WirelessStatus { id: wifiStatus }
+    PlasmaNM.Handler { id: nm }
+    PlasmaNM.AvailableDevices { id: dispositivos }
+    PlasmaNM.NetworkModel { id: redesTodas }
+    PlasmaNM.AppletProxyModel { id: redes; sourceModel: redesTodas }
+    // primeira VPN configurada (a ativa primeiro)
+    property var vpn: null
+    function atualizarVpn() {
+        let melhor = null
+        for (let i = 0; i < redesTodas.rowCount(); i++) {
+            const ix = redesTodas.index(i, 0)
+            if (!redesTodas.data(ix, Qt.UserRole + 26)) continue                    // VpnType: só VPNs
+            const v = { nome: redesTodas.data(ix, Qt.UserRole + 13), caminho: redesTodas.data(ix, Qt.UserRole + 3),
+                        estado: redesTodas.data(ix, Qt.UserRole + 4), disp: redesTodas.data(ix, Qt.UserRole + 6) }
+            if (!melhor || v.estado === 2) melhor = v
+        }
+        vpn = melhor
+    }
+    Connections {
+        target: redesTodas
+        function onDataChanged() { central.atualizarVpn() }
+        function onRowsInserted() { central.atualizarVpn() }
+        function onRowsRemoved() { central.atualizarVpn() }
+        function onModelReset() { central.atualizarVpn() }
+    }
+
+    readonly property var bt: BluezQt.Manager
+    readonly property bool btLigado: bt.operational && bt.bluetoothOperational && !bt.bluetoothBlocked
+    readonly property string btConectado: {
+        const l = bt.connectedDevices
+        return l && l.length > 0 ? l[0].name : ""
+    }
+    function alternarBluetooth() {
+        const ligar = !btLigado
+        bt.bluetoothBlocked = !ligar
+        for (let i = 0; i < bt.adapters.length; i++) bt.adapters[i].powered = ligar
+    }
+
+    NotificationManager.Settings { id: avisos }
+    readonly property bool naoPerturbe: {
+        const ate = avisos.notificationsInhibitedUntil
+        return (ate && !isNaN(ate.getTime()) && Date.now() < ate.getTime()) || avisos.notificationsInhibitedByApplication
+    }
+    function alternarNaoPerturbe() {
+        if (naoPerturbe) {
+            avisos.notificationsInhibitedUntil = undefined
+            avisos.revokeApplicationInhibitions()
+        } else {
+            const d = new Date(); d.setFullYear(d.getFullYear() + 1)          // "até desligar"
+            avisos.notificationsInhibitedUntil = d
+        }
+        avisos.save()
+    }
+
+    Brilho.ScreenBrightnessControl { id: brilho; isSilent: false }
+    Brilho.NightLightControl { id: luzNoturna }
+    readonly property var tela: brilho.displays && brilho.displays.rowCount() > 0 ? brilho.displays.index(0, 0) : null
+
+    Mpris.Mpris2Model { id: mpris }
+    readonly property var player: mpris.currentPlayer
+
+    P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }
+    readonly property bool temBateria: energia.data["Battery"] ? energia.data["Battery"]["Has Battery"] === true : false
+    readonly property int pct: energia.data["Battery"] ? (energia.data["Battery"]["Percent"] || 0) : 0
+
+    property string pagina: ""     // "" = grade; "wifi" = lista de redes
+    property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
+    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+
+    // ── desenho ──
+    Item {
+        id: fonteSombra
+        anchors.fill: parent; visible: false
+        Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: 26; color: "black" }
+    }
+    Item {
+        id: furo
+        anchors.fill: parent; visible: false; layer.enabled: true
+        Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: 26; color: "black" }
+    }
+    MultiEffect {
+        anchors.fill: parent
+        source: fonteSombra
+        shadowEnabled: true
+        shadowColor: central.esc ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, 0.25)
+        shadowVerticalOffset: 24
+        blurMax: 60
+        shadowBlur: 1.0
+        maskEnabled: true; maskSource: furo; maskInverted: true
+        autoPaddingEnabled: false
+    }
+
+    Rectangle {
+        id: caixa
+        x: central.mE
+        y: central.mT
+        width: 348
+        height: central.pagina === "" ? grade.height + 24 : listaWifi.height + 24
+        radius: 26
+        color: central.cc
+        // contorno .5 px do desenho (branco .7 claro / .14 escuro) → 1 px com metade
+        Rectangle {
+            anchors.fill: parent; anchors.margins: -1; radius: 27; color: "transparent"; border.width: 1
+            border.color: central.esc ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.35)
+        }
+
+        focus: true
+        Keys.onEscapePressed: central.pagina ? central.pagina = "" : central.close()
+
+        // ── grade principal ──
+        Item {
+            id: grade
+            x: 12; y: 12
+            width: 324
+            visible: central.pagina === ""
+            height: 162 + 10 + moduloTela.height + 10 + moduloSom.height + 10 + moduloMidia.height + 10 + 76
+            readonly property real col: (width - 30) / 4
+
+            // Rede / Bluetooth / VPN (2 × 2)
+            Modulo {
+                x: 0; y: 0; width: grade.col * 2 + 10; height: 162
+                Column {
+                    x: 12; y: 14; width: parent.width - 24; height: parent.height - 28
+                    spacing: (height - 3 * 32) / 2
+                    Conexao {
+                        ligado: dispositivos.wirelessDeviceAvailable ? conexoes.wirelessEnabled : true
+                        titulo: dispositivos.wirelessDeviceAvailable ? "Wi-Fi" : "Rede"
+                        subtitulo: dispositivos.wirelessDeviceAvailable
+                                   ? (!conexoes.wirelessEnabled ? "Desligado" : (wifiStatus.wifiSSID || "Não conectado"))
+                                   : (dispositivos.wiredDeviceAvailable ? "Cabo conectado" : "Sem conexão")
+                        icone: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z"
+                        onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled)
+                        onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi"; nm.requestScan() } else central.executar("systemsettings kcm_networkmanagement")
+                    }
+                    Conexao {
+                        ligado: central.btLigado
+                        disponivel: central.bt.operational && central.bt.adapters.length > 0
+                        titulo: "Bluetooth"
+                        subtitulo: !disponivel ? "Indisponível" : (!central.btLigado ? "Desligado" : (central.btConectado || "Ligado"))
+                        traco: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9"
+                        onAlternar: if (disponivel) central.alternarBluetooth()
+                        onDetalhes: { central.executar("systemsettings kcm_bluetooth"); central.close() }
+                    }
+                    Conexao {
+                        ligado: central.vpn !== null && central.vpn.estado === 2
+                        titulo: "VPN"
+                        subtitulo: central.vpn === null ? "Nenhuma configurada" : (ligado ? central.vpn.nome : "Desligada")
+                        icone: "M12 3l7.5 3v5.2c0 4.6-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.2-7.5-9.8V6z"
+                        onAlternar: {
+                            if (central.vpn === null) { central.executar("systemsettings kcm_networkmanagement"); central.close() }
+                            else if (ligado) nm.deactivateConnection(central.vpn.caminho, central.vpn.disp || "")
+                            else nm.activateConnection(central.vpn.caminho, "", "")
+                        }
+                        onDetalhes: { central.executar("systemsettings kcm_networkmanagement"); central.close() }
+                    }
+                }
+            }
+            Modulo {
+                x: grade.col * 2 + 20; y: 0; width: grade.col * 2 + 10; height: 76
+                Conexao {
+                    x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24
+                    ligado: central.naoPerturbe
+                    titulo: "Não perturbe"
+                    subtitulo: ligado ? "Ligado" : "Desligado"
+                    icone: "M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"
+                    onAlternar: central.alternarNaoPerturbe()
+                    onDetalhes: central.alternarNaoPerturbe()
+                }
+            }
+            Modulo {
+                x: grade.col * 2 + 20; y: 86; width: grade.col * 2 + 10; height: 76
+                Conexao {
+                    x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24
+                    readonly property int telas: Qt.application.screens.length
+                    ligado: false
+                    titulo: "Espelhar tela"
+                    subtitulo: telas > 1 ? (telas + " telas") : "Nenhuma tela"
+                    icone: "M8.5 21l3.5-4 3.5 4z"
+                    traco: "M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"
+                    onAlternar: { central.executar("systemsettings kcm_kscreen"); central.close() }
+                    onDetalhes: { central.executar("systemsettings kcm_kscreen"); central.close() }
+                }
+            }
+
+            // Tela (brilho)
+            Modulo {
+                id: moduloTela
+                x: 0; y: 172; width: parent.width; height: 12 + 16 + 9 + 28 + 14
+                readonly property bool ok: brilho.isBrightnessAvailable && central.tela !== null
+                opacity: ok ? 1 : 0.55
+                Text { x: 14; y: 12; text: "Tela"; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
+                Text { anchors.right: parent.right; anchors.rightMargin: 14; y: 13; visible: !moduloTela.ok
+                       text: "Sem controle de brilho"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12; font.weight: 500 }
+                Deslizador {
+                    x: 14; y: 37; width: parent.width - 28
+                    ativo: moduloTela.ok
+                    valor: moduloTela.ok ? brilho.displays.data(central.tela, Qt.UserRole + 2) / Math.max(1, brilho.displays.data(central.tela, Qt.UserRole + 3)) : 0
+                    traco: "M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+                    circulo: 4
+                    onMudou: (v) => {
+                        const max = brilho.displays.data(central.tela, Qt.UserRole + 3)
+                        brilho.setBrightness(brilho.displays.data(central.tela, Qt.UserRole), Math.max(1, Math.round(v * max)))
+                    }
+                }
+            }
+            // Som
+            Modulo {
+                id: moduloSom
+                x: 0; y: moduloTela.y + moduloTela.height + 10; width: parent.width; height: 12 + 16 + 9 + 28 + 14
+                readonly property var saida: Vol.PreferredDevice.sink
+                Text { x: 14; y: 12; text: "Som"; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
+                Text {
+                    anchors.right: parent.right; anchors.rightMargin: 14; y: 13
+                    width: parent.width / 2; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                    text: moduloSom.saida ? (moduloSom.saida.description || moduloSom.saida.name) : "Sem saída de som"
+                    color: central.tx2; font.family: "Inter"; font.pixelSize: 12; font.weight: 500
+                }
+                Deslizador {
+                    x: 14; y: 37; width: parent.width - 28
+                    ativo: !!moduloSom.saida
+                    valor: moduloSom.saida && !moduloSom.saida.muted ? Math.min(1, moduloSom.saida.volume / Vol.PulseAudio.NormalVolume) : 0
+                    icone: "M4 9.5h3.5L12 5.5v13l-4.5-4H4z"
+                    traco: "M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"
+                    onMudou: (v) => {
+                        if (!moduloSom.saida) return
+                        moduloSom.saida.muted = v <= 0.001
+                        moduloSom.saida.volume = Math.round(v * Vol.PulseAudio.NormalVolume)
+                    }
+                }
+            }
+            // Mídia tocando agora (MPRIS)
+            Modulo {
+                id: moduloMidia
+                x: 0; y: moduloSom.y + moduloSom.height + 10; width: parent.width; height: 76
+                readonly property var p: central.player
+                Rectangle {
+                    id: capa
+                    x: 12; y: 12; width: 52; height: 52; radius: 12
+                    color: central.desl
+                    clip: true
+                    Image {
+                        anchors.fill: parent
+                        source: moduloMidia.p ? moduloMidia.p.artUrl : ""
+                        fillMode: Image.PreserveAspectCrop
+                        sourceSize: Qt.size(104, 104)
+                        layer.enabled: true
+                        layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraCapa }
+                    }
+                    Rectangle { id: mascaraCapa; anchors.fill: parent; radius: 12; visible: false; layer.enabled: true }
+                }
+                Column {
+                    x: 76; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 76 - 92
+                    spacing: 1
+                    Text { width: parent.width; elide: Text.ElideRight; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600
+                           text: moduloMidia.p ? (moduloMidia.p.track || moduloMidia.p.identity) : "Nada tocando" }
+                    Text { width: parent.width; elide: Text.ElideRight; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
+                           text: moduloMidia.p ? (moduloMidia.p.artist || moduloMidia.p.identity) : "Música e vídeos aparecem aqui" }
+                    Item { width: 1; height: 7 }
+                    Rectangle {
+                        width: parent.width; height: 3; radius: 2; color: central.trilho
+                        Rectangle {
+                            height: 3; radius: 2; color: central.tx
+                            width: moduloMidia.p && moduloMidia.p.length > 0 ? parent.width * Math.min(1, moduloMidia.p.position / moduloMidia.p.length) : 0
+                        }
+                    }
+                }
+                Row {
+                    anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    opacity: moduloMidia.p ? 1 : 0.4
+                    Botao { lado: 18; caminho: "M11 12l8-6v12zM4 12l7-6v12z"; onClicado: if (moduloMidia.p) moduloMidia.p.Previous() }
+                    Botao {
+                        lado: 22
+                        caminho: moduloMidia.p && moduloMidia.p.playbackStatus === Mpris.PlaybackStatus.Playing
+                                 ? "M6.5 5h4v14h-4zM13.5 5h4v14h-4z" : "M7 4.5l13 7.5-13 7.5z"
+                        onClicado: if (moduloMidia.p) moduloMidia.p.PlayPause()
+                    }
+                    Botao { lado: 18; caminho: "M13 12l-8-6v12zM20 12l-7-6v12z"; onClicado: if (moduloMidia.p) moduloMidia.p.Next() }
+                }
+                Timer { running: central.visible && !!moduloMidia.p; interval: 1000; repeat: true; onTriggered: moduloMidia.p.updatePosition() }
+            }
+            // Atalhos: tema escuro, luz noturna, captura, bateria
+            Row {
+                y: moduloMidia.y + moduloMidia.height + 10
+                spacing: 10
+                Atalho {
+                    ligado: central.esc
+                    rotulo: "Tema escuro"
+                    traco: "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z"
+                    icone: "M12 3.5a8.5 8.5 0 0 1 0 17z"
+                    onClicado: Plasmoid.alternarTema()
+                }
+                Atalho {
+                    ligado: luzNoturna.enabled
+                    disponivel: luzNoturna.available
+                    rotulo: "Luz noturna"
+                    traco: "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"
+                    onClicado: Plasmoid.luzNoturna(!luzNoturna.enabled)
+                }
+                Atalho {
+                    rotulo: "Captura"
+                    traco: "M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"
+                    icone: "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"
+                    onClicado: { central.close(); central.executar("spectacle --region --launchonly") }
+                }
+                Atalho {
+                    rotulo: central.temBateria ? central.pct + "%" : "Na tomada"
+                    traco: central.temBateria ? "M5.5 7h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.3 10.5v3" : "M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"
+                    icone: central.temBateria ? "M6 9h" + (11 * central.pct / 100).toFixed(1) + "a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 6 9z" : ""
+                    onClicado: { central.executar("systemsettings kcm_powerdevilprofilesconfig"); central.close() }
+                }
+            }
+        }
+
+        // ── lista de redes Wi-Fi ──
+        Column {
+            id: listaWifi
+            x: 12; y: 12; width: 324
+            visible: central.pagina === "wifi"
+            spacing: 4
+            Item {
+                width: parent.width; height: 32
+                Botao { x: 2; anchors.verticalCenter: parent.verticalCenter; lado: 18; traco: "M15 5l-7 7 7 7"; onClicado: central.pagina = "" }
+                Text { x: 28; anchors.verticalCenter: parent.verticalCenter; text: "Wi-Fi"; color: central.tx; font.family: "Inter"; font.pixelSize: 15; font.weight: 650 }
+                Interruptor { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; ligado: conexoes.wirelessEnabled; onAlternar: nm.enableWireless(!conexoes.wirelessEnabled) }
+            }
+            Repeater {
+                model: conexoes.wirelessEnabled ? redes : null
+                delegate: Rede {}
+            }
+            Text {
+                visible: conexoes.wirelessEnabled && redes.count === 0
+                width: parent.width; height: 40; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                text: nm.scanning ? "Procurando redes…" : "Nenhuma rede encontrada"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
+            }
+            Item {
+                width: parent.width; height: 34
+                Text {
+                    x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Configurações de rede…"; color: central.tx; font.family: "Inter"; font.pixelSize: 13
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { central.executar("systemsettings kcm_networkmanagement"); central.close() } }
+                }
+            }
+        }
+    }
+
+    // ── peças ──
+    component Modulo: Rectangle {
+        radius: 20
+        color: central.mod
+        border.width: 1
+        border.color: central.modBorda
+    }
+    component Icone: Item {
+        id: ic
+        property string icone: ""      // preenchido
+        property string traco: ""      // contorno
+        property color cor: central.tx
+        property real espessura: 1.8
+        width: 16; height: 16
+        Shape {
+            width: 24; height: 24
+            preferredRendererType: Shape.CurveRenderer
+            transform: Scale { xScale: ic.width / 24; yScale: ic.height / 24 }
+            ShapePath { fillColor: ic.icone ? ic.cor : "transparent"; strokeColor: "transparent"; PathSvg { path: ic.icone || "M0 0" } }
+            ShapePath { fillColor: "transparent"; strokeColor: ic.traco ? ic.cor : "transparent"; strokeWidth: ic.espessura
+                        capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin; PathSvg { path: ic.traco || "M0 0" } }
+        }
+    }
+    component Conexao: Item {
+        id: cx
+        property bool ligado: false
+        property bool disponivel: true
+        property string titulo
+        property string subtitulo
+        property string icone: ""
+        property string traco: ""
+        signal alternar()
+        signal detalhes()
+        width: parent ? parent.width : 140
+        height: 32
+        opacity: disponivel ? 1 : 0.55
+        Rectangle {
+            id: bola
+            width: 32; height: 32; radius: 16
+            color: cx.ligado ? central.acento : central.desl
+            Icone { anchors.centerIn: parent; icone: cx.icone; traco: cx.traco; espessura: 2; cor: cx.ligado ? "white" : central.tx }
+            MouseArea { anchors.fill: parent; onClicked: cx.alternar() }
+        }
+        Column {
+            x: 42; anchors.verticalCenter: parent.verticalCenter
+            width: cx.width - 42
+            Text { width: parent.width; elide: Text.ElideRight; text: cx.titulo; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
+            Text { width: parent.width; elide: Text.ElideRight; text: cx.subtitulo; color: central.tx2; font.family: "Inter"; font.pointSize: 8.625 }
+            MouseArea { anchors.fill: parent; onClicked: cx.detalhes() }
+        }
+    }
+    component Atalho: Modulo {
+        id: at
+        property bool ligado: false
+        property bool disponivel: true
+        property string rotulo
+        property string icone: ""
+        property string traco: ""
+        signal clicado()
+        width: grade.col; height: 76
+        opacity: disponivel ? 1 : 0.55
+        Column {
+            anchors.centerIn: parent
+            spacing: 6
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 30; height: 30; radius: 15
+                color: at.ligado ? central.acento : central.desl
+                Icone { anchors.centerIn: parent; icone: at.icone; traco: at.traco; espessura: 1.7; cor: at.ligado ? "white" : central.tx }
+            }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: at.rotulo; color: central.tx; font.family: "Inter"; font.pixelSize: 11; font.weight: 500 }
+        }
+        MouseArea { anchors.fill: parent; enabled: at.disponivel; onClicked: at.clicado() }
+    }
+    component Deslizador: Item {
+        id: dz
+        property real valor: 0
+        property bool ativo: true
+        property string icone: ""
+        property string traco: ""
+        property int circulo: 0
+        signal mudou(real v)
+        height: 28
+        Rectangle {
+            anchors.fill: parent; radius: 14; color: central.trilho; clip: true
+            Rectangle {
+                height: parent.height; radius: 14
+                width: Math.max(28, parent.width * dz.valor)
+                visible: dz.ativo
+                color: central.enche
+                layer.enabled: true
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, 0.12); shadowVerticalOffset: 1; blurMax: 6; shadowBlur: 1 }
+            }
+        }
+        Icone {
+            x: 8; y: 6
+            icone: dz.icone || (dz.circulo ? "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z" : "")
+            traco: dz.traco
+            cor: central.iconeDesl
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: dz.ativo
+            preventStealing: true
+            function v(m) { return Math.max(0, Math.min(1, m.x / width)) }
+            onPressed: (m) => dz.mudou(v(m))
+            onPositionChanged: (m) => { if (pressed) dz.mudou(v(m)) }
+            onWheel: (w) => dz.mudou(Math.max(0, Math.min(1, dz.valor + (w.angleDelta.y > 0 ? 0.05 : -0.05))))
+        }
+    }
+    component Botao: Item {
+        id: bt
+        property int lado: 18
+        property string caminho: ""
+        property string traco: ""
+        signal clicado()
+        width: lado; height: lado
+        Icone { anchors.fill: parent; icone: bt.caminho; traco: bt.traco; espessura: 2 }
+        MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: bt.clicado() }
+    }
+    component Interruptor: Rectangle {
+        id: it
+        property bool ligado: false
+        signal alternar()
+        width: 38; height: 22; radius: 11
+        color: ligado ? central.acento : central.desl
+        Rectangle { x: it.ligado ? 18 : 2; y: 2; width: 18; height: 18; radius: 9; color: "white"
+                    Behavior on x { NumberAnimation { duration: 150 } } }
+        MouseArea { anchors.fill: parent; onClicked: it.alternar() }
+    }
+    component Rede: Item {
+        id: rd
+        required property var model
+        required property int index
+        readonly property bool conectada: model.ConnectionState === 2
+        readonly property bool salva: !!model.Uuid
+        readonly property bool protegida: model.SecurityType > 0
+        property bool pedindoSenha: false
+        width: 324
+        height: pedindoSenha ? 76 : 38
+        Rectangle { anchors.fill: parent; radius: 10; color: area.containsMouse ? central.desl : "transparent" }
+        Icone {
+            x: 10; y: 11
+            icone: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z"
+            opacity: 0.35 + 0.65 * Math.min(1, (rd.model.Signal || 0) / 70)
+        }
+        Text {
+            x: 36; y: 10; width: 210; elide: Text.ElideRight
+            text: rd.model.Name || rd.model.Ssid || ""
+            color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: rd.conectada ? 600 : 500
+        }
+        Text {
+            anchors.right: parent.right; anchors.rightMargin: 10; y: 11
+            text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 ? "Conectando…" : (rd.protegida ? "🔒" : ""))
+            color: central.tx2; font.family: "Inter"; font.pointSize: 8.625
+        }
+        MouseArea {
+            id: area
+            anchors.fill: parent; hoverEnabled: true
+            onClicked: {
+                if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
+                else if (rd.salva) nm.activateConnection(rd.model.ConnectionPath, rd.model.DevicePath, rd.model.SpecificPath)
+                else if (rd.protegida) { rd.pedindoSenha = true; senha.forceActiveFocus() }
+                else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath)
+            }
+        }
+        Rectangle {
+            visible: rd.pedindoSenha
+            x: 36; y: 40; width: parent.width - 46; height: 28; radius: 8
+            color: central.desl
+            TextInput {
+                id: senha
+                x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter
+                echoMode: TextInput.Password
+                color: central.tx; font.family: "Inter"; font.pixelSize: 13
+                Text { visible: !senha.text; text: "Senha"; color: central.tx2; font: senha.font }
+                Keys.onReturnPressed: { nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, senha.text); senha.text = ""; rd.pedindoSenha = false }
+                Keys.onEscapePressed: { senha.text = ""; rd.pedindoSenha = false }
+            }
+        }
+    }
+}

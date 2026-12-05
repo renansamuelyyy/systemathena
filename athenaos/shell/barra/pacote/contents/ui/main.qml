@@ -57,6 +57,8 @@ PlasmoidItem {
     readonly property var dias: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
     readonly property var meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
+    readonly property color acento: Kirigami.Theme.highlightColor
+
     fullRepresentation: Item {
         id: cheio
         Layout.fillWidth: true
@@ -74,6 +76,20 @@ PlasmoidItem {
         Component.onCompleted: Qt.callLater(medir)
         Timer { interval: 400; running: true; onTriggered: cheio.medir() }
         readonly property real larguraJanela: cheio.Window.window ? cheio.Window.window.width : width
+
+        // Central: carregada só na primeira vez que abre (e fica pronta para as próximas)
+        Loader {
+            id: carregaCentral
+            active: false
+            source: "Central.qml"
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.esc = Qt.binding(() => raiz.esc)
+                item.acento = Qt.binding(() => raiz.acento)
+                item.abrir(cheio.larguraJanela)
+            }
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Central não carregou")
+        }
 
         Item {
             id: faixa
@@ -246,6 +262,15 @@ PlasmoidItem {
                     width: 16; height: 16
                     anchors.verticalCenter: parent.verticalCenter
                     Accessible.name: "Central"
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -7
+                        onClicked: {
+                            if (!carregaCentral.active) { carregaCentral.active = true; return }   // ao carregar, já abre
+                            const c = carregaCentral.item
+                            if (!c) return
+                            if (c.visible) c.close(); else if (Date.now() - c.fechadaEm > 300) c.abrir(cheio.larguraJanela)
+                        }
+                    }
                     Shape {
                         width: 24; height: 24
                         preferredRendererType: Shape.CurveRenderer
