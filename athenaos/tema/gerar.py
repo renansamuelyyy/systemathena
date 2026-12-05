@@ -12,12 +12,12 @@ TAMANHOS = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]
 # nome do ícone no tema -> arquivo de origem (o mesmo desenho para os nomes que os apps usam)
 MAPA = {
     "arquivos": ["system-file-manager", "org.kde.dolphin"],
-    "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "org.kde.konqueror"],
-    "musica": ["org.kde.elisa", "multimedia-audio-player", "audio-player"],
-    "fotos": ["org.kde.gwenview", "image-viewer", "multimedia-photo-viewer"],
-    "videos": ["org.kde.haruna", "org.kde.dragonplayer", "multimedia-video-player", "video-player"],
+    "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "falkon", "org.kde.konqueror"],
+    "musica": ["org.kde.elisa", "elisa", "multimedia-audio-player", "audio-player"],
+    "fotos": ["org.kde.gwenview", "gwenview", "image-viewer", "multimedia-photo-viewer"],
+    "videos": ["org.kde.haruna", "haruna", "org.kde.dragonplayer", "multimedia-video-player", "video-player"],
     "calendario": ["office-calendar", "org.kde.merkuro.calendar", "org.kde.kalendar"],
-    "notas": ["knotes", "org.kde.knotes", "accessories-text-editor", "org.kde.kwrite"],
+    "notas": ["knotes", "org.kde.knotes", "org.kde.marknote", "marknote", "accessories-text-editor", "org.kde.kwrite"],
     "calculadora": ["accessories-calculator", "org.kde.kcalc", "kcalc"],
     "terminal": ["utilities-terminal", "org.kde.konsole", "konsole", "terminal"],
     "loja": ["plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],

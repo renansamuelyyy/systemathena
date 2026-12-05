@@ -219,6 +219,10 @@ for id in $ORDEM; do
 done
 set -- $NA_DOCA; N=$#
 diz "ATHENA_VIDEO_DOCA $N apps:$NA_DOCA"
+for id in $NA_DOCA; do
+  f=$(for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { echo "$d/$id.desktop"; break; }; done)
+  diz "ATHENA_ICONE $id $(grep -m1 '^Icon=' "$f")"
+done
 processo(){ case "$1" in
   org.kde.dolphin|athena-downloads|athena-lixeira) echo dolphin ;; org.kde.merkuro.calendar) echo merkuro-calendar ;;
   org.kde.discover) echo plasma-discover ;; org.kde.plasma-systemmonitor) echo plasma-systemmonitor ;;

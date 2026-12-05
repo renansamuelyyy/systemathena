@@ -1,0 +1,8 @@
+# sem o ícone pulando ao lado do cursor ao abrir um app: o aviso de "abrindo" é o motion do ícone na doca
+[BusyCursorSettings]
+Bouncing=false
+Blinking=false
+
+[FeedbackStyle]
+BusyCursor=false
+TaskbarButton=false
