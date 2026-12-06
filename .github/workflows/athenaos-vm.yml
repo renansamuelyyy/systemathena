@@ -34,6 +34,31 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm; df -h /
 
+      # velocidade dos testes: o sistema base (Debian + Plasma) e os pacotes de compilação ficam guardados entre
+      # um teste e outro; a base é refeita quando a lista de pacotes muda e uma vez por semana
+      - name: Semana (para refazer a base toda semana)
+        id: semana
+        run: echo "semana=$(date +%G%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Base guardada
+        uses: actions/cache@v4
+        with:
+          path: .cache-athena/base
+          key: athena-base-${{ hashFiles('athenaos/vm/pacotes.txt', 'athenaos/vm/apps.txt', 'athenaos/vm/modulos.txt') }}-${{ steps.semana.outputs.semana }}
+
+      - name: Pacotes de compilação guardados
+        uses: actions/cache@v4
+        with:
+          path: .cache-athena/apt
+          key: athena-apt-${{ hashFiles('athenaos/vm/montar.sh', 'athenaos/motions/construir.sh') }}-${{ steps.semana.outputs.semana }}
+
+      - name: Compilação guardada (ccache)
+        uses: actions/cache@v4
+        with:
+          path: .cache-athena/ccache
+          key: athena-ccache-${{ github.sha }}
+          restore-keys: athena-ccache-
+
       - name: Montar o sistema (Debian 13 + Plasma 6)
         run: |
           sudo docker run --rm --privileged -v "$PWD:/w" debian:trixie bash -c '
@@ -42,16 +67,19 @@ jobs:
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin
             /w/athenaos/vm/montar.sh
           ' 2>&1 | tee montar.log
-          sudo chown -R "$(id -u):$(id -g)" .vm
+          sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
+          grep -a "^TEMPO\|^BASE" montar.log || true
 
       - name: Ligar e medir
         run: |
           sudo docker run --rm --device /dev/kvm -v "$PWD:/w" -w /w debian:trixie bash -c '
+            rm -f /etc/apt/apt.conf.d/docker-clean
+            printf "Dir::Cache::Archives \"/w/.cache-athena/apt\";\nAPT::Keep-Downloaded-Packages \"true\";\n" > /etc/apt/apt.conf.d/90athena-cache
             apt-get update -q >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 python3 ffmpeg >/dev/null
             V=.vm OUT=resultados athenaos/vm/rodar.sh
           '
-          sudo chown -R "$(id -u):$(id -g)" resultados
+          sudo chown -R "$(id -u):$(id -g)" resultados .cache-athena
           cp montar.log .vm/maiores-pacotes.txt resultados/ || true
           cp -r .vm/motion-quadros resultados/ 2>/dev/null || true
 

@@ -3,8 +3,18 @@
 set -euo pipefail
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
 SAIDA=${SAIDA:-/w/.vm}
-mkdir -p "$SAIDA"
+CACHE=${CACHE:-/w/.cache-athena}
+mkdir -p "$SAIDA" "$CACHE"
 rm -rf "$SAIDA/raiz"
+t0=$(date +%s); marca(){ echo "TEMPO $1 $(( $(date +%s) - t0 ))s"; }
+
+# SOMENTE TESTE (velocidade): os .deb das ferramentas de compilação ficam guardados entre um teste e outro, e o
+# compilador reaproveita o que não mudou (ccache). Nada disso entra no sistema montado.
+rm -f /etc/apt/apt.conf.d/docker-clean
+mkdir -p "$CACHE/apt/partial" "$CACHE/ccache"
+printf 'Dir::Cache::Archives "%s/apt";\nAPT::Keep-Downloaded-Packages "true";\n' "$CACHE" > /etc/apt/apt.conf.d/90athena-cache
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ccache zstd >/dev/null
+export CCACHE_DIR="$CACHE/ccache" CCACHE_BASEDIR=/w CCACHE_COMPRESS=1 CCACHE_MAXSIZE=400M CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_C_COMPILER_LAUNCHER=ccache
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
 TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
@@ -47,6 +57,7 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/config-build"
 # motions dos ícones (camadas ao vivo) + quadros de teste
 bash -x "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros"
 
+marca compilado
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ
@@ -72,14 +83,38 @@ for m in $(grep -v '^#' "$AQUI/vm/modulos.txt"); do
 done
 case ",$PACOTES," in *,merkuro,*|*,knotes,*) apt-cache show akonadi-backend-sqlite >/dev/null 2>&1 && PACOTES="$PACOTES,akonadi-backend-sqlite" ;; esac
 
-mmdebstrap \
-  --variant=apt \
-  --components=main,contrib,non-free-firmware \
-  --aptopt='APT::Install-Recommends "false"' \
-  --aptopt='APT::Install-Suggests "false"' \
-  --include="$PACOTES" \
-  --customize-hook="$AQUI/vm/personalizar.sh \"\$1\"" \
-  trixie "$SAIDA/raiz" http://deb.debian.org/debian
+marca tema
+# Sistema base (Debian + Plasma + apps): SOMENTE TESTE (velocidade) — fica guardado entre os testes enquanto a
+# lista de pacotes não muda (e é refeito toda semana, para pegar as atualizações do Debian). O que é da Athena
+# (tema, doca, barra, apps, ajustes) entra sempre de novo por cima, no personalizar.sh.
+CHAVE=$(printf '%s\n' "$PACOTES" | cat - "$AQUI/vm/pacotes.txt" | sha256sum | cut -c1-16)-$(date +%G%V)
+BASE="$CACHE/base/base-$CHAVE.tar.zst"
+mkdir -p "$CACHE/base" "$SAIDA/raiz"
+if [ -f "$BASE" ]; then
+  echo "BASE guardada: $BASE"
+  tar --zstd -xpf "$BASE" -C "$SAIDA/raiz" --numeric-owner --xattrs --xattrs-include='*'
+else
+  echo "BASE nova: $BASE"
+  rm -rf "$SAIDA/raiz"
+  mmdebstrap \
+    --variant=apt \
+    --components=main,contrib,non-free-firmware \
+    --aptopt='APT::Install-Recommends "false"' \
+    --aptopt='APT::Install-Suggests "false"' \
+    --include="$PACOTES" \
+    --customize-hook='chroot "$1" apt-get clean' \
+    trixie "$SAIDA/raiz" http://deb.debian.org/debian
+  rm -f "$CACHE"/base/base-*.tar.zst
+  tar --zstd -cpf "$BASE" -C "$SAIDA/raiz" --numeric-owner --xattrs --xattrs-include='*' .
+fi
+marca base
+# a parte da Athena, com /proc, /sys e /dev disponíveis para os comandos que rodam dentro do sistema
+for d in proc sys dev; do mount --bind "/$d" "$SAIDA/raiz/$d"; done
+trap 'for d in dev sys proc; do umount -l "$SAIDA/raiz/$d" 2>/dev/null || true; done' EXIT
+"$AQUI/vm/personalizar.sh" "$SAIDA/raiz"
+for d in dev sys proc; do umount -l "$SAIDA/raiz/$d"; done
+trap - EXIT
+marca personalizado
 
 echo "TAMANHO_RAIZ $(du -sh --apparent-size "$SAIDA/raiz" | cut -f1)"
 echo "PACOTES_INSTALADOS $(chroot "$SAIDA/raiz" dpkg-query -f '.\n' -W | wc -l)"
@@ -92,5 +127,6 @@ cp "$SAIDA"/raiz/boot/initrd.img-* "$SAIDA/initrd"
 rm -f "$SAIDA/disco.img"
 truncate -s 12G "$SAIDA/disco.img"
 mkfs.ext4 -q -L athena -d "$SAIDA/raiz" "$SAIDA/disco.img"
+marca disco
 rm -rf "$SAIDA/raiz"
 ls -lh "$SAIDA"

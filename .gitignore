@@ -8,3 +8,4 @@ __pycache__/
 athena-os.iso*
 build.log
 athena/web/fontes/
+.cache-athena/
