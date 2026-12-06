@@ -166,10 +166,10 @@ Column {
                         source: "file://" + est.modelData.ic
                         smooth: true
                     }
-                    Column {
-                        anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                    Column {   // linhas do navegador: 13 px e 11,5 px um pouco mais baixas que as do Qt (medido no desenho)
+                        anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter; verticalCenterOffset: 2 }
                         Text { text: est.modelData.rot; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
-                        Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2 }
+                        Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2; topPadding: -1 }
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
                 }

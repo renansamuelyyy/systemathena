@@ -51,11 +51,11 @@ Rectangle {
         // busca (2 px de margem dos lados e em cima, 12 embaixo)
         Item {
             width: parent.width
-            height: 2 + 30 * lat.k + 12
+            height: 2 + Math.round(30 * lat.k) + 12
             Rectangle {
                 x: 2; y: 2
                 width: parent.width - 4
-                height: 30 * lat.k
+                height: Math.round(30 * lat.k)
                 radius: 8
                 color: Tema.seg
                 Simbolo { id: lupa; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } nome: "busca"; tamanho: 13; cor: Tema.tx3 }
@@ -82,34 +82,6 @@ Rectangle {
             }
         }
 
-        Repeater {
-            model: lat.grupos
-            delegate: Column {
-                id: grupo
-                required property var modelData
-                required property int index
-                width: parent.width
-                spacing: 1
-                visible: lat.visiveis[index] > 0
-                // separador antes do grupo (menos no primeiro que aparece)
-                readonly property bool comSeparador: lat.visiveis.slice(0, index).some(n => n > 0)
-                Item { width: 1; height: 8 * lat.k; visible: grupo.comSeparador }
-                Repeater {
-                    model: grupo.modelData
-                    delegate: ItemLateral {
-                        required property var modelData
-                        width: grupo.width
-                        height: 30 * lat.k
-                        visible: lat.bate(modelData)
-                        nome: modelData.nome
-                        icone: modelData.icone
-                        cor: modelData.cor
-                        selecionado: lat.atual === modelData.id
-                        onClicado: lat.escolhido(modelData.id)
-                    }
-                }
-            }
-        }
         Text {
             visible: lat.nItens === 0
             width: parent.width
@@ -118,6 +90,44 @@ Rectangle {
             text: "Nada encontrado"
             font { family: Tema.fonte; pixelSize: 13 }
             color: Tema.tx3
+        }
+    }
+
+        // itens e separadores em posições exatas: a conta é fracionada, mas cada caixa começa e termina num pixel
+    // inteiro (como o navegador faz ao desenhar o desenho), para as bordas ficarem nítidas
+    Item {
+        id: lista
+        x: 10
+        width: lat.width - 20
+        readonly property var linhas: {
+            const r = []
+            let y = 14 + 2 + 30 * lat.k + 12 + 1, primeiro = true   // depois da busca (posição na lateral)
+            for (let g = 0; g < lat.grupos.length; ++g) {
+                if (lat.visiveis[g] === 0) continue
+                if (!primeiro) y += 8 * lat.k + 1
+                primeiro = false
+                for (const p of lat.grupos[g]) {
+                    if (!lat.bate(p)) continue
+                    r.push({ p: p, y0: Math.round(y), y1: Math.round(y + 30 * lat.k) })
+                    y += 30 * lat.k + 1
+                }
+            }
+            return r
+        }
+        height: lat.height
+        Repeater {
+            model: lista.linhas
+            delegate: ItemLateral {
+                required property var modelData
+                width: lista.width
+                y: modelData.y0
+                height: modelData.y1 - modelData.y0
+                nome: modelData.p.nome
+                icone: modelData.p.icone
+                cor: modelData.p.cor
+                selecionado: lat.atual === modelData.p.id
+                onClicado: lat.escolhido(modelData.p.id)
+            }
         }
     }
 }

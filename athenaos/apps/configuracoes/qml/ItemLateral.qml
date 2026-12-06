@@ -14,14 +14,14 @@ Rectangle {
 
     Rectangle {
         id: quadrado
-        anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+        x: 8; y: Math.round((it.height - 22) / 2)
         width: 22; height: 22; radius: 6
         color: it.cor
         border { width: 1; color: Qt.rgba(1, 1, 1, .09) }
         Simbolo { anchors.centerIn: parent; nome: it.icone; tamanho: 14; cor: "#fff" }
     }
     Text {
-        anchors { left: quadrado.right; leftMargin: 10; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        x: 40; width: parent.width - 48; y: Math.round((it.height - implicitHeight) / 2)
         text: it.nome
         elide: Text.ElideRight
         font { family: Tema.fonte; pixelSize: 13; weight: it.selecionado ? 600 : 400 }
