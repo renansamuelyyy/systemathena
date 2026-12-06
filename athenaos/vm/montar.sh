@@ -39,6 +39,7 @@ cmake --build "$SAIDA/cantos/build" -j"$(nproc)" >> "$SAIDA/cantos.log" 2>&1 || 
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cantos/build" >> "$SAIDA/cantos.log" 2>&1
 grep -E "Found KWin|Installing:.*\.so" "$SAIDA/cantos.log" | head -5
 
+marca cantos
 # doca (widget do Plasma em C++/QML; a janela é uma camada do Wayland dentro do plasmashell)
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev libkf6config-dev libkf6package-dev qt6-declarative-dev libplasma-dev >/dev/null
 cmake -S "$AQUI/shell/doca" -B "$SAIDA/doca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
@@ -55,7 +56,9 @@ cmake --build "$SAIDA/config-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/config-build"
 
 # motions dos ícones (camadas ao vivo) + quadros de teste
-bash -x "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros"
+marca programas
+CACHE="$CACHE" bash -x "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros"
+marca motions
 
 marca compilado
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"

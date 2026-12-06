@@ -52,6 +52,12 @@ jobs:
           path: .cache-athena/apt
           key: athena-apt-${{ hashFiles('athenaos/vm/montar.sh', 'athenaos/motions/construir.sh') }}-${{ steps.semana.outputs.semana }}
 
+      - name: Folhas dos motions guardadas
+        uses: actions/cache@v4
+        with:
+          path: .cache-athena/motions
+          key: athena-motions-${{ hashFiles('athenaos/motions/flipbook.py', 'athenaos/motions/aprovado/**', 'athenaos/tema/molde.py', 'athenaos/tema/icones-fonte/vidro/**') }}
+
       - name: Compilação guardada (ccache)
         uses: actions/cache@v4
         with:

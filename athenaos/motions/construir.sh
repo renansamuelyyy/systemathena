@@ -17,9 +17,22 @@ for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/q
 [ -n "$QSB" ] || { echo "qsb não encontrado"; exit 1; }
 "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/quadro.frag.qsb" "$AQUI/qml/shaders/quadro.frag"
 printf 'module org.athena.motions\nIconeMotion 1.0 IconeMotion.qml\n' > "$MOD/qmldir"
-python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 108
+# SOMENTE TESTE (velocidade): as folhas só são refeitas quando o motion, o molde ou os ícones mudam
+CACHE=${CACHE:-}
+CH=$( { cat "$AQUI/flipbook.py" "$AQUI/../tema/molde.py"; find "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-16)
+NOVAS=1
+if [ -n "$CACHE" ] && [ -f "$CACHE/motions/$CH/quadros.js" ]; then
+  echo "folhas guardadas: $CH"
+  cp -a "$CACHE/motions/$CH/." "$MOD/quadros/"
+  NOVAS=0
+else
+  python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 108
+  if [ -n "$CACHE" ]; then rm -rf "$CACHE/motions"; mkdir -p "$CACHE/motions/$CH"; cp -a "$MOD/quadros/." "$CACHE/motions/$CH/"; fi
+fi
 mv "$MOD/quadros/quadros.js" "$MOD/"
 du -sh "$MOD"
+# os quadros de teste (conferência com o motion aprovado) só quando as folhas mudaram
+if [ "$NOVAS" = 0 ] && [ "${ATHENA_QUADROS:-0}" != 1 ]; then echo "quadros de teste: folhas iguais às do último teste"; exit 0; fi
 
 # ── quadros de teste: o componente de verdade, a 54 px, um quadro a cada 8 do flipbook ──
 cmake -S "$AQUI/ferramenta" -B /tmp/mq-build -DCMAKE_BUILD_TYPE=Release >/dev/null
