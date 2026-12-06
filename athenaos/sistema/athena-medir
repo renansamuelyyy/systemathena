@@ -217,9 +217,10 @@ set -- $LISTA0; N0=$#; i=0; XC=960
 for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b false >/dev/null 2>&1 || diz "ATHENA_DBUS_DOCA falhou icones"
 sleep 1
-diz "ATHENA_TOQUE 401 $XC 1033"; sleep 0.4
-foto 41-claro-icone-simples-zoom 0
-sleep 0.6; foto 39a-claro-janela-abrindo-da-doca 0
+# aperta e segura 2,5 s: o ícone afunda (foto), ao soltar volta com o quique e o app abre
+diz "ATHENA_SEGURA 401 $XC 1033 2500"; sleep 1.3
+foto 41-claro-icone-simples-afundado 0
+sleep 2.4; foto 39a-claro-janela-abrindo-da-doca 0
 sleep 1.2; foto 39b-claro-janela-abrindo-da-doca 0
 sleep 4
 # minimizar: Lâmpada Mágica até o ícone da doca

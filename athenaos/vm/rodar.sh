@@ -35,6 +35,7 @@ P
 mouse(){ python3 - "$QMP" "$@" <<'P'
 import json, socket, sys, time
 sock, acao, x, y = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+segurar = int(sys.argv[5]) / 1000 if len(sys.argv) > 5 else 0.08
 botao = "right" if acao == "DIREITO" else "left"
 s = socket.socket(socket.AF_UNIX); s.connect(sock); f = s.makefile("rw")
 f.readline()
@@ -53,6 +54,11 @@ if acao == "DUPLO":
         cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]})
         time.sleep(0.05)
         cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]})
+if acao == "SEGURA":
+    time.sleep(0.15)
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]})
+    time.sleep(segurar)
+    cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]})
 if acao in ("TOQUE", "DIREITO"):
     time.sleep(0.15)
     cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": botao}}]})
@@ -79,16 +85,18 @@ gravar_fim(){
 
 T0=$(date +%s); feitas=""; acoes=""
 while kill -0 $QEMU 2>/dev/null; do
+  while read -r tipo n x y ms; do
+    case " $acoes " in *" $n "*) continue ;; esac
+    acoes="$acoes $n"
+    if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"
+    elif [ "$tipo" = ATHENA_SEGURA ]; then mouse SEGURA "$x" "$y" "$ms" &
+    else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
+    echo "ação $n: $tipo $x $y"
+  done < <(grep -aoE 'ATHENA_SEGURA [0-9]+ [0-9]+ [0-9]+ [0-9]+|ATHENA_(TOQUE|MOVE|DIREITO|DUPLO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
   for n in $(grep -ao 'ATHENA_FOTO [0-9a-z-]*' "$SER" | awk '{print $2}'); do
     case " $feitas " in *" $n "*) continue ;; esac
     monitor "screendump $PWD/$OUT/$n.png -f png" && feitas="$feitas $n" && echo "print: $n"
   done
-  while read -r tipo n x y; do
-    case " $acoes " in *" $n "*) continue ;; esac
-    acoes="$acoes $n"
-    if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
-    echo "ação $n: $tipo $x $y"
-  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO|DUPLO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
   [ -n "$GRAVANDO" ] && grep -aq "ATHENA_GRAVAR_FIM $TRECHO" "$SER" && gravar_fim
   if [ -z "$GRAVANDO" ]; then
     for t in $(grep -ao 'ATHENA_GRAVAR_INICIO [a-z0-9-]*' "$SER" | awk '{print $2}'); do
