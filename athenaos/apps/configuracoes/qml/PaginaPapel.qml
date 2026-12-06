@@ -48,11 +48,11 @@ Column {
                     color: Qt.rgba(1, 1, 1, .35)
                     border { width: 1; color: Qt.rgba(1, 1, 1, .3) }
                 }
-                Item {                                                                                        // janela
-                    x: 70; y: 34; width: 150; height: 96
-                    layer.enabled: true
-                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .3); shadowVerticalOffset: 6; shadowBlur: .8; blurMax: 20; autoPaddingEnabled: true }
-                    Rectangle { anchors.fill: parent; radius: 7; color: Tema.conteudo }
+                Rectangle { id: janelinha; x: 70; y: 34; width: 150; height: 96; radius: 7; color: Tema.conteudo; visible: false }   // janela
+                MultiEffect {
+                    source: janelinha; anchors.fill: janelinha
+                    shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .3); shadowVerticalOffset: 6; shadowBlur: .8; blurMax: 20
+                    autoPaddingEnabled: true
                 }
             }
             Rectangle { id: masc; anchors.fill: parent; radius: 14; visible: false; layer.enabled: true }

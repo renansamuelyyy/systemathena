@@ -198,6 +198,8 @@ void Ajustes::lerPapeis()
         QString img = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image", QString());
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         while (img.endsWith(QLatin1Char('/'))) img.chop(1);
+        // a imagem dentro de um pacote de papel de parede vale pelo pacote (é assim que a lista guarda)
+        if (img.contains(QLatin1String("/contents/images"))) img = img.left(img.indexOf(QLatin1String("/contents/")));
         if (!img.isEmpty()) { m_papel = img; break; }
     }
 
