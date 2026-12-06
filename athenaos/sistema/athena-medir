@@ -319,6 +319,30 @@ diz "ATHENA_KWIN_RT $(getcap /usr/bin/kwin_wayland 2>&1) | $(chrt -p $(pgrep -x 
 diz "ATHENA_LINHA_DESENHO $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a -i 'render loop\|threaded\|renderloop' | sort -u | head -n 5 | tr '\n' ' ' | cut -c1-600)"
 diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion: travadas' | tail -n 30 | cut -c15-90 | tr '\n' ' ' | cut -c1-1800)"
 
+# ── muitos apps de uma vez (como no vídeo do Mac): todos os apps + vários Terminais, Arquivos e Calculadoras ──
+pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 2
+LANCA="dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor systemsettings"
+for i in 1 2 3 4 5 6 7 8 9; do LANCA="$LANCA konsole"; done
+for i in 1 2 3 4 5 6 7; do LANCA="$LANCA dolphin"; done
+for i in 1 2 3 4 5; do LANCA="$LANCA kcalc"; done
+TOTAL=$(echo $LANCA | wc -w)
+diz "ATHENA_GRAVAR_INICIO muitos"; sleep 4
+ram0=$(ram); t0=$(ms)
+for c in $LANCA; do command -v $c >/dev/null && $c >/dev/null 2>&1 & done
+for k in $(seq 1 60); do
+  n=$(awk -v t="$t0" '$3>=t' /tmp/win.log | wc -l); [ "$n" -ge "$TOTAL" ] && break; sleep 0.5
+done
+ult=$(awk -v t="$t0" '$3>=t{print $3}' /tmp/win.log | sort -n | tail -1)
+diz "ATHENA_MUITOS pedidos $TOTAL janelas $(awk -v t="$t0" '$3>=t' /tmp/win.log | wc -l) ultima_ms $(( ${ult:-$t0} - t0 )) ram_antes $ram0 ram_depois $(ram) zram $(awk 'NR>1{print int($4/1024)"MB"}' /proc/swaps)"
+sleep 3
+janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1" >/dev/null 2>&1; }
+janela Overview; sleep 4; janela Overview; sleep 2
+diz "ATHENA_GRAVAR_FIM muitos"; sleep 3
+foto 43-muitos-apps 2
+for c in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor systemsettings; do pkill -x "$c"; done
+pkill -f merkuro-calendar; pkill -f plasma-systemmonitor; pkill -f plasma-discover; sleep 4
+diz "ATHENA_RAM depois_muitos_mb $(ram)"
+
 # SOMENTE TESTE: quem ocupa a memória do plasmashell — reinicia o plasmashell dentro do heaptrack, espera ele
 # assentar (30 s) e manda os maiores consumidores no pico
 if command -v heaptrack >/dev/null; then
