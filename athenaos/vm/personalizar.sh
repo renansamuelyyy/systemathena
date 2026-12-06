@@ -69,6 +69,8 @@ done
 # sem tela de carregamento do KDE também na configuração do usuário (o tema do Plasma pode escrever a dele)
 mkdir -p "$R/home/athena/.config"; printf '[KSplash]\nEngine=none\nTheme=None\n' > "$R/home/athena/.config/ksplashrc"
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
+# SOMENTE TESTE: foco do teste (vm/foco no repositório), para rodar só uma parte
+if [ -f "$S/../vm/foco" ]; then cp "$S/../vm/foco" "$R/etc/athena-foco"; fi
 # nomes da Athena para os apps (e de novo depois de cada apt)
 # área de trabalho com o motion de abrir pasta (a do Plasma + o motion; refeita depois de cada atualização)
 mkdir -p "$R/usr/share/athena/area"

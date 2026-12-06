@@ -55,6 +55,59 @@ espera(){ # classe t0 quantas -> ms até aparecer a N-ésima janela (ou vazio)
   done
 }
 
+# ── Configurações (Fase 4): cada página, claro e escuro, cliques de verdade e o que ficou gravado
+cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
+  pkill -f athena-configuracoes; sleep 1
+  local t0; t0=$(ms); athena-configuracoes --pagina "$1" >/tmp/cfg.log 2>&1 &
+  local d; d=$(espera athena-configuracoes "$t0")
+  local l; l=$(grep -i athena-configuracoes /tmp/win.log | tail -1)
+  CX=$(echo "$l" | awk '{print $4}'); CY=$(echo "$l" | awk '{print $5}')
+  diz "ATHENA_CONFIG pagina $1 abriu ${d:-sem_janela}ms janela $(echo "$l" | awk '{print $4","$5" "$6"x"$7}') ram_kb $(ps -o rss= -C athena-configur | head -1)"
+  [ -z "$d" ] && diz "ATHENA_CONFIG_ERRO $(head -c 1800 /tmp/cfg.log | tr '\n' ' ')"
+  sleep 2.5
+}
+cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
+teste_config(){
+cfg_ler inicio
+for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-config-$p" 2; done
+# Aparência: clica em "Escuro" e na cor roxa
+cfg_abrir aparencia
+toque 601 $((CX + 661)) $((CY + 161)) 5
+toque 602 $((CX + 556)) $((CY + 324)) 4
+foto 51-config-escuro-roxo 2
+cfg_ler depois_escuro_roxo
+for p in doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
+# Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
+cfg_abrir doca
+toque 603 $((CX + 661)) $((CY + 260)) 2
+foto 53-config-doca-versoes 2
+toque 604 $((CX + 556)) $((CY + 518)) 4
+toque 605 $((CX + 984)) $((CY + 125)) 3
+foto 54-config-doca-trocou 2
+cfg_ler depois_doca
+# Multitarefa: desliga o canto ativo e põe 2 áreas de trabalho
+cfg_abrir multitarefa
+toque 606 $((CX + 984)) $((CY + 125)) 2
+foto 55-config-multitarefa-mudou 2
+cfg_ler depois_multitarefa
+# persistência: fecha tudo, reinicia o plasmashell e o KWin relê; os valores continuam
+pkill -f athena-configuracoes; sleep 1
+systemctl --user restart plasma-plasmashell.service; sleep 12
+cfg_ler depois_reiniciar_shell
+cfg_abrir doca; foto 56-config-depois-de-reiniciar 2
+# volta ao padrão do teste (claro, azul, Fotos padrão, animados, canto ativo)
+kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; kwriteconfig6 --file athenarc --group Aparencia --key Destaque "#3478f6"; athena-tema-auto
+rm -f ~/.local/share/applications/org.kde.gwenview.desktop; kbuildsycoca6 >/dev/null 2>&1
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1
+kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 7; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+pkill -f athena-configuracoes; sleep 3
+cfg_ler final
+}
+toque(){ diz "ATHENA_TOQUE $1 $2 $3"; sleep "${4:-2}"; }
+# SOMENTE TESTE: com /etc/athena-foco = config, roda só o teste das Configurações (iteração rápida)
+if grep -qs config /etc/athena-foco; then teste_config; diz "ATHENA_FIM"; exit 0; fi
+
 abrir(){ # comando classe nome
   local cmd=$1 c=$2 nome=$3 k t0 d
   for k in 1 2 3; do
@@ -343,52 +396,7 @@ for c in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc ko
 pkill -f merkuro-calendar; pkill -f plasma-systemmonitor; pkill -f plasma-discover; sleep 4
 diz "ATHENA_RAM depois_muitos_mb $(ram)"
 
-# ── Configurações (Fase 4): cada página, claro e escuro, cliques de verdade e o que ficou gravado
-cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
-  pkill -f athena-configuracoes; sleep 1
-  local t0; t0=$(ms); athena-configuracoes --pagina "$1" >/dev/null 2>&1 &
-  local d; d=$(espera athena-configuracoes "$t0")
-  local l; l=$(grep -i athena-configuracoes /tmp/win.log | tail -1)
-  CX=$(echo "$l" | awk '{print $4}'); CY=$(echo "$l" | awk '{print $5}')
-  diz "ATHENA_CONFIG pagina $1 abriu ${d:-sem_janela}ms janela $(echo "$l" | awk '{print $4","$5" "$6"x"$7}') ram_kb $(ps -o rss= -C athena-configur | head -1)"
-  sleep 2.5
-}
-cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
-cfg_ler inicio
-for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-config-$p" 2; done
-# Aparência: clica em "Escuro" e na cor roxa
-cfg_abrir aparencia
-toque 601 $((CX + 661)) $((CY + 161)) 5
-toque 602 $((CX + 556)) $((CY + 324)) 4
-foto 51-config-escuro-roxo 2
-cfg_ler depois_escuro_roxo
-for p in doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
-# Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
-cfg_abrir doca
-toque 603 $((CX + 661)) $((CY + 260)) 2
-foto 53-config-doca-versoes 2
-toque 604 $((CX + 556)) $((CY + 518)) 4
-toque 605 $((CX + 984)) $((CY + 125)) 3
-foto 54-config-doca-trocou 2
-cfg_ler depois_doca
-# Multitarefa: desliga o canto ativo e põe 2 áreas de trabalho
-cfg_abrir multitarefa
-toque 606 $((CX + 984)) $((CY + 125)) 2
-foto 55-config-multitarefa-mudou 2
-cfg_ler depois_multitarefa
-# persistência: fecha tudo, reinicia o plasmashell e o KWin relê; os valores continuam
-pkill -f athena-configuracoes; sleep 1
-systemctl --user restart plasma-plasmashell.service; sleep 12
-cfg_ler depois_reiniciar_shell
-cfg_abrir doca; foto 56-config-depois-de-reiniciar 2
-# volta ao padrão do teste (claro, azul, Fotos padrão, animados, canto ativo)
-kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; kwriteconfig6 --file athenarc --group Aparencia --key Destaque "#3478f6"; athena-tema-auto
-rm -f ~/.local/share/applications/org.kde.gwenview.desktop; kbuildsycoca6 >/dev/null 2>&1
-busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
-busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1
-kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 7; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
-pkill -f athena-configuracoes; sleep 3
-cfg_ler final
+teste_config
 
 # SOMENTE TESTE: quem ocupa a memória do plasmashell — reinicia o plasmashell dentro do heaptrack, espera ele
 # assentar (30 s) e manda os maiores consumidores no pico
