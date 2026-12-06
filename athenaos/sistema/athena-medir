@@ -235,6 +235,29 @@ foto 40-claro-minimizando-para-a-doca 0
 sleep 4; pkill -x kcalc; sleep 1
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
 diz "ATHENA_ICONES $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-doca: ícones' | tail -n 2 | tr '\n' ' ')"
+# ── vídeo das novidades da Fase 3 (velocidade normal) ──
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1; sleep 2
+pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 2
+XT=960; i=0; for id in $LISTA0; do [ "$id" = org.kde.konsole ] && XT=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
+janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1" >/dev/null 2>&1; }
+diz "ATHENA_GRAVAR_INICIO novidades"; sleep 4
+# ícones simples: Calculadora (o ícone afunda e a janela cresce da doca), minimizar, voltar, fechar
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b false >/dev/null 2>&1; sleep 1
+diz "ATHENA_SEGURA 501 $XC 1033 350"; sleep 3.5
+janela "Window Minimize"; sleep 2.5
+diz "ATHENA_TOQUE 502 $XC 1033"; sleep 2.5
+janela "Window Close"; sleep 2.5
+# ícones animados: Terminal (o motion toca e a janela cresce da doca), fechar
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1; sleep 1
+diz "ATHENA_TOQUE 503 $XT 1033"; sleep 4
+janela "Window Close"; sleep 2.5
+# pasta da área de trabalho: duplo clique (a aba abre e o papel sobe; o Arquivos abre)
+diz "ATHENA_DUPLO 504 1865 70"; sleep 3.5
+janela "Window Close"; sleep 2.5
+diz "ATHENA_GRAVAR_FIM novidades"; sleep 3
+pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 1
+kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 8; sleep 2
+
 # motion da pasta: duplo clique na pasta "Faculdade" da área de trabalho
 diz "ATHENA_AREA $(ls /usr/local/share/plasma/plasmoids/ 2>&1 | tr '\n' ' ') $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'PastaMotion\|desktopcontainment' | tail -n 4 | tr '\n' ' ' | cut -c1-600)"
 diz "ATHENA_DUPLO 403 1865 70"; sleep 0.7
