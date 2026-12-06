@@ -63,7 +63,7 @@ cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
   local l; l=$(grep -i athena-configuracoes /tmp/win.log | tail -1)
   CX=$(echo "$l" | awk '{print $4}'); CY=$(echo "$l" | awk '{print $5}')
   diz "ATHENA_CONFIG pagina $1 abriu ${d:-sem_janela}ms janela $(echo "$l" | awk '{print $4","$5" "$6"x"$7}') ram_kb $(ps -o rss= -C athena-configur | head -1)"
-  [ -z "$d" ] && diz "ATHENA_CONFIG_ERRO $(head -c 1800 /tmp/cfg.log | tr '\n' ' ')"
+  diz "ATHENA_CONFIG_LOG $(grep -v -i 'libEGL\|dri2' /tmp/cfg.log | head -c 1800 | tr '\n' ' ')"
   sleep 2.5
 }
 cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 dinamicas=$(kreadconfig6 --file kwinrc --group Plugins --key athena_areasEnabled) cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
@@ -88,6 +88,7 @@ teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhand
 }
 teste_config(){
 cfg_ler inicio
+diz "ATHENA_AREAS_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -ai "athena_areas\|areas/contents\|org.kde.kwin.*qml\|Workspace" | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
 for p in aparencia papel doca multitarefa telas som wifi; do cfg_abrir "$p"; foto "50-config-$p" 2; done
 # Aparência: clica em "Escuro" e na cor roxa
 cfg_abrir aparencia

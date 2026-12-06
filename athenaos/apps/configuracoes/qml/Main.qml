@@ -44,6 +44,9 @@ Window {
          { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", kcm: "kcm_screenlocker", chaves: "bloqueio senha tela" },
          { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
     ]
+    readonly property var todas: grupos.reduce((a, g) => a.concat(g), [])
+    property var pagina: null
+
     function abrir(id) {
         for (const p of todas) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
     }
