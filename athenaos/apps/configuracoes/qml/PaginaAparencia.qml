@@ -80,7 +80,7 @@ Column {
                     }
                     Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        height: 13
+                        height: 15
                         text: op.modelData.rot
                         tamanho: 12.5
                         cor: Tema.tx
@@ -174,7 +174,7 @@ Column {
 
     // ── Papel de parede (uma fileira; a página "Papel de parede" tem todos e os ajustes)
     Item {
-        width: parent.width; height: 22 + 17 + 8
+        width: parent.width; height: 22 + 16 + 8
         Text {
             x: 2; y: 22
             text: "Papel de parede"
