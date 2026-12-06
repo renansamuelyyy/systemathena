@@ -1,5 +1,7 @@
+import QtQml
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Plataforma
 
 Window {
     id: jan
@@ -15,31 +17,79 @@ Window {
     readonly property bool maximizada: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int raio: maximizada ? 0 : Tema.raioJanela
 
-    // páginas (só entram as que já funcionam de verdade)
+    // páginas na ordem e nos grupos do desenho. "pagina" = página da Athena pronta; "kcm" = por enquanto abre
+    // o módulo do KDE (Configurações avançadas) até a página da Athena ficar pronta
     readonly property var grupos: [
-        [{ id: "telas", nome: "Telas", icone: "mesa", cor: "#0A84FF", chaves: "monitor resolução escala luz noturna orientação hz" },
-         { id: "som", nome: "Som", icone: "som", cor: "#FF2D55", chaves: "volume alto-falante fone microfone saída entrada" },
-         { id: "multitarefa", nome: "Multitarefa", icone: "multi", cor: "#5E5CE6", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
-         { id: "aparencia", nome: "Aparência", icone: "contraste", cor: "#1C1C1E", chaves: "tema claro escuro automático cor destaque ícones vidro plano papel de parede fundo" },
-         { id: "doca", nome: "Doca e área de trabalho", icone: "doca", cor: "#636366", chaves: "ícones animados motion ícone app trocar foto" }]
+        [{ id: "wifi", nome: "Wi-Fi", icone: "lat-wifi", cor: "#0A84FF", kcm: "kcm_networkmanagement", chaves: "internet rede sem fio senha" },
+         { id: "rede", nome: "Rede", icone: "lat-rede", cor: "#0A84FF", kcm: "kcm_networkmanagement", chaves: "cabo ethernet vpn proxy internet" },
+         { id: "bluetooth", nome: "Bluetooth", icone: "lat-bt", cor: "#0A84FF", kcm: "kcm_bluetooth", chaves: "fone mouse teclado sem fio" }],
+        [{ id: "telas", nome: "Telas", icone: "lat-mesa", cor: "#0A84FF", pagina: "PaginaTelas.qml", chaves: "monitor resolução escala luz noturna orientação hz" },
+         { id: "som", nome: "Som", icone: "lat-som", cor: "#FF2D55", pagina: "PaginaSom.qml", chaves: "volume alto-falante fone microfone saída entrada" },
+         { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", kcm: "kcm_powerdevilprofilesconfig", chaves: "bateria suspender economia tela desligar" },
+         { id: "multitarefa", nome: "Multitarefa", icone: "lat-multi", cor: "#5E5CE6", pagina: "PaginaMultitarefa.qml", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
+         { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano" },
+         { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
+         { id: "doca", nome: "Doca e área de trabalho", icone: "lat-doca", cor: "#636366", pagina: "PaginaDoca.qml", chaves: "ícones animados motion ícone app trocar foto" }],
+        [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },
+         { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", kcm: "kcm_notifications", chaves: "avisos não perturbe" },
+         { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", kcm: "kcm_plasmasearch", chaves: "procurar pesquisa" },
+         { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", kcm: "kcm_kaccounts", chaves: "google nextcloud conta" },
+         { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", kcm: "kcm_kdeconnect", chaves: "celular arquivos rede" },
+         { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", kcm: "", chaves: "tempo de uso pausa" }],
+        [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", kcm: "kcm_touchpad", chaves: "ponteiro velocidade gestos rolagem" },
+         { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", kcm: "kcm_keyboard", chaves: "atalhos layout abnt idioma" },
+         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", kcm: "kcm_colors", chaves: "esquema de cores" },
+         { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", kcm: "kcm_printer_manager", chaves: "imprimir scanner" }],
+        [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", kcm: "kcm_access", chaves: "zoom leitor de tela contraste" },
+         { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", kcm: "kcm_screenlocker", chaves: "bloqueio senha tela" },
+         { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
     ]
-    readonly property var todas: grupos.reduce((a, g) => a.concat(g), [])
-    property var pagina: null
-
     function abrir(id) {
         for (const p of todas) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
     }
-    Component.onCompleted: { abrir(paginaInicial || "aparencia"); if (!pagina) pagina = todas[0] }
+    Component.onCompleted: { abrir(paginaInicial || "aparencia"); if (!pagina) abrir("aparencia") }
 
     Binding { target: Tema; property: "escuro"; value: Ajustes.escuro }
     Binding { target: Tema; property: "destaque"; value: Ajustes.destaque }
 
-    function preparar() {
-        Tema.vidro = Janela.vidroDisponivel()
-        Janela.preparar(jan, Tema.raioJanela, Tema.larguraLateral, Ajustes.escuro)
-    }
+    function preparar() { Janela.preparar(jan, Tema.raioJanela, Ajustes.escuro) }
     onVisibleChanged: if (visible) Qt.callLater(preparar)
     Connections { target: Ajustes; function onTemaMudou() { Qt.callLater(jan.preparar) } }
+
+    // ─── menus do app na barra do topo (Editar, Ver, Janela, Ajuda), como no desenho
+    Plataforma.MenuBar {
+        Plataforma.Menu {
+            title: "Editar"
+            Plataforma.MenuItem { text: "Buscar"; shortcut: StandardKey.Find; onTriggered: lateral.focarBusca() }
+        }
+        Plataforma.Menu {
+            id: menuVer
+            title: "Ver"
+            Instantiator {
+                model: jan.todas
+                delegate: Plataforma.MenuItem {
+                    required property var modelData
+                    text: modelData.nome
+                    checkable: true
+                    checked: jan.pagina && jan.pagina.id === modelData.id
+                    onTriggered: jan.abrir(modelData.id)
+                }
+                onObjectAdded: (i, o) => menuVer.insertItem(i, o)
+                onObjectRemoved: (i, o) => menuVer.removeItem(o)
+            }
+        }
+        Plataforma.Menu {
+            title: "Janela"
+            Plataforma.MenuItem { text: "Minimizar"; shortcut: "Ctrl+M"; onTriggered: jan.showMinimized() }
+            Plataforma.MenuItem { text: jan.maximizada ? "Restaurar" : "Ampliar"; onTriggered: jan.maximizada ? jan.showNormal() : jan.showMaximized() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Fechar"; shortcut: StandardKey.Close; onTriggered: jan.close() }
+        }
+        Plataforma.Menu {
+            title: "Ajuda"
+            Plataforma.MenuItem { text: "Configurações avançadas (KDE)"; onTriggered: Ajustes.abrirKcm("") }
+        }
+    }
 
     // ─── corpo da janela
     Item {
@@ -93,7 +143,7 @@ Window {
                             required property var modelData
                             width: 13; height: 13; radius: 6.5
                             color: modelData.cor
-                            border { width: 1; color: Qt.rgba(0, 0, 0, .12) }
+                            border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
                             Rectangle {   // escurece de leve ao passar
                                 anchors.fill: parent; radius: width / 2
                                 color: "#000"; opacity: ma.containsMouse ? (ma.pressed ? .22 : .1) : 0
@@ -116,7 +166,7 @@ Window {
                 id: rolagem
                 anchors { left: parent.left; right: parent.right; top: cabecalho.bottom; bottom: parent.bottom }
                 clip: true
-                contentHeight: carregador.height + 30
+                contentHeight: carregador.height + 6 + 24
                 boundsBehavior: Flickable.StopAtBounds
                 flickDeceleration: 4000
                 maximumFlickVelocity: 4500
@@ -126,9 +176,10 @@ Window {
                     x: 40
                     y: 6
                     width: rolagem.width - 80
-                    source: jan.pagina ? ({ telas: "PaginaTelas.qml", som: "PaginaSom.qml", multitarefa: "PaginaMultitarefa.qml",
-                                            aparencia: "PaginaAparencia.qml", doca: "PaginaDoca.qml" })[jan.pagina.id] : ""
+                    source: jan.pagina ? (jan.pagina.pagina || "PaginaKde.qml") : ""
+                    onLoaded: if (item && item.hasOwnProperty("info")) item.info = jan.pagina
                     onSourceChanged: { rolagem.contentY = 0; entrada.restart() }
+                    Connections { target: jan; function onPaginaChanged() { if (carregador.item && carregador.item.hasOwnProperty("info")) carregador.item.info = jan.pagina } }
                     NumberAnimation { id: entrada; target: carregador; property: "opacity"; from: 0; to: 1; duration: Tema.duracao; easing.type: Easing.OutCubic }
                 }
 
@@ -147,14 +198,6 @@ Window {
             }
         }
 
-        // contorno fino da janela
-        Rectangle {
-            anchors.fill: parent
-            radius: jan.raio
-            color: "transparent"
-            border { width: 1; color: Tema.bordaJanela }
-            visible: !jan.maximizada
-        }
     }
 
     // ─── menu flutuante (listas de escolha)
@@ -174,7 +217,7 @@ Window {
             height: coluna.implicitHeight + 12
             radius: 12
             color: Tema.menuFundo
-            border { width: 1; color: Tema.cardBorda }
+            border { width: 1; color: Tema.contorno }
             Column {
                 id: coluna
                 x: 6; y: 6

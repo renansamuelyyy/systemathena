@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 Column {
     id: pag
@@ -55,7 +56,6 @@ Column {
     Rectangle {
         visible: pag.desfazer !== null
         width: parent.width; height: 54; radius: 14
-        y: 8
         color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, Tema.escuro ? .22 : .12)
         border { width: 1; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .35) }
         Text {
@@ -98,31 +98,32 @@ Column {
             }
             function modoAtualId() { return modoPara(modelData.larg, modelData.alt, modelData.hz) }
 
-            Item { width: 1; height: tela.index === 0 ? 8 : 20 }
+            Item { width: 1; height: tela.index === 0 ? 8 : 22 }
             Cartao {
                 preenchimento: 22
                 Column {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 10
+                    spacing: 8
                     Item {
+                        id: monitor
                         anchors.horizontalCenter: parent.horizontalCenter
                         readonly property bool retrato: tela.modelData.rotacao === "left" || tela.modelData.rotacao === "right"
                         width: retrato ? 140 : 230; height: retrato ? 230 : 140
                         Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
                         Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                        // anel de 3 px + sombra 0 8px 20px rgba(0,0,0,.2)
                         Rectangle {
                             anchors.fill: parent; anchors.margins: -3; radius: 13
-                            color: "transparent"; border { width: 3; color: Tema.destaque }
+                            color: Tema.destaque
+                            layer.enabled: true
+                            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .2); shadowVerticalOffset: 8; shadowBlur: 1; blurMax: 20; autoPaddingEnabled: true }
                         }
-                        Rectangle {
-                            anchors.fill: parent; radius: 10; clip: true; color: "#333"
-                            Image { anchors.fill: parent; source: pag.fundoAtual; fillMode: Image.PreserveAspectCrop; sourceSize.width: 460; asynchronous: true }
-                        }
+                        Miniatura { anchors.fill: parent; raio: 10; fonte: pag.fundoAtual; escolhida: false }
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: tela.modelData.rotulo + " · " + tela.modelData.larg + " × " + tela.modelData.alt
-                        font { family: Tema.fonte; pointSize: 9.375; weight: Font.DemiBold }
+                        text: tela.modelData.rotulo + " · " + (tela.modelData.polegadas || (tela.modelData.larg + " × " + tela.modelData.alt))
+                        font { family: Tema.fonte; pointSize: 9.375; weight: 600 }
                         color: Tema.tx
                     }
                 }
@@ -156,7 +157,6 @@ Column {
                 }
                 Linha {
                     titulo: "Escala"
-                    sub: "Deixa textos e botões maiores ou menores"
                     ultima: true
                     Escolha {
                         opcoes: pag.escalas.map(e => Math.round(e * 100) + "%")
@@ -177,24 +177,16 @@ Column {
     Cartao {
         visible: Ajustes.telas.length > 0
         Linha {
+            altura: 52
             titulo: "Luz noturna"
-            sub: Ajustes.luzNoturna ? "Cores mais quentes para cansar menos a vista" : ""
             icone: "noturna"; corIcone: "#FF9500"
-            ultima: !Ajustes.luzNoturna
-            Chave { ligada: Ajustes.luzNoturna; onAlternada: (l) => Ajustes.definirLuzNoturna(l) }
-        }
-        Linha {
-            visible: Ajustes.luzNoturna
-            titulo: "Intensidade"
             ultima: true
-            Text { text: "Mais quente"; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
-            Deslizante {
-                anchors.verticalCenter: parent.verticalCenter
-                // 2500 K (mais quente) … 6000 K
-                valor: (Ajustes.temperatura - 2500) / 3500
-                onSolto: (v) => Ajustes.definirTemperatura(Math.round(2500 + v * 3500))
+            Escolha {
+                seta: "chevron"
+                opcoes: ["Desligada", "Sempre ligada", "Das 19h às 7h"]
+                atual: ["desligada", "sempre", "noite"].indexOf(Ajustes.luz)
+                onEscolhido: (i) => Ajustes.definirLuz(["desligada", "sempre", "noite"][i])
             }
-            Text { text: "Mais fria"; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 }

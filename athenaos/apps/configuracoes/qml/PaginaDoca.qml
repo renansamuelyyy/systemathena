@@ -3,7 +3,7 @@ import QtQuick
 Column {
     width: parent ? parent.width : 0
 
-    Titulo { text: "Doca"; primeiro: true }
+    Titulo { text: "Doca" }
     Cartao {
         Linha {
             titulo: "Ícones animados"

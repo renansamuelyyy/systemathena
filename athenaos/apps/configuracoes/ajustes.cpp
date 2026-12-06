@@ -11,6 +11,8 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QDBusVariant>
+#include <QDBusPendingCallWatcher>
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -24,6 +26,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QtMath>
+#include <cmath>
 #include <QDebug>
 #include <tuple>
 
@@ -187,6 +190,10 @@ void Ajustes::lerPapeis()
     for (const QString &id : conts.groupList()) {
         const KConfigGroup g = conts.group(id);
         if (g.readEntry("plugin", QString()) != QLatin1String("org.kde.desktopcontainment")) continue;
+        const QString plugin = g.readEntry("wallpaperplugin", QStringLiteral("org.kde.image"));
+        m_cadaHora = plugin == QLatin1String("org.kde.slideshow");
+        const int fill = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("FillMode", 2);
+        m_ajuste = qMax(0, QList<int>{2, 1, 0, 6, 3}.indexOf(fill));
         QString img = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image", QString());
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         while (img.endsWith(QLatin1Char('/'))) img.chop(1);
@@ -208,13 +215,22 @@ void Ajustes::lerPapeis()
                 if (mini.isEmpty()) continue;
                 p[QStringLiteral("nome")] = nomeDoPapel(fi.absoluteFilePath());
                 p[QStringLiteral("miniatura")] = QUrl::fromLocalFile(mini);
+                // imagem grande (clara e escura) para a prévia da página Papel de parede
+                QDirIterator ic(fi.absoluteFilePath() + QStringLiteral("/contents/images"), {QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.jpeg"), QStringLiteral("*.webp")}, QDir::Files);
+                QDirIterator ie(fi.absoluteFilePath() + QStringLiteral("/contents/images_dark"), {QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.jpeg"), QStringLiteral("*.webp")}, QDir::Files);
+                const QString clara = ic.hasNext() ? ic.next() : mini;
+                p[QStringLiteral("grande")] = QUrl::fromLocalFile(clara);
+                p[QStringLiteral("grandeEscura")] = QUrl::fromLocalFile(ie.hasNext() ? ie.next() : clara);
             } else {
                 if (!QStringList{QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"), QStringLiteral("webp")}.contains(fi.suffix().toLower())) continue;
                 p[QStringLiteral("nome")] = fi.completeBaseName();
                 p[QStringLiteral("miniatura")] = QUrl::fromLocalFile(fi.absoluteFilePath());
+                p[QStringLiteral("grande")] = p[QStringLiteral("miniatura")];
+                p[QStringLiteral("grandeEscura")] = p[QStringLiteral("miniatura")];
             }
             vistos << nome;
             p[QStringLiteral("caminho")] = fi.absoluteFilePath();
+            p[QStringLiteral("daAthena")] = nome.startsWith(QLatin1String("Athena"));
             (nome.startsWith(QLatin1String("Athena")) ? athena : outros) << p;
         }
     }
@@ -225,8 +241,74 @@ void Ajustes::lerPapeis()
 void Ajustes::definirPapel(const QString &caminho)
 {
     m_papel = caminho;
+    m_cadaHora = false;
     Q_EMIT papelMudou();
-    rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this](int, const QByteArray &) { lerPapeis(); });
+    rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this](int, const QByteArray &) {
+        if (papelBloqueio()) papelNoBloqueio();
+        if (m_ajuste != 0) definirAjustePapel(m_ajuste);      // o aplicador volta para "preencher"
+        else lerPapeis();
+    });
+}
+
+// roda um script do próprio Plasma (a mesma API de scripts da área de trabalho)
+void Ajustes::scriptPlasma(const QString &js)
+{
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.plasmashell"), QStringLiteral("/PlasmaShell"), QStringLiteral("org.kde.PlasmaShell"), QStringLiteral("evaluateScript"));
+    m << js;
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] { w->deleteLater(); lerPapeis(); });
+}
+
+void Ajustes::definirAjustePapel(int indice)
+{
+    static const QList<int> modos{2, 1, 0, 6, 3};
+    m_ajuste = qBound(0, indice, int(modos.size()) - 1);
+    Q_EMIT papelMudou();
+    scriptPlasma(QStringLiteral("var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; "
+                                "d.currentConfigGroup = ['Wallpaper', d.wallpaperPlugin, 'General']; d.writeConfig('FillMode', %1); }")
+                     .arg(modos[m_ajuste]));
+}
+
+bool Ajustes::papelBloqueio() const
+{
+    return athenarc()->group(QStringLiteral("Papel")).readEntry("Bloqueio", true);
+}
+
+void Ajustes::papelNoBloqueio()
+{
+    if (m_papel.isEmpty()) return;
+    auto cfg = KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"));
+    KConfigGroup g = cfg->group(QStringLiteral("Greeter"));
+    g.writeEntry("WallpaperPlugin", QStringLiteral("org.kde.image"));
+    KConfigGroup gi = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General"));
+    const QString url = QUrl::fromLocalFile(m_papel).toString() + (QFileInfo(m_papel).isDir() ? QStringLiteral("/") : QString());
+    gi.writeEntry("Image", url);
+    gi.writeEntry("PreviewImage", url);
+    cfg->sync();
+}
+
+void Ajustes::definirPapelBloqueio(bool sim)
+{
+    athenarc()->group(QStringLiteral("Papel")).writeEntry("Bloqueio", sim, KConfig::Persistent | KConfig::Notify);
+    athenarc()->sync();
+    if (sim) papelNoBloqueio();
+    Q_EMIT papelMudou();
+}
+
+void Ajustes::definirPapelCadaHora(bool sim)
+{
+    m_cadaHora = sim;
+    Q_EMIT papelMudou();
+    static const QList<int> modos{2, 1, 0, 6, 3};
+    if (sim) {
+        // apresentação do próprio Plasma: os papéis da Athena, um por hora
+        scriptPlasma(QStringLiteral("var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; d.wallpaperPlugin = 'org.kde.slideshow'; "
+                                    "d.currentConfigGroup = ['Wallpaper', 'org.kde.slideshow', 'General']; "
+                                    "d.writeConfig('SlidePaths', '/usr/share/wallpapers/'); d.writeConfig('SlideInterval', 3600); "
+                                    "d.writeConfig('SlideshowMode', 0); d.writeConfig('FillMode', %1); }").arg(modos[m_ajuste]));
+    } else {
+        definirPapel(m_papel);
+    }
 }
 
 void Ajustes::adicionarPapel(const QUrl &arquivo)
@@ -489,9 +571,14 @@ void Ajustes::lerTelas()
             }
             const bool interna = nome.startsWith(QLatin1String("eDP")) || nome.startsWith(QLatin1String("LVDS")) || nome.startsWith(QLatin1String("DSI"));
             const int rot = o.value(QStringLiteral("rotation")).toInt(1);
+            // tamanho físico (mm), quando a tela informa: vira a diagonal em polegadas ("15,6\"")
+            const QJsonObject mm = o.value(QStringLiteral("sizeMM")).toObject();
+            const double diag = std::hypot(mm.value(QStringLiteral("width")).toDouble(), mm.value(QStringLiteral("height")).toDouble()) / 25.4;
+            const QString polegadas = diag >= 7 ? QString::number(diag, 'f', 1).replace(QLatin1Char('.'), QLatin1Char(',')) + QLatin1Char('"') : QString();
             telas << QVariantMap{{QStringLiteral("nome"), nome},
                                  {QStringLiteral("rotulo"), interna ? QStringLiteral("Tela do notebook") : (nome.startsWith(QLatin1String("Virtual")) ? QStringLiteral("Tela") : QStringLiteral("Monitor"))},
                                  {QStringLiteral("modos"), modos},
+                                 {QStringLiteral("polegadas"), polegadas},
                                  {QStringLiteral("larg"), modoAtual.value(QStringLiteral("larg"))},
                                  {QStringLiteral("alt"), modoAtual.value(QStringLiteral("alt"))},
                                  {QStringLiteral("hz"), modoAtual.value(QStringLiteral("hz"))},
@@ -526,6 +613,54 @@ bool Ajustes::luzNoturna() const
 int Ajustes::temperatura() const
 {
     return kwinrc()->group(QStringLiteral("NightColor")).readEntry("NightTemperature", 4500);
+}
+
+QString Ajustes::luz() const
+{
+    const KConfigGroup g = kwinrc()->group(QStringLiteral("NightColor"));
+    if (!g.readEntry("Active", false)) return QStringLiteral("desligada");
+    return g.readEntry("Mode", QString()) == QLatin1String("Times") ? QStringLiteral("noite") : QStringLiteral("sempre");
+}
+
+void Ajustes::definirLuz(const QString &modo)
+{
+    KConfigGroup g = kwinrc()->group(QStringLiteral("NightColor"));
+    const auto f = KConfig::Persistent | KConfig::Notify;
+    g.writeEntry("Active", modo != QLatin1String("desligada"), f);
+    if (modo == QLatin1String("noite")) {
+        g.writeEntry("Mode", QStringLiteral("Times"), f);
+        g.writeEntry("EveningBeginFixed", QStringLiteral("1900"), f);
+        g.writeEntry("MorningBeginFixed", QStringLiteral("0700"), f);
+        g.writeEntry("TransitionTime", 30, f);
+    } else if (modo == QLatin1String("sempre")) {
+        g.writeEntry("Mode", QStringLiteral("Constant"), f);
+    }
+    avisarKWin();
+}
+
+bool Ajustes::dinamicas() const
+{
+    return kwinrc()->group(QStringLiteral("Plugins")).readEntry("athena_areasEnabled", true);
+}
+
+void Ajustes::definirDinamicas(bool sim)
+{
+    kwinrc()->group(QStringLiteral("Plugins")).writeEntry("athena_areasEnabled", sim, KConfig::Persistent | KConfig::Notify);
+    avisarKWin();
+}
+
+bool Ajustes::kcmExiste(const QString &kcm) const
+{
+    if (kcm.isEmpty()) return false;
+    for (const QString &base : QCoreApplication::libraryPaths())
+        for (const char *sub : {"/plasma/kcms/systemsettings/", "/plasma/kcms/systemsettings_qwidgets/"})
+            if (QFile::exists(base + QLatin1String(sub) + kcm + QStringLiteral(".so"))) return true;
+    return false;
+}
+
+void Ajustes::abrirKcm(const QString &kcm)
+{
+    QProcess::startDetached(QStringLiteral("systemsettings"), kcm.isEmpty() ? QStringList() : QStringList{kcm});
 }
 
 void Ajustes::definirLuzNoturna(bool sim)

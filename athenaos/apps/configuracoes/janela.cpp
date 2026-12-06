@@ -1,6 +1,5 @@
 #include "janela.h"
 
-#include <KWindowEffects>
 #include <KWindowShadow>
 
 #include <QImage>
@@ -49,13 +48,10 @@ QPainterPath cantosRedondos(const QRectF &r, qreal raio)
 
 Janela::Janela(QObject *pai) : QObject(pai) {}
 
-void Janela::preparar(QWindow *janela, int raio, int lateral, bool escuro)
+void Janela::preparar(QWindow *janela, int raio, bool escuro)
 {
     if (!janela) return;
     m_janela = janela;
-    m_raio = raio;
-    m_lateral = lateral;
-    m_escuro = escuro;
 
     // Sombra do desenho: 0 30px 80px (forte) + 0 8px 24px (curta). Desfoque de 80 px ≈ sigma 40.
     const int sig1 = 40, sig2 = 12, dy1 = 30, dy2 = 8;
@@ -103,6 +99,11 @@ void Janela::preparar(QWindow *janela, int raio, int lateral, bool escuro)
         p.setPen(Qt::NoPen);
         p.setBrush(Qt::black);
         p.drawPath(cantosRedondos(QRectF(L, T, lado, lado), raio));
+        // contorno de meio pixel do desenho, logo por fora da janela (vira 1 px com metade da opacidade)
+        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(escuro ? QColor(255, 255, 255, 15) : QColor(0, 0, 0, 15), 1));
+        p.drawPath(cantosRedondos(QRectF(L - .5, T - .5, lado + 1, lado + 1), raio + .5));
     }
 
     // peças: cantos com o raio + o alcance todo para dentro (a borda só fica uniforme longe do canto),
@@ -127,27 +128,6 @@ void Janela::preparar(QWindow *janela, int raio, int lateral, bool escuro)
     m_sombra->setWindow(janela);
     m_sombra->create();
 
-    aplicarDesfoque();
-    connect(janela, &QWindow::heightChanged, this, &Janela::aplicarDesfoque, Qt::UniqueConnection);
-}
-
-void Janela::aplicarDesfoque()
-{
-    if (!m_janela) return;
-    // vidro só atrás da lateral, com os cantos de fora arredondados
-    const int h = m_janela->height(), w = m_lateral, r = m_raio;
-    QRegion reg(0, 0, w, h);
-    const QRegion cantoA(QRect(0, 0, r, r)), cantoB(QRect(0, h - r, r, r));
-    reg -= cantoA;
-    reg -= cantoB;
-    reg += QRegion(0, 0, 2 * r, 2 * r, QRegion::Ellipse) & QRegion(0, 0, r, r);
-    reg += QRegion(0, h - 2 * r, 2 * r, 2 * r, QRegion::Ellipse) & QRegion(0, h - r, r, r);
-    KWindowEffects::enableBlurBehind(m_janela, true, reg);
-}
-
-bool Janela::vidroDisponivel() const
-{
-    return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind);
 }
 
 void Janela::mover(QWindow *janela)

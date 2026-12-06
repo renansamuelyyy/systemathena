@@ -21,6 +21,9 @@ class Ajustes : public QObject
     Q_PROPERTY(QString estiloIcones READ estiloIcones NOTIFY temaMudou)   // vidro, plano
     Q_PROPERTY(QString papel READ papel NOTIFY papelMudou)
     Q_PROPERTY(QVariantList papeis READ papeis NOTIFY papelMudou)
+    Q_PROPERTY(int papelAjuste READ papelAjuste NOTIFY papelMudou)             // 0 preencher, 1 ajustar, 2 esticar, 3 centralizar, 4 lado a lado
+    Q_PROPERTY(bool papelBloqueio READ papelBloqueio NOTIFY papelMudou)        // usar também na tela de bloqueio
+    Q_PROPERTY(bool papelCadaHora READ papelCadaHora NOTIFY papelMudou)        // trocar sozinho a cada hora
     // Doca e área de trabalho
     Q_PROPERTY(bool iconesAnimados READ iconesAnimados NOTIFY docaMudou)
     Q_PROPERTY(QVariantList appsDaDoca READ appsDaDoca NOTIFY docaMudou)
@@ -32,6 +35,8 @@ class Ajustes : public QObject
     Q_PROPERTY(QVariantList telas READ telas NOTIFY telasMudou)
     Q_PROPERTY(bool luzNoturna READ luzNoturna NOTIFY kwinMudou)
     Q_PROPERTY(int temperatura READ temperatura NOTIFY kwinMudou)
+    Q_PROPERTY(QString luz READ luz NOTIFY kwinMudou)
+    Q_PROPERTY(bool dinamicas READ dinamicas NOTIFY kwinMudou)
     // Som
     Q_PROPERTY(qreal volume READ volume NOTIFY somMudou)
     Q_PROPERTY(bool mudo READ mudo NOTIFY somMudou)
@@ -48,6 +53,9 @@ public:
     QString estiloIcones() const;
     QString papel() const { return m_papel; }
     QVariantList papeis() const { return m_papeis; }
+    int papelAjuste() const { return m_ajuste; }
+    bool papelBloqueio() const;
+    bool papelCadaHora() const { return m_cadaHora; }
     bool iconesAnimados() const;
     QVariantList appsDaDoca() const;
     bool cantoAtivo() const;
@@ -67,6 +75,15 @@ public:
     Q_INVOKABLE void definirEstiloIcones(const QString &estilo);
     Q_INVOKABLE void definirPapel(const QString &caminho);
     Q_INVOKABLE void adicionarPapel(const QUrl &arquivo);
+    Q_INVOKABLE void definirAjustePapel(int indice);
+    Q_INVOKABLE void definirPapelBloqueio(bool sim);
+    Q_INVOKABLE void definirPapelCadaHora(bool sim);
+    QString luz() const;                              // desligada, sempre, noite
+    Q_INVOKABLE void definirLuz(const QString &modo);
+    bool dinamicas() const;                           // áreas de trabalho dinâmicas
+    Q_INVOKABLE void definirDinamicas(bool sim);
+    Q_INVOKABLE bool kcmExiste(const QString &kcm) const;
+    Q_INVOKABLE void abrirKcm(const QString &kcm);
 
     Q_INVOKABLE void definirIconesAnimados(bool sim);
     Q_INVOKABLE void definirIconeApp(const QString &app, const QString &arquivo);   // "" = o do tema
@@ -105,6 +122,8 @@ private:
     void aplicarTema();
     void avisarKWin();
     void avisarDoca();
+    void scriptPlasma(const QString &js);
+    void papelNoBloqueio();
     void rodar(const QString &programa, const QStringList &args, std::function<void(int, const QByteArray &)> fim = {});
 
     bool m_escuro = false;
@@ -113,5 +132,7 @@ private:
     QVariantList m_papeis, m_telas, m_saidas, m_entradas;
     qreal m_volume = 0, m_volumeMic = 0;
     bool m_mudo = false;
+    int m_ajuste = 0;
+    bool m_cadaHora = false;
     KConfigWatcher::Ptr m_globais, m_kwin, m_athena;
 };

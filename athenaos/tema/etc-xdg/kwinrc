@@ -21,6 +21,8 @@ magiclampEnabled=true
 squashEnabled=false
 # gestos de três dedos (para cima, para baixo, pinça)
 athena_gestosEnabled=true
+# áreas de trabalho dinâmicas (Configurações › Multitarefa)
+athena_areasEnabled=true
 blurEnabled=true
 contrastEnabled=true
 

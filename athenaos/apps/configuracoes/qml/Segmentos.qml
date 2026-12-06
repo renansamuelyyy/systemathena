@@ -15,7 +15,7 @@ Rectangle {
         id: pilula
         y: 3; height: parent.height - 6; radius: 7
         color: Tema.segAtivo
-        border { width: 1; color: Tema.cardBorda }
+        border { width: 1; color: Tema.contorno }
         visible: sg.atual >= 0 && sg.atual < rep.count
         x: rep.count && rep.itemAt(Math.max(0, sg.atual)) ? rep.itemAt(Math.max(0, sg.atual)).x + 3 : 3
         width: rep.count && rep.itemAt(Math.max(0, sg.atual)) ? rep.itemAt(Math.max(0, sg.atual)).width : 0

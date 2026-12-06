@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Description": "Áreas de trabalho dinâmicas: sempre sobra uma área vazia no fim; as vazias que ficam para trás somem",
+        "EnabledByDefault": false,
+        "Id": "athena_areas",
+        "License": "GPL",
+        "Name": "Áreas de trabalho dinâmicas"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

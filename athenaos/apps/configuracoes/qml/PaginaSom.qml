@@ -17,7 +17,7 @@ Column {
         }
     }
 
-    Titulo { text: "Saída"; primeiro: true }
+    Titulo { text: "Saída" }
     Cartao {
         Linha {
             titulo: "Volume"

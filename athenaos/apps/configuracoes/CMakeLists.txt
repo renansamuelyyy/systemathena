@@ -44,6 +44,9 @@ qt_add_qml_module(athena-configuracoes
         qml/PaginaTelas.qml
         qml/PaginaSom.qml
         qml/IconesDosApps.qml
+        qml/Miniatura.qml
+        qml/PaginaPapel.qml
+        qml/PaginaKde.qml
     RESOURCES ${ICONES}
 )
 

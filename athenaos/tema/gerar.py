@@ -154,6 +154,12 @@ for app, versoes in ALTERNATIVOS.items():
     for nome, arq in versoes:
         moldar(Image.open(os.path.join(AQUI, "icones-fonte/propostas", arq + ".png")).convert("RGBA").resize((512, 512), Image.LANCZOS)).save(os.path.join(d, nome + ".png"))
 
+# Configurações › Aparência › Ícones: as duas pastas do desenho (Vidro e Plano)
+os.makedirs(os.path.join(SHARE, "athena/configuracoes"), exist_ok=True)
+for estilo in ("vidro", "plano"):
+    Image.open(os.path.join(AQUI, "icones-fonte", estilo, "arquivos.png")).convert("RGBA").resize((128, 128), Image.LANCZOS) \
+        .save(os.path.join(SHARE, "athena/configuracoes", f"estilo-{estilo}.png"))
+
 # a pasta Imagens de cada pessoa nova nasce com o ícone da pasta estampada
 os.makedirs(os.path.join(RAIZ, "etc/skel/Imagens"), exist_ok=True)
 open(os.path.join(RAIZ, "etc/skel/Imagens/.directory"), "w").write("[Desktop Entry]\nIcon=athena-pasta-fotos-estampada\n")

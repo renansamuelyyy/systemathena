@@ -66,7 +66,7 @@ cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
   [ -z "$d" ] && diz "ATHENA_CONFIG_ERRO $(head -c 1800 /tmp/cfg.log | tr '\n' ' ')"
   sleep 2.5
 }
-cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
+cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 dinamicas=$(kreadconfig6 --file kwinrc --group Plugins --key athena_areasEnabled) cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
 teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhando pela CPU (Qt Quick software)
   local modo t0 d pid
   for modo in gl software gl software; do
@@ -87,28 +87,27 @@ teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhand
   pkill -f athena-configuracoes; sleep 1
 }
 teste_config(){
-teste_ram_config
 cfg_ler inicio
-for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-config-$p" 2; done
+for p in aparencia papel doca multitarefa telas som wifi; do cfg_abrir "$p"; foto "50-config-$p" 2; done
 # Aparência: clica em "Escuro" e na cor roxa
 cfg_abrir aparencia
-toque 601 $((CX + 661)) $((CY + 161)) 5
-toque 602 $((CX + 556)) $((CY + 324)) 4
+toque 601 $((CX + 661)) $((CY + 170)) 5
+toque 602 $((CX + 556)) $((CY + 333)) 4
 diz "ATHENA_CONFIG_DESTAQUE athenarc=$(kreadconfig6 --file athenarc --group Aparencia --key Destaque) kdeglobals=$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"
 foto 51-config-escuro-roxo 2
 cfg_ler depois_escuro_roxo
-for p in doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
+for p in papel doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
 # Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
 cfg_abrir doca
-toque 603 $((CX + 661)) $((CY + 260)) 2
+toque 603 $((CX + 661)) $((CY + 271)) 2
 foto 53-config-doca-versoes 2
-toque 604 $((CX + 556)) $((CY + 518)) 4
-toque 605 $((CX + 984)) $((CY + 125)) 3
+toque 604 $((CX + 556)) $((CY + 530)) 4
+toque 605 $((CX + 984)) $((CY + 134)) 3
 foto 54-config-doca-trocou 2
 cfg_ler depois_doca
 # Multitarefa: desliga o canto ativo e põe 2 áreas de trabalho
 cfg_abrir multitarefa
-toque 606 $((CX + 984)) $((CY + 125)) 2
+toque 606 $((CX + 984)) $((CY + 134)) 2
 foto 55-config-multitarefa-mudou 2
 cfg_ler depois_multitarefa
 # persistência: fecha tudo, reinicia o plasmashell e o KWin relê; os valores continuam
