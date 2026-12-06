@@ -121,12 +121,6 @@ done
 # apps X11 e não há leitor de tela instalado. Não sobe no login (35 MB); as Configurações o ligam na hora em que
 # um recurso de acessibilidade for ativado (o próprio painel do KDE chama o kaccess ao salvar).
 chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || true
-# memória do Plasma: com muitos "arenas" do malloc (um por linha de execução), cada um guarda sobras próprias.
-# Dois bastam para o plasmashell, o kded e o gerente de sessão (não mexe no KWin nem nos apps).
-for u in plasma-plasmashell plasma-kded6 plasma-ksmserver; do
-  mkdir -p "$R/etc/systemd/user/$u.service.d"
-  printf '[Service]\nEnvironment=MALLOC_ARENA_MAX=2\n' > "$R/etc/systemd/user/$u.service.d/athena-memoria.conf"
-done
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
 printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\n' > "$R/etc/systemd/journald.conf.d/athena.conf"

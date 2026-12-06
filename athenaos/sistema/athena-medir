@@ -319,5 +319,22 @@ diz "ATHENA_KWIN_RT $(getcap /usr/bin/kwin_wayland 2>&1) | $(chrt -p $(pgrep -x 
 diz "ATHENA_LINHA_DESENHO $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a -i 'render loop\|threaded\|renderloop' | sort -u | head -n 5 | tr '\n' ' ' | cut -c1-600)"
 diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion: travadas' | tail -n 30 | cut -c15-90 | tr '\n' ' ' | cut -c1-1800)"
 
+# SOMENTE TESTE: quem ocupa a memória do plasmashell — reinicia o plasmashell dentro do heaptrack, espera ele
+# assentar (30 s) e manda os maiores consumidores no pico
+if command -v heaptrack >/dev/null; then
+  systemctl --user stop plasma-plasmashell.service; sleep 3
+  (cd /tmp && timeout 60 heaptrack -o /tmp/ht plasmashell >/dev/null 2>&1 &)
+  sleep 45; pkill -INT -x plasmashell; sleep 8
+  F=$(ls /tmp/ht*.zst /tmp/ht*.gz 2>/dev/null | head -1)
+  if [ -n "$F" ]; then
+    heaptrack_print -f "$F" -p 1 -a 0 -T 0 -l 0 -n 15 2>/dev/null | sed -n '/PEAK MEMORY CONSUMERS/,/MOST TEMPORARY/p' | grep -v '^$' | head -160 | cut -c1-170 \
+      | while IFS= read -r l; do diz "ATHENA_HEAP $l"; done
+    heaptrack_print -f "$F" -p 0 -a 0 -T 0 -l 0 2>/dev/null | grep -E "^(peak heap memory|peak RSS|total memory leaked|bytes allocated in total)" | while IFS= read -r l; do diz "ATHENA_HEAP_RESUMO $l"; done
+  else
+    diz "ATHENA_HEAP sem arquivo"
+  fi
+  systemctl --user start plasma-plasmashell.service
+fi
+
 kill $JPID 2>/dev/null
 diz "ATHENA_FIM"

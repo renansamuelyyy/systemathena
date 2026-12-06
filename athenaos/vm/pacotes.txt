@@ -21,3 +21,5 @@ fonts-inter fonts-dejavu-core
 ca-certificates
 # memória comprimida (não é serviço rodando)
 systemd-zram-generator
+# SOMENTE TESTE: medir quem ocupa a memória do plasmashell (não roda sozinho)
+heaptrack
