@@ -26,6 +26,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QtMath>
+#include <algorithm>
 #include <cmath>
 #include <QDebug>
 #include <tuple>
@@ -234,7 +235,18 @@ void Ajustes::lerPapeis()
             (nome.startsWith(QLatin1String("Athena")) ? athena : outros) << p;
         }
     }
-    m_papeis = athena + outros;
+    // ordem do desenho; da Athena primeiro, depois as fotos que a pessoa adicionou (papéis de outros pacotes ficam fora)
+    static const QStringList ordem = {QStringLiteral("AthenaFloresta"), QStringLiteral("AthenaAurora"), QStringLiteral("AthenaEstrelas"),
+                                      QStringLiteral("AthenaPassaros"), QStringLiteral("AthenaPoste"), QStringLiteral("AthenaMontanhas"), QStringLiteral("AthenaLamina")};
+    std::stable_sort(athena.begin(), athena.end(), [](const QVariant &a, const QVariant &b) {
+        auto pos = [](const QVariant &v) { const int i = ordem.indexOf(QFileInfo(v.toMap().value(QStringLiteral("caminho")).toString()).fileName()); return i < 0 ? 999 : i; };
+        return pos(a) < pos(b);
+    });
+    const QString daPessoa = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/wallpapers");
+    QVariantList proprios;
+    for (const QVariant &v : outros)
+        if (v.toMap().value(QStringLiteral("caminho")).toString().startsWith(daPessoa)) proprios << v;
+    m_papeis = athena + proprios;
     Q_EMIT papelMudou();
 }
 

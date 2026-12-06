@@ -5,7 +5,7 @@ import org.kde.kwin
 // fim para levar janelas; uma área que fica vazia some quando a pessoa sai dela. Só age quando algo muda.
 Item {
     function ocupada(d) {
-        for (const w of Workspace.windowList()) {
+        for (const w of Workspace.stackingOrder) {
             if (!w.normalWindow || w.skipTaskbar || w.onAllDesktops) continue
             if (w.desktops.indexOf(d) >= 0) return true
         }
@@ -27,5 +27,5 @@ Item {
         function onWindowRemoved(w) { espera.restart() }
         function onCurrentDesktopChanged() { espera.restart() }
     }
-    Component.onCompleted: { for (const w of Workspace.windowList()) vigiar(w); espera.restart() }
+    Component.onCompleted: { for (const w of Workspace.stackingOrder) vigiar(w); espera.restart() }
 }

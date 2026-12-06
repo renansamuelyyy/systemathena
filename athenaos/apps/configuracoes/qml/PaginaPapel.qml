@@ -137,10 +137,10 @@ Column {
     component Grade: Grid {
         property var lista: []
         width: pag.width
-        columns: 4
-        columnSpacing: 12
+        columns: 3
+        columnSpacing: 14
         rowSpacing: 16
-        readonly property real lado: (width - 3 * columnSpacing) / 4
+        readonly property real lado: (width - 2 * columnSpacing) / 3
         Repeater {
             model: parent.lista
             delegate: Column {
@@ -150,7 +150,7 @@ Column {
                 spacing: 7
                 width: parent.lado
                 Miniatura {
-                    width: parent.width; height: 100
+                    width: parent.width; height: 122
                     raio: 12
                     fonte: cel.modelData.miniatura
                     escolhida: cel.sel

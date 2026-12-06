@@ -37,7 +37,7 @@ Column {
                         sourceSize: Qt.size(112, 112)
                         source: raiz.fonte(tile.modelData.escolhido || tile.modelData.iconeTema)
                         smooth: true
-                        asynchronous: true
+                        asynchronous: false
                     }
                     Text {
                         anchors { top: ic.bottom; topMargin: 5; left: parent.left; right: parent.right; leftMargin: 4; rightMargin: 4 }
@@ -90,7 +90,7 @@ Column {
                             sourceSize: Qt.size(136, 136)
                             source: raiz.fonte(v.modelData.icone)
                             smooth: true
-                            asynchronous: true
+                            asynchronous: false
                         }
                         MouseArea { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: Ajustes.definirIconeApp(raiz.appAberto.id, v.modelData.arquivo) }

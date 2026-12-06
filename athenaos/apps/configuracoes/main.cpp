@@ -62,6 +62,9 @@ int main(int argc, char *argv[])
     app.setApplicationDisplayName(QStringLiteral("Configurações"));
     app.setDesktopFileName(QStringLiteral("athena-configuracoes"));
     app.setOrganizationName(QStringLiteral("Athena OS"));
+    // texto com as medidas do próprio desenho da fonte (12,5 px é 12,5 px, não 13): o tema do KDE pede o texto
+    // "nativo", que arredonda o tamanho para pixels inteiros e deixa as linhas mais curtas ou mais longas que no desenho
+    QQuickWindow::setTextRenderType(QQuickWindow::QtTextRendering);
     QFont f(QStringLiteral("Inter"));
     f.setPixelSize(13);
     app.setFont(f);
