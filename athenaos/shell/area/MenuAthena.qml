@@ -13,7 +13,7 @@ Item {
     visible: false
     z: 100000
 
-    property var dir: null          // FolderModel da área de trabalho
+    property var modelo: null       // FolderModel da área de trabalho
     property var posicionador: null // Positioner (organizar e selecionar tudo)
     property Item papel: null       // papel de parede (para o vidro)
     property int contagem: 0
@@ -32,7 +32,7 @@ Item {
     function executar(cmd) { rodar.connectSource(cmd) }
 
     function abrir(x, y) {
-        if (dir) dir.updateActions()
+        if (modelo) modelo.updateActions()
         subAberto = false
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
         caixa.y = Math.max(8, Math.min(y + 5, height - caixa.height - 8))
@@ -146,11 +146,11 @@ Item {
             x: 6; y: 6
             width: parent.width - 12
             Item30 { texto: "Nova pasta"; icone: "pasta"; onPassou: m.subAberto = false
-                     onAcionado: { m.fechar(); if (m.dir) m.dir.createFolder() } }
+                     onAcionado: { m.fechar(); if (m.modelo) m.modelo.createFolder() } }
             Divisoria {}
             Item30 { texto: "Colar"; icone: "colar"; onPassou: m.subAberto = false
-                     apagado: !(m.dir && m.dir.action("paste") && m.dir.action("paste").enabled)
-                     onAcionado: { m.fechar(); m.dir.paste() } }
+                     apagado: !(m.modelo && m.modelo.action("paste") && m.modelo.action("paste").enabled)
+                     onAcionado: { m.fechar(); m.modelo.paste() } }
             Divisoria {}
             Item30 { texto: "Selecionar tudo"; icone: "todos"; onPassou: m.subAberto = false
                      onAcionado: { m.fechar(); if (m.posicionador && m.contagem > 0) m.posicionador.setRangeSelected(0, m.contagem - 1) } }
