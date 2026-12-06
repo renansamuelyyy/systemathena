@@ -37,7 +37,11 @@ PASTAS = {
     "pasta-documentos": ["folder-documents", "folder-document", "folder-text"],
     "pasta-downloads": ["folder-downloads", "folder-download"],
     "pasta-musica": ["folder-music", "folder-sound", "folder-audio"],
-    "pasta-imagens": ["folder-pictures", "folder-images", "folder-image", "folder-photos"],
+    # pasta de Imagens: a azul com a flor da galeria gravada (lista lateral, atalhos, tamanhos pequenos)
+    "pasta-fotos": ["folder-pictures", "folder-images", "folder-image", "folder-photos"],
+    # a pasta Imagens da pessoa (na pasta pessoal) usa a estampada, colorida: ver etc/skel/Imagens/.directory
+    "pasta-fotos-estampada": ["athena-pasta-fotos-estampada", "folder-pictures-athena"],
+    "pasta-imagens": ["athena-pasta-imagens"],
     "pasta-videos": ["folder-videos", "folder-video", "folder-movies"],
     "pasta-modelos": ["folder-templates"],
     "pasta-publica": ["folder-publicshare", "folder-public"],
@@ -141,6 +145,10 @@ def tema_escuro(nome, base, rotulo):
 # Vidro escuro: os ícones de fundo claro (Fotos, Navegador, Calendário, Notas, Configurações, Lixeira) em grafite
 tema_icones("AthenaEscuro", "Athena (Vidro, escuro)", "vidro", "breeze-dark,hicolor", True, escuro=True)
 tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
+
+# a pasta Imagens de cada pessoa nova nasce com o ícone da pasta estampada
+os.makedirs(os.path.join(RAIZ, "etc/skel/Imagens"), exist_ok=True)
+open(os.path.join(RAIZ, "etc/skel/Imagens/.directory"), "w").write("[Desktop Entry]\nIcon=athena-pasta-fotos-estampada\n")
 
 # papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho)
 PAPEIS = [("Floresta", "floresta", .38), ("Aurora", "aurora", .18), ("Estrelas no mar", "estrelas", .18),

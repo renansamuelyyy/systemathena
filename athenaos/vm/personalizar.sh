@@ -134,6 +134,8 @@ LayoutList=br
 Use=true
 X
 
+# pasta Imagens com o ícone da pasta estampada (a pessoa da máquina de teste foi criada antes do tema)
+mkdir -p "$H/Imagens"; cp "$R/etc/skel/Imagens/.directory" "$H/Imagens/.directory" 2>/dev/null || printf '[Desktop Entry]\nIcon=athena-pasta-fotos-estampada\n' > "$H/Imagens/.directory"
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
