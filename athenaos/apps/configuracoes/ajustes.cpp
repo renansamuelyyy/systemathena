@@ -190,7 +190,9 @@ void Ajustes::lerPapeis()
     m_papel.clear();
     for (const QString &id : conts.groupList()) {
         const KConfigGroup g = conts.group(id);
-        if (g.readEntry("plugin", QString()) != QLatin1String("org.kde.desktopcontainment")) continue;
+        // a área de trabalho é a "folder" ou a "desktopcontainment" (painéis também têm papel, mas não contam)
+        const QString tipo = g.readEntry("plugin", QString());
+        if (tipo != QLatin1String("org.kde.plasma.folder") && tipo != QLatin1String("org.kde.desktopcontainment")) continue;
         const QString plugin = g.readEntry("wallpaperplugin", QStringLiteral("org.kde.image"));
         m_cadaHora = plugin == QLatin1String("org.kde.slideshow");
         const int fill = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("FillMode", 2);
