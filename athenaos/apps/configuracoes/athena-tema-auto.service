@@ -1,0 +1,6 @@
+[Unit]
+Description=Athena OS: tema claro/escuro automático
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/athena-tema-auto

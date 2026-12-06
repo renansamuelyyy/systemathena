@@ -37,7 +37,7 @@ foto 01-area-de-trabalho
 
 # o KWin anota cada janela nova com o horário
 cat > /tmp/janelas.js <<'X'
-workspace.windowAdded.connect(function (w) { print("ATHENA_WIN " + w.resourceClass + " " + Date.now()); });
+workspace.windowAdded.connect(function (w) { print("ATHENA_WIN " + w.resourceClass + " " + Date.now() + " " + Math.round(w.frameGeometry.x) + " " + Math.round(w.frameGeometry.y) + " " + Math.round(w.frameGeometry.width) + " " + Math.round(w.frameGeometry.height)); });
 X
 busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/janelas.js athena >/dev/null 2>&1
 busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting start >/dev/null 2>&1
@@ -67,7 +67,7 @@ abrir(){ # comando classe nome
 }
 abrir konsole konsole terminal
 abrir dolphin dolphin arquivos
-abrir systemsettings systemsettings configuracoes
+abrir athena-configuracoes athena-configuracoes configuracoes
 
 # 10 terminais ao mesmo tempo
 t0=$(ms)
@@ -81,11 +81,11 @@ pkill -x konsole; sleep 2
 t0=$(ms)
 for i in 1 2 3 4; do konsole >/dev/null 2>&1 & done
 for i in 1 2 3; do dolphin >/dev/null 2>&1 & done
-for i in 1 2 3; do systemsettings >/dev/null 2>&1 & done
+for i in 1 2 3; do athena-configuracoes >/dev/null 2>&1 & done
 sleep 6
 diz "ATHENA_DEZ misturados janelas $(awk -v t="$t0" '$3>=t' /tmp/win.log | wc -l) ram_mb $(ram)"
 foto 04-dez-misturados 3
-pkill -x konsole; pkill -x dolphin; pkill -x systemsettings; sleep 3
+pkill -x konsole; pkill -x dolphin; pkill -f athena-configuracoes; sleep 3
 diz "ATHENA_RAM depois_mb $(ram)"
 
 # ── Fase 2: tema ──
@@ -218,7 +218,7 @@ diz "ATHENA_GESTOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -
 diz "ATHENA_EFEITOS $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s athena_janelas 2>&1) magiclamp $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s magiclamp 2>&1) scale $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s scale 2>&1)"
 # ícones simples + abrir pela doca: o ícone afunda e volta com um quique, e a janela cresce saindo do ícone
 pkill -x kcalc; sleep 1
-ORD0="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor systemsettings discord torbrowser athena-downloads athena-lixeira"
+ORD0="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 LISTA0=""; for id in $ORD0; do for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { LISTA0="$LISTA0 $id"; break; }; done; done
 set -- $LISTA0; N0=$#; i=0; XC=960
 for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
@@ -272,9 +272,9 @@ kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFact
 fechar(){ pkill -f -- "^(/usr/bin/)?$1( |\$)"; }     # pelo comando inteiro (o nome do processo corta em 15 letras)
 # fecha a janela ativa como o usuário faria (atalho "Fechar janela" do KWin): com a animação de fechar
 fechar_janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Window Close" >/dev/null 2>&1; }
-for p in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor systemsettings; do fechar "$p"; done
+for p in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do fechar "$p"; done
 sleep 3
-ORDEM="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor systemsettings discord torbrowser athena-downloads athena-lixeira"
+ORDEM="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 NA_DOCA=""
 for id in $ORDEM; do
   for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
@@ -321,7 +321,7 @@ diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null |
 
 # ── muitos apps de uma vez (como no vídeo do Mac): todos os apps + vários Terminais, Arquivos e Calculadoras ──
 pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 2
-LANCA="dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor systemsettings"
+LANCA="dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes"
 for i in 1 2 3 4 5 6 7 8 9; do LANCA="$LANCA konsole"; done
 for i in 1 2 3 4 5 6 7; do LANCA="$LANCA dolphin"; done
 for i in 1 2 3 4 5; do LANCA="$LANCA kcalc"; done
@@ -339,9 +339,56 @@ janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kgloba
 janela Overview; sleep 4; janela Overview; sleep 2
 diz "ATHENA_GRAVAR_FIM muitos"; sleep 3
 foto 43-muitos-apps 2
-for c in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor systemsettings; do pkill -x "$c"; done
+for c in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do pkill -x "$c"; done; pkill -f athena-configuracoes
 pkill -f merkuro-calendar; pkill -f plasma-systemmonitor; pkill -f plasma-discover; sleep 4
 diz "ATHENA_RAM depois_muitos_mb $(ram)"
+
+# ── Configurações (Fase 4): cada página, claro e escuro, cliques de verdade e o que ficou gravado
+cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
+  pkill -f athena-configuracoes; sleep 1
+  local t0; t0=$(ms); athena-configuracoes --pagina "$1" >/dev/null 2>&1 &
+  local d; d=$(espera athena-configuracoes "$t0")
+  local l; l=$(grep -i athena-configuracoes /tmp/win.log | tail -1)
+  CX=$(echo "$l" | awk '{print $4}'); CY=$(echo "$l" | awk '{print $5}')
+  diz "ATHENA_CONFIG pagina $1 abriu ${d:-sem_janela}ms janela $(echo "$l" | awk '{print $4","$5" "$6"x"$7}') ram_kb $(ps -o rss= -C athena-configur | head -1)"
+  sleep 2.5
+}
+cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
+cfg_ler inicio
+for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-config-$p" 2; done
+# Aparência: clica em "Escuro" e na cor roxa
+cfg_abrir aparencia
+toque 601 $((CX + 661)) $((CY + 161)) 5
+toque 602 $((CX + 556)) $((CY + 324)) 4
+foto 51-config-escuro-roxo 2
+cfg_ler depois_escuro_roxo
+for p in doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
+# Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
+cfg_abrir doca
+toque 603 $((CX + 661)) $((CY + 260)) 2
+foto 53-config-doca-versoes 2
+toque 604 $((CX + 556)) $((CY + 518)) 4
+toque 605 $((CX + 984)) $((CY + 125)) 3
+foto 54-config-doca-trocou 2
+cfg_ler depois_doca
+# Multitarefa: desliga o canto ativo e põe 2 áreas de trabalho
+cfg_abrir multitarefa
+toque 606 $((CX + 984)) $((CY + 125)) 2
+foto 55-config-multitarefa-mudou 2
+cfg_ler depois_multitarefa
+# persistência: fecha tudo, reinicia o plasmashell e o KWin relê; os valores continuam
+pkill -f athena-configuracoes; sleep 1
+systemctl --user restart plasma-plasmashell.service; sleep 12
+cfg_ler depois_reiniciar_shell
+cfg_abrir doca; foto 56-config-depois-de-reiniciar 2
+# volta ao padrão do teste (claro, azul, Fotos padrão, animados, canto ativo)
+kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; kwriteconfig6 --file athenarc --group Aparencia --key Destaque "#3478f6"; athena-tema-auto
+rm -f ~/.local/share/applications/org.kde.gwenview.desktop; kbuildsycoca6 >/dev/null 2>&1
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
+busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1
+kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 7; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
+pkill -f athena-configuracoes; sleep 3
+cfg_ler final
 
 # SOMENTE TESTE: quem ocupa a memória do plasmashell — reinicia o plasmashell dentro do heaptrack, espera ele
 # assentar (30 s) e manda os maiores consumidores no pico

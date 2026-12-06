@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Configurações
+GenericName=Configurações do sistema
+Comment=Aparência, telas, som, doca e mais
+Exec=athena-configuracoes %u
+Icon=athena-configuracoes
+Categories=Settings;System;
+Keywords=ajustes;preferências;tema;papel de parede;tela;som;doca;ícones;
+StartupNotify=true

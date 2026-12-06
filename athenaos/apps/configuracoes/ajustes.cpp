@@ -1,0 +1,614 @@
+#include "ajustes.h"
+#include "janela.h"
+
+#include <KConfigGroup>
+#include <KDesktopFile>
+#include <KSharedConfig>
+
+#include <QDateTime>
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusReply>
+#include <QDBusVariant>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPainter>
+#include <QPainterPath>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QtMath>
+#include <QDebug>
+#include <tuple>
+
+namespace
+{
+const QColor AZUL_DO_SISTEMA(52, 120, 246);   // o destaque das cores AthenaClaro/AthenaEscuro
+
+// apps da doca, na ordem do desenho (os que não estiverem instalados ficam de fora)
+const QStringList APPS_DA_DOCA = {
+    QStringLiteral("org.kde.dolphin"), QStringLiteral("org.kde.falkon"), QStringLiteral("org.kde.elisa"),
+    QStringLiteral("org.kde.gwenview"), QStringLiteral("org.kde.haruna"), QStringLiteral("org.kde.merkuro.calendar"),
+    QStringLiteral("org.kde.marknote"), QStringLiteral("org.kde.kcalc"), QStringLiteral("org.kde.konsole"),
+    QStringLiteral("org.kde.discover"), QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-configuracoes")};
+
+KSharedConfig::Ptr athenarc() { return KSharedConfig::openConfig(QStringLiteral("athenarc")); }
+KSharedConfig::Ptr kwinrc() { return KSharedConfig::openConfig(QStringLiteral("kwinrc")); }
+
+QString pastaLocalApps() { return QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation); }
+
+// o .desktop do sistema (fora da pasta da pessoa)
+QString desktopDoSistema(const QString &app)
+{
+    const auto todos = QStandardPaths::locateAll(QStandardPaths::ApplicationsLocation, app + QStringLiteral(".desktop"));
+    for (const QString &c : todos)
+        if (!c.startsWith(pastaLocalApps())) return c;
+    return {};
+}
+
+QString nomeDoPapel(const QString &pasta)
+{
+    QFile f(pasta + QStringLiteral("/metadata.json"));
+    if (f.open(QIODevice::ReadOnly)) {
+        const auto o = QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("KPlugin")).toObject();
+        const QString n = o.value(QStringLiteral("Name[pt_BR]")).toString(o.value(QStringLiteral("Name")).toString());
+        if (!n.isEmpty()) return n;
+    }
+    return QFileInfo(pasta).fileName();
+}
+
+QString miniaturaDoPapel(const QString &pasta)
+{
+    for (const char *n : {"contents/screenshot.jpg", "contents/screenshot.png"})
+        if (QFile::exists(pasta + QLatin1Char('/') + QLatin1String(n))) return pasta + QLatin1Char('/') + QLatin1String(n);
+    QDirIterator it(pasta + QStringLiteral("/contents/images"), {QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.jpeg"), QStringLiteral("*.webp")}, QDir::Files);
+    return it.hasNext() ? it.next() : QString();
+}
+
+// forma dos ícones (superelipse, a mesma do desenho dos ícones da Athena)
+QPainterPath superelipse(const QRectF &r)
+{
+    QPainterPath p;
+    const qreal n = 5.0, cx = r.center().x(), cy = r.center().y(), a = r.width() / 2, b = r.height() / 2;
+    for (int i = 0; i <= 360; ++i) {
+        const qreal t = qDegreesToRadians(qreal(i));
+        const qreal c = qCos(t), s = qSin(t);
+        const QPointF q(cx + a * (c < 0 ? -1 : 1) * qPow(qAbs(c), 2 / n), cy + b * (s < 0 ? -1 : 1) * qPow(qAbs(s), 2 / n));
+        i ? p.lineTo(q) : p.moveTo(q);
+    }
+    p.closeSubpath();
+    return p;
+}
+}
+
+Ajustes::Ajustes(QObject *pai) : QObject(pai)
+{
+    lerTema();
+    lerPapeis();
+    m_globais = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
+    connect(m_globais.data(), &KConfigWatcher::configChanged, this, [this] { lerTema(); });
+    m_kwin = KConfigWatcher::create(kwinrc());
+    connect(m_kwin.data(), &KConfigWatcher::configChanged, this, &Ajustes::kwinMudou);
+    m_athena = KConfigWatcher::create(athenarc());
+    connect(m_athena.data(), &KConfigWatcher::configChanged, this, [this] { Q_EMIT temaMudou(); Q_EMIT docaMudou(); });
+}
+
+void Ajustes::rodar(const QString &programa, const QStringList &args, std::function<void(int, const QByteArray &)> fim)
+{
+    auto *p = new QProcess(this);
+    p->setProcessChannelMode(QProcess::MergedChannels);
+    connect(p, &QProcess::finished, this, [p, fim](int codigo) {
+        const QByteArray saida = p->readAll();
+        if (fim) fim(codigo, saida);
+        p->deleteLater();
+    });
+    connect(p, &QProcess::errorOccurred, this, [p, programa](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart) { qWarning() << "athena-configuracoes: não abriu" << programa; p->deleteLater(); }
+    });
+    p->start(programa, args);
+}
+
+// ───────────────────────── Aparência
+
+void Ajustes::lerTema()
+{
+    KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->reparseConfiguration();
+    const KConfigGroup g = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("General"));
+    m_escuro = g.readEntry("ColorScheme", QString()).contains(QLatin1String("Escuro"));
+    const QString a = g.readEntry("AccentColor", QString());
+    QColor c;
+    if (a.contains(QLatin1Char(','))) {
+        const auto p = a.split(QLatin1Char(','));
+        if (p.size() >= 3) c = QColor(p[0].toInt(), p[1].toInt(), p[2].toInt());
+    } else if (!a.isEmpty()) c = QColor(a);
+    m_destaque = c.isValid() ? c : AZUL_DO_SISTEMA;
+    Q_EMIT temaMudou();
+}
+
+QString Ajustes::modo() const
+{
+    return athenarc()->group(QStringLiteral("Aparencia")).readEntry("Modo", m_escuro ? QStringLiteral("escuro") : QStringLiteral("claro"));
+}
+
+QString Ajustes::estiloIcones() const
+{
+    const QString tema = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("Icons")).readEntry("Theme", QString());
+    return athenarc()->group(QStringLiteral("Aparencia")).readEntry("Icones", tema.contains(QLatin1String("Plano")) ? QStringLiteral("plano") : QStringLiteral("vidro"));
+}
+
+// um só caminho aplica o tema (o mesmo que o relógio do modo automático usa): athena-tema-auto lê o athenarc
+void Ajustes::aplicarTema()
+{
+    athenarc()->sync();
+    rodar(QStringLiteral("athena-tema-auto"), {}, [this](int, const QByteArray &) { lerTema(); });
+}
+
+void Ajustes::definirModo(const QString &m)
+{
+    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Modo", m);
+    // o automático troca às 7h e às 18h por um temporizador do systemd (dorme o resto do tempo)
+    rodar(QStringLiteral("systemctl"), {QStringLiteral("--user"), m == QLatin1String("auto") ? QStringLiteral("enable") : QStringLiteral("disable"),
+                                        QStringLiteral("--now"), QStringLiteral("athena-tema-auto.timer")});
+    aplicarTema();
+    Q_EMIT temaMudou();
+}
+
+void Ajustes::definirDestaque(const QColor &cor)
+{
+    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Destaque", cor.name());
+    m_destaque = cor;
+    aplicarTema();
+    Q_EMIT temaMudou();
+}
+
+void Ajustes::definirEstiloIcones(const QString &estilo)
+{
+    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Icones", estilo);
+    aplicarTema();
+    Q_EMIT temaMudou();
+}
+
+void Ajustes::lerPapeis()
+{
+    // papel atual: o da área de trabalho (primeira área com papel de imagem)
+    auto cfg = KSharedConfig::openConfig(QStringLiteral("plasma-org.kde.plasma.desktop-appletsrc"));
+    cfg->reparseConfiguration();
+    const KConfigGroup conts = cfg->group(QStringLiteral("Containments"));
+    m_papel.clear();
+    for (const QString &id : conts.groupList()) {
+        const KConfigGroup g = conts.group(id);
+        if (g.readEntry("plugin", QString()) != QLatin1String("org.kde.desktopcontainment")) continue;
+        QString img = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image", QString());
+        if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
+        while (img.endsWith(QLatin1Char('/'))) img.chop(1);
+        if (!img.isEmpty()) { m_papel = img; break; }
+    }
+
+    m_papeis.clear();
+    QStringList vistos;
+    const auto pastas = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("wallpapers"), QStandardPaths::LocateDirectory);
+    QVariantList athena, outros;
+    for (const QString &base : pastas) {
+        const QDir d(base);
+        for (const QFileInfo &fi : d.entryInfoList(QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot, QDir::Name)) {
+            const QString nome = fi.fileName();
+            if (vistos.contains(nome)) continue;
+            QVariantMap p;
+            if (fi.isDir()) {
+                const QString mini = miniaturaDoPapel(fi.absoluteFilePath());
+                if (mini.isEmpty()) continue;
+                p[QStringLiteral("nome")] = nomeDoPapel(fi.absoluteFilePath());
+                p[QStringLiteral("miniatura")] = QUrl::fromLocalFile(mini);
+            } else {
+                if (!QStringList{QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"), QStringLiteral("webp")}.contains(fi.suffix().toLower())) continue;
+                p[QStringLiteral("nome")] = fi.completeBaseName();
+                p[QStringLiteral("miniatura")] = QUrl::fromLocalFile(fi.absoluteFilePath());
+            }
+            vistos << nome;
+            p[QStringLiteral("caminho")] = fi.absoluteFilePath();
+            (nome.startsWith(QLatin1String("Athena")) ? athena : outros) << p;
+        }
+    }
+    m_papeis = athena + outros;
+    Q_EMIT papelMudou();
+}
+
+void Ajustes::definirPapel(const QString &caminho)
+{
+    m_papel = caminho;
+    Q_EMIT papelMudou();
+    rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this](int, const QByteArray &) { lerPapeis(); });
+}
+
+void Ajustes::adicionarPapel(const QUrl &arquivo)
+{
+    const QString origem = arquivo.toLocalFile();
+    if (origem.isEmpty()) return;
+    const QString pasta = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/wallpapers");
+    QDir().mkpath(pasta);
+    QString destino = pasta + QLatin1Char('/') + QFileInfo(origem).fileName();
+    if (QFileInfo(origem).absoluteFilePath() != QFileInfo(destino).absoluteFilePath()) {
+        QFile::remove(destino);
+        if (!QFile::copy(origem, destino)) { Q_EMIT aviso(QStringLiteral("Não deu para copiar a foto.")); return; }
+    }
+    definirPapel(destino);
+}
+
+// ───────────────────────── Doca e área de trabalho
+
+bool Ajustes::iconesAnimados() const
+{
+    return athenarc()->group(QStringLiteral("Doca")).readEntry("IconesAnimados", true);
+}
+
+void Ajustes::definirIconesAnimados(bool sim)
+{
+    athenarc()->group(QStringLiteral("Doca")).writeEntry("IconesAnimados", sim, KConfig::Persistent | KConfig::Notify);
+    athenarc()->sync();
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Doca"), QStringLiteral("/org/athena/Doca"), QStringLiteral("org.athena.Doca"), QStringLiteral("DefinirIconesAnimados"));
+    m << sim;
+    QDBusConnection::sessionBus().asyncCall(m);
+    Q_EMIT docaMudou();
+}
+
+QVariantList Ajustes::appsDaDoca() const
+{
+    QVariantList r;
+    const QString alternativos = QStringLiteral("/usr/share/athena/icones-alternativos/");
+    for (const QString &app : APPS_DA_DOCA) {
+        const QString sistema = desktopDoSistema(app);
+        if (sistema.isEmpty()) continue;
+        const KDesktopFile d(sistema);
+        QVariantMap m;
+        m[QStringLiteral("id")] = app;
+        m[QStringLiteral("nome")] = d.readName();
+        m[QStringLiteral("iconeTema")] = d.readIcon();
+        // o escolhido (cópia do .desktop na pasta da pessoa, marcada como nossa)
+        QString escolhido;
+        const QString local = pastaLocalApps() + QLatin1Char('/') + app + QStringLiteral(".desktop");
+        if (QFile::exists(local)) {
+            const KDesktopFile l(local);
+            if (l.desktopGroup().readEntry("X-Athena-Icone", false)) escolhido = l.readIcon();
+        }
+        m[QStringLiteral("escolhido")] = escolhido;
+        QVariantList vars;
+        const QDir dv(alternativos + app);
+        for (const QFileInfo &fi : dv.entryInfoList({QStringLiteral("*.png"), QStringLiteral("*.svg")}, QDir::Files, QDir::Name)) {
+            QString nome = fi.completeBaseName();
+            nome.remove(QRegularExpression(QStringLiteral("^\\d+-")));   // "1-Bolhas" → "Bolhas" (o número só ordena)
+            vars << QVariantMap{{QStringLiteral("nome"), nome}, {QStringLiteral("arquivo"), fi.absoluteFilePath()}};
+        }
+        if (!escolhido.isEmpty() && escolhido.startsWith(QLatin1Char('/')) && !escolhido.startsWith(alternativos))
+            vars << QVariantMap{{QStringLiteral("nome"), QStringLiteral("Sua foto")}, {QStringLiteral("arquivo"), escolhido}};
+        m[QStringLiteral("variantes")] = vars;
+        r << m;
+    }
+    return r;
+}
+
+void Ajustes::avisarDoca()
+{
+    // o menu de apps do Plasma lê um índice (ksycoca); a doca relê os ícones pelo D-Bus
+    rodar(QStringLiteral("kbuildsycoca6"), {}, [](int, const QByteArray &) {
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(QStringLiteral("org.athena.Doca"), QStringLiteral("/org/athena/Doca"),
+                                                                                 QStringLiteral("org.athena.Doca"), QStringLiteral("RecarregarIcones")));
+    });
+    Q_EMIT docaMudou();
+}
+
+void Ajustes::definirIconeApp(const QString &app, const QString &arquivo)
+{
+    const QString local = pastaLocalApps() + QLatin1Char('/') + app + QStringLiteral(".desktop");
+    if (arquivo.isEmpty()) {
+        // volta ao do tema: só apaga a cópia se ela for nossa (não mexe num .desktop que a pessoa fez)
+        if (QFile::exists(local) && KDesktopFile(local).desktopGroup().readEntry("X-Athena-Icone", false)) QFile::remove(local);
+        avisarDoca();
+        return;
+    }
+    const QString sistema = desktopDoSistema(app);
+    if (sistema.isEmpty()) return;
+    QDir().mkpath(pastaLocalApps());
+    QFile::remove(local);
+    if (!QFile::copy(sistema, local)) { Q_EMIT aviso(QStringLiteral("Não deu para trocar o ícone.")); return; }
+    QFile(local).setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    {
+        KDesktopFile d(local);
+        KConfigGroup g = d.desktopGroup();
+        g.writeEntry("Icon", arquivo);
+        g.writeEntry("X-Athena-Icone", true);
+        d.sync();
+    }
+    avisarDoca();
+}
+
+void Ajustes::iconeDeImagem(const QString &app, const QUrl &imagem)
+{
+    QImage src(imagem.toLocalFile());
+    if (src.isNull()) { Q_EMIT aviso(QStringLiteral("Essa imagem não abriu.")); return; }
+    // molde dos ícones: corpo 824/1024 no centro, cantos contínuos, sombra para baixo
+    const int S = 512, corpo = 412, o = (S - corpo) / 2;
+    const int lado = qMin(src.width(), src.height());
+    src = src.copy((src.width() - lado) / 2, (src.height() - lado) / 2, lado, lado)
+              .scaled(corpo, corpo, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    const QPainterPath forma = superelipse(QRectF(o, o, corpo, corpo));
+
+    std::vector<float> a(size_t(S) * S, 0.f), b(size_t(S) * S, 0.f);
+    QImage m(S, S, QImage::Format_Grayscale8);
+    for (auto [dy, sig, op, alvo] : {std::tuple{6, 9, .26f, &a}, std::tuple{16, 30, .20f, &b}}) {
+        m.fill(0);
+        QPainter p(&m);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::white);
+        p.drawPath(forma.translated(0, dy * S / 1024.0));
+        p.end();
+        for (int y = 0; y < S; ++y)
+            for (int x = 0; x < S; ++x) (*alvo)[size_t(y) * S + x] = m.constScanLine(y)[x] / 255.f * op;
+        desfocarAlfa(*alvo, S, S, qMax(1, sig * S / 1024));
+    }
+    QImage out(S, S, QImage::Format_ARGB32_Premultiplied);
+    for (int y = 0; y < S; ++y) {
+        QRgb *l = reinterpret_cast<QRgb *>(out.scanLine(y));
+        for (int x = 0; x < S; ++x) {
+            const size_t i = size_t(y) * S + x;
+            l[x] = qPremultiply(qRgba(8, 10, 22, int(qBound(0.f, 1.f - (1.f - a[i]) * (1.f - b[i]), 1.f) * 255)));
+        }
+    }
+    {
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        p.setClipPath(forma);
+        p.drawImage(o, o, src);
+    }
+    const QString pasta = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena/icones");
+    QDir().mkpath(pasta);
+    // nome novo a cada troca: assim ninguém mostra a imagem antiga guardada em cache
+    for (const QFileInfo &fi : QDir(pasta).entryInfoList({app + QStringLiteral("-*.png")}, QDir::Files)) QFile::remove(fi.absoluteFilePath());
+    const QString destino = pasta + QLatin1Char('/') + app + QLatin1Char('-') + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral(".png");
+    if (!out.save(destino)) { Q_EMIT aviso(QStringLiteral("Não deu para salvar o ícone.")); return; }
+    definirIconeApp(app, destino);
+}
+
+// ───────────────────────── Multitarefa
+
+void Ajustes::avisarKWin()
+{
+    kwinrc()->sync();
+    auto bus = QDBusConnection::sessionBus();
+    bus.asyncCall(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reconfigure")));
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"), QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("reconfigureEffect"));
+    m << QStringLiteral("overview");
+    bus.asyncCall(m);
+    Q_EMIT kwinMudou();
+}
+
+bool Ajustes::cantoAtivo() const
+{
+    return kwinrc()->group(QStringLiteral("Effect-overview")).readEntry("BorderActivate", 7) != 9;   // 7 = canto de cima à esquerda, 9 = nenhum
+}
+
+void Ajustes::definirCantoAtivo(bool sim)
+{
+    kwinrc()->group(QStringLiteral("Effect-overview")).writeEntry("BorderActivate", sim ? 7 : 9, KConfig::Persistent | KConfig::Notify);
+    avisarKWin();
+}
+
+bool Ajustes::encaixar() const
+{
+    return kwinrc()->group(QStringLiteral("Windows")).readEntry("ElectricBorderTiling", true);
+}
+
+void Ajustes::definirEncaixar(bool sim)
+{
+    KConfigGroup g = kwinrc()->group(QStringLiteral("Windows"));
+    g.writeEntry("ElectricBorderTiling", sim, KConfig::Persistent | KConfig::Notify);      // meia tela nas laterais
+    g.writeEntry("ElectricBorderMaximize", sim, KConfig::Persistent | KConfig::Notify);    // tela cheia no alto
+    avisarKWin();
+}
+
+int Ajustes::areas() const
+{
+    QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/VirtualDesktopManager"),
+                                                    QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    m << QStringLiteral("org.kde.KWin.VirtualDesktopManager") << QStringLiteral("count");
+    const QDBusReply<QDBusVariant> r = QDBusConnection::sessionBus().call(m, QDBus::Block, 800);
+    if (r.isValid()) return int(r.value().variant().toUInt());
+    return kwinrc()->group(QStringLiteral("Desktops")).readEntry("Number", 1);
+}
+
+void Ajustes::definirAreas(int n)
+{
+    n = qBound(1, n, 6);
+    auto bus = QDBusConnection::sessionBus();
+    const QString svc = QStringLiteral("org.kde.KWin"), obj = QStringLiteral("/VirtualDesktopManager"), itf = QStringLiteral("org.kde.KWin.VirtualDesktopManager");
+    // lista atual (posição, id, nome)
+    QDBusMessage g = QDBusMessage::createMethodCall(svc, obj, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    g << itf << QStringLiteral("desktops");
+    const QDBusMessage rr = bus.call(g, QDBus::Block, 1000);
+    QStringList ids;
+    if (rr.type() == QDBusMessage::ReplyMessage && !rr.arguments().isEmpty()) {
+        const QDBusArgument arg = rr.arguments().first().value<QDBusVariant>().variant().value<QDBusArgument>();
+        arg.beginArray();
+        while (!arg.atEnd()) {
+            uint pos;
+            QString id, nome;
+            arg.beginStructure();
+            arg >> pos >> id >> nome;
+            arg.endStructure();
+            ids << id;
+        }
+        arg.endArray();
+    }
+    for (int i = ids.size(); i < n; ++i) {
+        auto c = QDBusMessage::createMethodCall(svc, obj, itf, QStringLiteral("createDesktop"));
+        c << uint(i) << QStringLiteral("Área %1").arg(i + 1);
+        bus.call(c, QDBus::Block, 1000);
+    }
+    for (int i = ids.size() - 1; i >= n; --i) {
+        auto c = QDBusMessage::createMethodCall(svc, obj, itf, QStringLiteral("removeDesktop"));
+        c << ids[i];
+        bus.call(c, QDBus::Block, 1000);
+    }
+    Q_EMIT kwinMudou();
+}
+
+// ───────────────────────── Telas (kscreen-doctor, o mesmo motor das telas do KDE)
+
+void Ajustes::lerTelas()
+{
+    rodar(QStringLiteral("kscreen-doctor"), {QStringLiteral("-j")}, [this](int, const QByteArray &saida) {
+        const int ini = saida.indexOf('{');
+        const QJsonObject raiz = QJsonDocument::fromJson(ini >= 0 ? saida.mid(ini) : saida).object();
+        QVariantList telas;
+        for (const QJsonValue &v : raiz.value(QStringLiteral("outputs")).toArray()) {
+            const QJsonObject o = v.toObject();
+            if (!o.value(QStringLiteral("connected")).toBool() || !o.value(QStringLiteral("enabled")).toBool(true)) continue;
+            const QString nome = o.value(QStringLiteral("name")).toString();
+            const QString atual = o.value(QStringLiteral("currentModeId")).toVariant().toString();
+            QVariantList modos;
+            QVariantMap modoAtual;
+            for (const QJsonValue &mv : o.value(QStringLiteral("modes")).toArray()) {
+                const QJsonObject m = mv.toObject();
+                const QJsonObject sz = m.value(QStringLiteral("size")).toObject();
+                QVariantMap md{{QStringLiteral("id"), m.value(QStringLiteral("id")).toVariant().toString()},
+                               {QStringLiteral("larg"), sz.value(QStringLiteral("width")).toInt()},
+                               {QStringLiteral("alt"), sz.value(QStringLiteral("height")).toInt()},
+                               {QStringLiteral("hz"), qRound(m.value(QStringLiteral("refreshRate")).toDouble())}};
+                if (md[QStringLiteral("id")].toString() == atual) modoAtual = md;
+                modos << md;
+            }
+            const bool interna = nome.startsWith(QLatin1String("eDP")) || nome.startsWith(QLatin1String("LVDS")) || nome.startsWith(QLatin1String("DSI"));
+            const int rot = o.value(QStringLiteral("rotation")).toInt(1);
+            telas << QVariantMap{{QStringLiteral("nome"), nome},
+                                 {QStringLiteral("rotulo"), interna ? QStringLiteral("Tela do notebook") : (nome.startsWith(QLatin1String("Virtual")) ? QStringLiteral("Tela") : QStringLiteral("Monitor"))},
+                                 {QStringLiteral("modos"), modos},
+                                 {QStringLiteral("larg"), modoAtual.value(QStringLiteral("larg"))},
+                                 {QStringLiteral("alt"), modoAtual.value(QStringLiteral("alt"))},
+                                 {QStringLiteral("hz"), modoAtual.value(QStringLiteral("hz"))},
+                                 {QStringLiteral("escala"), o.value(QStringLiteral("scale")).toDouble(1)},
+                                 {QStringLiteral("rotacao"), rot == 2 ? QStringLiteral("left") : rot == 4 ? QStringLiteral("inverted") : rot == 8 ? QStringLiteral("right") : QStringLiteral("none")}};
+        }
+        m_telas = telas;
+        Q_EMIT telasMudou();
+    });
+}
+
+void Ajustes::definirResolucao(const QString &tela, const QString &modo)
+{
+    rodar(QStringLiteral("kscreen-doctor"), {QStringLiteral("output.%1.mode.%2").arg(tela, modo)}, [this](int, const QByteArray &) { lerTelas(); });
+}
+
+void Ajustes::definirEscala(const QString &tela, qreal escala)
+{
+    rodar(QStringLiteral("kscreen-doctor"), {QStringLiteral("output.%1.scale.%2").arg(tela, QString::number(escala, 'g', 4))}, [this](int, const QByteArray &) { lerTelas(); });
+}
+
+void Ajustes::definirRotacao(const QString &tela, const QString &rotacao)
+{
+    rodar(QStringLiteral("kscreen-doctor"), {QStringLiteral("output.%1.rotation.%2").arg(tela, rotacao)}, [this](int, const QByteArray &) { lerTelas(); });
+}
+
+bool Ajustes::luzNoturna() const
+{
+    return kwinrc()->group(QStringLiteral("NightColor")).readEntry("Active", false);
+}
+
+int Ajustes::temperatura() const
+{
+    return kwinrc()->group(QStringLiteral("NightColor")).readEntry("NightTemperature", 4500);
+}
+
+void Ajustes::definirLuzNoturna(bool sim)
+{
+    KConfigGroup g = kwinrc()->group(QStringLiteral("NightColor"));
+    g.writeEntry("Active", sim, KConfig::Persistent | KConfig::Notify);
+    g.writeEntry("Mode", QStringLiteral("Constant"), KConfig::Persistent | KConfig::Notify);   // sempre ligada enquanto estiver ativa
+    avisarKWin();
+}
+
+void Ajustes::definirTemperatura(int kelvin)
+{
+    kwinrc()->group(QStringLiteral("NightColor")).writeEntry("NightTemperature", qBound(2500, kelvin, 6000), KConfig::Persistent | KConfig::Notify);
+    avisarKWin();
+}
+
+// ───────────────────────── Som (wpctl, do WirePlumber/PipeWire)
+
+void Ajustes::lerSom()
+{
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("status")}, [this](int, const QByteArray &saida) {
+        // seções "Sinks:" (saídas) e "Sources:" (entradas) do bloco Audio
+        QVariantList saidas, entradas;
+        QVariantList *alvo = nullptr;
+        bool audio = false;
+        static const QRegularExpression item(QStringLiteral("^[\\s│├└─]*(\\*)?\\s*(\\d+)\\.\\s+(.+?)\\s*(\\[vol:.*\\])?$"));
+        for (const QString &l0 : QString::fromUtf8(saida).split(QLatin1Char('\n'))) {
+            const QString l = l0;
+            if (l.startsWith(QLatin1String("Audio"))) { audio = true; continue; }
+            if (l.startsWith(QLatin1String("Video")) || l.startsWith(QLatin1String("Settings"))) audio = false;
+            if (!audio) continue;
+            if (l.contains(QLatin1String("Sinks:"))) { alvo = &saidas; continue; }
+            if (l.contains(QLatin1String("Sources:"))) { alvo = &entradas; continue; }
+            if (l.contains(QLatin1String("Devices:")) || l.contains(QLatin1String("Filters:")) || l.contains(QLatin1String("Streams:"))) { alvo = nullptr; continue; }
+            if (!alvo) continue;
+            const auto m = item.match(l);
+            if (!m.hasMatch()) continue;
+            *alvo << QVariantMap{{QStringLiteral("id"), m.captured(2).toInt()}, {QStringLiteral("nome"), m.captured(3).trimmed()},
+                                 {QStringLiteral("padrao"), !m.captured(1).isEmpty()}};
+        }
+        m_saidas = saidas;
+        m_entradas = entradas;
+        Q_EMIT somMudou();
+    });
+    static const QRegularExpression vol(QStringLiteral("Volume:\\s*([0-9.]+)"));
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("get-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@")}, [this](int c, const QByteArray &s) {
+        if (c != 0) return;
+        const QString t = QString::fromUtf8(s);
+        m_volume = vol.match(t).captured(1).toDouble();
+        m_mudo = t.contains(QLatin1String("MUTED"));
+        Q_EMIT somMudou();
+    });
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("get-volume"), QStringLiteral("@DEFAULT_AUDIO_SOURCE@")}, [this](int c, const QByteArray &s) {
+        if (c != 0) return;
+        m_volumeMic = vol.match(QString::fromUtf8(s)).captured(1).toDouble();
+        Q_EMIT somMudou();
+    });
+}
+
+void Ajustes::definirVolume(qreal v)
+{
+    m_volume = qBound(0.0, v, 1.0);
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("set-volume"), QStringLiteral("@DEFAULT_AUDIO_SINK@"), QString::number(m_volume, 'f', 2)});
+    Q_EMIT somMudou();
+}
+
+void Ajustes::definirMudo(bool sim)
+{
+    m_mudo = sim;
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("set-mute"), QStringLiteral("@DEFAULT_AUDIO_SINK@"), sim ? QStringLiteral("1") : QStringLiteral("0")});
+    Q_EMIT somMudou();
+}
+
+void Ajustes::definirSaida(int id)
+{
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("set-default"), QString::number(id)}, [this](int, const QByteArray &) { lerSom(); });
+}
+
+void Ajustes::definirVolumeMic(qreal v)
+{
+    m_volumeMic = qBound(0.0, v, 1.0);
+    rodar(QStringLiteral("wpctl"), {QStringLiteral("set-volume"), QStringLiteral("@DEFAULT_AUDIO_SOURCE@"), QString::number(m_volumeMic, 'f', 2)});
+    Q_EMIT somMudou();
+}
+
+void Ajustes::definirEntrada(int id)
+{
+    definirSaida(id);   // set-default serve para os dois lados
+}

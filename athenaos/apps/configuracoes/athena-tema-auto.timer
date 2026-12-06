@@ -1,0 +1,10 @@
+[Unit]
+Description=Athena OS: troca o tema às 7h e às 18h (modo automático)
+
+[Timer]
+OnCalendar=*-*-* 07,18:00:05
+OnStartupSec=4
+Persistent=true
+
+[Install]
+WantedBy=timers.target

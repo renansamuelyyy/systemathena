@@ -24,7 +24,7 @@ MAPA = {
     "terminal": ["utilities-terminal", "org.kde.konsole", "konsole", "terminal"],
     "loja": ["plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
     "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard"],
-    "configuracoes": ["preferences-system", "systemsettings", "org.kde.systemsettings"],
+    "configuracoes": ["athena-configuracoes", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "downloads": ["athena-downloads"],
     "lixeira": ["user-trash", "user-trash-full", "trashcan_empty", "trashcan_full"],
 }
@@ -145,6 +145,14 @@ def tema_escuro(nome, base, rotulo):
 # Vidro escuro: os ícones de fundo claro (Fotos, Navegador, Calendário, Notas, Configurações, Lixeira) em grafite
 tema_icones("AthenaEscuro", "Athena (Vidro, escuro)", "vidro", "breeze-dark,hicolor", True, escuro=True)
 tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
+
+# versões alternativas de ícones (Configurações › Doca e área de trabalho › Ícone de cada app), já no molde
+ALTERNATIVOS = {"org.kde.gwenview": [("1-Bolhas", "galeria-v1-bolhas"), ("2-Vitral", "galeria-v4-vitral"), ("3-Íris", "galeria-v2-iris"), ("4-Fotos", "galeria-v3-fotos")]}
+for app, versoes in ALTERNATIVOS.items():
+    d = os.path.join(SHARE, "athena/icones-alternativos", app)
+    os.makedirs(d, exist_ok=True)
+    for nome, arq in versoes:
+        moldar(Image.open(os.path.join(AQUI, "icones-fonte/propostas", arq + ".png")).convert("RGBA").resize((512, 512), Image.LANCZOS)).save(os.path.join(d, nome + ".png"))
 
 # a pasta Imagens de cada pessoa nova nasce com o ícone da pasta estampada
 os.makedirs(os.path.join(RAIZ, "etc/skel/Imagens"), exist_ok=True)

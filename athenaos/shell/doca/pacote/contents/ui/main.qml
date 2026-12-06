@@ -22,7 +22,7 @@ PlasmoidItem {
 
     // motions dos ícones (peças animadas ao vivo): app → motion
     readonly property var motions: ({
-        "org.kde.dolphin": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes",
+        "org.kde.dolphin": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes", "athena-configuracoes": "configuracoes",
         "athena-downloads": "downloads", "athena-lixeira": "lixeira", "org.kde.elisa": "musica", "org.kde.gwenview": "fotos",
         "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.marknote": "notas", "org.kde.kcalc": "calculadora",
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
@@ -34,11 +34,13 @@ PlasmoidItem {
     // (o lançador vira a janela aberta), e um app aberto pelo menu pode ainda nem ter ícone. Então cada motion
     // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
     property var emMotion: ({})      // app → quando começou
+    property int versaoArte: 0       // muda quando a arte de algum ícone foi trocada (Configurações)
     property int versaoIcones: 0     // muda quando um ícone da doca é criado ou refeito
     Connections {
         target: Plasmoid
         function onPedidoMotion(app) { raiz.pedirMotion(app) }      // pedido pelo D-Bus (org.athena.Doca)
         function onPedidoIconesAnimados(sim) { Plasmoid.configuration.iconesAnimados = sim; console.warn("athena-doca: ícones animados", sim) }
+        function onPedidoRecarregar() { raiz.versaoIcones++; raiz.versaoArte++; console.warn("athena-doca: ícones relidos") }
     }
 
     // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)
@@ -59,10 +61,12 @@ PlasmoidItem {
     function motionDe(appId) { return motions[semDesktop(appId)] || "" }
     // ícones animados (motion) ou simples (toque de zoom): escolha do usuário no menu do botão direito
     readonly property bool iconesAnimados: Plasmoid.configuration.iconesAnimados
+    onIconesAnimadosChanged: Plasmoid.anotarAnimados(iconesAnimados)
+    Component.onCompleted: Plasmoid.anotarAnimados(iconesAnimados)
     signal tocarZoom(string appId)
     function pedirMotion(appId) {
         const id = semDesktop(appId)
-        if (!iconesAnimados) { tocarZoom(id); return }
+        if (!iconesAnimados || Plasmoid.iconeProprio(id)) { tocarZoom(id); return }
         // no tema de ícones escuro, os ícones de fundo grafite não têm motion (os quadros são de fundo claro): toque de zoom
         if (Plasmoid.iconesEscuros() && escuros.indexOf(motionDe(id)) >= 0) { tocarZoom(id); return }
         if (!motionDe(id) || emMotion[id] !== undefined) return
@@ -244,7 +248,7 @@ PlasmoidItem {
                                 Image {
                                     anchors.fill: parent
                                     visible: icone.doTema
-                                    source: icone.doTema ? "image://athena-app/" + item.appId : ""
+                                    source: icone.doTema ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
                                     sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
                                     asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
                                     smooth: true

@@ -7,7 +7,7 @@ mkdir -p "$SAIDA"
 rm -rf "$SAIDA/raiz"
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
-TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build"; mkdir -p "$TEMA_RAIZ"
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
@@ -38,6 +38,11 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
 cmake -S "$AQUI/shell/barra" -B "$SAIDA/barra-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/barra-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/barra-build"
+# Configurações (app nativo em C++/QML)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qt6-declarative-dev-tools >/dev/null
+cmake -S "$AQUI/apps/configuracoes" -B "$SAIDA/config-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/config-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/config-build"
 
 # motions dos ícones (camadas ao vivo) + quadros de teste
 bash -x "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros"
@@ -60,6 +65,10 @@ echo "módulo QML do bluetooth: ${BQ:-nenhum}"
 # o banco dele fica no SQLite (sem servidor de banco rodando) e ele só liga quando um desses apps abre.
 for app in $(grep -v '^#' "$AQUI/vm/apps.txt"); do
   if apt-cache show "$app" >/dev/null 2>&1; then PACOTES="$PACOTES,$app"; echo "app da doca: $app"; else echo "app da doca ausente no Debian: $app"; fi
+done
+# módulos QML que os apps da Athena usam (seletor de arquivos, janela, ícones SVG)
+for m in $(grep -v '^#' "$AQUI/vm/modulos.txt"); do
+  if apt-cache show "$m" >/dev/null 2>&1; then PACOTES="$PACOTES,$m"; else echo "módulo ausente no Debian: $m"; fi
 done
 case ",$PACOTES," in *,merkuro,*|*,knotes,*) apt-cache show akonadi-backend-sqlite >/dev/null 2>&1 && PACOTES="$PACOTES,akonadi-backend-sqlite" ;; esac
 

@@ -7,6 +7,7 @@
 */
 #include <KConfigGroup>
 #include <KDesktopFile>
+#include <KSharedConfig>
 #include <KPluginFactory>
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
@@ -46,8 +47,9 @@ public:
     QPixmap requestPixmap(const QString &id, QSize *size, const QSize &pedido) override
     {
         const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(54, 54);
-        QString nome = id;
-        const QString arq = arquivoDoApp(id);
+        const QString app = id.section(QLatin1Char('#'), 0, 0);
+        QString nome = app;
+        const QString arq = arquivoDoApp(app);
         if (!arq.isEmpty()) {
             const QString i = KDesktopFile(arq).readIcon();
             if (!i.isEmpty()) nome = i;
@@ -154,7 +156,10 @@ public Q_SLOTS:
     Q_SCRIPTABLE void TocarMotion(const QString &app) { Q_EMIT pedido(app); }
     // ícones animados (motion) ou simples (toque de zoom); o mesmo que o item "Ícones animados" do menu da doca
     Q_SCRIPTABLE void DefinirIconesAnimados(bool sim) { Q_EMIT iconesAnimados(sim); }
+    // as Configurações trocaram o ícone de algum app: relê os ícones
+    Q_SCRIPTABLE void RecarregarIcones() { Q_EMIT recarregar(); }
 Q_SIGNALS:
+    void recarregar();
     void pedido(const QString &app);
     void iconesAnimados(bool sim);
 };
@@ -171,6 +176,7 @@ public:
         auto *dbus = new MotionsDBus(this);
         connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
         connect(dbus, &MotionsDBus::iconesAnimados, this, &Doca::pedidoIconesAnimados);
+        connect(dbus, &MotionsDBus::recarregar, this, &Doca::pedidoRecarregar);
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
             bus.registerService(QStringLiteral("org.athena.Doca"));
@@ -179,6 +185,7 @@ public:
 Q_SIGNALS:
     void pedidoMotion(const QString &app);
     void pedidoIconesAnimados(bool sim);
+    void pedidoRecarregar();
 
 public:
 
@@ -187,7 +194,7 @@ public:
     {
         static const char *ordem[] = {"org.kde.dolphin", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
                                       "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole",
-                                      "org.kde.discover", "org.kde.plasma-systemmonitor", "systemsettings", "discord", "torbrowser",
+                                      "org.kde.discover", "org.kde.plasma-systemmonitor", "athena-configuracoes", "discord", "torbrowser",
                                       "athena-downloads", "athena-lixeira"};
         QStringList r;
         for (const char *id : ordem) {
@@ -198,6 +205,20 @@ public:
 
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
     // tema de ícones escuro (Athena Escuro): alguns ícones trocam para a versão de fundo grafite
+    // ícone escolhido pela pessoa (arquivo próprio no .desktop): o motion não combina com ele, vai o zoom
+    Q_INVOKABLE bool iconeProprio(const QString &id) const
+    {
+        const QString arq = arquivoDoApp(id);
+        return !arq.isEmpty() && KDesktopFile(arq).readIcon().startsWith(QLatin1Char('/'));
+    }
+    // as Configurações leem daqui se os ícones estão animados
+    Q_INVOKABLE void anotarAnimados(bool sim)
+    {
+        KConfigGroup g(KSharedConfig::openConfig(QStringLiteral("athenarc")), QStringLiteral("Doca"));
+        if (g.readEntry("IconesAnimados", !sim) == sim) return;
+        g.writeEntry("IconesAnimados", sim, KConfig::Persistent | KConfig::Notify);
+        g.sync();
+    }
     Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Escuro")); }
 
     // janela de camada: presa embaixo, acima das janelas, sem pegar o teclado

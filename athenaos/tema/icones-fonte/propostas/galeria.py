@@ -18,6 +18,9 @@ bgc='<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-c
 # 1) Bolhas translúcidas: 6 círculos grandes que se misturam (multiplicar), ocupando ~80% da placa
 c1="".join(f'<circle cx="{512+170*math.cos(math.radians(-90+k*60)):.1f}" cy="{512+170*math.sin(math.radians(-90+k*60)):.1f}" r="205" fill="{c}" fill-opacity=".62"/>' for k,c in enumerate(CORES))
 v1=svg('v1',bgc,f'<g filter="url(#sb)"><g style="isolation:isolate">{c1}</g></g>',claro)
+# 4) Vitral: as mesmas bolhas, mais vivas, multiplicando as cores (centro escuro) e um ponto branco no meio
+c4="".join(f'<circle cx="{512+170*math.cos(math.radians(-90+k*60)):.1f}" cy="{512+170*math.sin(math.radians(-90+k*60)):.1f}" r="215" fill="{c}" fill-opacity=".82" style="mix-blend-mode:multiply"/>' for k,c in enumerate(CORES))
+v4=svg('v4',bgc,f'<g filter="url(#sb)"><g style="isolation:isolate">{c4}</g></g><circle cx="512" cy="512" r="20" fill="#fff"/>',claro)
 # 2) Íris: 6 lâminas curvas em volta de um centro (diafragma de câmera), cada uma de uma cor
 def lamina(k):
     a=math.radians(k*60)
@@ -37,3 +40,4 @@ v3=svg('v3',bg3,foto(-9,'ceu2','#E0765C','f1')+foto(6,'ceu','#3BB273','f2'),clar
 W=300;img=Image.new('RGBA',(W*3+40,W+20),(246,247,250,255))
 for k,v in enumerate((v1,v2,v3)): img.alpha_composite(moldar(v).resize((W,W),Image.LANCZOS),(10+k*(W+10),10))
 img.save('/tmp/g3/galeria3.png')
+v4.save('/tmp/g3/v4.png')

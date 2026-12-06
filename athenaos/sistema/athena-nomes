@@ -21,7 +21,7 @@ while IFS='|' read -r id nome; do
 done <<'LISTA'
 org.kde.dolphin|Arquivos
 org.kde.konsole|Terminal
-systemsettings|Configurações
+systemsettings|Configurações avançadas
 org.kde.discover|Loja
 org.kde.plasma-systemmonitor|Monitor
 org.kde.elisa|Música

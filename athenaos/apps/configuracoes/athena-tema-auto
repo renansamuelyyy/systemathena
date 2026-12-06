@@ -1,0 +1,26 @@
+#!/bin/sh
+# Aplica o tema da Athena conforme ~/.config/athenarc [Aparencia]:
+#   Modo = claro | escuro | auto (claro das 7h às 18h)   Icones = vidro | plano   Destaque = #rrggbb
+# Usado pelas Configurações (na hora) e pelo temporizador athena-tema-auto.timer (só no modo automático).
+ler() { kreadconfig6 --file athenarc --group Aparencia --key "$1" --default "$2"; }
+modo=$(ler Modo claro); estilo=$(ler Icones vidro); destaque=$(ler Destaque "#3478f6")
+lado=$modo
+if [ "$modo" = auto ]; then
+  h=$(date +%H | sed 's/^0//'); if [ "${h:-0}" -ge 7 ] && [ "${h:-0}" -lt 18 ]; then lado=claro; else lado=escuro; fi
+fi
+[ "$lado" = escuro ] || lado=claro
+case "$lado-$estilo" in
+  claro-plano) icones=AthenaPlano ;; escuro-plano) icones=AthenaPlanoEscuro ;;
+  escuro-*) icones=AthenaEscuro ;; *) icones=Athena ;;
+esac
+cores=AthenaClaro; [ "$lado" = escuro ] && cores=AthenaEscuro
+
+[ "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" = "$cores" ] || plasma-apply-colorscheme "$cores" >/dev/null 2>&1
+# cor de destaque por cima das cores do tema
+plasma-apply-colorscheme --accent-color "$destaque" >/dev/null 2>&1
+if [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" != "$icones" ]; then
+  for p in /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons /usr/libexec/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons; do
+    [ -x "$p" ] && { "$p" "$icones" >/dev/null 2>&1; break; }
+  done
+fi
+exit 0
