@@ -12,7 +12,7 @@ Item {
     Image {
         id: img
         anchors.fill: parent
-        source: s.nome ? Qt.resolvedUrl("../icones/" + s.nome + ".svg") : ""
+        source: s.nome ? Qt.resolvedUrl("icones/" + s.nome + ".svg") : ""
         sourceSize: Qt.size(s.tamanho * 2, s.tamanho * 2)
         smooth: true
         visible: false

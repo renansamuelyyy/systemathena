@@ -14,6 +14,12 @@ qt_standard_project_setup(REQUIRES 6.6)
 qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h janela.cpp janela.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
+file(GLOB ARQUIVOS_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
+foreach(f ${ARQUIVOS_QML})
+    get_filename_component(n ${f} NAME)
+    set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS ${n})
+endforeach()
 file(GLOB ICONES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} icones/*.svg)
 qt_add_qml_module(athena-configuracoes
     URI Athena.Configuracoes
