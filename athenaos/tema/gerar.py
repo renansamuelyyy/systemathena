@@ -3,6 +3,8 @@
 Ícones Vidro/Plano em todos os tamanhos, papéis de parede (claro/escuro), cores e aparência."""
 import json, os, shutil, sys
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from molde import moldar   # proporções da grade de ícones (corpo 824/1024 + sombra)
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = sys.argv[1]
@@ -68,7 +70,7 @@ ARQUIVOS = {
 }
 
 
-def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
+def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros, escuro=False):
     base = os.path.join(SHARE, "icons", nome)
     dirs = []
     for t in TAMANHOS:
@@ -76,11 +78,15 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros):
             os.makedirs(os.path.join(base, f"{t}x{t}", ctx), exist_ok=True)
             dirs.append((f"{t}x{t}/{ctx}", t, nomectx))
     fontes = {k: os.path.join(AQUI, "icones-fonte", pasta, k + ".png") for k in MAPA}
+    if escuro:   # variante de fundo grafite, para os ícones que têm uma
+        for k in MAPA:
+            e = os.path.join(AQUI, "icones-fonte", pasta, k + "-escuro.png")
+            if os.path.exists(e): fontes[k] = e
     if incluir_terceiros:
         fontes.update({k: os.path.join(AQUI, "icones-fonte", "terceiros", k + ".png") for k in TERCEIROS})
     nomes = {**MAPA, **(TERCEIROS if incluir_terceiros else {})}
     for chave, alvo in nomes.items():
-        img = Image.open(fontes[chave]).convert("RGBA")
+        img = moldar(Image.open(fontes[chave]).convert("RGBA"))
         ctx = "places" if chave in LUGARES else "apps"
         for t in TAMANHOS:
             if t > img.width:  # não amplia além do original
@@ -132,7 +138,8 @@ def tema_escuro(nome, base, rotulo):
             os.symlink(f"../{base}/{sub}", os.path.join(d, sub))
     idx = idx.replace("Inherits=breeze,hicolor", "Inherits=breeze-dark,hicolor").replace(f"Name=", f"Name={rotulo}\nX-Antigo=", 1)
     open(os.path.join(d, "index.theme"), "w").write(idx)
-tema_escuro("AthenaEscuro", "Athena", "Athena (Vidro, escuro)")
+# Vidro escuro: os ícones de fundo claro (Fotos, Navegador, Calendário, Notas, Configurações, Lixeira) em grafite
+tema_icones("AthenaEscuro", "Athena (Vidro, escuro)", "vidro", "breeze-dark,hicolor", True, escuro=True)
 tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
 
 # papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho)

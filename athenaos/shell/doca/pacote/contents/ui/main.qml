@@ -27,6 +27,7 @@ PlasmoidItem {
         "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.marknote": "notas", "org.kde.kcalc": "calculadora",
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
     })
+    readonly property var escuros: ["fotos", "navegador", "calendario", "notas", "configuracoes", "lixeira"]
     property bool animacoes: true
     readonly property real fatorAnim: Kirigami.Units.longDuration / 200     // velocidade das animações do sistema
     // motions em andamento. O motion não fica dentro do ícone da doca: o Plasma refaz o ícone quando o app abre
@@ -62,6 +63,8 @@ PlasmoidItem {
     function pedirMotion(appId) {
         const id = semDesktop(appId)
         if (!iconesAnimados) { tocarZoom(id); return }
+        // no tema de ícones escuro, os ícones de fundo grafite não têm motion (os quadros são de fundo claro): toque de zoom
+        if (Plasmoid.iconesEscuros() && escuros.indexOf(motionDe(id)) >= 0) { tocarZoom(id); return }
         if (!motionDe(id) || emMotion[id] !== undefined) return
         emMotion[id] = Date.now()
         console.warn("athena-motion: pedido", id, motionDe(id))
@@ -252,7 +255,8 @@ PlasmoidItem {
                                     source: item.model.decoration
                                     roundToIconSize: false
                                 }
-                                layer.enabled: true
+                                // os ícones do tema já trazem a sombra no desenho (molde); só os de fora ganham esta
+                                layer.enabled: !icone.doTema
                                 layer.effect: MultiEffect {
                                     shadowEnabled: true
                                     shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)

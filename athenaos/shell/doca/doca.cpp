@@ -197,6 +197,8 @@ public:
     }
 
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
+    // tema de ícones escuro (Athena Escuro): alguns ícones trocam para a versão de fundo grafite
+    Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Escuro")); }
 
     // janela de camada: presa embaixo, acima das janelas, sem pegar o teclado
     Q_INVOKABLE void preparar(QQuickWindow *w, int reserva)

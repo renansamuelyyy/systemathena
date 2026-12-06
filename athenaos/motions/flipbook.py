@@ -12,6 +12,8 @@ saída: <ícone>-<tamanho>.png e quadros.js (quantos quadros, colunas, tamanho)"
 import json, os, sys
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tema"))
+from molde import moldar   # o mesmo molde dos ícones do tema
 
 CNT = {"arquivos": 413, "navegador": 538, "musica": 547, "fotos": 301, "videos": 496, "calendario": 506, "notas": 618,
        "calculadora": 525, "terminal": 464, "loja": 528, "monitor": 538, "configuracoes": 502, "downloads": 538, "lixeira": 538}
@@ -86,9 +88,11 @@ def gerar(pacote, nossos, saida, tamanhos):
             inv = (esc / G, 0, ox, 0, esc / G, oy)     # pixel do destino → pixel do quadro do pacote
             cols = int(np.ceil(np.sqrt(n))); lin = int(np.ceil(n / cols)); p = S + VAO
             folha = Image.new("RGBa", (cols * p, lin * p))
-            forma_s = nosso.getchannel("A").resize((S, S), Image.Resampling.BOX)   # a mesma forma do ícone parado
+            # a mesma forma do ícone parado, no mesmo molde (corpo 824/1024 no centro; a sombra fica no ícone de baixo)
+            forma_s = moldar(nosso, sombra=False).getchannel("A").resize((S, S), Image.Resampling.BOX)
             for i, q in enumerate(quadros96):
                 g = sem_borda(q).transform((G, G), Image.Transform.AFFINE, inv, resample=Image.Resampling.BICUBIC)
+                g = moldar(g.convert("RGBA"), sombra=False)
                 r = g.resize((S, S), Image.Resampling.BOX).convert("RGBA"); r.putalpha(forma_s)
                 folha.paste(r.convert("RGBa"), ((i % cols) * p, (i // cols) * p))
             folha.convert("RGBA").save(f"{saida}/{k}-{S}.png", optimize=True)

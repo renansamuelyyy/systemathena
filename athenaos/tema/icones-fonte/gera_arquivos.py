@@ -41,8 +41,10 @@ def pasta(glifo=""):
              f'<path d="M33 84.3 L222 84.3 M33 84.3 Q24 84.3 23.4 91" fill="none" stroke="#E2F2FF" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>')
     if glifo:
         # símbolo gravado na frente, num azul mais fundo (como uma marca em baixo-relevo)
-        corpo += (f'<g transform="translate(128 151.5)" fill="#C8E8FF" stroke="#C8E8FF" opacity=".55">{glifo}</g>'
-                  f'<g transform="translate(128 150)" fill="#2F86DA" stroke="#2F86DA" opacity=".9">{glifo}</g>')
+        # símbolo grande gravado na frente (como no desenho de referência): ~1/3 da largura da pasta,
+        # azul mais fundo e translúcido, com uma luz fina por baixo (baixo-relevo)
+        corpo += (f'<g transform="translate(128 151.6) scale(1.5)" fill="#D6EEFF" stroke="#D6EEFF" opacity=".6">{glifo}</g>'
+                  f'<g transform="translate(128 149.6) scale(1.5)" fill="#2B7FD6" stroke="#2B7FD6" opacity=".72">{glifo}</g>')
     return svg(corpo, DEFS_PASTA)
 
 L = 'stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"'

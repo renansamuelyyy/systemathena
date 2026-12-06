@@ -1,5 +1,12 @@
-import sys
+import os, sys
 from motor import Icone, lg, rg
+
+# variante escura (como no modo escuro do sistema): os ícones de fundo claro ganham fundo grafite;
+# o desenho de dentro é o mesmo. Saída com o sufixo -escuro.
+ESCURO = os.environ.get("ATHENA_ESCURO") == "1"
+def F(claro, escuro): return escuro if ESCURO else claro
+def N(nome): return nome + "-escuro" if ESCURO else nome
+FUNDO_ESCURO = ("#3A3A3D", "#141416")
 
 def fundo(id_grad, brilho=(.28, .06, .8, .32)):
     cx, cy, r, op = brilho
@@ -68,7 +75,7 @@ def musica():
 # ───────────────────────── Fotos
 @icone
 def fotos():
-    I = Icone("fotos", '<rect width="1024" height="1024" fill="url(#bg)"/>', lg("bg", "#FFFFFF", "#E9ECF3"))
+    I = Icone(N("fotos"), '<rect width="1024" height="1024" fill="url(#bg)"/>', lg("bg", *F(("#FFFFFF", "#E9ECF3"), FUNDO_ESCURO)))
     cores = [("#FF1F3D", "#A3001A"), ("#FF8A00", "#9A4A00"), ("#FFD600", "#8F7000"), ("#00E05A", "#007A2E"), ("#0A6CFF", "#00308A"), ("#B620FF", "#5E0090")]
     for n, (tom, somb) in enumerate(cores):
         a = math.radians(-90 + n * 60); cx = 512 + 150 * math.cos(a); cy = 512 + 150 * math.sin(a)
@@ -106,10 +113,10 @@ def sem_fim(id, cor):
 # ───────────────────────── Navegador
 @icone
 def navegador():
-    defs = (lg("bg", "#FFFFFF", "#E5E8EE") + BLOOM
+    defs = (lg("bg", *F(("#FFFFFF", "#E5E8EE"), FUNDO_ESCURO)) + BLOOM
             + rg("esf", "#4FF0FF", "#0030D0", cx=.36, cy=.3, r=.78, extra='<stop offset=".5" stop-color="#0A6CFF"/>')
             + '<clipPath id="bola"><circle cx="512" cy="520" r="250"/></clipPath>')
-    I = Icone("navegador", fundo("bg"), defs)
+    I = Icone(N("navegador"), fundo("bg"), defs)
     # metade de trás da órbita
     I.solido('<ellipse cx="512" cy="520" rx="370" ry="118" transform="rotate(-22 512 520)" fill="none" stroke="#007AFF" stroke-opacity=".3" stroke-width="26"/>')
     continentes = ('<g clip-path="url(#bola)" fill="#E3F4FF" opacity=".5">'
@@ -146,23 +153,23 @@ def videos():
 # ───────────────────────── Calendário
 @icone
 def calendario():
-    defs = lg("bg", "#FFFFFF", "#ECEEF3") + lg("num", "#2C2C2E", "#1C1C1E")
-    I = Icone("calendario", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
-    I.solido('<text x="512" y="318" text-anchor="middle" font-family="Inter Display" font-weight="600" font-size="128" letter-spacing="10" fill="#FF1F2E">DOM</text>'
+    defs = lg("bg", *F(("#FFFFFF", "#ECEEF3"), FUNDO_ESCURO)) + lg("num", *F(("#2C2C2E", "#1C1C1E"), ("#FFFFFF", "#DCDCE0")))
+    I = Icone(N("calendario"), '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
+    I.solido(f'<text x="512" y="318" text-anchor="middle" font-family="Inter Display" font-weight="600" font-size="128" letter-spacing="10" fill="{F('#FF1F2E', '#FF453A')}">DOM</text>'
              '<text x="512" y="806" text-anchor="middle" font-family="Inter Display" font-weight="400" font-size="500" letter-spacing="-26" fill="url(#num)">29</text>',
-             sombra="#3A3F50", sombra_op=.12, sombra_y=6, sombra_b=8)
+             sombra=F("#3A3F50", "#000"), sombra_op=F(.12, .35), sombra_y=6, sombra_b=8)
     I.salvar()
 
 # ───────────────────────── Notas
 @icone
 def notas():
-    defs = lg("bg", "#FFFFFF", "#EEF0F5") + lg("capa", "#FFE600", "#FFB300")
-    linhas = "".join(f'<rect x="150" y="{y}" width="724" height="6" rx="3" fill="#D1D1D6" opacity=".9"/>' for y in (446, 546, 646, 746))
-    I = Icone("notas", f'<rect width="1024" height="1024" fill="url(#bg)"/>{linhas}', defs)
+    defs = lg("bg", *F(("#FFFFFF", "#EEF0F5"), ("#323234", "#1A1A1C"))) + lg("capa", "#FFE600", "#FFB300")
+    linhas = "".join(f'<rect x="150" y="{y}" width="724" height="6" rx="3" fill="{F('#D1D1D6', '#4A4A4E')}" opacity=".9"/>' for y in (446, 546, 646, 746))
+    I = Icone(N("notas"), f'<rect width="1024" height="1024" fill="url(#bg)"/>{linhas}', defs)
     I.solido('<rect x="0" y="0" width="1024" height="296" fill="url(#capa)"/>'
              + "".join(f'<circle cx="{x}" cy="296" r="14" fill="#FFFFFF" opacity=".9"/>' for x in range(170, 900, 76)),
              sombra="#8A6A00", sombra_op=.22, sombra_y=8, sombra_b=14)
-    I.solido('<path d="M214 596 c34-50 62 10 92-10 s30-60 64-56 26 52 58 46 34-58 70-58 30 40 60 30" stroke="#3A3A3C" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
+    I.solido(f'<path d="M214 596 c34-50 62 10 92-10 s30-60 64-56 26 52 58 46 34-58 70-58 30 40 60 30" stroke="{F('#3A3A3C', '#E5E5EA')}" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')
     T = 'translate(560 610) rotate(135) scale(1.16) translate(-600 -600)'
     lapis = (f'<g transform="{T}">'
              '<rect x="530" y="540" width="400" height="120" rx="34" fill="#fff"/>'
@@ -245,11 +252,11 @@ def monitor():
 # ───────────────────────── Configurações
 @icone
 def configuracoes():
-    defs = (lg("bg", "#F2F4F7", "#B7BFCB") + lg("metal", "#FAFBFC", "#8C95A3", 0, 0, .3, 1, '<stop offset=".5" stop-color="#D3D8E0"/>')
+    defs = (lg("bg", *F(("#F2F4F7", "#B7BFCB"), FUNDO_ESCURO)) + lg("metal", "#FAFBFC", "#8C95A3", 0, 0, .3, 1, '<stop offset=".5" stop-color="#D3D8E0"/>')
             + lg("chanfro", "#7A8494", "#F5F7FA") + '<clipPath id="eng"><path d="' + engr(512, 512, 300, 372, 12) + '"/></clipPath>')
     escovado = '<g clip-path="url(#eng)" fill="none" stroke="#fff" stroke-width="2">' + "".join(
         f'<circle cx="512" cy="512" r="{r}" stroke-opacity="{.06 + (r % 7) * .012:.3f}"/>' for r in range(190, 372, 5)) + '</g>'
-    I = Icone("configuracoes", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
+    I = Icone(N("configuracoes"), '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
     I.solido(f'<path d="{engr(512, 512, 300, 372, 12)} M512 334 a178 178 0 1 0 0.1 0z" fill="url(#metal)" fill-rule="evenodd" stroke="url(#metal)" stroke-width="18" stroke-linejoin="round"/>{escovado}'
              '<circle cx="512" cy="512" r="178" fill="none" stroke="url(#chanfro)" stroke-width="14"/>', sombra="#2A3040", sombra_op=.35, sombra_y=22, sombra_b=24)
     I.solido('<g filter="url(#nevoa2)"><circle cx="512" cy="512" r="120" fill="#0A6CFF" opacity=".35"/></g>')
@@ -261,8 +268,8 @@ def configuracoes():
 # ───────────────────────── Lixeira
 @icone
 def lixeira():
-    defs = lg("bg", "#F5F7FA", "#C3CAD6") + lg("tampa", "#FFFFFF", "#C9D0DC") + lg("papel", "#FFFFFF", "#AAB5C8")
-    I = Icone("lixeira", '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
+    defs = lg("bg", *F(("#F5F7FA", "#C3CAD6"), FUNDO_ESCURO)) + lg("tampa", "#FFFFFF", "#C9D0DC") + lg("papel", "#FFFFFF", "#AAB5C8")
+    I = Icone(N("lixeira"), '<rect width="1024" height="1024" fill="url(#bg)"/>', defs)
     import random
     def bola(cx, cy, r, sem):
         rnd = random.Random(sem); n = 9
@@ -285,6 +292,8 @@ def lixeira():
              '<rect x="268" y="296" width="488" height="18" rx="9" fill="#fff" opacity=".9"/>', sombra="#3A4256", sombra_op=.3, sombra_y=12, sombra_b=14)
     I.salvar()
 
+ESCUROS = ["fotos", "navegador", "calendario", "notas", "configuracoes", "lixeira"]
+
 if __name__ == "__main__":
-    for n in (sys.argv[1:] or TODOS):
+    for n in (sys.argv[1:] or (ESCUROS if ESCURO else TODOS)):
         TODOS[n]()
