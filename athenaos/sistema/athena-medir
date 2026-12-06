@@ -67,7 +67,27 @@ cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
   sleep 2.5
 }
 cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
+teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhando pela CPU (Qt Quick software)
+  local modo t0 d pid
+  for modo in gl software gl software; do
+    pkill -f athena-configuracoes; sleep 2
+    t0=$(ms)
+    if [ "$modo" = software ]; then QT_QUICK_BACKEND=software athena-configuracoes --pagina aparencia >/tmp/cfg.log 2>&1 &
+    else athena-configuracoes --pagina aparencia >/tmp/cfg.log 2>&1 & fi
+    pid=$!
+    d=$(espera athena-configuracoes "$t0"); sleep 6
+    diz "ATHENA_RAM_CONFIG $modo abriu ${d:-sem_janela}ms $(awk '/^(Rss|Pss|Private_Dirty|Pss_Anon|Pss_File):/{printf "%s%dMB ", $1, $2/1024}' /proc/$pid/smaps_rollup 2>/dev/null)"
+    [ -z "$d" ] && diz "ATHENA_CONFIG_ERRO $(head -c 1500 /tmp/cfg.log | tr '\n' ' ')"
+    foto "49-config-ram-$modo" 1
+  done
+  # o que ocupa (com GPU): maiores mapeamentos
+  pkill -f athena-configuracoes; sleep 1
+  athena-configuracoes --pagina aparencia >/dev/null 2>&1 & pid=$!; sleep 6
+  awk '/^[0-9a-f]+-/{nome=$6} /^Pss:/{p[nome]+=$2} END{for(n in p) print p[n], n}' /proc/$pid/smaps 2>/dev/null | sort -rn | head -12 | while read -r kb n; do diz "ATHENA_RAM_CONFIG_MAPA $((kb/1024))MB ${n:-[anon]}"; done
+  pkill -f athena-configuracoes; sleep 1
+}
 teste_config(){
+teste_ram_config
 cfg_ler inicio
 for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-config-$p" 2; done
 # Aparência: clica em "Escuro" e na cor roxa

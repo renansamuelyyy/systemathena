@@ -6,6 +6,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QIcon>
+#include <QImageReader>
+#include <QPainter>
 #include <QQuickImageProvider>
 #include <QQuickWindow>
 
@@ -26,6 +28,30 @@ public:
         if (p.size() != alvo) p = p.scaled(alvo, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (size) *size = p.size();
         return p;
+    }
+};
+
+// ícones do desenho já pintados na cor pedida (image://simbolo/<nome>/<rrggbb ou aarrggbb>):
+// uma imagem pequena em vez de um efeito de GPU por ícone
+class SimboloPintado : public QQuickImageProvider
+{
+public:
+    SimboloPintado() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &id, QSize *size, const QSize &pedido) override
+    {
+        const QString nome = id.section(QLatin1Char('/'), 0, 0);
+        const QColor cor = QColor::fromString(QLatin1Char('#') + id.section(QLatin1Char('/'), 1, 1));
+        const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(32, 32);
+        QImageReader leitor(QStringLiteral(":/qt/qml/Athena/Configuracoes/icones/%1.svg").arg(nome));
+        leitor.setScaledSize(alvo);
+        QImage img = leitor.read().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        if (img.isNull()) { img = QImage(alvo, QImage::Format_ARGB32_Premultiplied); img.fill(Qt::transparent); }
+        QPainter p(&img);
+        p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        p.fillRect(img.rect(), cor.isValid() ? cor : QColor(Qt::black));
+        p.end();
+        if (size) *size = img.size();
+        return img;
     }
 };
 
@@ -53,6 +79,7 @@ int main(int argc, char *argv[])
     Janela janela;
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("icone"), new IconeDoTema);
+    engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado);
     engine.rootContext()->setContextProperty(QStringLiteral("Ajustes"), &ajustes);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);

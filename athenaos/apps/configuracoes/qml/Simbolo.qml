@@ -1,27 +1,14 @@
 import QtQuick
-import QtQuick.Effects
 
-// Ícone do desenho (SVG branco) pintado na cor pedida.
-Item {
+// Ícone do desenho (SVG) já pintado na cor pedida
+Image {
     id: s
     property string nome
     property int tamanho: 16
     property color cor: Tema.tx
     width: tamanho; height: tamanho
-
-    Image {
-        id: img
-        anchors.fill: parent
-        source: s.nome ? Qt.resolvedUrl("icones/" + s.nome + ".svg") : ""
-        sourceSize: Qt.size(s.tamanho * 2, s.tamanho * 2)
-        smooth: true
-        visible: false
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: img
-        colorization: 1
-        colorizationColor: s.cor
-        brightness: 0
-    }
+    sourceSize: Qt.size(tamanho * 2, tamanho * 2)
+    source: nome ? "image://simbolo/" + nome + "/" + String(cor).slice(1) : ""
+    smooth: true
+    cache: true
 }
