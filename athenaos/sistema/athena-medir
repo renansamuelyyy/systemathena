@@ -23,6 +23,7 @@ for p in /proc/[0-9]*; do
   v=$(awk '/^Pss:/{print $2}' "$p/smaps_rollup" 2>/dev/null); [ -n "$v" ] || continue
   echo "$v $(cat "$p/comm" 2>/dev/null)"
 done | sort -rn | head -25 | while read -r k c; do diz "ATHENA_PSS $c $((k/1024))MB"; done
+diz "ATHENA_MALLOC plasmashell: $(tr '\0' '\n' < /proc/$(pgrep -x plasmashell | head -1)/environ 2>/dev/null | grep MALLOC) | kaccess rodando: $(pgrep -x kaccess >/dev/null && echo sim || echo não)"
 # de onde vem a memória do plasmashell (por tipo de mapeamento: heap, anônima, bibliotecas, imagens...)
 PS=$(pgrep -x plasmashell | head -1)
 if [ -n "$PS" ]; then
