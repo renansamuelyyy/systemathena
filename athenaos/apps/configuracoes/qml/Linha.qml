@@ -32,7 +32,7 @@ Item {
         anchors { left: quad.visible ? quad.right : parent.left; leftMargin: quad.visible ? 10 : 16
                   right: dir.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
         Text { width: parent.width; text: l.titulo; wrapMode: Text.Wrap; font { family: Tema.fonte; pixelSize: 13; weight: l.sub ? 500 : 400 } color: Tema.tx }
-        Text { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2 }
+        Texto { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; tamanho: 11.5; cor: Tema.tx2 }
     }
     Row {
         id: dir

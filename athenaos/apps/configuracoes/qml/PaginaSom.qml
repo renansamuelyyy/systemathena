@@ -34,12 +34,12 @@ Column {
                 onMovendo: (v) => { pag.pedidoVol = v; if (!envio.running) envio.start() }
                 onSolto: (v) => { pag.pedidoVol = -1; Ajustes.definirVolume(v) }
             }
-            Text {
+            Texto {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36; horizontalAlignment: Text.AlignRight
                 text: Math.round(Ajustes.volume * 100) + "%"
-                font { family: Tema.fonte; pointSize: 9.375; features: { "tnum": 1 } }
-                color: Tema.tx2
+                tamanho: 12.5; recursos: { "tnum": 1 }
+                cor: Tema.tx2
             }
         }
         Linha {
@@ -65,12 +65,12 @@ Column {
                 onMovendo: (v) => { pag.pedidoMic = v; if (!envio.running) envio.start() }
                 onSolto: (v) => { pag.pedidoMic = -1; Ajustes.definirVolumeMic(v) }
             }
-            Text {
+            Texto {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36; horizontalAlignment: Text.AlignRight
                 text: Math.round(Ajustes.volumeMic * 100) + "%"
-                font { family: Tema.fonte; pointSize: 9.375; features: { "tnum": 1 } }
-                color: Tema.tx2
+                tamanho: 12.5; recursos: { "tnum": 1 }
+                cor: Tema.tx2
             }
         }
         Linha {

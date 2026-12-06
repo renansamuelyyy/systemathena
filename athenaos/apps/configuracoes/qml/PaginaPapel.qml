@@ -68,11 +68,11 @@ Column {
                     font { family: Tema.fonte; pixelSize: 20; weight: 700; letterSpacing: -.2 }
                     color: Tema.tx
                 }
-                Text {
+                Texto {
                     topPadding: 2
                     text: Ajustes.papelCadaHora ? "Troca sozinho a cada hora" : (pag.atual && pag.atual.daAthena ? "Papel de parede atual · claro e escuro" : "Papel de parede atual")
-                    font { family: Tema.fonte; pointSize: 9.375 }
-                    color: Tema.tx2
+                    tamanho: 12.5
+                    cor: Tema.tx2
                 }
             }
             Cartao {
@@ -156,13 +156,13 @@ Column {
                     escolhida: cel.sel
                     onClicada: Ajustes.definirPapel(cel.modelData.caminho)
                 }
-                Text {
+                Texto {
                     leftPadding: 2
                     width: parent.width
                     elide: Text.ElideRight
                     text: cel.modelData.nome
-                    font { family: Tema.fonte; pointSize: 9.375; weight: cel.sel ? 600 : 500 }
-                    color: Tema.tx
+                    tamanho: 12.5; peso: cel.sel ? 600 : 500
+                    cor: Tema.tx
                 }
             }
         }

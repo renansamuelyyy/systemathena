@@ -120,11 +120,11 @@ Column {
                         }
                         Miniatura { anchors.fill: parent; raio: 10; fonte: pag.fundoAtual; escolhida: false }
                     }
-                    Text {
+                    Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tela.modelData.rotulo + " · " + (tela.modelData.polegadas || (tela.modelData.larg + " × " + tela.modelData.alt))
-                        font { family: Tema.fonte; pointSize: 9.375; weight: 600 }
-                        color: Tema.tx
+                        tamanho: 12.5; peso: 600
+                        cor: Tema.tx
                     }
                 }
             }

@@ -39,13 +39,13 @@ Column {
                         smooth: true
                         asynchronous: false
                     }
-                    Text {
+                    Texto {
                         anchors { top: ic.bottom; topMargin: 5; left: parent.left; right: parent.right; leftMargin: 4; rightMargin: 4 }
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: tile.modelData.nome
-                        font { family: Tema.fonte; pointSize: 8.625; weight: tile.sel ? Font.DemiBold : Font.Normal }
-                        color: Tema.tx
+                        tamanho: 11.5; peso: tile.sel ? 600 : 400
+                        cor: Tema.tx
                     }
                     MouseArea { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: raiz.aberto = raiz.aberto === tile.modelData.id ? "" : tile.modelData.id }
@@ -95,13 +95,13 @@ Column {
                         MouseArea { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: Ajustes.definirIconeApp(raiz.appAberto.id, v.modelData.arquivo) }
                     }
-                    Text {
+                    Texto {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: v.modelData.nome
-                        font { family: Tema.fonte; pointSize: 8.625; weight: v.sel ? Font.DemiBold : Font.Normal }
-                        color: Tema.tx
+                        tamanho: 11.5; peso: v.sel ? 600 : 400
+                        cor: Tema.tx
                     }
                 }
             }
@@ -121,12 +121,12 @@ Column {
                     }
                     MouseArea { id: mf; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: foto.open() }
                 }
-                Text {
+                Texto {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: "Escolher foto…"
-                    font { family: Tema.fonte; pointSize: 8.625 }
-                    color: Tema.destaque
+                    tamanho: 11.5
+                    cor: Tema.destaque
                 }
             }
         }

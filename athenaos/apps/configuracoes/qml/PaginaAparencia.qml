@@ -83,23 +83,23 @@ Column {
                         MultiEffect { anchors.fill: parent; source: mini; maskEnabled: true; maskSource: mascara; maskThresholdMin: .5; maskSpreadAtMin: 1 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirModo(op.modelData.id) }
                     }
-                    Text {
+                    Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
                         height: 13
                         text: op.modelData.rot
-                        font { family: Tema.fonte; pointSize: 9.375 }
-                        color: Tema.tx
+                        tamanho: 12.5
+                        cor: Tema.tx
                     }
                 }
             }
         }
     }
-    Text {
+    Texto {
         visible: Ajustes.modo === "auto"
         width: parent.width; leftPadding: 2; topPadding: 8
         text: "Claro das 7h às 18h e escuro à noite."
-        font { family: Tema.fonte; pointSize: 8.625 }
-        color: Tema.tx2
+        tamanho: 11.5
+        cor: Tema.tx2
     }
 
     // ── Cor de destaque
@@ -169,7 +169,7 @@ Column {
                     Column {
                         anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
                         Text { text: est.modelData.rot; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
-                        Text { text: est.modelData.sub; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2 }
+                        Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2 }
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
                 }

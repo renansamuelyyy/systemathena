@@ -34,7 +34,7 @@ Column {
             id: textos
             anchors { left: bolinha.right; leftMargin: 12; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             Text { text: o.titulo; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
-            Text { text: o.sub; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2 }
+            Texto { text: o.sub; tamanho: 11.5; cor: Tema.tx2 }
         }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Tema.linha }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: o.clicada() }
