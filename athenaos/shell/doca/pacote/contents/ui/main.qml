@@ -235,27 +235,31 @@ PlasmoidItem {
                                 function onTocarZoom(id) { if (id === raiz.semDesktop(item.appId) && !icone.afundado && !volta.running) icone.pular() }
                             }
                             readonly property bool doTema: Plasmoid.conhecido(item.appId)
-                            Image {
+                            // a sombra fica numa camada por dentro: o zoom (ScaleAnimator) age no item de fora, sem camada
+                            Item {
                                 anchors.fill: parent
-                                visible: icone.doTema
-                                source: icone.doTema ? "image://athena-app/" + item.appId : ""
-                                sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
-                                asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
-                                smooth: true
-                            }
-                            Kirigami.Icon {
-                                anchors.fill: parent
-                                visible: !icone.doTema
-                                source: item.model.decoration
-                                roundToIconSize: false
-                            }
-                            layer.enabled: true
-                            layer.effect: MultiEffect {
-                                shadowEnabled: true
-                                shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
-                                shadowVerticalOffset: 3
-                                blurMax: 10
-                                shadowBlur: 0.5
+                                Image {
+                                    anchors.fill: parent
+                                    visible: icone.doTema
+                                    source: icone.doTema ? "image://athena-app/" + item.appId : ""
+                                    sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
+                                    asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
+                                    smooth: true
+                                }
+                                Kirigami.Icon {
+                                    anchors.fill: parent
+                                    visible: !icone.doTema
+                                    source: item.model.decoration
+                                    roundToIconSize: false
+                                }
+                                layer.enabled: true
+                                layer.effect: MultiEffect {
+                                    shadowEnabled: true
+                                    shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
+                                    shadowVerticalOffset: 3
+                                    blurMax: 10
+                                    shadowBlur: 0.5
+                                }
                             }
                         }
                         Rectangle {

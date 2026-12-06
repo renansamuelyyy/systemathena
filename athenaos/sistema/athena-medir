@@ -23,6 +23,12 @@ for p in /proc/[0-9]*; do
   v=$(awk '/^Pss:/{print $2}' "$p/smaps_rollup" 2>/dev/null); [ -n "$v" ] || continue
   echo "$v $(cat "$p/comm" 2>/dev/null)"
 done | sort -rn | head -25 | while read -r k c; do diz "ATHENA_PSS $c $((k/1024))MB"; done
+# de onde vem a memória do plasmashell (por tipo de mapeamento: heap, anônima, bibliotecas, imagens...)
+PS=$(pgrep -x plasmashell | head -1)
+if [ -n "$PS" ]; then
+  awk '/^[0-9a-f]+-[0-9a-f]+ /{n=$6; if(n=="") n="[anon]"; else if(n ~ /\.so/) n="[bibliotecas .so]"; else if(n ~ /^\/(usr|lib)/) n="[arquivos do sistema]"} /^Pss:/{p[n]+=$2} END{for(k in p) printf "%d %s\n", p[k]/1024, k}' /proc/$PS/smaps 2>/dev/null \
+    | sort -rn | head -8 | tr '\n' ';' | sed 's/^/ATHENA_SMAPS plasmashell /' > "$S"; echo > "$S"
+fi
 systemctl --user list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r u; do diz "ATHENA_SVC_USUARIO $u"; done
 systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r u; do diz "ATHENA_SVC_SISTEMA $u"; done
 systemctl list-timers --all --no-legend 2>/dev/null | awk '{print $(NF-1)}' | while read -r u; do diz "ATHENA_TIMER $u"; done
