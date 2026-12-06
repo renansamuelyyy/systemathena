@@ -74,6 +74,8 @@ for p in aparencia doca multitarefa telas som; do cfg_abrir "$p"; foto "50-confi
 cfg_abrir aparencia
 toque 601 $((CX + 661)) $((CY + 161)) 5
 toque 602 $((CX + 556)) $((CY + 324)) 4
+diz "ATHENA_CONFIG_DESTAQUE athenarc=$(kreadconfig6 --file athenarc --group Aparencia --key Destaque) kdeglobals=$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"
+diz "ATHENA_CONFIG_DESTAQUE_CLI $(plasma-apply-colorscheme --accent-color '#af52de' 2>&1 | tr '\n' ' ' | cut -c1-400) depois=$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"
 foto 51-config-escuro-roxo 2
 cfg_ler depois_escuro_roxo
 for p in doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
