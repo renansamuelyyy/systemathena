@@ -47,6 +47,12 @@ cmd("qmp_capabilities")
 ax = lambda v, t: round((v + 0.5) * 32767 / t)
 cmd("input-send-event", {"events": [{"type": "abs", "data": {"axis": "x", "value": ax(x, 1920)}},
                                     {"type": "abs", "data": {"axis": "y", "value": ax(y, 1080)}}]})
+if acao == "DUPLO":
+    for _ in range(2):
+        time.sleep(0.07)
+        cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]})
+        time.sleep(0.05)
+        cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]})
 if acao in ("TOQUE", "DIREITO"):
     time.sleep(0.15)
     cmd("input-send-event", {"events": [{"type": "btn", "data": {"down": True, "button": botao}}]})
@@ -82,7 +88,7 @@ while kill -0 $QEMU 2>/dev/null; do
     acoes="$acoes $n"
     if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"; else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
     echo "ação $n: $tipo $x $y"
-  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
+  done < <(grep -aoE 'ATHENA_(TOQUE|MOVE|DIREITO|DUPLO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
   [ -n "$GRAVANDO" ] && grep -aq "ATHENA_GRAVAR_FIM $TRECHO" "$SER" && gravar_fim
   if [ -z "$GRAVANDO" ]; then
     for t in $(grep -ao 'ATHENA_GRAVAR_INICIO [a-z0-9-]*' "$SER" | awk '{print $2}'); do

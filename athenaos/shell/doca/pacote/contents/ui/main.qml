@@ -37,7 +37,7 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onPedidoMotion(app) { raiz.pedirMotion(app) }      // pedido pelo D-Bus (org.athena.Doca)
-        function onPedidoIconesAnimados(sim) { Plasmoid.configuration.iconesAnimados = sim }
+        function onPedidoIconesAnimados(sim) { Plasmoid.configuration.iconesAnimados = sim; console.warn("athena-doca: ícones animados", sim) }
     }
 
     // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)

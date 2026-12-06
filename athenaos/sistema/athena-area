@@ -1,0 +1,27 @@
+#!/bin/sh
+# Área de trabalho da Athena: a mesma do Plasma (org.kde.desktopcontainment), com o motion de abrir pasta
+# (duplo clique). Copia o pacote do Plasma para /usr/local/share (vale mais que o de /usr/share pela regra do XDG)
+# e acrescenta o motion. Roda de novo depois de cada instalação/atualização do apt (gancho em /etc/apt/apt.conf.d/).
+# Se uma versão nova do Plasma mudar os trechos que este script procura, a área de trabalho fica a original
+# (nada quebra) e o motion da pasta some até este script ser ajustado.
+set -u
+ORIG=/usr/share/plasma/plasmoids/org.kde.desktopcontainment
+DEST=/usr/local/share/plasma/plasmoids/org.kde.desktopcontainment
+EXTRA=/usr/share/athena/area
+[ -d "$ORIG" ] && [ -d "$EXTRA" ] || exit 0
+mkdir -p "$(dirname "$DEST")"
+rm -rf "$DEST.novo"; cp -a "$ORIG" "$DEST.novo"
+UI="$DEST.novo/contents/ui"
+cp "$EXTRA/PastaMotion.qml" "$UI/" && cp -r "$EXTRA/athena-pasta" "$UI/"
+D="$UI/FolderItemDelegate.qml"; V="$UI/FolderView.qml"
+perl -0pi -e 's/(\n    function openPopup\(\) \{)/\n    function tocarPasta() { if (loader.item && loader.item.pastaMotion) loader.item.pastaMotion.tocar() }\n$1/' "$D"
+perl -0pi -e 's/(\n            property Item popupButton: null\n)/$1            property Item pastaMotion: pastaMotionItem\n/' "$D"
+perl -0pi -e 's/(\n                    animated: false\n\n                    source: model\.decoration\n                \}\n)/$1\n                PastaMotion {\n                    id: pastaMotionItem\n                    anchors.fill: icon\n                    z: 3\n                    icone: icon\n                }\n/' "$D"
+perl -0pi -e 's/\n(\s*)(func\(positioner\.map\(gridView\.currentIndex\)\);)/\n$1if (hoveredItem && hoveredItem.isDir && hoveredItem.tocarPasta) hoveredItem.tocarPasta();\n$1$2/' "$V"
+if grep -q "function tocarPasta" "$D" && grep -q "pastaMotion: pastaMotionItem" "$D" && grep -q "PastaMotion {" "$D" \
+   && grep -q "hoveredItem.tocarPasta()" "$V"; then
+  rm -rf "$DEST"; mv "$DEST.novo" "$DEST"; echo "athena-area: motion da pasta instalado"
+else
+  rm -rf "$DEST.novo" "$DEST"; echo "athena-area: o Plasma mudou; área de trabalho original, sem o motion da pasta" >&2
+fi
+exit 0

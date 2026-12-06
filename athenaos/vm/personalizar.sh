@@ -70,13 +70,21 @@ done
 mkdir -p "$R/home/athena/.config"; printf '[KSplash]\nEngine=none\nTheme=None\n' > "$R/home/athena/.config/ksplashrc"
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
 # nomes da Athena para os apps (e de novo depois de cada apt)
+# área de trabalho com o motion de abrir pasta (a do Plasma + o motion; refeita depois de cada atualização)
+mkdir -p "$R/usr/share/athena/area"
+cp -r "$S/../shell/area/PastaMotion.qml" "$S/../shell/area/athena-pasta" "$R/usr/share/athena/area/"
+install -D -m 755 "$S/athena-area" "$R/usr/libexec/athena/athena-area"
+chroot "$R" /usr/libexec/athena/athena-area
+echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-area ] && /usr/libexec/athena/athena-area || true"; };' > "$R/etc/apt/apt.conf.d/90athena-area"
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-nomes ] && /usr/libexec/athena/athena-nomes || true"; };' > "$R/etc/apt/apt.conf.d/90athena-nomes"
 chroot "$R" /usr/libexec/athena/athena-nomes
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"
 cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
-printf 'QT_LOGGING_RULES=kwin_scripting.debug=true\nQSG_INFO=1\n' > "$H/.config/environment.d/athena-teste.conf"   # QSG_INFO: tipo de linha de desenho do Qt
+printf 'QT_LOGGING_RULES=kwin_scripting.debug=true\nQSG_INFO=1\nKWIN_EFFECTS_FORCE_ANIMATIONS=1\n' > "$H/.config/environment.d/athena-teste.conf"
+# QSG_INFO: tipo de linha de desenho do Qt. KWIN_EFFECTS_FORCE_ANIMATIONS: sem placa de vídeo (máquina virtual) o KWin
+# desliga os efeitos de animação; aqui eles são forçados só para testar e fotografar (no PC real ligam sozinhos).
 
 # KWin em tempo real: com CAP_SYS_NICE o kwin_wayland passa a SCHED_RR (prioridade mínima de tempo real) e cria
 # contextos de vídeo de alta prioridade; depois ele mesmo larga a permissão. A tela continua desenhando mesmo
