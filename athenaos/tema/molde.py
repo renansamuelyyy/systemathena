@@ -81,13 +81,13 @@ def pilha(img, sombra=True):
     cor = faixa_de_cor(img).resize((b, b))
     tela = Image.new("RGBA", (G, G), (0, 0, 0, 0))
     x0 = (G - b) // 2; y0 = round(G * .5 - b * .5 + G * .045)
-    for k, (enc, sobe, esc) in enumerate(((.86, .075, .92), (.93, .04, 1.0))):
+    for k, (enc, sobe, esc) in enumerate(((.86, .105, .92), (.93, .055, 1.0))):
         lado = round(b * enc)
         c = cor.resize((lado, lado)).convert("RGBA")
         c = ImageEnhance.Brightness(c).enhance(esc)
         # um véu branco por cima (cartão de papel), deixando a cor viva só na beirada de cima
         veu = Image.new("RGBA", (lado, lado), (250, 251, 253, 0))
-        grad = Image.linear_gradient("L").resize((lado, lado)).point(lambda v: min(255, int(max(0, v - 18) * 4)))
+        grad = Image.linear_gradient("L").resize((lado, lado)).point(lambda v: min(255, int(max(0, v - 40) * 4.5)))
         veu.putalpha(grad); c.alpha_composite(veu)
         c.putalpha(_cartao(lado, round(raio * enc)))
         cam = Image.new("RGBA", (G, G), (0, 0, 0, 0)); cam.paste(c, ((G - lado) // 2, y0 - round(G * sobe)))

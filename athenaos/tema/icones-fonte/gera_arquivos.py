@@ -49,6 +49,7 @@ def pasta(glifo=""):
 
 L = 'stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="7"'
 GLIFOS = {
+    "pasta-fotos": '<g stroke="none"><circle cx="0.0" cy="-16.0" r="15.5" fill-opacity=".68"/><circle cx="13.9" cy="-8.0" r="15.5" fill-opacity=".68"/><circle cx="13.9" cy="8.0" r="15.5" fill-opacity=".68"/><circle cx="0.0" cy="16.0" r="15.5" fill-opacity=".68"/><circle cx="-13.9" cy="8.0" r="15.5" fill-opacity=".68"/><circle cx="-13.9" cy="-8.0" r="15.5" fill-opacity=".68"/></g>',
     "pasta-documentos": f'<g {L}><path d="M-18 -26 H8 L20 -14 V26 H-18 Z"/><path d="M8 -26 V-14 H20"/><path d="M-8 -2 H10 M-8 10 H10"/></g>',
     "pasta-downloads": f'<g {L}><path d="M0 -28 V10 M-15 -4 L0 11 L15 -4"/><path d="M-24 18 V26 H24 V18"/></g>',
     "pasta-musica": '<g stroke="none" transform="translate(-2 0) scale(1.15)"><path d="M-8 -26 L19 -31 V13 A9.5 8.5 0 1 1 12.5 5 V-18 L-1.5 -15.5 V19 A9.5 8.5 0 1 1 -8 11 Z"/></g>',
