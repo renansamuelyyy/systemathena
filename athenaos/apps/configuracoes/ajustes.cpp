@@ -249,6 +249,7 @@ void Ajustes::lerPapeis()
     for (const QVariant &v : outros)
         if (v.toMap().value(QStringLiteral("caminho")).toString().startsWith(daPessoa)) proprios << v;
     m_papeis = athena + proprios;
+    qInfo().noquote() << "athena-configuracoes: papel atual" << m_papel;
     Q_EMIT papelMudou();
 }
 

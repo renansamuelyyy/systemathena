@@ -56,27 +56,22 @@ Column {
                                 Rectangle { visible: op.modelData.id === "auto"; width: parent.width / 2; height: parent.height; color: Qt.rgba(0, 0, 0, .4) }
                             }
                             // janelinha: 90 × 56 em (30, 22), cantos 7, sombra 0 4px 10px
-                            Item {
-                                x: 30; y: 22; width: 90; height: 56
-                                layer.enabled: true
-                                layer.effect: MultiEffect {
-                                    shadowEnabled: true
-                                    shadowColor: Qt.rgba(0, 0, 0, .25)
-                                    shadowVerticalOffset: 4
-                                    shadowBlur: .5
-                                    blurMax: 20
-                                    autoPaddingEnabled: true
+                            Rectangle {
+                                id: janelinha
+                                x: 30; y: 22; width: 90; height: 56; radius: 7
+                                visible: false
+                                color: op.modelData.id === "escuro" ? "#1E1F25" : "#F5F5F7"
+                                Rectangle {   // automático: metade direita escura
+                                    visible: op.modelData.id === "auto"
+                                    x: parent.width / 2; width: parent.width / 2; height: parent.height
+                                    topRightRadius: 7; bottomRightRadius: 7
+                                    color: "#1E1F25"
                                 }
-                                Rectangle {
-                                    anchors.fill: parent; radius: 7
-                                    color: op.modelData.id === "escuro" ? "#1E1F25" : "#F5F5F7"
-                                    Rectangle {   // automático: metade direita escura
-                                        visible: op.modelData.id === "auto"
-                                        x: parent.width / 2; width: parent.width / 2; height: parent.height
-                                        topRightRadius: 7; bottomRightRadius: 7
-                                        color: "#1E1F25"
-                                    }
-                                }
+                            }
+                            MultiEffect {
+                                source: janelinha; anchors.fill: janelinha
+                                shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .25); shadowVerticalOffset: 4
+                                shadowBlur: .5; blurMax: 20; autoPaddingEnabled: true
                             }
                         }
                         Rectangle { id: mascara; anchors.fill: parent; radius: 10; visible: false; layer.enabled: true }

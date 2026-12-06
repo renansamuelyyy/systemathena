@@ -88,6 +88,7 @@ teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhand
 }
 teste_config(){
 cfg_ler inicio
+diz "ATHENA_PAPEL_CFG $(grep -a -A0 '^Image=\|^\[Containments\]\[[0-9]*\]\[Wallpaper\]\|^plugin=\|^wallpaperplugin=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tr '\n' ' ' | cut -c1-900)"
 diz "ATHENA_AREAS_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -ai "athena_areas\|areas/contents\|org.kde.kwin.*qml\|Workspace" | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
 for p in aparencia papel doca multitarefa telas som wifi; do cfg_abrir "$p"; foto "50-config-$p" 2; done
 # Aparência: clica em "Escuro" e na cor roxa
