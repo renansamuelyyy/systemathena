@@ -78,9 +78,9 @@ def fotos():
     I = Icone(N("fotos"), '<rect width="1024" height="1024" fill="url(#bg)"/>', lg("bg", *F(("#FFFFFF", "#E9ECF3"), FUNDO_ESCURO)))
     cores = [("#FF1F3D", "#A3001A"), ("#FF8A00", "#9A4A00"), ("#FFD600", "#8F7000"), ("#00E05A", "#007A2E"), ("#0A6CFF", "#00308A"), ("#B620FF", "#5E0090")]
     for n, (tom, somb) in enumerate(cores):
-        a = math.radians(-90 + n * 60); cx = 512 + 150 * math.cos(a); cy = 512 + 150 * math.sin(a)
-        I.vidro(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="128" fill="#fff"/>', tom=tom, corpo=.9, refr=12, clarear=0, satur=1.4,
-                sombra=somb, sombra_op=.22, sombra_y=14, sombra_b=18, esp=6, brilho_int=.6)
+        a = math.radians(-90 + n * 60); cx = 512 + 214 * math.cos(a); cy = 512 + 214 * math.sin(a)
+        I.vidro(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="184" fill="#fff"/>', tom=tom, corpo=.9, refr=12, clarear=0, satur=1.4,
+                sombra=somb, sombra_op=.22, sombra_y=18, sombra_b=24, esp=6, brilho_int=.6)
     I.salvar()
 
 # ───────────────────────── Terminal
