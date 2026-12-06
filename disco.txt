@@ -1,0 +1,13 @@
+total 2.7G
+drwxr-xr-x  5 1001 1001 4.0K Dec  6 16:16 barra-build
+drwxr-xr-x 11 1001 1001 4.0K Dec  6 16:15 cantos
+-rw-r--r--  1 1001 1001 9.2K Dec  6 16:16 cantos.log
+drwxr-xr-x  9 1001 1001 4.0K Dec  6 16:16 config-build
+drwxr-xr-x  5 1001 1001 4.0K Dec  6 16:15 decoracao-build
+-rw-r--r--  1 1001 1001  12G Dec  6 16:26 disco.img
+drwxr-xr-x  5 1001 1001 4.0K Dec  6 16:16 doca-build
+-rw-r--r--  1 1001 1001  36M Dec  6 16:26 initrd
+-rw-r--r--  1 1001 1001  572 Dec  6 16:26 maiores-pacotes.txt
+drwxr-xr-x 16 1001 1001 4.0K Dec  6 16:23 motion-quadros
+drwxr-xr-x  4 1001 1001 4.0K Dec  6 16:24 tema-raiz
+-rw-r--r--  1 1001 1001  12M Dec  6 16:26 vmlinuz
