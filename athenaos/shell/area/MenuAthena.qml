@@ -1,0 +1,204 @@
+import QtQuick
+import QtQuick.Effects
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as P5Support
+
+// Menu do botão direito da área de trabalho, como no desenho: caixa de 268 px, cantos 14, 6 px por dentro,
+// itens de 30 px (ícone 15, 10 px, texto 13), divisórias de meio pixel; submenu "Organizar por" de 210 px,
+// 4 px à direita. Vidro: o papel de parede desfocado (30 px) e mais saturado (1,9×) por trás.
+Item {
+    id: m
+    anchors.fill: parent
+    visible: false
+    z: 100000
+
+    property var dir: null          // FolderModel da área de trabalho
+    property var posicionador: null // Positioner (organizar e selecionar tudo)
+    property Item papel: null       // papel de parede (para o vidro)
+    property int contagem: 0
+
+    readonly property bool esc: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+    readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
+    readonly property color fundo: esc ? Qt.rgba(34 / 255, 36 / 255, 46 / 255, .72) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, .78)
+    readonly property color linha: esc ? Qt.rgba(1, 1, 1, .04) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .04)
+    readonly property color acento: Kirigami.Theme.highlightColor
+    property bool subAberto: false
+
+    // 0 = sem ordem; KDirModel: 0 nome, 1 tamanho, 2 data, 6 tipo
+    readonly property int ordem: Plasmoid.configuration.sortMode
+
+    P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
+    function executar(cmd) { rodar.connectSource(cmd) }
+
+    function abrir(x, y) {
+        if (dir) dir.updateActions()
+        subAberto = false
+        caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
+        caixa.y = Math.max(8, Math.min(y + 5, height - caixa.height - 8))
+        visible = true
+        forceActiveFocus()
+    }
+    function fechar() { visible = false; subAberto = false }
+    Keys.onEscapePressed: fechar()
+
+    // clique fora fecha
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
+
+    component Vidro: Item {
+        id: v
+        property real raio: 14
+        // sombra 0 18px 50px + contorno de meio pixel
+        Rectangle {
+            id: baseSombra
+            anchors.fill: parent; radius: v.raio; color: "black"; visible: false; layer.enabled: true
+        }
+        MultiEffect {
+            anchors.fill: parent; source: baseSombra
+            shadowEnabled: true; shadowVerticalOffset: 18; shadowBlur: 1; blurMax: 50
+            shadowColor: m.esc ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, .25)
+            maskEnabled: true; maskSource: baseSombra; maskInverted: true
+            autoPaddingEnabled: true
+        }
+        ShaderEffectSource {
+            id: fatia
+            visible: false
+            sourceItem: m.papel
+            sourceRect: m.papel ? Qt.rect(v.mapToItem(m.papel, 0, 0).x, v.mapToItem(m.papel, 0, 0).y, v.width, v.height) : Qt.rect(0, 0, 0, 0)
+            width: v.width; height: v.height
+            live: true
+        }
+        Rectangle { id: forma; anchors.fill: parent; radius: v.raio; visible: false; layer.enabled: true }
+        MultiEffect {
+            anchors.fill: parent
+            visible: m.papel !== null
+            source: fatia
+            blurEnabled: true; blur: 1; blurMax: 64; saturation: .9
+            maskEnabled: true; maskSource: forma; maskThresholdMin: .5; maskSpreadAtMin: 1
+        }
+        Rectangle { anchors.fill: parent; radius: v.raio; color: m.fundo }
+        Rectangle {
+            anchors.fill: parent; anchors.margins: -1; radius: v.raio + 1; color: "transparent"
+            border { width: 1; color: m.esc ? Qt.rgba(1, 1, 1, .07) : Qt.rgba(0, 0, 0, .05) }
+        }
+    }
+
+    component Item30: Rectangle {
+        id: it
+        property string texto
+        property string icone
+        property bool apagado: false
+        property bool seta: false
+        property bool negrito: false
+        property bool aceso: false
+        signal acionado()
+        signal passou()
+        width: parent ? parent.width : 0
+        height: 30
+        radius: 7
+        color: aceso || (ma.containsMouse && !apagado) ? m.acento : "transparent"
+        readonly property color cor: aceso || (ma.containsMouse && !apagado) ? "#FFFFFF" : m.tx
+        opacity: apagado ? .4 : 1
+        Item {
+            id: ic
+            x: 10; anchors.verticalCenter: parent.verticalCenter
+            width: 15; height: 15
+            opacity: .85
+            Image { id: img; anchors.fill: parent; source: it.icone ? Qt.resolvedUrl("menu-icones/" + it.icone + ".svg") : ""; sourceSize: Qt.size(30, 30); visible: false }
+            MultiEffect { anchors.fill: parent; source: img; visible: it.icone !== ""; colorization: 1; colorizationColor: it.cor }
+        }
+        Text {
+            anchors { left: ic.right; leftMargin: 10; right: chev.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            text: it.texto
+            elide: Text.ElideRight
+            font { family: "Inter"; pixelSize: 13; weight: it.negrito ? 600 : 400 }
+            color: it.cor
+        }
+        Item {
+            id: chev
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            width: it.seta ? 12 : 0; height: 12
+            Image { id: cimg; anchors.fill: parent; source: Qt.resolvedUrl("menu-icones/chevron.svg"); sourceSize: Qt.size(24, 24); visible: false }
+            MultiEffect { anchors.fill: parent; source: cimg; visible: it.seta; colorization: 1; colorizationColor: it.cor }
+        }
+        MouseArea {
+            id: ma
+            anchors.fill: parent
+            hoverEnabled: true
+            onContainsMouseChanged: if (containsMouse) it.passou()
+            onClicked: if (!it.apagado) it.acionado()
+        }
+    }
+    component Divisoria: Item {
+        width: parent ? parent.width : 0; height: 11
+        Rectangle { x: 10; y: 5; width: parent.width - 20; height: 1; color: m.linha }
+    }
+
+    // ── menu principal
+    Item {
+        id: caixa
+        width: 268
+        height: col.implicitHeight + 12
+        Vidro { anchors.fill: parent }
+        MouseArea { anchors.fill: parent }     // não deixa o clique passar para o fundo
+        Column {
+            id: col
+            x: 6; y: 6
+            width: parent.width - 12
+            Item30 { texto: "Nova pasta"; icone: "pasta"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); if (m.dir) m.dir.createFolder() } }
+            Divisoria {}
+            Item30 { texto: "Colar"; icone: "colar"; onPassou: m.subAberto = false
+                     apagado: !(m.dir && m.dir.action("paste") && m.dir.action("paste").enabled)
+                     onAcionado: { m.fechar(); m.dir.paste() } }
+            Divisoria {}
+            Item30 { texto: "Selecionar tudo"; icone: "todos"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); if (m.posicionador && m.contagem > 0) m.posicionador.setRangeSelected(0, m.contagem - 1) } }
+            Divisoria {}
+            Item30 { texto: "Organizar ícones"; icone: "organizar"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); if (m.posicionador) m.posicionador.reset() } }
+            Item30 { id: itemOrdem; texto: "Organizar por"; icone: "ordenar"; seta: true; aceso: m.subAberto
+                     onPassou: m.subAberto = true; onAcionado: m.subAberto = true }
+            Divisoria {}
+            Item30 { texto: "Mostrar no Arquivos"; icone: "abrir"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); Qt.openUrlExternally("desktop:/") } }
+            Item30 { texto: "Abrir no Terminal"; icone: "terminal"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); m.executar("konsole --workdir \"$(xdg-user-dir DESKTOP)\"") } }
+            Divisoria {}
+            Item30 { texto: "Mudar papel de parede…"; icone: "imagem"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina papel") } }
+            Divisoria {}
+            Item30 { texto: "Ícones da área de trabalho…"; icone: "doca"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina doca") } }
+            Item30 { texto: "Configurações de tela…"; icone: "mesa"; onPassou: m.subAberto = false
+                     onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina telas") } }
+        }
+    }
+
+    // ── submenu "Organizar por" (272 px à direita e 163 px abaixo do topo do menu, como no desenho)
+    Item {
+        id: sub
+        visible: m.subAberto
+        width: 210
+        height: subCol.implicitHeight + 12
+        x: caixa.x + 272 + width > m.width - 8 ? caixa.x - width - 4 : caixa.x + 272
+        y: Math.min(caixa.y + 163, m.height - height - 8)
+        Vidro { anchors.fill: parent }
+        MouseArea { anchors.fill: parent; hoverEnabled: true }
+        Column {
+            id: subCol
+            x: 6; y: 6
+            width: parent.width - 12
+            Repeater {
+                model: [{ t: "Nome", v: 0 }, { t: "Data de modificação", v: 2 }, { t: "Tamanho", v: 1 }, { t: "Tipo", v: 6 }]
+                delegate: Item30 {
+                    required property var modelData
+                    texto: modelData.t
+                    icone: m.ordem === modelData.v ? "check" : ""
+                    negrito: m.ordem === modelData.v
+                    onAcionado: { m.fechar(); Plasmoid.configuration.sortMode = modelData.v }
+                }
+            }
+        }
+    }
+}

@@ -128,8 +128,27 @@ pkill -f athena-configuracoes; sleep 3
 cfg_ler final
 }
 toque(){ diz "ATHENA_TOQUE $1 $2 $3"; sleep "${4:-2}"; }
-# SOMENTE TESTE: com /etc/athena-foco = config, roda só o teste das Configurações (iteração rápida)
-if grep -qs config /etc/athena-foco; then teste_config; diz "ATHENA_FIM"; exit 0; fi
+move(){ diz "ATHENA_MOVE $1 $2 $3"; sleep "${4:-2}"; }
+tecla(){ diz "ATHENA_TECLA $1 $2"; sleep "${3:-1}"; }
+# menu do botão direito da área de trabalho (o do desenho), no claro e no escuro, com o submenu aberto
+teste_menu_area(){
+  local tema
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 4
+    diz "ATHENA_DIREITO 701 838 315"; sleep 2
+    foto "57-menu-area-$tema" 1
+    move 702 946 492 2
+    foto "58-menu-area-$tema-organizar" 1
+    tecla 703 esc 1; diz "ATHENA_TOQUE 704 1300 700"; sleep 1
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
+}
+# SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
+if [ -s /etc/athena-foco ]; then
+  grep -qs menu /etc/athena-foco && teste_menu_area
+  grep -qs config /etc/athena-foco && teste_config
+  diz "ATHENA_FIM"; exit 0
+fi
 
 abrir(){ # comando classe nome
   local cmd=$1 c=$2 nome=$3 k t0 d

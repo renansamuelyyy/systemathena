@@ -12,7 +12,7 @@ EXTRA=/usr/share/athena/area
 mkdir -p "$(dirname "$DEST")"
 rm -rf "$DEST.novo"; cp -a "$ORIG" "$DEST.novo"
 UI="$DEST.novo/contents/ui"
-cp "$EXTRA/PastaMotion.qml" "$UI/" && cp -r "$EXTRA/athena-pasta" "$UI/"
+cp "$EXTRA/PastaMotion.qml" "$EXTRA/MenuAthena.qml" "$UI/" && cp -r "$EXTRA/athena-pasta" "$EXTRA/menu-icones" "$UI/"
 D="$UI/FolderItemDelegate.qml"; V="$UI/FolderView.qml"
 perl -0pi -e 's/(\n    function openPopup\(\) \{)/\n    function tocarPasta() { if (loader.item && loader.item.pastaMotion) loader.item.pastaMotion.tocar() }\n$1/' "$D"
 perl -0pi -e 's/(\n            property Item popupButton: null\n)/$1            property Item pastaMotion: pastaMotionItem\n/' "$D"
@@ -26,9 +26,13 @@ perl -0pi -e 's/(\? \(parent\.width - root\.availableScreenRect\.x - root\.avail
 perl -0pi -e 's/var minIconWidth = Math\.max\(iconWidth, Kirigami\.Units\.iconSizes\.small \* \(\(Plasmoid\.configuration\.labelWidth \* 2\) \+ 4\)\);/return 96;  \/\/ Athena: célula do desenho\n                            var minIconWidth = iconWidth;/' "$V"
 perl -0pi -e 's/var extraHeight = calcExtraSpacing\(iconHeight, scrollArea\.viewportHeight\);/return 104;  \/\/ Athena: célula do desenho\n                            var extraHeight = 0;/' "$V"
 perl -0pi -e 's/(\n                PlasmaExtras\.ShadowedLabel \{\n                    id: label\n)/$1                    font.pixelSize: 12\n/' "$D"
+# menu do botão direito da área de trabalho: o da Athena (desenho) no lugar do menu padrão, só no fundo vazio
+perl -0pi -e 's/(\n                if \(mouse\.buttons & Qt\.RightButton\) \{\n                    clearPressState\(\);\n)                    dir\.openContextMenu\(main, mouse\.modifiers\);/$1                    if (root.isContainment \&\& menuAthena.item) { var pm = listener.mapToItem(root, mouse.x, mouse.y); menuAthena.item.abrir(pm.x, pm.y) }\n                    else dir.openContextMenu(main, mouse.modifiers);/' "$V"
+perl -0pi -e 's/\n\}\s*\z/\n\n    Loader {\n        id: menuAthena\n        active: root.isContainment\n        parent: root\n        anchors.fill: parent\n        z: 100000\n        sourceComponent: MenuAthena { dir: dir; posicionador: positioner; contagem: gridView.count; papel: root.wallpaper ? root.wallpaper : null }\n    }\n}\n/' "$V"
 if grep -q "function tocarPasta" "$D" && grep -q "pastaMotion: pastaMotionItem" "$D" && grep -q "PastaMotion {" "$D" \
    && grep -q "hoveredItem.tocarPasta()" "$V" && grep -q "return 96;  // Athena" "$V" && grep -q "return 104;  // Athena" "$V" \
-   && grep -q "availableScreenRect.y + 18 : 0" "$M" && grep -q "availableScreenRect.width) + 24 : 0" "$M" && grep -q "font.pixelSize: 12" "$D"; then
+   && grep -q "availableScreenRect.y + 18 : 0" "$M" && grep -q "availableScreenRect.width) + 24 : 0" "$M" && grep -q "font.pixelSize: 12" "$D" \
+   && grep -q "menuAthena.item.abrir" "$V" && grep -q "sourceComponent: MenuAthena" "$V"; then
   rm -rf "$DEST"; mv "$DEST.novo" "$DEST"; echo "athena-area: motion da pasta instalado"
 else
   rm -rf "$DEST.novo" "$DEST"; echo "athena-area: o Plasma mudou; área de trabalho original, sem o motion da pasta" >&2

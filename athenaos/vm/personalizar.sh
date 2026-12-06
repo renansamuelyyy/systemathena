@@ -74,7 +74,7 @@ if [ -f "$S/../vm/foco" ]; then cp "$S/../vm/foco" "$R/etc/athena-foco"; fi
 # nomes da Athena para os apps (e de novo depois de cada apt)
 # área de trabalho com o motion de abrir pasta (a do Plasma + o motion; refeita depois de cada atualização)
 mkdir -p "$R/usr/share/athena/area"
-cp -r "$S/../shell/area/PastaMotion.qml" "$S/../shell/area/athena-pasta" "$R/usr/share/athena/area/"
+cp -r "$S/../shell/area/PastaMotion.qml" "$S/../shell/area/MenuAthena.qml" "$S/../shell/area/athena-pasta" "$S/../shell/area/menu-icones" "$R/usr/share/athena/area/"
 install -D -m 755 "$S/athena-area" "$R/usr/libexec/athena/athena-area"
 chroot "$R" /usr/libexec/athena/athena-area
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-area ] && /usr/libexec/athena/athena-area || true"; };' > "$R/etc/apt/apt.conf.d/90athena-area"
