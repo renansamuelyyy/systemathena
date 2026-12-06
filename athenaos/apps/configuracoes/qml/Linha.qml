@@ -31,7 +31,7 @@ Item {
                   right: dir.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
         spacing: 2
         Text { width: parent.width; text: l.titulo; wrapMode: Text.Wrap; font { family: Tema.fonte; pixelSize: 13; weight: l.sub ? Font.Medium : Font.Normal } color: Tema.tx }
-        Text { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; font { family: Tema.fonte; pixelSize: 11.5 } color: Tema.tx2; lineHeight: 1.1 }
+        Text { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2; lineHeight: 1.1 }
     }
     Row {
         id: dir

@@ -61,7 +61,7 @@ Column {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: op.modelData.rot
-                        font { family: Tema.fonte; pixelSize: 12.5; weight: op.sel ? Font.DemiBold : Font.Normal }
+                        font { family: Tema.fonte; pointSize: 9.375; weight: op.sel ? Font.DemiBold : Font.Normal }
                         color: Tema.tx
                     }
                 }
@@ -72,7 +72,7 @@ Column {
         visible: Ajustes.modo === "auto"
         width: parent.width; leftPadding: 2; topPadding: 8
         text: "Claro das 7h às 18h e escuro à noite."
-        font { family: Tema.fonte; pixelSize: 11.5 }
+        font { family: Tema.fonte; pointSize: 8.625 }
         color: Tema.tx2
     }
 
@@ -137,7 +137,7 @@ Column {
                         anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 1
                         Text { text: est.modelData.rot; font { family: Tema.fonte; pixelSize: 13; weight: Font.DemiBold } color: Tema.tx }
-                        Text { text: est.modelData.sub; font { family: Tema.fonte; pixelSize: 11.5 } color: Tema.tx2 }
+                        Text { text: est.modelData.sub; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2 }
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
                 }
@@ -193,7 +193,7 @@ Column {
                         color: Qt.rgba(0, 0, 0, .45)
                         opacity: mp.containsMouse ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: 120 } }
-                        Text { anchors.centerIn: parent; text: pp.modelData.nome; color: "#fff"; font { family: Tema.fonte; pixelSize: 11.5; weight: Font.Medium } }
+                        Text { anchors.centerIn: parent; text: pp.modelData.nome; color: "#fff"; font { family: Tema.fonte; pointSize: 8.625; weight: Font.Medium } }
                     }
                 }
             }

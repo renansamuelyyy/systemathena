@@ -44,7 +44,7 @@ Column {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: tile.modelData.nome
-                        font { family: Tema.fonte; pixelSize: 11.5; weight: tile.sel ? Font.DemiBold : Font.Normal }
+                        font { family: Tema.fonte; pointSize: 8.625; weight: tile.sel ? Font.DemiBold : Font.Normal }
                         color: Tema.tx
                     }
                     MouseArea { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -74,7 +74,7 @@ Column {
                 delegate: Column {
                     id: v
                     required property var modelData
-                    readonly property bool sel: raiz.appAberto && raiz.appAberto.escolhido === modelData.arquivo
+                    readonly property bool sel: !!raiz.appAberto && raiz.appAberto.escolhido === modelData.arquivo
                     spacing: 6
                     width: 84
                     Item {
@@ -100,7 +100,7 @@ Column {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: v.modelData.nome
-                        font { family: Tema.fonte; pixelSize: 11.5; weight: v.sel ? Font.DemiBold : Font.Normal }
+                        font { family: Tema.fonte; pointSize: 8.625; weight: v.sel ? Font.DemiBold : Font.Normal }
                         color: Tema.tx
                     }
                 }
@@ -125,7 +125,7 @@ Column {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     text: "Escolher foto…"
-                    font { family: Tema.fonte; pixelSize: 11.5 }
+                    font { family: Tema.fonte; pointSize: 8.625 }
                     color: Tema.destaque
                 }
             }

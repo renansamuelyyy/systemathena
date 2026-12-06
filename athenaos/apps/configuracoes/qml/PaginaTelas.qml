@@ -122,7 +122,7 @@ Column {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: tela.modelData.rotulo + " · " + tela.modelData.larg + " × " + tela.modelData.alt
-                        font { family: Tema.fonte; pixelSize: 12.5; weight: Font.DemiBold }
+                        font { family: Tema.fonte; pointSize: 9.375; weight: Font.DemiBold }
                         color: Tema.tx
                     }
                 }
@@ -187,14 +187,14 @@ Column {
             visible: Ajustes.luzNoturna
             titulo: "Intensidade"
             ultima: true
-            Text { text: "Mais quente"; font { family: Tema.fonte; pixelSize: 11.5 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Mais quente"; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
             Deslizante {
                 anchors.verticalCenter: parent.verticalCenter
                 // 2500 K (mais quente) … 6000 K
                 valor: (Ajustes.temperatura - 2500) / 3500
                 onSolto: (v) => Ajustes.definirTemperatura(Math.round(2500 + v * 3500))
             }
-            Text { text: "Mais fria"; font { family: Tema.fonte; pixelSize: 11.5 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "Mais fria"; font { family: Tema.fonte; pointSize: 8.625 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 }

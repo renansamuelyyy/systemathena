@@ -38,7 +38,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36; horizontalAlignment: Text.AlignRight
                 text: Math.round(Ajustes.volume * 100) + "%"
-                font { family: Tema.fonte; pixelSize: 12.5; features: { "tnum": 1 } }
+                font { family: Tema.fonte; pointSize: 9.375; features: { "tnum": 1 } }
                 color: Tema.tx2
             }
         }
@@ -69,7 +69,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36; horizontalAlignment: Text.AlignRight
                 text: Math.round(Ajustes.volumeMic * 100) + "%"
-                font { family: Tema.fonte; pixelSize: 12.5; features: { "tnum": 1 } }
+                font { family: Tema.fonte; pointSize: 9.375; features: { "tnum": 1 } }
                 color: Tema.tx2
             }
         }

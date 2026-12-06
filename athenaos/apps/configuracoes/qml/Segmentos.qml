@@ -38,7 +38,7 @@ Rectangle {
                     id: t
                     anchors.centerIn: parent
                     text: modelData
-                    font { family: Tema.fonte; pixelSize: 12.5; weight: index === sg.atual ? Font.DemiBold : Font.Normal }
+                    font { family: Tema.fonte; pointSize: 9.375; weight: index === sg.atual ? Font.DemiBold : Font.Normal }
                     color: Tema.tx
                 }
                 MouseArea { anchors.fill: parent; onClicked: sg.escolhido(index) }

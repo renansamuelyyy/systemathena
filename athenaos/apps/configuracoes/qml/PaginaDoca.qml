@@ -20,7 +20,7 @@ Column {
         width: parent.width; leftPadding: 2; topPadding: 8
         wrapMode: Text.Wrap
         text: "O ícone escolhido aparece na doca, no menu de apps e na área de trabalho. Com um ícone diferente do padrão, o app abre com o toque de zoom em vez da animação."
-        font { family: Tema.fonte; pixelSize: 11.5 }
+        font { family: Tema.fonte; pointSize: 8.625 }
         color: Tema.tx2
     }
 }

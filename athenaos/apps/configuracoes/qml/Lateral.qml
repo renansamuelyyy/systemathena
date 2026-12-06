@@ -94,7 +94,7 @@ Rectangle {
             topPadding: 10
             horizontalAlignment: Text.AlignHCenter
             text: "Nada encontrado"
-            font { family: Tema.fonte; pixelSize: 12.5 }
+            font { family: Tema.fonte; pointSize: 9.375 }
             color: Tema.tx3
         }
     }
