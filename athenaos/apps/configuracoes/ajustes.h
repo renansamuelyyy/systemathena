@@ -19,6 +19,7 @@ class Ajustes : public QObject
     Q_PROPERTY(QString modo READ modo NOTIFY temaMudou)                   // claro, escuro, auto
     Q_PROPERTY(QColor destaque READ destaque NOTIFY temaMudou)
     Q_PROPERTY(QString estiloIcones READ estiloIcones NOTIFY temaMudou)   // vidro, plano
+    Q_PROPERTY(bool iconesGrafite READ iconesGrafite NOTIFY temaMudou)    // no escuro, ícones de fundo grafite
     Q_PROPERTY(QString papel READ papel NOTIFY papelMudou)
     Q_PROPERTY(QVariantList papeis READ papeis NOTIFY papelMudou)
     Q_PROPERTY(int papelAjuste READ papelAjuste NOTIFY papelMudou)             // 0 preencher, 1 ajustar, 2 esticar, 3 centralizar, 4 lado a lado
@@ -51,6 +52,7 @@ public:
     QString modo() const;
     QColor destaque() const { return m_destaque; }
     QString estiloIcones() const;
+    bool iconesGrafite() const;
     QString papel() const { return m_papel; }
     QVariantList papeis() const { return m_papeis; }
     int papelAjuste() const { return m_ajuste; }
@@ -73,6 +75,7 @@ public:
     Q_INVOKABLE void definirModo(const QString &modo);
     Q_INVOKABLE void definirDestaque(const QColor &cor);
     Q_INVOKABLE void definirEstiloIcones(const QString &estilo);
+    Q_INVOKABLE void definirIconesGrafite(bool sim);
     Q_INVOKABLE void definirPapel(const QString &caminho);
     Q_INVOKABLE void adicionarPapel(const QUrl &arquivo);
     Q_INVOKABLE void definirAjustePapel(int indice);

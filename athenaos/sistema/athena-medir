@@ -61,7 +61,8 @@ cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
   local t0; t0=$(ms); athena-configuracoes --pagina "$1" >/tmp/cfg.log 2>&1 &
   local d; d=$(espera athena-configuracoes "$t0")
   local l; l=$(grep -i athena-configuracoes /tmp/win.log | tail -1)
-  CX=$(echo "$l" | awk '{print $4}'); CY=$(echo "$l" | awk '{print $5}')
+  # a janela abre na posição do desenho (script athena_posicao do KWin): 430, 140 em 1920 × 1080
+  CX=430; CY=140
   diz "ATHENA_CONFIG pagina $1 abriu ${d:-sem_janela}ms janela $(echo "$l" | awk '{print $4","$5" "$6"x"$7}') ram_kb $(ps -o rss= -C athena-configur | head -1)"
   diz "ATHENA_CONFIG_LOG $(grep -v -i 'libEGL\|dri2' /tmp/cfg.log | head -c 1800 | tr '\n' ' ')"
   sleep 2.5
@@ -101,9 +102,9 @@ cfg_ler depois_escuro_roxo
 for p in papel doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
 # Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
 cfg_abrir doca
-toque 603 $((CX + 661)) $((CY + 271)) 2
+toque 603 $((CX + 661)) $((CY + 330)) 2
 foto 53-config-doca-versoes 2
-toque 604 $((CX + 556)) $((CY + 530)) 4
+toque 604 $((CX + 556)) $((CY + 589)) 4
 toque 605 $((CX + 984)) $((CY + 134)) 3
 foto 54-config-doca-trocou 2
 cfg_ler depois_doca

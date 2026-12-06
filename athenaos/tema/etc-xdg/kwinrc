@@ -23,6 +23,8 @@ squashEnabled=false
 athena_gestosEnabled=true
 # áreas de trabalho dinâmicas (Configurações › Multitarefa)
 athena_areasEnabled=true
+# apps da Athena abrem na posição do desenho
+athena_posicaoEnabled=true
 blurEnabled=true
 contrastEnabled=true
 

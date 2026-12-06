@@ -18,8 +18,17 @@ perl -0pi -e 's/(\n    function openPopup\(\) \{)/\n    function tocarPasta() { 
 perl -0pi -e 's/(\n            property Item popupButton: null\n)/$1            property Item pastaMotion: pastaMotionItem\n/' "$D"
 perl -0pi -e 's/(\n                    animated: false\n\n                    source: model\.decoration\n                \}\n)/$1\n                PastaMotion {\n                    id: pastaMotionItem\n                    anchors.fill: icon\n                    z: 3\n                    icone: icon\n                }\n/' "$D"
 perl -0pi -e 's/\n(\s*)(func\(positioner\.map\(gridView\.currentIndex\)\);)/\n$1if (hoveredItem && hoveredItem.isDir && hoveredItem.tocarPasta) hoveredItem.tocarPasta();\n$1$2/' "$V"
+# grade dos ícones como no desenho: célula de 96 × 104 px, a primeira a 24 px da direita e 18 px abaixo da barra
+# (ícone de 64 px com o topo a 56 px da tela), nome em 12 px
+M="$UI/main.qml"
+perl -0pi -e 's/(topMargin: \(isContainment && root\.availableScreenRect\) \? root\.availableScreenRect\.y) : 0/$1 + 18 : 0/' "$M"
+perl -0pi -e 's/(\? \(parent\.width - root\.availableScreenRect\.x - root\.availableScreenRect\.width\)) : 0/$1 + 24 : 0/' "$M"
+perl -0pi -e 's/var minIconWidth = Math\.max\(iconWidth, Kirigami\.Units\.iconSizes\.small \* \(\(Plasmoid\.configuration\.labelWidth \* 2\) \+ 4\)\);/return 96;  \/\/ Athena: célula do desenho\n                            var minIconWidth = iconWidth;/' "$V"
+perl -0pi -e 's/var extraHeight = calcExtraSpacing\(iconHeight, scrollArea\.viewportHeight\);/return 104;  \/\/ Athena: célula do desenho\n                            var extraHeight = 0;/' "$V"
+perl -0pi -e 's/(\n                PlasmaExtras\.ShadowedLabel \{\n                    id: label\n)/$1                    font.pixelSize: 12\n/' "$D"
 if grep -q "function tocarPasta" "$D" && grep -q "pastaMotion: pastaMotionItem" "$D" && grep -q "PastaMotion {" "$D" \
-   && grep -q "hoveredItem.tocarPasta()" "$V"; then
+   && grep -q "hoveredItem.tocarPasta()" "$V" && grep -q "return 96;  // Athena" "$V" && grep -q "return 104;  // Athena" "$V" \
+   && grep -q "availableScreenRect.y + 18 : 0" "$M" && grep -q "availableScreenRect.width) + 24 : 0" "$M" && grep -q "font.pixelSize: 12" "$D"; then
   rm -rf "$DEST"; mv "$DEST.novo" "$DEST"; echo "athena-area: motion da pasta instalado"
 else
   rm -rf "$DEST.novo" "$DEST"; echo "athena-area: o Plasma mudou; área de trabalho original, sem o motion da pasta" >&2

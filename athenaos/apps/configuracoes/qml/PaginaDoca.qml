@@ -9,8 +9,13 @@ Column {
             titulo: "Ícones animados"
             sub: Ajustes.iconesAnimados ? "Os ícones ganham vida quando você abre um app."
                                         : "Os ícones ficam parados e afundam de leve no clique."
-            ultima: true
             Chave { ligada: Ajustes.iconesAnimados; onAlternada: (l) => Ajustes.definirIconesAnimados(l) }
+        }
+        Linha {
+            titulo: "Ícones escuros no modo escuro"
+            sub: "Fotos, Navegador, Calendário, Notas, Configurações e Lixeira ficam com fundo grafite"
+            ultima: true
+            Chave { ligada: Ajustes.iconesGrafite; onAlternada: (l) => Ajustes.definirIconesGrafite(l) }
         }
     }
 

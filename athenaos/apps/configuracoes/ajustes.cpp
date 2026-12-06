@@ -174,6 +174,18 @@ void Ajustes::definirDestaque(const QColor &cor)
     Q_EMIT temaMudou();
 }
 
+bool Ajustes::iconesGrafite() const
+{
+    return athenarc()->group(QStringLiteral("Aparencia")).readEntry("IconesGrafite", false);
+}
+
+void Ajustes::definirIconesGrafite(bool sim)
+{
+    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("IconesGrafite", sim);
+    aplicarTema();
+    Q_EMIT temaMudou();
+}
+
 void Ajustes::definirEstiloIcones(const QString &estilo)
 {
     athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Icones", estilo);

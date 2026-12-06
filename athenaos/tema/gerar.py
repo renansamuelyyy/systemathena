@@ -143,7 +143,9 @@ def tema_escuro(nome, base, rotulo):
     idx = idx.replace("Inherits=breeze,hicolor", "Inherits=breeze-dark,hicolor").replace(f"Name=", f"Name={rotulo}\nX-Antigo=", 1)
     open(os.path.join(d, "index.theme"), "w").write(idx)
 # Vidro escuro: os ícones de fundo claro (Fotos, Navegador, Calendário, Notas, Configurações, Lixeira) em grafite
-tema_icones("AthenaEscuro", "Athena (Vidro, escuro)", "vidro", "breeze-dark,hicolor", True, escuro=True)
+tema_icones("AthenaEscuro", "Athena (Vidro, escuro)", "vidro", "breeze-dark,hicolor", True)
+# opcional (Configurações › Doca e área de trabalho): no escuro, os ícones de fundo claro ficam grafite
+tema_icones("AthenaEscuroGrafite", "Athena (Vidro, escuro, ícones grafite)", "vidro", "breeze-dark,hicolor", True, escuro=True)
 tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
 
 # versões alternativas de ícones (Configurações › Doca e área de trabalho › Ícone de cada app), já no molde

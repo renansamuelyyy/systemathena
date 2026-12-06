@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Description": "Janelas dos apps da Athena abrem na posição do desenho",
+        "EnabledByDefault": false,
+        "Id": "athena_posicao",
+        "License": "GPL",
+        "Name": "Posição das janelas da Athena"
+    },
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

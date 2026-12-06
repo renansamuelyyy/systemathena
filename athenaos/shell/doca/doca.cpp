@@ -219,7 +219,7 @@ public:
         g.writeEntry("IconesAnimados", sim, KConfig::Persistent | KConfig::Notify);
         g.sync();
     }
-    Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Escuro")); }
+    Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Grafite")); }
 
     // janela de camada: presa embaixo, acima das janelas, sem pegar o teclado
     Q_INVOKABLE void preparar(QQuickWindow *w, int reserva)
