@@ -119,9 +119,12 @@ void Ajustes::rodar(const QString &programa, const QStringList &args, std::funct
 void Ajustes::lerTema()
 {
     KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->reparseConfiguration();
+    athenarc()->reparseConfiguration();
     const KConfigGroup g = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("General"));
     m_escuro = g.readEntry("ColorScheme", QString()).contains(QLatin1String("Escuro"));
-    const QString a = g.readEntry("AccentColor", QString());
+    // a escolha da pessoa fica no athenarc (fonte certa); sem ela, a do sistema
+    const QString propria = athenarc()->group(QStringLiteral("Aparencia")).readEntry("Destaque", QString());
+    const QString a = propria.isEmpty() ? g.readEntry("AccentColor", QString()) : propria;
     QColor c;
     if (a.contains(QLatin1Char(','))) {
         const auto p = a.split(QLatin1Char(','));

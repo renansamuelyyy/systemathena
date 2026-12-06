@@ -18,6 +18,9 @@ cores=AthenaClaro; [ "$lado" = escuro ] && cores=AthenaEscuro
 [ "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" = "$cores" ] || plasma-apply-colorscheme "$cores" >/dev/null 2>&1
 # cor de destaque por cima das cores do tema
 plasma-apply-colorscheme --accent-color "$destaque" >/dev/null 2>&1
+# o aplicador pinta as cores com o destaque mas não grava a chave AccentColor: grava aqui (outros apps leem dela)
+rgb=$(printf '%d,%d,%d' "0x$(echo "$destaque" | cut -c2-3)" "0x$(echo "$destaque" | cut -c4-5)" "0x$(echo "$destaque" | cut -c6-7)" 2>/dev/null)
+[ -n "$rgb" ] && kwriteconfig6 --notify --file kdeglobals --group General --key AccentColor "$rgb"
 if [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" != "$icones" ]; then
   for p in /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons /usr/libexec/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons; do
     [ -x "$p" ] && { "$p" "$icones" >/dev/null 2>&1; break; }
