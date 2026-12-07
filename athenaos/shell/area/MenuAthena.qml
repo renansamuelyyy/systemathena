@@ -43,7 +43,7 @@ Item {
         visivel = true
         forceActiveFocus()
     }
-    function fechar() { visivel = false; subAberto = false }
+    function fechar(porque) { console.warn("athena-menu: fechar", porque); visivel = false; subAberto = false }
 
     // o clique direito no fundo vazio é nosso; em cima de um ícone ou de um widget, segue para o menu dele
     function fundoVazio(x, y) {
@@ -67,6 +67,8 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         enabled: !m.visivel
+        onReleased: console.warn("athena-menu: soltou direito")
+        onCanceled: console.warn("athena-menu: cancelado")
         onPressed: (mouse) => {
             if (!m.fundoVazio(mouse.x, mouse.y)) { mouse.accepted = false; return }
             console.warn("athena-menu: direito no fundo", mouse.x, mouse.y)
@@ -74,10 +76,10 @@ Item {
             m.abrir(mouse.x, mouse.y)
         }
     }
-    Keys.onEscapePressed: fechar()
+    Keys.onEscapePressed: fechar("esc")
 
     // clique fora fecha
-    MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
+    MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: (mouse) => m.fechar("fora " + mouse.x + "," + mouse.y) }
 
     component Vidro: Item {
         id: v
@@ -159,7 +161,7 @@ Item {
             id: ma
             anchors.fill: parent
             hoverEnabled: true
-            onContainsMouseChanged: if (containsMouse) it.passou()
+            onContainsMouseChanged: { if (containsMouse) { console.warn("athena-menu: passou", it.texto); it.passou() } }
             onClicked: if (!it.apagado) it.acionado()
         }
     }
