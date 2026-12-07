@@ -194,7 +194,7 @@ teste_arquivos(){
 # Tela de bloqueio (desenho 09) e papel animado: foto parada (montanhas, para comparar com o desenho), digitando,
 # aviso chegando, senha errada, desbloquear; depois o papel animado "Seda" com vídeo gravado do bloquear/desbloquear
 bloquear(){ busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock >/dev/null 2>&1 || loginctl lock-session; }
-senha(){ local n=$1 k; for k in a t h e n a; do tecla $n $k 0.3; n=$((n+1)); done; tecla $n ret 1; }
+senha(){ local n=$1 k; for k in a t h e n a; do tecla $n $k 1.7; n=$((n+1)); done; tecla $n ret 2; }   # o lado de fora leva ~1,5 s por tecla
 estado_bloqueio(){ diz "ATHENA_BLOQUEIO_ESTADO $1 ativo=$(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null) greeter=$(pgrep -c -f kscreenlocker_greet) estado=$(tr '\n' ' ' < ~/.config/athena-bloqueiorc 2>/dev/null | cut -c1-600) quadro=$(stat -c %s ~/.cache/athena/vivo-parado.png 2>/dev/null)"; }
 papel_animado(){ # liga/desliga o papel animado (área de trabalho e bloqueio), como a página Papel de parede faz
   if [ "$1" = sim ]; then
@@ -217,12 +217,12 @@ teste_bloqueio(){
   papel_bloqueio /usr/share/wallpapers/AthenaMontanhas/
   bloquear; sleep 6; estado_bloqueio foto
   foto "70-bloqueio" 1
-  tecla $((n+1)) shift 1
+  tecla $((n+1)) shift 2
   foto "71-bloqueio-digitando" 1
   sleep 11      # o campo volta a ser a dica sozinho (Esc apagaria a tela)
   notify-send -a Agenda "Reunião da faculdade às 14:00"; sleep 3
   foto "72-bloqueio-aviso" 1
-  tecla $((n+3)) x 0.3; tecla $((n+4)) ret 1.2
+  tecla $((n+3)) x 1.7; tecla $((n+4)) ret 2.2
   foto "73-bloqueio-senha-errada" 3
   senha $((n+10)); sleep 3; estado_bloqueio desbloqueou
   foto "74-desbloqueado" 1
@@ -239,7 +239,7 @@ teste_bloqueio(){
   foto "77-animado-bloqueio" 1
   sleep 4
   foto "78-animado-bloqueio-depois" 1
-  tecla $((n+30)) shift 1
+  tecla $((n+30)) shift 2
   senha $((n+31)); sleep 1
   foto "79-animado-desbloqueando" 0.3
   sleep 4; estado_bloqueio freou
@@ -249,7 +249,7 @@ teste_bloqueio(){
   bloquear; sleep 0.4
   foto "81-animado-rebloqueio" 1
   sleep 3; senha $((n+40)); sleep 5; estado_bloqueio fim
-  diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|kscreenlocker|LockScreen|org.athena|bloqueio|qml' | tail -40 | head -c 3800 | tr '\n' ' ')"
+  diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|kscreenlocker|lockscreen|org.athena|bloqueio|Vidro|Fosco|Aviso|Status|vivo|MediaPlayer|ffmpeg' | grep -v 'athena-barra' | tail -40 | head -c 3800 | tr '\n' ' ')"
   papel_animado nao; sleep 3
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)

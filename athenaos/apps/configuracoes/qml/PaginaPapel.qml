@@ -168,8 +168,8 @@ Column {
                             id: selo
                             anchors.centerIn: parent
                             spacing: 4
-                            Text { text: "\u25B6"; color: "white"; font { pixelSize: 7.5 } anchors.verticalCenter: parent.verticalCenter }
-                            Text { text: "Animado"; color: "white"; font { family: Tema.fonte; pixelSize: 10.5; weight: 600 } anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "\u25B6"; color: "white"; font { pixelSize: 8 } anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "Animado"; color: "white"; font { family: Tema.fonte; pixelSize: 11; weight: 600 } anchors.verticalCenter: parent.verticalCenter }
                         }
                     }
                 }

@@ -198,8 +198,10 @@ poster.resize((400, 225), Image.LANCZOS).save(os.path.join(base, "contents/scree
 json.dump({"KPlugin": {"Id": "AthenaSeda", "Name": "Seda", "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"},
            "X-Athena-Animado": True},
           open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
-# o plugin do papel animado (QML) e a tela de bloqueio do desenho 09 (vai dentro das duas aparências globais)
+# o plugin do papel animado (QML)
 shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "vivo"), os.path.join(SHARE, "plasma/wallpapers/org.athena.vivo"), dirs_exist_ok=True)
+# (a tela de bloqueio entra no pacote da shell do Plasma pelo athena-bloqueio, na montagem e depois de cada apt)
+shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "tela"), os.path.join(SHARE, "athena/bloqueio/tela"), dirs_exist_ok=True)
 
 # cores
 os.makedirs(os.path.join(SHARE, "color-schemes"), exist_ok=True)
@@ -215,7 +217,6 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
               open(os.path.join(SHARE, "plasma/look-and-feel", pid, "metadata.json"), "w"), ensure_ascii=False, indent=1)
     os.makedirs(os.path.join(base, "layouts"), exist_ok=True)
     shutil.copy(os.path.join(AQUI, "..", "shell", "aparencia", "layout.js"), os.path.join(base, "layouts", "org.kde.plasma.desktop-layout.js"))
-    shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "tela"), os.path.join(base, "lockscreen"), dirs_exist_ok=True)
     open(os.path.join(base, "defaults"), "w").write(
         f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
         "[plasmarc][Theme]\nname=athena\n\n[ksplashrc][KSplash]\nEngine=none\nTheme=None\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"

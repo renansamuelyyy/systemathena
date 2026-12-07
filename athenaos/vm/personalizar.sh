@@ -78,6 +78,9 @@ cp -r "$S/../shell/area/PastaMotion.qml" "$S/../shell/area/MenuAthena.qml" "$S/.
 install -D -m 755 "$S/athena-area" "$R/usr/libexec/athena/athena-area"
 chroot "$R" /usr/libexec/athena/athena-area
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-area ] && /usr/libexec/athena/athena-area || true"; };' > "$R/etc/apt/apt.conf.d/90athena-area"
+install -D -m 755 "$S/athena-bloqueio" "$R/usr/libexec/athena/athena-bloqueio"
+chroot "$R" /usr/libexec/athena/athena-bloqueio
+echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-bloqueio ] && /usr/libexec/athena/athena-bloqueio || true"; };' > "$R/etc/apt/apt.conf.d/90athena-bloqueio"
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-nomes ] && /usr/libexec/athena/athena-nomes || true"; };' > "$R/etc/apt/apt.conf.d/90athena-nomes"
 chroot "$R" /usr/libexec/athena/athena-nomes

@@ -63,7 +63,7 @@ Fosco {
             color: "#1C1F26"
             font { family: "Inter"; pixelSize: 13; weight: 650 }
         }
-        Text {
+        TextoFrac {
             width: parent.width
             text: aviso.dados ? (aviso.dados.app ? (aviso.dados.titulo && aviso.dados.texto ? aviso.dados.titulo + " — " + aviso.dados.texto
                                                                                             : (aviso.dados.texto || aviso.dados.titulo))
@@ -71,13 +71,13 @@ Fosco {
             elide: Text.ElideRight
             maximumLineCount: 2
             wrapMode: Text.Wrap
-            textFormat: Text.PlainText
-            color: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .72)
-            font { family: "Inter"; pixelSize: 12.5 }
+            cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .72)
+            tamanho: 12.5
         }
     }
-    Text {
+    TextoFrac {
         id: quando
+        width: implicitWidth
         anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 12 }
         property real agora: Sessao.agora()
         Timer { interval: 30000; running: aviso.visible; repeat: true; onTriggered: quando.agora = Sessao.agora() }
@@ -86,7 +86,7 @@ Fosco {
             const min = Math.floor((agora - aviso.dados.quando) / 60000)
             return min < 1 ? "agora" : (min < 60 ? "há " + min + " min" : "há " + Math.floor(min / 60) + " h")
         }
-        color: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .5)
-        font { family: "Inter"; pixelSize: 11.5 }
+        cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .5)
+        tamanho: 11.5
     }
 }
