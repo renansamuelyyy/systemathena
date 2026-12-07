@@ -132,14 +132,16 @@ move(){ diz "ATHENA_MOVE $1 $2 $3"; sleep "${4:-2}"; }
 tecla(){ diz "ATHENA_TECLA $1 $2"; sleep "${3:-1}"; }
 # menu do botão direito da área de trabalho (o do desenho), no claro e no escuro, com o submenu aberto
 teste_menu_area(){
-  local tema
+  local tema n=700
   for tema in claro escuro; do
     kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 4
-    diz "ATHENA_DIREITO 701 838 315"; sleep 2
+    # (cada pedido de clique precisa de um número novo: o lado de fora ignora números repetidos)
+    diz "ATHENA_DIREITO $((n+1)) 838 315"; sleep 2
     foto "57-menu-area-$tema" 1
-    move 702 946 480 1; move 705 946 492 2
+    move $((n+2)) 946 480 1; move $((n+3)) 946 492 2
     foto "58-menu-area-$tema-organizar" 1
-    tecla 703 esc 1; diz "ATHENA_TOQUE 704 1300 700"; sleep 1
+    tecla $((n+4)) esc 1; diz "ATHENA_TOQUE $((n+5)) 1300 700"; sleep 1
+    n=$((n+10))
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
   diz "ATHENA_MENU_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -i 'athena-menu\|MenuAthena\|ui/FolderView' | tail -30 | head -c 3500 | tr '\n' ' ')"
