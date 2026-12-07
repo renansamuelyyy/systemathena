@@ -61,7 +61,10 @@ cmake --build "$SAIDA/arquivos-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
 # tela de bloqueio e papel animado: módulo QML org.athena.bloqueio (estado da sessão, vidro aceso, vídeo)
 BLOQ_DEV="qt6-multimedia-dev qt6-shadertools-dev libkf6config-dev"
-apt-cache show libkf6screen-dev >/dev/null 2>&1 && BLOQ_DEV="$BLOQ_DEV libkf6screen-dev"
+# DPMS (tela apagada): o nome do pacote de desenvolvimento do libkscreen muda; entra o que tiver candidato
+for c in libkf6screen-dev libkscreen-dev $(apt-cache --names-only search 'screen.*-dev$' | awk '{print $1}' | grep -iE 'kscreen|kf6screen'); do
+  if apt-cache policy "$c" 2>/dev/null | grep -q 'Candidate: [0-9]'; then BLOQ_DEV="$BLOQ_DEV $c"; echo "libkscreen (dev): $c"; break; fi
+done
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $BLOQ_DEV >/dev/null
 cmake -S "$AQUI/shell/bloqueio/modulo" -B "$SAIDA/bloqueio-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/bloqueio-build" -j"$(nproc)"
