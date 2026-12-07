@@ -16,6 +16,7 @@ Item {
     implicitHeight: txt.implicitHeight / 2
     height: implicitHeight
     Text {
+        renderType: Text.QtRendering
         id: txt
         width: t.width * 2
         scale: .5

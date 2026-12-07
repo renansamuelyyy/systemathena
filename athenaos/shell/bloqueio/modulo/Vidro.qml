@@ -35,7 +35,13 @@ Item {
         opacity: vidro.halo
     }
     // o papel de parede atrás deste item, com margem para o desfoque não "puxar" a borda
-    readonly property point origem: fundo ? vidro.mapToItem(fundo, 0, 0) : Qt.point(0, 0)
+    // onde este item está sobre o papel de parede (refeito quando ele ou quem o contém se move)
+    readonly property point origem: {
+        vidro.x; vidro.y; vidro.width; vidro.height
+        let p = vidro.parent
+        for (let i = 0; i < 6 && p; ++i) { p.x; p.y; p.width; p.height; p = p.parent }
+        return fundo ? vidro.mapToItem(fundo, 0, 0) : Qt.point(0, 0)
+    }
     ShaderEffectSource {
         id: amostra
         width: vidro.width + 2 * vidro.margem

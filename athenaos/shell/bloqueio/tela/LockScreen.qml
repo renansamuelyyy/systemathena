@@ -55,6 +55,7 @@ Item {
             x: 0; width: parent.width
             y: 112 - 60; height: 300
             Text {
+                renderType: Text.QtRendering
                 id: data
                 y: 60
                 width: parent.width
@@ -62,9 +63,9 @@ Item {
                 text: relogio.data
                 color: "white"
                 font { family: "Inter"; pixelSize: 32; weight: 600; letterSpacing: -.1 }
-                renderType: Text.QtRendering
             }
             Text {
+                renderType: Text.QtRendering
                 id: hora
                 // line-height 1,05 do desenho: a linha tem 159,6 px e o texto fica centrado nela
                 y: 60 + (142 - 112) + (152 * 1.05 - (mHora.ascent + mHora.descent)) / 2
@@ -73,11 +74,11 @@ Item {
                 text: relogio.hora
                 color: "white"
                 font { family: "Inter Display"; pixelSize: 152; weight: 600; letterSpacing: -2; features: { "tnum": 1, "cv11": 1, "ss01": 1 } }
-                renderType: Text.QtRendering
             }
         }
         // sem papel (não deveria acontecer): texto claro comum
         Text {
+            renderType: Text.QtRendering
             visible: !root.papel
             y: 142; width: parent.width; horizontalAlignment: Text.AlignHCenter
             text: relogio.hora; color: Qt.rgba(1, 1, 1, .9)
@@ -134,6 +135,7 @@ Item {
                     visible: !fotoImagem.visible
                 }
                 Text {
+                    renderType: Text.QtRendering
                     visible: !fotoImagem.visible
                     anchors.centerIn: parent
                     text: root.nome ? root.nome.charAt(0).toUpperCase() : ""
@@ -156,6 +158,7 @@ Item {
                 Rectangle { anchors.fill: parent; radius: 31; color: "transparent"; border { width: .5; color: Qt.rgba(1, 1, 1, .35) } }
             }
             Text {
+                renderType: Text.QtRendering
                 id: nomeTexto
                 y: 62 + 13
                 width: parent.width
@@ -176,6 +179,7 @@ Item {
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                 Text {
+                    renderType: Text.QtRendering
                     y: 2
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -202,6 +206,16 @@ Item {
                 contorno: Qt.rgba(1, 1, 1, .35)
                 sombra: .10; sombraY: 4; sombraRaio: 14
 
+                // senha errada: o aviso fica dentro do campo vazio
+                Text {
+                    renderType: Text.QtRendering
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: senha.length === 0 && root.erro !== ""
+                    text: root.erro
+                    color: Qt.rgba(1, 1, 1, .78)
+                    font { family: "Inter"; pixelSize: 12; weight: 600 }
+                }
                 Row {
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter

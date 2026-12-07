@@ -11,6 +11,7 @@ Row {
         return (n || "br").toUpperCase()
     }
     Text {
+        renderType: Text.QtRendering
         anchors.verticalCenter: parent.verticalCenter
         text: parent.sigla
         color: Qt.rgba(1, 1, 1, .92)

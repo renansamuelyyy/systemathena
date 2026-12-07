@@ -57,6 +57,8 @@ WallpaperItem {
 
     // ── estado: "parado" (só a imagem) · "preparando" · "andando" · "freando" · "dormindo" (tela apagada)
     property string estado: "parado"
+    onEstadoChanged: console.info("athena-vivo:", naTelaDeBloqueio ? "bloqueio" : "area", "estado", estado, "pos", player.position,
+                                  "bloqueada", Sessao.bloqueada, "tela", Sessao.telaLigada, "trajeto", temTrajeto, de, inicio)
     property bool mostrandoVideo: false
     property real ritmoNaFreada: 1
     property real comecoDaFreada: 0
@@ -131,6 +133,7 @@ WallpaperItem {
         }
     }
     function frear() {
+        console.info("athena-vivo: freando de", player.position, "ritmo", player.playbackRate, "estado", estado, "vídeo", mostrandoVideo)
         if (estado === "andando" && mostrandoVideo) {
             ritmoNaFreada = Math.max(0.05, player.playbackRate)
             comecoDaFreada = Sessao.agora()
@@ -183,11 +186,16 @@ WallpaperItem {
     Connections {
         target: Sessao
         function onBloqueadaMudou() {
+            console.info("athena-vivo:", raiz.naTelaDeBloqueio ? "bloqueio" : "area", "sessão bloqueada", Sessao.bloqueada)
             if (raiz.naTelaDeBloqueio) return
             if (Sessao.bloqueada) { raiz.lerParada(); raiz.andar() } else raiz.frear()
         }
-        function onTelaLigadaMudou() { if (Sessao.telaLigada) raiz.acordar(); else raiz.dormir() }
+        function onTelaLigadaMudou() {
+            console.info("athena-vivo:", raiz.naTelaDeBloqueio ? "bloqueio" : "area", "tela ligada", Sessao.telaLigada)
+            if (Sessao.telaLigada) raiz.acordar(); else raiz.dormir()
+        }
         function onMudou(grupo) {
+            console.info("athena-vivo:", raiz.naTelaDeBloqueio ? "bloqueio" : "area", "mudou", grupo)
             if (grupo === "Movimento" && !raiz.naTelaDeBloqueio) {
                 raiz.lerTrajeto()
                 if (raiz.estado === "andando") raiz.seguir(true)

@@ -5,6 +5,7 @@ import org.athena.bloqueio
 // Passa para a tela de bloqueio o aviso que chegar enquanto ela está ativa (a tela de bloqueio é outro programa
 // e não recebe avisos; quem recebe é a área de trabalho). Só o mais novo, e só com a sessão bloqueada.
 Item {
+    Component.onCompleted: console.info("athena-avisos: pronto")
     NotificationManager.Notifications {
         id: avisos
         showNotifications: true
@@ -14,6 +15,7 @@ Item {
         sortMode: NotificationManager.Notifications.SortByDate
         sortOrder: Qt.DescendingOrder
         onRowsInserted: (pai, primeiro, ultimo) => {
+            console.info("athena-avisos: chegou aviso; bloqueada =", Sessao.bloqueada)
             if (!Sessao.bloqueada) return
             const i = avisos.index(primeiro, 0)
             const papel = (r) => avisos.data(i, r) || ""

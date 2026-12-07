@@ -57,6 +57,7 @@ Fosco {
         id: coluna
         anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         Text {
+            renderType: Text.QtRendering
             width: parent.width - quando.width - 8
             text: aviso.dados ? (aviso.dados.app || aviso.dados.titulo) : ""
             elide: Text.ElideRight

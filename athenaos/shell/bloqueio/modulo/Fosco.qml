@@ -33,7 +33,13 @@ Item {
         blur: 1
         blurMax: Math.max(1, Math.round(fosco.sombraRaio))
     }
-    readonly property point origem: fundo ? fosco.mapToItem(fundo, 0, 0) : Qt.point(0, 0)
+    // onde este item está sobre o papel de parede (refeito quando ele ou quem o contém se move)
+    readonly property point origem: {
+        fosco.x; fosco.y; fosco.width; fosco.height
+        let p = fosco.parent
+        for (let i = 0; i < 6 && p; ++i) { p.x; p.y; p.width; p.height; p = p.parent }
+        return fundo ? fosco.mapToItem(fundo, 0, 0) : Qt.point(0, 0)
+    }
     ShaderEffectSource {
         id: amostra
         width: fosco.width + 2 * fosco.margem
