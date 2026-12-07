@@ -180,13 +180,13 @@ void Sistema::ejetar(const QString &udi)
         connect(acesso, &Solid::StorageAccess::teardownDone, this, [this, udi](Solid::ErrorType e, const QVariant &info) {
             if (e != Solid::NoError) { Q_EMIT erro(info.toString().isEmpty() ? QStringLiteral("O aparelho está em uso.") : info.toString()); return; }
             Solid::Device d(udi);
-            const Solid::Device disco = discoDe(d);
+            Solid::Device disco = discoDe(d);
             if (auto *o = disco.isValid() ? disco.as<Solid::OpticalDrive>() : nullptr) o->eject();
             lerDispositivos();
         }, Qt::SingleShotConnection);
         acesso->teardown();
     } else {
-        const Solid::Device disco = discoDe(d);
+        Solid::Device disco = discoDe(d);
         if (auto *o = disco.isValid() ? disco.as<Solid::OpticalDrive>() : nullptr) o->eject();
     }
 }
