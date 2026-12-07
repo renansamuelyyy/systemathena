@@ -25,7 +25,9 @@ Item {
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
     readonly property color fundo: esc ? Qt.rgba(34 / 255, 36 / 255, 46 / 255, .72) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, .78)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, .04) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .04)
-    readonly property color acento: Kirigami.Theme.highlightColor
+    // cor de destaque do sistema, sólida (a do tema do Plasma vem translúcida)
+    SystemPalette { id: paleta; colorGroup: SystemPalette.Active }
+    readonly property color acento: Qt.rgba(paleta.highlight.r, paleta.highlight.g, paleta.highlight.b, 1)
     property bool subAberto: false
 
     // 0 = sem ordem; KDirModel: 0 nome, 1 tamanho, 2 data, 6 tipo
