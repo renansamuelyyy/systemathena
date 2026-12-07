@@ -25,18 +25,30 @@ Item {
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
     readonly property color fundo: esc ? Qt.rgba(34 / 255, 36 / 255, 46 / 255, .72) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, .78)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, .04) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .04)
-    // cor de destaque do sistema, sólida (a do tema do Plasma vem translúcida)
-    SystemPalette { id: paleta; colorGroup: SystemPalette.Active }
-    readonly property color acento: Qt.rgba(paleta.highlight.r, paleta.highlight.g, paleta.highlight.b, 1)
+    // cor de destaque escolhida nas Configurações (athenarc); a paleta da área de trabalho vem atenuada (janela inativa)
+    property color acento: "#3478F6"
+    readonly property string lerDestaque: "kreadconfig6 --file athenarc --group Aparencia --key Destaque --default '#3478f6'"
     property bool subAberto: false
 
     // 0 = sem ordem; KDirModel: 0 nome, 1 tamanho, 2 data, 6 tipo
     readonly property int ordem: Plasmoid.configuration.sortMode
 
-    P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
+    P5Support.DataSource {
+        id: rodar
+        engine: "executable"
+        onNewData: (fonte, dados) => {
+            if (fonte === m.lerDestaque) {
+                var c = String(dados["stdout"] || "").trim()
+                if (/^#[0-9a-fA-F]{6}$/.test(c)) m.acento = c
+            }
+            disconnectSource(fonte)
+        }
+    }
+    Component.onCompleted: executar(lerDestaque)
     function executar(cmd) { rodar.connectSource(cmd) }
 
     function abrir(x, y) {
+        executar(lerDestaque)
         if (modelo) modelo.updateActions()
         subAberto = false
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
