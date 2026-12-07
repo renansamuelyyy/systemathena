@@ -233,8 +233,8 @@ Item {
                     property bool apertada: false
                     Image {
                         anchors.centerIn: parent
-                        source: "icones/seta.svg"
-                        width: 12; height: 12; sourceSize: Qt.size(48, 48); smooth: true; mipmap: true
+                        source: "icones/seta.png"
+                        width: 12; height: 12
                         visible: !trabalhando.visible
                     }
                     // girando enquanto o sistema confere a senha (anel claro com um ponto que gira)

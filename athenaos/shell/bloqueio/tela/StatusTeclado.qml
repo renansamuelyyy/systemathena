@@ -17,6 +17,6 @@ Row {
         color: Qt.rgba(1, 1, 1, .92)
         font { family: "Inter"; pixelSize: 13; weight: 600; letterSpacing: .2 }
     }
-    Image { anchors.verticalCenter: parent.verticalCenter; source: "icones/teclado.svg"; width: 17; height: 13; sourceSize: Qt.size(68, 52); smooth: true; mipmap: true }
+    Image { anchors.verticalCenter: parent.verticalCenter; source: "icones/teclado.png"; width: 17; height: 13 }
     TapHandler { onTapped: if (teclado.layoutsList.length > 1) teclado.switchToNextLayout() }
 }
