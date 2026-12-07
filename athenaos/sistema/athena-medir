@@ -155,7 +155,7 @@ teste_arquivos(){
   [ -e "$DOCS/Dunas.jpg" ] || cp "$(ls /usr/share/wallpapers/AthenaMontanhas/contents/images/*.jpg | head -1)" "$DOCS/Dunas.jpg" 2>/dev/null
   [ -e "$DOCS/Lâmina.png" ] || cp "$(ls /usr/share/wallpapers/AthenaLamina/contents/images/*.jpg | head -1)" "$DOCS/Lâmina.png" 2>/dev/null
   pkill -x athena-arquivos; sleep 1
-  athena-arquivos --selecionar "$DOCS/Relatório final.pdf" >/dev/null 2>&1 & sleep 5
+  athena-arquivos --selecionar "$DOCS/Relatório final.pdf" >/tmp/athena-arquivos.log 2>&1 & sleep 5
   foto 29-claro-arquivos-documentos 2
   # menu do botão direito num arquivo (Orçamento.ods: 6ª coluna da 1ª linha) e no vazio
   diz "ATHENA_DIREITO 801 1392 275"; sleep 2
@@ -187,7 +187,7 @@ teste_arquivos(){
   athena-arquivos "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 3
   foto 30-claro-arquivos-inicio 2
   diz "ATHENA_ARQUIVOS_PROCESSOS $(pgrep -c -x athena-arquivos)"
-  diz "ATHENA_ARQUIVOS_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-arquivos\|Arquivos/\|qml' | grep -v '^$' | tail -n 12 | tr '\n' ' ' | cut -c1-2500)"
+  diz "ATHENA_ARQUIVOS_LOG $(grep -av '^$' /tmp/athena-arquivos.log | tail -n 25 | tr '\n' ' ' | cut -c1-3000)"
   pkill -x athena-arquivos; sleep 1
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
