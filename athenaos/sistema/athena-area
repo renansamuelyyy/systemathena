@@ -12,7 +12,7 @@ EXTRA=/usr/share/athena/area
 mkdir -p "$(dirname "$DEST")"
 rm -rf "$DEST.novo"; cp -a "$ORIG" "$DEST.novo"
 UI="$DEST.novo/contents/ui"
-cp "$EXTRA/PastaMotion.qml" "$EXTRA/MenuAthena.qml" "$UI/" && cp -r "$EXTRA/athena-pasta" "$EXTRA/menu-icones" "$UI/"
+cp "$EXTRA/PastaMotion.qml" "$EXTRA/MenuAthena.qml" "$UI/" && { cp "$EXTRA/AvisosBloqueio.qml" "$UI/" 2>/dev/null || true; } && cp -r "$EXTRA/athena-pasta" "$EXTRA/menu-icones" "$UI/"
 D="$UI/FolderItemDelegate.qml"; V="$UI/FolderView.qml"
 perl -0pi -e 's/(\n    function openPopup\(\) \{)/\n    function tocarPasta() { if (loader.item && loader.item.pastaMotion) loader.item.pastaMotion.tocar() }\n$1/' "$D"
 perl -0pi -e 's/(\n            property Item popupButton: null\n)/$1            property Item pastaMotion: pastaMotionItem\n/' "$D"
@@ -30,7 +30,7 @@ perl -0pi -e 's/(\n                PlasmaExtras\.ShadowedLabel \{\n             
 perl -0pi -e 's/(if\s*\(mouse\.buttons\s*&\s*Qt\.RightButton\)\s*\{\s*clearPressState\(\);\s*)dir\.openContextMenu\(main,\s*mouse\.modifiers\);/$1if (root.isContainment \&\& menuAthena.item) { var pm = listener.mapToItem(root, mouse.x, mouse.y); menuAthena.item.abrir(pm.x, pm.y) } else dir.openContextMenu(main, mouse.modifiers);/' "$V"
 # (Plasma mais novo: no fundo da área de trabalho o clique direito "cai" para o menu do plugin do Plasma; abre o nosso antes disso)
 grep -q "menuAthena.item.abrir" "$V" || perl -0pi -e 's/(if\s*\(mouse\.buttons\s*&\s*Qt\.RightButton\)\s*\{\s*clearPressState\(\);\s*)(\/\/ If it.s the desktop, fall through)/$1if (dir.usedByContainment \&\& menuAthena.item) { var pm = listener.mapToItem(menuAthena.item, mouse.x, mouse.y); menuAthena.item.abrir(pm.x, pm.y); mouse.accepted = true; return; }\n                    $2/' "$V"
-perl -0pi -e 's/\}\s*\z/\n    Loader {\n        id: menuAthena\n        active: dir.usedByContainment\n        parent: root\n        anchors.fill: parent\n        z: 100000\n        sourceComponent: MenuAthena { modelo: dir; posicionador: positioner; contagem: gridView.count; papel: root.wallpaper ? root.wallpaper : null; vista: main; aplicativos: root.appletsLayout; camadaPastas: root.folderViewLayer }\n    }\n}\n/' "$V"
+perl -0pi -e 's/\}\s*\z/\n    Loader {\n        id: menuAthena\n        active: dir.usedByContainment\n        parent: root\n        anchors.fill: parent\n        z: 100000\n        sourceComponent: MenuAthena { modelo: dir; posicionador: positioner; contagem: gridView.count; papel: root.wallpaper ? root.wallpaper : null; vista: main; aplicativos: root.appletsLayout; camadaPastas: root.folderViewLayer }\n    }\n    Loader {\n        id: avisosBloqueio\n        active: dir.usedByContainment\n        source: "AvisosBloqueio.qml"\n    }\n}\n/' "$V"
 if grep -q "function tocarPasta" "$D" && grep -q "pastaMotion: pastaMotionItem" "$D" && grep -q "PastaMotion {" "$D" \
    && grep -q "hoveredItem.tocarPasta()" "$V" && grep -q "return 96;  // Athena" "$V" && grep -q "return 104;  // Athena" "$V" \
    && grep -q "availableScreenRect.y + 18 : 0" "$M" && grep -q "availableScreenRect.width) + 24 : 0" "$M" && grep -q "font.pixelSize: 12" "$D" \

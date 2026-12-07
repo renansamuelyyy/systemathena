@@ -17,7 +17,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cca
 export CCACHE_DIR="$CACHE/ccache" CCACHE_BASEDIR=/w CCACHE_COMPRESS=1 CCACHE_MAXSIZE=400M CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_C_COMPILER_LAUNCHER=ccache
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
-TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
@@ -59,6 +59,13 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 cmake -S "$AQUI/apps/arquivos" -B "$SAIDA/arquivos-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/arquivos-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
+# tela de bloqueio e papel animado: módulo QML org.athena.bloqueio (estado da sessão, vidro aceso, vídeo)
+BLOQ_DEV="qt6-multimedia-dev qt6-shadertools-dev libkf6config-dev"
+apt-cache show libkf6screen-dev >/dev/null 2>&1 && BLOQ_DEV="$BLOQ_DEV libkf6screen-dev"
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $BLOQ_DEV >/dev/null
+cmake -S "$AQUI/shell/bloqueio/modulo" -B "$SAIDA/bloqueio-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/bloqueio-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/bloqueio-build"
 
 # motions dos ícones (camadas ao vivo) + quadros de teste
 marca programas

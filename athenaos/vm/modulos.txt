@@ -15,3 +15,7 @@ kaccounts-providers
 kio-gdrive
 orca
 libnotify-bin
+# papel de parede animado e tela de bloqueio (vídeo pelo FFmpeg do Qt)
+qml6-module-qtmultimedia
+qt6-ffmpeg-multimedia-plugin
+libqt6multimedia6

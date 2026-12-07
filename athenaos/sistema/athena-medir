@@ -191,11 +191,73 @@ teste_arquivos(){
   diz "ATHENA_ARQUIVOS_LOG $(grep -av '^$' /tmp/athena-arquivos.log | tail -n 25 | tr '\n' ' ' | cut -c1-3000)"
   pkill -x athena-arquivos; sleep 1
 }
+# Tela de bloqueio (desenho 09) e papel animado: foto parada (montanhas, para comparar com o desenho), digitando,
+# aviso chegando, senha errada, desbloquear; depois o papel animado "Seda" com vídeo gravado do bloquear/desbloquear
+bloquear(){ busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock >/dev/null 2>&1 || loginctl lock-session; }
+senha(){ local n=$1 k; for k in a t h e n a; do tecla $n $k 0.3; n=$((n+1)); done; tecla $n ret 1; }
+estado_bloqueio(){ diz "ATHENA_BLOQUEIO_ESTADO $1 ativo=$(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null) greeter=$(pgrep -c -f kscreenlocker_greet) estado=$(tr '\n' ' ' < ~/.config/athena-bloqueiorc 2>/dev/null | cut -c1-600) quadro=$(stat -c %s ~/.cache/athena/vivo-parado.png 2>/dev/null)"; }
+papel_animado(){ # liga/desliga o papel animado (área de trabalho e bloqueio), como a página Papel de parede faz
+  if [ "$1" = sim ]; then
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; d.wallpaperPlugin = 'org.athena.vivo'; d.currentConfigGroup = ['Wallpaper', 'org.athena.vivo', 'General']; d.writeConfig('Pacote', '/usr/share/wallpapers/AthenaSeda'); }" >/dev/null
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.athena.vivo
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.athena.vivo --group General --key Pacote /usr/share/wallpapers/AthenaSeda
+  else
+    plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+  fi
+}
+papel_bloqueio(){ # foto só da tela de bloqueio
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$1"
+}
+teste_bloqueio(){
+  local n=900
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+  # 1) foto parada (Montanhas): parado, digitando, aviso, senha errada e desbloquear
+  papel_bloqueio /usr/share/wallpapers/AthenaMontanhas/
+  bloquear; sleep 6; estado_bloqueio foto
+  foto "70-bloqueio" 1
+  tecla $((n+1)) shift 1
+  foto "71-bloqueio-digitando" 1
+  sleep 11      # o campo volta a ser a dica sozinho (Esc apagaria a tela)
+  notify-send -a Agenda "Reunião da faculdade às 14:00"; sleep 3
+  foto "72-bloqueio-aviso" 1
+  tecla $((n+3)) x 0.3; tecla $((n+4)) ret 1.2
+  foto "73-bloqueio-senha-errada" 3
+  senha $((n+10)); sleep 3; estado_bloqueio desbloqueou
+  foto "74-desbloqueado" 1
+  # 2) noite (Lâmina escura)
+  papel_bloqueio /usr/share/wallpapers/AthenaLamina/contents/images_dark/2880x1800.jpg
+  bloquear; sleep 6
+  foto "75-bloqueio-noite" 1
+  senha $((n+20)); sleep 3
+  # 3) papel animado: parado na área de trabalho, anda no bloqueio, freia ao desbloquear (gravado)
+  papel_animado sim; sleep 6
+  foto "76-animado-area" 1
+  diz "ATHENA_GRAVAR_INICIO bloqueio"; sleep 4
+  bloquear; sleep 8; estado_bloqueio animado
+  foto "77-animado-bloqueio" 1
+  sleep 4
+  foto "78-animado-bloqueio-depois" 1
+  tecla $((n+30)) shift 1
+  senha $((n+31)); sleep 1
+  foto "79-animado-desbloqueando" 0.3
+  sleep 4; estado_bloqueio freou
+  foto "80-animado-parado" 1
+  diz "ATHENA_GRAVAR_FIM bloqueio"; sleep 3
+  # 4) de novo: tem que partir do quadro em que parou
+  bloquear; sleep 0.4
+  foto "81-animado-rebloqueio" 1
+  sleep 3; senha $((n+40)); sleep 5; estado_bloqueio fim
+  diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|kscreenlocker|LockScreen|org.athena|bloqueio|qml' | tail -40 | head -c 3800 | tr '\n' ' ')"
+  papel_animado nao; sleep 3
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
   grep -qs config /etc/athena-foco && teste_config
   grep -qs arquivos /etc/athena-foco && teste_arquivos
+  grep -qs bloqueio /etc/athena-foco && teste_bloqueio
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -507,4 +569,5 @@ fi
 
 kill $JPID 2>/dev/null
 teste_menu_area
+teste_bloqueio
 diz "ATHENA_FIM"

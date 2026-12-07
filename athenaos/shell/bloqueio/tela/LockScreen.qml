@@ -1,0 +1,334 @@
+import QtQuick
+import QtQuick.Effects
+import org.kde.kscreenlocker 1.0 as ScreenLocker
+import org.athena.bloqueio
+
+// Tela de bloqueio da Athena — desenho 09 (1920 × 1080): data e hora "acesas" no vidro, pessoa embaixo,
+// estado no canto de cima. O papel de parede é o da própria tela de bloqueio (o "wallpaper" do kscreenlocker:
+// foto ou o papel animado), que fica atrás deste item.
+Item {
+    id: root
+
+    // propriedades e sinais que o kscreenlocker procura
+    property bool viewVisible: false
+    property bool suspendToRamSupported: false
+    property bool suspendToDiskSupported: false
+    signal suspendToDisk()
+    signal suspendToRam()
+    property string notification: ""
+
+    implicitWidth: 1920
+    implicitHeight: 1080
+
+    readonly property Item papel: typeof wallpaper !== "undefined" ? wallpaper : null
+    readonly property string nome: typeof kscreenlocker_userName !== "undefined" ? kscreenlocker_userName : ""
+    readonly property string foto: typeof kscreenlocker_userImage !== "undefined" ? kscreenlocker_userImage : ""
+
+    // ── interface: some depois de um tempo parada; volta com tecla, clique ou mouse
+    property bool digitando: false
+    property bool saindo: false
+    property string erro: ""
+
+    // véu do desenho: preto 10% no alto (some até 32%) e 16% embaixo (a partir de 72%)
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, .10) }
+            GradientStop { position: .32; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: .72; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, .16) }
+        }
+    }
+
+    Item {
+        id: ui
+        anchors.fill: parent
+        opacity: root.saindo ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+        // ── data e hora (vidro aceso)
+        FontMetrics { id: mHora; font: hora.font }
+        Vidro {
+            id: vidro
+            fundo: root.papel
+            visible: !!root.papel
+            x: 0; width: parent.width
+            y: 112 - 60; height: 300
+            Text {
+                id: data
+                y: 60
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: relogio.data
+                color: "white"
+                font { family: "Inter"; pixelSize: 32; weight: 600; letterSpacing: -.1 }
+                renderType: Text.QtRendering
+            }
+            Text {
+                id: hora
+                // line-height 1,05 do desenho: a linha tem 159,6 px e o texto fica centrado nela
+                y: 60 + (142 - 112) + (152 * 1.05 - (mHora.ascent + mHora.descent)) / 2
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: relogio.hora
+                color: "white"
+                font { family: "Inter Display"; pixelSize: 152; weight: 600; letterSpacing: -2; features: { "tnum": 1, "cv11": 1, "ss01": 1 } }
+                renderType: Text.QtRendering
+            }
+        }
+        // sem papel (não deveria acontecer): texto claro comum
+        Text {
+            visible: !root.papel
+            y: 142; width: parent.width; horizontalAlignment: Text.AlignHCenter
+            text: relogio.hora; color: Qt.rgba(1, 1, 1, .9)
+            font { family: "Inter Display"; pixelSize: 152; weight: 600; letterSpacing: -2 }
+        }
+
+        // ── aviso que chegou com a tela bloqueada
+        Aviso {
+            id: aviso
+            fundo: root.papel
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 372
+        }
+
+        // ── canto de cima: teclado, bateria e Wi-Fi
+        Row {
+            id: estado
+            anchors { right: parent.right; rightMargin: 18; top: parent.top; topMargin: 12 }
+            spacing: 18
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .12); shadowVerticalOffset: 1; shadowBlur: .25; blurMax: 4 }
+            Loader { source: "StatusTeclado.qml"; anchors.verticalCenter: parent.verticalCenter }
+            Loader { source: "StatusBateria.qml"; anchors.verticalCenter: parent.verticalCenter }
+            Loader { source: "StatusWifi.qml"; anchors.verticalCenter: parent.verticalCenter }
+        }
+
+        // ── pessoa: foto, nome e o pedido de senha
+        Item {
+            id: pessoa
+            width: parent.width
+            y: parent.height - 184
+            height: 140
+
+            Item {
+                id: fotoCaixa
+                width: 62; height: 62
+                anchors.horizontalCenter: parent.horizontalCenter
+                // box-shadow 0 2px 10px rgba(0,0,0,.18)
+                Rectangle { id: sombraFoto; anchors.fill: parent; radius: 31; color: "black"; visible: false }
+                MultiEffect {
+                    source: sombraFoto; anchors.fill: parent
+                    autoPaddingEnabled: true; blurEnabled: true; blur: 1; blurMax: 10; opacity: .18
+                    anchors.topMargin: 2; anchors.bottomMargin: -2
+                }
+                Rectangle {
+                    anchors.fill: parent; radius: 31
+                    gradient: Gradient {
+                        // 160deg: quase de cima para baixo
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0; color: "#A5F0B6" }
+                        GradientStop { position: 1; color: "#4CC970" }
+                    }
+                    rotation: -20
+                    visible: !fotoImagem.visible
+                }
+                Text {
+                    visible: !fotoImagem.visible
+                    anchors.centerIn: parent
+                    text: root.nome ? root.nome.charAt(0).toUpperCase() : ""
+                    color: "white"
+                    font { family: "Inter"; pixelSize: 27; weight: 700 }
+                    layer.enabled: true
+                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .12); shadowVerticalOffset: 1; shadowBlur: .25; blurMax: 4 }
+                }
+                Image {
+                    id: fotoImagem
+                    anchors.fill: parent
+                    source: root.foto ? (root.foto.indexOf("/") === 0 ? "file://" + root.foto : root.foto) : ""
+                    sourceSize: Qt.size(124, 124)
+                    fillMode: Image.PreserveAspectCrop
+                    visible: status === Image.Ready
+                    layer.enabled: true
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraFoto; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+                }
+                Rectangle { id: mascaraFoto; anchors.fill: parent; radius: 31; visible: false; layer.enabled: true }
+                Rectangle { anchors.fill: parent; radius: 31; color: "transparent"; border { width: .5; color: Qt.rgba(1, 1, 1, .35) } }
+            }
+            Text {
+                id: nomeTexto
+                y: 62 + 13
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: root.nome
+                color: Qt.rgba(1, 1, 1, .95)
+                font { family: "Inter"; pixelSize: 15; weight: 600 }
+                layer.enabled: true
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .18); shadowVerticalOffset: 1; shadowBlur: .4; blurMax: 6 }
+            }
+            // "Digite a senha" (luz somada ao fundo, como no desenho)
+            Somado {
+                id: dica
+                y: nomeTexto.y + 18.15 + 8 - 2
+                width: parent.width; height: 20
+                intensidade: .6
+                opacity: root.digitando ? 0 : 1
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                Text {
+                    y: 2
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.erro || "Digite a senha"
+                    color: "white"
+                    font { family: "Inter"; pixelSize: 12; weight: 600 }
+                }
+            }
+            // campo de senha (vidro): aparece no lugar da dica quando a pessoa começa a digitar
+            Fosco {
+                id: campo
+                fundo: root.papel
+                visible: !!root.papel && opacity > 0
+                opacity: root.digitando ? 1 : 0
+                scale: root.digitando ? 1 : .96
+                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: nomeTexto.y + 18.15 + 10
+                width: 200; height: 30
+                raio: 15
+                desfoque: 24; saturacao: 1.6
+                tinta: Qt.rgba(1, 1, 1, .22)
+                contorno: Qt.rgba(1, 1, 1, .35)
+                sombra: .10; sombraY: 4; sombraRaio: 14
+
+                Row {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 5
+                    Repeater {
+                        model: Math.min(senha.length, 20)
+                        Rectangle { width: 6; height: 6; radius: 3; color: Qt.rgba(1, 1, 1, .95) }
+                    }
+                }
+                Rectangle {
+                    id: seta
+                    width: 22; height: 22; radius: 11
+                    anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                    color: Qt.rgba(1, 1, 1, seta.apertada ? .38 : .28)
+                    property bool apertada: false
+                    Image {
+                        anchors.centerIn: parent
+                        source: "icones/seta.svg"
+                        sourceSize: Qt.size(12, 12)
+                        visible: !trabalhando.visible
+                    }
+                    // girando enquanto o sistema confere a senha (anel claro com um ponto que gira)
+                    Item {
+                        id: trabalhando
+                        visible: typeof authenticator !== "undefined" && authenticator.busy
+                        anchors.centerIn: parent
+                        width: 11; height: 11
+                        Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border { width: 1.5; color: Qt.rgba(1, 1, 1, .35) } }
+                        Rectangle { width: 3; height: 3; radius: 1.5; color: "white"; x: (parent.width - width) / 2; y: 0 }
+                        RotationAnimation on rotation { running: trabalhando.visible; from: 0; to: 360; duration: 800; loops: Animation.Infinite }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onPressed: seta.apertada = true
+                        onReleased: seta.apertada = false
+                        onClicked: root.entrar()
+                    }
+                }
+                // tremidinha de senha errada
+                SequentialAnimation {
+                    id: tremer
+                    NumberAnimation { target: campo; property: "anchors.horizontalCenterOffset"; to: -10; duration: 60; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: campo; property: "anchors.horizontalCenterOffset"; to: 9; duration: 80; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: campo; property: "anchors.horizontalCenterOffset"; to: -6; duration: 80; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: campo; property: "anchors.horizontalCenterOffset"; to: 3; duration: 70; easing.type: Easing.InOutQuad }
+                    NumberAnimation { target: campo; property: "anchors.horizontalCenterOffset"; to: 0; duration: 60; easing.type: Easing.OutQuad }
+                }
+            }
+        }
+    }
+
+    // ── entrada da senha (o campo visível só desenha as bolinhas)
+    TextInput {
+        id: senha
+        width: 0; height: 0
+        opacity: 0
+        focus: true
+        echoMode: TextInput.Password
+        enabled: typeof authenticator === "undefined" || !authenticator.busy
+        onTextChanged: { if (text.length > 0) { root.digitando = true; root.erro = "" } ociosa.restart() }
+        Keys.onReturnPressed: root.entrar()
+        Keys.onEnterPressed: root.entrar()
+        Keys.onEscapePressed: { senha.text = ""; root.digitando = false }
+        Keys.onPressed: (ev) => { root.digitando = true; ociosa.restart(); ev.accepted = false }
+    }
+    function entrar() {
+        if (typeof authenticator === "undefined" || senha.text.length === 0) return
+        authenticator.respond(senha.text)
+    }
+    Timer {
+        id: ociosa
+        interval: 10000
+        onTriggered: if (senha.text.length === 0) root.digitando = false
+    }
+    MouseArea {
+        id: ponteiro
+        anchors.fill: parent
+        z: -1
+        hoverEnabled: true
+        cursorShape: escondido ? Qt.BlankCursor : Qt.ArrowCursor
+        property bool escondido: true
+        onPositionChanged: { escondido = false; mexeu.restart() }
+        onPressed: { root.digitando = true; senha.forceActiveFocus(); ociosa.restart() }
+        Timer { id: mexeu; interval: 3000; onTriggered: ponteiro.escondido = true }
+    }
+
+    Connections {
+        target: typeof authenticator !== "undefined" ? authenticator : null
+        function onFailed(tipo) {
+            if (tipo !== 0) return      // falha do leitor de digital/cartão: não é a senha
+            senha.text = ""
+            root.erro = "Senha incorreta"
+            tremer.restart()
+            limparErro.restart()
+            recomecar.restart()
+        }
+        function onSucceeded() {
+            // some suave (200 ms) e só então solta: a área de trabalho aparece com o papel no mesmo ponto
+            root.saindo = true
+            sair.start()
+        }
+        function onPromptForSecretChanged() { senha.forceActiveFocus() }
+    }
+    Timer { id: limparErro; interval: 3000; onTriggered: root.erro = "" }
+    Timer { id: recomecar; interval: 3000; onTriggered: authenticator.startAuthenticating() }
+    Timer { id: sair; interval: 200; onTriggered: Qt.quit() }
+
+    // ── relógio (minuto certo, sem ficar acordando à toa)
+    QtObject {
+        id: relogio
+        property string hora: ""
+        property string data: ""
+        readonly property var dias: ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
+        readonly property var meses: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+        function atualizar() {
+            const d = new Date()
+            hora = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")
+            data = dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()]
+            tique.interval = Math.max(200, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 30)
+            tique.restart()
+        }
+    }
+    Timer { id: tique; onTriggered: relogio.atualizar() }
+
+    Component.onCompleted: {
+        relogio.atualizar()
+        senha.forceActiveFocus()
+        if (typeof authenticator !== "undefined") authenticator.startAuthenticating()
+    }
+}

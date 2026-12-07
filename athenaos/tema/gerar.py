@@ -185,6 +185,22 @@ for rot, chave, veu in PAPEIS:
     json.dump({"KPlugin": {"Id": "Athena" + chave.capitalize(), "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"}},
               open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
 
+# papel animado "Seda": vídeo de 30 s em loop perfeito (gerado por papeis/seda/ondas.py) + o primeiro quadro dele
+# (a imagem parada é exatamente o quadro em que o vídeo começa). Quem toca é o plugin org.athena.vivo.
+base = os.path.join(SHARE, "wallpapers", "AthenaSeda")
+for sub in ("contents/videos", "contents/images", "contents/images_dark"):
+    os.makedirs(os.path.join(base, sub), exist_ok=True)
+shutil.copy(os.path.join(AQUI, "papeis", "seda", "seda.mp4"), os.path.join(base, "contents/videos/seda.mp4"))
+poster = Image.open(os.path.join(AQUI, "papeis", "seda", "poster.png")).convert("RGB")
+poster.save(os.path.join(base, "contents/images/1920x1080.png"))
+poster.save(os.path.join(base, "contents/images_dark/1920x1080.png"))
+poster.resize((400, 225), Image.LANCZOS).save(os.path.join(base, "contents/screenshot.jpg"), quality=88)
+json.dump({"KPlugin": {"Id": "AthenaSeda", "Name": "Seda", "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"},
+           "X-Athena-Animado": True},
+          open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+# o plugin do papel animado (QML) e a tela de bloqueio do desenho 09 (vai dentro das duas aparências globais)
+shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "vivo"), os.path.join(SHARE, "plasma/wallpapers/org.athena.vivo"), dirs_exist_ok=True)
+
 # cores
 os.makedirs(os.path.join(SHARE, "color-schemes"), exist_ok=True)
 for f in os.listdir(os.path.join(AQUI, "cores")):
@@ -199,6 +215,7 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
               open(os.path.join(SHARE, "plasma/look-and-feel", pid, "metadata.json"), "w"), ensure_ascii=False, indent=1)
     os.makedirs(os.path.join(base, "layouts"), exist_ok=True)
     shutil.copy(os.path.join(AQUI, "..", "shell", "aparencia", "layout.js"), os.path.join(base, "layouts", "org.kde.plasma.desktop-layout.js"))
+    shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "tela"), os.path.join(base, "lockscreen"), dirs_exist_ok=True)
     open(os.path.join(base, "defaults"), "w").write(
         f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
         "[plasmarc][Theme]\nname=athena\n\n[ksplashrc][KSplash]\nEngine=none\nTheme=None\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"

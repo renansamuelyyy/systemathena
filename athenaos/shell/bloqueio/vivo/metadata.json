@@ -1,0 +1,10 @@
+{
+ "KPlugin": {
+  "Id": "org.athena.vivo",
+  "Name": "Papel de parede animado",
+  "Description": "Vídeo que anda na tela de bloqueio e para devagar na área de trabalho",
+  "Authors": [{"Name": "Athena OS"}],
+  "License": "GPL-2.0+"
+ },
+ "KPackageStructure": "Plasma/Wallpaper"
+}

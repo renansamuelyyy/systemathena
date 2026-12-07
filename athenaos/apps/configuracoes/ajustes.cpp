@@ -67,6 +67,12 @@ QString nomeDoPapel(const QString &pasta)
     return QFileInfo(pasta).fileName();
 }
 
+// papel animado: pacote de papel de parede com contents/videos/*.mp4 (tocado pelo plugin org.athena.vivo)
+bool papelAnimado(const QString &pasta)
+{
+    return !QDir(pasta + QStringLiteral("/contents/videos")).entryList({QStringLiteral("*.mp4"), QStringLiteral("*.webm"), QStringLiteral("*.mkv")}, QDir::Files).isEmpty();
+}
+
 QString miniaturaDoPapel(const QString &pasta)
 {
     for (const char *n : {"contents/screenshot.jpg", "contents/screenshot.png"})
@@ -210,6 +216,8 @@ void Ajustes::lerPapeis()
         const int fill = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("FillMode", 2);
         m_ajuste = qMax(0, QList<int>{2, 1, 0, 6, 3}.indexOf(fill));
         QString img = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image", QString());
+        if (plugin == QLatin1String("org.athena.vivo"))
+            img = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("Pacote", QStringLiteral("/usr/share/wallpapers/AthenaSeda"));
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         while (img.endsWith(QLatin1Char('/'))) img.chop(1);
         // a imagem dentro de um pacote de papel de parede vale pelo pacote (é assim que a lista guarda)
@@ -238,6 +246,7 @@ void Ajustes::lerPapeis()
                 const QString clara = ic.hasNext() ? ic.next() : mini;
                 p[QStringLiteral("grande")] = QUrl::fromLocalFile(clara);
                 p[QStringLiteral("grandeEscura")] = QUrl::fromLocalFile(ie.hasNext() ? ie.next() : clara);
+                p[QStringLiteral("animado")] = papelAnimado(fi.absoluteFilePath());
             } else {
                 if (!QStringList{QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"), QStringLiteral("webp")}.contains(fi.suffix().toLower())) continue;
                 p[QStringLiteral("nome")] = fi.completeBaseName();
@@ -253,7 +262,8 @@ void Ajustes::lerPapeis()
     }
     // ordem do desenho; da Athena primeiro, depois as fotos que a pessoa adicionou (papéis de outros pacotes ficam fora)
     static const QStringList ordem = {QStringLiteral("AthenaFloresta"), QStringLiteral("AthenaAurora"), QStringLiteral("AthenaEstrelas"),
-                                      QStringLiteral("AthenaPassaros"), QStringLiteral("AthenaPoste"), QStringLiteral("AthenaMontanhas"), QStringLiteral("AthenaLamina")};
+                                      QStringLiteral("AthenaPassaros"), QStringLiteral("AthenaPoste"), QStringLiteral("AthenaMontanhas"), QStringLiteral("AthenaLamina"),
+                                      QStringLiteral("AthenaSeda")};
     std::stable_sort(athena.begin(), athena.end(), [](const QVariant &a, const QVariant &b) {
         auto pos = [](const QVariant &v) { const int i = ordem.indexOf(QFileInfo(v.toMap().value(QStringLiteral("caminho")).toString()).fileName()); return i < 0 ? 999 : i; };
         return pos(a) < pos(b);
@@ -272,6 +282,14 @@ void Ajustes::definirPapel(const QString &caminho)
     m_papel = caminho;
     m_cadaHora = false;
     Q_EMIT papelMudou();
+    if (papelAnimado(caminho)) {
+        // papel animado: o plugin da Athena na área de trabalho (parado) e na tela de bloqueio (andando)
+        QString js = QStringLiteral("var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; d.wallpaperPlugin = 'org.athena.vivo'; "
+                                    "d.currentConfigGroup = ['Wallpaper', 'org.athena.vivo', 'General']; d.writeConfig('Pacote', %1); }");
+        scriptPlasma(js.arg(QString::fromUtf8(QJsonDocument(QJsonArray{caminho}).toJson(QJsonDocument::Compact)).mid(1).chopped(1)));
+        if (papelBloqueio()) papelNoBloqueio();
+        return;
+    }
     rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this](int, const QByteArray &) {
         if (papelBloqueio()) papelNoBloqueio();
         if (m_ajuste != 0) definirAjustePapel(m_ajuste);      // o aplicador volta para "preencher"
@@ -308,6 +326,12 @@ void Ajustes::papelNoBloqueio()
     if (m_papel.isEmpty()) return;
     auto cfg = KSharedConfig::openConfig(QStringLiteral("kscreenlockerrc"));
     KConfigGroup g = cfg->group(QStringLiteral("Greeter"));
+    if (papelAnimado(m_papel)) {
+        g.writeEntry("WallpaperPlugin", QStringLiteral("org.athena.vivo"));
+        g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.athena.vivo")).group(QStringLiteral("General")).writeEntry("Pacote", m_papel);
+        cfg->sync();
+        return;
+    }
     g.writeEntry("WallpaperPlugin", QStringLiteral("org.kde.image"));
     KConfigGroup gi = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General"));
     const QString url = QUrl::fromLocalFile(m_papel).toString() + (QFileInfo(m_papel).isDir() ? QStringLiteral("/") : QString());

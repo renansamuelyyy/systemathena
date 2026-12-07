@@ -70,7 +70,9 @@ Column {
                 }
                 Texto {
                     topPadding: 2
-                    text: Ajustes.papelCadaHora ? "Troca sozinho a cada hora" : (pag.atual && pag.atual.daAthena ? "Papel de parede atual · claro e escuro" : "Papel de parede atual")
+                    text: Ajustes.papelCadaHora ? "Troca sozinho a cada hora"
+                          : (pag.atual && pag.atual.animado ? "Animado · anda na tela de bloqueio e para devagar ao entrar"
+                          : (pag.atual && pag.atual.daAthena ? "Papel de parede atual · claro e escuro" : "Papel de parede atual"))
                     tamanho: 12.5
                     cor: Tema.tx2
                 }
@@ -155,6 +157,21 @@ Column {
                     fonte: cel.modelData.miniatura
                     escolhida: cel.sel
                     onClicada: Ajustes.definirPapel(cel.modelData.caminho)
+                    // papel animado: selo "▶ Animado" no canto (anda na tela de bloqueio)
+                    Rectangle {
+                        visible: !!cel.modelData.animado
+                        x: 8; y: parent.height - height - 8
+                        height: 18; radius: 9
+                        width: selo.implicitWidth + 18
+                        color: Qt.rgba(0, 0, 0, .38)
+                        Row {
+                            id: selo
+                            anchors.centerIn: parent
+                            spacing: 4
+                            Text { text: "\u25B6"; color: "white"; font { pixelSize: 7.5 } anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "Animado"; color: "white"; font { family: Tema.fonte; pixelSize: 10.5; weight: 600 } anchors.verticalCenter: parent.verticalCenter }
+                        }
+                    }
                 }
                 Texto {
                     leftPadding: 2
