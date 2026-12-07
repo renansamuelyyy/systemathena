@@ -53,7 +53,7 @@ Item {
             fundo: root.papel
             visible: !!root.papel
             x: 0; width: parent.width
-            y: 112 - 60; height: 300
+            y: 108 - 60; height: 330
             Text {
                 renderType: Text.CurveRendering
                 id: data
@@ -62,18 +62,18 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: relogio.data
                 color: "white"
-                font { family: "Inter"; pixelSize: 32; weight: 600; letterSpacing: -.1 }
+                font { family: "Albert Sans"; pixelSize: 32; weight: 600; letterSpacing: -.2 }
             }
             Text {
                 renderType: Text.CurveRendering
                 id: hora
-                // line-height 1,05 do desenho: a linha tem 159,6 px e o texto fica centrado nela
-                y: 60 + (142 - 112) + (152 * 1.05 - (mHora.ascent + mHora.descent)) / 2
+                // desenho "Ref C": topo 136 px, line-height 1,05 (a linha tem 186,9 px e o texto fica centrado nela)
+                y: 60 + (136 - 108) + (178 * 1.05 - (mHora.ascent + mHora.descent)) / 2
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: relogio.hora
                 color: "white"
-                font { family: "Inter Display"; pixelSize: 152; weight: 600; letterSpacing: -2; features: { "tnum": 1, "cv11": 1, "ss01": 1 } }
+                font { family: "Albert Sans"; pixelSize: 178; weight: 700; letterSpacing: -4; features: { "tnum": 1 } }
             }
         }
         // sem papel (não deveria acontecer): texto claro comum
@@ -82,7 +82,7 @@ Item {
             visible: !root.papel
             y: 142; width: parent.width; horizontalAlignment: Text.AlignHCenter
             text: relogio.hora; color: Qt.rgba(1, 1, 1, .9)
-            font { family: "Inter Display"; pixelSize: 152; weight: 600; letterSpacing: -2 }
+            font { family: "Albert Sans"; pixelSize: 178; weight: 700; letterSpacing: -4 }
         }
 
         // ── aviso que chegou com a tela bloqueada
@@ -330,7 +330,7 @@ Item {
         id: relogio
         property string hora: ""
         property string data: ""
-        readonly property var dias: ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
+        readonly property var dias: ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"]
         readonly property var meses: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
         function atualizar() {
             const d = new Date()

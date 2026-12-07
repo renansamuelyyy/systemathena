@@ -203,6 +203,9 @@ shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "vivo"), os.path.j
 # (a tela de bloqueio entra no pacote da shell do Plasma pelo athena-bloqueio, na montagem e depois de cada apt)
 shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "tela"), os.path.join(SHARE, "athena/bloqueio/tela"), dirs_exist_ok=True)
 
+# fontes que o Debian não traz: Albert Sans (relógio da tela de bloqueio), licença OFL
+shutil.copytree(os.path.join(AQUI, "fontes", "albert-sans"), os.path.join(SHARE, "fonts/truetype/albert-sans"), dirs_exist_ok=True)
+
 # cores
 os.makedirs(os.path.join(SHARE, "color-schemes"), exist_ok=True)
 for f in os.listdir(os.path.join(AQUI, "cores")):
