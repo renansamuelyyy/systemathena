@@ -10,13 +10,16 @@ import org.kde.plasma.plasma5support as P5Support
 Item {
     id: m
     anchors.fill: parent
-    visible: false
     z: 100000
+    property bool visivel: false
 
     property var modelo: null       // FolderModel da área de trabalho
     property var posicionador: null // Positioner (organizar e selecionar tudo)
     property Item papel: null       // papel de parede (para o vidro)
     property int contagem: 0
+    property Item vista: null       // FolderView (para saber se o clique foi num ícone)
+    property Item aplicativos: null // AppletsLayout (para saber se o clique foi num widget)
+    property Item camadaPastas: null
 
     readonly property bool esc: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
@@ -37,14 +40,44 @@ Item {
         subAberto = false
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
         caixa.y = Math.max(8, Math.min(y + 5, height - caixa.height - 8))
-        visible = true
+        visivel = true
         forceActiveFocus()
     }
-    function fechar() { visible = false; subAberto = false }
+    function fechar() { visivel = false; subAberto = false }
+
+    // o clique direito no fundo vazio é nosso; em cima de um ícone ou de um widget, segue para o menu dele
+    function fundoVazio(x, y) {
+        if (aplicativos && aplicativos.editMode) return false
+        if (aplicativos) {
+            var p = captador.mapToItem(aplicativos, x, y)
+            var c = aplicativos.childAt(p.x, p.y)
+            if (c && c !== camadaPastas && c.applet !== undefined && c.applet !== null) return false
+        }
+        if (vista && vista.view) {
+            var g = vista.view
+            var q = captador.mapToItem(g.contentItem, x, y)
+            var it = g.itemAt(q.x, q.y)
+            if (it && !it.blank) return false
+            if (vista.hoveredItem && !vista.hoveredItem.blank) return false
+        }
+        return true
+    }
+    MouseArea {
+        id: captador
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        enabled: !m.visivel
+        onPressed: (mouse) => {
+            if (!m.fundoVazio(mouse.x, mouse.y)) { mouse.accepted = false; return }
+            console.warn("athena-menu: direito no fundo", mouse.x, mouse.y)
+            if (m.modelo) m.modelo.clearSelection()
+            m.abrir(mouse.x, mouse.y)
+        }
+    }
     Keys.onEscapePressed: fechar()
 
     // clique fora fecha
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
+    MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
 
     component Vidro: Item {
         id: v
@@ -138,6 +171,7 @@ Item {
     // ── menu principal
     Item {
         id: caixa
+        visible: m.visivel
         width: 268
         height: col.implicitHeight + 12
         Vidro { anchors.fill: parent }
@@ -179,7 +213,7 @@ Item {
     // ── submenu "Organizar por" (272 px à direita e 163 px abaixo do topo do menu, como no desenho)
     Item {
         id: sub
-        visible: m.subAberto
+        visible: m.visivel && m.subAberto
         width: 210
         height: subCol.implicitHeight + 12
         x: caixa.x + 272 + width > m.width - 8 ? caixa.x - width - 4 : caixa.x + 272
