@@ -79,9 +79,9 @@ Column {
     }
 
     // ─── a rede conectada
-    Titulo { text: "Conectado"; visible: pag.ligado && estado.wifiSSID !== "" }
+    Titulo { text: "Conectado"; visible: pag.temWifi && pag.ligado && estado.wifiSSID !== "" }
     Cartao {
-        visible: pag.ligado && estado.wifiSSID !== ""
+        visible: pag.temWifi && pag.ligado && estado.wifiSSID !== ""
         Repeater {
             id: conectadas
             model: redes
@@ -126,11 +126,11 @@ Column {
 
     // ─── outras redes
     Titulo {
-        visible: pag.ligado
+        visible: pag.temWifi && pag.ligado
         text: nm.scanning ? "Redes por perto · procurando…" : "Redes por perto"
     }
     Cartao {
-        visible: pag.ligado
+        visible: pag.temWifi && pag.ligado
         Linha {
             visible: outras.visiveis === 0
             titulo: nm.scanning ? "Procurando redes…" : "Nenhuma rede encontrada"

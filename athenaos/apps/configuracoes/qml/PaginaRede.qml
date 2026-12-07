@@ -17,13 +17,17 @@ Column {
     property string erro: ""
     property string aberta: ""
 
+    // o NetworkManager dá nome em inglês às conexões que cria sozinho ("Wired connection 1")
+    function nome(n) {
+        return String(n || "").replace(/Wired connection (\d+)/g, (m, k) => k === "1" ? "Conexão por cabo" : "Conexão por cabo " + k)
+    }
     // NetworkManager::Connectivity: 0 desconhecido, 1 nenhuma, 2 portal, 3 limitada, 4 completa
     readonly property var situacao: {
         const c = Number(estado.connectivity)
         if (!ligadas.networkingEnabled) return { t: "Rede desligada", s: "Nenhuma conexão é usada enquanto a rede estiver desligada", cor: "#8E8E93" }
-        if (c === 4) return { t: "Conectado à internet", s: estado.activeConnections.replace(/\n/g, " · "), cor: "#30D158" }
+        if (c === 4) return { t: "Conectado à internet", s: pag.nome(estado.activeConnections).replace(/\n/g, " · "), cor: "#30D158" }
         if (c === 2) return { t: "Precisa entrar na página da rede", s: "Abra o navegador para aceitar os termos ou fazer login", cor: "#FF9F0A" }
-        if (c === 3) return { t: "Conectado, mas sem internet", s: estado.activeConnections.replace(/\n/g, " · "), cor: "#FF9F0A" }
+        if (c === 3) return { t: "Conectado, mas sem internet", s: pag.nome(estado.activeConnections).replace(/\n/g, " · "), cor: "#FF9F0A" }
         return { t: "Sem conexão", s: "Ligue o cabo ou escolha uma rede em Wi-Fi", cor: "#FF3B30" }
     }
 
@@ -38,7 +42,7 @@ Column {
         readonly property bool indo: model.ConnectionState === PlasmaNM.Enums.Activating
         readonly property bool semCabo: model.ItemType === 0 && tipo === PlasmaNM.Enums.Wired    // conexão indisponível
         Linha {
-            titulo: c.model.Name
+            titulo: pag.nome(c.model.Name)
             sub: c.ativa ? "Conectado" : c.indo ? "Conectando…" : c.semCabo ? "Cabo desligado" : "Desconectado"
             ultima: pag.aberta !== c.model.ItemUniqueName
             Botao {
