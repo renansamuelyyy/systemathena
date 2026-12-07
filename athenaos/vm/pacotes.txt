@@ -8,7 +8,7 @@ kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze breeze-cursor-th
 # doca e barra (camada do Wayland, efeitos do QtQuick, formas)
 kscreen liblayershellqtinterface6
 # Central: rede, som, bluetooth, brilho/energia, captura de tela
-plasma-nm plasma-pa bluedevil bluez powerdevil kde-spectacle qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
+plasma-nm plasma-pa bluedevil bluez powerdevil power-profiles-daemon kde-spectacle qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
 # apps do sistema para medir
 konsole systemsettings
 # miniaturas de fotos e vídeos no Arquivos

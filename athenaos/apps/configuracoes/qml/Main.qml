@@ -20,12 +20,12 @@ Window {
     // páginas na ordem e nos grupos do desenho. "pagina" = página da Athena pronta; "kcm" = por enquanto abre
     // o módulo do KDE (Configurações avançadas) até a página da Athena ficar pronta
     readonly property var grupos: [
-        [{ id: "wifi", nome: "Wi-Fi", icone: "lat-wifi", cor: "#0A84FF", kcm: "kcm_networkmanagement", chaves: "internet rede sem fio senha" },
-         { id: "rede", nome: "Rede", icone: "lat-rede", cor: "#0A84FF", kcm: "kcm_networkmanagement", chaves: "cabo ethernet vpn proxy internet" },
-         { id: "bluetooth", nome: "Bluetooth", icone: "lat-bt", cor: "#0A84FF", kcm: "kcm_bluetooth", chaves: "fone mouse teclado sem fio" }],
+        [{ id: "wifi", nome: "Wi-Fi", icone: "lat-wifi", cor: "#0A84FF", pagina: "PaginaWifi.qml", kcm: "kcm_networkmanagement", chaves: "internet rede sem fio senha modo avião" },
+         { id: "rede", nome: "Rede", icone: "lat-rede", cor: "#0A84FF", pagina: "PaginaRede.qml", kcm: "kcm_networkmanagement", chaves: "cabo ethernet vpn proxy internet" },
+         { id: "bluetooth", nome: "Bluetooth", icone: "lat-bt", cor: "#0A84FF", pagina: "PaginaBluetooth.qml", kcm: "kcm_bluetooth", chaves: "fone mouse teclado sem fio parear" }],
         [{ id: "telas", nome: "Telas", icone: "lat-mesa", cor: "#0A84FF", pagina: "PaginaTelas.qml", chaves: "monitor resolução escala luz noturna orientação hz" },
          { id: "som", nome: "Som", icone: "lat-som", cor: "#FF2D55", pagina: "PaginaSom.qml", chaves: "volume alto-falante fone microfone saída entrada" },
-         { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", kcm: "kcm_powerdevilprofilesconfig", chaves: "bateria suspender economia tela desligar" },
+         { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", pagina: "PaginaEnergia.qml", kcm: "kcm_powerdevilprofilesconfig", chaves: "bateria suspender economia tela desligar tampa desempenho" },
          { id: "multitarefa", nome: "Multitarefa", icone: "lat-multi", cor: "#5E5CE6", pagina: "PaginaMultitarefa.qml", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
          { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano" },
          { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
@@ -179,10 +179,13 @@ Window {
                     x: 40
                     y: 6
                     width: rolagem.width - 80
-                    source: jan.pagina ? (jan.pagina.pagina || "PaginaKde.qml") : ""
+                    // página da Athena; se um módulo do sistema que ela usa faltar, abre a do KDE (nunca fica em branco)
+                    property bool falhou: false
+                    source: jan.pagina ? (!falhou && jan.pagina.pagina ? jan.pagina.pagina : "PaginaKde.qml") : ""
+                    onStatusChanged: if (status === Loader.Error && !falhou) { console.warn("athena-configuracoes: página", source, "não carregou"); falhou = true }
                     onLoaded: if (item && item.hasOwnProperty("info")) item.info = jan.pagina
                     onSourceChanged: { rolagem.contentY = 0; entrada.restart() }
-                    Connections { target: jan; function onPaginaChanged() { if (carregador.item && carregador.item.hasOwnProperty("info")) carregador.item.info = jan.pagina } }
+                    Connections { target: jan; function onPaginaChanged() { carregador.falhou = false; if (carregador.item && carregador.item.hasOwnProperty("info")) carregador.item.info = jan.pagina } }
                     NumberAnimation { id: entrada; target: carregador; property: "opacity"; from: 0; to: 1; duration: Tema.duracao; easing.type: Easing.OutCubic }
                 }
 

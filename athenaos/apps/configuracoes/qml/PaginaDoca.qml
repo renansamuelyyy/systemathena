@@ -28,4 +28,20 @@ Column {
         tamanho: 11.5
         cor: Tema.tx2
     }
+
+    Titulo { text: "Área de trabalho" }
+    Cartao {
+        Linha {
+            titulo: "Widgets"
+            sub: "Mover, mudar o tamanho ou tirar os widgets. Também abre com Shift + botão direito na área de trabalho."
+            Botao { texto: "Editar"; onClicado: Ajustes.editarAreaDeTrabalho(false) }
+        }
+        Linha {
+            titulo: "Adicionar widgets"
+            sub: "Relógio, calendário, notas, monitor do sistema e outros"
+            ultima: true
+            Botao { texto: "Adicionar…"; onClicado: Ajustes.editarAreaDeTrabalho(true) }
+        }
+    }
+    Item { width: 1; height: 22 }
 }

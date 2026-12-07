@@ -81,7 +81,8 @@ Item {
         acceptedButtons: Qt.RightButton
         enabled: !m.visivel
         onPressed: (mouse) => {
-            if (!m.fundoVazio(mouse.x, mouse.y)) { mouse.accepted = false; return }
+            // Shift ou Ctrl + botão direito: o menu completo do Plasma (modo de edição, adicionar widgets…)
+            if ((mouse.modifiers & (Qt.ShiftModifier | Qt.ControlModifier)) || !m.fundoVazio(mouse.x, mouse.y)) { mouse.accepted = false; return }
             if (m.modelo) m.modelo.clearSelection()
             m.abrir(mouse.x, mouse.y)
         }

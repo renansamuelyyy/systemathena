@@ -11,7 +11,7 @@ find_package(KF6WindowSystem REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h janela.cpp janela.h)
+qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h janela.cpp janela.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
@@ -24,30 +24,7 @@ file(GLOB ICONES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} icones/*.svg)
 qt_add_qml_module(athena-configuracoes
     URI Athena.Configuracoes
     VERSION 1.0
-    QML_FILES
-        qml/Main.qml
-        qml/Tema.qml
-        qml/Lateral.qml
-        qml/ItemLateral.qml
-        qml/Simbolo.qml
-        qml/Cartao.qml
-        qml/Linha.qml
-        qml/Titulo.qml
-        qml/Chave.qml
-        qml/Segmentos.qml
-        qml/Botao.qml
-        qml/Deslizante.qml
-        qml/Escolha.qml
-        qml/PaginaAparencia.qml
-        qml/PaginaDoca.qml
-        qml/PaginaMultitarefa.qml
-        qml/PaginaTelas.qml
-        qml/PaginaSom.qml
-        qml/IconesDosApps.qml
-        qml/Miniatura.qml
-        qml/PaginaPapel.qml
-        qml/PaginaKde.qml
-        qml/Texto.qml
+    QML_FILES ${ARQUIVOS_QML}
     RESOURCES ${ICONES}
 )
 

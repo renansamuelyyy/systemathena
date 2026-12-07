@@ -687,6 +687,18 @@ bool Ajustes::kcmExiste(const QString &kcm) const
     return false;
 }
 
+void Ajustes::editarAreaDeTrabalho(bool adicionarWidgets)
+{
+    const QString svc = QStringLiteral("org.kde.plasmashell"), obj = QStringLiteral("/PlasmaShell");
+    if (adicionarWidgets) {
+        QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(svc, obj, QStringLiteral("org.kde.PlasmaShell"), QStringLiteral("toggleWidgetExplorer")));
+        return;
+    }
+    auto m = QDBusMessage::createMethodCall(svc, obj, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"));
+    m << QStringLiteral("org.kde.PlasmaShell") << QStringLiteral("editMode") << QVariant::fromValue(QDBusVariant(true));
+    QDBusConnection::sessionBus().asyncCall(m);
+}
+
 void Ajustes::abrirKcm(const QString &kcm)
 {
     QProcess::startDetached(QStringLiteral("systemsettings"), kcm.isEmpty() ? QStringList() : QStringList{kcm});

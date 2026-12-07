@@ -91,7 +91,7 @@ teste_config(){
 cfg_ler inicio
 diz "ATHENA_PAPEL_CFG $(grep -a -A0 '^Image=\|^\[Containments\]\[[0-9]*\]\[Wallpaper\]\|^plugin=\|^wallpaperplugin=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tr '\n' ' ' | cut -c1-900)"
 diz "ATHENA_AREAS_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -ai "athena_areas\|areas/contents\|org.kde.kwin.*qml\|Workspace" | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
-for p in aparencia papel doca multitarefa telas som wifi; do cfg_abrir "$p"; foto "50-config-$p" 2; done
+for p in aparencia papel doca multitarefa telas som wifi rede bluetooth energia; do cfg_abrir "$p"; foto "50-config-$p" 2; done
 # Aparência: clica em "Escuro" e na cor roxa
 cfg_abrir aparencia
 toque 601 $((CX + 661)) $((CY + 170)) 5
@@ -99,7 +99,7 @@ toque 602 $((CX + 556)) $((CY + 333)) 4
 diz "ATHENA_CONFIG_DESTAQUE athenarc=$(kreadconfig6 --file athenarc --group Aparencia --key Destaque) kdeglobals=$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"
 foto 51-config-escuro-roxo 2
 cfg_ler depois_escuro_roxo
-for p in papel doca multitarefa telas som; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
+for p in papel doca multitarefa telas som wifi rede bluetooth energia; do cfg_abrir "$p"; foto "52-config-escuro-$p" 2; done
 # Doca: abre o Fotos, escolhe a versão "Vitral" e desliga os ícones animados
 cfg_abrir doca
 toque 603 $((CX + 661)) $((CY + 330)) 2

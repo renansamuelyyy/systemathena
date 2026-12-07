@@ -12,6 +12,7 @@
 #include <QQuickWindow>
 
 #include "ajustes.h"
+#include "energia.h"
 #include "janela.h"
 
 // ícones do tema pelo nome (image://icone/<nome>), pedidos no tamanho em que aparecem
@@ -81,6 +82,8 @@ int main(int argc, char *argv[])
     engine.addImageProvider(QStringLiteral("icone"), new IconeDoTema);
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado);
     engine.rootContext()->setContextProperty(QStringLiteral("Ajustes"), &ajustes);
+    Energia energia;
+    engine.rootContext()->setContextProperty(QStringLiteral("Energia"), &energia);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

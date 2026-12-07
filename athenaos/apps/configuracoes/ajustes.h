@@ -87,6 +87,8 @@ public:
     Q_INVOKABLE void definirDinamicas(bool sim);
     Q_INVOKABLE bool kcmExiste(const QString &kcm) const;
     Q_INVOKABLE void abrirKcm(const QString &kcm);
+    // área de trabalho: entrar no modo de edição (mover/apagar widgets) ou abrir a lista para adicionar
+    Q_INVOKABLE void editarAreaDeTrabalho(bool adicionarWidgets);
 
     Q_INVOKABLE void definirIconesAnimados(bool sim);
     Q_INVOKABLE void definirIconeApp(const QString &app, const QString &arquivo);   // "" = o do tema
