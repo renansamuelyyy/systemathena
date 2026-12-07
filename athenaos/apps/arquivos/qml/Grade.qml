@@ -25,7 +25,6 @@ GridView {
     clip: true
     reuseItems: true
     cacheBuffer: 600
-    currentIndex: pasta ? pasta.atual : -1
     highlightFollowsCurrentItem: false
     keyNavigationEnabled: false
 

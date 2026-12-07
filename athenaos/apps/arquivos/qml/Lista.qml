@@ -21,7 +21,6 @@ ListView {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     topMargin: 6; bottomMargin: 10
-    currentIndex: pasta ? pasta.atual : -1
     highlightFollowsCurrentItem: false
     keyNavigationEnabled: false
     reuseItems: true

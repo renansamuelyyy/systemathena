@@ -66,7 +66,7 @@ Item {
                     height: modelData.separador ? 10.5 : 30
                     implicitWidth: modelData.separador ? 0 : texto.implicitWidth + 35 + (modelData.sub ? 34 : 16)
                     readonly property bool apagado: !!modelData.apagado
-                    readonly property bool aceso: !modelData.separador && !apagado && (ma.containsMouse || (modelData.sub && m.subItens === modelData.sub))
+                    readonly property bool aceso: !modelData.separador && !apagado && (ma.containsMouse || (!!modelData.sub && m.subItens === modelData.sub))
                     readonly property color cor: aceso ? "#FFFFFF" : Tema.tx
 
                     Rectangle {
