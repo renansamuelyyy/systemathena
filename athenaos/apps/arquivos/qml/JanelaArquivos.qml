@@ -87,7 +87,6 @@ Window {
 
     function renomear(i, novo) {
         const it = pasta.item(i)
-        console.warn("athena-arquivos: renomear", i, novo, it.nome)
         vista.editando = -1
         if (it.url && novo !== it.nome) Sistema.renomear(it.url, novo)
         vista.forceActiveFocus()
@@ -105,7 +104,6 @@ Window {
         function onCriado(u) {     // pasta nova: escolhida e já com o nome para editar
             jan.aSelecionar = []
             pasta.selecionarUrls([u])
-            console.warn("athena-arquivos: criado", u, pasta.selecionados, pasta.atual)
             if (pasta.selecionados === 1) { vista.mostrar(pasta.atual); vista.editando = pasta.atual }
             else jan.novaPendente = u
         }

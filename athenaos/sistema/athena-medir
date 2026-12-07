@@ -171,9 +171,10 @@ teste_arquivos(){
   tecla 807 ret 2
   ls "$DOCS" | tr '\n' '|' | sed 's/^/ATHENA_ARQUIVOS_DOCS /' | while read -r l; do diz "$l"; done
   # lixeira (Delete) e desfazer (Ctrl+Z)
-  tecla 808 delete 2
-  diz "ATHENA_ARQUIVOS_LIXEIRA $(ls ~/.local/share/Trash/files 2>/dev/null | tr '\n' '|')"
-  tecla 809 ctrl-z 3
+  tecla 808 delete 5
+  diz "ATHENA_ARQUIVOS_LIXEIRA $(ls -A ~/.local/share/Trash/files 2>/dev/null | tr '\n' '|') / $(ls "$DOCS" | tr '\n' '|')"
+  foto 29g-claro-arquivos-depois-da-lixeira 1
+  tecla 809 ctrl-z 5
   diz "ATHENA_ARQUIVOS_DESFEITO $(ls "$DOCS" | tr '\n' '|')"
   # lista (Ctrl+2) e volta à grade
   tecla 810 ctrl-2 2
