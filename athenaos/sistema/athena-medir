@@ -142,7 +142,7 @@ teste_menu_area(){
     tecla 703 esc 1; diz "ATHENA_TOQUE 704 1300 700"; sleep 1
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
-  diz "ATHENA_MENU_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -i 'MenuAthena\|FolderView\|desktopcontainment\|menuAthena' | tail -15 | head -c 2500 | tr '\n' ' ')"
+  diz "ATHENA_MENU_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -i 'athena-menu\|MenuAthena\|ui/FolderView' | tail -15 | head -c 2500 | tr '\n' ' ')"
   diz "ATHENA_MENU_QML $(sed -n 300,345p /usr/share/plasma/plasmoids/org.kde.desktopcontainment/contents/ui/FolderView.qml | tr -s ' ' | tr '\n' '|' | head -c 2500)"
   diz "ATHENA_MENU_ACOES $(grep -A3 'ActionPlugins' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tr '\n' ' ' | head -c 600)"
 }

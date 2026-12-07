@@ -32,6 +32,7 @@ Item {
     function executar(cmd) { rodar.connectSource(cmd) }
 
     function abrir(x, y) {
+        console.log("athena-menu: abrir", x, y, width, height, papel)
         if (modelo) modelo.updateActions()
         subAberto = false
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
