@@ -33,7 +33,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
                 Text { text: "Athena OS"; font { family: Tema.fonte; pixelSize: 22; weight: 700 } color: Tema.tx }
-                Texto { text: pag.sobre.sistema || ""; tamanho: 12.5; cor: Tema.tx2 }
+                Texto { text: String(pag.sobre.sistema || "").replace(/^Athena OS\s*/, "Versão "); tamanho: 12.5; cor: Tema.tx2 }
             }
         }
     }

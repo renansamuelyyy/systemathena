@@ -131,6 +131,8 @@ for d in "$R/etc/skel/.config/autostart" "$H/.config/autostart"; do
   mkdir -p "$d"
   [ -f "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" ] && { cp "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" "$d/"; printf 'Hidden=true\n' >> "$d/org.kde.kdeconnect.daemon.desktop"; }
 done
+# nome do sistema (a base continua sendo o Debian: ID=debian fica, para os pacotes)
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS 1.0 (base Debian 13)"/' "$R/usr/lib/os-release" 2>/dev/null || true
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
 printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\n' > "$R/etc/systemd/journald.conf.d/athena.conf"
