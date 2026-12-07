@@ -409,7 +409,7 @@ Window {
                                 color: ativo ? Tema.segAtivo : "transparent"
                                 // sombra 0 1px 2px rgba(0,0,0,.12)
                                 Rectangle { visible: parent.ativo; z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 7; color: Qt.rgba(0, 0, 0, .12) }
-                                Rectangle { visible: parent.ativo; z: -1; x: 3; y: parent.height + 1; width: parent.width - 6; height: 1; color: Qt.rgba(0, 0, 0, .055) }
+                                Rectangle { visible: parent.ativo; z: -1; x: 3; y: parent.height + 1; width: parent.width - 6; height: 1; color: Qt.rgba(0, 0, 0, .03) }
                                 Simbolo { x: Math.round((parent.width - 15) / 2); y: Math.ceil((parent.height - 15) / 2); nome: modelData.i; tamanho: 15; cor: parent.ativo ? Tema.tx : Tema.tx2 }
                                 MouseArea { anchors.fill: parent; onClicked: jan.modo = modelData.m }
                             }
