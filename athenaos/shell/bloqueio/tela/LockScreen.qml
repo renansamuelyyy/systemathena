@@ -318,8 +318,9 @@ Item {
         readonly property var meses: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
         function atualizar() {
             const d = new Date()
-            hora = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")
-            data = dias[d.getDay()] + ", " + d.getDate() + " de " + meses[d.getMonth()]
+            // (relogio.: "hora" e "data" sozinhos seriam os textos da tela, que têm esses ids)
+            relogio.hora = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0")
+            relogio.data = relogio.dias[d.getDay()] + ", " + d.getDate() + " de " + relogio.meses[d.getMonth()]
             tique.interval = Math.max(200, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 30)
             tique.restart()
         }
