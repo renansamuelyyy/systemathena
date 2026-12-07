@@ -18,7 +18,7 @@ Item {
     Rectangle {
         id: fundo
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(128, Math.ceil(txt.contentWidth / 2) + 14)
+        width: Math.min(128, Math.round(txt.contentWidth / 2 + 14))
         height: Math.round(txt.lineCount * r.alturaLinha + 2)
         radius: 6
         color: r.escolhido ? Tema.destaque : "transparent"

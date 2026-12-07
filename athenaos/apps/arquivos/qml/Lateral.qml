@@ -15,7 +15,7 @@ Rectangle {
     color: Tema.lateral
 
     readonly property var lug: Sistema.lugares
-    readonly property real alturaTitulo: 14 + 11 * 1.21 + 4      // line-height "normal" da Inter = 1,21
+    readonly property real alturaTitulo: 32      // 14 + linha da Inter de 11 px (14, medido no desenho) + 4
     readonly property var linhas: {
         const r = []
         let y = 52
@@ -76,7 +76,7 @@ Rectangle {
                 // título de seção
                 Text {
                     visible: d.titulo
-                    x: 10; y: 14
+                    x: 10; y: 15   // 14 do desenho + 1 (a linha da Inter fica 1 px abaixo no navegador)
                     text: d.modelData.texto
                     font { family: Tema.fonte; pixelSize: 11; weight: 650 }
                     color: Tema.tx3

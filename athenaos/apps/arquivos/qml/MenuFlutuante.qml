@@ -38,15 +38,18 @@ Item {
         width: Math.max(principal ? 220 : 190, col.implicitWidth + 12)
         height: Math.round(col.implicitHeight + 12)
 
-        Rectangle { id: base; anchors.fill: parent; radius: 14; color: "black"; visible: false; layer.enabled: true }
-        MultiEffect {
-            anchors.fill: parent; source: base
-            shadowEnabled: true; shadowVerticalOffset: 18; shadowBlur: 1; blurMax: 50
-            shadowColor: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, .25)
-            maskEnabled: true; maskSource: base; maskInverted: true
-            autoPaddingEnabled: true
+        // sombra 0 18px 50px do desenho, no próprio fundo do menu
+        Rectangle {
+            anchors.fill: parent; radius: 14
+            color: Tema.menuFundo
+            border { width: 1; color: Tema.contorno }
+            layer.enabled: cx.visible
+            layer.effect: MultiEffect {
+                shadowEnabled: true; shadowVerticalOffset: 18; shadowBlur: 1; blurMax: 50
+                shadowColor: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, .25)
+                autoPaddingEnabled: true
+            }
         }
-        Rectangle { anchors.fill: parent; radius: 14; color: Tema.menuFundo; border { width: 1; color: Tema.contorno } }
         MouseArea { anchors.fill: parent; hoverEnabled: true }
 
         Column {

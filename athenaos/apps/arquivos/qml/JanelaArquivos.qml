@@ -329,7 +329,7 @@ Window {
         width: 30; height: 28; radius: 8
         color: mbb.containsMouse && ativo ? Tema.passar : "transparent"
         opacity: ativo ? 1 : .4
-        Simbolo { anchors.centerIn: parent; nome: bb.icone; tamanho: 17; cor: Tema.tx2 }
+        Simbolo { x: Math.round((parent.width - 17) / 2); y: Math.ceil((parent.height - 17) / 2); nome: bb.icone; tamanho: 17; cor: Tema.tx2 }
         MouseArea { id: mbb; anchors.fill: parent; hoverEnabled: true; onClicked: if (bb.ativo) bb.clicado() }
     }
 
@@ -380,6 +380,7 @@ Window {
                     Text {
                         id: tituloPasta
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: 1   // o navegador põe a linha da Inter 1 px abaixo da conta do Qt
                         leftPadding: 6
                         width: Math.min(implicitWidth, direita.width - 520)
                         text: pasta.titulo
@@ -407,8 +408,9 @@ Window {
                                 readonly property bool ativo: jan.modo === modelData.m
                                 color: ativo ? Tema.segAtivo : "transparent"
                                 // sombra 0 1px 2px rgba(0,0,0,.12)
-                                Rectangle { visible: parent.ativo; z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 7; color: Qt.rgba(0, 0, 0, .06) }
-                                Simbolo { anchors.centerIn: parent; nome: modelData.i; tamanho: 15; cor: parent.ativo ? Tema.tx : Tema.tx2 }
+                                Rectangle { visible: parent.ativo; z: -1; x: 0; y: 1; width: parent.width; height: parent.height; radius: 7; color: Qt.rgba(0, 0, 0, .12) }
+                                Rectangle { visible: parent.ativo; z: -1; x: 3; y: parent.height + 1; width: parent.width - 6; height: 1; color: Qt.rgba(0, 0, 0, .055) }
+                                Simbolo { x: Math.round((parent.width - 15) / 2); y: Math.ceil((parent.height - 15) / 2); nome: modelData.i; tamanho: 15; cor: parent.ativo ? Tema.tx : Tema.tx2 }
                                 MouseArea { anchors.fill: parent; onClicked: jan.modo = modelData.m }
                             }
                         }
@@ -432,11 +434,11 @@ Window {
                         width: 180; height: 28; radius: 8
                         color: Tema.seg
                         border { width: busca.activeFocus ? 1.5 : 0; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .6) }
-                        Simbolo { id: lupa; x: 9; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 13; cor: Tema.tx3 }
+                        Simbolo { id: lupa; x: 9; y: Math.ceil((parent.height - 13) / 2); nome: "busca"; tamanho: 13; cor: Tema.tx3 }
                         TextInput {
                             id: busca
                             property bool irPara: false
-                            anchors { left: lupa.right; leftMargin: 7; right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
+                            anchors { left: lupa.right; leftMargin: 7; right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter; verticalCenterOffset: 1 }
                             font { family: Tema.fonte; pixelSize: 13 }
                             color: Tema.tx
                             selectionColor: Tema.destaque
@@ -550,7 +552,7 @@ Window {
                             required property int index
                             Texto {
                                 visible: index > 0
-                                text: "  ›  "
+                                text: " › "
                                 tamanho: 11.5
                                 cor: Tema.tx3
                             }
@@ -569,8 +571,7 @@ Window {
                     cor: Tema.tx3
                     text: {
                         const n = pasta.contagem
-                        let t = pasta.selecionados > 0 ? pasta.selecionados + " de " + n + (pasta.selecionados === 1 ? " selecionado" : " selecionados")
-                                                       : n + (n === 1 ? " item" : " itens")
+                        let t = n + (n === 1 ? " item" : " itens")      // como no desenho (mesmo com item escolhido)
                         if (pasta.espacoLivre) t += " · " + pasta.espacoLivre
                         return t
                     }

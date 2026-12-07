@@ -240,10 +240,44 @@ void Pasta::remontar()
     const int antesSel = m_selecao.size();
     m_selecao.intersect(visiveis);
 
-    beginResetModel();
-    m_itens = novos;
-    endResetModel();
-    Q_EMIT contagemMudou();
+    // mudança pequena (entrou ou saiu algum item) vira inserção/remoção de linhas: os itens que ficam não são
+    // refeitos (o campo de renomear, a miniatura e o motion continuam onde estão); o resto é refeito inteiro
+    const int antes = int(m_itens.size());
+    bool feito = false;
+    if (!m_itens.isEmpty() && !novos.isEmpty()) {
+        QSet<QUrl> novosUrls;
+        for (const KFileItem &i : std::as_const(novos)) novosUrls.insert(i.url());
+        // 1) tira o que saiu (de trás para a frente)
+        for (int k = int(m_itens.size()) - 1; k >= 0; --k) {
+            if (novosUrls.contains(m_itens.at(k).url())) continue;
+            beginRemoveRows(QModelIndex(), k, k);
+            m_itens.removeAt(k);
+            endRemoveRows();
+        }
+        // 2) os que ficaram precisam estar na mesma ordem da lista nova
+        QList<QUrl> ficaram;
+        for (const KFileItem &i : std::as_const(m_itens)) ficaram.append(i.url());
+        QList<QUrl> ordemNova;
+        QSet<QUrl> ficaramSet(ficaram.cbegin(), ficaram.cend());
+        for (const KFileItem &i : std::as_const(novos)) if (ficaramSet.contains(i.url())) ordemNova.append(i.url());
+        if (ficaram == ordemNova) {
+            // 3) põe os novos nos lugares certos
+            for (int k = 0; k < novos.size(); ++k) {
+                if (k < m_itens.size() && m_itens.at(k).url() == novos.at(k).url()) { m_itens[k] = novos.at(k); continue; }
+                beginInsertRows(QModelIndex(), k, k);
+                m_itens.insert(k, novos.at(k));
+                endInsertRows();
+            }
+            if (!m_itens.isEmpty()) Q_EMIT dataChanged(index(0), index(int(m_itens.size()) - 1));
+            feito = true;
+        }
+    }
+    if (!feito) {
+        beginResetModel();
+        m_itens = novos;
+        endResetModel();
+    }
+    if (int(m_itens.size()) != antes || !feito) Q_EMIT contagemMudou();
     if (m_selecao.size() != antesSel) Q_EMIT selecaoMudou();
     m_atual = focada.isValid() ? indiceDe(focada) : -1;
     Q_EMIT atualMudou();
