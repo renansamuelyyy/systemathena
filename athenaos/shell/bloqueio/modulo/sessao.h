@@ -38,6 +38,8 @@ public:
     // guarda o quadro que o vídeo mostra agora (PNG, sem perda) — vira a imagem de partida da próxima vez
     Q_INVOKABLE void guardarQuadro(QObject *saidaDeVideo, const QString &caminho, const QString &grupo, const QVariantMap &valores);
     Q_INVOKABLE bool existe(const QString &caminho) const;
+    // pergunta agora ao sistema (sem depender do aviso de mudança ter chegado)
+    Q_INVOKABLE bool consultarBloqueio();
     Q_INVOKABLE QString primeiroArquivo(const QString &pasta, const QStringList &filtros) const;
 
 Q_SIGNALS:

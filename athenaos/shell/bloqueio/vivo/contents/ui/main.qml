@@ -45,12 +45,29 @@ WallpaperItem {
         de = Number(Sessao.ler("Movimento", "De", 0))
         temTrajeto = inicio > 0
     }
+    // âncora: a tela de bloqueio, ao sair, diz exatamente onde o vídeo dela estava (vale mais que a conta)
+    property bool usarAncora: false
+    property real ancora: 0
+    property real ancoraT: 0
+    function publicarSaida() {
+        if (estado !== "andando") return
+        Sessao.gravar("Saida", { "Video": arquivoVideo, "Posicao": player.position, "Quando": Sessao.agora() })
+    }
+    function lerSaida() {
+        if (Sessao.ler("Saida", "Video", "") !== arquivoVideo) return
+        const q = Number(Sessao.ler("Saida", "Quando", 0))
+        if (Sessao.agora() - q > 3000) return
+        ancora = Number(Sessao.ler("Saida", "Posicao", 0)); ancoraT = q; usarAncora = true
+        if (estado === "andando") seguir(false, 60)
+    }
     function alvo(t) {               // posição (ms) no instante t
+        if (usarAncora) return ancora + (t - ancoraT)
         const s = (t - inicio) / partida
         const andado = s <= 0 ? 0 : (s < 1 ? partida * (s * s * s - s * s * s * s / 2) : partida / 2 + (t - inicio - partida))
         return de + andado
     }
     function ritmo(t) {              // velocidade (1 = normal) no instante t
+        if (usarAncora) return 1
         const s = Math.min(1, Math.max(0, (t - inicio) / partida))
         return s * s * (3 - 2 * s)
     }
@@ -133,8 +150,9 @@ WallpaperItem {
         }
     }
     function frear() {
-        console.info("athena-vivo: freando de", player.position, "ritmo", player.playbackRate, "estado", estado, "vídeo", mostrandoVideo)
+        console.info("athena-vivo: freando de", player.position, "alvo", Math.round(alvo(Sessao.agora())), "ritmo", player.playbackRate, "estado", estado, "vídeo", mostrandoVideo)
         if (estado === "andando" && mostrandoVideo) {
+            usarAncora = false
             ritmoNaFreada = Math.max(0.05, player.playbackRate)
             comecoDaFreada = Sessao.agora()
             estado = "freando"
@@ -153,18 +171,20 @@ WallpaperItem {
     }
 
     // corrige a velocidade para seguir o trajeto (diferenças pequenas viram ±10% de velocidade, imperceptível)
-    function seguir(pularSePreciso) {
-        if (!temTrajeto || player.duration <= 0) return
+    function seguir(pularSePreciso, limite) {
+        if ((!temTrajeto && !usarAncora) || player.duration <= 0) return
         const d = player.duration
         const agora = Sessao.agora()
         let erro = ((alvo(agora) - player.position) % d + d) % d
         if (erro > d / 2) erro -= d
-        if (Math.abs(erro) > 600 || pularSePreciso) {
-            if (Math.abs(erro) > 40) player.setPosition(((alvo(agora + 120) % d) + d) % d)
+        // atrás da tela de bloqueio pode pular à vontade (ninguém vê); na frente, só corrige a velocidade
+        const pulo = limite !== undefined ? limite : (naTelaDeBloqueio ? 900 : 250)
+        if (Math.abs(erro) > pulo || pularSePreciso) {
+            if (Math.abs(erro) > 40) player.setPosition(((alvo(agora + 80) % d) + d) % d)
             player.playbackRate = Math.max(0.02, ritmo(agora))
             return
         }
-        player.playbackRate = Math.max(0.02, ritmo(agora) + Math.max(-0.1, Math.min(0.1, erro / 1500)))
+        player.playbackRate = Math.max(0.02, ritmo(agora) + Math.max(-0.15, Math.min(0.15, erro / 700)))
     }
     Timer {
         interval: 66
@@ -196,7 +216,9 @@ WallpaperItem {
         }
         function onMudou(grupo) {
             console.info("athena-vivo:", raiz.naTelaDeBloqueio ? "bloqueio" : "area", "mudou", grupo)
+            if (grupo === "Saida" && !raiz.naTelaDeBloqueio) raiz.lerSaida()
             if (grupo === "Movimento" && !raiz.naTelaDeBloqueio) {
+                raiz.usarAncora = false
                 raiz.lerTrajeto()
                 if (raiz.estado === "andando") raiz.seguir(true)
                 else if (raiz.estado === "dormindo" && Sessao.telaLigada) raiz.acordar()

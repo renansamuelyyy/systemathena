@@ -314,6 +314,8 @@ Item {
         }
         function onSucceeded() {
             // some suave (200 ms) e só então solta: a área de trabalho aparece com o papel no mesmo ponto
+            // (o papel animado avisa a área de trabalho onde o vídeo está, para ela chegar no mesmo quadro)
+            if (root.papel && typeof root.papel.publicarSaida === "function") root.papel.publicarSaida()
             root.saindo = true
             sair.start()
         }

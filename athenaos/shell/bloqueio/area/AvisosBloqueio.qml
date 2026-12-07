@@ -15,9 +15,10 @@ Item {
         sortMode: NotificationManager.Notifications.SortByDate
         sortOrder: Qt.DescendingOrder
         onRowsInserted: (pai, primeiro, ultimo) => {
-            console.info("athena-avisos: chegou aviso; bloqueada =", Sessao.bloqueada)
-            if (!Sessao.bloqueada) return
             const i = avisos.index(primeiro, 0)
+            const bloqueada = Sessao.consultarBloqueio()
+            console.info("athena-avisos: chegou aviso", avisos.data(i, NotificationManager.Notifications.SummaryRole), "; bloqueada =", bloqueada)
+            if (!bloqueada) return
             const papel = (r) => avisos.data(i, r) || ""
             Sessao.gravar("Aviso", {
                 "App": papel(NotificationManager.Notifications.ApplicationNameRole),

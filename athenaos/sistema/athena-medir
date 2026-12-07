@@ -220,7 +220,7 @@ teste_bloqueio(){
   tecla $((n+1)) shift 2
   foto "71-bloqueio-digitando" 1
   sleep 11      # o campo volta a ser a dica sozinho (Esc apagaria a tela)
-  notify-send -a Agenda "Reunião da faculdade às 14:00"; sleep 3
+  notify-send -a Agenda "Reunião da faculdade às 14:00"; diz "ATHENA_BLOQUEIO_AVISO enviado=$?"; sleep 3
   foto "72-bloqueio-aviso" 1
   tecla $((n+3)) x 1.7; tecla $((n+4)) ret 2.2
   foto "73-bloqueio-senha-errada" 3
@@ -249,7 +249,7 @@ teste_bloqueio(){
   bloquear; sleep 0.4
   foto "81-animado-rebloqueio" 1
   sleep 3; senha $((n+40)); sleep 5; estado_bloqueio fim
-  diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|athena-avisos|lockscreen/|org.athena.vivo|AvisosBloqueio|bloqueio/|Error|erro' | grep -v 'athena-barra\|KSplash\|athena-medir' | tail -60 | head -c 7000 | tr '\n' ' ')"
+  diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|athena-avisos|athena-bloqueio|lockscreen/|org.athena.vivo|AvisosBloqueio|bloqueio/|Error|erro' | grep -v 'athena-barra\|KSplash\|athena-medir' | tail -60 | head -c 7000 | tr '\n' ' ')"
   papel_animado nao; sleep 3
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)

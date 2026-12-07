@@ -59,8 +59,18 @@ Sessao::Sessao(QObject *pai)
 #endif
 }
 
+bool Sessao::consultarBloqueio()
+{
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"),
+                                            QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("GetActive"));
+    const QDBusMessage r = QDBusConnection::sessionBus().call(m, QDBus::Block, 500);
+    if (r.type() == QDBusMessage::ReplyMessage && !r.arguments().isEmpty()) estadoDoBloqueio(r.arguments().constFirst().toBool());
+    return m_bloqueada;
+}
+
 void Sessao::estadoDoBloqueio(bool ativo)
 {
+    qInfo() << "athena-bloqueio: sessão bloqueada =" << ativo;
     if (ativo == m_bloqueada) return;
     m_bloqueada = ativo;
     Q_EMIT bloqueadaMudou();
