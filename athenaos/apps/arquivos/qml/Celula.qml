@@ -140,13 +140,16 @@ Item {
             }
         }
     }
-    onEditandoChanged: if (editando) {
+    function comecarEdicao() {
         entrada.text = c.nome
         entrada.forceActiveFocus()
         // escolhe o nome sem a extensão (como no KDE e no macOS)
         const p = c.ehPasta ? -1 : c.nome.lastIndexOf(".")
         entrada.select(0, p > 0 ? p : c.nome.length)
     }
+    onEditandoChanged: { console.warn("athena-arquivos: editando", c.index, c.editando); if (editando) comecarEdicao() }
+    // a célula pode nascer já editando (pasta nova que entrou na lista depois do pedido)
+    Component.onCompleted: if (editando) Qt.callLater(comecarEdicao)
 
     readonly property Item areaDoIcone: caixa
     readonly property Item areaDoNome: rotulo
