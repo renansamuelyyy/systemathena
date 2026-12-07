@@ -12,7 +12,7 @@ Item {
     }
     visible: forca >= 0
     Image {
-        sourceSize: Qt.size(17, 13)
+        width: 17; height: 13; sourceSize: Qt.size(68, 52); smooth: true; mipmap: true
         source: "icones/wifi-" + (parent.forca <= 25 ? 1 : (parent.forca <= 60 ? 2 : 3)) + ".svg"
     }
 }

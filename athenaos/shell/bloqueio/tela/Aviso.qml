@@ -43,7 +43,7 @@ Fosco {
                 GradientStop { position: 0; color: "#5AC8FA" }
                 GradientStop { position: 1; color: "#007AFF" }
             }
-            Image { anchors.centerIn: parent; source: "icones/sino.svg"; sourceSize: Qt.size(20, 20) }
+            Image { anchors.centerIn: parent; source: "icones/sino.svg"; width: 20; height: 20; sourceSize: Qt.size(80, 80); smooth: true; mipmap: true }
         }
         Kirigami.Icon {
             id: iconeApp

@@ -234,7 +234,7 @@ Item {
                     Image {
                         anchors.centerIn: parent
                         source: "icones/seta.svg"
-                        sourceSize: Qt.size(12, 12)
+                        width: 12; height: 12; sourceSize: Qt.size(48, 48); smooth: true; mipmap: true
                         visible: !trabalhando.visible
                     }
                     // girando enquanto o sistema confere a senha (anel claro com um ponto que gira)
