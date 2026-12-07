@@ -43,8 +43,7 @@ Fosco {
                 GradientStop { position: 0; color: "#5AC8FA" }
                 GradientStop { position: 1; color: "#007AFF" }
             }
-            rotation: -20
-            Image { anchors.centerIn: parent; rotation: 20; source: "icones/sino.svg"; sourceSize: Qt.size(20, 20) }
+            Image { anchors.centerIn: parent; source: "icones/sino.svg"; sourceSize: Qt.size(20, 20) }
         }
         Kirigami.Icon {
             id: iconeApp
@@ -57,13 +56,15 @@ Fosco {
         id: coluna
         anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         Text {
-            renderType: Text.QtRendering
+            renderType: Text.CurveRendering
             width: parent.width - quando.width - 8
             text: aviso.dados ? (aviso.dados.app || aviso.dados.titulo) : ""
             elide: Text.ElideRight
             color: "#1C1F26"
             font { family: "Inter"; pixelSize: 13; weight: 650 }
         }
+        // a linha do texto tem a altura da letra de 16 px do desenho (19,4 px): o texto desce 2,5 px
+        Item { width: 1; height: 2.5 }
         TextoFrac {
             width: parent.width
             text: aviso.dados ? (aviso.dados.app ? (aviso.dados.titulo && aviso.dados.texto ? aviso.dados.titulo + " — " + aviso.dados.texto
@@ -75,6 +76,7 @@ Fosco {
             cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .72)
             tamanho: 12.5
         }
+        Item { width: 1; height: 1.8 }
     }
     TextoFrac {
         id: quando
