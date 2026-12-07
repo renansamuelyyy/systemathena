@@ -8,6 +8,7 @@ Item {
     property string sub
     property string icone: ""          // quadradinho colorido à esquerda (opcional)
     property color corIcone: "#8E8E93"
+    property string iconeApp: ""        // ícone de app do tema (no lugar do quadradinho)
     property bool ultima: false
     property bool clicavel: false
     property int altura: sub ? Math.round(textos.implicitHeight + 28) : 46
@@ -27,9 +28,18 @@ Item {
         color: l.corIcone
         Simbolo { anchors.centerIn: parent; nome: l.icone; tamanho: 15; cor: "#fff" }
     }
+    Image {
+        id: app
+        visible: l.iconeApp !== ""
+        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+        width: 28; height: 28
+        sourceSize: Qt.size(56, 56)
+        source: l.iconeApp ? "image://icone/" + l.iconeApp : ""
+        asynchronous: true
+    }
     Column {
         id: textos
-        anchors { left: quad.visible ? quad.right : parent.left; leftMargin: quad.visible ? 10 : 16
+        anchors { left: quad.visible ? quad.right : (app.visible ? app.right : parent.left); leftMargin: quad.visible || app.visible ? 10 : 16
                   right: dir.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
         // o Qt põe a Inter ~0,7 px mais baixo que o navegador; medido no desenho: 1 px acima
         anchors.verticalCenterOffset: -1

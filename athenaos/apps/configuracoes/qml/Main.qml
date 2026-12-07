@@ -30,19 +30,19 @@ Window {
          { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano" },
          { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
          { id: "doca", nome: "Doca e área de trabalho", icone: "lat-doca", cor: "#636366", pagina: "PaginaDoca.qml", chaves: "ícones animados motion ícone app trocar foto" }],
-        [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },
-         { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", kcm: "kcm_notifications", chaves: "avisos não perturbe" },
-         { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", kcm: "kcm_plasmasearch", chaves: "procurar pesquisa" },
-         { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", kcm: "kcm_kaccounts", chaves: "google nextcloud conta" },
-         { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", kcm: "kcm_kdeconnect", chaves: "celular arquivos rede" },
-         { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", kcm: "", chaves: "tempo de uso pausa" }],
-        [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", kcm: "kcm_touchpad", chaves: "ponteiro velocidade gestos rolagem" },
-         { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", kcm: "kcm_keyboard", chaves: "atalhos layout abnt idioma" },
-         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", kcm: "kcm_colors", chaves: "esquema de cores" },
-         { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", kcm: "kcm_printer_manager", chaves: "imprimir scanner" }],
-        [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", kcm: "kcm_access", chaves: "zoom leitor de tela contraste" },
-         { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", kcm: "kcm_screenlocker", chaves: "bloqueio senha tela" },
-         { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
+        [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },
+         { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", pagina: "PaginaNotificacoes.qml", kcm: "kcm_notifications", chaves: "avisos não perturbe" },
+         { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", pagina: "PaginaBusca.qml", kcm: "kcm_plasmasearch", chaves: "procurar pesquisa" },
+         { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", pagina: "PaginaContas.qml", kcm: "kcm_kaccounts", chaves: "google nextcloud conta" },
+         { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", pagina: "PaginaCompartilhamento.qml", kcm: "kcm_kdeconnect", chaves: "celular arquivos rede" },
+         { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", kcm: "", chaves: "tempo de uso pausa" }],
+        [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", kcm: "kcm_touchpad", chaves: "ponteiro velocidade gestos rolagem" },
+         { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", pagina: "PaginaTeclado.qml", kcm: "kcm_keyboard", chaves: "atalhos layout abnt idioma" },
+         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", pagina: "PaginaCores.qml", kcm: "kcm_colors", chaves: "esquema de cores" },
+         { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", pagina: "PaginaImpressoras.qml", kcm: "kcm_printer_manager", chaves: "imprimir scanner" }],
+        [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", pagina: "PaginaAcessibilidade.qml", kcm: "kcm_access", chaves: "zoom leitor de tela contraste" },
+         { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", pagina: "PaginaPrivacidade.qml", kcm: "kcm_screenlocker", chaves: "bloqueio senha tela" },
+         { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", pagina: "PaginaSistema.qml", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
     ]
     readonly property var todas: grupos.reduce((a, g) => a.concat(g), [])
     property var pagina: null

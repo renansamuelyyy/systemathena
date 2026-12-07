@@ -123,6 +123,14 @@ done
 # apps X11 e não há leitor de tela instalado. Não sobe no login (35 MB); as Configurações o ligam na hora em que
 # um recurso de acessibilidade for ativado (o próprio painel do KDE chama o kaccess ao salvar).
 chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || true
+# impressão: o serviço só sobe quando alguém imprime ou abre as impressoras (pelo soquete), não no boot
+chroot "$R" systemctl disable cups.service cups-browsed.service >/dev/null 2>&1 || true
+chroot "$R" systemctl enable cups.socket >/dev/null 2>&1 || true
+# celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento
+for d in "$R/etc/skel/.config/autostart" "$H/.config/autostart"; do
+  mkdir -p "$d"
+  [ -f "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" ] && { cp "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" "$d/"; printf 'Hidden=true\n' >> "$d/org.kde.kdeconnect.daemon.desktop"; }
+done
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
 printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\n' > "$R/etc/systemd/journald.conf.d/athena.conf"

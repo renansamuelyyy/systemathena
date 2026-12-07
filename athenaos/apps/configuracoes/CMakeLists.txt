@@ -8,10 +8,12 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick DBus)
 find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
+find_package(KF6Service REQUIRED)
+find_package(KF6CoreAddons REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h janela.cpp janela.h)
+qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h geral.cpp geral.h janela.cpp janela.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
@@ -30,7 +32,7 @@ qt_add_qml_module(athena-configuracoes
 
 target_link_libraries(athena-configuracoes PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus
-    KF6::ConfigCore KF6::WindowSystem)
+    KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons)
 
 include(GNUInstallDirs)
 install(TARGETS athena-configuracoes RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

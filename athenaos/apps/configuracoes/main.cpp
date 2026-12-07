@@ -13,6 +13,7 @@
 
 #include "ajustes.h"
 #include "energia.h"
+#include "geral.h"
 #include "janela.h"
 
 // ícones do tema pelo nome (image://icone/<nome>), pedidos no tamanho em que aparecem
@@ -84,6 +85,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Ajustes"), &ajustes);
     Energia energia;
     engine.rootContext()->setContextProperty(QStringLiteral("Energia"), &energia);
+    Geral geral;
+    engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
