@@ -13,7 +13,7 @@ TAMANHOS = [16, 22, 24, 32, 48, 64, 96, 128, 256, 512]
 
 # nome do ícone no tema -> arquivo de origem (o mesmo desenho para os nomes que os apps usam)
 MAPA = {
-    "arquivos": ["system-file-manager", "org.kde.dolphin"],
+    "arquivos": ["system-file-manager", "org.kde.dolphin", "athena-arquivos"],
     "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "falkon", "org.kde.konqueror"],
     "musica": ["org.kde.elisa", "elisa", "multimedia-audio-player", "audio-player"],
     "fotos": ["org.kde.gwenview", "gwenview", "image-viewer", "multimedia-photo-viewer"],

@@ -1,0 +1,193 @@
+import QtQuick
+
+// Ver como lista: cabeçalho com as colunas (clicar ordena), linhas de 28 px, ícone de 18, escolhido na cor de destaque.
+ListView {
+    id: l
+    property var pasta
+    property int editando: -1
+    signal abrirItem(int i)
+    signal menuItem(int i, real x, real y)
+    signal menuVazio(real x, real y)
+    signal renomear(int i, string novo)
+    signal soltarEm(var urls, url destino, bool copiar)
+
+    readonly property int larguraData: 172
+    readonly property int larguraTamanho: 86
+    readonly property int larguraTipo: Math.min(170, Math.max(110, width * .18))
+    readonly property int larguraNome: width - 24 - larguraData - larguraTamanho - larguraTipo - 24
+
+    function mostrar(i) { if (i >= 0) positionViewAtIndex(i, ListView.Contain) }
+
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+    topMargin: 6; bottomMargin: 10
+    currentIndex: pasta ? pasta.atual : -1
+    highlightFollowsCurrentItem: false
+    keyNavigationEnabled: false
+    reuseItems: true
+    headerPositioning: ListView.OverlayHeader
+
+    header: Rectangle {
+        width: l.width; height: 28
+        z: 3
+        color: Tema.conteudo
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Tema.linha }
+        Row {
+            x: 24
+            height: parent.height
+            Repeater {
+                model: [{ t: "Nome", o: 0, w: l.larguraNome }, { t: "Modificado", o: 1, w: l.larguraData },
+                        { t: "Tamanho", o: 2, w: l.larguraTamanho }, { t: "Tipo", o: 3, w: l.larguraTipo }]
+                delegate: Item {
+                    required property var modelData
+                    width: modelData.w; height: 28
+                    Text {
+                        x: 8; anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData.t
+                        font { family: Tema.fonte; pixelSize: 12; weight: l.pasta && l.pasta.ordem === parent.modelData.o ? 650 : 500 }
+                        color: l.pasta && l.pasta.ordem === parent.modelData.o ? Tema.tx : Tema.tx3
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: if (l.pasta) l.pasta.ordem = parent.modelData.o }
+                }
+            }
+        }
+    }
+
+    delegate: Item {
+        id: d
+        required property int index
+        required property var model
+        width: l.width
+        height: 28
+        readonly property bool escolhido: d.model.selecionado
+
+        Rectangle {
+            x: 14; width: parent.width - 28; height: parent.height
+            radius: 6
+            color: d.escolhido ? Tema.destaque : (alvo.containsDrag ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .18)
+                                                 : (d.index % 2 ? Tema.passar : "transparent"))
+        }
+        Row {
+            x: 24
+            height: parent.height
+            opacity: d.model.oculto ? .6 : 1
+            Item {
+                width: l.larguraNome; height: parent.height
+                Image {
+                    id: ic
+                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    width: 18; height: 18
+                    sourceSize: Qt.size(36, 36)
+                    source: "image://icone/" + d.model.icone
+                    asynchronous: true
+                }
+                Text {
+                    visible: l.editando !== d.index
+                    anchors { left: ic.right; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    text: d.model.nome
+                    elide: Text.ElideMiddle
+                    font { family: Tema.fonte; pixelSize: 13 }
+                    color: d.escolhido ? "#FFFFFF" : Tema.tx
+                }
+                Rectangle {
+                    visible: l.editando === d.index
+                    anchors { left: ic.right; leftMargin: 4; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    height: 22; radius: 5
+                    color: Tema.conteudo
+                    border { width: 1.5; color: Tema.destaque }
+                    TextInput {
+                        id: entrada
+                        anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        font { family: Tema.fonte; pixelSize: 13 }
+                        color: Tema.tx
+                        selectionColor: Tema.destaque
+                        selectedTextColor: "#FFFFFF"
+                        clip: true
+                        onAccepted: l.renomear(d.index, text)
+                        Keys.onEscapePressed: l.editando = -1
+                        onActiveFocusChanged: if (!activeFocus && l.editando === d.index) l.renomear(d.index, text)
+                    }
+                }
+            }
+            Repeater {
+                model: [{ v: d.model.modificado, w: l.larguraData }, { v: d.model.tamanho, w: l.larguraTamanho }, { v: d.model.tipo, w: l.larguraTipo }]
+                delegate: Text {
+                    required property var modelData
+                    width: modelData.w; height: 28
+                    leftPadding: 8; rightPadding: 8
+                    verticalAlignment: Text.AlignVCenter
+                    text: modelData.v || ""
+                    elide: Text.ElideRight
+                    font { family: Tema.fonte; pixelSize: 12 }
+                    color: d.escolhido ? Qt.rgba(1, 1, 1, .85) : Tema.tx2
+                }
+            }
+        }
+        Connections {
+            target: l
+            function onEditandoChanged() {
+                if (l.editando !== d.index) return
+                entrada.text = d.model.nome
+                entrada.forceActiveFocus()
+                const p = d.model.ehPasta ? -1 : d.model.nome.lastIndexOf(".")
+                entrada.select(0, p > 0 ? p : d.model.nome.length)
+            }
+        }
+
+        Item { id: fantasma }
+        Drag.active: area.drag.active
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
+        Drag.proposedAction: Qt.MoveAction
+        Drag.imageSource: "image://icone/" + d.model.icone
+        Drag.mimeData: ({ "text/uri-list": l.pasta ? l.pasta.textoSelecionadas().join("\r\n") : "" })
+
+        MouseArea {
+            id: area
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            preventStealing: true
+            drag.target: fantasma
+            drag.threshold: 6
+            property bool soltarSelecao: false
+            onPressed: (m) => {
+                l.forceActiveFocus()
+                if (l.editando >= 0 && l.editando !== d.index) l.editando = -1
+                soltarSelecao = false
+                if (m.button === Qt.RightButton) { if (!d.escolhido) l.pasta.selecionar(d.index, 0); return }
+                if (m.modifiers & Qt.ShiftModifier) l.pasta.selecionar(d.index, 2)
+                else if (m.modifiers & Qt.ControlModifier) l.pasta.selecionar(d.index, 1)
+                else if (!d.escolhido) l.pasta.selecionar(d.index, 0)
+                else soltarSelecao = true
+            }
+            onReleased: { if (soltarSelecao && !drag.active) l.pasta.selecionar(d.index, 0); fantasma.x = 0; fantasma.y = 0 }
+            onClicked: (m) => { if (m.button === Qt.RightButton) { const p = mapToItem(l, m.x, m.y); l.menuItem(d.index, p.x, p.y) } }
+            onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) l.abrirItem(d.index) }
+        }
+        DropArea {
+            id: alvo
+            anchors.fill: parent
+            enabled: d.model.ehPasta && !d.escolhido
+            keys: ["text/uri-list"]
+            onDropped: (ev) => { l.soltarEm(ev.urls, d.model.url, ev.proposedAction === Qt.CopyAction); ev.acceptProposedAction() }
+        }
+    }
+
+    MouseArea {
+        parent: l
+        anchors.fill: parent
+        z: -1
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: (m) => { l.forceActiveFocus(); l.editando = -1; if (!(m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) l.pasta.limparSelecao() }
+        onClicked: (m) => { if (m.button === Qt.RightButton) l.menuVazio(m.x, m.y) }
+    }
+    DropArea {
+        parent: l
+        anchors.fill: parent
+        z: -2
+        keys: ["text/uri-list"]
+        onDropped: (ev) => { l.soltarEm(ev.urls, l.pasta.url, ev.proposedAction === Qt.CopyAction); ev.acceptProposedAction() }
+    }
+    Barra { alvo: l }
+}

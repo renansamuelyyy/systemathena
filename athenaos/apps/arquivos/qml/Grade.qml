@@ -1,0 +1,205 @@
+import QtQuick
+
+// Grade do desenho: 22 px em cima, 24 dos lados; colunas iguais (6 na largura do desenho; a conta é
+// "quantas cabem com pelo menos 126 px"), linhas de 132 px com 10 px entre elas.
+// Clique escolhe; Ctrl soma; Shift faz faixa; arrastar no vazio faz o laço; arrastar um item leva os escolhidos.
+GridView {
+    id: g
+    property var pasta
+    property int editando: -1
+    signal abrirItem(int i)
+    signal menuItem(int i, real x, real y)
+    signal menuVazio(real x, real y)
+    signal renomear(int i, string novo)
+    signal soltarEm(var urls, url destino, bool copiar)
+
+    readonly property int colunas: Math.max(1, Math.floor((width - 48) / 126))
+    readonly property real larguraCelula: (width - 48) / colunas
+
+    leftMargin: 24; rightMargin: 24; topMargin: 22; bottomMargin: 22
+    cellWidth: larguraCelula
+    cellHeight: 142
+    boundsBehavior: Flickable.StopAtBounds
+    flickDeceleration: 4000
+    maximumFlickVelocity: 4500
+    clip: true
+    reuseItems: true
+    cacheBuffer: 600
+    currentIndex: pasta ? pasta.atual : -1
+    highlightFollowsCurrentItem: false
+    keyNavigationEnabled: false
+
+    function posicao(i) {   // canto da célula i (no conteúdo)
+        return Qt.point((i % colunas) * larguraCelula, Math.floor(i / colunas) * cellHeight)
+    }
+    function mostrar(i) { if (i >= 0) positionViewAtIndex(i, GridView.Contain) }
+
+    delegate: Item {
+        id: d
+        required property int index
+        required property var model
+        // a célula começa num pixel inteiro (o GridView usa a largura fracionada da coluna)
+        width: g.larguraCelula
+        height: g.cellHeight
+
+        Celula {
+            id: cel
+            x: Math.round(d.x) - d.x
+            width: Math.round(d.x + g.larguraCelula) - Math.round(d.x)
+            height: 132
+            index: d.index
+            nome: d.model.nome
+            url: d.model.url
+            icone: d.model.icone
+            ehPasta: d.model.ehPasta
+            ehImagem: d.model.ehImagem
+            caminho: d.model.caminho
+            selecionado: d.model.selecionado
+            oculto: d.model.oculto
+            etiquetas: d.model.etiquetas || []
+            editando: g.editando === d.index
+            alvoDeSoltura: alvo.containsDrag
+            onRenomeado: (novo) => g.renomear(d.index, novo)
+            onEdicaoCancelada: g.editando = -1
+
+            // o arrasto leva o desenho do ícone
+            Item { id: fantasma; width: 1; height: 1 }
+            Drag.active: area.drag.active
+            Drag.dragType: Drag.Automatic
+            Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
+            Drag.proposedAction: Qt.MoveAction
+            Drag.hotSpot: Qt.point(39, 39)
+            Drag.mimeData: ({ "text/uri-list": g.pasta ? g.pasta.textoSelecionadas().join("\r\n") : "" })
+
+            MouseArea {
+                id: area
+                // só o ícone e o nome respondem (como no desenho: o resto da célula é vazio)
+                x: Math.min(cel.areaDoIcone.x, cel.areaDoNome.x) - 4
+                y: 2
+                width: Math.max(cel.areaDoIcone.width, cel.areaDoNome.width) + 8
+                height: cel.areaDoNome.y + cel.areaDoNome.height + 4
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                preventStealing: true
+                drag.target: fantasma
+                drag.threshold: 6
+                property bool soltarSelecao: false
+                onPressed: (m) => {
+                    g.forceActiveFocus()
+                    if (g.editando >= 0 && g.editando !== d.index) g.editando = -1
+                    const ctrl = m.modifiers & Qt.ControlModifier, shift = m.modifiers & Qt.ShiftModifier
+                    soltarSelecao = false
+                    if (m.button === Qt.RightButton) {
+                        if (!d.model.selecionado) g.pasta.selecionar(d.index, 0)
+                        return
+                    }
+                    if (shift) g.pasta.selecionar(d.index, 2)
+                    else if (ctrl) g.pasta.selecionar(d.index, 1)
+                    else if (!d.model.selecionado) g.pasta.selecionar(d.index, 0)
+                    else soltarSelecao = true          // já escolhido: pode ser o começo de um arrasto de vários
+                    if (cel.Drag.active === false) cel.grabToImage((r) => { cel.Drag.imageSource = r.url }, Qt.size(cel.width, cel.height))
+                }
+                onReleased: (m) => {
+                    if (soltarSelecao && !drag.active) g.pasta.selecionar(d.index, 0)
+                    fantasma.x = 0; fantasma.y = 0
+                }
+                onClicked: (m) => {
+                    if (m.button === Qt.RightButton) {
+                        const p = mapToItem(g, m.x, m.y)
+                        g.menuItem(d.index, p.x, p.y)
+                    }
+                }
+                onDoubleClicked: (m) => {
+                    if (m.button !== Qt.LeftButton) return
+                    if (d.model.ehPasta) cel.tocarMotion()
+                    g.abrirItem(d.index)
+                }
+            }
+            DropArea {
+                id: alvo
+                anchors.fill: area
+                enabled: d.model.ehPasta && !d.model.selecionado
+                keys: ["text/uri-list"]
+                onDropped: (ev) => {
+                    g.soltarEm(ev.urls, d.model.url, ev.proposedAction === Qt.CopyAction)
+                    ev.acceptProposedAction()
+                }
+            }
+        }
+    }
+
+    // ─── vazio: clique limpa a escolha, botão direito abre o menu da pasta, arrastar faz o laço
+    MouseArea {
+        id: fundo
+        parent: g
+        anchors.fill: parent
+        z: -1
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        preventStealing: true
+        property point inicio
+        property bool laco: false
+        property var antes: []
+        onPressed: (m) => {
+            g.forceActiveFocus()
+            g.editando = -1
+            if (m.button === Qt.RightButton) { g.pasta.limparSelecao(); return }
+            inicio = Qt.point(m.x + g.contentX, m.y + g.contentY)
+            laco = false
+            antes = (m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) ? g.pasta.urlsSelecionadas() : []
+            if (!antes.length) g.pasta.limparSelecao()
+        }
+        onPositionChanged: (m) => {
+            if (!(m.buttons & Qt.LeftButton)) return
+            const fim = Qt.point(m.x + g.contentX, m.y + g.contentY)
+            if (!laco && Math.abs(fim.x - inicio.x) + Math.abs(fim.y - inicio.y) < 4) return
+            laco = true
+            const x0 = Math.min(inicio.x, fim.x), x1 = Math.max(inicio.x, fim.x)
+            const y0 = Math.min(inicio.y, fim.y), y1 = Math.max(inicio.y, fim.y)
+            caixaLaco.x = x0 - g.contentX; caixaLaco.y = y0 - g.contentY
+            caixaLaco.width = x1 - x0; caixaLaco.height = y1 - y0
+            // escolhe as células cujo ícone ou nome tocam o laço (a grade é regular: conta direto)
+            const ids = []
+            const n = g.count
+            const c0 = Math.max(0, Math.floor((x0 - g.leftMargin) / g.larguraCelula)), c1 = Math.min(g.colunas - 1, Math.floor((x1 - g.leftMargin) / g.larguraCelula))
+            const l0 = Math.max(0, Math.floor((y0 - g.topMargin) / g.cellHeight)), l1 = Math.floor((y1 - g.topMargin) / g.cellHeight)
+            for (let l = l0; l <= l1; ++l) for (let c = c0; c <= c1; ++c) {
+                const i = l * g.colunas + c
+                if (i < 0 || i >= n) continue
+                // área útil da célula: 78 px do ícone no meio + nome (até 128 px)
+                const cx = g.leftMargin + c * g.larguraCelula + g.larguraCelula / 2, cy = g.topMargin + l * g.cellHeight
+                if (x1 < cx - 64 || x0 > cx + 64 || y1 < cy + 4 || y0 > cy + 124) continue
+                ids.push(i)
+            }
+            if (antes.length) { g.pasta.selecionarUrls(antes); g.pasta.selecionarIndices(ids, true) }
+            else g.pasta.selecionarIndices(ids, false)
+            // rola sozinho perto das bordas
+            if (m.y < 20) g.contentY = Math.max(-g.topMargin, g.contentY - 12)
+            else if (m.y > g.height - 20) g.contentY = Math.min(g.contentHeight - g.height + g.bottomMargin, g.contentY + 12)
+        }
+        onReleased: { laco = false; caixaLaco.width = 0 }
+        onClicked: (m) => { if (m.button === Qt.RightButton) g.menuVazio(m.x, m.y) }
+        onDoubleClicked: {}
+    }
+    Rectangle {
+        id: caixaLaco
+        parent: g
+        z: 10
+        visible: fundo.laco
+        color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .12)
+        border { width: 1; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .6) }
+        radius: 3
+    }
+
+    // soltar no vazio: para dentro da pasta aberta
+    DropArea {
+        parent: g
+        anchors.fill: parent
+        z: -2
+        keys: ["text/uri-list"]
+        onDropped: (ev) => {
+            g.soltarEm(ev.urls, g.pasta.url, ev.proposedAction === Qt.CopyAction)
+            ev.acceptProposedAction()
+        }
+    }
+
+    Barra { alvo: g }
+}

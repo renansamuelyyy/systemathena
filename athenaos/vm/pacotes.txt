@@ -10,7 +10,7 @@ kscreen liblayershellqtinterface6
 # Central: rede, som, bluetooth, brilho/energia, captura de tela
 plasma-nm plasma-pa bluedevil bluez powerdevil kde-spectacle qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
 # apps do sistema para medir
-konsole dolphin systemsettings
+konsole systemsettings
 # miniaturas de fotos e vídeos no Arquivos
 kio-extras
 # som e rede

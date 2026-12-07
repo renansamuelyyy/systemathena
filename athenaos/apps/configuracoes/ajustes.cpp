@@ -37,7 +37,7 @@ const QColor AZUL_DO_SISTEMA(52, 120, 246);   // o destaque das cores AthenaClar
 
 // apps da doca, na ordem do desenho (os que não estiverem instalados ficam de fora)
 const QStringList APPS_DA_DOCA = {
-    QStringLiteral("org.kde.dolphin"), QStringLiteral("org.kde.falkon"), QStringLiteral("org.kde.elisa"),
+    QStringLiteral("athena-arquivos"), QStringLiteral("org.kde.falkon"), QStringLiteral("org.kde.elisa"),
     QStringLiteral("org.kde.gwenview"), QStringLiteral("org.kde.haruna"), QStringLiteral("org.kde.merkuro.calendar"),
     QStringLiteral("org.kde.marknote"), QStringLiteral("org.kde.kcalc"), QStringLiteral("org.kde.konsole"),
     QStringLiteral("org.kde.discover"), QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-configuracoes")};

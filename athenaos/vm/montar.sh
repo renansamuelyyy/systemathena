@@ -54,6 +54,11 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qt6
 cmake -S "$AQUI/apps/configuracoes" -B "$SAIDA/config-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/config-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/config-build"
+# Arquivos (app nativo em C++/QML, operações do KIO)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkf6kio-dev libkf6service-dev libkf6solid-dev libkf6coreaddons-dev >/dev/null
+cmake -S "$AQUI/apps/arquivos" -B "$SAIDA/arquivos-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/arquivos-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
 
 # motions dos ícones (camadas ao vivo) + quadros de teste
 marca programas

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Downloads
-Exec=sh -c 'exec dolphin "$(xdg-user-dir DOWNLOAD)"'
+Exec=sh -c 'exec athena-arquivos "$(xdg-user-dir DOWNLOAD)"'
 Icon=athena-downloads
 NoDisplay=true

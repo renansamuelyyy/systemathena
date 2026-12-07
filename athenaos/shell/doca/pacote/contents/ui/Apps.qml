@@ -30,7 +30,7 @@ Window {
         onCountChanged: menuApps.recarregar()
         Component.onCompleted: menuApps.recarregar()
     }
-    readonly property var ordemAthena: ["org.kde.dolphin", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
+    readonly property var ordemAthena: ["athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
         "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole", "org.kde.discover",
         "org.kde.plasma-systemmonitor", "athena-configuracoes", "discord", "torbrowser"]
     property var lista: []

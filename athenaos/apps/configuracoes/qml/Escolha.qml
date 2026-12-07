@@ -14,7 +14,7 @@ Item {
         id: r
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Text { text: e.texto; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
+        Text { text: e.texto; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -1 }
         Simbolo { nome: e.seta; tamanho: 13; cor: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea {

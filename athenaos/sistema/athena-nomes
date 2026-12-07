@@ -19,7 +19,6 @@ while IFS='|' read -r id nome; do
     rm -f "$DEST/$id.desktop"
   fi
 done <<'LISTA'
-org.kde.dolphin|Arquivos
 org.kde.konsole|Terminal
 systemsettings|Configurações avançadas
 org.kde.discover|Loja

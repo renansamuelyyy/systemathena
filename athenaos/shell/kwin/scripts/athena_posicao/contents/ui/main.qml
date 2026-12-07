@@ -1,19 +1,27 @@
 import QtQuick
 import org.kde.kwin
 
-// Os apps da Athena abrem onde o desenho mostra: centralizados na largura e com o centro 50 px acima do meio
-// da tela (no desenho de 1920 × 1080, as Configurações ficam em 430, 140). Só na primeira vez que a janela
-// aparece; depois a pessoa leva a janela para onde quiser.
+// Os apps da Athena abrem onde o desenho mostra: centralizados na largura e com o centro um pouco acima do
+// meio da tela (no desenho de 1920 × 1080, as Configurações ficam em 430, 140 e o Arquivos em 440, 150).
+// Só na primeira vez que a janela aparece; depois a pessoa leva a janela para onde quiser. Outra janela do
+// mesmo app no mesmo lugar abre 26 px para baixo e para a direita (em cascata), para não esconder a primeira.
 Item {
-    readonly property var apps: ["athena-configuracoes"]
+    readonly property var acima: ({ "athena-configuracoes": 50, "athena-arquivos": 54 })
     Connections {
         target: Workspace
         function onWindowAdded(w) {
-            if (!w || !w.normalWindow || apps.indexOf(String(w.resourceClass)) < 0) return
+            if (!w || !w.normalWindow) return
+            const classe = String(w.resourceClass)
+            if (!(classe in acima)) return
             const tela = w.output ? w.output.geometry : Workspace.virtualScreenGeometry
             const g = w.frameGeometry
-            w.frameGeometry = Qt.rect(Math.round(tela.x + (tela.width - g.width) / 2),
-                                      Math.round(tela.y + (tela.height - g.height) / 2 - 50), g.width, g.height)
+            let x = Math.round(tela.x + (tela.width - g.width) / 2)
+            let y = Math.round(tela.y + (tela.height - g.height) / 2 - acima[classe])
+            const outras = Workspace.stackingOrder.filter(o => o !== w && String(o.resourceClass) === classe && !o.minimized)
+            for (let i = 0; i < 12 && outras.some(o => Math.abs(o.frameGeometry.x - x) < 4 && Math.abs(o.frameGeometry.y - y) < 4); ++i) {
+                x += 26; y += 26
+            }
+            w.frameGeometry = Qt.rect(x, y, g.width, g.height)
         }
     }
 }

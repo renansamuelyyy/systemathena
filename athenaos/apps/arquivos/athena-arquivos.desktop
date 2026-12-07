@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Arquivos
+GenericName=Gerenciador de arquivos
+Comment=Suas pastas e arquivos
+Exec=athena-arquivos %U
+Icon=system-file-manager
+Terminal=false
+Categories=Qt;KDE;System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=pastas;arquivos;explorador;finder;
+StartupWMClass=athena-arquivos
+X-DBUS-ServiceName=org.athena.Arquivos

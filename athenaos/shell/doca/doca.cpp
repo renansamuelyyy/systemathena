@@ -192,7 +192,7 @@ public:
     // ordem do desenho; entram só os apps instalados (nada de ícone que não abre)
     QStringList padrao() const
     {
-        static const char *ordem[] = {"org.kde.dolphin", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
+        static const char *ordem[] = {"athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "org.kde.gwenview",
                                       "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole",
                                       "org.kde.discover", "org.kde.plasma-systemmonitor", "athena-configuracoes", "discord", "torbrowser",
                                       "athena-downloads", "athena-lixeira"};

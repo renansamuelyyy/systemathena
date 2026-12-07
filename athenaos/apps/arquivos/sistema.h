@@ -1,0 +1,93 @@
+#pragma once
+#include <KConfigWatcher>
+
+#include <QColor>
+#include <QHash>
+#include <QObject>
+#include <QUrl>
+#include <QVariant>
+
+class QWindow;
+
+// Tudo o que o Arquivos faz no sistema: abrir, copiar, mover, lixeira, renomear, desfazer, dispositivos,
+// etiquetas, tema. As operações são do KIO (as mesmas do KDE): o andamento aparece nas notificações e
+// conflitos (arquivo que já existe) abrem a pergunta padrão.
+class Sistema : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool escuro READ escuro NOTIFY temaMudou)
+    Q_PROPERTY(QColor destaque READ destaque NOTIFY temaMudou)
+    Q_PROPERTY(QVariantMap lugares READ lugares CONSTANT)
+    Q_PROPERTY(QVariantList dispositivos READ dispositivos NOTIFY dispositivosMudou)
+    Q_PROPERTY(bool podeColar READ podeColar NOTIFY areaMudou)
+    Q_PROPERTY(bool podeDesfazer READ podeDesfazer NOTIFY desfazerMudou)
+    Q_PROPERTY(QString textoDesfazer READ textoDesfazer NOTIFY desfazerMudou)
+    Q_PROPERTY(QStringList etiquetas READ etiquetas CONSTANT)
+
+public:
+    explicit Sistema(QObject *pai = nullptr);
+
+    bool escuro() const { return m_escuro; }
+    QColor destaque() const { return m_destaque; }
+    QVariantMap lugares() const;
+    QVariantList dispositivos() const;
+    bool podeColar() const;
+    bool podeDesfazer() const;
+    QString textoDesfazer() const;
+    QStringList etiquetas() const;
+
+    Q_INVOKABLE void abrir(const QList<QUrl> &urls);
+    Q_INVOKABLE QVariantList appsPara(const QString &mime) const;      // [{id, nome, icone}]
+    Q_INVOKABLE void abrirCom(const QList<QUrl> &urls, const QString &app);   // app vazio: perguntar
+    Q_INVOKABLE void copiar(const QList<QUrl> &urls, bool recortar);
+    Q_INVOKABLE void colar(const QUrl &destino);
+    Q_INVOKABLE void soltar(const QList<QUrl> &urls, const QUrl &destino, bool copiar);
+    Q_INVOKABLE void lixeira(const QList<QUrl> &urls);
+    Q_INVOKABLE void apagar(const QList<QUrl> &urls);                 // de vez (pergunta antes)
+    Q_INVOKABLE void esvaziarLixeira();
+    Q_INVOKABLE void restaurar(const QList<QUrl> &urls);
+    Q_INVOKABLE void novaPasta(const QUrl &dentro);
+    Q_INVOKABLE bool renomear(const QUrl &url, const QString &novoNome);
+    Q_INVOKABLE void duplicar(const QList<QUrl> &urls);
+    Q_INVOKABLE void desfazer();
+    Q_INVOKABLE void propriedades(const QList<QUrl> &urls);
+    Q_INVOKABLE void abrirTerminal(const QUrl &pasta);
+    Q_INVOKABLE void enviarPorEmail(const QList<QUrl> &urls);
+    Q_INVOKABLE void copiarCaminho(const QList<QUrl> &urls);
+    Q_INVOKABLE void alternarEtiqueta(const QList<QUrl> &urls, const QString &etiqueta);
+    Q_INVOKABLE QString corDaEtiqueta(const QString &etiqueta) const;
+    Q_INVOKABLE void montar(const QString &udi);                      // e avisa com montado(url)
+    Q_INVOKABLE void ejetar(const QString &udi);
+    Q_INVOKABLE QUrl paraUrl(const QString &texto) const;             // "~/x", "/x", "trash:/"...
+    Q_INVOKABLE bool existe(const QUrl &url) const;
+
+    // janela do Arquivos (sombra do desenho, mover e redimensionar sem barra de título)
+    Q_INVOKABLE void preparar(QWindow *janela);
+    Q_INVOKABLE void moverJanela(QWindow *janela);
+    Q_INVOKABLE void redimensionar(QWindow *janela, int bordas);
+
+    // FileManager1 (pedido de outros apps: "mostrar na pasta") e novas janelas
+    void pedir(const QList<QUrl> &urls, bool selecionar);
+
+Q_SIGNALS:
+    void temaMudou();
+    void dispositivosMudou();
+    void areaMudou();
+    void desfazerMudou();
+    void criado(const QUrl &url);                  // pasta nova pronta (para renomear em seguida)
+    void montado(const QUrl &url);
+    void etiquetasMudaram();
+    void novaJanela(const QUrl &url, const QList<QUrl> &selecionar);
+    void erro(const QString &texto);
+
+private:
+    void lerTema();
+    void lerDispositivos();
+    QUrl nomeLivre(const QUrl &dentro, const QString &base, const QString &extensao) const;
+
+    bool m_escuro = false;
+    QColor m_destaque;
+    QVariantList m_dispositivos;
+    KConfigWatcher::Ptr m_globais, m_athena;
+    QHash<QWindow *, class Janela *> m_janelas;
+};

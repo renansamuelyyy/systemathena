@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Lixeira
-Exec=dolphin trash:/
+Exec=athena-arquivos trash:/
 Icon=user-trash
 NoDisplay=true

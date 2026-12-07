@@ -146,10 +146,55 @@ teste_menu_area(){
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
   diz "ATHENA_MENU_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -i 'athena-menu\|MenuAthena\|ui/FolderView' | tail -30 | head -c 3500 | tr '\n' ' ')"
 }
+# Arquivos (app nativo): Documentos como no desenho (com "Relatório final.pdf" escolhido), claro e escuro,
+# lista, menu do botão direito, pasta nova + renomear, lixeira e desfazer — e o registro do app
+teste_arquivos(){
+  local DOCS; DOCS=$(xdg-user-dir DOCUMENTS)
+  mkdir -p "$DOCS/Projetos" "$DOCS/Faculdade" "$DOCS/Viagem" "$DOCS/Trabalho" "$DOCS/Fotos 2026"
+  for f in "Relatório final.pdf" "Orçamento.ods" "Anotações.odt" "Trilha.mp3" "Currículo.pdf" "Contrato.pdf" "Metas.ods" "Ideias.odt"; do [ -e "$DOCS/$f" ] || : > "$DOCS/$f"; done
+  [ -e "$DOCS/Dunas.jpg" ] || cp "$(ls /usr/share/wallpapers/AthenaMontanhas/contents/images/*.jpg | head -1)" "$DOCS/Dunas.jpg" 2>/dev/null
+  [ -e "$DOCS/Lâmina.png" ] || cp "$(ls /usr/share/wallpapers/AthenaLamina/contents/images/*.jpg | head -1)" "$DOCS/Lâmina.png" 2>/dev/null
+  pkill -x athena-arquivos; sleep 1
+  athena-arquivos --selecionar "$DOCS/Relatório final.pdf" >/dev/null 2>&1 & sleep 5
+  foto 29-claro-arquivos-documentos 2
+  # menu do botão direito num arquivo (Orçamento.ods: 6ª coluna da 1ª linha) e no vazio
+  diz "ATHENA_DIREITO 801 1392 275"; sleep 2
+  foto 29b-claro-arquivos-menu-item 1
+  tecla 802 esc 1
+  diz "ATHENA_DIREITO 803 1300 700"; sleep 2
+  foto 29c-claro-arquivos-menu-vazio 1
+  tecla 804 esc 1
+  # pasta nova (Ctrl+Shift+N) já com o nome para editar; digita e confirma
+  diz "ATHENA_TOQUE 805 1300 700"; sleep 1
+  tecla 806 ctrl-shift-n 2
+  foto 29d-claro-arquivos-pasta-nova 1
+  tecla 807 ret 2
+  ls "$DOCS" | tr '\n' '|' | sed 's/^/ATHENA_ARQUIVOS_DOCS /' | while read -r l; do diz "$l"; done
+  # lixeira (Delete) e desfazer (Ctrl+Z)
+  tecla 808 delete 2
+  diz "ATHENA_ARQUIVOS_LIXEIRA $(ls ~/.local/share/Trash/files 2>/dev/null | tr '\n' '|')"
+  tecla 809 ctrl-z 3
+  diz "ATHENA_ARQUIVOS_DESFEITO $(ls "$DOCS" | tr '\n' '|')"
+  # lista (Ctrl+2) e volta à grade
+  tecla 810 ctrl-2 2
+  foto 29e-claro-arquivos-lista 1
+  tecla 811 ctrl-1 1
+  # escuro
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  foto 29f-escuro-arquivos-documentos 2
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  # segunda chamada abre outra janela no mesmo processo (em cascata)
+  athena-arquivos "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 3
+  foto 30-claro-arquivos-inicio 2
+  diz "ATHENA_ARQUIVOS_PROCESSOS $(pgrep -c -x athena-arquivos)"
+  diz "ATHENA_ARQUIVOS_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-arquivos\|Arquivos/\|qml' | grep -v '^$' | tail -n 12 | tr '\n' ' ' | cut -c1-2500)"
+  pkill -x athena-arquivos; sleep 1
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
   grep -qs config /etc/athena-foco && teste_config
+  grep -qs arquivos /etc/athena-foco && teste_arquivos
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -164,7 +209,7 @@ abrir(){ # comando classe nome
   done
 }
 abrir konsole konsole terminal
-abrir dolphin dolphin arquivos
+abrir athena-arquivos athena-arquivos arquivos
 abrir athena-configuracoes athena-configuracoes configuracoes
 
 # 10 terminais ao mesmo tempo
@@ -178,12 +223,12 @@ pkill -x konsole; sleep 2
 # 10 apps misturados
 t0=$(ms)
 for i in 1 2 3 4; do konsole >/dev/null 2>&1 & done
-for i in 1 2 3; do dolphin >/dev/null 2>&1 & done
+for i in 1 2 3; do athena-arquivos >/dev/null 2>&1 & done
 for i in 1 2 3; do athena-configuracoes >/dev/null 2>&1 & done
 sleep 6
 diz "ATHENA_DEZ misturados janelas $(awk -v t="$t0" '$3>=t' /tmp/win.log | wc -l) ram_mb $(ram)"
 foto 04-dez-misturados 3
-pkill -x konsole; pkill -x dolphin; pkill -f athena-configuracoes; sleep 3
+pkill -x konsole; pkill -x athena-arquivos; pkill -f athena-configuracoes; sleep 3
 diz "ATHENA_RAM depois_mb $(ram)"
 
 # ── Fase 2: tema ──
@@ -191,20 +236,20 @@ diz "ATHENA_DECORACAO $(busctl --user call org.kde.KWin /KWin org.kde.KWin suppo
 diz "ATHENA_EFEITOS $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects activeEffects 2>/dev/null | tr -d '"' | cut -c1-500)"
 diz "ATHENA_TEMA cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) fonte=$(kreadconfig6 --file kdeglobals --group General --key font | cut -d, -f1-2)"
 diz "ATHENA_PAPEL $(grep -h '^Image=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc 2>/dev/null | head -1)"
-dolphin /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
+athena-arquivos /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
 foto 10-claro-icones-vidro 2
 konsole >/dev/null 2>&1 & sleep 3
 foto 11-claro-janelas 2
-pkill -x konsole; pkill -x dolphin; sleep 1
+pkill -x konsole; pkill -x athena-arquivos; sleep 1
 plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaEscuro >/dev/null 2>&1; sleep 4
-dolphin /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
+athena-arquivos /usr/share/icons/Athena/256x256/apps >/dev/null 2>&1 & sleep 4
 konsole >/dev/null 2>&1 & sleep 3
 foto 12-escuro-janelas 2
-pkill -x konsole; pkill -x dolphin; sleep 1
+pkill -x konsole; pkill -x athena-arquivos; sleep 1
 /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons AthenaPlanoEscuro >/dev/null 2>&1; sleep 3
-dolphin /usr/share/icons/AthenaPlano/256x256/apps >/dev/null 2>&1 & sleep 4
+athena-arquivos /usr/share/icons/AthenaPlano/256x256/apps >/dev/null 2>&1 & sleep 4
 foto 13-escuro-icones-plano 2
-pkill -x dolphin; sleep 1
+pkill -x athena-arquivos; sleep 1
 foto 14-escuro-area-de-trabalho 1
 # sombra e cantos sobre um fundo liso (Lâmina) + troca de papel de parede funcionando
 plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons Athena >/dev/null 2>&1
@@ -262,11 +307,14 @@ diz "ATHENA_DOCA_ERROS $(journalctl --user -b --no-pager -o cat 2>/dev/null | gr
 diz "ATHENA_DIREITO 105 844 1033"; sleep 2
 foto 27-claro-doca-menu-direito 2
 tecla 106 esc 1
-pkill -x dolphin; sleep 1
+pkill -x athena-arquivos; sleep 1
 # pastas e ícones de arquivo (dados só de teste, como no desenho do app Arquivos)
 DESK=$(xdg-user-dir DESKTOP); DOCS=$(xdg-user-dir DOCUMENTS)
 mkdir -p "$DESK/Projetos" "$DESK/Faculdade" "$DOCS/Projetos" "$DOCS/Faculdade" "$DOCS/Viagem" "$DOCS/Trabalho" "$DOCS/Fotos 2026"
-for f in "Relatório final.pdf" "Orçamento.ods" "Anotações.odt" "Trilha.mp3" "Currículo.pdf" "Contrato.pdf" "Metas.ods" "Ideias.odt" "Apresentação.odp" "Projeto.zip" "script.py"; do : > "$DOCS/$f"; done
+# os mesmos 15 itens do desenho do Arquivos (as fotos são papéis de parede da Athena)
+for f in "Relatório final.pdf" "Orçamento.ods" "Anotações.odt" "Trilha.mp3" "Currículo.pdf" "Contrato.pdf" "Metas.ods" "Ideias.odt"; do : > "$DOCS/$f"; done
+cp "$(ls /usr/share/wallpapers/AthenaMontanhas/contents/images/*.jpg | head -1)" "$DOCS/Dunas.jpg" 2>/dev/null
+cp "$(ls /usr/share/wallpapers/AthenaLamina/contents/images/*.jpg | head -1)" "$DOCS/Lâmina.png" 2>/dev/null
 sleep 3
 foto 28-claro-area-de-trabalho-pastas 2
 # menu de apps: clica na esfera, digita "ter", Enter abre o Terminal
@@ -302,12 +350,8 @@ plasma-apply-colorscheme AthenaEscuro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu
 foto 38-escuro-widgets 2
 plasma-apply-colorscheme AthenaClaro >/dev/null 2>&1; /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons Athena >/dev/null 2>&1; sleep 3
 diz "ATHENA_CENTRAL $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -aiE 'Central.qml|Avisos.qml|athena-barra: (Central|Avisos)' | tail -n 6 | tr '\n' ' ' | cut -c1-900)"
-dolphin "$DOCS" >/dev/null 2>&1 & sleep 5
-foto 29-claro-arquivos-documentos 2
-dolphin "$(xdg-user-dir)" >/dev/null 2>&1 & sleep 4
-foto 30-claro-arquivos-inicio 2
-pkill -x dolphin; sleep 1
-pkill -x dolphin; sleep 1
+teste_arquivos
+
 
 # ── Fase 3: janelas e gestos ──
 # animações 8× mais lentas só para fotografar o meio delas
@@ -316,7 +360,7 @@ diz "ATHENA_GESTOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -
 diz "ATHENA_EFEITOS $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s athena_janelas 2>&1) magiclamp $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s magiclamp 2>&1) scale $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s scale 2>&1)"
 # ícones simples + abrir pela doca: o ícone afunda e volta com um quique, e a janela cresce saindo do ícone
 pkill -x kcalc; sleep 1
-ORD0="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
+ORD0="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 LISTA0=""; for id in $ORD0; do for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { LISTA0="$LISTA0 $id"; break; }; done; done
 set -- $LISTA0; N0=$#; i=0; XC=960
 for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
@@ -336,7 +380,7 @@ busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIcone
 diz "ATHENA_ICONES $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-doca: ícones' | tail -n 2 | tr '\n' ' ')"
 # ── vídeo das novidades da Fase 3 (velocidade normal) ──
 kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1; sleep 2
-pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 2
+pkill -x kcalc; pkill -x konsole; pkill -x athena-arquivos; sleep 2
 XT=960; i=0; for id in $LISTA0; do [ "$id" = org.kde.konsole ] && XT=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
 janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1" >/dev/null 2>&1; }
 diz "ATHENA_GRAVAR_INICIO novidades"; sleep 4
@@ -354,14 +398,14 @@ janela "Window Close"; sleep 2.5
 diz "ATHENA_DUPLO 504 1865 70"; sleep 3.5
 janela "Window Close"; sleep 2.5
 diz "ATHENA_GRAVAR_FIM novidades"; sleep 3
-pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 1
+pkill -x kcalc; pkill -x konsole; pkill -x athena-arquivos; sleep 1
 kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 8; sleep 2
 
 # motion da pasta: duplo clique na pasta "Faculdade" da área de trabalho
 diz "ATHENA_AREA $(ls /usr/local/share/plasma/plasmoids/ 2>&1 | tr '\n' ' ') $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'PastaMotion\|desktopcontainment' | tail -n 4 | tr '\n' ' ' | cut -c1-600)"
 diz "ATHENA_DUPLO 403 1865 70"; sleep 0.7
 foto 42-claro-pasta-abrindo 0
-sleep 5; pkill -x dolphin; sleep 1
+sleep 5; pkill -x athena-arquivos; sleep 1
 kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1; sleep 2
 
 # ── vídeo dos motions na doca (o anfitrião grava a tela entre GRAVAR_INICIO e GRAVAR_FIM) ──
@@ -370,9 +414,9 @@ kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFact
 fechar(){ pkill -f -- "^(/usr/bin/)?$1( |\$)"; }     # pelo comando inteiro (o nome do processo corta em 15 letras)
 # fecha a janela ativa como o usuário faria (atalho "Fechar janela" do KWin): com a animação de fechar
 fechar_janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Window Close" >/dev/null 2>&1; }
-for p in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do fechar "$p"; done
+for p in athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do fechar "$p"; done
 sleep 3
-ORDEM="org.kde.dolphin org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
+ORDEM="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 NA_DOCA=""
 for id in $ORDEM; do
   for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
@@ -386,7 +430,7 @@ for id in $NA_DOCA; do
   diz "ATHENA_ICONE $id $(grep -m1 '^Icon=' "$f")"
 done
 processo(){ case "$1" in
-  org.kde.dolphin|athena-downloads|athena-lixeira) echo dolphin ;; org.kde.merkuro.calendar) echo merkuro-calendar ;;
+  athena-arquivos|athena-downloads|athena-lixeira) echo athena-arquivos ;; org.kde.merkuro.calendar) echo merkuro-calendar ;;
   org.kde.discover) echo plasma-discover ;; org.kde.plasma-systemmonitor) echo plasma-systemmonitor ;;
   firefox-esr) echo firefox-esr ;; *) echo "${1##*.}" ;; esac; }
 # trecho 1: só os motions (pedidos à doca pelo D-Bus, sem abrir app nenhum) — o motion sozinho
@@ -418,10 +462,10 @@ diz "ATHENA_LINHA_DESENHO $(journalctl --user -b --no-pager -o cat 2>/dev/null |
 diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion: travadas' | tail -n 30 | cut -c15-90 | tr '\n' ' ' | cut -c1-1800)"
 
 # ── muitos apps de uma vez (como no vídeo do Mac): todos os apps + vários Terminais, Arquivos e Calculadoras ──
-pkill -x kcalc; pkill -x konsole; pkill -x dolphin; sleep 2
-LANCA="dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes"
+pkill -x kcalc; pkill -x konsole; pkill -x athena-arquivos; sleep 2
+LANCA="athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes"
 for i in 1 2 3 4 5 6 7 8 9; do LANCA="$LANCA konsole"; done
-for i in 1 2 3 4 5 6 7; do LANCA="$LANCA dolphin"; done
+for i in 1 2 3 4 5 6 7; do LANCA="$LANCA athena-arquivos"; done
 for i in 1 2 3 4 5; do LANCA="$LANCA kcalc"; done
 TOTAL=$(echo $LANCA | wc -w)
 diz "ATHENA_GRAVAR_INICIO muitos"; sleep 4
@@ -437,7 +481,7 @@ janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kgloba
 janela Overview; sleep 4; janela Overview; sleep 2
 diz "ATHENA_GRAVAR_FIM muitos"; sleep 3
 foto 43-muitos-apps 2
-for c in dolphin falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do pkill -x "$c"; done; pkill -f athena-configuracoes
+for c in athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do pkill -x "$c"; done; pkill -f athena-configuracoes
 pkill -f merkuro-calendar; pkill -f plasma-systemmonitor; pkill -f plasma-discover; sleep 4
 diz "ATHENA_RAM depois_muitos_mb $(ram)"
 

@@ -1,0 +1,5 @@
+[Default Applications]
+inode/directory=athena-arquivos.desktop
+
+[Added Associations]
+inode/directory=athena-arquivos.desktop;

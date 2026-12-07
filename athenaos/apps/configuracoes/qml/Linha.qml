@@ -31,6 +31,8 @@ Item {
         id: textos
         anchors { left: quad.visible ? quad.right : parent.left; leftMargin: quad.visible ? 10 : 16
                   right: dir.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+        // o Qt põe a Inter ~0,7 px mais baixo que o navegador; medido no desenho: 1 px acima
+        anchors.verticalCenterOffset: -1
         Text { width: parent.width; text: l.titulo; wrapMode: Text.Wrap; font { family: Tema.fonte; pixelSize: 13; weight: l.sub ? 500 : 400 } color: Tema.tx }
         Texto { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; tamanho: 11.5; cor: Tema.tx2 }
     }

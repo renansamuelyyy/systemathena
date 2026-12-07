@@ -32,7 +32,7 @@ Column {
         }
         Column {
             id: textos
-            anchors { left: bolinha.right; leftMargin: 12; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+            anchors { left: bolinha.right; leftMargin: 12; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter; verticalCenterOffset: -1 }
             Text { text: o.titulo; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
             Texto { text: o.sub; tamanho: 11.5; cor: Tema.tx2 }
         }
