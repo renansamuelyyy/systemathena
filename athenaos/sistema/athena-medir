@@ -145,8 +145,6 @@ teste_menu_area(){
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
   diz "ATHENA_MENU_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -i 'athena-menu\|MenuAthena\|ui/FolderView' | tail -30 | head -c 3500 | tr '\n' ' ')"
-  diz "ATHENA_MENU_QML $(sed -n 318,332p /usr/local/share/plasma/plasmoids/org.kde.desktopcontainment/contents/ui/FolderView.qml | tr -s ' ' | tr '\n' '|' | head -c 2500)"
-  diz "ATHENA_MENU_ACOES $(grep -A3 'ActionPlugins' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tr '\n' ' ' | head -c 600)"
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
@@ -463,4 +461,5 @@ if command -v heaptrack >/dev/null; then
 fi
 
 kill $JPID 2>/dev/null
+teste_menu_area
 diz "ATHENA_FIM"

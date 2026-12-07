@@ -35,7 +35,6 @@ Item {
     function executar(cmd) { rodar.connectSource(cmd) }
 
     function abrir(x, y) {
-        console.warn("athena-menu: abrir", x, y, width, height, papel)
         if (modelo) modelo.updateActions()
         subAberto = false
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
@@ -43,7 +42,7 @@ Item {
         visivel = true
         forceActiveFocus()
     }
-    function fechar(porque) { console.warn("athena-menu: fechar", porque); visivel = false; subAberto = false }
+    function fechar() { visivel = false; subAberto = false }
 
     // o clique direito no fundo vazio é nosso; em cima de um ícone ou de um widget, segue para o menu dele
     function fundoVazio(x, y) {
@@ -67,19 +66,16 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         enabled: !m.visivel
-        onReleased: console.warn("athena-menu: soltou direito")
-        onCanceled: console.warn("athena-menu: cancelado")
         onPressed: (mouse) => {
             if (!m.fundoVazio(mouse.x, mouse.y)) { mouse.accepted = false; return }
-            console.warn("athena-menu: direito no fundo", mouse.x, mouse.y)
             if (m.modelo) m.modelo.clearSelection()
             m.abrir(mouse.x, mouse.y)
         }
     }
-    Keys.onEscapePressed: fechar("esc")
+    Keys.onEscapePressed: fechar()
 
     // clique fora fecha
-    MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: (mouse) => m.fechar("fora " + mouse.x + "," + mouse.y) }
+    MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
 
     component Vidro: Item {
         id: v
@@ -119,7 +115,9 @@ Item {
         }
     }
 
-    component Item30: Rectangle {
+    // Itens e divisórias como no desenho: a divisória tem 10,5 px (meio pixel de linha + 5 px de cada lado), então os
+    // itens caem em meio pixel; como o navegador, cada item é encaixado no pixel inteiro mais próximo (texto nítido).
+    component Item30: Item {
         id: it
         property string texto
         property string icone
@@ -131,43 +129,53 @@ Item {
         signal passou()
         width: parent ? parent.width : 0
         height: 30
-        radius: 7
-        color: aceso || (ma.containsMouse && !apagado) ? m.acento : "transparent"
-        readonly property color cor: aceso || (ma.containsMouse && !apagado) ? "#FFFFFF" : m.tx
-        opacity: apagado ? .4 : 1
-        Item {
-            id: ic
-            x: 10; anchors.verticalCenter: parent.verticalCenter
-            width: 15; height: 15
-            opacity: .85
-            Image { id: img; anchors.fill: parent; source: it.icone ? Qt.resolvedUrl("menu-icones/" + it.icone + ".svg") : ""; sourceSize: Qt.size(30, 30); visible: false }
-            MultiEffect { anchors.fill: parent; source: img; visible: it.icone !== ""; colorization: 1; colorizationColor: it.cor }
-        }
-        Text {
-            anchors { left: ic.right; leftMargin: 10; right: chev.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
-            text: it.texto
-            elide: Text.ElideRight
-            font { family: "Inter"; pixelSize: 13; weight: it.negrito ? 600 : 400 }
-            color: it.cor
-        }
-        Item {
-            id: chev
-            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-            width: it.seta ? 12 : 0; height: 12
-            Image { id: cimg; anchors.fill: parent; source: Qt.resolvedUrl("menu-icones/chevron.svg"); sourceSize: Qt.size(24, 24); visible: false }
-            MultiEffect { anchors.fill: parent; source: cimg; visible: it.seta; colorization: 1; colorizationColor: it.cor }
+        readonly property bool realce: aceso || (ma.containsMouse && !apagado)
+        readonly property color cor: realce ? "#FFFFFF" : m.tx
+        Rectangle {
+            id: corpo
+            y: Math.round(it.y) - it.y
+            width: parent.width; height: 30
+            radius: 7
+            color: it.realce ? m.acento : "transparent"
+            opacity: it.apagado ? .4 : 1
+            Item {
+                id: ic
+                x: 10; y: 8   // 7,5 no desenho; o navegador encaixa a imagem no pixel de baixo
+                width: 15; height: 15
+                opacity: .85
+                Image { id: img; anchors.fill: parent; source: it.icone ? Qt.resolvedUrl("menu-icones/" + it.icone + ".svg") : ""; sourceSize: Qt.size(30, 30); visible: false }
+                MultiEffect { anchors.fill: parent; source: img; visible: it.icone !== ""; colorization: 1; colorizationColor: it.cor }
+            }
+            Text {
+                x: 35
+                width: parent.width - 35 - (it.seta ? 32 : 10)
+                height: 30
+                verticalAlignment: Text.AlignVCenter
+                text: it.texto
+                elide: Text.ElideRight
+                font { family: "Inter"; pixelSize: 13; weight: it.negrito ? 600 : 400 }
+                color: it.cor
+            }
+            Item {
+                x: parent.width - 22; y: 9
+                width: 12; height: 12
+                visible: it.seta
+                Image { id: cimg; anchors.fill: parent; source: Qt.resolvedUrl("menu-icones/chevron.svg"); sourceSize: Qt.size(24, 24); visible: false }
+                MultiEffect { anchors.fill: parent; source: cimg; colorization: 1; colorizationColor: it.cor }
+            }
         }
         MouseArea {
             id: ma
-            anchors.fill: parent
+            anchors.fill: corpo
             hoverEnabled: true
-            onContainsMouseChanged: { if (containsMouse) { console.warn("athena-menu: passou", it.texto); it.passou() } }
+            onContainsMouseChanged: if (containsMouse) it.passou()
             onClicked: if (!it.apagado) it.acionado()
         }
     }
     component Divisoria: Item {
-        width: parent ? parent.width : 0; height: 11
-        Rectangle { x: 10; y: 5; width: parent.width - 20; height: 1; color: m.linha }
+        id: dv
+        width: parent ? parent.width : 0; height: 10.5
+        Rectangle { x: 10; y: Math.round(dv.y + 5) - dv.y; width: parent.width - 20; height: 1; color: m.linha }
     }
 
     // ── menu principal
@@ -175,7 +183,7 @@ Item {
         id: caixa
         visible: m.visivel
         width: 268
-        height: col.implicitHeight + 12
+        height: Math.round(col.implicitHeight + 12)
         Vidro { anchors.fill: parent }
         MouseArea { anchors.fill: parent }     // não deixa o clique passar para o fundo
         Column {
