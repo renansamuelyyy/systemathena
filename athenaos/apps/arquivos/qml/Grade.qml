@@ -58,8 +58,6 @@ GridView {
             etiquetas: d.model.etiquetas || []
             editando: g.editando === d.index
             alvoDeSoltura: alvo.containsDrag
-            onRenomeado: (novo) => g.renomear(d.index, novo)
-            onEdicaoCancelada: g.editando = -1
 
             // o arrasto leva o desenho do ícone
             Item { id: fantasma; width: 1; height: 1 }
@@ -201,4 +199,51 @@ GridView {
     }
 
     Barra { alvo: g }
+
+    // renomear no lugar: um campo por cima do nome (fica fora da grade para a grade não tirar o foco dele)
+    Rectangle {
+        id: editor
+        parent: g.parent
+        z: 30
+        visible: g.editando >= 0
+        readonly property Item celula: g.editando >= 0 ? g.itemAtIndex(g.editando) : null
+        readonly property point p: celula && g.contentY > -1e9 && g.width > 0 ? celula.mapToItem(g.parent, Math.round((g.larguraCelula - 124) / 2), 6 + 78 + 5) : Qt.point(-1000, -1000)
+        x: p.x; y: p.y
+        width: 124
+        height: Math.max(20, Math.round(entrada.contentHeight / 2) + 6)
+        radius: 5
+        color: Tema.conteudo
+        border { width: 1.5; color: Tema.destaque }
+        property string original
+        function comecar() {
+            const it = g.pasta.item(g.editando)
+            original = it.nome || ""
+            entrada.text = original
+            entrada.forceActiveFocus()
+            const p = it.ehPasta ? -1 : original.lastIndexOf(".")
+            entrada.select(0, p > 0 ? p : original.length)
+        }
+        function confirmar() { if (g.editando < 0) return; const i = g.editando; g.renomear(i, entrada.text) }
+        Connections { target: g; function onEditandoChanged() { if (g.editando >= 0) Qt.callLater(editor.comecar) } }
+        Item {
+            anchors.fill: parent; anchors.margins: 4
+            clip: true
+            TextEdit {
+                id: entrada
+                width: parent.width * 2
+                scale: .5
+                transformOrigin: Item.TopLeft
+                font { family: Tema.fonte; pixelSize: 25 }
+                color: Tema.tx
+                selectionColor: Tema.destaque
+                selectedTextColor: "#FFFFFF"
+                horizontalAlignment: TextEdit.AlignHCenter
+                wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
+                Keys.onReturnPressed: (e) => { e.accepted = true; editor.confirmar() }
+                Keys.onEnterPressed: (e) => { e.accepted = true; editor.confirmar() }
+                Keys.onEscapePressed: (e) => { e.accepted = true; g.editando = -1; g.forceActiveFocus() }
+                onActiveFocusChanged: if (!activeFocus && g.editando >= 0 && editor.visible) editor.confirmar()
+            }
+        }
+    }
 }

@@ -20,8 +20,6 @@ Item {
 
     property bool editando: false
     property bool alvoDeSoltura: false
-    signal renomeado(string novo)
-    signal edicaoCancelada()
 
     function tocarMotion() { motion.tocar() }
 
@@ -107,49 +105,6 @@ Item {
         escolhido: c.selecionado
         cor: c.oculto ? Tema.tx2 : Tema.tx
     }
-
-    // renomear no lugar: o nome vira um campo (Enter confirma, Esc desiste)
-    Rectangle {
-        id: campo
-        visible: c.editando
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: caixa.y + 78 + 5
-        width: 124
-        height: Math.max(20, entrada.contentHeight / 2 + 6)
-        radius: 5
-        color: Tema.conteudo
-        border { width: 1.5; color: Tema.destaque }
-        Item {
-            anchors.fill: parent; anchors.margins: 4
-            clip: true
-            TextEdit {
-                id: entrada
-                width: parent.width * 2
-                scale: .5
-                transformOrigin: Item.TopLeft
-                font { family: Tema.fonte; pixelSize: 25 }
-                color: Tema.tx
-                selectionColor: Tema.destaque
-                selectedTextColor: "#FFFFFF"
-                horizontalAlignment: TextEdit.AlignHCenter
-                wrapMode: TextEdit.WrapAtWordBoundaryOrAnywhere
-                Keys.onReturnPressed: (e) => { e.accepted = true; c.renomeado(text) }
-                Keys.onEnterPressed: (e) => { e.accepted = true; c.renomeado(text) }
-                Keys.onEscapePressed: (e) => { e.accepted = true; c.edicaoCancelada() }
-                onActiveFocusChanged: if (!activeFocus && c.editando) c.renomeado(text)
-            }
-        }
-    }
-    function comecarEdicao() {
-        entrada.text = c.nome
-        entrada.forceActiveFocus()
-        // escolhe o nome sem a extensão (como no KDE e no macOS)
-        const p = c.ehPasta ? -1 : c.nome.lastIndexOf(".")
-        entrada.select(0, p > 0 ? p : c.nome.length)
-    }
-    onEditandoChanged: { console.warn("athena-arquivos: editando", c.index, c.editando); if (editando) comecarEdicao() }
-    // a célula pode nascer já editando (pasta nova que entrou na lista depois do pedido)
-    Component.onCompleted: if (editando) Qt.callLater(comecarEdicao)
 
     readonly property Item areaDoIcone: caixa
     readonly property Item areaDoNome: rotulo

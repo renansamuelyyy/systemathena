@@ -88,26 +88,6 @@ ListView {
                     font { family: Tema.fonte; pixelSize: 13 }
                     color: d.escolhido ? "#FFFFFF" : Tema.tx
                 }
-                Rectangle {
-                    visible: l.editando === d.index
-                    anchors { left: ic.right; leftMargin: 4; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    height: 22; radius: 5
-                    color: Tema.conteudo
-                    border { width: 1.5; color: Tema.destaque }
-                    TextInput {
-                        id: entrada
-                        anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
-                        verticalAlignment: TextInput.AlignVCenter
-                        font { family: Tema.fonte; pixelSize: 13 }
-                        color: Tema.tx
-                        selectionColor: Tema.destaque
-                        selectedTextColor: "#FFFFFF"
-                        clip: true
-                        onAccepted: l.renomear(d.index, text)
-                        Keys.onEscapePressed: l.editando = -1
-                        onActiveFocusChanged: if (!activeFocus && l.editando === d.index) l.renomear(d.index, text)
-                    }
-                }
             }
             Repeater {
                 model: [{ v: d.model.modificado, w: l.larguraData }, { v: d.model.tamanho, w: l.larguraTamanho }, { v: d.model.tipo, w: l.larguraTipo }]
@@ -123,17 +103,6 @@ ListView {
                 }
             }
         }
-        Connections {
-            target: l
-            function onEditandoChanged() {
-                if (l.editando !== d.index) return
-                entrada.text = d.model.nome
-                entrada.forceActiveFocus()
-                const p = d.model.ehPasta ? -1 : d.model.nome.lastIndexOf(".")
-                entrada.select(0, p > 0 ? p : d.model.nome.length)
-            }
-        }
-
         Item { id: fantasma }
         Drag.active: area.drag.active
         Drag.dragType: Drag.Automatic
@@ -189,4 +158,40 @@ ListView {
         onDropped: (ev) => { l.soltarEm(ev.urls, l.pasta.url, ev.proposedAction === Qt.CopyAction); ev.acceptProposedAction() }
     }
     Barra { alvo: l }
+
+    // renomear: campo por cima do nome (fora da lista, para a lista não tirar o foco dele)
+    Rectangle {
+        id: editor
+        parent: l.parent
+        z: 30
+        visible: l.editando >= 0
+        readonly property Item linha: l.editando >= 0 ? l.itemAtIndex(l.editando) : null
+        readonly property point p: linha && l.contentY > -1e9 ? linha.mapToItem(l.parent, 24 + 30, 3) : Qt.point(-1000, -1000)
+        x: p.x; y: p.y
+        width: l.larguraNome - 38
+        height: 22; radius: 5
+        color: Tema.conteudo
+        border { width: 1.5; color: Tema.destaque }
+        function comecar() {
+            const it = l.pasta.item(l.editando)
+            entrada.text = it.nome || ""
+            entrada.forceActiveFocus()
+            const p = it.ehPasta ? -1 : entrada.text.lastIndexOf(".")
+            entrada.select(0, p > 0 ? p : entrada.text.length)
+        }
+        Connections { target: l; function onEditandoChanged() { if (l.editando >= 0) Qt.callLater(editor.comecar) } }
+        TextInput {
+            id: entrada
+            anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+            verticalAlignment: TextInput.AlignVCenter
+            font { family: Tema.fonte; pixelSize: 13 }
+            color: Tema.tx
+            selectionColor: Tema.destaque
+            selectedTextColor: "#FFFFFF"
+            clip: true
+            onAccepted: if (l.editando >= 0) l.renomear(l.editando, text)
+            Keys.onEscapePressed: { l.editando = -1; l.forceActiveFocus() }
+            onActiveFocusChanged: if (!activeFocus && l.editando >= 0 && editor.visible) l.renomear(l.editando, text)
+        }
+    }
 }
