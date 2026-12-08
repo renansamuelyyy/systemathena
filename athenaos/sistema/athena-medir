@@ -220,7 +220,10 @@ teste_bloqueio(){
   tecla $((n+1)) shift 2
   foto "71-bloqueio-digitando" 1
   sleep 11      # o campo volta a ser a dica sozinho (Esc apagaria a tela)
-  notify-send -a Agenda "Reunião da faculdade às 14:00"; diz "ATHENA_BLOQUEIO_AVISO enviado=$?"; sleep 3
+  notify-send -a "Configurações" -i athena-configuracoes "Backup concluído no SSD"; sleep 1.2
+  notify-send -a "Música" -i org.kde.elisa "Sua playlist da semana chegou"; sleep 1.2
+  notify-send -a "Loja" -i org.kde.discover "3 atualizações prontas para instalar"; sleep 1.2
+  notify-send -a "Calendário" -i office-calendar "Reunião da faculdade às 14:00"; diz "ATHENA_BLOQUEIO_AVISO enviado=$?"; sleep 3
   foto "72-bloqueio-aviso" 1
   tecla $((n+3)) x 1.7; tecla $((n+4)) ret 4.5
   foto "73-bloqueio-senha-errada" 1

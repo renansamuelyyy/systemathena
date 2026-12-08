@@ -86,7 +86,7 @@ Item {
         }
 
         // ── aviso que chegou com a tela bloqueada
-        Aviso {
+        Avisos {
             id: aviso
             fundo: root.papel
             anchors.horizontalCenter: parent.horizontalCenter
@@ -123,26 +123,16 @@ Item {
                     autoPaddingEnabled: true; blurEnabled: true; blur: 1; blurMax: 10; opacity: .18
                     anchors.topMargin: 2; anchors.bottomMargin: -2
                 }
-                Rectangle {
-                    anchors.fill: parent; radius: 31
-                    gradient: Gradient {
-                        // 160deg: quase de cima para baixo
-                        orientation: Gradient.Vertical
-                        GradientStop { position: 0; color: "#A5F0B6" }
-                        GradientStop { position: 1; color: "#4CC970" }
-                    }
-                    rotation: -20
+                // sem foto escolhida: a foto padrão anônima (fundo cinza-claro e silhueta cinza, recortadas no círculo)
+                Item {
+                    id: anonima
+                    anchors.fill: parent
                     visible: !fotoImagem.visible
-                }
-                Text {
-                    renderType: Text.CurveRendering
-                    visible: !fotoImagem.visible
-                    anchors.centerIn: parent
-                    text: root.nome ? root.nome.charAt(0).toUpperCase() : ""
-                    color: "white"
-                    font { family: "Inter"; pixelSize: 27; weight: 700 }
                     layer.enabled: true
-                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .12); shadowVerticalOffset: 1; shadowBlur: .25; blurMax: 4 }
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraFoto; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+                    Rectangle { anchors.fill: parent; color: "#F2F2F2" }
+                    Rectangle { x: 20; y: 11; width: 22; height: 22; radius: 11; color: "#9E9E9E" }
+                    Rectangle { x: 5; y: 37; width: 52; height: 52; radius: 26; color: "#9E9E9E" }
                 }
                 Image {
                     id: fotoImagem
