@@ -7,6 +7,8 @@ QtObject {
     id: t
     property bool escuro: false
     property color destaque: "#3478F6"
+    // foto escolhida esperando o ajuste (abre a folha "Ajustar a foto" por cima da janela)
+    property url fotoParaAjustar: ""
 
     readonly property color tx: escuro ? "#F2F4F8" : "#1C1F26"
     readonly property color tx2: escuro ? Qt.rgba(242/255, 244/255, 248/255, .6) : Qt.rgba(28/255, 31/255, 38/255, .55)

@@ -56,6 +56,7 @@ Window {
         const pedido = String(paginaInicial || "aparencia").split("@")
         rolarAoFim = pedido[1] === "fim"
         abrir(pedido[0]); if (!pagina) abrir("aparencia")
+        if (fotoInicial.toString() !== "") Tema.fotoParaAjustar = fotoInicial
     }
 
     Binding { target: Tema; property: "escuro"; value: Ajustes.escuro }
@@ -285,6 +286,9 @@ Window {
             }
         }
     }
+
+    // ─── "Ajustar a foto" (Sistema › foto da conta), por cima da janela toda
+    FolhaFoto {}
 
     // ─── bordas para redimensionar (a janela não tem moldura do sistema)
     Repeater {

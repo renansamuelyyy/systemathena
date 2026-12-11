@@ -1,5 +1,7 @@
 // Configurações da Athena OS — app nativo (C++/QML). Cada ajuste mexe direto na configuração do sistema
 // (KDE/KWin/PipeWire): nada fica rodando por trás depois que a janela fecha.
+#include <QUrl>
+#include <QFileInfo>
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QFont>
@@ -72,6 +74,9 @@ int main(int argc, char *argv[])
     args.addHelpOption();
     QCommandLineOption pagina(QStringLiteral("pagina"), QStringLiteral("Página que abre primeiro."), QStringLiteral("nome"));
     args.addOption(pagina);
+    // abre já com "Ajustar a foto" desta imagem (o mesmo que escolher a foto em Sistema; usado pelo teste)
+    QCommandLineOption ajustarFoto(QStringLiteral("ajustar-foto"), QStringLiteral("Abre o ajuste da foto da conta com esta imagem."), QStringLiteral("arquivo"));
+    args.addOption(ajustarFoto);
     args.addPositionalArgument(QStringLiteral("pagina"), QStringLiteral("Página que abre primeiro (o mesmo que --pagina)."));
     args.process(app);
     QString inicial = args.value(pagina);
@@ -89,6 +94,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);
+    engine.rootContext()->setContextProperty(QStringLiteral("fotoInicial"),
+        args.isSet(ajustarFoto) ? QUrl::fromLocalFile(QFileInfo(args.value(ajustarFoto)).absoluteFilePath()) : QUrl());
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Athena.Configuracoes", "Main");
     return app.exec();

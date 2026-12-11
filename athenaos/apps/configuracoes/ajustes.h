@@ -30,6 +30,9 @@ class Ajustes : public QObject
     Q_PROPERTY(bool vivoNaArea READ vivoNaArea NOTIFY vivoMudou)
     Q_PROPERTY(bool vivoReduzir READ vivoReduzir NOTIFY vivoMudou)
     Q_PROPERTY(bool adicionandoVideo READ adicionandoVideo NOTIFY vivoMudou)
+    // conta da pessoa (Sistema): nome e a foto escolhida (vazia = a foto padrão anônima)
+    Q_PROPERTY(QString nomeConta READ nomeConta CONSTANT)
+    Q_PROPERTY(QUrl fotoConta READ fotoConta NOTIFY fotoMudou)
     // Doca e área de trabalho
     Q_PROPERTY(bool iconesAnimados READ iconesAnimados NOTIFY docaMudou)
     Q_PROPERTY(QVariantList appsDaDoca READ appsDaDoca NOTIFY docaMudou)
@@ -67,6 +70,8 @@ public:
     bool vivoNaArea() const;
     bool vivoReduzir() const;
     bool adicionandoVideo() const { return m_adicionandoVideo; }
+    QString nomeConta() const;
+    QUrl fotoConta() const;
     bool iconesAnimados() const;
     QVariantList appsDaDoca() const;
     bool cantoAtivo() const;
@@ -88,6 +93,9 @@ public:
     Q_INVOKABLE void definirPapel(const QString &caminho);
     Q_INVOKABLE void adicionarPapel(const QUrl &arquivo);
     Q_INVOKABLE void adicionarVideo(const QUrl &arquivo);
+    // recorte em frações da imagem: centro (cx, cy) e lado (fração da largura)
+    Q_INVOKABLE void salvarFoto(const QUrl &arquivo, qreal cx, qreal cy, qreal lado);
+    Q_INVOKABLE void usarFotoPadrao();
     Q_INVOKABLE void definirVivoSaida(const QString &saida);
     Q_INVOKABLE void definirVivoNaArea(bool sim);
     Q_INVOKABLE void definirVivoReduzir(bool sim);
@@ -129,6 +137,7 @@ Q_SIGNALS:
     void temaMudou();
     void papelMudou();
     void vivoMudou();
+    void fotoMudou();
     void docaMudou();
     void kwinMudou();
     void telasMudou();
@@ -154,6 +163,8 @@ private:
     int m_ajuste = 0;
     bool m_cadaHora = false;
     bool m_adicionandoVideo = false;
+    qint64 m_fotoVersao = 0;
+    void iconeDaConta(const QString &arquivo);
     KConfigWatcher::Ptr m_vivo;
     KConfigWatcher::Ptr m_globais, m_kwin, m_athena;
 };

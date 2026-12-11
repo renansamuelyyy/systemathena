@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Effects
+import QtQuick.Dialogs
 
 // Sistema: sobre este computador, data e hora (automática e fuso), idioma e atualizações.
 Column {
@@ -24,6 +26,60 @@ Column {
     ]
 
     Item { width: 1; height: 22 }
+    // ── a conta da pessoa: foto (a escolhida, ou a padrão anônima), nome e os botões (desenho Foto da conta)
+    Cartao {
+        preenchimento: 20
+        Item {
+            width: parent.width; height: 64
+            Item {
+                id: fotoCaixa
+                width: 64; height: 64
+                readonly property bool temFoto: Ajustes.fotoConta.toString() !== ""
+                Item {
+                    anchors.fill: parent
+                    visible: !fotoCaixa.temFoto
+                    layer.enabled: true
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraFoto; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+                    Rectangle { anchors.fill: parent; color: "#F2F2F2" }
+                    Rectangle { x: 21; y: 11; width: 22; height: 22; radius: 11; color: "#9E9E9E" }
+                    Rectangle { x: 5; y: 38; width: 54; height: 54; radius: 27; color: "#9E9E9E" }
+                }
+                Image {
+                    anchors.fill: parent
+                    visible: fotoCaixa.temFoto
+                    source: Ajustes.fotoConta
+                    sourceSize: Qt.size(128, 128)
+                    fillMode: Image.PreserveAspectCrop
+                    cache: false
+                    layer.enabled: true
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraFoto; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+                }
+                Rectangle { id: mascaraFoto; anchors.fill: parent; radius: 32; visible: false; layer.enabled: true }
+                Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border { width: 1; color: Qt.rgba(0, 0, 0, .06) } }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+            }
+            Column {
+                anchors { left: fotoCaixa.right; leftMargin: 16; right: botoesFoto.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                spacing: 3
+                Text { text: Ajustes.nomeConta; font { family: Tema.fonte; pixelSize: 17; weight: 700 } color: Tema.tx; elide: Text.ElideRight; width: parent.width }
+                Texto { text: "Conta local · a foto aparece na tela de descanso"; tamanho: 12.5; cor: Tema.tx2; width: parent.width; elide: Text.ElideRight }
+            }
+            Row {
+                id: botoesFoto
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                spacing: 8
+                Acao { visible: fotoCaixa.temFoto; texto: "Usar a padrão"; secundario: true; onClicado: Ajustes.usarFotoPadrao() }
+                Acao { texto: "Escolher foto…"; onClicado: escolherFoto.open() }
+            }
+        }
+    }
+    FileDialog {
+        id: escolherFoto
+        title: "Escolha uma foto para a sua conta"
+        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
+        onAccepted: Tema.fotoParaAjustar = selectedFile
+    }
+    Item { width: 1; height: 14 }
     Cartao {
         preenchimento: 20
         Row {

@@ -4,6 +4,7 @@
 #include <KConfigGroup>
 #include <KDesktopFile>
 #include <KSharedConfig>
+#include <KUser>
 
 #include <QDateTime>
 #include <QDBusArgument>
@@ -12,12 +13,14 @@
 #include <QDBusReply>
 #include <QDBusVariant>
 #include <QDBusPendingCallWatcher>
+#include <QDBusObjectPath>
 #include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QJsonArray>
 #include <QMediaPlayer>
 #include <QPointer>
@@ -469,6 +472,68 @@ void Ajustes::adicionarVideo(const QUrl &arquivo)
     QTimer::singleShot(8000, this, [terminar] { terminar({}); });
     player->setSource(QUrl::fromLocalFile(video));
     player->play();
+}
+
+// ───────────────────────── Conta (foto da pessoa)
+// A foto escolhida fica em ~/.face.icon (é a que o KDE mostra na tela de bloqueio) e também na conta do sistema
+// (AccountsService), para a tela de login. Sem foto escolhida, a tela de bloqueio mostra a foto padrão anônima.
+
+QString Ajustes::nomeConta() const
+{
+    const KUser eu;
+    const QString n = eu.property(KUser::FullName).toString().section(QLatin1Char(','), 0, 0).trimmed();
+    return n.isEmpty() ? eu.loginName() : n;
+}
+
+QUrl Ajustes::fotoConta() const
+{
+    const QString face = QDir::homePath() + QStringLiteral("/.face.icon");
+    if (!QFileInfo(face).isFile() || QFileInfo(face).size() == 0) return {};
+    QUrl u = QUrl::fromLocalFile(face);
+    u.setQuery(QStringLiteral("v=%1").arg(m_fotoVersao ? m_fotoVersao : QFileInfo(face).lastModified().toMSecsSinceEpoch()));
+    return u;
+}
+
+void Ajustes::iconeDaConta(const QString &arquivo)
+{
+    // AccountsService: /org/freedesktop/Accounts/User<uid> . SetIconFile (vazio = sem foto)
+    const QString caminho = QStringLiteral("/org/freedesktop/Accounts/User%1").arg(KUserId::currentUserId().nativeId());
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Accounts"), caminho,
+                                            QStringLiteral("org.freedesktop.Accounts.User"), QStringLiteral("SetIconFile"));
+    m << arquivo;
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [w] {
+        if (w->isError()) qInfo().noquote() << "athena-configuracoes: foto na conta do sistema:" << w->error().message();
+        w->deleteLater();
+    });
+}
+
+void Ajustes::salvarFoto(const QUrl &arquivo, qreal cx, qreal cy, qreal lado)
+{
+    QImageReader leitor(arquivo.toLocalFile());
+    leitor.setAutoTransform(true);
+    const QImage img = leitor.read();
+    if (img.isNull()) { Q_EMIT aviso(QStringLiteral("Essa imagem não abre.")); return; }
+    const qreal l = qBound(qreal(1), lado * img.width(), qreal(qMin(img.width(), img.height())));
+    QRectF r(cx * img.width() - l / 2, cy * img.height() - l / 2, l, l);
+    r.moveLeft(qBound(qreal(0), r.left(), img.width() - l));
+    r.moveTop(qBound(qreal(0), r.top(), img.height() - l));
+    const QImage foto = img.copy(r.toAlignedRect()).scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                            .convertToFormat(QImage::Format_RGB32);
+    const QString face = QDir::homePath() + QStringLiteral("/.face.icon");
+    QFile::remove(face);
+    if (!foto.save(face, "PNG")) { Q_EMIT aviso(QStringLiteral("Não deu para guardar a foto.")); return; }
+    m_fotoVersao = QDateTime::currentMSecsSinceEpoch();
+    Q_EMIT fotoMudou();
+    iconeDaConta(face);
+}
+
+void Ajustes::usarFotoPadrao()
+{
+    QFile::remove(QDir::homePath() + QStringLiteral("/.face.icon"));
+    m_fotoVersao = QDateTime::currentMSecsSinceEpoch();
+    Q_EMIT fotoMudou();
+    iconeDaConta(QString());
 }
 
 // ───────────────────────── Doca e área de trabalho

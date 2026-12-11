@@ -275,6 +275,23 @@ teste_bloqueio(){
   bloquear; sleep 6; foto "83-bloqueio-foto-escolhida" 1
   senha $((n+90)); sleep 4
   rm -f ~/.face.icon ~/.local/share/athena/foto-conta.png
+  # 6) foto da conta nas Configurações (desenho Foto da conta): padrão, ajustar, escolhida, tela de descanso, voltar à padrão
+  pkill -f athena-configuracoes; sleep 1
+  cfg_abrir sistema; foto "84-config-sistema-foto-padrao" 1
+  pkill -f athena-configuracoes; sleep 1
+  athena-configuracoes --pagina sistema --ajustar-foto /usr/share/wallpapers/AthenaAurora/contents/screenshot.jpg >/tmp/cfg.log 2>&1 &
+  sleep 5; foto "85-config-ajustar-foto" 1
+  toque 1110 $((CX + 656)) $((CY + 508)) 3
+  foto "86-config-sistema-foto-escolhida" 1
+  diz "ATHENA_FOTO_CONTA face=$(stat -c %s ~/.face.icon 2>/dev/null) $(file -b ~/.face.icon 2>/dev/null | cut -c1-60)"
+  pkill -f athena-configuracoes; sleep 1
+  bloquear; sleep 6; foto "87-bloqueio-foto-da-conta" 1
+  senha $((n+100)); sleep 4
+  cfg_abrir sistema; sleep 1
+  toque 1111 $((CX + 817)) $((CY + 132)) 3
+  foto "88-config-sistema-voltou-padrao" 1
+  diz "ATHENA_FOTO_CONTA depois_padrao face=$(stat -c %s ~/.face.icon 2>/dev/null || echo nenhuma)"
+  pkill -f athena-configuracoes; sleep 1
   diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|athena-avisos|athena-bloqueio|lockscreen/|org.athena.vivo|AvisosBloqueio|bloqueio/|Error|erro' | grep -v 'athena-barra\|KSplash\|athena-medir' | tail -60 | head -c 7000 | tr '\n' ' ')"
   papel_animado nao; sleep 3
 }
