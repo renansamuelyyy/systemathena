@@ -59,6 +59,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 cmake -S "$AQUI/apps/arquivos" -B "$SAIDA/arquivos-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/arquivos-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
+# Mensagens, Gráfico, Relógio e Gravador (apps nativos em C++/QML; a janela, o tema e os símbolos vêm de apps/comum)
+for app in mensagens grafico relogio gravador; do
+  cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$SAIDA/$app-build" -j"$(nproc)"
+  DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"
+done
 # tela de bloqueio e papel animado: módulo QML org.athena.bloqueio (estado da sessão, vidro aceso, vídeo)
 BLOQ_DEV="qt6-multimedia-dev qt6-shadertools-dev libkf6config-dev"
 # DPMS (tela apagada): o nome do pacote de desenvolvimento do libkscreen muda; entra o que tiver candidato

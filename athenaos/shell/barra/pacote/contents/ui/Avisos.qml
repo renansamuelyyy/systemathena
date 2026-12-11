@@ -3,6 +3,7 @@ import QtQuick.Effects
 import org.kde.plasma.plasmoid
 import org.kde.notificationmanager as NotificationManager
 import org.kde.kirigami as Kirigami
+import org.athena.bloqueio
 
 // Avisos (notificações) da Athena: cartões de vidro no canto de cima à direita, logo abaixo da barra,
 // no mesmo estilo da Central (348 px, raio 20). Este componente também é o servidor de notificações do sistema.
@@ -62,7 +63,7 @@ Window {
         let partes = []
         for (let i = 0; i < lista.count; i++) {
             const c = lista.itemAt(i)
-            if (c) partes.push(Qt.rect(coluna.x + c.x, coluna.y + c.y, c.width, c.height))
+            if (c && c.visible) partes.push(Qt.rect(coluna.x + c.x, coluna.y + c.y, c.width, c.height))
         }
         Plasmoid.formaVarias(avisos, partes, 20)
     }
@@ -87,6 +88,12 @@ Window {
                 required property var model
                 width: 348
                 height: conteudo.height + 24
+                // app desligado ou pausado no Mensagens: o aviso vai só para o histórico, sem aparecer na tela
+                readonly property bool calado: Registro.calado(Registro.classificar({
+                    "app": model.applicationName || "", "entrada": model.desktopEntry || "", "rc": model.notifyRcName || "",
+                    "origem": model.originName || "", "titulo": model.summary || "", "texto": model.body || "" }).chave)
+                visible: !calado
+                Component.onCompleted: if (calado) Qt.callLater(() => modelo.expire(modelo.index(cartao.index, 0)))
 
                 readonly property int tempo: model.urgency === NotificationManager.Notifications.CriticalUrgency ? 0
                                              : (model.timeout > 0 ? Math.max(model.timeout, 4000) : 6000)

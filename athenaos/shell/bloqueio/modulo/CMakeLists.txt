@@ -19,7 +19,7 @@ qt_add_qml_module(athena_bloqueio
     VERSION 1.0
     PLUGIN_TARGET athena_bloqueio
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/org/athena/bloqueio
-    SOURCES sessao.cpp sessao.h
+    SOURCES sessao.cpp sessao.h registro.cpp registro.h amostra.h amostrador.cpp amostrador.h despertador.cpp despertador.h
     QML_FILES Vidro.qml Fosco.qml Somado.qml
 )
 qt_add_shaders(athena_bloqueio "vidro"

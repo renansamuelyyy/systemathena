@@ -243,3 +243,12 @@ for origem, destino in (("efeitos", "kwin/effects"), ("scripts", "kwin/scripts")
 import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "sombras_widgets.py"), os.path.join(pl, "org.athena.widgets/contents/ui")], check=True)
 print("tema gerado em", RAIZ)
+
+# Mensagens, Gráfico, Relógio e Gravador: por enquanto com os ícones clássicos que o Renan desenhou
+# (os do estilo atual ainda não existem); vão para o hicolor, que todos os temas herdam
+for app in ["mensagens", "grafico", "relogio", "gravador"]:
+    img = Image.open(os.path.join(AQUI, "icones-fonte/classicos", app + ".png")).convert("RGBA")
+    for t in TAMANHOS:
+        d = os.path.join(SHARE, "icons/hicolor", f"{t}x{t}", "apps")
+        os.makedirs(d, exist_ok=True)
+        img.resize((t, t), Image.LANCZOS).save(os.path.join(d, f"athena-{app}.png"))

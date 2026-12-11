@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Relógio
+GenericName=Relógio, alarmes e timer
+Comment=Relógio mundial, alarmes, timer e cronômetro
+Exec=athena-relogio
+Icon=athena-relogio
+Categories=Utility;Clock;
+Keywords=alarme;despertador;timer;cronômetro;fuso;hora;relógio mundial;
+StartupNotify=true

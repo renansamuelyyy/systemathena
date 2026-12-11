@@ -342,6 +342,111 @@ teste_windows(){
   diz "ATHENA_WINDOWS_PROCESSOS $(ps -eo comm,args | grep -i 'wine\|\.exe' | grep -v grep | cut -c1-80 | tr '\n' '|')"
   diz "ATHENA_WINDOWS_DEPOIS wineserver=$(pgrep -c wineserver) processos_wine=$(pgrep -fc '\.exe')"
 }
+# ── apps novos (bloco 1): Mensagens, Gráfico, Relógio e Gravador — fotos para comparar com os desenhos,
+# tempo para abrir, memória e se cada coisa funcionou de verdade
+app_abrir(){ # comando… -> abre, espera a janela e diz o tempo e a memória
+  local classe=$1; shift
+  pkill -f "^(/usr/bin/)?$classe( |\$)"; sleep 1
+  local t0; t0=$(ms); "$@" >"/tmp/$classe.log" 2>&1 &
+  local d; d=$(espera "$classe" "$t0")
+  sleep 2.5
+  diz "ATHENA_APP $classe abriu ${d:-sem_janela}ms janela $(grep -i "$classe" /tmp/win.log | tail -1 | awk '{print $4","$5" "$6"x"$7}') pss_mb $(awk '/^Pss:/{print int($2/1024)}' /proc/$(pgrep -f "^(/usr/bin/)?$classe" | head -1)/smaps_rollup 2>/dev/null)"
+}
+app_log(){ diz "ATHENA_APP_LOG $1 $(grep -av '^$' "/tmp/$1.log" | grep -v -i 'libEGL\|dri2' | tail -n 20 | tr '\n' ' ' | cut -c1-2500)"; }
+teste_apps(){
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  diz "ATHENA_AREA_SERVICOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-avisos: pronto' | tail -3 | tr '\n' ' ')"
+  # ── Mensagens: avisos de verdade (notify-send) de um app, de um site no navegador e do celular (KDE Connect)
+  notify-send -a "Loja" -i plasmadiscover -h string:desktop-entry:org.kde.discover "3 atualizações prontas para instalar" "Firefox, Discord e sistema"; sleep 1
+  notify-send -a "Configurações" -i athena-configuracoes -h string:desktop-entry:athena-configuracoes "Backup concluído no SSD" "Seus arquivos estão guardados"; sleep 1
+  notify-send -a "Spotify" "Tocando agora" "Uma música nova da sua playlist da semana"; sleep 1
+  notify-send -a "Firefox" -i firefox-esr -h string:desktop-entry:firefox-esr -h string:x-kde-origin-name:https://www.instagram.com "maria.souza curtiu sua foto" "e mais 12 pessoas"; sleep 1
+  notify-send -a "KDE Connect" -h string:desktop-entry:org.kde.kdeconnect.daemon -h "string:x-kde-origin-name:Galaxy do Renan" "WhatsApp" "Mãe: Já chegou em casa?"; sleep 1
+  notify-send -a "Discord" -i discord -h string:desktop-entry:discord "Lucas em #geral" "bora jogar hoje à noite? a gente entra às 21h"; sleep 3
+  foto 100-mensagens-avisos-chegando 1
+  # dois avisos de ontem (o histórico guarda de dias anteriores; aqui entram direto no arquivo)
+  local ontem; ontem=$(( $(date -d 'yesterday 18:00' +%s) * 1000 ))
+  echo "{\"cat\":\"app\",\"chave\":\"app:discord\",\"nome\":\"Discord\",\"icone\":\"discord\",\"titulo\":\"Você foi mencionado em #projetos\",\"texto\":\"Ana: @renan olha o protótipo novo\",\"entrada\":\"discord\",\"id\":\"$((ontem-6000000))-0\",\"t\":$((ontem-6000000))}" >> ~/.local/share/athena/avisos.jsonl
+  echo "{\"cat\":\"app\",\"chave\":\"app:org.kde.merkuro.calendar\",\"nome\":\"Calendário\",\"icone\":\"office-calendar\",\"titulo\":\"Reunião da faculdade amanhã\",\"texto\":\"Amanhã às 14:00\",\"entrada\":\"org.kde.merkuro.calendar\",\"id\":\"$ontem-0\",\"t\":$ontem}" >> ~/.local/share/athena/avisos.jsonl
+  diz "ATHENA_MENSAGENS_HISTORICO $(wc -l < ~/.local/share/athena/avisos.jsonl) linhas: $(tail -n 8 ~/.local/share/athena/avisos.jsonl | cut -c1-260 | tr '\n' '|')"
+  app_abrir athena-mensagens athena-mensagens
+  foto 101-claro-mensagens-todas 2
+  app_abrir athena-mensagens athena-mensagens --filtro app:discord
+  foto 102-claro-mensagens-discord 2
+  # desliga os avisos do Discord (1ª linha do cartão) e manda outro: vai só para o histórico, sem aparecer na tela
+  toque 1201 1417 235 2
+  diz "ATHENA_MENSAGENS_ESCOLHAS $(tr '\n' ' ' < ~/.config/athena-avisosrc 2>/dev/null | cut -c1-400)"
+  notify-send -a "Discord" -i discord -h string:desktop-entry:discord "Teste calado" "não deve aparecer na tela"; sleep 1.5
+  foto 103-mensagens-discord-calado 2
+  toque 1202 1417 235 2
+  # Não perturbe pela chave da lateral
+  app_abrir athena-mensagens athena-mensagens
+  toque 1203 651 806 2
+  diz "ATHENA_MENSAGENS_NAO_PERTURBE $(kreadconfig6 --file plasmanotifyrc --group DoNotDisturb --key Until)"
+  foto 104-claro-mensagens-nao-perturbe 2
+  toque 1204 651 806 2
+  diz "ATHENA_MENSAGENS_NAO_PERTURBE_DEPOIS '$(kreadconfig6 --file plasmanotifyrc --group DoNotDisturb --key Until)'"
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  foto 105-escuro-mensagens 2
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  app_log athena-mensagens
+  pkill -x athena-mensagens
+
+  # ── Gráfico: cada página (o histórico da área de trabalho já tem uns minutos)
+  diz "ATHENA_GRAFICO_HISTORICO $(stat -c %s "$XDG_RUNTIME_DIR/athena/estatisticas" 2>/dev/null) bytes"
+  app_abrir athena-grafico athena-grafico
+  sleep 6; foto 110-claro-grafico-geral 2
+  for p in processador memoria temperatura disco rede bateria; do
+    app_abrir athena-grafico athena-grafico --pagina "$p"; sleep 3; foto "111-claro-grafico-$p" 1
+  done
+  app_abrir athena-grafico athena-grafico
+  toque 1210 1184 165 3    # período "5 min"
+  foto 112-claro-grafico-5min 1
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  foto 113-escuro-grafico 2
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  app_log athena-grafico
+  pkill -x athena-grafico
+
+  # ── Relógio: os alarmes do desenho, cidades, timer, cronômetro e o timer tocando de verdade
+  kwriteconfig6 --file athena-relogiorc --group Alarmes --key Lista '[{"id":"a1","h":6,"m":30,"nome":"Faculdade","dias":[1,2,3,4,5],"ligado":true},{"id":"a2","h":8,"m":0,"nome":"Fim de semana","dias":[0,6],"ligado":true},{"id":"a3","h":14,"m":0,"nome":"Reunião","dias":[],"ligado":true},{"id":"a4","h":22,"m":30,"nome":"Dormir","dias":[0,1,2,3,4,5,6],"ligado":false}]'
+  kwriteconfig6 --file athena-relogiorc --group Mundo --key Cidades '["Europe/Lisbon","America/New_York","Asia/Tokyo"]'
+  app_abrir athena-relogio athena-relogio --aba alarmes
+  foto 120-claro-relogio-alarmes 2
+  toque 1220 800 298 2     # abre o primeiro alarme para editar
+  foto 121-claro-relogio-editar-alarme 1
+  app_abrir athena-relogio athena-relogio --aba mundial
+  foto 122-claro-relogio-mundial 2
+  app_abrir athena-relogio athena-relogio --aba timer
+  foto 123-claro-relogio-timer 1
+  app_abrir athena-relogio athena-relogio --aba cronometro
+  toque 1223 1026 382 3    # Iniciar
+  toque 1224 894 382 2     # Volta
+  sleep 1.3; toque 1225 894 382 1
+  foto 124-claro-relogio-cronometro 1
+  pkill -x athena-relogio; sleep 1
+  # timer de 6 s com o Relógio fechado: a área de trabalho abre o aviso tocando
+  local fim; fim=$(( $(date +%s%3N) + 6000 ))
+  kwriteconfig6 --notify --file athena-relogiorc --group Timer --key Duracao 6000
+  kwriteconfig6 --notify --file athena-relogiorc --group Timer --key Fim "$fim"
+  sleep 9
+  diz "ATHENA_RELOGIO_TOCOU processos=$(pgrep -fc 'athena-relogio --tocar') atraso_ms=$(( $(date +%s%3N) - fim - 3000 )) $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-relogio: tocando' | tail -1)"
+  foto 125-relogio-timer-tocando 2
+  toque 1226 960 550 2     # Parar
+  diz "ATHENA_RELOGIO_PAROU processos=$(pgrep -fc 'athena-relogio --tocar')"
+  pkill -f 'athena-relogio' ; sleep 1
+
+  # ── Gravador: sem microfone na máquina virtual; duas gravações de exemplo para ver a lista, a onda e tocar
+  diz "ATHENA_GRAVADOR_MICROFONES $(pactl list short sources 2>/dev/null | grep -v monitor | tr '\n' '|')"
+  app_abrir athena-gravador athena-gravador --exemplo "Aula de física@42" --exemplo "Ideia para o app@8"
+  sleep 3; foto 130-claro-gravador 2
+  toque 1230 1060 521 3    # tocar
+  foto 131-claro-gravador-tocando 1
+  diz "ATHENA_GRAVADOR_ARQUIVOS $(ls -la "$(xdg-user-dir MUSIC)/Gravações" 2>&1 | tail -n +2 | tr '\n' '|')"
+  app_log athena-gravador
+  pkill -x athena-gravador
+  diz "ATHENA_APPS_DEPOIS $(pgrep -lf 'athena-(mensagens|grafico|relogio|gravador)' | tr '\n' '|')"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -349,6 +454,8 @@ if [ -s /etc/athena-foco ]; then
   grep -qs arquivos /etc/athena-foco && teste_arquivos
   grep -qs bloqueio /etc/athena-foco && teste_bloqueio
   grep -qs windows /etc/athena-foco && teste_windows
+teste_apps
+  grep -qs apps /etc/athena-foco && teste_apps
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -662,4 +769,5 @@ kill $JPID 2>/dev/null
 teste_menu_area
 teste_bloqueio
 teste_windows
+teste_apps
 diz "ATHENA_FIM"

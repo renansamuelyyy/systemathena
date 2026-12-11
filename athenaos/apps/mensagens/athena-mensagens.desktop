@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mensagens
+GenericName=Histórico de avisos
+Comment=Todos os avisos dos apps, dos sites e do celular num lugar só
+Exec=athena-mensagens
+Icon=athena-mensagens
+Categories=Utility;
+Keywords=avisos;notificações;histórico;não perturbe;whatsapp;discord;
+StartupNotify=true

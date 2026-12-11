@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gravador
+GenericName=Gravador de voz
+Comment=Grave aulas, reuniões e ideias com o microfone
+Exec=athena-gravador
+Icon=athena-gravador
+Categories=AudioVideo;Audio;Recorder;
+Keywords=gravar;voz;áudio;microfone;gravação;aula;reunião;
+StartupNotify=true

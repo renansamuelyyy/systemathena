@@ -2,11 +2,13 @@ import QtQuick
 import org.kde.kwin
 
 // Os apps da Athena abrem onde o desenho mostra: centralizados na largura e com o centro um pouco acima do
-// meio da tela (no desenho de 1920 × 1080, as Configurações ficam em 430, 140 e o Arquivos em 440, 150).
+// meio da tela (no desenho de 1920 × 1080, as Configurações, Mensagens, Gráfico, Relógio e Gravador ficam em 430, 140 e o
+// Arquivos em 440, 150).
 // Só na primeira vez que a janela aparece; depois a pessoa leva a janela para onde quiser. Outra janela do
 // mesmo app no mesmo lugar abre 26 px para baixo e para a direita (em cascata), para não esconder a primeira.
 Item {
-    readonly property var acima: ({ "athena-configuracoes": 50, "athena-arquivos": 54 })
+    readonly property var acima: ({ "athena-configuracoes": 50, "athena-arquivos": 54, "athena-mensagens": 50, "athena-grafico": 50,
+                                    "athena-relogio": 50, "athena-gravador": 50 })
     Connections {
         target: Workspace
         function onWindowAdded(w) {

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gráfico
+GenericName=Estatísticas do computador
+Comment=Processador, memória, temperatura, disco, rede e bateria ao longo do tempo
+Exec=athena-grafico
+Icon=athena-grafico
+Categories=System;Monitor;
+Keywords=estatísticas;desempenho;cpu;processador;memória;ram;temperatura;disco;rede;bateria;
+StartupNotify=true

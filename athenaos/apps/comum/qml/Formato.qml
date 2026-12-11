@@ -1,0 +1,31 @@
+pragma Singleton
+import QtQml
+
+// Números no jeito brasileiro: "6,1 GB", "1,2 MB/s", "84 KB/s", "42:18"
+QtObject {
+    function decimal(v, casas) {
+        return Number(v).toFixed(casas).replace(".", ",")
+    }
+    function bytes(v) {
+        if (!(v >= 0)) return "—"
+        const u = ["B", "KB", "MB", "GB", "TB"]
+        let i = 0
+        while (v >= 1000 && i < u.length - 1) { v /= 1024; i++ }
+        return (i === 0 ? Math.round(v) : decimal(v, v >= 100 || i === 1 ? 0 : 1)) + " " + u[i]
+    }
+    function taxa(v) { return bytes(v) + "/s" }
+    function por(v) { return Math.round(v) + "%" }
+    function milhar(v) { return Math.round(v).toLocaleString(Qt.locale("pt_BR")) }
+    function duracao(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000))
+        const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60
+        const dois = (n) => (n < 10 ? "0" : "") + n
+        return h > 0 ? h + ":" + dois(m) + ":" + dois(ss) : m + ":" + dois(ss)
+    }
+    function tempoLigado(s) {
+        const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60)
+        if (d > 0) return d + (d === 1 ? " dia, " : " dias, ") + h + " h"
+        if (h > 0) return h + " h " + m + " min"
+        return m + " min"
+    }
+}

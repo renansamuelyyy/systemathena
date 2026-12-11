@@ -53,6 +53,8 @@ ln -sf /etc/systemd/system/athena-diagnostico.service "$R/etc/systemd/system/mul
 
 # tema da Athena (decoração, ícones, papéis de parede, cores, fontes)
 cp -a "${TEMA_RAIZ:-/w/.vm/tema-raiz}"/. "$R"/
+# ícones novos no hicolor (Mensagens, Gráfico, Relógio, Gravador): o índice do tema precisa saber deles
+[ -x "$R/usr/bin/gtk-update-icon-cache" ] && chroot "$R" gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
 
 # medição
 # nada de app rodando escondido ao entrar: lembretes da Agenda, aviso de atualizações da Loja, Notas e Akonadi

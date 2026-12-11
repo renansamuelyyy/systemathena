@@ -1,0 +1,54 @@
+import QtQuick
+
+// Item da lateral do desenho: 26 px, cantos 7, padding 0 8, quadradinho de 20 + 9 px + nome 13 px + número à direita.
+// "sub" (opcional) faz o item alto das listas (Gravador): 30 px de ícone, nome 500, linha de baixo 11,5 px.
+Rectangle {
+    id: it
+    property string nome
+    property string sub: ""
+    property string direita: ""
+    property bool selecionado: false
+    default property alias icone: caixa.data      // o quadradinho ou a imagem do app
+    property int ladoIcone: sub ? 30 : 20
+    signal clicado()
+    signal clicadoDireito(real x, real y)
+
+    width: parent ? parent.width : 0
+    height: sub ? 44 : 26
+    radius: sub ? 8 : 7
+    color: selecionado ? Tema.selecao : (ma.containsMouse ? Tema.passar : "transparent")
+
+    Item {
+        id: caixa
+        x: 8
+        width: it.ladoIcone; height: it.ladoIcone
+        anchors.verticalCenter: parent.verticalCenter
+    }
+    Column {
+        anchors { left: caixa.right; leftMargin: it.sub ? 10 : 9; right: dir.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        spacing: 1
+        Text {
+            width: parent.width
+            elide: Text.ElideRight
+            text: it.nome
+            font { family: Tema.fonte; pixelSize: 13; weight: it.selecionado ? 600 : (it.sub ? 500 : 400) }
+            color: Tema.tx
+        }
+        Texto { visible: it.sub !== ""; width: parent.width; text: it.sub; tamanho: 11.5; cor: Tema.tx3; elide: Text.ElideRight }
+    }
+    Texto {
+        id: dir
+        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        text: it.direita
+        tamanho: it.sub ? 11.5 : 12
+        peso: it.sub ? 400 : 500
+        cor: Tema.tx3
+    }
+    MouseArea {
+        id: ma
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (m) => m.button === Qt.RightButton ? it.clicadoDireito(m.x, m.y) : it.clicado()
+    }
+}
