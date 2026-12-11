@@ -306,6 +306,8 @@ espera_janela(){ # classe t0 segundos -> ms até aparecer (ou vazio)
   done
 }
 teste_windows(){
+  # o registro de janelas abertas (no teste completo ele já foi desligado antes desta parte)
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   local DL; DL=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -d "$DL" ] || DL=$HOME/Downloads; mkdir -p "$DL"
   cp /usr/share/athena/teste-windows/ola.exe /usr/share/athena/teste-windows/setup-ola.exe "$DL/"
   diz "ATHENA_WINDOWS padrao=$(xdg-mime query default application/x-ms-dos-executable) tipo=$(xdg-mime query filetype "$DL/ola.exe") wine=$(wine --version 2>&1 | head -1) wine32=$(ls /usr/lib/wine/wine 2>/dev/null; dpkg -l wine32 2>/dev/null | grep -c ^ii)"
