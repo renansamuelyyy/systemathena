@@ -85,6 +85,11 @@ void Sessao::atualizarTela()
     Q_EMIT telaLigadaMudou();
 }
 
+QString Sessao::pastaDados() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena");
+}
+
 QString Sessao::pastaCache() const
 {
     const QString p = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/athena");

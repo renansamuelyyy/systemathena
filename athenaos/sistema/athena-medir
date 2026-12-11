@@ -193,7 +193,13 @@ teste_arquivos(){
 }
 # Tela de bloqueio (desenho 09) e papel animado: foto parada (montanhas, para comparar com o desenho), digitando,
 # aviso chegando, senha errada, desbloquear; depois o papel animado "Horizonte" com as três saídas gravadas em vídeo
-bloquear(){ busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock >/dev/null 2>&1 || loginctl lock-session; }
+bloquear(){ BLOQ_T0=$(date +%s%3N); busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock >/dev/null 2>&1 || loginctl lock-session; }
+# quanto tempo do pedido de bloqueio até a tela de descanso pronta e até o primeiro quadro dela (o preto do meio)
+tempo_bloqueio(){
+  local l p q; l=$(journalctl --user -b --no-pager -o cat --since "@$((BLOQ_T0 / 1000))" 2>/dev/null | grep -a "athena-bloqueio-tempo")
+  p=$(echo "$l" | grep -ao "pronta [0-9]*" | head -1 | awk '{print $2}'); q=$(echo "$l" | grep -ao "primeiro quadro [0-9]*" | head -1 | awk '{print $3}')
+  diz "ATHENA_BLOQUEIO_TEMPO $1 pronta=$(( ${p:-0} - BLOQ_T0 ))ms primeiro_quadro=$(( ${q:-0} - BLOQ_T0 ))ms"
+}
 senha(){ local n=$1 k; for k in a t h e n a; do tecla $n $k 1.7; n=$((n+1)); done; tecla $n ret 2; }   # o lado de fora leva ~1,5 s por tecla
 estado_bloqueio(){ diz "ATHENA_BLOQUEIO_ESTADO $1 ativo=$(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null) greeter=$(pgrep -c -f kscreenlocker_greet) estado=$(tr '\n' ' ' < ~/.config/athena-bloqueiorc 2>/dev/null | cut -c1-600) quadro=$(stat -c %s ~/.cache/athena/vivo-parado.png 2>/dev/null)"; }
 papel_animado(){ # liga/desliga o papel animado (área de trabalho e bloqueio), como a página Papel de parede faz
@@ -215,7 +221,7 @@ teste_bloqueio(){
   kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
   # 1) foto parada (Montanhas): parado, digitando, aviso, senha errada e desbloquear
   papel_bloqueio /usr/share/wallpapers/AthenaMontanhas/
-  bloquear; sleep 6; estado_bloqueio foto
+  bloquear; sleep 6; estado_bloqueio foto; tempo_bloqueio foto
   foto "70-bloqueio" 1
   tecla $((n+1)) shift 2
   foto "71-bloqueio-digitando" 1
@@ -231,7 +237,7 @@ teste_bloqueio(){
   foto "74-desbloqueado" 1
   # 2) noite (Lâmina escura)
   papel_bloqueio /usr/share/wallpapers/AthenaLamina/contents/images_dark/2880x1800.jpg
-  bloquear; sleep 6
+  bloquear; sleep 6; tempo_bloqueio noite
   foto "75-bloqueio-noite" 1
   senha $((n+20)); sleep 3
   # 3) papel animado (Horizonte): parado na área de trabalho, anda no bloqueio; as três saídas, gravadas
@@ -245,7 +251,7 @@ teste_bloqueio(){
   for s in suave impulso misto; do
     kwriteconfig6 --notify --file athena-bloqueiorc --group Vivo --key Saida $s
     diz "ATHENA_GRAVAR_INICIO saida-$s"; sleep 4
-    bloquear; sleep 7; estado_bloqueio "animado-$s"
+    bloquear; sleep 7; estado_bloqueio "animado-$s"; tempo_bloqueio "animado-$s"
     [ $s = suave ] && { foto "77-animado-bloqueio" 1; sleep 3; foto "78-animado-bloqueio-depois" 1; }
     tecla $((n+k)) shift 2
     senha $((n+k+1)); sleep 0.6
@@ -260,6 +266,15 @@ teste_bloqueio(){
   bloquear; sleep 0.4
   foto "81-animado-rebloqueio" 1
   sleep 3; senha $((n+70)); sleep 5; estado_bloqueio fim
+  # 5) foto da pessoa: a da conta online (quando não escolheu nenhuma) e a escolhida (vence a da conta)
+  mkdir -p ~/.local/share/athena
+  cp /usr/share/wallpapers/AthenaFloresta/contents/screenshot.jpg ~/.local/share/athena/foto-conta.png
+  bloquear; sleep 6; foto "82-bloqueio-foto-conta" 1
+  senha $((n+80)); sleep 4
+  cp /usr/share/wallpapers/AthenaAurora/contents/screenshot.jpg ~/.face.icon
+  bloquear; sleep 6; foto "83-bloqueio-foto-escolhida" 1
+  senha $((n+90)); sleep 4
+  rm -f ~/.face.icon ~/.local/share/athena/foto-conta.png
   diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|athena-avisos|athena-bloqueio|lockscreen/|org.athena.vivo|AvisosBloqueio|bloqueio/|Error|erro' | grep -v 'athena-barra\|KSplash\|athena-medir' | tail -60 | head -c 7000 | tr '\n' ' ')"
   papel_animado nao; sleep 3
 }

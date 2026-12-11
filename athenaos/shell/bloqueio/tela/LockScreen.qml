@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Window
 import org.kde.kscreenlocker 1.0 as ScreenLocker
 import org.athena.bloqueio
 
@@ -22,7 +23,15 @@ Item {
 
     readonly property Item papel: typeof wallpaper !== "undefined" ? wallpaper : null
     readonly property string nome: typeof kscreenlocker_userName !== "undefined" ? kscreenlocker_userName : ""
-    readonly property string foto: typeof kscreenlocker_userImage !== "undefined" ? kscreenlocker_userImage : ""
+    // foto da pessoa, nesta ordem:
+    //  1. a escolhida por ela (a foto da conta do sistema: ~/.face.icon / AccountsService, que o KDE passa aqui);
+    //  2. a foto da conta online em que ela entrou (guardada pela Athena em ~/.local/share/athena/foto-conta.png);
+    //  3. sem nenhuma das duas (uso local, sem conta): a foto padrão anônima.
+    readonly property string fotoEscolhida: typeof kscreenlocker_userImage !== "undefined" && kscreenlocker_userImage
+                                            && Sessao.existe(String(kscreenlocker_userImage).replace(/^file:\/\//, ""))
+                                            ? String(kscreenlocker_userImage) : ""
+    readonly property string fotoConta: Sessao.existe(Sessao.pastaDados + "/foto-conta.png") ? Sessao.pastaDados + "/foto-conta.png" : ""
+    readonly property string foto: fotoEscolhida || fotoConta
 
     // ── interface: some depois de um tempo parada; volta com tecla, clique ou mouse
     property bool digitando: false
@@ -90,11 +99,14 @@ Item {
         }
 
         // ── aviso que chegou com a tela bloqueada
-        Avisos {
+        // (carregada sem segurar o primeiro quadro: o ícone do app vem do Kirigami, que é pesado de abrir)
+        Loader {
             id: aviso
-            fundo: root.papel
             anchors.horizontalCenter: parent.horizontalCenter
             y: 372
+            asynchronous: true
+            // pelo nome do arquivo: assim nem o tipo é lido antes do primeiro quadro
+            Component.onCompleted: setSource("Avisos.qml", { "fundo": root.papel })
         }
 
         // ── canto de cima: teclado, bateria e Wi-Fi
@@ -104,9 +116,9 @@ Item {
             spacing: 18
             layer.enabled: true
             layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .12); shadowVerticalOffset: 1; shadowBlur: .25; blurMax: 4 }
-            Loader { source: "StatusTeclado.qml"; anchors.verticalCenter: parent.verticalCenter }
-            Loader { source: "StatusBateria.qml"; anchors.verticalCenter: parent.verticalCenter }
-            Loader { source: "StatusWifi.qml"; anchors.verticalCenter: parent.verticalCenter }
+            Loader { asynchronous: true; source: "StatusTeclado.qml"; anchors.verticalCenter: parent.verticalCenter }
+            Loader { asynchronous: true; source: "StatusBateria.qml"; anchors.verticalCenter: parent.verticalCenter }
+            Loader { asynchronous: true; source: "StatusWifi.qml"; anchors.verticalCenter: parent.verticalCenter }
         }
 
         // ── pessoa: foto, nome e o pedido de senha
@@ -338,7 +350,18 @@ Item {
     }
     Timer { id: tique; onTriggered: relogio.atualizar() }
 
+    // medida (para o teste e o PC real): quando esta tela ficou pronta e quando o primeiro quadro foi para a tela
+    property bool primeiroQuadro: false
+    Connections {
+        target: root.Window.window
+        enabled: !root.primeiroQuadro
+        function onFrameSwapped() {
+            root.primeiroQuadro = true
+            console.info("athena-bloqueio-tempo: primeiro quadro", Math.round(Sessao.agora()))
+        }
+    }
     Component.onCompleted: {
+        console.info("athena-bloqueio-tempo: pronta", Math.round(Sessao.agora()))
         relogio.atualizar()
         senha.forceActiveFocus()
         if (typeof authenticator !== "undefined") authenticator.startAuthenticating()

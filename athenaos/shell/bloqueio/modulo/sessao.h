@@ -22,12 +22,14 @@ class Sessao : public QObject
     Q_PROPERTY(bool bloqueada READ bloqueada NOTIFY bloqueadaMudou)
     Q_PROPERTY(bool telaLigada READ telaLigada NOTIFY telaLigadaMudou)
     Q_PROPERTY(QString pastaCache READ pastaCache CONSTANT)
+    Q_PROPERTY(QString pastaDados READ pastaDados CONSTANT)   // ~/.local/share/athena
 public:
     explicit Sessao(QObject *pai = nullptr);
 
     bool bloqueada() const { return m_bloqueada; }
     bool telaLigada() const { return m_telaLigada; }
     QString pastaCache() const;
+    QString pastaDados() const;
 
     // relógio de parede em ms (o mesmo nos dois programas)
     Q_INVOKABLE double agora() const;

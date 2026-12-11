@@ -1,5 +1,4 @@
 import QtQuick
-import QtMultimedia
 import org.kde.plasma.plasmoid
 import org.athena.bloqueio
 import "perfis.js" as Perfis
@@ -79,7 +78,7 @@ WallpaperItem {
 
     // ── estado: "parado" (só a imagem) · "preparando" (vídeo carregando) · "andando" · "dormindo" (tela apagada)
     property string estado: "parado"
-    onEstadoChanged: log("estado", estado, "pos", Math.round(player.position), "tipo", tipo, "bloqueada", Sessao.bloqueada)
+    onEstadoChanged: log("estado", estado, "pos", player ? Math.round(player.position) : -1, "tipo", tipo, "bloqueada", Sessao.bloqueada)
     property bool mostrandoVideo: false
     property string depoisDeCarregar: ""      // o que fazer quando o primeiro quadro chegar
     property bool esperandoQuadro: false
@@ -91,12 +90,10 @@ WallpaperItem {
         depoisDeCarregar = acao
         pedido = de
         if (estado === "parado" || estado === "dormindo") estado = "preparando"
-        if (player.mediaStatus === MediaPlayer.LoadedMedia || player.mediaStatus === MediaPlayer.BufferedMedia
-                || player.mediaStatus === MediaPlayer.EndOfMedia)
-            carregou()
+        if (motor.item && motor.item.pronto) carregou()
     }
     function carregou() {
-        if (estado !== "preparando") return
+        if (estado !== "preparando" || !player) return
         esperandoQuadro = true
         desistir.disparou = false
         player.setPosition(pedido)
@@ -106,7 +103,7 @@ WallpaperItem {
     Timer { id: desistir; interval: 1500; property bool disparou: false; onTriggered: { disparou = true; raiz.quadroChegou() } }
     function quadroChegou() {
         medidor.quadro()
-        if (!esperandoQuadro) return
+        if (!esperandoQuadro || !player) return
         // o primeiro quadro pode ainda ser o do começo do arquivo: espera o do ponto pedido (ou desiste em 1,5 s)
         if (Math.abs(player.position - pedido) > 120 && !desistir.disparou) {
             if (!desistir.running) desistir.start()
@@ -132,6 +129,7 @@ WallpaperItem {
         andarAgora()
     }
     function andarAgora() {
+        if (!player) return
         estado = "andando"
         player.playbackRate = Math.max(0.02, taxa(Sessao.agora()))
         player.play()
@@ -139,11 +137,11 @@ WallpaperItem {
     }
     function dormir() {
         if (estado === "parado") return
-        player.pause()
+        if (player) player.pause()
         estado = "dormindo"
     }
     function acordar() {
-        if (estado !== "dormindo") return
+        if (estado !== "dormindo" || !player) return
         if (naTelaDeBloqueio) {
             // a tela acendeu: volta a andar dali mesmo, acelerando suave (novo trajeto, publicado)
             comecar("entrada", player.position, Sessao.agora() + 34)
@@ -152,19 +150,19 @@ WallpaperItem {
         andarAgora()
     }
     function parar() {
-        player.pause()
+        if (player) player.pause()
         estado = "parado"
         tipo = ""
-        if (!mostrandoVideo) return
+        if (!mostrandoVideo || !motor.item) return
         // guarda o quadro exato em que parou: vira a imagem da área de trabalho e o ponto de partida da próxima tela
         // de bloqueio. A troca vídeo → imagem só acontece quando a imagem está pronta (são iguais: ninguém vê).
-        Sessao.guardarQuadro(saidaVideo, quadroParado, "Parado",
+        Sessao.guardarQuadro(motor.item.saida, quadroParado, "Parado",
                              { "Video": arquivoVideo, "Posicao": player.position, "Quando": Math.round(Sessao.agora()) })
     }
 
     // a tela de bloqueio, ao sair, diz exatamente onde o vídeo dela estava e quando (vale mais que a conta)
     function publicarSaida() {
-        if (!naTelaDeBloqueio || estado !== "andando") return
+        if (!naTelaDeBloqueio || estado !== "andando" || !player) return
         Sessao.gravar("Saida", { "Video": arquivoVideo, "Posicao": player.position, "Quando": Sessao.agora() })
     }
     function lerMovimento() {
@@ -177,12 +175,12 @@ WallpaperItem {
         if (reduzir || !arquivoVideo) { if (estado !== "parado") parar(); return }
         // "Também animar na área de trabalho": não para, segue em velocidade normal
         const nome = naArea ? "continuo" : "saida:" + saida
-        let de = player.position, quando = Sessao.agora()
+        let de = player ? player.position : posicaoParada, quando = Sessao.agora()
         if (Sessao.ler("Saida", "Video", "") === arquivoVideo) {
             const q = Number(Sessao.ler("Saida", "Quando", 0))
             if (quando - q < 3000) { de = Number(Sessao.ler("Saida", "Posicao", 0)); quando = q }
         }
-        if (estado === "andando" && mostrandoVideo) {
+        if (estado === "andando" && mostrandoVideo && player) {
             comecar(nome, de, quando)
             corrigir(false, 60)
         } else {
@@ -193,7 +191,7 @@ WallpaperItem {
 
     // ── corrige a velocidade para seguir o trajeto (diferenças pequenas viram até ±12% de velocidade: imperceptível)
     function corrigir(pularSePreciso, limite) {
-        if (!tipo || player.duration <= 0) return
+        if (!tipo || !player || player.duration <= 0) return
         const d = player.duration
         const agora = Sessao.agora()
         if (terminou(agora)) {
@@ -228,7 +226,7 @@ WallpaperItem {
         property real somaFps: 0
         property int janelas: 0
         function quadro() {
-            if (raiz.estado !== "andando" || Math.abs(player.playbackRate - 1) > 0.15) { desde = 0; return }
+            if (raiz.estado !== "andando" || !raiz.player || Math.abs(raiz.player.playbackRate - 1) > 0.15) { desde = 0; return }
             const agora = Sessao.agora()
             if (!desde) { desde = agora; quadros = 0; return }
             quadros++
@@ -269,7 +267,7 @@ WallpaperItem {
                 if (raiz.naTelaDeBloqueio || Sessao.bloqueada) return
                 if (raiz.reduzir && raiz.estado !== "parado") raiz.parar()
                 else if (raiz.naArea && raiz.estado === "parado" && !raiz.reduzir) raiz.preparar(raiz.posicaoParada, "continuo")
-                else if (!raiz.naArea && (raiz.tipo === "entrada" || raiz.tipo === "continuo")) raiz.comecar("saida:" + raiz.saida, raiz.player.position, Sessao.agora())
+                else if (!raiz.naArea && (raiz.tipo === "entrada" || raiz.tipo === "continuo")) raiz.comecar("saida:" + raiz.saida, raiz.player ? raiz.player.position : raiz.posicaoParada, Sessao.agora())
             }
             if (grupo === "Movimento" && !raiz.naTelaDeBloqueio && Sessao.bloqueada) {
                 raiz.lerMovimento()
@@ -285,7 +283,7 @@ WallpaperItem {
             raiz.imagemParada = "file://" + caminho + "?" + Math.round(Sessao.agora())
         }
     }
-    readonly property alias player: player
+    readonly property var player: motor.item ? motor.item.player : null
     Component.onCompleted: {
         lerAjustes()
         lerParada()
@@ -312,25 +310,20 @@ WallpaperItem {
             if (raiz.estado === "parado") raiz.mostrandoVideo = false
         }
     }
-    VideoOutput {
-        id: saidaVideo
+    // o vídeo (carregado só quando vai andar, sem segurar o primeiro quadro da tela)
+    Loader {
+        id: motor
         anchors.fill: parent
-        fillMode: VideoOutput.PreserveAspectCrop
+        asynchronous: true
+        active: raiz.estado !== "parado" || raiz.mostrandoVideo
         visible: raiz.mostrandoVideo
+        source: "Video.qml"
+        onLoaded: item.fonte = Qt.binding(() => "file://" + raiz.arquivoVideo)
     }
     Connections {
-        target: saidaVideo.videoSink
-        function onVideoFrameChanged() { raiz.quadroChegou() }
-    }
-    MediaPlayer {
-        id: player
-        source: raiz.estado !== "parado" || raiz.mostrandoVideo ? "file://" + raiz.arquivoVideo : ""
-        videoOutput: saidaVideo
-        loops: MediaPlayer.Infinite
-        onMediaStatusChanged: {
-            if (mediaStatus === MediaPlayer.LoadedMedia) raiz.carregou()
-            if (mediaStatus === MediaPlayer.InvalidMedia) { console.warn("athena-vivo: vídeo inválido", raiz.arquivoVideo); raiz.estado = "parado" }
-        }
-        onErrorOccurred: (erro, texto) => console.warn("athena-vivo:", texto)
+        target: motor.item
+        function onCarregou() { raiz.carregou() }
+        function onQuadro() { raiz.quadroChegou() }
+        function onInvalido() { console.warn("athena-vivo: vídeo inválido", raiz.arquivoVideo); raiz.estado = "parado" }
     }
 }
