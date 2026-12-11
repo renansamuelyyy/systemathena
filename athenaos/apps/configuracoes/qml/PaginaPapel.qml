@@ -11,8 +11,10 @@ Column {
         for (const p of Ajustes.papeis) if (p.caminho === Ajustes.papel) return p
         return Ajustes.papeis.length ? Ajustes.papeis[0] : null
     }
-    readonly property var daAthena: Ajustes.papeis.filter(p => p.daAthena)
-    readonly property var proprios: Ajustes.papeis.filter(p => !p.daAthena)
+    readonly property var daAthena: Ajustes.papeis.filter(p => p.daAthena && !p.animado)
+    readonly property var animados: Ajustes.papeis.filter(p => p.daAthena && p.animado)
+    readonly property var proprios: Ajustes.papeis.filter(p => !p.daAthena && !p.animado)
+    readonly property var videosProprios: Ajustes.papeis.filter(p => !p.daAthena && p.animado)
 
     Item { width: 1; height: 14 }
     // prévia (320 × 200) + nome e ajustes
@@ -71,7 +73,7 @@ Column {
                 Texto {
                     topPadding: 2
                     text: Ajustes.papelCadaHora ? "Troca sozinho a cada hora"
-                          : (pag.atual && pag.atual.animado ? "Animado · anda na tela de bloqueio e para devagar ao entrar"
+                          : (pag.atual && pag.atual.animado ? (Ajustes.vivoReduzir ? "Animado · parado (Reduzir movimento)" : "Animado · anda na tela de bloqueio e para devagar ao entrar")
                           : (pag.atual && pag.atual.daAthena ? "Papel de parede atual · claro e escuro" : "Papel de parede atual"))
                     tamanho: 12.5
                     cor: Tema.tx2
@@ -136,6 +138,61 @@ Column {
     Titulo { visible: pag.proprios.length > 0; text: "Suas fotos"; acima: 24; abaixo: 10 }
     Grade { visible: pag.proprios.length > 0; lista: pag.proprios }
 
+    // ── Papéis animados: andam na tela de bloqueio e param devagar ao entrar (a prévia anda com o mouse em cima)
+    Item {
+        width: parent.width; height: 28 + 17 + 10
+        Text {
+            x: 2; y: 28
+            text: "Papéis animados"
+            font { family: Tema.fonte; pixelSize: 13; weight: 650 }
+            color: Tema.tx
+        }
+        Botao {
+            anchors { right: parent.right; rightMargin: 2 }
+            y: 28 + (17 - height) / 2
+            texto: Ajustes.adicionandoVideo ? "Preparando o vídeo…" : "Adicionar vídeo"; icone: "mais"
+            enabled: !Ajustes.adicionandoVideo
+            onClicado: seletorVideo.open()
+        }
+    }
+    Grade { lista: pag.animados.concat(pag.videosProprios) }
+    Item { width: 1; height: 18 }
+    Cartao {
+        width: parent.width
+        Item {
+            width: parent.width; height: 44
+            Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Ao desbloquear"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx }
+            Escolha {
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                readonly property var chaves: ["suave", "impulso", "misto"]
+                opcoes: ["Continua e para devagar", "Impulso e freada", "Misto"]
+                atual: Math.max(0, chaves.indexOf(Ajustes.vivoSaida))
+                onEscolhido: (i) => Ajustes.definirVivoSaida(chaves[i])
+            }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Tema.linha }
+        }
+        Item {
+            width: parent.width; height: 44
+            Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Também animar na área de trabalho"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx }
+            Chave {
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                ligada: Ajustes.vivoNaArea
+                onAlternada: (l) => Ajustes.definirVivoNaArea(l)
+            }
+            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Tema.linha }
+        }
+        Item {
+            width: parent.width; height: 44
+            Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Reduzir movimento"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx }
+            Chave {
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                ligada: Ajustes.vivoReduzir
+                onAlternada: (l) => Ajustes.definirVivoReduzir(l)
+            }
+        }
+    }
+    Item { width: 1; height: 24 }
+
     component Grade: Grid {
         property var lista: []
         width: pag.width
@@ -155,6 +212,7 @@ Column {
                     width: parent.width; height: 122
                     raio: 12
                     fonte: cel.modelData.miniatura
+                    video: cel.modelData.video || ""
                     escolhida: cel.sel
                     onClicada: Ajustes.definirPapel(cel.modelData.caminho)
                     // papel animado: selo "▶ Animado" no canto (anda na tela de bloqueio)
@@ -185,6 +243,12 @@ Column {
         }
     }
 
+    FileDialog {
+        id: seletorVideo
+        title: "Escolha um vídeo para o papel de parede animado"
+        nameFilters: ["Vídeos (*.mp4 *.webm *.mkv *.mov)"]
+        onAccepted: Ajustes.adicionarVideo(selectedFile)
+    }
     FileDialog {
         id: seletor
         title: "Escolha uma foto para o papel de parede"

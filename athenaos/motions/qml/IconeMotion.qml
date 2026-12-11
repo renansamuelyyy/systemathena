@@ -4,7 +4,7 @@ import org.kde.kirigami as Kirigami
 import "quadros.js" as Q
 
 // Motion de um ícone da Athena: os quadros do motion aprovado (flipbook, 192 por segundo), já no tamanho
-// exato da doca (54 px, ou 108 px em tela com escala). Nada é calculado por quadro: a placa de vídeo só mostra
+// exato da doca (62 px com o zoom da doca, ou 124 px em tela com escala; há também 54 e 108). Nada é calculado por quadro: a placa de vídeo só mostra
 // o pedaço certo de uma folha de quadros. A folha é lida só quando o motion toca e sai da memória no fim.
 // O motion nunca pula: cada quadro desenhado avança no máximo 34 ms do motion. Se o sistema para um instante
 // (um app pesado abrindo), o motion para junto e continua do mesmo ponto, sem salto.
@@ -18,7 +18,8 @@ Item {
     property int travadas: 0                 // quadros em que o sistema demorou mais de 34 ms (só para medir)
     readonly property var dados: Q.info[icone] || null
     readonly property real fator: Kirigami.Units.longDuration / 200      // segue a velocidade das animações do sistema
-    readonly property int tam: width * Screen.devicePixelRatio > 56 ? 108 : 54
+    // a folha no tamanho certo (ou a menor maior que ele): 54, 62, 108 ou 124 px
+    readonly property int tam: { const p = Math.round(width * Screen.devicePixelRatio); return p <= 54 ? 54 : p <= 62 ? 62 : p <= 108 ? 108 : 124 }
     readonly property bool tocando: passo.running
     readonly property bool carregada: folha.status === Image.Ready
     property bool _ativo: false

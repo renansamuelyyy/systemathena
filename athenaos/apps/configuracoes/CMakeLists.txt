@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick DBus)
+find_package(Qt6 6.6 REQUIRED COMPONENTS Core Gui Widgets Qml Quick DBus Multimedia)
 find_package(KF6Config REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6Service REQUIRED)
@@ -31,7 +31,7 @@ qt_add_qml_module(athena-configuracoes
 )
 
 target_link_libraries(athena-configuracoes PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Multimedia
     KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons)
 
 include(GNUInstallDirs)

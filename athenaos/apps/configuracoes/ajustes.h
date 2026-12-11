@@ -25,6 +25,11 @@ class Ajustes : public QObject
     Q_PROPERTY(int papelAjuste READ papelAjuste NOTIFY papelMudou)             // 0 preencher, 1 ajustar, 2 esticar, 3 centralizar, 4 lado a lado
     Q_PROPERTY(bool papelBloqueio READ papelBloqueio NOTIFY papelMudou)        // usar também na tela de bloqueio
     Q_PROPERTY(bool papelCadaHora READ papelCadaHora NOTIFY papelMudou)        // trocar sozinho a cada hora
+    // papel animado (athena-bloqueiorc [Vivo]): saída ao desbloquear, animar na área de trabalho, reduzir movimento
+    Q_PROPERTY(QString vivoSaida READ vivoSaida NOTIFY vivoMudou)
+    Q_PROPERTY(bool vivoNaArea READ vivoNaArea NOTIFY vivoMudou)
+    Q_PROPERTY(bool vivoReduzir READ vivoReduzir NOTIFY vivoMudou)
+    Q_PROPERTY(bool adicionandoVideo READ adicionandoVideo NOTIFY vivoMudou)
     // Doca e área de trabalho
     Q_PROPERTY(bool iconesAnimados READ iconesAnimados NOTIFY docaMudou)
     Q_PROPERTY(QVariantList appsDaDoca READ appsDaDoca NOTIFY docaMudou)
@@ -58,6 +63,10 @@ public:
     int papelAjuste() const { return m_ajuste; }
     bool papelBloqueio() const;
     bool papelCadaHora() const { return m_cadaHora; }
+    QString vivoSaida() const;
+    bool vivoNaArea() const;
+    bool vivoReduzir() const;
+    bool adicionandoVideo() const { return m_adicionandoVideo; }
     bool iconesAnimados() const;
     QVariantList appsDaDoca() const;
     bool cantoAtivo() const;
@@ -78,6 +87,10 @@ public:
     Q_INVOKABLE void definirIconesGrafite(bool sim);
     Q_INVOKABLE void definirPapel(const QString &caminho);
     Q_INVOKABLE void adicionarPapel(const QUrl &arquivo);
+    Q_INVOKABLE void adicionarVideo(const QUrl &arquivo);
+    Q_INVOKABLE void definirVivoSaida(const QString &saida);
+    Q_INVOKABLE void definirVivoNaArea(bool sim);
+    Q_INVOKABLE void definirVivoReduzir(bool sim);
     Q_INVOKABLE void definirAjustePapel(int indice);
     Q_INVOKABLE void definirPapelBloqueio(bool sim);
     Q_INVOKABLE void definirPapelCadaHora(bool sim);
@@ -115,6 +128,7 @@ public:
 Q_SIGNALS:
     void temaMudou();
     void papelMudou();
+    void vivoMudou();
     void docaMudou();
     void kwinMudou();
     void telasMudou();
@@ -139,5 +153,7 @@ private:
     bool m_mudo = false;
     int m_ajuste = 0;
     bool m_cadaHora = false;
+    bool m_adicionandoVideo = false;
+    KConfigWatcher::Ptr m_vivo;
     KConfigWatcher::Ptr m_globais, m_kwin, m_athena;
 };

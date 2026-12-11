@@ -185,19 +185,21 @@ for rot, chave, veu in PAPEIS:
     json.dump({"KPlugin": {"Id": "Athena" + chave.capitalize(), "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"}},
               open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
 
-# papel animado "Seda": vídeo de 30 s em loop perfeito (gerado por papeis/seda/ondas.py) + o primeiro quadro dele
-# (a imagem parada é exatamente o quadro em que o vídeo começa). Quem toca é o plugin org.athena.vivo.
-base = os.path.join(SHARE, "wallpapers", "AthenaSeda")
-for sub in ("contents/videos", "contents/images", "contents/images_dark"):
-    os.makedirs(os.path.join(base, sub), exist_ok=True)
-shutil.copy(os.path.join(AQUI, "papeis", "seda", "seda.mp4"), os.path.join(base, "contents/videos/seda.mp4"))
-poster = Image.open(os.path.join(AQUI, "papeis", "seda", "poster.png")).convert("RGB")
-poster.save(os.path.join(base, "contents/images/1920x1080.png"))
-poster.save(os.path.join(base, "contents/images_dark/1920x1080.png"))
-poster.resize((400, 225), Image.LANCZOS).save(os.path.join(base, "contents/screenshot.jpg"), quality=88)
-json.dump({"KPlugin": {"Id": "AthenaSeda", "Name": "Seda", "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"},
-           "X-Athena-Animado": True},
-          open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+# papéis animados (vídeos enviados pelo Renan, em loop sem emenda feito por papeis/vivos/laco.sh: 60 fps, sem som)
+# + o primeiro quadro de cada um (a imagem parada é exatamente o quadro em que o vídeo começa).
+# Quem toca é o plugin org.athena.vivo.
+for chave, rot in (("horizonte", "Horizonte"), ("orbita", "Órbita")):
+    base = os.path.join(SHARE, "wallpapers", "Athena" + chave.capitalize())
+    for sub in ("contents/videos", "contents/images", "contents/images_dark"):
+        os.makedirs(os.path.join(base, sub), exist_ok=True)
+    shutil.copy(os.path.join(AQUI, "papeis", "vivos", chave + ".mp4"), os.path.join(base, "contents/videos", chave + ".mp4"))
+    poster = Image.open(os.path.join(AQUI, "papeis", "vivos", chave + ".png")).convert("RGB")
+    poster.save(os.path.join(base, f"contents/images/{poster.width}x{poster.height}.png"))
+    poster.save(os.path.join(base, f"contents/images_dark/{poster.width}x{poster.height}.png"))
+    poster.resize((400, 225), Image.LANCZOS).save(os.path.join(base, "contents/screenshot.jpg"), quality=90)
+    json.dump({"KPlugin": {"Id": "Athena" + chave.capitalize(), "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"},
+               "X-Athena-Animado": True},
+              open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
 # o plugin do papel animado (QML)
 shutil.copytree(os.path.join(AQUI, "..", "shell", "bloqueio", "vivo"), os.path.join(SHARE, "plasma/wallpapers/org.athena.vivo"), dirs_exist_ok=True)
 # (a tela de bloqueio entra no pacote da shell do Plasma pelo athena-bloqueio, na montagem e depois de cada apt)

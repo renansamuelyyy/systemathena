@@ -1,6 +1,6 @@
 #!/bin/bash
 # Motions da Athena (flipbook): monta as folhas de quadros do motion aprovado no tamanho exato da doca
-# (54 px e 108 px para telas com escala) e instala o módulo QML org.athena.motions.
+# (62 px da doca com zoom e 124 px para telas com escala; 54 e 108 para os quadros de teste) e instala o módulo QML org.athena.motions.
 # Depois desenha quadros de teste com o mesmo componente da Athena, para conferir com o motion aprovado.
 # uso: construir.sh <raiz-de-instalação> <pasta-de-saída-dos-testes>
 set -euo pipefail
@@ -19,14 +19,14 @@ for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/q
 printf 'module org.athena.motions\nIconeMotion 1.0 IconeMotion.qml\n' > "$MOD/qmldir"
 # SOMENTE TESTE (velocidade): as folhas só são refeitas quando o motion, o molde ou os ícones mudam
 CACHE=${CACHE:-}
-CH=$( { cat "$AQUI/flipbook.py" "$AQUI/../tema/molde.py"; find "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-16)
+CH=$( { cat "$AQUI/flipbook.py" "$AQUI/../tema/molde.py" "$AQUI/construir.sh"; find "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" -type f -print0 | sort -z | xargs -0 sha256sum; } | sha256sum | cut -c1-16)
 NOVAS=1
 if [ -n "$CACHE" ] && [ -f "$CACHE/motions/$CH/quadros.js" ]; then
   echo "folhas guardadas: $CH"
   cp -a "$CACHE/motions/$CH/." "$MOD/quadros/"
   NOVAS=0
 else
-  python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 108
+  python3 "$AQUI/flipbook.py" "$AQUI/aprovado" "$AQUI/../tema/icones-fonte/vidro" "$MOD/quadros" 54 62 108 124
   if [ -n "$CACHE" ]; then rm -rf "$CACHE/motions"; mkdir -p "$CACHE/motions/$CH"; cp -a "$MOD/quadros/." "$CACHE/motions/$CH/"; fi
 fi
 mv "$MOD/quadros/quadros.js" "$MOD/"

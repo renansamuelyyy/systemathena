@@ -192,15 +192,15 @@ teste_arquivos(){
   pkill -x athena-arquivos; sleep 1
 }
 # Tela de bloqueio (desenho 09) e papel animado: foto parada (montanhas, para comparar com o desenho), digitando,
-# aviso chegando, senha errada, desbloquear; depois o papel animado "Seda" com vídeo gravado do bloquear/desbloquear
+# aviso chegando, senha errada, desbloquear; depois o papel animado "Horizonte" com as três saídas gravadas em vídeo
 bloquear(){ busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock >/dev/null 2>&1 || loginctl lock-session; }
 senha(){ local n=$1 k; for k in a t h e n a; do tecla $n $k 1.7; n=$((n+1)); done; tecla $n ret 2; }   # o lado de fora leva ~1,5 s por tecla
 estado_bloqueio(){ diz "ATHENA_BLOQUEIO_ESTADO $1 ativo=$(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null) greeter=$(pgrep -c -f kscreenlocker_greet) estado=$(tr '\n' ' ' < ~/.config/athena-bloqueiorc 2>/dev/null | cut -c1-600) quadro=$(stat -c %s ~/.cache/athena/vivo-parado.png 2>/dev/null)"; }
 papel_animado(){ # liga/desliga o papel animado (área de trabalho e bloqueio), como a página Papel de parede faz
   if [ "$1" = sim ]; then
-    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; d.wallpaperPlugin = 'org.athena.vivo'; d.currentConfigGroup = ['Wallpaper', 'org.athena.vivo', 'General']; d.writeConfig('Pacote', '/usr/share/wallpapers/AthenaSeda'); }" >/dev/null
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "var ds = desktops(); for (var i = 0; i < ds.length; ++i) { var d = ds[i]; d.wallpaperPlugin = 'org.athena.vivo'; d.currentConfigGroup = ['Wallpaper', 'org.athena.vivo', 'General']; d.writeConfig('Pacote', '/usr/share/wallpapers/AthenaHorizonte'); }" >/dev/null
     kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.athena.vivo
-    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.athena.vivo --group General --key Pacote /usr/share/wallpapers/AthenaSeda
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.athena.vivo --group General --key Pacote /usr/share/wallpapers/AthenaHorizonte
   else
     plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1
     kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
@@ -234,24 +234,32 @@ teste_bloqueio(){
   bloquear; sleep 6
   foto "75-bloqueio-noite" 1
   senha $((n+20)); sleep 3
-  # 3) papel animado: parado na área de trabalho, anda no bloqueio, freia ao desbloquear (gravado)
-  papel_animado sim; sleep 6
+  # 3) papel animado (Horizonte): parado na área de trabalho, anda no bloqueio; as três saídas, gravadas
+  papel_animado sim; sleep 8
   foto "76-animado-area" 1
-  diz "ATHENA_GRAVAR_INICIO bloqueio"; sleep 4
-  bloquear; sleep 8; estado_bloqueio animado
-  foto "77-animado-bloqueio" 1
-  sleep 4
-  foto "78-animado-bloqueio-depois" 1
-  tecla $((n+30)) shift 2
-  senha $((n+31)); sleep 1
-  foto "79-animado-desbloqueando" 0.3
-  sleep 4; estado_bloqueio freou
-  foto "80-animado-parado" 1
-  diz "ATHENA_GRAVAR_FIM bloqueio"; sleep 3
+  cfg_abrir "papel@fim"; sleep 1; foto "76b-config-papel-animados" 1
+  # prévia: o mouse em cima do Horizonte faz a miniatura andar
+  move 960 $((CX + 140)) $((CY + 300)) 2.5; foto "76c-config-papel-previa" 0.5
+  pkill -f athena-configuracoes; sleep 1
+  local k=30 s
+  for s in suave impulso misto; do
+    kwriteconfig6 --notify --file athena-bloqueiorc --group Vivo --key Saida $s
+    diz "ATHENA_GRAVAR_INICIO saida-$s"; sleep 4
+    bloquear; sleep 7; estado_bloqueio "animado-$s"
+    [ $s = suave ] && { foto "77-animado-bloqueio" 1; sleep 3; foto "78-animado-bloqueio-depois" 1; }
+    tecla $((n+k)) shift 2
+    senha $((n+k+1)); sleep 0.6
+    [ $s = suave ] && foto "79-animado-desbloqueando" 0.3
+    sleep 6; estado_bloqueio "freou-$s"
+    [ $s = suave ] && foto "80-animado-parado" 1
+    diz "ATHENA_GRAVAR_FIM saida-$s"; sleep 3
+    k=$((k+10))
+  done
+  diz "ATHENA_VIVO_MEDIDA $(sed -n '/^\[Medida\]/,/^\[/p' ~/.config/athena-bloqueiorc | tr '\n' ' ')"
   # 4) de novo: tem que partir do quadro em que parou
   bloquear; sleep 0.4
   foto "81-animado-rebloqueio" 1
-  sleep 3; senha $((n+40)); sleep 5; estado_bloqueio fim
+  sleep 3; senha $((n+70)); sleep 5; estado_bloqueio fim
   diz "ATHENA_BLOQUEIO_LOG $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -iE 'athena-vivo|athena-avisos|athena-bloqueio|lockscreen/|org.athena.vivo|AvisosBloqueio|bloqueio/|Error|erro' | grep -v 'athena-barra\|KSplash\|athena-medir' | tail -60 | head -c 7000 | tr '\n' ' ')"
   papel_animado nao; sleep 3
 }
@@ -361,7 +369,7 @@ pkill -x konsole; sleep 1
 # (animações 6× mais lentas só para dar tempo de fotografar o meio do motion)
 # --notify: sem ele o Plasma só lê a velocidade nova no próximo login
 kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 6; sleep 2
-diz "ATHENA_TOQUE 104 844 1033"; sleep 1.2
+diz "ATHENA_TOQUE 104 826 1026"; sleep 1.2
 foto 26a-claro-doca-motion-arquivos 0
 sleep 2.5; foto 26b-claro-doca-motion-arquivos 0
 sleep 6
@@ -370,7 +378,7 @@ sleep 3
 foto 26-claro-doca-abriu-arquivos 2
 diz "ATHENA_MOTION $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-motion\|IconeMotion\|IconeCamadas\|org.athena.motions' | tail -n 5 | tr '\n' ' ' | cut -c1-900)"
 diz "ATHENA_DOCA_ERROS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'org.athena.doca\|doca/contents\|motions/.*qml' | tail -n 8 | tr '\n' ' ' | cut -c1-1500)"
-diz "ATHENA_DIREITO 105 844 1033"; sleep 2
+diz "ATHENA_DIREITO 105 826 1026"; sleep 2
 foto 27-claro-doca-menu-direito 2
 tecla 106 esc 1
 pkill -x athena-arquivos; sleep 1
@@ -429,11 +437,11 @@ pkill -x kcalc; sleep 1
 ORD0="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 LISTA0=""; for id in $ORD0; do for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { LISTA0="$LISTA0 $id"; break; }; done; done
 set -- $LISTA0; N0=$#; i=0; XC=960
-for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
+for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 67 / 2 )); i=$((i + 1)); done
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b false >/dev/null 2>&1 || diz "ATHENA_DBUS_DOCA falhou icones"
 sleep 1
 # aperta e segura 2,5 s: o ícone afunda (foto), ao soltar volta com o quique e o app abre
-diz "ATHENA_SEGURA 401 $XC 1033 2500"; sleep 1.3
+diz "ATHENA_SEGURA 401 $XC 1026 2500"; sleep 1.3
 foto 41-claro-icone-simples-afundado 0
 sleep 2.4; foto 39a-claro-janela-abrindo-da-doca 0
 sleep 1.2; foto 39b-claro-janela-abrindo-da-doca 0
@@ -447,18 +455,18 @@ diz "ATHENA_ICONES $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -
 # ── vídeo das novidades da Fase 3 (velocidade normal) ──
 kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 1; sleep 2
 pkill -x kcalc; pkill -x konsole; pkill -x athena-arquivos; sleep 2
-XT=960; i=0; for id in $LISTA0; do [ "$id" = org.kde.konsole ] && XT=$(( 960 + (2 * i - (N0 - 1)) * 29 )); i=$((i + 1)); done
+XT=960; i=0; for id in $LISTA0; do [ "$id" = org.kde.konsole ] && XT=$(( 960 + (2 * i - (N0 - 1)) * 67 / 2 )); i=$((i + 1)); done
 janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "$1" >/dev/null 2>&1; }
 diz "ATHENA_GRAVAR_INICIO novidades"; sleep 4
 # ícones simples: Calculadora (o ícone afunda e a janela cresce da doca), minimizar, voltar, fechar
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b false >/dev/null 2>&1; sleep 1
-diz "ATHENA_SEGURA 501 $XC 1033 350"; sleep 3.5
+diz "ATHENA_SEGURA 501 $XC 1026 350"; sleep 3.5
 janela "Window Minimize"; sleep 2.5
-diz "ATHENA_TOQUE 502 $XC 1033"; sleep 2.5
+diz "ATHENA_TOQUE 502 $XC 1026"; sleep 2.5
 janela "Window Close"; sleep 2.5
 # ícones animados: Terminal (o motion toca e a janela cresce da doca), fechar
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1; sleep 1
-diz "ATHENA_TOQUE 503 $XT 1033"; sleep 4
+diz "ATHENA_TOQUE 503 $XT 1026"; sleep 4
 janela "Window Close"; sleep 2.5
 # pasta da área de trabalho: duplo clique (a aba abre e o papel sobe; o Arquivos abre)
 diz "ATHENA_DUPLO 504 1865 70"; sleep 3.5
@@ -511,8 +519,8 @@ diz "ATHENA_GRAVAR_FIM motions"; sleep 4
 diz "ATHENA_GRAVAR_INICIO apps"; sleep 6
 i=0
 for id in $NA_DOCA; do
-  x=$(( 960 + (2 * i - (N - 1)) * 29 ))       # ícones de 54 px a cada 58 px, doca centrada
-  toque $((300 + i)) "$x" 1033 6
+  x=$(( 960 + (2 * i - (N - 1)) * 67 / 2 ))       # ícones de 62 px a cada 67 px (doca com zoom de 15%), centrada
+  toque $((300 + i)) "$x" 1026 6
   fechar_janela; sleep 2; fechar "$(processo "$id")"
   i=$((i + 1))
 done

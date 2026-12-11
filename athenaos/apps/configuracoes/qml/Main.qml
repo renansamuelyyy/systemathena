@@ -50,7 +50,13 @@ Window {
     function abrir(id) {
         for (const p of todas) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
     }
-    Component.onCompleted: { abrir(paginaInicial || "aparencia"); if (!pagina) abrir("aparencia") }
+    // "--pagina papel@fim" abre a página já rolada até o fim (usado pelo teste para fotografar o fim da página)
+    property bool rolarAoFim: false
+    Component.onCompleted: {
+        const pedido = String(paginaInicial || "aparencia").split("@")
+        rolarAoFim = pedido[1] === "fim"
+        abrir(pedido[0]); if (!pagina) abrir("aparencia")
+    }
 
     Binding { target: Tema; property: "escuro"; value: Ajustes.escuro }
     Binding { target: Tema; property: "destaque"; value: Ajustes.destaque }
@@ -183,7 +189,11 @@ Window {
                     property bool falhou: false
                     source: jan.pagina ? (!falhou && jan.pagina.pagina ? jan.pagina.pagina : "PaginaKde.qml") : ""
                     onStatusChanged: if (status === Loader.Error && !falhou) { console.warn("athena-configuracoes: página", source, "não carregou"); falhou = true }
-                    onLoaded: if (item && item.hasOwnProperty("info")) item.info = jan.pagina
+                    onLoaded: {
+                        if (item && item.hasOwnProperty("info")) item.info = jan.pagina
+                        if (jan.rolarAoFim) fimDaPagina.start()
+                    }
+                    Timer { id: fimDaPagina; interval: 700; onTriggered: { jan.rolarAoFim = false; rolagem.contentY = Math.max(0, rolagem.contentHeight - rolagem.height) } }
                     onSourceChanged: { rolagem.contentY = 0; entrada.restart() }
                     Connections { target: jan; function onPaginaChanged() { carregador.falhou = false; if (carregador.item && carregador.item.hasOwnProperty("info")) carregador.item.info = jan.pagina } }
                     NumberAnimation { id: entrada; target: carregador; property: "opacity"; from: 0; to: 1; duration: Tema.duracao; easing.type: Easing.OutCubic }

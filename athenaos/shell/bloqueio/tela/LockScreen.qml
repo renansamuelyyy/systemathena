@@ -3,8 +3,8 @@ import QtQuick.Effects
 import org.kde.kscreenlocker 1.0 as ScreenLocker
 import org.athena.bloqueio
 
-// Tela de bloqueio da Athena — desenho 09 (1920 × 1080): data e hora "acesas" no vidro, pessoa embaixo,
-// estado no canto de cima. O papel de parede é o da própria tela de bloqueio (o "wallpaper" do kscreenlocker:
+// Tela de bloqueio da Athena — desenho "Avisos com ícone do app + foto padrão" (1920 × 1080): data e hora em luz
+// somada ao papel, pilha de avisos com o ícone do app, pessoa embaixo (foto padrão anônima), estado no canto de cima. O papel de parede é o da própria tela de bloqueio (o "wallpaper" do kscreenlocker:
 // foto ou o papel animado), que fica atrás deste item.
 Item {
     id: root
@@ -46,29 +46,33 @@ Item {
         opacity: root.saindo ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-        // ── data e hora (vidro aceso)
+        // ── data e hora: luz somada ao papel (desenho: rgba(255,255,255,.66) com mix-blend-mode: plus-lighter)
         FontMetrics { id: mHora; font: hora.font }
-        Vidro {
-            id: vidro
-            fundo: root.papel
+        Somado {
+            id: dataLuz
             visible: !!root.papel
-            x: 0; width: parent.width
-            y: 108 - 60; height: 330
+            y: 108; width: parent.width; height: 44
+            intensidade: .66
             Text {
                 renderType: Text.CurveRendering
                 id: data
-                y: 60
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: relogio.data
                 color: "white"
                 font { family: "Albert Sans"; pixelSize: 32; weight: 600; letterSpacing: -.2 }
             }
+        }
+        Somado {
+            id: horaLuz
+            visible: !!root.papel
+            // desenho: topo 136 px, line-height 1,05 (a linha tem 186,9 px e o texto fica centrado nela)
+            y: 136; width: parent.width; height: Math.ceil(178 * 1.05) + 4
+            intensidade: .66
             Text {
                 renderType: Text.CurveRendering
                 id: hora
-                // desenho "Ref C": topo 136 px, line-height 1,05 (a linha tem 186,9 px e o texto fica centrado nela)
-                y: 60 + (136 - 108) + (178 * 1.05 - (mHora.ascent + mHora.descent)) / 2
+                y: (178 * 1.05 - (mHora.ascent + mHora.descent)) / 2
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: relogio.hora
@@ -157,14 +161,15 @@ Item {
                 color: Qt.rgba(1, 1, 1, .95)
                 font { family: "Inter"; pixelSize: 15; weight: 600 }
                 layer.enabled: true
-                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .18); shadowVerticalOffset: 1; shadowBlur: .4; blurMax: 6 }
+                // text-shadow 0 1px 3px rgba(0,0,0,.18)
+                layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, .18); shadowVerticalOffset: 1; shadowBlur: .5; blurMax: 3 }
             }
             // "Digite a senha" (luz somada ao fundo, como no desenho)
             Somado {
                 id: dica
                 y: nomeTexto.y + 18.15 + 8 - 2
                 width: parent.width; height: 20
-                intensidade: .6
+                intensidade: .66
                 opacity: root.digitando ? 0 : 1
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }

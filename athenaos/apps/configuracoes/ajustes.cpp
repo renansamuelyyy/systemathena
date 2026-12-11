@@ -17,7 +17,13 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QJsonArray>
+#include <QMediaPlayer>
+#include <QPointer>
+#include <QTimer>
+#include <QVideoFrame>
+#include <QVideoSink>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPainter>
@@ -27,6 +33,7 @@
 #include <QStandardPaths>
 #include <QtMath>
 #include <algorithm>
+#include <memory>
 #include <cmath>
 #include <QDebug>
 #include <tuple>
@@ -73,6 +80,12 @@ bool papelAnimado(const QString &pasta)
     return !QDir(pasta + QStringLiteral("/contents/videos")).entryList({QStringLiteral("*.mp4"), QStringLiteral("*.webm"), QStringLiteral("*.mkv")}, QDir::Files).isEmpty();
 }
 
+static KSharedConfig::Ptr bloqueiorc()
+{
+    static KSharedConfig::Ptr c = KSharedConfig::openConfig(QStringLiteral("athena-bloqueiorc"));
+    return c;
+}
+
 QString miniaturaDoPapel(const QString &pasta)
 {
     for (const char *n : {"contents/screenshot.jpg", "contents/screenshot.png"})
@@ -105,6 +118,8 @@ Ajustes::Ajustes(QObject *pai) : QObject(pai)
     connect(m_globais.data(), &KConfigWatcher::configChanged, this, [this] { lerTema(); });
     m_kwin = KConfigWatcher::create(kwinrc());
     connect(m_kwin.data(), &KConfigWatcher::configChanged, this, &Ajustes::kwinMudou);
+    m_vivo = KConfigWatcher::create(bloqueiorc());
+    connect(m_vivo.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Vivo")) Q_EMIT vivoMudou(); });
     m_athena = KConfigWatcher::create(athenarc());
     connect(m_athena.data(), &KConfigWatcher::configChanged, this, [this] { Q_EMIT temaMudou(); Q_EMIT docaMudou(); });
 }
@@ -217,7 +232,7 @@ void Ajustes::lerPapeis()
         m_ajuste = qMax(0, QList<int>{2, 1, 0, 6, 3}.indexOf(fill));
         QString img = g.group(QStringLiteral("Wallpaper")).group(QStringLiteral("org.kde.image")).group(QStringLiteral("General")).readEntry("Image", QString());
         if (plugin == QLatin1String("org.athena.vivo"))
-            img = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("Pacote", QStringLiteral("/usr/share/wallpapers/AthenaSeda"));
+            img = g.group(QStringLiteral("Wallpaper")).group(plugin).group(QStringLiteral("General")).readEntry("Pacote", QStringLiteral("/usr/share/wallpapers/AthenaHorizonte"));
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         while (img.endsWith(QLatin1Char('/'))) img.chop(1);
         // a imagem dentro de um pacote de papel de parede vale pelo pacote (é assim que a lista guarda)
@@ -247,6 +262,10 @@ void Ajustes::lerPapeis()
                 p[QStringLiteral("grande")] = QUrl::fromLocalFile(clara);
                 p[QStringLiteral("grandeEscura")] = QUrl::fromLocalFile(ie.hasNext() ? ie.next() : clara);
                 p[QStringLiteral("animado")] = papelAnimado(fi.absoluteFilePath());
+                if (p[QStringLiteral("animado")].toBool()) {
+                    QDirIterator iv(fi.absoluteFilePath() + QStringLiteral("/contents/videos"), {QStringLiteral("*.mp4"), QStringLiteral("*.webm"), QStringLiteral("*.mkv"), QStringLiteral("*.mov")}, QDir::Files);
+                    if (iv.hasNext()) p[QStringLiteral("video")] = QUrl::fromLocalFile(iv.next());
+                }
             } else {
                 if (!QStringList{QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("png"), QStringLiteral("webp")}.contains(fi.suffix().toLower())) continue;
                 p[QStringLiteral("nome")] = fi.completeBaseName();
@@ -263,7 +282,7 @@ void Ajustes::lerPapeis()
     // ordem do desenho; da Athena primeiro, depois as fotos que a pessoa adicionou (papéis de outros pacotes ficam fora)
     static const QStringList ordem = {QStringLiteral("AthenaFloresta"), QStringLiteral("AthenaAurora"), QStringLiteral("AthenaEstrelas"),
                                       QStringLiteral("AthenaPassaros"), QStringLiteral("AthenaPoste"), QStringLiteral("AthenaMontanhas"), QStringLiteral("AthenaLamina"),
-                                      QStringLiteral("AthenaSeda")};
+                                      QStringLiteral("AthenaHorizonte"), QStringLiteral("AthenaOrbita")};
     std::stable_sort(athena.begin(), athena.end(), [](const QVariant &a, const QVariant &b) {
         auto pos = [](const QVariant &v) { const int i = ordem.indexOf(QFileInfo(v.toMap().value(QStringLiteral("caminho")).toString()).fileName()); return i < 0 ? 999 : i; };
         return pos(a) < pos(b);
@@ -376,6 +395,80 @@ void Ajustes::adicionarPapel(const QUrl &arquivo)
         if (!QFile::copy(origem, destino)) { Q_EMIT aviso(QStringLiteral("Não deu para copiar a foto.")); return; }
     }
     definirPapel(destino);
+}
+
+// ───────────────────────── Papel animado (o plugin org.athena.vivo lê athena-bloqueiorc [Vivo])
+
+QString Ajustes::vivoSaida() const
+{
+    const QString s = bloqueiorc()->group(QStringLiteral("Vivo")).readEntry("Saida", QStringLiteral("impulso"));
+    return QStringList{QStringLiteral("suave"), QStringLiteral("impulso"), QStringLiteral("misto")}.contains(s) ? s : QStringLiteral("impulso");
+}
+bool Ajustes::vivoNaArea() const { return bloqueiorc()->group(QStringLiteral("Vivo")).readEntry("NaArea", false); }
+bool Ajustes::vivoReduzir() const { return bloqueiorc()->group(QStringLiteral("Vivo")).readEntry("ReduzirMovimento", false); }
+
+static void gravarVivo(const char *chave, const QVariant &valor)
+{
+    KConfigGroup g = bloqueiorc()->group(QStringLiteral("Vivo"));
+    g.writeEntry(chave, valor, KConfig::Persistent | KConfig::Notify);
+    bloqueiorc()->sync();
+}
+void Ajustes::definirVivoSaida(const QString &saida) { gravarVivo("Saida", saida); Q_EMIT vivoMudou(); }
+void Ajustes::definirVivoNaArea(bool sim) { gravarVivo("NaArea", sim); Q_EMIT vivoMudou(); }
+void Ajustes::definirVivoReduzir(bool sim) { gravarVivo("ReduzirMovimento", sim); Q_EMIT vivoMudou(); }
+
+// vídeo da pessoa: vira um pacote de papel animado em ~/.local/share/wallpapers/<nome>, com o primeiro quadro
+// como imagem parada e miniatura (tirado do próprio vídeo, sem programa de fora)
+void Ajustes::adicionarVideo(const QUrl &arquivo)
+{
+    const QString origem = arquivo.toLocalFile();
+    if (origem.isEmpty() || m_adicionandoVideo) return;
+    const QFileInfo fo(origem);
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/wallpapers/")
+                         + fo.completeBaseName().replace(QRegularExpression(QStringLiteral("[^\\p{L}\\p{N} _.-]")), QStringLiteral("_"));
+    QDir(base).removeRecursively();
+    for (const char *sub : {"/contents/videos", "/contents/images", "/contents/images_dark"}) QDir().mkpath(base + QLatin1String(sub));
+    const QString video = base + QStringLiteral("/contents/videos/") + fo.fileName();
+    if (!QFile::copy(origem, video)) { Q_EMIT aviso(QStringLiteral("Não deu para copiar o vídeo.")); QDir(base).removeRecursively(); return; }
+    QFile meta(base + QStringLiteral("/metadata.json"));
+    if (meta.open(QIODevice::WriteOnly))
+        meta.write(QJsonDocument(QJsonObject{{QStringLiteral("KPlugin"), QJsonObject{{QStringLiteral("Id"), QFileInfo(base).fileName()}, {QStringLiteral("Name"), fo.completeBaseName()}}},
+                                             {QStringLiteral("X-Athena-Animado"), true}}).toJson());
+    meta.close();
+
+    m_adicionandoVideo = true;
+    Q_EMIT vivoMudou();
+    auto *player = new QMediaPlayer(this);
+    auto *sink = new QVideoSink(player);
+    player->setVideoSink(sink);
+    auto feito = std::make_shared<bool>(false);
+    auto terminar = [this, player, base, feito](const QImage &img) {
+        if (*feito) return;
+        *feito = true;
+        player->stop();
+        player->deleteLater();
+        m_adicionandoVideo = false;
+        if (img.isNull()) {
+            QDir(base).removeRecursively();
+            Q_EMIT aviso(QStringLiteral("Esse vídeo não abre. Tente um MP4, WebM ou MKV."));
+            Q_EMIT vivoMudou();
+            return;
+        }
+        const QImage rgb = img.convertToFormat(QImage::Format_RGB32);
+        const QString nome = QStringLiteral("%1x%2.png").arg(rgb.width()).arg(rgb.height());
+        rgb.save(base + QStringLiteral("/contents/images/") + nome);
+        rgb.save(base + QStringLiteral("/contents/images_dark/") + nome);
+        rgb.scaledToWidth(400, Qt::SmoothTransformation).save(base + QStringLiteral("/contents/screenshot.jpg"), "JPG", 90);
+        Q_EMIT vivoMudou();
+        definirPapel(base);
+    };
+    connect(sink, &QVideoSink::videoFrameChanged, this, [terminar](const QVideoFrame &q) {
+        if (q.isValid()) terminar(q.toImage());
+    });
+    connect(player, &QMediaPlayer::errorOccurred, this, [terminar] { terminar({}); });
+    QTimer::singleShot(8000, this, [terminar] { terminar({}); });
+    player->setSource(QUrl::fromLocalFile(video));
+    player->play();
 }
 
 // ───────────────────────── Doca e área de trabalho

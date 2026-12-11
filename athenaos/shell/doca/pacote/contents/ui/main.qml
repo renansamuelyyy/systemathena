@@ -128,14 +128,19 @@ PlasmoidItem {
         color: "transparent"
         flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
 
-        readonly property int lado: 56      // espaço da sombra nos lados
-        readonly property int topo: 40      // em cima (sombra e nome do app ao passar o mouse)
-        readonly property int folga: 10     // da borda de baixo da tela
+        // zoom da doca (pedido do Renan): tudo dela 15% maior, junto — ícones, espaços, cantos, sombra, pontinho e nome.
+        // As medidas abaixo são as do desenho × zoom, arredondadas para pixels inteiros (nítido a 100%).
+        readonly property real zoom: 1.15
+        readonly property int ic: Math.round(54 * zoom)          // ícone: 54 → 62
+        readonly property int raio: Math.round(22 * zoom)        // cantos da caixa: 22 → 25
+        readonly property int lado: Math.round(56 * zoom)        // espaço da sombra nos lados
+        readonly property int topo: Math.round(40 * zoom)        // em cima (sombra e nome do app ao passar o mouse)
+        readonly property int folga: Math.round(10 * zoom)       // da borda de baixo da tela
 
         width: caixa.width + 2 * lado
         height: topo + caixa.height + folga
 
-        function reforma() { Plasmoid.forma(janela, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), 22) }
+        function reforma() { Plasmoid.forma(janela, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), janela.raio) }
         onWidthChanged: reforma()
         onHeightChanged: reforma()
         Component.onCompleted: {
@@ -148,21 +153,21 @@ PlasmoidItem {
         Item {
             id: fonteSombra
             anchors.fill: parent; visible: false
-            Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: 22; color: "black" }
+            Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: janela.raio; color: "black" }
         }
         Item {
             id: furo
             anchors.fill: parent; visible: false
             layer.enabled: true
-            Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: 22; color: "black" }
+            Rectangle { x: caixa.x; y: caixa.y; width: caixa.width; height: caixa.height; radius: janela.raio; color: "black" }
         }
         MultiEffect {
             anchors.fill: parent
             source: fonteSombra
             shadowEnabled: true
             shadowColor: Qt.rgba(15 / 255, 20 / 255, 45 / 255, 0.22)
-            shadowVerticalOffset: 14
-            blurMax: 34
+            shadowVerticalOffset: Math.round(14 * janela.zoom)
+            blurMax: Math.round(34 * janela.zoom)
             shadowBlur: 1.0
             maskEnabled: true
             maskSource: furo
@@ -174,25 +179,25 @@ PlasmoidItem {
             id: caixa
             x: janela.lado
             y: janela.topo
-            width: fila.width + 12
-            height: 69
-            radius: 22
+            width: fila.width + 2 * fila.x
+            height: Math.round(69 * janela.zoom)          // 69 → 79
+            radius: janela.raio
             color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.42) : Qt.rgba(1, 1, 1, 0.36)
             // contornos de 0,5 px do desenho: a 100% cobrem meio pixel → 1 px com metade da opacidade
             Rectangle {
-                anchors.fill: parent; anchors.margins: -1; radius: 23
+                anchors.fill: parent; anchors.margins: -1; radius: janela.raio + 1
                 color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.05)
             }
             Rectangle {
-                anchors.fill: parent; radius: 22
+                anchors.fill: parent; radius: janela.raio
                 color: "transparent"; border.width: 1
                 border.color: raiz.esc ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.35)
             }
 
             Row {
                 id: fila
-                x: 6; y: 5
-                spacing: 4
+                x: Math.round(6 * janela.zoom); y: Math.round(5 * janela.zoom)      // 7 e 6
+                spacing: Math.round(4 * janela.zoom)                              // 5
                 move: Transition { NumberAnimation { properties: "x"; duration: 180; easing.type: Easing.OutCubic } }
                 Repeater {
                     id: repetidor
@@ -203,7 +208,7 @@ PlasmoidItem {
                         id: item
                         required property int index
                         required property var model
-                        width: 54; height: 61
+                        width: janela.ic; height: Math.round(61 * janela.zoom)
                         readonly property bool aberto: model.IsWindow === true || model.IsStartup === true
                         readonly property bool fixo: model.IsLauncher === true || model.HasLauncher === true
                         readonly property string appId: model.AppId || ""
@@ -214,14 +219,14 @@ PlasmoidItem {
                             if (typeof tarefas === "undefined" || !tarefas || index < 0) return   // o ícone já saiu da doca
                             const p = icone.mapToItem(null, 0, 0)
                             tarefas.requestPublishDelegateGeometry(tarefas.makeModelIndex(index),
-                                Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, 54, 54), item)
+                                Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.ic, janela.ic), item)
                         }
                         onXChanged: if (aberto) Qt.callLater(publicar)
                         onAbertoChanged: if (aberto) Qt.callLater(publicar)
 
                         Item {
                             id: icone
-                            width: 54; height: 54
+                            width: janela.ic; height: janela.ic
                             // ícones simples: afunda um pouco ao apertar e volta com um leve quique ao soltar
                             // (ScaleAnimator roda na linha de desenho: fluido mesmo com o app abrindo)
                             readonly property bool afundado: !raiz.iconesAnimados && area.pressed && (area.pressedButtons & Qt.LeftButton) && !area.arrastando
@@ -249,7 +254,7 @@ PlasmoidItem {
                                     anchors.fill: parent
                                     visible: icone.doTema
                                     source: icone.doTema ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
-                                    sourceSize: Qt.size(54 * Screen.devicePixelRatio, 54 * Screen.devicePixelRatio)
+                                    sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
                                     asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
                                     smooth: true
                                 }
@@ -264,15 +269,16 @@ PlasmoidItem {
                                 layer.effect: MultiEffect {
                                     shadowEnabled: true
                                     shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
-                                    shadowVerticalOffset: 3
-                                    blurMax: 10
+                                    shadowVerticalOffset: Math.round(3 * janela.zoom)
+                                    blurMax: Math.round(10 * janela.zoom)
                                     shadowBlur: 0.5
                                 }
                             }
                         }
                         Rectangle {
-                            width: 4; height: 4; radius: 2
-                            x: 25; y: 57
+                            // pontinho de app aberto: 4 → 5 px, centrado embaixo do ícone
+                            width: Math.round(4 * janela.zoom); height: width; radius: width / 2
+                            x: (janela.ic - width) / 2; y: Math.round(57 * janela.zoom)
                             color: raiz.esc ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(30 / 255, 34 / 255, 44 / 255, 0.55)
                             visible: item.aberto
                         }
@@ -282,9 +288,9 @@ PlasmoidItem {
                             id: nome
                             visible: area.containsMouse && !area.arrastando && dica.ativo && !menu.aberto
                             anchors.horizontalCenter: icone.horizontalCenter
-                            y: -5 - 8 - height
-                            width: rotulo.implicitWidth + 20; height: 26
-                            radius: 8
+                            y: -Math.round(13 * janela.zoom) - height
+                            width: rotulo.implicitWidth + Math.round(20 * janela.zoom); height: Math.round(26 * janela.zoom)
+                            radius: Math.round(8 * janela.zoom)
                             color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.92) : Qt.rgba(1, 1, 1, 0.92)
                             border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.08)
                             Text {
@@ -292,7 +298,7 @@ PlasmoidItem {
                                 anchors.centerIn: parent
                                 text: item.model.AppName || item.model.display || ""
                                 color: raiz.esc ? "#F2F4F8" : "#1C1F26"
-                                font.family: "Inter"; font.pixelSize: 12; font.weight: 500
+                                font.family: "Inter"; font.pixelSize: Math.round(12 * janela.zoom); font.weight: 500
                             }
                         }
                         Timer { id: dica; property bool ativo: false; interval: 350; onTriggered: ativo = true }
@@ -312,7 +318,7 @@ PlasmoidItem {
                                 if (!arrastando) return
                                 // arrastar para os lados reordena a doca
                                 const px = item.mapToItem(fila, m.x, 0).x
-                                const alvo = Math.max(0, Math.min(repetidor.count - 1, Math.floor(px / 58)))
+                                const alvo = Math.max(0, Math.min(repetidor.count - 1, Math.floor(px / (janela.ic + fila.spacing))))
                                 if (alvo !== item.index) tarefas.move(item.index, alvo)
                             }
                             onReleased: { if (arrastando) { arrastando = false; tarefas.syncLaunchers() } }
@@ -339,7 +345,7 @@ PlasmoidItem {
                 delegate: Motions.IconeMotion {
                     id: anim
                     required property string app
-                    width: 54; height: 54
+                    width: janela.ic; height: janela.ic
                     // segue o ícone do app (ele pode ser refeito ou mudar de lugar no meio do motion)
                     readonly property Item alvo: { raiz.versaoIcones; return raiz.iconeDe(anim.app) }
                     x: alvo ? fila.x + alvo.x : -200

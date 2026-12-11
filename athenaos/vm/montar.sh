@@ -49,8 +49,8 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
 cmake -S "$AQUI/shell/barra" -B "$SAIDA/barra-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/barra-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/barra-build"
-# Configurações (app nativo em C++/QML)
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qt6-declarative-dev-tools libkf6kio-dev libkf6service-dev libkf6solid-dev libkf6coreaddons-dev >/dev/null
+# Configurações (app nativo em C++/QML; o Qt Multimedia tira o primeiro quadro de um vídeo adicionado)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qt6-multimedia-dev qt6-declarative-dev-tools libkf6kio-dev libkf6service-dev libkf6solid-dev libkf6coreaddons-dev >/dev/null
 cmake -S "$AQUI/apps/configuracoes" -B "$SAIDA/config-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/config-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/config-build"
