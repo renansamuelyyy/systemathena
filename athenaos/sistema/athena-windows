@@ -5,7 +5,7 @@
 # aberto: alguns segundos depois de fechar o último, ele sai sozinho.
 arq=${1:-}
 [ -n "$arq" ] || exit 1
-case "$arq" in file://*) arq=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))' "$arq") ;; esac
+case "$arq" in file://*) arq=${arq#file://}; arq=$(printf '%b' "${arq//%/\\x}") ;; esac
 export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all
 if [ ! -f "$WINEPREFIX/system.reg" ]; then
   notify-send -a "Programas do Windows" -i application-x-ms-dos-executable \

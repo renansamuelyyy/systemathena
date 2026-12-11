@@ -330,6 +330,7 @@ teste_windows(){
   # instalador (silencioso no teste: /S) → app no menu, com o ícone dele, e sem o desinstalador
   athena-windows "$DL/setup-ola.exe" /S; sleep 3
   diz "ATHENA_WINDOWS_MENU $(find ~/.local/share/applications -iname '*ola*' 2>/dev/null | tr '\n' ' ') icones=$(find ~/.local/share/icons -iname '*ola*' 2>/dev/null | tr '\n' ' ')"
+  diz "ATHENA_WINDOWS_ICONES $(for f in ~/.local/share/icons/hicolor/*/apps/*ola*.png; do echo "$f $(od -An -tu1 -j16 -N8 "$f" | awk '{print $3*256+$4 "x" $7*256+$8}')"; done | tr '\n' '|')"
   diz "ATHENA_WINDOWS_DESKTOP $(find ~/.local/share/applications/wine -name '*.desktop' -exec cat {} + 2>/dev/null | grep -v '^$' | tr '\n' '|' | cut -c1-900)"
   diz "ATHENA_WINDOWS_TXT $(xdg-mime query default text/plain)"
   toque 1120 24 15 2

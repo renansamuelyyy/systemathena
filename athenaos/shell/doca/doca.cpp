@@ -84,7 +84,13 @@ public:
             const QString i = KDesktopFile(arq).readIcon();
             if (!i.isEmpty()) nome = i;
         }
-        QIcon icone = nome.startsWith(QLatin1Char('/')) ? QIcon(nome) : QIcon::fromTheme(nome);
+        // ícone instalado pela pessoa (ex.: programas do Windows) vem direto do maior PNG dele: nítido no tamanho da Athena
+        QIcon icone;
+        if (!nome.startsWith(QLatin1Char('/'))) {
+            const QString f = iconeSolto(nome);
+            if (f.startsWith(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))) icone = QIcon(f);
+        }
+        if (icone.isNull()) icone = nome.startsWith(QLatin1Char('/')) ? QIcon(nome) : QIcon::fromTheme(nome);
         if (icone.isNull() && !nome.startsWith(QLatin1Char('/'))) { const QString f = iconeSolto(nome); if (!f.isEmpty()) icone = QIcon(f); }
         if (icone.isNull()) icone = QIcon::fromTheme(QStringLiteral("application-x-executable"));
         QPixmap p = icone.pixmap(alvo * 2, 1.0);
