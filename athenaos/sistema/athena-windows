@@ -11,13 +11,23 @@ if [ ! -f "$WINEPREFIX/system.reg" ]; then
   notify-send -a "Programas do Windows" -i application-x-ms-dos-executable \
     "Preparando para abrir programas do Windows" "Só na primeira vez: leva alguns segundos." 2>/dev/null
   # sem pedir para baixar o .NET (Mono) e o navegador (Gecko) agora: o Wine pede depois, se um programa precisar
-  WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  # sem tela (não aparece a janelinha do próprio Wine); se não der assim, do jeito normal
+  DISPLAY= WAYLAND_DISPLAY= WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  [ -f "$WINEPREFIX/system.reg" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
   wine reg add 'HKCU\Software\Wine\FileOpenAssociations' /v Enable /d N /f >/dev/null 2>&1
   wineserver -w 2>/dev/null
 fi
+shift
 cd "$(dirname "$arq")" 2>/dev/null || true
+# espera o programa fechar: se foi um instalador, os apps novos (e os ícones deles) aparecem na hora no menu
 case "${arq,,}" in
-  *.msi) exec wine msiexec /i "$arq" ;;
-  *.lnk) exec wine start "$arq" ;;
-  *)     exec wine start /unix "$arq" ;;
+  *.msi) wine msiexec /i "$arq" "$@" ;;
+  *.lnk) wine start /wait "$arq" "$@" ;;
+  *)     wine start /wait /unix "$arq" "$@" ;;
 esac
+r=$?
+if [ -d "$HOME/.local/share/applications/wine" ]; then
+  kbuildsycoca6 >/dev/null 2>&1
+  dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null
+fi
+exit $r

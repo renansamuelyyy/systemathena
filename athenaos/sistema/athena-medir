@@ -322,21 +322,23 @@ teste_windows(){
   local d; d=$(espera_janela "ola" "$t0" 120)
   diz "ATHENA_WINDOWS primeira_vez_ms=${d:-nao_abriu} prefixo=$( [ -f ~/.wine/system.reg ] && echo sim || echo nao) associacoes=$(grep -c 'FileOpenAssociations' ~/.wine/user.reg 2>/dev/null)"
   sleep 2; foto "92-windows-programa-aberto" 1
-  fechar_janela; sleep 2
+  pkill -f 'ola\.exe'; sleep 2
   # segunda vez: já pronto
   t0=$(ms); kioclient exec "file://$DL/ola.exe" >/dev/null 2>&1 &
   d=$(espera_janela "ola" "$t0" 30); diz "ATHENA_WINDOWS segunda_vez_ms=${d:-nao_abriu}"
-  sleep 1; fechar_janela; sleep 1
+  sleep 1; pkill -f 'ola\.exe'; sleep 1
   # instalador (silencioso no teste: /S) → app no menu, com o ícone dele, e sem o desinstalador
-  ( cd "$DL" && WINEDEBUG=-all wine setup-ola.exe /S ); sleep 6
-  diz "ATHENA_WINDOWS_MENU $(find ~/.local/share/applications -iname '*ola*' 2>/dev/null | tr '\n' ' ') icones=$(find ~/.local/share/icons -iname '*ola*' 2>/dev/null | wc -l)"
+  athena-windows "$DL/setup-ola.exe" /S; sleep 3
+  diz "ATHENA_WINDOWS_MENU $(find ~/.local/share/applications -iname '*ola*' 2>/dev/null | tr '\n' ' ') icones=$(find ~/.local/share/icons -iname '*ola*' 2>/dev/null | tr '\n' ' ')"
+  diz "ATHENA_WINDOWS_DESKTOP $(find ~/.local/share/applications/wine -name '*.desktop' -exec cat {} + 2>/dev/null | grep -v '^$' | tr '\n' '|' | cut -c1-900)"
   diz "ATHENA_WINDOWS_TXT $(xdg-mime query default text/plain)"
   toque 1120 24 15 2
   tecla 1121 o 0; tecla 1122 l 0; tecla 1123 a 0; sleep 2
   foto "93-windows-menu-de-apps" 1
   tecla 1124 ret 0
   d=$(espera_janela "ola" "$(ms)" 30); sleep 2; foto "94-windows-aberto-pelo-menu" 1
-  fechar_janela; sleep 8
+  pkill -f 'ola\.exe'; sleep 8
+  diz "ATHENA_WINDOWS_PROCESSOS $(ps -eo comm,args | grep -i 'wine\|\.exe' | grep -v grep | cut -c1-80 | tr '\n' '|')"
   diz "ATHENA_WINDOWS_DEPOIS wineserver=$(pgrep -c wineserver) processos_wine=$(pgrep -fc '\.exe')"
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
