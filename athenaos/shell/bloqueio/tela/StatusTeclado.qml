@@ -15,7 +15,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         text: parent.sigla
         color: Qt.rgba(1, 1, 1, .92)
-        font { family: "Inter"; pixelSize: 13; weight: 600; letterSpacing: .2 }
+        font { family: "Inter"; pixelSize: 13; weight: 600 }
     }
     Image { anchors.verticalCenter: parent.verticalCenter; source: "icones/teclado.png"; width: 17; height: 13 }
     TapHandler { onTapped: if (teclado.layoutsList.length > 1) teclado.switchToNextLayout() }

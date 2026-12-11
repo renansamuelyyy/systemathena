@@ -239,7 +239,7 @@ teste_bloqueio(){
   foto "76-animado-area" 1
   cfg_abrir "papel@fim"; sleep 1; foto "76b-config-papel-animados" 1
   # prévia: o mouse em cima do Horizonte faz a miniatura andar
-  move 960 $((CX + 140)) $((CY + 300)) 2.5; foto "76c-config-papel-previa" 0.5
+  move 960 $((CX + 417)) $((CY + 418)) 2.5; foto "76c-config-papel-previa" 0.5
   pkill -f athena-configuracoes; sleep 1
   local k=30 s
   for s in suave impulso misto; do
