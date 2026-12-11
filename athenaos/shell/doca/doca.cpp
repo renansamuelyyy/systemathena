@@ -16,6 +16,8 @@
 #include <Plasma/Corona>
 #include <QDBusConnection>
 #include <QDir>
+#include <QDirIterator>
+#include <QFile>
 #include <QIcon>
 #include <QImage>
 #include <QPainter>
@@ -34,7 +36,35 @@ namespace
 {
 QString arquivoDoApp(const QString &id)
 {
-    return id.isEmpty() ? QString() : QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop"));
+    if (id.isEmpty()) return {};
+    const QString direto = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop"));
+    if (!direto.isEmpty()) return direto;
+    // app numa subpasta (ex.: os programas do Windows em wine/Programs/<pasta>/): o id é o caminho com "-" no lugar de "/"
+    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+        QDirIterator it(base, {QStringLiteral("*.desktop")}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString arq = it.next();
+            QString rel = QDir(base).relativeFilePath(arq);
+            rel.chop(8);
+            if (rel.contains(QLatin1Char('/')) && rel.replace(QLatin1Char('/'), QLatin1Char('-')) == id) return arq;
+        }
+    }
+    return {};
+}
+
+// ícone que não está no tema mas foi instalado em hicolor (ex.: o que o Wine tira de um programa do Windows):
+// o maior PNG com esse nome nas pastas de ícones
+QString iconeSolto(const QString &nome)
+{
+    QString melhor; int maior = 0;
+    for (const QString &base : QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("icons/hicolor"), QStandardPaths::LocateDirectory)) {
+        for (const QString &tam : QDir(base).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const QString f = base + QLatin1Char('/') + tam + QStringLiteral("/apps/") + nome + QStringLiteral(".png");
+            const int t = tam.section(QLatin1Char('x'), 0, 0).toInt();
+            if (t > maior && QFile::exists(f)) { maior = t; melhor = f; }
+        }
+    }
+    return melhor;
 }
 }
 
@@ -55,6 +85,7 @@ public:
             if (!i.isEmpty()) nome = i;
         }
         QIcon icone = nome.startsWith(QLatin1Char('/')) ? QIcon(nome) : QIcon::fromTheme(nome);
+        if (icone.isNull() && !nome.startsWith(QLatin1Char('/'))) { const QString f = iconeSolto(nome); if (!f.isEmpty()) icone = QIcon(f); }
         if (icone.isNull()) icone = QIcon::fromTheme(QStringLiteral("application-x-executable"));
         QPixmap p = icone.pixmap(alvo * 2, 1.0);
         if (p.size() != alvo) p = p.scaled(alvo, Qt::KeepAspectRatio, Qt::SmoothTransformation);
