@@ -69,6 +69,16 @@ done
 # sem tela de carregamento do KDE também na configuração do usuário (o tema do Plasma pode escrever a dele)
 mkdir -p "$R/home/athena/.config"; printf '[KSplash]\nEngine=none\nTheme=None\n' > "$R/home/athena/.config/ksplashrc"
 install -m 755 "$S/athena-medir" "$R/usr/local/bin/athena-medir"
+# programas do Windows: dois cliques num .exe/.msi abrem pelo Wine (athena-windows prepara tudo na primeira vez)
+install -D -m 755 "$S/athena-windows" "$R/usr/bin/athena-windows"
+install -D -m 644 "$S/athena-windows.desktop" "$R/usr/share/applications/athena-windows.desktop"
+mkdir -p "$R/etc/xdg"
+{ [ -f "$R/etc/xdg/mimeapps.list" ] && grep -q '^\[Default Applications\]' "$R/etc/xdg/mimeapps.list" || echo '[Default Applications]'
+  for m in application/x-ms-dos-executable application/x-msdownload application/vnd.microsoft.portable-executable application/x-msi application/x-ms-shortcut; do
+    echo "$m=athena-windows.desktop"
+  done; } >> "$R/etc/xdg/mimeapps.list"
+# o próprio menu "Wine" do Debian (Bloco de notas, Configurar o Wine...) não aparece no menu de apps
+for d in "$R"/usr/share/applications/wine*.desktop; do [ -f "$d" ] && { grep -q '^NoDisplay=' "$d" || sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$d"; }; done
 # SOMENTE TESTE: foco do teste (vm/foco no repositório), para rodar só uma parte
 if [ -f "$S/../vm/foco" ]; then cp "$S/../vm/foco" "$R/etc/athena-foco"; fi
 # nomes da Athena para os apps (e de novo depois de cada apt)

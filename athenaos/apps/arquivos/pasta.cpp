@@ -1,3 +1,4 @@
+#include <QUrl>
 #include "pasta.h"
 #include "etiquetas.h"
 
@@ -98,7 +99,14 @@ QVariant Pasta::data(const QModelIndex &indice, int papel) const
     case Nome: return i.text();
     case Url: return i.url();
     case Caminho: return i.localPath();
-    case Icone: return i.iconName();
+    case Icone: {
+        // programa do Windows: o ícone dele mesmo (lido do .exe pelo image://icone/exe:<caminho>)
+        static const QStringList exe{QStringLiteral("application/x-ms-dos-executable"), QStringLiteral("application/x-msdownload"),
+                                     QStringLiteral("application/vnd.microsoft.portable-executable"), QStringLiteral("application/x-ms-ne-executable")};
+        if (!i.localPath().isEmpty() && exe.contains(i.mimetype()))
+            return QStringLiteral("exe:") + QString::fromLatin1(QUrl::toPercentEncoding(i.localPath()));
+        return i.iconName();
+    }
     case EhPasta: return i.isDir();
     case EhImagem: {
         const QString m = i.mimetype();

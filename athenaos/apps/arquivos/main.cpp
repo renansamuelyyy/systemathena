@@ -16,7 +16,9 @@
 #include <QRunnable>
 #include <QThreadPool>
 #include <QTimer>
+#include <QUrl>
 
+#include "icone_exe.h"
 #include "pasta.h"
 #include "sistema.h"
 
@@ -28,6 +30,16 @@ public:
     QPixmap requestPixmap(const QString &id, QSize *size, const QSize &pedido) override
     {
         const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(128, 128);
+        if (id.startsWith(QLatin1String("exe:"))) {
+            // programa do Windows: o ícone que vem dentro dele; sem ícone, o de programa do Windows do tema
+            const QImage img = IconeExe::ler(QUrl::fromPercentEncoding(id.mid(4).toUtf8()), qMax(alvo.width(), alvo.height()));
+            if (!img.isNull()) {
+                QPixmap p = QPixmap::fromImage(img);
+                if (size) *size = p.size();
+                return p;
+            }
+            return requestPixmap(QStringLiteral("application-x-ms-dos-executable"), size, pedido);
+        }
         QIcon i = QIcon::fromTheme(id);
         if (i.isNull()) i = QIcon::fromTheme(QStringLiteral("unknown"));
         QPixmap p = i.pixmap(alvo, 1.0);

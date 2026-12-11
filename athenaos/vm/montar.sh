@@ -70,6 +70,14 @@ cmake -S "$AQUI/shell/bloqueio/modulo" -B "$SAIDA/bloqueio-build" -DCMAKE_INSTAL
 cmake --build "$SAIDA/bloqueio-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/bloqueio-build"
 
+# SOMENTE TESTE: um programa do Windows pequeno (com ícone próprio) e o instalador dele, para testar o Wine
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc-mingw-w64-i686 binutils-mingw-w64-i686 nsis >/dev/null
+TW="$SAIDA/teste-windows"; rm -rf "$TW"; cp -r "$AQUI/vm/teste-windows" "$TW"
+( cd "$TW" && i686-w64-mingw32-windres ola.rc -O coff -o ola.res && i686-w64-mingw32-gcc -O2 -mwindows ola.c ola.res -o ola.exe \
+  && makensis -V2 instalador.nsi && ls -l ola.exe setup-ola.exe )
+install -D -m 644 "$TW/ola.exe" "$TEMA_RAIZ/usr/share/athena/teste-windows/ola.exe"
+install -D -m 644 "$TW/setup-ola.exe" "$TEMA_RAIZ/usr/share/athena/teste-windows/setup-ola.exe"
+
 # motions dos ícones (camadas ao vivo) + quadros de teste
 marca programas
 CACHE="$CACHE" bash -x "$AQUI/motions/construir.sh" "$TEMA_RAIZ" "$SAIDA/motion-quadros"
@@ -99,6 +107,9 @@ done
 for m in $(grep -v '^#' "$AQUI/vm/modulos.txt"); do
   if apt-cache show "$m" >/dev/null 2>&1; then PACOTES="$PACOTES,$m"; else echo "módulo ausente no Debian: $m"; fi
 done
+# programas do Windows (.exe) pelo Wine. O Wine do Debian 13 ainda roda os programas de 32 bits (a maioria dos
+# instaladores) com as bibliotecas de 32 bits do próprio Debian: por isso entra também a arquitetura i386.
+PACOTES="$PACOTES,wine,wine64,wine32:i386"
 case ",$PACOTES," in *,merkuro,*|*,knotes,*) apt-cache show akonadi-backend-sqlite >/dev/null 2>&1 && PACOTES="$PACOTES,akonadi-backend-sqlite" ;; esac
 
 marca tema
@@ -116,6 +127,7 @@ else
   rm -rf "$SAIDA/raiz"
   mmdebstrap \
     --variant=apt \
+    --architectures=amd64,i386 \
     --components=main,contrib,non-free-firmware \
     --aptopt='APT::Install-Recommends "false"' \
     --aptopt='APT::Install-Suggests "false"' \

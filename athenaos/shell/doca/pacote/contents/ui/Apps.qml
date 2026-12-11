@@ -49,6 +49,9 @@ Window {
                 let id = String(modelo.data(ix, Qt.UserRole + 3) || "")       // FavoriteIdRole: "org.kde.dolphin.desktop"
                 id = id.replace(/^applications:/, "").replace(/\.desktop$/, "")
                 if (!id || vistos[id] || id === "athena-downloads" || id === "athena-lixeira") continue
+                // programas do Windows: o desinstalador que o instalador cria não vira um app no menu
+                const nomeApp = String(modelo.data(ix, Qt.DisplayRole) || "")
+                if (id.indexOf("wine") >= 0 && /uninstal|desinstal|remover /i.test(nomeApp)) continue
                 vistos[id] = true
                 l.push({ modelo: modelo, linha: i, id: id, nome: String(modelo.data(ix, Qt.DisplayRole) || ""), desc: String(modelo.data(ix, Qt.UserRole + 1) || "") })
             }

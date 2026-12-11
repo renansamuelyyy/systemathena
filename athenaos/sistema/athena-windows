@@ -1,0 +1,23 @@
+#!/bin/bash
+# Abre um programa do Windows (.exe, .msi, atalho .lnk) com o Wine — o que acontece ao dar dois cliques nele.
+# Na primeira vez prepara o "Windows" da pessoa (~/.wine), com um aviso, e desliga o Wine de tomar conta dos
+# outros tipos de arquivo (o .txt continua abrindo nos apps da Athena). O Wine só roda enquanto o programa está
+# aberto: alguns segundos depois de fechar o último, ele sai sozinho.
+arq=${1:-}
+[ -n "$arq" ] || exit 1
+case "$arq" in file://*) arq=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))' "$arq") ;; esac
+export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all
+if [ ! -f "$WINEPREFIX/system.reg" ]; then
+  notify-send -a "Programas do Windows" -i application-x-ms-dos-executable \
+    "Preparando para abrir programas do Windows" "Só na primeira vez: leva alguns segundos." 2>/dev/null
+  # sem pedir para baixar o .NET (Mono) e o navegador (Gecko) agora: o Wine pede depois, se um programa precisar
+  WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
+  wine reg add 'HKCU\Software\Wine\FileOpenAssociations' /v Enable /d N /f >/dev/null 2>&1
+  wineserver -w 2>/dev/null
+fi
+cd "$(dirname "$arq")" 2>/dev/null || true
+case "${arq,,}" in
+  *.msi) exec wine msiexec /i "$arq" ;;
+  *.lnk) exec wine start "$arq" ;;
+  *)     exec wine start /unix "$arq" ;;
+esac
