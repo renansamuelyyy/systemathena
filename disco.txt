@@ -1,0 +1,23 @@
+total 4.5G
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:13 arquivos-build
+drwxr-xr-x  5 1001 1001 4.0K Dec 12 03:13 barra-build
+drwxr-xr-x 10 1001 1001 4.0K Dec 12 03:14 bloqueio-build
+drwxr-xr-x 11 1001 1001 4.0K Dec 12 03:13 cantos
+-rw-r--r--  1 1001 1001 9.2K Dec 12 03:13 cantos.log
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:13 config-build
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:14 criptografia-build
+drwxr-xr-x  5 1001 1001 4.0K Dec 12 03:13 decoracao-build
+-rw-r--r--  1 1001 1001  12G Dec 12 03:30 disco.img
+drwxr-xr-x  5 1001 1001 4.0K Dec 12 03:13 doca-build
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:13 grafico-build
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:14 gravador-build
+-rw-r--r--  1 1001 1001  36M Dec 12 03:29 initrd
+-rw-r--r--  1 1001 1001  547 Dec 12 03:29 maiores-pacotes.txt
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:14 mapas-build
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:13 mensagens-build
+drwxr-xr-x 16 1001 1001 4.0K Dec 12 03:28 motion-quadros
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:14 relogio-build
+drwxr-xr-x  4 1001 1001 4.0K Dec 12 03:29 tema-raiz
+drwxr-xr-x  2 1001 1001 4.0K Dec 12 03:14 teste-windows
+drwxr-xr-x  9 1001 1001 4.0K Dec 12 03:14 unidades-build
+-rw-r--r--  1 1001 1001  12M Dec 12 03:29 vmlinuz
