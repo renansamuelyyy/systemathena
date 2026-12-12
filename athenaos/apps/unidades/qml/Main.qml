@@ -116,7 +116,7 @@ Moldura {
                         }
                         Text {
                             anchors.baseline: parent.children[0].baseline
-                            text: jan.d && jan.d.montado ? "usados de " + Formato.bytes(jan.d.total) : "não está aberto agora"
+                            text: jan.d && jan.d.montado ? "usados de " + Formato.bytes(jan.d.total) : (jan.d && jan.d.formato === "sem formato" ? "sem formato: precisa formatar para usar" : "não está aberto agora")
                             font { family: Tema.fonte; pixelSize: 13 }
                             color: Tema.tx2
                         }
@@ -165,12 +165,14 @@ Moldura {
                         text: jan.d ? Formato.bytes(jan.d.livre) + " livres" : ""
                         tamanho: 12; cor: Tema.tx2
                     }
+                    // fechado: "Abrir"; sem formato (pendrive novo ou apagado): "Formatar…"
                     Acao {
-                        visible: jan.d && !jan.d.montado
+                        readonly property bool semFormato: jan.d && jan.d.formato === "sem formato"
+                        visible: jan.d && !jan.d.montado && (!semFormato || jan.d.conectado)
                         anchors { right: parent.right; rightMargin: 20; top: parent.top; topMargin: 20 }
-                        texto: "Abrir"
+                        texto: semFormato ? "Formatar…" : "Abrir"
                         ativo: !Discos.ocupado
-                        onClicado: Discos.abrir(jan.d.id)
+                        onClicado: semFormato ? folha.abrir() : Discos.abrir(jan.d.id)
                     }
                 }
             }
