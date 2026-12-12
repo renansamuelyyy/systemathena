@@ -344,13 +344,26 @@ teste_windows(){
 }
 # ── apps novos (bloco 1): Mensagens, Gráfico, Relógio e Gravador — fotos para comparar com os desenhos,
 # tempo para abrir, memória e se cada coisa funcionou de verdade
-app_abrir(){ # comando… -> abre, espera a janela e diz o tempo e a memória
+pss_arvore(){ # PSS (MB) de um processo e de todos os filhos dele (ex.: os processos do motor do navegador)
+  local raiz=$1 total=0 p fila
+  fila="$raiz"
+  while [ -n "$fila" ]; do
+    p=${fila%% *}; [ "$fila" = "$p" ] && fila="" || fila=${fila#* }
+    total=$(( total + $(awk '/^Pss:/{print $2}' /proc/$p/smaps_rollup 2>/dev/null || echo 0) ))
+    for f in $(pgrep -P "$p"); do fila="$fila${fila:+ }$f"; done
+  done
+  echo $(( total / 1024 ))
+}
+app_abrir(){ # comando… -> abre, espera a janela e diz o tempo e a memória (logo ao abrir e depois de assentar)
   local classe=$1; shift
   pkill -f "^(/usr/bin/)?$classe( |\$)"; sleep 1
   local t0; t0=$(ms); "$@" >"/tmp/$classe.log" 2>&1 &
   local d; d=$(espera "$classe" "$t0")
   sleep 2.5
-  diz "ATHENA_APP $classe abriu ${d:-sem_janela}ms janela $(grep -i "$classe" /tmp/win.log | tail -1 | awk '{print $4","$5" "$6"x"$7}') pss_mb $(awk '/^Pss:/{print int($2/1024)}' /proc/$(pgrep -f "^(/usr/bin/)?$classe" | head -1)/smaps_rollup 2>/dev/null)"
+  local pid; pid=$(pgrep -f "^(/usr/bin/)?$classe" | head -1)
+  local m1; m1=$(awk '/^Pss:/{print int($2/1024)}' /proc/$pid/smaps_rollup 2>/dev/null)
+  sleep 4
+  diz "ATHENA_APP $classe abriu ${d:-sem_janela}ms janela $(grep -i "$classe" /tmp/win.log | tail -1 | awk '{print $4","$5" "$6"x"$7}') pss_mb $m1 pss_assentado_mb $(awk '/^Pss:/{print int($2/1024)}' /proc/$pid/smaps_rollup 2>/dev/null) pss_total_mb $(pss_arvore "$pid") multimedia=$(grep -c libQt6Multimedia /proc/$pid/maps 2>/dev/null)"
 }
 app_log(){ diz "ATHENA_APP_LOG $1 $(grep -av '^$' "/tmp/$1.log" | grep -v -i 'libEGL\|dri2' | tail -n 20 | tr '\n' ' ' | cut -c1-2500)"; }
 teste_apps(){
@@ -459,6 +472,9 @@ teste_apps(){
 # ── apps novos (bloco 2): Unidades, Criptografia e Mapas
 teste_apps2(){
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  # memória e tempo dos apps que já existiam (para comparar com antes da otimização)
+  app_abrir athena-configuracoes athena-configuracoes; pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+  app_abrir athena-arquivos athena-arquivos; pkill -f "^(/usr/bin/)?athena-arquivos"; sleep 1
   # ── Unidades: o disco do sistema e o pendrive (abrir, formatar em exFAT, ejetar)
   diz "ATHENA_UNIDADES_ANTES $(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,TRAN -n 2>&1 | tr '\n' '|')"
   app_abrir athena-unidades athena-unidades

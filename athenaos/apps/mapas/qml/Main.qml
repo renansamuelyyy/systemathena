@@ -1,5 +1,6 @@
 import QtQuick
 import QtWebEngine
+import QtQuick.Window
 
 Moldura {
     id: jan
@@ -14,7 +15,20 @@ Moldura {
         offTheRecord: false
         httpAcceptLanguage: "pt-BR,pt;q=0.9,en;q=0.5"
         persistentCookiesPolicy: WebEngineProfile.AllowPersistentCookies
+        // cache no disco (não na memória), com limite; sem corretor ortográfico
+        httpCacheType: WebEngineProfile.DiskHttpCache
+        httpCacheMaximumSize: 150 * 1024 * 1024
+        spellCheckEnabled: false
     }
+
+    // minimizado: o site para de trabalhar na hora; depois de 3 min minimizado, solta a memória do site
+    // (volta a carregar quando a janela reabre, no mesmo lugar do mapa)
+    readonly property bool escondido: visibility === Window.Minimized || visibility === Window.Hidden
+    onEscondidoChanged: {
+        if (escondido) { web.lifecycleState = WebEngineView.LifecycleState.Frozen; soltar.restart() }
+        else { soltar.stop(); web.lifecycleState = WebEngineView.LifecycleState.Active }
+    }
+    Timer { id: soltar; interval: 3 * 60 * 1000; onTriggered: if (jan.escondido) web.lifecycleState = WebEngineView.LifecycleState.Discarded }
 
     cabecalho: [
         Row {
@@ -70,6 +84,8 @@ Moldura {
         }
         // barra de rolagem e menus do site no tema da Athena
         settings.scrollAnimatorEnabled: true
+        settings.pluginsEnabled: false
+        settings.pdfViewerEnabled: false
         backgroundColor: Tema.conteudo2
     }
 

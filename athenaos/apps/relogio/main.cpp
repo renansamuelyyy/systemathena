@@ -2,6 +2,8 @@
 // tocando (quem chama é a área de trabalho, na hora certa).
 #include <QGuiApplication>
 #include <QCommandLineParser>
+#include <QDebug>
+#include <QLibrary>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include "base.h"
@@ -31,7 +33,12 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("abaInicial"), args.value(aba));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     if (args.isSet(tocar)) {
-        Toque *toque = new Toque(&app);
+        // o som vem de uma biblioteca à parte (Qt Multimedia só quando toca)
+        QLibrary lib(QStringLiteral(ATHENA_LIB) + QStringLiteral("/libathena-relogio-toque"));
+        using Criar = QObject *(*)(QObject *);
+        auto criar = reinterpret_cast<Criar>(lib.resolve("athena_relogio_toque"));
+        QObject *toque = criar ? criar(&app) : new QObject(&app);
+        if (!criar) qWarning() << "athena-relogio: sem o som do alarme:" << lib.errorString();
         engine.rootContext()->setContextProperty(QStringLiteral("Toque"), toque);
         engine.rootContext()->setContextProperty(QStringLiteral("tocando"), QVariantMap{
             {QStringLiteral("tipo"), args.value(tocar)}, {QStringLiteral("id"), args.value(id)},

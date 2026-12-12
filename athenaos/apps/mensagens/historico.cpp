@@ -1,8 +1,6 @@
 #include "historico.h"
 #include <algorithm>
 #include <KConfigGroup>
-#include <KIO/ApplicationLauncherJob>
-#include <KService>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -12,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
+#include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
@@ -302,9 +301,10 @@ void Historico::abrir(const QString &id)
         if (cat == QLatin1String("site")) {
             QDesktopServices::openUrl(QUrl(QStringLiteral("https://") + a.value(QStringLiteral("chave")).toString().mid(5)));
         } else if (cat == QLatin1String("app")) {
+            // abre o app pelo atalho dele (o kioclient faz isso fora daqui: o Mensagens não carrega o KIO)
             const QString entrada = a.value(QStringLiteral("entrada")).toString();
-            const KService::Ptr s = entrada.isEmpty() ? KService::Ptr() : KService::serviceByDesktopName(entrada);
-            if (s && !s->noDisplay()) (new KIO::ApplicationLauncherJob(s))->start();
+            const QString atalho = entrada.isEmpty() ? QString() : QStandardPaths::locate(QStandardPaths::ApplicationsLocation, entrada + QStringLiteral(".desktop"));
+            if (!atalho.isEmpty()) QProcess::startDetached(QStringLiteral("kioclient"), {QStringLiteral("exec"), atalho});
         }
         return;
     }

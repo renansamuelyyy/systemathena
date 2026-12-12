@@ -1,6 +1,5 @@
 #pragma once
 #include <QObject>
-#include <QSoundEffect>
 #include <QTimer>
 #include <QVariant>
 #include <KConfigGroup>
@@ -70,20 +69,4 @@ private:
     QString m_proximo;
     bool m_verMundo = false;
     QTimer m_minuto, m_segundo;
-};
-
-// Som do alarme: um carrilhão suave gerado aqui mesmo (três notas que somem devagar), repetido até parar,
-// começando baixo e subindo em 30 s.
-class Toque : public QObject
-{
-    Q_OBJECT
-public:
-    explicit Toque(QObject *pai = nullptr);
-    Q_INVOKABLE void tocar();
-    Q_INVOKABLE void parar();
-
-private:
-    QSoundEffect m_som;
-    QTimer m_subir;
-    double m_volume = .25;
 };

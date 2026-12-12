@@ -12,6 +12,16 @@ int main(int argc, char *argv[])
 {
     // o Qt WebEngine pede o contexto OpenGL compartilhado antes de o app existir
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    // Memória do motor do navegador (Chromium), sem mudar o que aparece na tela:
+    // • um processo de site só (o Mapas só abre o Google; links de fora vão para o navegador);
+    // • sem o processo de reserva que o Chromium deixa pronto "para a próxima aba" (aqui não tem próxima aba);
+    // • sem guardar a página anterior inteira na memória para o "Voltar" (ela recarrega, rápido);
+    // • sem os serviços de navegador que o Mapas não usa (tradutor, transmitir para TV, dicas de otimização).
+    QByteArray flags = qgetenv("QTWEBENGINE_CHROMIUM_FLAGS");
+    flags += " --renderer-process-limit=1 --process-per-site --disable-site-isolation-trials"
+             " --disable-features=SpareRendererForSitePerProcess,BackForwardCache,Translate,MediaRouter,OptimizationHints,InterestFeedContentSuggestions"
+             " --disable-extensions --disable-sync --no-first-run";
+    qputenv("QTWEBENGINE_CHROMIUM_FLAGS", flags.trimmed());
     QGuiApplication app(argc, argv);
     QCommandLineParser args;
     args.addHelpOption();

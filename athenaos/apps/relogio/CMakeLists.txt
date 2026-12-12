@@ -11,11 +11,16 @@ find_package(KF6WindowSystem REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../comum/athena-app.cmake)
-athena_app(athena-relogio Athena.Relogio main.cpp relogio.cpp relogio.h)
-
-target_link_libraries(athena-relogio PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Multimedia
-    KF6::ConfigCore KF6::WindowSystem)
-
 include(GNUInstallDirs)
+athena_app(athena-relogio Athena.Relogio main.cpp relogio.cpp relogio.h)
+target_compile_definitions(athena-relogio PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
+target_link_libraries(athena-relogio PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::ConfigCore KF6::WindowSystem)
+
+# o som do alarme numa biblioteca à parte: o Relógio abre sem o Qt Multimedia
+add_library(athena-relogio-toque MODULE toque.cpp)
+target_link_libraries(athena-relogio-toque PRIVATE Qt6::Core Qt6::Multimedia)
+set_target_properties(athena-relogio-toque PROPERTIES PREFIX "lib")
+
 install(TARGETS athena-relogio RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS athena-relogio-toque LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/athena)
 install(FILES athena-relogio.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

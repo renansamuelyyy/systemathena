@@ -6,6 +6,7 @@
 #include <QCommandLineParser>
 #include <QFont>
 #include <QQmlApplicationEngine>
+#include "../comum/memoria.h"
 #include <QQmlContext>
 #include <QIcon>
 #include <QImageReader>
@@ -62,6 +63,7 @@ public:
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);   // QApplication: o seletor de arquivos nativo do KDE precisa dela
+    aliviarMemoria(app);
     app.setApplicationName(QStringLiteral("athena-configuracoes"));
     app.setApplicationDisplayName(QStringLiteral("Configurações"));
     app.setDesktopFileName(QStringLiteral("athena-configuracoes"));

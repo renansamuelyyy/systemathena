@@ -13,6 +13,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickImageProvider>
+#include "memoria.h"
 
 class Aparencia : public QObject
 {
@@ -118,4 +119,5 @@ inline void prepararApp(QGuiApplication &app, QQmlApplicationEngine &engine, con
     engine.addImageProvider(QStringLiteral("icone"), new IconeDoTema);
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado(QString(modulo).replace(QLatin1Char('.'), QLatin1Char('/'))));
     engine.rootContext()->setContextProperty(QStringLiteral("Aparencia"), aparencia);
+    aliviarMemoria(app);
 }

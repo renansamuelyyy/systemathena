@@ -30,11 +30,17 @@ qt_add_qml_module(athena-configuracoes
     RESOURCES ${ICONES}
 )
 
-target_link_libraries(athena-configuracoes PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Multimedia
-    KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons)
-
 include(GNUInstallDirs)
+target_link_libraries(athena-configuracoes PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus
+    KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons)
+target_compile_definitions(athena-configuracoes PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
+
+# o primeiro quadro dos vídeos (papéis animados) numa biblioteca à parte: abre sem o Qt Multimedia
+add_library(athena-poster MODULE poster.cpp)
+target_link_libraries(athena-poster PRIVATE Qt6::Core Qt6::Gui Qt6::Multimedia)
+set_target_properties(athena-poster PROPERTIES PREFIX "lib")
+install(TARGETS athena-poster LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/athena)
 install(TARGETS athena-configuracoes RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES athena-configuracoes.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES athena-tema-auto.service athena-tema-auto.timer DESTINATION lib/systemd/user)

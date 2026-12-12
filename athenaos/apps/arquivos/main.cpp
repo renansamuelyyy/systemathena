@@ -10,6 +10,7 @@
 #include <QImageReader>
 #include <QPainter>
 #include <QQmlApplicationEngine>
+#include "../comum/memoria.h"
 #include <QQmlContext>
 #include <QQuickAsyncImageProvider>
 #include <QQuickImageProvider>
@@ -150,6 +151,7 @@ private:
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);     // QApplication: as perguntas do KIO e o diálogo de propriedades usam widgets
+    aliviarMemoria(app);
     app.setApplicationName(QStringLiteral("athena-arquivos"));
     app.setApplicationDisplayName(QStringLiteral("Arquivos"));
     app.setDesktopFileName(QStringLiteral("athena-arquivos"));

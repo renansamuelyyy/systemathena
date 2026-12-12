@@ -1,17 +1,12 @@
 #pragma once
-#include <QAudioDecoder>
-#include <QAudioInput>
-#include <QAudioOutput>
-#include <QAudioSource>
 #include <QElapsedTimer>
-#include <QMediaCaptureSession>
-#include <QMediaPlayer>
-#include <QMediaRecorder>
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
 #include <QTimer>
 #include <QVariant>
+
+class MidiaGravador;
 
 // Gravador: grava do microfone na pasta Música › Gravações, lista as gravações, desenha a onda e toca.
 // A onda de cada gravação fica guardada (~/.cache/athena/gravador) para a lista abrir na hora.
@@ -43,10 +38,10 @@ public:
     bool gravando() const { return m_gravando; }
     double tempoGravando() const { return m_gravando ? double(m_relogio.elapsed()) : 0; }
     QVariantList aoVivo() const;
-    bool tocando() const { return m_player && m_player->playbackState() == QMediaPlayer::PlayingState; }
-    double posicao() const { return m_player ? double(m_player->position()) : 0; }
+    bool tocando() const;
+    double posicao() const;
     double duracao() const;
-    double velocidade() const { return m_player ? m_player->playbackRate() : 1.0; }
+    double velocidade() const;
     bool temCelular() const;
     QString pasta() const { return m_pasta; }
 
@@ -73,8 +68,13 @@ Q_SIGNALS:
     void microfoneMudou();
     void aviso(const QString &texto);
 
+private Q_SLOTS:
+    void chegouNivel(float v);
+    void terminouGravacao(const QString &caminho);
+    void terminouAnalise(const QString &caminho, double ms, const QList<float> &niveis);
+    void deuErro(const QString &erro);
+
 private:
-    // o Qt Multimedia (FFmpeg) leva uns 300 ms para carregar: só entra depois que a janela aparece
     void iniciarMidia();
     void listar();
     void analisarProxima();
@@ -85,24 +85,12 @@ private:
     QString m_pasta;
     QVariantList m_lista, m_picos;
     QString m_atual;
-    // gravação
-    QMediaCaptureSession *m_sessao = nullptr;
-    QPointer<QAudioInput> m_entrada;
-    QMediaRecorder *m_gravador = nullptr;
-    QPointer<QAudioSource> m_medidor;
-    QPointer<QIODevice> m_medidorDispositivo;
-    QList<float> m_niveis;          // um valor a cada 50 ms
-    float m_picoAtual = 0;
-    int m_amostrasNoBloco = 0;
-    int m_amostrasPorBloco = 800;
+    MidiaGravador *m_midia = nullptr;      // o som, da biblioteca carregada depois da janela
+    QList<float> m_niveis;                 // um valor a cada 50 ms da gravação
     bool m_gravando = false;
     QElapsedTimer m_relogio;
+    double m_duracaoGravada = 0;
     QString m_arquivoGravando;
-    // reprodução
-    QMediaPlayer *m_player = nullptr;
-    QAudioOutput *m_saida = nullptr;
-    // análise das gravações sem onda guardada
-    QStringList m_fila;
-    QPointer<QAudioDecoder> m_decoder;
-    QList<float> m_niveisDecodificados;
+    QStringList m_fila;                    // gravações sem onda guardada, para analisar
+    QString m_analisando;
 };

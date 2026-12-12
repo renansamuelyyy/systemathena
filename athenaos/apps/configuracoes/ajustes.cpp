@@ -22,12 +22,11 @@
 #include <QImage>
 #include <QImageReader>
 #include <QJsonArray>
-#include <QMediaPlayer>
 #include <QPointer>
 #include <QTimer>
-#include <QVideoFrame>
-#include <QVideoSink>
 #include <QJsonDocument>
+#include <QLibrary>
+#include <functional>
 #include <QJsonObject>
 #include <QPainter>
 #include <QPainterPath>
@@ -441,15 +440,11 @@ void Ajustes::adicionarVideo(const QUrl &arquivo)
 
     m_adicionandoVideo = true;
     Q_EMIT vivoMudou();
-    auto *player = new QMediaPlayer(this);
-    auto *sink = new QVideoSink(player);
-    player->setVideoSink(sink);
-    auto feito = std::make_shared<bool>(false);
-    auto terminar = [this, player, base, feito](const QImage &img) {
-        if (*feito) return;
-        *feito = true;
-        player->stop();
-        player->deleteLater();
+    // o quadro do vídeo vem de uma biblioteca à parte (Qt Multimedia só agora, não ao abrir as Configurações)
+    QLibrary lib(QStringLiteral(ATHENA_LIB) + QStringLiteral("/libathena-poster"));
+    using Poster = void (*)(QObject *, const QString &, const std::function<void(const QImage &)> &);
+    auto poster = reinterpret_cast<Poster>(lib.resolve("athena_poster_video"));
+    auto terminar = [this, base](const QImage &img) {
         m_adicionandoVideo = false;
         if (img.isNull()) {
             QDir(base).removeRecursively();
@@ -465,13 +460,8 @@ void Ajustes::adicionarVideo(const QUrl &arquivo)
         Q_EMIT vivoMudou();
         definirPapel(base);
     };
-    connect(sink, &QVideoSink::videoFrameChanged, this, [terminar](const QVideoFrame &q) {
-        if (q.isValid()) terminar(q.toImage());
-    });
-    connect(player, &QMediaPlayer::errorOccurred, this, [terminar] { terminar({}); });
-    QTimer::singleShot(8000, this, [terminar] { terminar({}); });
-    player->setSource(QUrl::fromLocalFile(video));
-    player->play();
+    if (!poster) { qWarning() << "athena-configuracoes: sem a biblioteca do vídeo:" << lib.errorString(); terminar({}); return; }
+    poster(this, video, terminar);
 }
 
 // ───────────────────────── Conta (foto da pessoa)
