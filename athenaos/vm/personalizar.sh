@@ -178,6 +178,19 @@ if { command -v curl >/dev/null && curl -fsSL --retry 3 "$FH" -o "$R/etc/flatpak
 else
   echo "AVISO: não baixou o flathub.flatpakrepo ($(command -v curl python3 | tr '\n' ' '))"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
 fi
+# Loja: notas (ODRS) e destaques já no sistema, para a página Início abrir completa já na primeira vez
+# (sem isso o Discover baixa os dois enquanto monta a página e mostra "Não foi possível carregar")
+baixar(){ python3 -c 'import sys,urllib.request; open(sys.argv[2],"wb").write(urllib.request.urlopen(sys.argv[1],timeout=90).read())' "$1" "$2"; }
+D=$(mktemp -d)
+if baixar https://odrs.gnome.org/1.0/reviews/api/ratings "$D/ratings" && baixar https://autoconfig.kde.org/discover/featured-5.9.json "$D/featured-5.9.json"; then
+  for c in "$R/etc/skel/.cache/discover" "$H/.cache/discover"; do
+    install -D -m 644 "$D/ratings" "$c/ratings/ratings"; install -m 644 "$D/featured-5.9.json" "$c/featured-5.9.json"
+  done
+  echo "Loja: notas e destaques guardados ($(stat -c %s "$D/ratings") bytes)"
+else
+  echo "AVISO: não baixou as notas/destaques da Loja"
+fi
+rm -rf "$D"
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
