@@ -191,11 +191,6 @@ else
   echo "AVISO: não baixou as notas/destaques da Loja"
 fi
 rm -rf "$D"
-# e o resumo do Flathub no cache do usuário (é o que o Discover baixa na primeira abertura, ~8 MB)
-[ -f "$R/etc/resolv.conf" ] && cp "$R/etc/resolv.conf" "$R/etc/resolv.conf.athena-antes"; cp /etc/resolv.conf "$R/etc/resolv.conf" 2>/dev/null
-chroot "$R" runuser -u athena -- env HOME=/home/athena XDG_CACHE_HOME=/home/athena/.cache flatpak remote-ls --system --app flathub 2>&1 | wc -l | sed 's/^/Loja: apps no resumo do Flathub: /'
-[ -f "$R/etc/resolv.conf.athena-antes" ] && mv "$R/etc/resolv.conf.athena-antes" "$R/etc/resolv.conf"
-ls -la "$H/.cache/flatpak/system-cache/summaries" 2>&1 | head -5
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
