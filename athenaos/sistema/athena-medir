@@ -577,12 +577,13 @@ teste_kde(){
     tecla $n ctrl-shift-t 3; n=$((n+1))
     tecla $n ctrl-pgup 2; n=$((n+1))
     foto "170-$tema-terminal" 2
+    diz "ATHENA_KDE_TITULO $(grep -a -i konsole /tmp/win.log | tail -1)"
     diz "ATHENA_KDE_PERFIL $tema $(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile)"
     app_log "konsole-$tema"; pkill -x konsole; sleep 1
 
     pkill -f plasma-discover; sleep 1
     kde_abrir "loja-$tema" discover plasma-discover
-    sleep 25; foto "171-$tema-loja" 2
+    sleep 60; foto "171-$tema-loja" 2
     app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
 
     kde_abrir "calc-$tema" kcalc kcalc; foto "172-$tema-calculadora" 1; pkill -x kcalc; sleep 1
@@ -590,8 +591,14 @@ teste_kde(){
     kde_abrir "musica-$tema" elisa elisa; sleep 3; foto "174-$tema-musica" 1; pkill -x elisa; sleep 1
 
     # SOMENTE TESTE: janela com os controles (botões, campos, abas, lista…) e o menu aberto
-    kde_abrir "componentes-$tema" componentes athena-componentes; foto "175-$tema-componentes" 1; pkill -x athena-componentes; sleep 1
-    kde_abrir "componentes-menu-$tema" componentes athena-componentes --menu; sleep 1; foto "176-$tema-componentes-menu" 1; pkill -x athena-componentes; sleep 1
+    pkill -f athena-componentes; sleep 1
+    kde_abrir "componentes-$tema" componentes athena-componentes --foco-menu
+    toque $n 1300 850 2; n=$((n+1))     # ativa a janela (clique num canto vazio dela)
+    foto "175-$tema-componentes" 1
+    tecla $n spc 2; n=$((n+1))          # espaço no botão "Editar": abre o menu
+    foto "176-$tema-componentes-menu" 1
+    tecla $n esc 1; n=$((n+1))
+    pkill -f athena-componentes; sleep 1
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
 }

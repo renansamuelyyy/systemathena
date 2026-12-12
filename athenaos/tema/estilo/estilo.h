@@ -21,6 +21,7 @@ public:
     int pixelMetric(PixelMetric m, const QStyleOption *o = nullptr, const QWidget *w = nullptr) const override;
     int styleHint(StyleHint h, const QStyleOption *o = nullptr, const QWidget *w = nullptr, QStyleHintReturn *r = nullptr) const override;
     void polish(QWidget *w) override;
+    bool eventFilter(QObject *o, QEvent *e) override;
     void unpolish(QWidget *w) override;
     using QProxyStyle::polish;
     using QProxyStyle::unpolish;

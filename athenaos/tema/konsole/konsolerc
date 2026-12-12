@@ -4,8 +4,9 @@ DefaultProfile=Athena Claro.profile
 [TabBar]
 TabBarVisibility=AlwaysShowTabBar
 NewTabButton=false
+ShowQuickButtons=false
 CloseTabOnMiddleMouseButton=true
-ExpandTabWidth=true
+ExpandTabWidth=false
 
 [MainWindow]
 MenuBar=Disabled
@@ -21,4 +22,3 @@ IconSize=16
 
 [KonsoleWindow]
 RememberWindowSize=false
-ShowWindowTitleOnTitleBar=true

@@ -14,6 +14,8 @@
 #include <QStyleFactory>
 #include <QStyleOption>
 #include <QTabBar>
+#include <QTabWidget>
+#include <QPaintEvent>
 #include <QToolBar>
 #include <QToolButton>
 
@@ -21,7 +23,9 @@ namespace
 {
 // medidas do desenho (px)
 constexpr int ALT_BOTAO = 26, RAIO_BOTAO = 7, ALT_CAMPO = 30, RAIO_CAMPO = 8, ALT_FERRAMENTA = 28, ALT_ABA = 34;
-constexpr int INDICADOR = 16, RAIO_MENU = 12, RAIO_CARTAO = 10, BORDA_CARTAO = 3, ALT_ITEM_MENU = 30, ALT_ROLAGEM = 12;
+constexpr int INDICADOR = 16, RAIO_MENU = 12, RAIO_CARTAO = 10, BORDA_CARTAO = 3,
+              // abas de documento (Terminal…): trilho cinza de lado a lado, abas de até 260 px, linha fina embaixo
+              MARGEM_ABAS = 12, FOLGA_ABAS = 3, TRILHO_ABAS = 34, ALT_ABAS_DOC = 44, LARG_ABA = 260, ALT_ITEM_MENU = 30, ALT_ROLAGEM = 12;
 
 bool escuro(const QPalette &p) { return p.color(QPalette::Window).lightness() < 128; }
 QColor tinta(const QPalette &p, qreal claro, qreal esc) { return escuro(p) ? QColor(255, 255, 255, int(esc * 255)) : QColor(0, 0, 0, int(claro * 255)); }
@@ -83,6 +87,22 @@ void marca(QPainter *p, const QRectF &r, const QColor &cor)
     p->drawPolyline(QPolygonF{r.topLeft() + QPointF(5.5 * s, 10.4 * s), r.topLeft() + QPointF(8.5 * s, 13.4 * s), r.topLeft() + QPointF(14.5 * s, 6.8 * s)});
     p->restore();
 }
+// abas com botão de fechar, em cima: abas de documento (as do Terminal, por exemplo); as outras são escolhas (segmentos)
+bool abasDeDocumento(const QWidget *w)
+{
+    const auto *t = qobject_cast<const QTabBar *>(w);
+    return t && t->tabsClosable() && (t->shape() == QTabBar::RoundedNorth || t->shape() == QTabBar::TriangularNorth);
+}
+bool primeiraAba(const QStyleOptionTab *t) { return t->position == QStyleOptionTab::Beginning || t->position == QStyleOptionTab::OnlyOneTab; }
+bool ultimaAba(const QStyleOptionTab *t) { return t->position == QStyleOptionTab::End || t->position == QStyleOptionTab::OnlyOneTab; }
+// a pílula de uma aba de documento dentro do retângulo da aba
+QRect pilulaDaAba(const QStyleOptionTab *t)
+{
+    const QRect r = t->rect;
+    const int x = r.left() + (primeiraAba(t) ? MARGEM_ABAS + FOLGA_ABAS : 0);
+    const int fim = r.right() - (ultimaAba(t) ? MARGEM_ABAS + FOLGA_ABAS : FOLGA_ABAS);
+    return QRect(x, r.top() + FOLGA_ABAS, std::max(0, fim - x + 1), TRILHO_ABAS - 2 * FOLGA_ABAS);
+}
 QRectF centrado(const QRect &r, qreal w, qreal h) { return QRectF(r.x() + (r.width() - w) / 2.0, r.y() + (r.height() - h) / 2.0, w, h); }
 }
 
@@ -99,7 +119,11 @@ void Estilo::polish(QWidget *w)
     if (qobject_cast<QPushButton *>(w) || qobject_cast<QComboBox *>(w) || qobject_cast<QToolButton *>(w) || qobject_cast<QTabBar *>(w)
         || qobject_cast<QScrollBar *>(w) || qobject_cast<QAbstractSlider *>(w))
         w->setAttribute(Qt::WA_Hover);
-    if (auto *t = qobject_cast<QTabBar *>(w)) t->setDrawBase(false);
+    if (auto *t = qobject_cast<QTabBar *>(w)) {
+        t->setDrawBase(false);
+        t->installEventFilter(this);
+    }
+    if (qobject_cast<QTabWidget *>(w)) w->installEventFilter(this);
     // menus e dicas têm cantos arredondados: o fundo da janela precisa ser transparente fora da curva
     if (qobject_cast<QMenu *>(w) || w->inherits("QTipLabel") || w->inherits("QComboBoxPrivateContainer")) {
         w->setAttribute(Qt::WA_TranslucentBackground);
@@ -107,8 +131,32 @@ void Estilo::polish(QWidget *w)
     }
 }
 
+// trilho das abas de documento: pintado no fundo, de lado a lado (a barra de abas pode ser mais estreita que a janela)
+bool Estilo::eventFilter(QObject *o, QEvent *e)
+{
+    if (e->type() != QEvent::Paint) return QProxyStyle::eventFilter(o, e);
+    auto *w = static_cast<QWidget *>(o);
+    const QTabBar *barra = nullptr;
+    QRect area;
+    if (qobject_cast<QTabWidget *>(w)) {
+        barra = w->findChild<QTabBar *>(QString(), Qt::FindDirectChildrenOnly);
+        if (barra && barra->isVisible()) area = QRect(0, barra->y(), w->width(), barra->height());
+    } else if (auto *t = qobject_cast<QTabBar *>(w); t && !qobject_cast<QTabWidget *>(t->parentWidget())) {
+        barra = t;
+        area = t->rect();
+    }
+    if (barra && abasDeDocumento(barra) && area.height() >= ALT_ABAS_DOC - 1) {
+        QPainter p(w);
+        const QPalette &pal = barra->palette();
+        pintar(&p, QRectF(area.left() + MARGEM_ABAS, area.top(), area.width() - 2 * MARGEM_ABAS, TRILHO_ABAS), 9, seg(pal));
+        p.fillRect(QRect(area.left(), area.bottom(), area.width(), 1), linha(pal));
+    }
+    return false;
+}
+
 void Estilo::unpolish(QWidget *w)
 {
+    w->removeEventFilter(this);
     if (qobject_cast<QMenu *>(w) || w->inherits("QTipLabel") || w->inherits("QComboBoxPrivateContainer")) {
         w->setAttribute(Qt::WA_TranslucentBackground, false);
         w->setAttribute(Qt::WA_NoSystemBackground, false);
@@ -256,6 +304,10 @@ void Estilo::drawControl(ControlElement e, const QStyleOption *o, QPainter *p, c
         const auto *b = qstyleoption_cast<const QStyleOptionButton *>(o);
         if (!b) break;
         QStyleOptionButton c(*b);
+        if (b->features & QStyleOptionButton::HasMenu) {   // a seta é nossa (no fundo); o texto fica no espaço que sobra
+            c.features &= ~QStyleOptionButton::HasMenu;
+            c.rect.setRight(c.rect.right() - 16);
+        }
         if ((b->features & QStyleOptionButton::DefaultButton) && (o->state & State_Enabled))
             c.palette.setColor(QPalette::ButtonText, Qt::white);
         else c.palette.setColor(QPalette::ButtonText, texto(pal, (o->state & State_Enabled) ? 1 : .42));
@@ -280,7 +332,16 @@ void Estilo::drawControl(ControlElement e, const QStyleOption *o, QPainter *p, c
         // a faixa de cima é uma só: a barra de título e a de ferramentas na mesma cor, e uma linha fina embaixo
         p->fillRect(o->rect, pal.color(QPalette::Window));
         const auto *t = qstyleoption_cast<const QStyleOptionToolBar *>(o);
-        if (t && t->toolBarArea == Qt::TopToolBarArea)
+        bool abasLogoAbaixo = false;   // abas de documento logo embaixo: a linha fica embaixo delas, não aqui
+        if (w && w->window()) {
+            const int baixo = w->mapTo(w->window(), QPoint(0, w->height())).y();
+            for (const QTabBar *tb : w->window()->findChildren<QTabBar *>())
+                if (tb->isVisible() && abasDeDocumento(tb) && std::abs(tb->mapTo(w->window(), QPoint(0, 0)).y() - baixo) <= 3) {
+                    abasLogoAbaixo = true;
+                    break;
+                }
+        }
+        if (t && t->toolBarArea == Qt::TopToolBarArea && !abasLogoAbaixo)
             p->fillRect(QRect(o->rect.left(), o->rect.bottom(), o->rect.width(), 1), linha(pal));
         return;
     }
@@ -305,6 +366,12 @@ void Estilo::drawControl(ControlElement e, const QStyleOption *o, QPainter *p, c
     case CE_TabBarTabShape: {
         const auto *t = qstyleoption_cast<const QStyleOptionTab *>(o);
         if (!t) break;
+        if (abasDeDocumento(w)) {
+            const QRect pl = pilulaDaAba(t);
+            if (t->state & State_Selected) pintar(p, pl, RAIO_BOTAO, segAtivo(pal), contorno(pal));
+            else if (o->state & State_MouseOver) pintar(p, pl, RAIO_BOTAO, segPassar(pal));
+            return;
+        }
         // trilho cinza contínuo por trás de todas as abas; a escolhida é a pílula branca (ou cinza no escuro)
         const QRect r = o->rect;
         p->save();
@@ -376,6 +443,18 @@ void Estilo::drawComplexControl(ComplexControl cc, const QStyleOptionComplex *o,
     const bool ativo = o->state & State_Enabled;
     const bool passar = ativo && (o->state & State_MouseOver);
     switch (cc) {
+    case CC_ToolButton: {
+        // botão com menu de segurar (Nova aba…): sem a setinha no canto, como no desenho
+        const auto *b = qstyleoption_cast<const QStyleOptionToolButton *>(o);
+        if (b && (b->features & QStyleOptionToolButton::HasMenu) && !(b->features & QStyleOptionToolButton::MenuButtonPopup)
+            && b->features.testFlag(QStyleOptionToolButton::PopupDelay)) {
+            QStyleOptionToolButton c(*b);
+            c.features &= ~QStyleOptionToolButton::HasMenu;
+            QProxyStyle::drawComplexControl(cc, &c, p, w);
+            return;
+        }
+        break;
+    }
     case CC_ComboBox: {
         const auto *c = qstyleoption_cast<const QStyleOptionComboBox *>(o);
         if (!c) break;
@@ -472,6 +551,17 @@ QRect Estilo::subControlRect(ComplexControl cc, const QStyleOptionComplex *o, Su
 
 QRect Estilo::subElementRect(SubElement e, const QStyleOption *o, const QWidget *w) const
 {
+    if ((e == SE_TabBarTabText || e == SE_TabBarTabRightButton || e == SE_TabBarTabLeftButton) && abasDeDocumento(w)) {
+        if (const auto *t = qstyleoption_cast<const QStyleOptionTab *>(o)) {
+            const QRect pl = pilulaDaAba(t);
+            if (e == SE_TabBarTabText) return pl.adjusted(28, 0, -28, 0);   // centrado, com espaço igual dos dois lados para o x
+            const QSize tam = e == SE_TabBarTabRightButton ? t->rightButtonSize : t->leftButtonSize;
+            if (tam.isEmpty()) return QRect();
+            const int y = pl.top() + (pl.height() - tam.height()) / 2;
+            return e == SE_TabBarTabRightButton ? QRect(pl.right() - 6 - tam.width(), y, tam.width(), tam.height())
+                                                : QRect(pl.left() + 6, y, tam.width(), tam.height());
+        }
+    }
     if (e == SE_LineEditContents) {
         const auto *f = qstyleoption_cast<const QStyleOptionFrame *>(o);
         if (f && f->lineWidth > 0) return o->rect.adjusted(10, 0, -10, 0);
@@ -503,6 +593,8 @@ QSize Estilo::sizeFromContents(ContentsType t, const QStyleOption *o, const QSiz
     }
     case CT_TabBarTab: {
         const auto *tb = qstyleoption_cast<const QStyleOptionTab *>(o);
+        if (tb && abasDeDocumento(w))
+            return QSize(LARG_ABA + FOLGA_ABAS + (primeiraAba(tb) ? MARGEM_ABAS + FOLGA_ABAS : 0) + (ultimaAba(tb) ? MARGEM_ABAS : 0), ALT_ABAS_DOC);
         if (tb && (tb->shape == QTabBar::RoundedNorth || tb->shape == QTabBar::TriangularNorth || tb->shape == QTabBar::RoundedSouth || tb->shape == QTabBar::TriangularSouth))
             return QSize(s.width() + 28, ALT_ABA);
         break;

@@ -170,10 +170,13 @@ for b in "$R/etc/skel/.bashrc" "$H/.bashrc"; do
 done
 # Loja: Flathub ligado (o arquivo do repositório traz a chave de assinatura; sem ele a Loja só mostra o Debian)
 mkdir -p "$R/etc/flatpak/remotes.d"
-if curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"; then
+FH=https://dl.flathub.org/repo/flathub.flatpakrepo
+if { command -v curl >/dev/null && curl -fsSL --retry 3 "$FH" -o "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"; } \
+   || python3 -c 'import sys,urllib.request; open(sys.argv[2],"wb").write(urllib.request.urlopen(sys.argv[1],timeout=60).read())' "$FH" "$R/etc/flatpak/remotes.d/flathub.flatpakrepo" \
+   || chroot "$R" sh -c "command -v curl >/dev/null && curl -fsSL '$FH' -o /etc/flatpak/remotes.d/flathub.flatpakrepo"; then
   chroot "$R" flatpak remote-add --system --if-not-exists flathub /etc/flatpak/remotes.d/flathub.flatpakrepo && echo "Flathub ligado" || echo "remote-add falhou: o remotes.d liga o Flathub no primeiro uso"
 else
-  echo "AVISO: não baixou o flathub.flatpakrepo"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
+  echo "AVISO: não baixou o flathub.flatpakrepo ($(command -v curl python3 | tr '\n' ' '))"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
 fi
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean

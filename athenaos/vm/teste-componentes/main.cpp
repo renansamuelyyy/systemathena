@@ -15,6 +15,7 @@
 #include <QSlider>
 #include <QStyleFactory>
 #include <QTabBar>
+#include <QTabWidget>
 #include <QTimer>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -143,6 +144,15 @@ int main(int argc, char **argv)
     pb->setTextVisible(false);
     pb->setFixedWidth(220);
     esq->addWidget(pb);
+    esq->addWidget(rotulo(QStringLiteral("ABAS DE DOCUMENTO")));
+    auto *doc = new QTabWidget;
+    doc->setDocumentMode(true);
+    doc->setTabsClosable(true);
+    doc->tabBar()->setExpanding(false);
+    doc->addTab(new QWidget, QStringLiteral("~ : bash"));
+    doc->addTab(new QWidget, QStringLiteral("athenaos : make"));
+    doc->setFixedHeight(80);
+    esq->addWidget(doc);
     esq->addStretch();
 
     dir->addWidget(rotulo(QStringLiteral("MENU")));
@@ -169,8 +179,12 @@ int main(int argc, char **argv)
     dir->addWidget(area);
     dir->addStretch();
 
-    jan->resize(790, 600);
+    jan->resize(790, 680);
     jan->show();
+    // --foco-menu: o botão "Editar" fica com o foco; o teste clica na janela e aperta espaço (assim o menu abre como
+    // num clique de verdade: no Wayland um menu só abre de verdade em resposta a um clique ou tecla)
+    if (a.contains(QStringLiteral("--foco-menu")))
+        QTimer::singleShot(300, [botMenu] { botMenu->setFocus(Qt::OtherFocusReason); });
     if (a.contains(QStringLiteral("--menu")))
         QTimer::singleShot(800, [botMenu] { botMenu->showMenu(); });
     if (a.contains(QStringLiteral("--dica")))
