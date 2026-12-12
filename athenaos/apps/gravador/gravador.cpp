@@ -89,24 +89,40 @@ Gravador::Gravador(QObject *pai) : QObject(pai)
     m_pasta = musica + QStringLiteral("/Gravações");
     QDir().mkpath(m_pasta);
 
-    m_player.setAudioOutput(&m_saida);
-    connect(&m_player, &QMediaPlayer::positionChanged, this, &Gravador::reproducaoMudou);
-    connect(&m_player, &QMediaPlayer::durationChanged, this, &Gravador::reproducaoMudou);
-    connect(&m_player, &QMediaPlayer::playbackStateChanged, this, &Gravador::reproducaoMudou);
-    connect(&m_player, &QMediaPlayer::playbackRateChanged, this, &Gravador::reproducaoMudou);
+
+    listar();
+    QTimer::singleShot(120, this, [this] {
+        iniciarMidia();
+        if (!m_lista.isEmpty() && m_atual.isEmpty()) setAtual(m_lista.first().toMap().value(QStringLiteral("caminho")).toString());
+        else if (!m_atual.isEmpty()) { const QString a = m_atual; m_atual.clear(); setAtual(a); }
+    });
+}
+
+void Gravador::iniciarMidia()
+{
+    if (m_player) return;
+    m_player = new QMediaPlayer(this);
+    m_saida = new QAudioOutput(this);
+    m_sessao = new QMediaCaptureSession(this);
+    m_gravador = new QMediaRecorder(this);
+    m_player->setAudioOutput(m_saida);
+    connect(m_player, &QMediaPlayer::positionChanged, this, &Gravador::reproducaoMudou);
+    connect(m_player, &QMediaPlayer::durationChanged, this, &Gravador::reproducaoMudou);
+    connect(m_player, &QMediaPlayer::playbackStateChanged, this, &Gravador::reproducaoMudou);
+    connect(m_player, &QMediaPlayer::playbackRateChanged, this, &Gravador::reproducaoMudou);
 
     // formato: Opus em Ogg (pequeno e bom para voz); sem ele, AAC em M4A; sem nenhum, WAV
     QMediaFormat f(QMediaFormat::Ogg);
     f.setAudioCodec(QMediaFormat::AudioCodec::Opus);
     if (!f.isSupported(QMediaFormat::Encode)) { f = QMediaFormat(QMediaFormat::Mpeg4Audio); f.setAudioCodec(QMediaFormat::AudioCodec::AAC); }
     if (!f.isSupported(QMediaFormat::Encode)) { f = QMediaFormat(QMediaFormat::Wave); f.setAudioCodec(QMediaFormat::AudioCodec::Wave); }
-    m_gravador.setMediaFormat(f);
-    m_gravador.setQuality(QMediaRecorder::HighQuality);
-    m_gravador.setAudioChannelCount(1);
-    m_sessao.setRecorder(&m_gravador);
-    connect(&m_gravador, &QMediaRecorder::recorderStateChanged, this, [this](QMediaRecorder::RecorderState e) {
+    m_gravador->setMediaFormat(f);
+    m_gravador->setQuality(QMediaRecorder::HighQuality);
+    m_gravador->setAudioChannelCount(1);
+    m_sessao->setRecorder(m_gravador);
+    connect(m_gravador, &QMediaRecorder::recorderStateChanged, this, [this](QMediaRecorder::RecorderState e) {
         if (e != QMediaRecorder::StoppedState || m_arquivoGravando.isEmpty()) return;
-        const QString caminho = m_gravador.actualLocation().toLocalFile().isEmpty() ? m_arquivoGravando : m_gravador.actualLocation().toLocalFile();
+        const QString caminho = m_gravador->actualLocation().toLocalFile().isEmpty() ? m_arquivoGravando : m_gravador->actualLocation().toLocalFile();
         const double ms = double(m_relogio.elapsed());
         m_arquivoGravando.clear();
         QTimer::singleShot(150, this, [this, caminho, ms] {
@@ -115,15 +131,15 @@ Gravador::Gravador(QObject *pai) : QObject(pai)
             setAtual(caminho);
         });
     });
-    connect(&m_gravador, &QMediaRecorder::errorOccurred, this, [this](QMediaRecorder::Error, const QString &erro) {
+    connect(m_gravador, &QMediaRecorder::errorOccurred, this, [this](QMediaRecorder::Error, const QString &erro) {
         qWarning() << "athena-gravador: erro ao gravar:" << erro;
         Q_EMIT aviso(QStringLiteral("Não deu para gravar: ") + erro);
     });
     auto *dispositivos = new QMediaDevices(this);
     connect(dispositivos, &QMediaDevices::audioInputsChanged, this, &Gravador::microfoneMudou);
-
-    listar();
-    if (!m_lista.isEmpty()) setAtual(m_lista.first().toMap().value(QStringLiteral("caminho")).toString());
+    Q_EMIT microfoneMudou();
+    Q_EMIT reproducaoMudou();
+    analisarProxima();
 }
 
 Gravador::~Gravador()
@@ -131,11 +147,11 @@ Gravador::~Gravador()
     if (m_gravando) pararGravacao();
 }
 
-bool Gravador::temMicrofone() const { return !QMediaDevices::audioInputs().isEmpty(); }
+bool Gravador::temMicrofone() const { return m_player && !QMediaDevices::audioInputs().isEmpty(); }
 bool Gravador::temCelular() const { return !QStandardPaths::findExecutable(QStringLiteral("kdeconnect-cli")).isEmpty(); }
 double Gravador::duracao() const
 {
-    if (m_player.duration() > 0) return double(m_player.duration());
+    if (m_player && m_player->duration() > 0) return double(m_player->duration());
     for (const QVariant &v : m_lista)
         if (v.toMap().value(QStringLiteral("caminho")).toString() == m_atual) return v.toMap().value(QStringLiteral("duracao")).toDouble();
     return 0;
@@ -175,12 +191,16 @@ void Gravador::listar()
     }
     m_lista = l;
     Q_EMIT listaMudou();
+    // a gravação aberta sumiu (apagada fora daqui) ou nenhuma aberta: abre a mais nova
+    bool existe = false;
+    for (const QVariant &v : std::as_const(m_lista)) existe = existe || v.toMap().value(QStringLiteral("caminho")).toString() == m_atual;
+    if (!existe && !m_lista.isEmpty() && !m_gravando) setAtual(m_lista.first().toMap().value(QStringLiteral("caminho")).toString());
     analisarProxima();
 }
 
 void Gravador::analisarProxima()
 {
-    if (m_decoder || m_fila.isEmpty()) return;
+    if (!m_player || m_decoder || m_fila.isEmpty()) return;
     const QString caminho = m_fila.takeFirst();
     if (!QFile::exists(caminho)) { analisarProxima(); return; }
     m_niveisDecodificados.clear();
@@ -235,9 +255,10 @@ void Gravador::setAtual(const QString &c)
 {
     if (c == m_atual && !c.isEmpty()) return;
     m_atual = c;
-    m_player.stop();
-    m_player.setSource(c.isEmpty() ? QUrl() : QUrl::fromLocalFile(c));
-    m_player.setPlaybackRate(1.0);
+    if (!m_player) { m_picos = analise(c).value(QStringLiteral("picos")).toList(); Q_EMIT atualMudou(); return; }
+    m_player->stop();
+    m_player->setSource(c.isEmpty() ? QUrl() : QUrl::fromLocalFile(c));
+    m_player->setPlaybackRate(1.0);
     m_picos = analise(c).value(QStringLiteral("picos")).toList();
     Q_EMIT atualMudou();
     Q_EMIT reproducaoMudou();
@@ -257,16 +278,17 @@ QString Gravador::nomeNovo() const
 void Gravador::gravar()
 {
     if (m_gravando) return;
+    iniciarMidia();
     const QAudioDevice dispositivo = QMediaDevices::defaultAudioInput();
     if (dispositivo.isNull()) { Q_EMIT aviso(QStringLiteral("Nenhum microfone encontrado")); return; }
-    m_player.stop();
-    const QMediaFormat f = m_gravador.mediaFormat();
+    m_player->stop();
+    const QMediaFormat f = m_gravador->mediaFormat();
     const QString ext = f.fileFormat() == QMediaFormat::Ogg ? QStringLiteral(".ogg") : f.fileFormat() == QMediaFormat::Mpeg4Audio ? QStringLiteral(".m4a") : QStringLiteral(".wav");
     m_arquivoGravando = m_pasta + QLatin1Char('/') + nomeNovo() + ext;
     if (!m_entrada) m_entrada = new QAudioInput(this);
     m_entrada->setDevice(dispositivo);
-    m_sessao.setAudioInput(m_entrada);
-    m_gravador.setOutputLocation(QUrl::fromLocalFile(m_arquivoGravando));
+    m_sessao->setAudioInput(m_entrada);
+    m_gravador->setOutputLocation(QUrl::fromLocalFile(m_arquivoGravando));
 
     // medidor do nível (a onda ao vivo e a onda guardada): outra leitura do mesmo microfone, 16 kHz mono
     QAudioFormat fmt;
@@ -298,7 +320,7 @@ void Gravador::gravar()
                 }
             }
         });
-    m_gravador.record();
+    m_gravador->record();
     m_relogio.start();
     m_gravando = true;
     Q_EMIT gravandoMudou();
@@ -308,7 +330,7 @@ void Gravador::gravar()
 void Gravador::pararGravacao()
 {
     if (!m_gravando) return;
-    m_gravador.stop();
+    m_gravador->stop();
     if (m_medidor) { m_medidor->stop(); m_medidor->deleteLater(); }
     m_gravando = false;
     Q_EMIT gravandoMudou();
@@ -325,22 +347,23 @@ QVariantList Gravador::aoVivo() const
 
 void Gravador::tocarOuPausar()
 {
-    if (m_atual.isEmpty()) return;
-    if (tocando()) m_player.pause();
+    if (m_atual.isEmpty() || !m_player) return;
+    if (tocando()) m_player->pause();
     else {
-        if (m_player.mediaStatus() == QMediaPlayer::EndOfMedia) m_player.setPosition(0);
-        m_player.play();
+        if (m_player->mediaStatus() == QMediaPlayer::EndOfMedia) m_player->setPosition(0);
+        m_player->play();
     }
 }
 
-void Gravador::buscar(double ms) { m_player.setPosition(qint64(std::clamp(ms, 0.0, std::max(0.0, duracao())))); Q_EMIT reproducaoMudou(); }
+void Gravador::buscar(double ms) { if (!m_player) return; m_player->setPosition(qint64(std::clamp(ms, 0.0, std::max(0.0, duracao())))); Q_EMIT reproducaoMudou(); }
 void Gravador::pular(double ms) { buscar(posicao() + ms); }
 
 void Gravador::trocarVelocidade()
 {
+    if (!m_player) return;
     static const QList<double> v = {1.0, 1.5, 2.0, 0.5};
-    const int i = std::max(0, int(v.indexOf(m_player.playbackRate())));
-    m_player.setPlaybackRate(v[(i + 1) % v.size()]);
+    const int i = std::max(0, int(v.indexOf(m_player->playbackRate())));
+    m_player->setPlaybackRate(v[(i + 1) % v.size()]);
 }
 
 bool Gravador::renomear(const QString &caminho, const QString &nome)
@@ -353,9 +376,10 @@ bool Gravador::renomear(const QString &caminho, const QString &nome)
     if (novo == caminho) return true;
     if (QFile::exists(novo)) { Q_EMIT aviso(QStringLiteral("Já existe uma gravação com esse nome")); return false; }
     const QVariantMap a = analise(caminho);
+    if (!m_player) iniciarMidia();
     const bool tocava = tocando();
-    const qint64 pos = m_player.position();
-    m_player.setSource(QUrl());
+    const qint64 pos = m_player->position();
+    m_player->setSource(QUrl());
     if (!QFile::rename(caminho, novo)) { setAtual(QString()); setAtual(caminho); return false; }
     QFile::remove(chaveCache(caminho));
     QJsonArray p;   // a análise vai junto (a onda já está pronta; só muda o nome)
@@ -368,8 +392,8 @@ bool Gravador::renomear(const QString &caminho, const QString &nome)
     m_atual.clear();
     listar();
     setAtual(novo);
-    m_player.setPosition(pos);
-    if (tocava) m_player.play();
+    m_player->setPosition(pos);
+    if (tocava) m_player->play();
     return true;
 }
 

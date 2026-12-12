@@ -127,6 +127,7 @@ Moldura {
                     valor: jan.textoTemp(jan.a.temp)
                     cor: "#FF6B35"
                     valores: jan.s.temp || []; inicio: jan.s.inicio; maximo: jan.s.maxTemp || 100
+                    semDados: "sem sensor de temperatura"
                     onClicado: jan.pagina = "temperatura"
                 }
                 CartaoMetrica {
@@ -242,6 +243,7 @@ Moldura {
                 nome: "Temperatura do processador"; detalhe: jan.a.ventoinha > 0 ? "ventoinha " + Formato.milhar(jan.a.ventoinha) + " rpm" : ""
                 valor: jan.textoTemp(jan.a.temp); cor: "#FF6B35"; alturaCurva: 170
                 valores: jan.s.temp || []; inicio: jan.s.inicio; maximo: jan.s.maxTemp || 100
+                semDados: "este computador não mostra a temperatura do processador"
             }
             Titulo { text: "Sensores" }
             Cartao {

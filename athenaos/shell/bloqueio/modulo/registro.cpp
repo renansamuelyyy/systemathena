@@ -110,7 +110,12 @@ QVariantMap Registro::classificar(const QVariantMap &a) const
         return r;
     }
     // site aberto no navegador: o navegador diz de onde veio (x-kde-origin-name) ou põe o endereço no texto
-    if (NAVEGADORES.contains(e) || e.contains(QLatin1String("firefox")) || e.contains(QLatin1String("chrom"))) {
+    // (o navegador nem sempre manda o desktop-entry: confere também o nome e o ícone)
+    const QString quem = e + QLatin1Char(' ') + app.toLower() + QLatin1Char(' ') + icone.toLower();
+    bool navegador = NAVEGADORES.contains(e);
+    for (const char *n : {"firefox", "chrom", "brave", "vivaldi", "librewolf", "falkon", "microsoft-edge", "torbrowser"})
+        navegador = navegador || quem.contains(QLatin1String(n));
+    if (navegador) {
         QString host = hostDe(origem);
         if (host.isEmpty()) {
             static const QRegularExpression link(QStringLiteral("^\\s*<a href=\"([^\"]+)\">[^<]*</a>\\s*"));
@@ -127,7 +132,8 @@ QVariantMap Registro::classificar(const QVariantMap &a) const
             return r;
         }
     }
-    const QString id = !entrada.isEmpty() ? entrada : (!rc.isEmpty() ? rc : app.toLower());
+    // a chave é o nome do app: o mesmo app às vezes manda o desktop-entry e às vezes não
+    const QString id = !app.isEmpty() ? app.toLower() : (!entrada.isEmpty() ? entrada : rc);
     r = {{QStringLiteral("cat"), QStringLiteral("app")}, {QStringLiteral("chave"), QStringLiteral("app:") + id},
          {QStringLiteral("nome"), app.isEmpty() ? id : app}, {QStringLiteral("icone"), icone.isEmpty() ? entrada : icone},
          {QStringLiteral("titulo"), titulo}, {QStringLiteral("texto"), texto}, {QStringLiteral("entrada"), entrada}};

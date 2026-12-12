@@ -106,6 +106,10 @@ void Historico::carregar()
         if (o.isEmpty()) continue;
         m_todos.append(o.toVariantMap());
     }
+    // do mais novo para o mais velho pela hora (o arquivo quase sempre já está em ordem)
+    std::stable_sort(m_todos.begin(), m_todos.end(), [](const QVariantMap &a, const QVariantMap &b) {
+        return a.value(QStringLiteral("t")).toDouble() > b.value(QStringLiteral("t")).toDouble();
+    });
 }
 
 void Historico::lerEstado()
@@ -176,7 +180,7 @@ void Historico::montar()
     const QLocale br(QLocale::Portuguese, QLocale::Brazil);
     const QStringList termos = semAcento(m_busca).split(QLatin1Char(' '), Qt::SkipEmptyParts);
 
-    struct Fonte { QString chave, cat, nome, icone; bool temIcone; int n = 0; qint64 ultimo = 0; };
+    struct Fonte { QString chave, cat, nome, icone; bool temIcone; int n = 0; qint64 ultimo = 0; QString grupo; };
     QHash<QString, Fonte> fontes;
     int todas = 0, naoLidas = 0, deHoje = 0;
     QVariantList grupos;
@@ -199,6 +203,8 @@ void Historico::montar()
         const QString chave = a.value(QStringLiteral("chave")).toString();
         const QString cat = a.value(QStringLiteral("cat")).toString();
         const QString nome = a.value(QStringLiteral("nome")).toString();
+        // na lateral, um item por app (pelo nome que aparece), mesmo que ele tenha mandado avisos de jeitos diferentes
+        const QString grupoChave = cat + QLatin1Char(':') + nome.toLower();
         const QString icone = a.value(QStringLiteral("icone")).toString();
         const bool ehLido = lido(a);
         const bool ehHoje = quando.date() == hoje;
@@ -206,17 +212,18 @@ void Historico::montar()
         ++todas;
         if (!ehLido) ++naoLidas;
         if (ehHoje) ++deHoje;
-        Fonte &f = fontes[chave];
+        Fonte &f = fontes[grupoChave];
         if (f.chave.isEmpty()) {
             f.chave = chave; f.cat = cat; f.nome = nome; f.icone = icone;
             f.temIcone = cat == QLatin1String("app") && !icone.isEmpty() && (QIcon::hasThemeIcon(icone) || icone.startsWith(QLatin1Char('/')));
         }
         ++f.n;
+        f.grupo = grupoChave;
         f.ultimo = std::max(f.ultimo, t);
 
         // filtro da lateral e busca
         if (m_filtro == QLatin1String("naolidas") ? ehLido : m_filtro == QLatin1String("hoje") ? !ehHoje
-            : (m_filtro != QLatin1String("todas") && m_filtro != chave))
+            : (m_filtro != QLatin1String("todas") && m_filtro != grupoChave))
             continue;
         const QString titulo = a.value(QStringLiteral("titulo")).toString(), texto = a.value(QStringLiteral("texto")).toString();
         if (!termos.isEmpty()) {
@@ -258,7 +265,7 @@ void Historico::montar()
     std::sort(l.begin(), l.end(), [](const Fonte &a, const Fonte &b) { return a.ultimo > b.ultimo; });
     QVariantList apps, sites, celular;
     for (const Fonte &f : std::as_const(l)) {
-        const QVariantMap m{{QStringLiteral("chave"), f.chave}, {QStringLiteral("nome"), f.nome}, {QStringLiteral("icone"), f.temIcone ? f.icone : QString()},
+        const QVariantMap m{{QStringLiteral("chave"), f.grupo}, {QStringLiteral("nome"), f.nome}, {QStringLiteral("icone"), f.temIcone ? f.icone : QString()},
                             {QStringLiteral("letra"), inicial(f.nome)}, {QStringLiteral("cor"), corDe(f.nome)}, {QStringLiteral("n"), f.n}};
         (f.cat == QLatin1String("site") ? sites : f.cat == QLatin1String("celular") ? celular : apps).append(m);
     }

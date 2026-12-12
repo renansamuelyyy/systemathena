@@ -43,10 +43,10 @@ public:
     bool gravando() const { return m_gravando; }
     double tempoGravando() const { return m_gravando ? double(m_relogio.elapsed()) : 0; }
     QVariantList aoVivo() const;
-    bool tocando() const { return m_player.playbackState() == QMediaPlayer::PlayingState; }
-    double posicao() const { return double(m_player.position()); }
+    bool tocando() const { return m_player && m_player->playbackState() == QMediaPlayer::PlayingState; }
+    double posicao() const { return m_player ? double(m_player->position()) : 0; }
     double duracao() const;
-    double velocidade() const { return m_player.playbackRate(); }
+    double velocidade() const { return m_player ? m_player->playbackRate() : 1.0; }
     bool temCelular() const;
     QString pasta() const { return m_pasta; }
 
@@ -74,6 +74,8 @@ Q_SIGNALS:
     void aviso(const QString &texto);
 
 private:
+    // o Qt Multimedia (FFmpeg) leva uns 300 ms para carregar: só entra depois que a janela aparece
+    void iniciarMidia();
     void listar();
     void analisarProxima();
     void guardarAnalise(const QString &caminho, double duracaoMs, const QList<float> &niveis);
@@ -84,9 +86,9 @@ private:
     QVariantList m_lista, m_picos;
     QString m_atual;
     // gravação
-    QMediaCaptureSession m_sessao;
+    QMediaCaptureSession *m_sessao = nullptr;
     QPointer<QAudioInput> m_entrada;
-    QMediaRecorder m_gravador;
+    QMediaRecorder *m_gravador = nullptr;
     QPointer<QAudioSource> m_medidor;
     QPointer<QIODevice> m_medidorDispositivo;
     QList<float> m_niveis;          // um valor a cada 50 ms
@@ -97,8 +99,8 @@ private:
     QElapsedTimer m_relogio;
     QString m_arquivoGravando;
     // reprodução
-    QMediaPlayer m_player;
-    QAudioOutput m_saida;
+    QMediaPlayer *m_player = nullptr;
+    QAudioOutput *m_saida = nullptr;
     // análise das gravações sem onda guardada
     QStringList m_fila;
     QPointer<QAudioDecoder> m_decoder;

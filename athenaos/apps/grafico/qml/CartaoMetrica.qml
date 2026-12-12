@@ -13,6 +13,7 @@ Cartao {
     property int alturaCurva: 58
     property var segunda: null       // segunda linha (rede: upload; disco: escrita)
     property color corSegunda: "#0A84FF"
+    property string semDados: "sem dados"
     signal clicado()
 
     Item {
@@ -62,9 +63,9 @@ Cartao {
                 preencher: false
             }
             Texto {
-                visible: c.inicio >= .999
+                visible: c.inicio >= .999 || c.valores.length === 0
                 anchors.centerIn: parent
-                text: "juntando dados…"
+                text: c.inicio >= .999 ? "juntando dados…" : c.semDados
                 tamanho: 11.5
                 cor: Tema.tx3
             }
