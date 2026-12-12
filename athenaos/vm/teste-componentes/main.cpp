@@ -1,6 +1,7 @@
 // SOMENTE TESTE: os controles do Qt Widgets no estilo do sistema, na mesma arrumação da tela "Componentes" do
 // desenho. --menu abre o menu, --dica mostra a dica; --paleta claro|escuro só para testar fora do KDE.
 #include <QApplication>
+#include <cstdio>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -180,6 +181,11 @@ int main(int argc, char **argv)
     dir->addStretch();
 
     jan->resize(790, 680);
+    QTimer::singleShot(1000, [lista, area] {
+        printf("ATHENA_COMPONENTES moldura_lista=%d largura=%d moldura_rolagem=%d estilo=%s\n", int(lista->frameShape()), lista->frameWidth(),
+               int(area->frameShape()), qPrintable(QApplication::style()->name()));
+        fflush(stdout);
+    });
     jan->show();
     // --foco-menu: o botão "Editar" fica com o foco; o teste clica na janela e aperta espaço (assim o menu abre como
     // num clique de verdade: no Wayland um menu só abre de verdade em resposta a um clique ou tecla)

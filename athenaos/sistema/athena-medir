@@ -573,17 +573,21 @@ teste_kde(){
     kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 5
     destravar_teste
     pkill -x konsole; sleep 1
-    kde_abrir "konsole-$tema" konsole konsole --workdir "$HOME" -e bash --rcfile /tmp/kdemo.rc
+    kde_abrir "konsole-$tema" konsole env ATHENA_ESTILO_DIAG=1 konsole --workdir "$HOME" -e bash --rcfile /tmp/kdemo.rc
     tecla $n ctrl-shift-t 3; n=$((n+1))
     tecla $n ctrl-pgup 2; n=$((n+1))
     foto "170-$tema-terminal" 2
     diz "ATHENA_KDE_TITULO $(grep -a -i konsole /tmp/win.log | tail -1)"
     diz "ATHENA_KDE_PERFIL $tema $(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile)"
+    diz "ATHENA_KDE_CANTOS $(grep -a ATHENA_ESTILO_CANTO "/tmp/konsole-$tema.log" | tr '\n' '|' | cut -c1-900)"
     app_log "konsole-$tema"; pkill -x konsole; sleep 1
 
     pkill -f plasma-discover; sleep 1
     kde_abrir "loja-$tema" discover plasma-discover
     sleep 60; foto "171-$tema-loja" 2
+    diz "ATHENA_LOJA_REDE destaques=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://autoconfig.kde.org/discover/featured-5.9.json) flathub=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://dl.flathub.org/repo/summary.idx) appstream=$(ls /var/lib/flatpak/appstream/flathub/x86_64/active/ 2>&1 | tr '\n' ' ') usuario=$(ls ~/.local/share/flatpak/appstream 2>&1 | head -3 | tr '\n' ' ')"
+    toque $n 592 413 8; n=$((n+1))     # "Todos os aplicativos"
+    foto "171b-$tema-loja-todos" 2
     app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
 
     kde_abrir "calc-$tema" kcalc kcalc; foto "172-$tema-calculadora" 1; pkill -x kcalc; sleep 1
@@ -595,6 +599,7 @@ teste_kde(){
     kde_abrir "componentes-$tema" componentes athena-componentes --foco-menu
     toque $n 1300 850 2; n=$((n+1))     # ativa a janela (clique num canto vazio dela)
     foto "175-$tema-componentes" 1
+    diz "$(grep -a ATHENA_COMPONENTES "/tmp/componentes-$tema.log" | tail -1)"
     tecla $n spc 2; n=$((n+1))          # espaço no botão "Editar": abre o menu
     foto "176-$tema-componentes-menu" 1
     tecla $n esc 1; n=$((n+1))

@@ -2,6 +2,7 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
+#include <QFrame>
 #include <QLineEdit>
 #include <QListView>
 #include <QTreeView>
@@ -18,6 +19,8 @@
 #include <QPaintEvent>
 #include <QToolBar>
 #include <QToolButton>
+#include <QTimer>
+#include <cstdio>
 
 namespace
 {
@@ -124,6 +127,14 @@ void Estilo::polish(QWidget *w)
         t->installEventFilter(this);
     }
     if (qobject_cast<QTabWidget *>(w)) w->installEventFilter(this);
+    // diagnóstico (só com ATHENA_ESTILO_DIAG): quais botões ficam nos cantos das abas
+    if (qEnvironmentVariableIsSet("ATHENA_ESTILO_DIAG"))
+        if (auto *b = qobject_cast<QToolButton *>(w); b && w->parentWidget() && (w->parentWidget()->inherits("QTabWidget") || w->parentWidget()->inherits("QTabBar")))
+            QTimer::singleShot(2000, b, [b] {
+                fprintf(stderr, "ATHENA_ESTILO_CANTO classe=%s nome=%s dica=%s icone=%s visivel=%d pai=%s\n", b->metaObject()->className(),
+                        qPrintable(b->objectName()), qPrintable(b->toolTip()), qPrintable(b->icon().name()), int(b->isVisible()),
+                        b->parentWidget()->metaObject()->className());
+            });
     // menus e dicas têm cantos arredondados: o fundo da janela precisa ser transparente fora da curva
     if (qobject_cast<QMenu *>(w) || w->inherits("QTipLabel") || w->inherits("QComboBoxPrivateContainer")) {
         w->setAttribute(Qt::WA_TranslucentBackground);
@@ -415,6 +426,15 @@ void Estilo::drawControl(ControlElement e, const QStyleOption *o, QPainter *p, c
         c.palette.setColor(QPalette::HighlightedText, pal.color(QPalette::Text));
         QProxyStyle::drawControl(e, &c, p, w);
         return;
+    }
+    case CE_ShapedFrame: {
+        // a moldura de listas e áreas com rolagem é o cartão do desenho (o Breeze às vezes não desenha nada)
+        const auto *f = qstyleoption_cast<const QStyleOptionFrame *>(o);
+        if (f && w && w->inherits("QAbstractScrollArea") && f->frameShape == QFrame::StyledPanel && f->lineWidth > 0) {
+            pintar(p, o->rect, RAIO_CARTAO, pal.color(QPalette::Base), escuro(pal) ? QColor(255, 255, 255, 20) : QColor(0, 0, 0, 22));
+            return;
+        }
+        break;
     }
     case CE_ProgressBarGroove:
         pintar(p, centrado(o->rect, o->rect.width(), 6), 3, desligado(pal));

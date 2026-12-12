@@ -12,8 +12,8 @@ CursorShape=1
 Name=Athena Claro
 Parent=FALLBACK/
 TerminalMargin=14
-TerminalColumns=100
-TerminalRows=28
+TerminalColumns=125
+TerminalRows=25
 
 [Scrolling]
 HistoryMode=1
