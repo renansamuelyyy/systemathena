@@ -593,6 +593,9 @@ for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.
     diz "ATHENA_LOJA_REDE destaques=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://autoconfig.kde.org/discover/featured-5.9.json) flathub=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://dl.flathub.org/repo/summary.idx) appstream=$(ls /var/lib/flatpak/appstream/flathub/x86_64/active/ 2>&1 | tr '\n' ' ') usuario=$(ls ~/.local/share/flatpak/appstream 2>&1 | head -3 | tr '\n' ' ')"
     toque $n 592 413 8; n=$((n+1))     # "Todos os aplicativos"
     foto "171b-$tema-loja-todos" 2
+    toque $n 560 104 20; n=$((n+1))    # volta ao "Início" (já com tudo carregado)
+    foto "171c-$tema-loja-inicio-de-novo" 2
+    diz "ATHENA_LOJA_APT dep11=$(ls /var/lib/apt/lists/ 2>/dev/null | grep -c -i dep11) listas=$(ls /var/lib/apt/lists/ 2>/dev/null | wc -l) swcatalog=$(ls /var/lib/swcatalog/yaml /var/cache/swcatalog 2>&1 | tr '\n' ' ' | cut -c1-300)"
     app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
 
     kde_abrir "calc-$tema" kcalc kcalc; foto "172-$tema-calculadora" 1; pkill -x kcalc; sleep 1
