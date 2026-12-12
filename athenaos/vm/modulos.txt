@@ -19,3 +19,14 @@ libnotify-bin
 qml6-module-qtmultimedia
 qt6-ffmpeg-multimedia-plugin
 libqt6multimedia6
+# Unidades (discos pelo UDisks2, formatar em FAT32/exFAT/NTFS, editor de partições do KDE)
+udisks2
+dosfstools
+exfatprogs
+ntfs-3g
+partitionmanager
+# Criptografia (cofres com gocryptfs, pastas pelo FUSE)
+gocryptfs
+fuse3
+# Mapas (Google Maps pelo mesmo motor do navegador)
+qml6-module-qtwebengine

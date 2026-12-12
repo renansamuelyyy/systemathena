@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Unidades
+GenericName=Discos e pendrives
+Comment=Espaço, saúde e formatação dos discos e pendrives
+Exec=athena-unidades
+Icon=athena-unidades
+Categories=System;Utility;
+Keywords=disco;ssd;hd;pendrive;formatar;ejetar;partições;espaço;armazenamento;
+StartupNotify=true

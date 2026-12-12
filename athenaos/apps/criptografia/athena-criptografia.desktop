@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Criptografia
+GenericName=Cofres de arquivos
+Comment=Pastas trancadas com senha: os arquivos ficam embaralhados no disco
+Exec=athena-criptografia
+Icon=athena-criptografia
+Categories=System;Security;Utility;
+Keywords=cofre;senha;criptografia;proteger;trancar;privado;segredo;
+StartupNotify=true

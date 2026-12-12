@@ -456,6 +456,70 @@ teste_apps(){
   pkill -f "^(/usr/bin/)?athena-gravador"; sleep 1
   diz "ATHENA_APPS_DEPOIS $(pgrep -lf 'athena-(mensagens|grafico|relogio|gravador)' | tr '\n' '|')"
 }
+# ── apps novos (bloco 2): Unidades, Criptografia e Mapas
+teste_apps2(){
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  # ── Unidades: o disco do sistema e o pendrive (abrir, formatar em exFAT, ejetar)
+  diz "ATHENA_UNIDADES_ANTES $(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,TRAN -n 2>&1 | tr '\n' '|')"
+  app_abrir athena-unidades athena-unidades
+  sleep 4; foto 140-claro-unidades-sistema 2
+  app_abrir athena-unidades athena-unidades --disco pendrive
+  foto 141-claro-unidades-pendrive 1
+  toque 2140 1406 252 5    # Abrir (monta e abre no Arquivos)
+  pkill -f "^(/usr/bin/)?athena-arquivos"; sleep 2
+  foto 142-claro-unidades-pendrive-aberto 1
+  toque 2141 1327 165 2    # Formatar…
+  foto 143-claro-unidades-formatar 1
+  toque 2142 1082 574 6    # Apagar e formatar
+  foto 144-unidades-formatando 1
+  # se o sistema pedir a senha (polkit), digita a do usuário de teste
+  pgrep -f polkit-kde-authentication-agent >/dev/null && { local n=2150 k; for k in a t h e n a; do tecla $n $k 1.7; n=$((n+1)); done; tecla $n ret 8; }
+  sleep 6
+  diz "ATHENA_UNIDADES_FORMATADO $(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,TRAN -n 2>&1 | tr '\n' '|')"
+  foto 145-claro-unidades-formatado 1
+  toque 2160 1244 165 6    # Ejetar
+  foto 146-claro-unidades-ejetado 1
+  diz "ATHENA_UNIDADES_EJETADO $(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,TRAN -n 2>&1 | tr '\n' '|')"
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  app_abrir athena-unidades athena-unidades
+  sleep 3; foto 147-escuro-unidades 1
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  app_log athena-unidades
+  pkill -f "^(/usr/bin/)?athena-unidades"; sleep 1
+
+  # ── Criptografia: um cofre criado pelo gocryptfs (senha de teste), destrancar e trancar pelo app
+  diz "ATHENA_CRIPTO gocryptfs=$(gocryptfs -version 2>&1 | head -1) fusermount=$(command -v fusermount3)"
+  local c="$HOME/.local/share/athena/cofres/teste01"
+  rm -rf "$c"; mkdir -p "$c"
+  printf 'athena\n' | gocryptfs -init -q -- "$c" >/dev/null 2>&1; diz "ATHENA_CRIPTO_INIT $? $(ls "$c" | tr '\n' ' ')"
+  kwriteconfig6 --file athena-cofresrc --group Cofres --key Lista "[{\"id\":\"teste01\",\"nome\":\"Documentos pessoais\",\"criado\":$(date +%s%3N),\"trancarApos\":15}]"
+  app_abrir athena-criptografia athena-criptografia
+  foto 150-claro-cripto-trancado 2
+  toque 2170 1091 446 2    # Destrancar…
+  foto 151-claro-cripto-senha 1
+  local n=2171 k; for k in a t h e n a; do tecla $n $k 1.7; n=$((n+1)); done; tecla $n ret 6
+  pkill -f "^(/usr/bin/)?athena-arquivos"; sleep 2
+  diz "ATHENA_CRIPTO_ABERTO $(grep gocryptfs /proc/mounts | cut -c1-200) | $(ls ~/Cofres 2>&1 | tr '\n' ' ')"
+  echo "segredo de teste" > ~/Cofres/"Documentos pessoais"/nota.txt 2>/dev/null
+  diz "ATHENA_CRIPTO_CIFRADO $(ls "$c" | tr '\n' ' ') | conteudo_cifrado_tem_texto=$(grep -rl 'segredo de teste' "$c" 2>/dev/null | wc -l)"
+  sleep 3; foto 152-claro-cripto-aberto 2
+  toque 2180 1163 446 4    # Trancar
+  diz "ATHENA_CRIPTO_TRANCADO montado=$(grep -c gocryptfs /proc/mounts) pasta=$(ls ~/Cofres 2>&1 | tr '\n' ' ')"
+  foto 153-claro-cripto-trancado-de-novo 1
+  toque 2181 487 813 2     # Novo cofre…
+  foto 154-claro-cripto-novo 1
+  app_log athena-criptografia
+  pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+
+  # ── Mapas: o Google Maps na janela da Athena (precisa de internet)
+  app_abrir athena-mapas athena-mapas
+  sleep 15; foto 160-claro-mapas 2
+  app_abrir athena-mapas athena-mapas "Praça do Marco Zero, Recife"
+  sleep 15; foto 161-claro-mapas-busca 2
+  app_log athena-mapas
+  pkill -f "^(/usr/bin/)?athena-mapas"; sleep 1
+  diz "ATHENA_APPS2_DEPOIS $(pgrep -lf 'athena-(unidades|criptografia|mapas)|QtWebEngineProcess' | tr '\n' '|')"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -464,7 +528,8 @@ if [ -s /etc/athena-foco ]; then
   grep -qs bloqueio /etc/athena-foco && teste_bloqueio
   grep -qs windows /etc/athena-foco && teste_windows
 teste_apps
-  grep -qs apps /etc/athena-foco && teste_apps
+  grep -qs 'apps\b' /etc/athena-foco && teste_apps
+  grep -qs apps2 /etc/athena-foco && teste_apps2
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -779,4 +844,5 @@ teste_menu_area
 teste_bloqueio
 teste_windows
 teste_apps
+teste_apps2
 diz "ATHENA_FIM"

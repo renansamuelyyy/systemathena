@@ -59,8 +59,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 cmake -S "$AQUI/apps/arquivos" -B "$SAIDA/arquivos-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/arquivos-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
-# Mensagens, Gráfico, Relógio e Gravador (apps nativos em C++/QML; a janela, o tema e os símbolos vêm de apps/comum)
-for app in mensagens grafico relogio gravador; do
+# Mensagens, Gráfico, Relógio, Gravador, Unidades, Criptografia e Mapas (apps nativos em C++/QML; a janela, o tema e os símbolos vêm de apps/comum)
+for app in mensagens grafico relogio gravador unidades criptografia mapas; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"

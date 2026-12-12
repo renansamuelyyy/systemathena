@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mapas
+GenericName=Google Maps
+Comment=O Google Maps numa janela própria: rotas, trânsito e lugares
+Exec=athena-mapas %u
+Icon=athena-mapas
+Categories=Utility;Maps;
+Keywords=mapa;google maps;rota;endereço;trânsito;lugar;como chegar;
+StartupNotify=true

@@ -244,9 +244,9 @@ import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "sombras_widgets.py"), os.path.join(pl, "org.athena.widgets/contents/ui")], check=True)
 print("tema gerado em", RAIZ)
 
-# Mensagens, Gráfico, Relógio e Gravador: por enquanto com os ícones clássicos que o Renan desenhou
-# (os do estilo atual ainda não existem); vão para o hicolor, que todos os temas herdam
-for app in ["mensagens", "grafico", "relogio", "gravador"]:
+# Mensagens, Gráfico, Relógio, Gravador, Unidades, Criptografia e Mapas: os ícones que o Renan desenhou,
+# os mesmos nos dois estilos (Atual e Clássico); vão para o hicolor, que todos os temas herdam
+for app in ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas"]:
     img = Image.open(os.path.join(AQUI, "icones-fonte/classicos", app + ".png")).convert("RGBA")
     for t in TAMANHOS:
         d = os.path.join(SHARE, "icons/hicolor", f"{t}x{t}", "apps")

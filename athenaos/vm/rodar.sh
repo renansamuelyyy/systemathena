@@ -10,6 +10,11 @@ QMP=/tmp/athena-qmp.sock
 SER="$OUT/serial.log"
 : > "$SER"
 
+# SOMENTE TESTE: um pendrive (256 MB, FAT32) no USB, para o app Unidades
+if [ ! -f "$V/pendrive.img" ]; then
+  truncate -s 256M "$V/pendrive.img"
+  command -v mkfs.vfat >/dev/null && mkfs.vfat -F 32 -n PENDRIVE "$V/pendrive.img" >/dev/null 2>&1
+fi
 qemu-system-x86_64 \
   -enable-kvm -cpu host -smp 4 -m 4096 -machine q35 \
   -kernel "$V/vmlinuz" -initrd "$V/initrd" \
@@ -18,6 +23,7 @@ qemu-system-x86_64 \
   -device virtio-vga,xres=1920,yres=1080 \
   -display none \
   -device qemu-xhci -device usb-tablet \
+  -drive if=none,id=pendrive,file="$V/pendrive.img",format=raw -device usb-storage,drive=pendrive,removable=on \
   -monitor unix:$MON,server,nowait \
   -qmp unix:$QMP,server,nowait \
   -qmp unix:/tmp/athena-qmp-video.sock,server,nowait \
