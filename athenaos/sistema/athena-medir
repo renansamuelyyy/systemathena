@@ -551,6 +551,50 @@ teste_apps2(){
   pkill -f "^(/usr/bin/)?athena-mapas"; sleep 1
   diz "ATHENA_APPS2_DEPOIS $(pgrep -lf 'athena-(unidades|criptografia|mapas)|QtWebEngineProcess' | tr '\n' '|')"
 }
+# ── apps do KDE no tema da Athena (desenho "Apps do KDE"): Terminal, Loja, Calculadora, Fotos, Música e a janela
+#    de controles, no claro e no escuro. kde_abrir: nome padrão-da-janela comando… -> tempo até a janela e memória
+kde_abrir(){
+  local nome=$1 jan=$2; shift 2
+  local t0; t0=$(ms); "$@" >"/tmp/$nome.log" 2>&1 &
+  local pid=$! d; d=$(espera "$jan" "$t0")
+  sleep 6
+  local m; m=$(awk '/^Pss:/{print int($2/1024)}' /proc/$pid/smaps_rollup 2>/dev/null)
+  diz "ATHENA_KDE_ABRIR $nome tempo=${d:-sem_janela}ms pss=${m}MB"
+}
+teste_kde(){
+  destravar_teste
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  diz "ATHENA_KDE_CONFIG estilo=$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle) plugin=$(ls /usr/lib/*/qt6/plugins/styles/ 2>&1 | tr '\n' ' ') konsole=$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile) fonte=$(fc-list | grep -c -i jetbrains) flatpak=$(flatpak remotes --system 2>&1 | tr '\n' ' ')"
+  # o que o Terminal mostra: o prompt de verdade, o comando e a saída colorida (como se tivesse digitado "ls")
+  mkdir -p ~/Projetos; : > ~/foto-praia.png; : > ~/notas.txt
+  printf '%s\n' '. ~/.bashrc' 'cd ~' 'printf "%s" "${PS1@P}" | tr -d "\001\002"; echo ls; ls --color=auto' > /tmp/kdemo.rc
+  local tema n=2300
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 5
+    destravar_teste
+    pkill -x konsole; sleep 1
+    kde_abrir "konsole-$tema" konsole konsole --workdir "$HOME" -e bash --rcfile /tmp/kdemo.rc
+    tecla $n ctrl-shift-t 3; n=$((n+1))
+    tecla $n ctrl-pgup 2; n=$((n+1))
+    foto "170-$tema-terminal" 2
+    diz "ATHENA_KDE_PERFIL $tema $(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile)"
+    app_log "konsole-$tema"; pkill -x konsole; sleep 1
+
+    pkill -f plasma-discover; sleep 1
+    kde_abrir "loja-$tema" discover plasma-discover
+    sleep 25; foto "171-$tema-loja" 2
+    app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
+
+    kde_abrir "calc-$tema" kcalc kcalc; foto "172-$tema-calculadora" 1; pkill -x kcalc; sleep 1
+    kde_abrir "fotos-$tema" gwenview gwenview "$HOME/Imagens"; sleep 2; foto "173-$tema-fotos" 1; pkill -x gwenview; sleep 1
+    kde_abrir "musica-$tema" elisa elisa; sleep 3; foto "174-$tema-musica" 1; pkill -x elisa; sleep 1
+
+    # SOMENTE TESTE: janela com os controles (botões, campos, abas, lista…) e o menu aberto
+    kde_abrir "componentes-$tema" componentes athena-componentes; foto "175-$tema-componentes" 1; pkill -x athena-componentes; sleep 1
+    kde_abrir "componentes-menu-$tema" componentes athena-componentes --menu; sleep 1; foto "176-$tema-componentes-menu" 1; pkill -x athena-componentes; sleep 1
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -558,9 +602,9 @@ if [ -s /etc/athena-foco ]; then
   grep -qs arquivos /etc/athena-foco && teste_arquivos
   grep -qs bloqueio /etc/athena-foco && teste_bloqueio
   grep -qs windows /etc/athena-foco && teste_windows
-teste_apps
   grep -qs 'apps\b' /etc/athena-foco && teste_apps
   grep -qs apps2 /etc/athena-foco && teste_apps2
+  grep -qs kde /etc/athena-foco && teste_kde
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -876,4 +920,5 @@ teste_bloqueio
 teste_windows
 teste_apps
 teste_apps2
+teste_kde
 diz "ATHENA_FIM"

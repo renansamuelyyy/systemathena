@@ -17,7 +17,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cca
 export CCACHE_DIR="$CACHE/ccache" CCACHE_BASEDIR=/w CCACHE_COMPRESS=1 CCACHE_MAXSIZE=400M CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_C_COMPILER_LAUNCHER=ccache
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
-TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/estilo-build" "$SAIDA/componentes-build" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
@@ -75,6 +75,23 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $BL
 cmake -S "$AQUI/shell/bloqueio/modulo" -B "$SAIDA/bloqueio-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/bloqueio-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/bloqueio-build"
+
+# estilo dos controles dos apps do KDE (botões, campos, menus, abas…) no desenho da Athena
+cmake -S "$AQUI/tema/estilo" -B "$SAIDA/estilo-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/estilo-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/estilo-build"
+find "$TEMA_RAIZ" -name "libathena.so" -path "*styles*" | grep -q . || { echo "estilo Athena não instalado"; exit 1; }
+
+# Terminal (Konsole): cores claro/escuro, perfis e barra de abas como no desenho
+install -d "$TEMA_RAIZ/usr/share/konsole" "$TEMA_RAIZ/etc/xdg"
+install -m 644 "$AQUI/tema/konsole/"*.colorscheme "$AQUI/tema/konsole/"*.profile "$TEMA_RAIZ/usr/share/konsole/"
+install -m 644 "$AQUI/tema/konsole/konsolerc" "$TEMA_RAIZ/etc/xdg/konsolerc"
+install -D -m 644 "$AQUI/tema/konsole/prompt.sh" "$TEMA_RAIZ/etc/athena/prompt.sh"
+
+# SOMENTE TESTE: janela com os controles do Qt, para comparar com o desenho "Componentes"
+cmake -S "$AQUI/vm/teste-componentes" -B "$SAIDA/componentes-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/componentes-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/componentes-build"
 
 # SOMENTE TESTE: um programa do Windows pequeno (com ícone próprio) e o instalador dele, para testar o Wine
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc-mingw-w64-i686 binutils-mingw-w64-i686 nsis >/dev/null

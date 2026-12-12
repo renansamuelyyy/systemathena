@@ -163,6 +163,18 @@ X
 
 # pasta Imagens com o ícone da pasta estampada (a pessoa da máquina de teste foi criada antes do tema)
 mkdir -p "$H/Imagens"; cp "$R/etc/skel/Imagens/.directory" "$H/Imagens/.directory" 2>/dev/null || printf '[Desktop Entry]\nIcon=athena-pasta-fotos-estampada\n' > "$H/Imagens/.directory"
+# Terminal: prompt com as cores do desenho (no fim do .bashrc, depois do PS1 do Debian)
+for b in "$R/etc/skel/.bashrc" "$H/.bashrc"; do
+  [ -f "$b" ] || cp "$R/etc/skel/.bashrc" "$b" 2>/dev/null || continue
+  grep -q athena/prompt.sh "$b" || printf '\n[ -f /etc/athena/prompt.sh ] && . /etc/athena/prompt.sh\n' >> "$b"
+done
+# Loja: Flathub ligado (o arquivo do repositório traz a chave de assinatura; sem ele a Loja só mostra o Debian)
+mkdir -p "$R/etc/flatpak/remotes.d"
+if curl -fsSL --retry 3 https://dl.flathub.org/repo/flathub.flatpakrepo -o "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"; then
+  chroot "$R" flatpak remote-add --system --if-not-exists flathub /etc/flatpak/remotes.d/flathub.flatpakrepo && echo "Flathub ligado" || echo "remote-add falhou: o remotes.d liga o Flathub no primeiro uso"
+else
+  echo "AVISO: não baixou o flathub.flatpakrepo"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
+fi
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*

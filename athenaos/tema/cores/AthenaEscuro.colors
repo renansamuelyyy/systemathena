@@ -63,12 +63,12 @@ DecorationFocus=52,120,246
 DecorationHover=52,120,246
 
 [Colors:Tooltip]
-BackgroundNormal=38,40,48
-BackgroundAlternate=38,40,48
-ForegroundNormal=242,244,248
-ForegroundInactive=150,154,166
+BackgroundNormal=58,61,72
+BackgroundAlternate=58,61,72
+ForegroundNormal=255,255,255
+ForegroundInactive=180,184,194
 ForegroundActive=52,120,246
-ForegroundLink=52,120,246
+ForegroundLink=100,160,255
 ForegroundVisited=160,150,255
 ForegroundNegative=255,59,48
 ForegroundNeutral=255,149,0

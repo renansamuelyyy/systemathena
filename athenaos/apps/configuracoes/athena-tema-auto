@@ -26,4 +26,16 @@ if [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" != "$icones" 
     [ -x "$p" ] && { "$p" "$icones" >/dev/null 2>&1; break; }
   done
 fi
+# Terminal: perfil claro/escuro como padrão, e troca também nas abas já abertas (pelo D-Bus de cada Konsole)
+perfil="Athena Claro"; [ "$lado" = escuro ] && perfil="Athena Escuro"
+if [ "$(kreadconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile)" != "$perfil.profile" ]; then
+  kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile "$perfil.profile"
+  for n in $(dbus-send --session --print-reply --dest=org.freedesktop.DBus / org.freedesktop.DBus.ListNames 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*'); do
+    i=1; erros=0
+    while [ $i -le 64 ] && [ $erros -lt 3 ]; do
+      dbus-send --session --print-reply --dest="$n" "/Sessions/$i" org.kde.konsole.Session.setProfile "string:$perfil" >/dev/null 2>&1 && erros=0 || erros=$((erros+1))
+      i=$((i+1))
+    done
+  done
+fi
 exit 0

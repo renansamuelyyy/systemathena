@@ -30,3 +30,7 @@ gocryptfs
 fuse3
 # Mapas (Google Maps pelo mesmo motor do navegador)
 qml6-module-qtwebengine
+# Terminal: fonte do desenho
+fonts-jetbrains-mono
+# Loja (Discover) com os apps do Flathub
+flatpak plasma-discover-backend-flatpak appstream

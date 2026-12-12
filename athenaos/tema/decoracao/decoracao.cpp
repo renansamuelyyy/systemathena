@@ -196,9 +196,12 @@ public:
         f.setWeight(QFont::DemiBold);
         p->setFont(f);
         p->setPen(texto);
-        const qreal fimTitulo = m_direita->geometry().left() - MARGEM;
-        const QRectF areaTitulo(MARGEM + 2, 0, std::max<qreal>(0, fimTitulo - MARGEM - 2), ALTURA);
-        p->drawText(areaTitulo, Qt::AlignLeft | Qt::AlignVCenter,
+        // título centrado na janela inteira (como no desenho); se for comprido, encolhe por igual dos dois lados
+        // para nunca passar por cima dos botões
+        const qreal livreDireita = barra.width() - m_direita->geometry().left() + MARGEM;
+        const qreal folga = std::max(livreDireita, MARGEM + 2);
+        const QRectF areaTitulo(folga, 0, std::max<qreal>(0, barra.width() - 2 * folga), ALTURA);
+        p->drawText(areaTitulo, Qt::AlignHCenter | Qt::AlignVCenter,
                     p->fontMetrics().elidedText(w->caption(), Qt::ElideRight, int(areaTitulo.width())));
         p->restore();
         m_direita->paint(p, barra);

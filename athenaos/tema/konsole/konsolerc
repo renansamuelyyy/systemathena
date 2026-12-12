@@ -1,0 +1,24 @@
+[Desktop Entry]
+DefaultProfile=Athena Claro.profile
+
+[TabBar]
+TabBarVisibility=AlwaysShowTabBar
+NewTabButton=false
+CloseTabOnMiddleMouseButton=true
+ExpandTabWidth=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[MainWindow][Toolbar mainToolBar]
+ToolButtonStyle=TextBesideIcon
+IconSize=16
+
+[MainWindow][Toolbar sessionToolbar]
+ToolButtonStyle=TextBesideIcon
+IconSize=16
+
+[KonsoleWindow]
+RememberWindowSize=false
+ShowWindowTitleOnTitleBar=true

@@ -223,7 +223,7 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
     os.makedirs(os.path.join(base, "layouts"), exist_ok=True)
     shutil.copy(os.path.join(AQUI, "..", "shell", "aparencia", "layout.js"), os.path.join(base, "layouts", "org.kde.plasma.desktop-layout.js"))
     open(os.path.join(base, "defaults"), "w").write(
-        f"[kdeglobals][KDE]\nwidgetStyle=Breeze\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
+        f"[kdeglobals][KDE]\nwidgetStyle=Athena\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
         "[plasmarc][Theme]\nname=athena\n\n[ksplashrc][KSplash]\nEngine=none\nTheme=None\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"
         "[kwinrc][org.kde.kdecoration2]\nlibrary=org.athena.decoracao\ntheme=Athena\nButtonsOnLeft=\nButtonsOnRight=IAX\n\n"
         "[Wallpaper]\nImage=AthenaFloresta\n")
