@@ -344,6 +344,14 @@ teste_windows(){
 }
 # ── apps novos (bloco 1): Mensagens, Gráfico, Relógio e Gravador — fotos para comparar com os desenhos,
 # tempo para abrir, memória e se cada coisa funcionou de verdade
+destravar_teste(){ # SOMENTE TESTE: a máquina virtual fica parada entre os cliques e a tela bloqueia sozinha (desligar a
+  # tela por falta de uso); o teste longo desliga isso e destrava se já tiver bloqueado
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
+  dbus-send --session --dest=org.freedesktop.ScreenSaver --type=method_call /ScreenSaver org.kde.screensaver.configure 2>/dev/null
+  pgrep -f 'kde-inhibit' >/dev/null || { command -v kde-inhibit >/dev/null && kde-inhibit --power --screenSaver sleep 7200 >/dev/null 2>&1 & }
+  loginctl unlock-session 2>/dev/null; sleep 1
+}
 pss_arvore(){ # PSS (MB) de um processo e de todos os filhos dele (ex.: os processos do motor do navegador)
   local raiz=$1 total=0 p fila
   fila="$raiz"
@@ -367,7 +375,7 @@ app_abrir(){ # comando… -> abre, espera a janela e diz o tempo e a memória (l
 }
 app_log(){ diz "ATHENA_APP_LOG $1 $(grep -av '^$' "/tmp/$1.log" | grep -v -i 'libEGL\|dri2' | tail -n 20 | tr '\n' ' ' | cut -c1-2500)"; }
 teste_apps(){
-  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false   # o teste é longo: sem bloquear sozinho
+  destravar_teste
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   diz "ATHENA_AREA_SERVICOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-avisos: pronto' | tail -3 | tr '\n' ' ')"
   # ── Mensagens: avisos de verdade (notify-send) de um app, de um site no navegador e do celular (KDE Connect)
@@ -406,6 +414,7 @@ teste_apps(){
   app_log athena-mensagens
   pkill -f "^(/usr/bin/)?athena-mensagens"; sleep 1
 
+  destravar_teste
   # ── Gráfico: cada página (o histórico da área de trabalho já tem uns minutos)
   diz "ATHENA_GRAFICO_HISTORICO $(stat -c %s "$XDG_RUNTIME_DIR/athena/estatisticas" 2>/dev/null) bytes"
   app_abrir athena-grafico athena-grafico
@@ -422,6 +431,7 @@ teste_apps(){
   app_log athena-grafico
   pkill -f "^(/usr/bin/)?athena-grafico"; sleep 1
 
+  destravar_teste
   # ── Relógio: os alarmes do desenho, cidades, timer, cronômetro e o timer tocando de verdade
   kwriteconfig6 --file athena-relogiorc --group Alarmes --key Lista '[{"id":"a1","h":6,"m":30,"nome":"Faculdade","dias":[1,2,3,4,5],"ligado":true},{"id":"a2","h":8,"m":0,"nome":"Fim de semana","dias":[0,6],"ligado":true},{"id":"a3","h":14,"m":0,"nome":"Reunião","dias":[],"ligado":true},{"id":"a4","h":22,"m":30,"nome":"Dormir","dias":[0,1,2,3,4,5,6],"ligado":false}]'
   kwriteconfig6 --file athena-relogiorc --group Mundo --key Cidades '["Europe/Lisbon","America/New_York","Asia/Tokyo"]'
@@ -450,6 +460,7 @@ teste_apps(){
   diz "ATHENA_RELOGIO_PAROU processos=$(pgrep -fc 'athena-relogio --tocar')"
   pkill -f 'athena-relogio' ; sleep 1
 
+  destravar_teste
   # ── Gravador: sem microfone na máquina virtual; duas gravações de exemplo para ver a lista, a onda e tocar
   diz "ATHENA_GRAVADOR_MICROFONES $(pactl list short sources 2>/dev/null | grep -v monitor | tr '\n' '|')"
   # as gravações de exemplo primeiro (gerar a "voz" leva um tempo), depois abre de novo para medir
@@ -474,11 +485,12 @@ teste_apps(){
 }
 # ── apps novos (bloco 2): Unidades, Criptografia e Mapas
 teste_apps2(){
-  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+  destravar_teste
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   # memória e tempo dos apps que já existiam (para comparar com antes da otimização)
   app_abrir athena-configuracoes athena-configuracoes; pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
   app_abrir athena-arquivos athena-arquivos; pkill -f "^(/usr/bin/)?athena-arquivos"; sleep 1
+  destravar_teste
   # ── Unidades: o disco do sistema e o pendrive (abrir, formatar em exFAT, ejetar)
   diz "ATHENA_UNIDADES_ANTES $(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,TRAN -n 2>&1 | tr '\n' '|')"
   app_abrir athena-unidades athena-unidades
@@ -504,6 +516,7 @@ teste_apps2(){
   app_log athena-unidades
   pkill -f "^(/usr/bin/)?athena-unidades"; sleep 1
 
+  destravar_teste
   # ── Criptografia: um cofre criado pelo gocryptfs (senha de teste), destrancar e trancar pelo app
   diz "ATHENA_CRIPTO gocryptfs=$(gocryptfs -version 2>&1 | head -1) fusermount=$(command -v fusermount3)"
   local c="$HOME/.local/share/athena/cofres/teste01"
@@ -528,6 +541,7 @@ teste_apps2(){
   app_log athena-criptografia
   pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
 
+  destravar_teste
   # ── Mapas: o Google Maps na janela da Athena (precisa de internet)
   app_abrir athena-mapas athena-mapas
   sleep 15; foto 160-claro-mapas 2
