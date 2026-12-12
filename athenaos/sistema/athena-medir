@@ -585,6 +585,11 @@ teste_kde(){
     pkill -f plasma-discover; sleep 1
     kde_abrir "loja-$tema" discover plasma-discover
     sleep 60; foto "171-$tema-loja" 2
+    diz "ATHENA_LOJA_LOG $(grep -a -i 'featur\|http\|network\|odrs\|error\|erro\|fail' "/tmp/loja-$tema.log" | grep -v scenegraph | sort -u | head -30 | tr '\n' '|' | cut -c1-2500)"
+    diz "ATHENA_LOJA_URL $(python3 -c 'import urllib.request as u
+for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.gnome.org/1.0/reviews/api/ratings","https://flathub.org/api/v2/popular/last-month"):
+  try: r=u.urlopen(x,timeout=15); print(x, r.status, len(r.read()), end=" | ")
+  except Exception as e: print(x, "ERRO", e, end=" | ")' 2>&1 | cut -c1-900) $(ls ~/.cache/discover* ~/.cache/plasma-discover 2>&1 | head -12 | tr '\n' ' ')"
     diz "ATHENA_LOJA_REDE destaques=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://autoconfig.kde.org/discover/featured-5.9.json) flathub=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://dl.flathub.org/repo/summary.idx) appstream=$(ls /var/lib/flatpak/appstream/flathub/x86_64/active/ 2>&1 | tr '\n' ' ') usuario=$(ls ~/.local/share/flatpak/appstream 2>&1 | head -3 | tr '\n' ' ')"
     toque $n 592 413 8; n=$((n+1))     # "Todos os aplicativos"
     foto "171b-$tema-loja-todos" 2
