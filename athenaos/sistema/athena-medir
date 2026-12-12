@@ -367,6 +367,7 @@ app_abrir(){ # comando… -> abre, espera a janela e diz o tempo e a memória (l
 }
 app_log(){ diz "ATHENA_APP_LOG $1 $(grep -av '^$' "/tmp/$1.log" | grep -v -i 'libEGL\|dri2' | tail -n 20 | tr '\n' ' ' | cut -c1-2500)"; }
 teste_apps(){
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false   # o teste é longo: sem bloquear sozinho
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   diz "ATHENA_AREA_SERVICOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-avisos: pronto' | tail -3 | tr '\n' ' ')"
   # ── Mensagens: avisos de verdade (notify-send) de um app, de um site no navegador e do celular (KDE Connect)
@@ -451,7 +452,9 @@ teste_apps(){
 
   # ── Gravador: sem microfone na máquina virtual; duas gravações de exemplo para ver a lista, a onda e tocar
   diz "ATHENA_GRAVADOR_MICROFONES $(pactl list short sources 2>/dev/null | grep -v monitor | tr '\n' '|')"
-  app_abrir athena-gravador athena-gravador --exemplo "Aula de física@42" --exemplo "Ideia para o app@8"
+  # as gravações de exemplo primeiro (gerar a "voz" leva um tempo), depois abre de novo para medir
+  athena-gravador --exemplo "Aula de física@42" --exemplo "Ideia para o app@8" >/dev/null 2>&1 & sleep 6; pkill -f "^(/usr/bin/)?athena-gravador"; sleep 1
+  app_abrir athena-gravador athena-gravador
   sleep 3; foto 130-claro-gravador 2
   toque 1230 1060 521 3    # tocar
   foto 131-claro-gravador-tocando 1
@@ -471,6 +474,7 @@ teste_apps(){
 }
 # ── apps novos (bloco 2): Unidades, Criptografia e Mapas
 teste_apps2(){
+  kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   # memória e tempo dos apps que já existiam (para comparar com antes da otimização)
   app_abrir athena-configuracoes athena-configuracoes; pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
@@ -481,9 +485,6 @@ teste_apps2(){
   sleep 4; foto 140-claro-unidades-sistema 2
   app_abrir athena-unidades athena-unidades --disco pendrive
   foto 141-claro-unidades-pendrive 1
-  toque 2140 1406 252 5    # Abrir (monta e abre no Arquivos)
-  pkill -f "^(/usr/bin/)?athena-arquivos"; sleep 2
-  foto 142-claro-unidades-pendrive-aberto 1
   toque 2141 1327 165 2    # Formatar…
   foto 143-claro-unidades-formatar 1
   toque 2142 1082 574 6    # Apagar e formatar

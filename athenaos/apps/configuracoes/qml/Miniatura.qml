@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtMultimedia
 
 // Foto com cantos arredondados; anel de 3 px na cor de destaque quando escolhida, meio pixel quando não.
 // Papel animado: com "video", a prévia anda só enquanto o mouse está em cima (o vídeo nem carrega fora disso).
@@ -30,32 +29,14 @@ Item {
     Rectangle { id: masc; anchors.fill: parent; radius: m.raio; visible: false; layer.enabled: true }
     Rectangle { anchors.fill: parent; radius: m.raio; color: Tema.demoFundo }   // enquanto a foto carrega
     MultiEffect { anchors.fill: parent; source: foto; maskEnabled: true; maskSource: masc; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-    // prévia do vídeo: aparece suave por cima da foto quando o primeiro quadro chega e some suave ao sair
-    Item {
-        id: filme
+    // prévia do vídeo: só carrega (com o Qt Multimedia) a primeira vez que o mouse passa por um papel animado
+    property bool jaPassou: false
+    onTocandoChanged: if (tocando) jaPassou = true
+    Loader {
         anchors.fill: parent
-        visible: false
-        layer.enabled: true
-        VideoOutput { id: tela; anchors.fill: parent; fillMode: VideoOutput.PreserveAspectCrop }
+        active: m.video.toString() !== "" && (m.tocando || m.jaPassou)
+        sourceComponent: PreviaVideo { video: m.video; tocando: m.tocando; mascara: masc }
     }
-    MultiEffect {
-        anchors.fill: parent; source: filme; maskEnabled: true; maskSource: masc; maskThresholdMin: .5; maskSpreadAtMin: 1
-        visible: opacity > 0
-        opacity: m.tocando && previa.temQuadro ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.InOutQuad } }
-    }
-    MediaPlayer {
-        id: previa
-        property bool temQuadro: false
-        source: m.tocando || temQuadro ? m.video : ""
-        videoOutput: tela
-        loops: MediaPlayer.Infinite
-        onSourceChanged: temQuadro = false
-        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && m.tocando) play()
-    }
-    Connections { target: tela.videoSink; function onVideoFrameChanged() { if (m.tocando) previa.temQuadro = true } }
-    Timer { interval: 300; running: !m.tocando && previa.temQuadro; onTriggered: { previa.stop(); previa.temQuadro = false } }
-    onTocandoChanged: if (tocando && previa.mediaStatus === MediaPlayer.LoadedMedia) previa.play()
     HoverHandler { id: sobre }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: m.clicada() }
 }
