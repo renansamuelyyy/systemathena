@@ -40,7 +40,10 @@ bool montado(const QString &nome)
 {
     QFile f(QStringLiteral("/proc/self/mounts"));
     f.open(QIODevice::ReadOnly);
-    return QString::fromUtf8(f.readAll()).contains(QDir::homePath() + QStringLiteral("/Cofres/") + nome + QLatin1Char(' '));
+    // em /proc/self/mounts o espaço do caminho aparece como \040
+    QString caminho = QDir::homePath() + QStringLiteral("/Cofres/") + nome;
+    caminho.replace(QLatin1Char(' '), QStringLiteral("\\040"));
+    return QString::fromUtf8(f.readAll()).contains(QLatin1Char(' ') + caminho + QLatin1Char(' '));
 }
 QString ler(const QString &arq)
 {
