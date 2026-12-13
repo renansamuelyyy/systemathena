@@ -2,6 +2,8 @@
 // Tranca (à força, fechando os programas que estiverem com arquivo do cofre aberto) quando:
 //   a tela bloqueia · o PC vai suspender · o PC vai desligar · a chave física sai · fica parado o tempo escolhido.
 #include "vigia.h"
+#include <QDateTime>
+#include <QFileInfo>
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <QCoreApplication>
@@ -12,7 +14,6 @@
 #include <QDBusUnixFileDescriptor>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -95,6 +96,9 @@ void Vigia::trancar(const Aberto &a, const char *motivo)
     m << a.arquivo << qulonglong(a.inicio) << true;
     const QDBusMessage r = QDBusConnection::systemBus().call(m, QDBus::Block, 60000);
     qInfo("athena-cofre-vigia: trancou (%s): %s", motivo, qPrintable(r.arguments().value(0).toString()));
+    // registro curto (só o motivo e a hora, nunca nada do conteúdo), na pasta temporária da sessão
+    QFile reg(QFileInfo(arquivoAbertos()).absolutePath() + QStringLiteral("/vigia.log"));
+    if (reg.open(QIODevice::Append)) reg.write(QStringLiteral("%1 %2 %3\n").arg(QDateTime::currentDateTime().toString(Qt::ISODate), a.id, QLatin1String(motivo)).toUtf8());
     // tira da lista dos abertos
     QFile f(arquivoAbertos());
     QJsonObject o;
@@ -111,7 +115,8 @@ void Vigia::conferir()
     QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"),
                                                     QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("GetSessionIdleTime"));
     const QDBusMessage r = QDBusConnection::sessionBus().call(m, QDBus::Block, 3000);
-    const qint64 parado = r.type() == QDBusMessage::ReplyMessage ? r.arguments().value(0).toLongLong() : -1;
+    // o Plasma responde em milissegundos (KIdleTime), não em segundos como diz a especificação
+    const qint64 parado = r.type() == QDBusMessage::ReplyMessage ? r.arguments().value(0).toLongLong() / 1000 : -1;
     for (const Aberto &a : l) {
         if (a.apos > 0 && parado >= qint64(a.apos) * 60) { trancar(a, "tempo parado"); continue; }
         if (!a.trancarChave || a.chave.isEmpty()) continue;

@@ -695,7 +695,9 @@ teste_cofre(){
       pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
     done
     echo 'Senha-de-teste-123' | athena-criptografia --teste-destrancar "$id" 2>&1 | grep -a '^ATHENA_COFRE' | while IFS= read -r l; do diz "$l"; done
+    diz "ATHENA_COFRE_MONTADO depois_de_abrir $(findmnt -rn -o TARGET | grep -c Cofres) vigia=$(pgrep -fc -- '--vigia')"
     app_abrir athena-criptografia athena-criptografia --escolher "$id"; sleep 2; foto "195-$tema-cofre-forte-aberto" 1
+    diz "ATHENA_COFRE_MONTADO na_foto $(findmnt -rn -o TARGET | grep -c Cofres) vigia_log=$(tr '\n' '|' < "$XDG_RUNTIME_DIR/athena/vigia.log" 2>/dev/null)"
     pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
     app_abrir athena-criptografia athena-criptografia --escolher "$id" --ajustes; sleep 3; foto "196-$tema-cofre-forte-ajustes" 1
     pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1

@@ -49,7 +49,7 @@ Moldura {
     Component.onCompleted: {
         if (Inicio.escolher) jan.escolhido = Inicio.escolher
         if (Inicio.ajustes) jan.ajustes = true
-        if (Inicio.codigo) vistaForte.mostrarCodigoDemo()
+        if (Inicio.codigo) Qt.callLater(() => vistaForte.mostrarCodigoDemo())
         if (Inicio.novo !== undefined) { folhaTipo.abrir(); folhaTipo.demo(Inicio.novo) }
         if (Inicio.escolher || Inicio.novo !== undefined) return
         // treino da senha: de tempos em tempos pede a senha só para conferir que você lembra
