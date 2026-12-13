@@ -629,6 +629,10 @@ teste_classico(){
     kwriteconfig6 --file athenarc --group Aparencia --key Icones classico; athena-tema-auto; sleep 6
     diz "ATHENA_CLASSICO $tema tema=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) lista=$(wc -l < /usr/share/athena/icones-classicos.txt)"
     foto "180-$tema-classico-doca" 2
+    # lixeira: com um arquivo dentro vira a cheia; esvaziando, volta a vazia
+    echo teste > /tmp/lixo-teste.txt; gio trash /tmp/lixo-teste.txt 2>/dev/null || kioclient move /tmp/lixo-teste.txt trash:/ 2>/dev/null; sleep 3
+    foto "180b-$tema-classico-doca-lixeira-cheia" 1
+    gio trash --empty 2>/dev/null || rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/*; sleep 3
     destravar_teste; sleep 2
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
     diz "ATHENA_CLASSICO_MENU $tema $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -4 | tr '\n' ' ' | cut -c1-300)"
