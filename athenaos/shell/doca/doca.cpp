@@ -96,7 +96,6 @@ public:
         // lixeira com alguma coisa dentro: o ícone de lixeira cheia (o tema decide o desenho)
         if ((app.contains(QLatin1String("athena-lixeira")) || arq.endsWith(QLatin1String("/athena-lixeira.desktop"))) && lixeiraCheia())
             nome = QStringLiteral("user-trash-full");
-        if (app.contains(QLatin1String("lixeira"))) qWarning("athena-doca: lixeira %s -> %s (%s)", qPrintable(app), qPrintable(nome), qPrintable(QIcon::themeName()));
         // ícone instalado pela pessoa (ex.: programas do Windows) vem direto do maior PNG dele: nítido no tamanho da Athena
         QIcon icone;
         if (!nome.startsWith(QLatin1Char('/'))) {
@@ -221,6 +220,7 @@ class Doca : public Plasma::Applet
     // estilo de ícones Clássico (Configurações › Aparência): só os apps com ícone clássico ficam na doca e na
     // primeira parte do menu de apps; os outros vão para uma parte separada e só aparecem na doca abertos
     Q_PROPERTY(bool classico READ classico NOTIFY classicoMudou)
+    Q_PROPERTY(bool lixeiraCheia READ lixeiraEstaCheia NOTIFY lixeiraMudou)
 
 public:
     Doca(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -276,6 +276,7 @@ public:
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
 
     bool classico() const { return m_classico; }
+    bool lixeiraEstaCheia() const { return m_cheia; }
     void lerClassico()
     {
         KSharedConfig::Ptr rc = KSharedConfig::openConfig(QStringLiteral("athenarc"));

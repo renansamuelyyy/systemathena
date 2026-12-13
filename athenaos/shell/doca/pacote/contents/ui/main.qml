@@ -267,7 +267,9 @@ PlasmoidItem {
                                 Kirigami.Icon {
                                     anchors.fill: parent
                                     visible: !icone.doTema
-                                    source: item.model.decoration
+                                    // a lixeira troca sozinha entre vazia e cheia (o tema de ícones traz os dois desenhos)
+                                    source: raiz.semDesktop(item.appId) === "athena-lixeira"
+                                            ? (Plasmoid.lixeiraCheia ? "user-trash-full" : "user-trash") : item.model.decoration
                                     roundToIconSize: false
                                 }
                                 // os ícones do tema já trazem a sombra no desenho (molde); só os de fora ganham esta
