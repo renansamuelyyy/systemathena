@@ -79,6 +79,8 @@ int rodarTesteForte(int argc, char **argv)
     diz("criar", r.ok && montado(nome), r.ok ? QString() : r.dado);
     if (!r.ok) return 1;
     escrever(pasta + QStringLiteral("/segredo.txt"), "ABACAXI-SECRETO-4471");
+    // a máquina de teste fica parada (sem mouse) por muito tempo: sem trancar por tempo parado durante o teste
+    cofres.atualizar(id, {{QStringLiteral("trancarApos"), 0}});
 
     // 2. trancar: o arquivo do cofre não pode mostrar o conteúdo nem ter marca de sistema de arquivos
     f.trancar(id, false);
