@@ -194,6 +194,12 @@ else
   echo "AVISO: não baixou as notas/destaques da Loja"
 fi
 rm -rf "$D"
+# Cofre forte: o chip de segurança (TPM) é do grupo tss; a impressão do código de recuperação não fica guardada no spool
+chroot "$R" usermod -aG tss athena 2>/dev/null || true
+if [ -f "$R/etc/cups/cupsd.conf" ]; then
+  sed -i '/^PreserveJobFiles/d;/^PreserveJobHistory/d' "$R/etc/cups/cupsd.conf"
+  printf 'PreserveJobFiles No\nPreserveJobHistory No\n' >> "$R/etc/cups/cupsd.conf"
+fi
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*

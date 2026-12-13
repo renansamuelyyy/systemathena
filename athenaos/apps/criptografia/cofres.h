@@ -26,6 +26,16 @@ public:
     Q_INVOKABLE void apagar(const QString &id);
     Q_INVOKABLE void trancarApos(const QString &id, int minutos);
 
+    // usados pelo cofre forte
+    QVariantMap cofre(const QString &id) const;
+    void recarregar() { ler(); }
+    bool existeNome(const QString &nome) const;
+    void adicionar(const QVariantMap &c);
+    void atualizar(const QString &id, const QVariantMap &campos);
+    void remover(const QString &id);
+    void anotarAberto(const QString &id, const QString &chave);   // "-" = trancou
+    static QString arquivoAbertos();
+
 Q_SIGNALS:
     void mudou();
     void ocupadoMudou();
@@ -33,7 +43,6 @@ Q_SIGNALS:
 
 private:
     void ler();
-    QVariantMap cofre(const QString &id) const;
     void gravarLista(const QVariantList &l);
     void rodarComSenha(const QStringList &args, const QString &senha, std::function<void(int, const QString &)> fim);
     void setOcupado(bool o) { if (o != m_ocupado) { m_ocupado = o; Q_EMIT ocupadoMudou(); } }

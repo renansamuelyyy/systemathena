@@ -15,7 +15,14 @@ if [ ! -f "$V/pendrive.img" ]; then
   truncate -s 256M "$V/pendrive.img"
   command -v mkfs.vfat >/dev/null && mkfs.vfat -F 32 -n PENDRIVE "$V/pendrive.img" >/dev/null 2>&1
 fi
-qemu-system-x86_64 \
+# SOMENTE TESTE: chip de segurança (TPM 2.0) virtual, para o cofre forte
+TPM_ARGS=()
+if command -v swtpm >/dev/null; then
+  mkdir -p "$V/tpm"
+  swtpm socket --tpmstate dir="$V/tpm" --ctrl type=unixio,path=/tmp/athena-swtpm.sock --tpm2 --daemon 2>>"$OUT/qemu.log" \
+    && TPM_ARGS=(-chardev socket,id=chrtpm,path=/tmp/athena-swtpm.sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0)
+fi
+qemu-system-x86_64 "${TPM_ARGS[@]}" \
   -enable-kvm -cpu host -smp 4 -m 4096 -machine q35 \
   -kernel "$V/vmlinuz" -initrd "$V/initrd" \
   -append "root=/dev/vda rw quiet console=ttyS0,115200 video=Virtual-1:1920x1080" \

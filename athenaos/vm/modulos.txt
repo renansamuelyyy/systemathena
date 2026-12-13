@@ -34,3 +34,5 @@ qml6-module-qtwebengine
 fonts-jetbrains-mono
 # Loja (Discover) com os apps do Flathub
 flatpak plasma-discover-backend-flatpak appstream
+# Cofre forte: dm-crypt (cryptsetup), fechar programas ao trancar (fuser), chip de segurança (TPM), chaves FIDO2 (YubiKey…), Argon2id
+cryptsetup-bin psmisc tpm2-tools tpm-udev fido2-tools libargon2-1 cups-client

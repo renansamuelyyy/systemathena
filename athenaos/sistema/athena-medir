@@ -662,6 +662,45 @@ teste_classico(){
   kwriteconfig6 --file athenarc --group Aparencia --key Icones vidro; athena-tema-auto; sleep 6
   foto "187-claro-vidro-de-volta" 2
 }
+# ── cofre forte: de ponta a ponta pelo mesmo código da janela (criar, trancar, senha errada, escondido, chave saindo,
+#    código de recuperação, pânico) e as fotos das telas
+teste_cofre(){
+  destravar_teste
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  local dev raiz id
+  dev=$(lsblk -rpno NAME,RM,TYPE,FSTYPE | awk '$2==1 && $4!="" {print $1; exit}')
+  raiz=$(findmnt -no TARGET "$dev" 2>/dev/null | head -1)
+  [ -z "$raiz" ] && { udisksctl mount -b "$dev" >/dev/null 2>&1; sleep 2; raiz=$(findmnt -no TARGET "$dev" | head -1); }
+  diz "ATHENA_COFRE_AMBIENTE pendrive=$dev raiz=$raiz tpm=$(ls /dev/tpmrm0 2>&1) grupos=$(id -nG) ferramentas=$(command -v cryptsetup tpm2_unseal fido2-token fuser | tr '\n' ' ')"
+  athena-criptografia --teste-forte "$raiz" > /tmp/cofre-teste.log 2>&1
+  grep -a '^ATHENA_COFRE' /tmp/cofre-teste.log | while IFS= read -r l; do diz "$l"; sleep 0.05; done
+  grep -a -i 'erro\|error\|warn' /tmp/cofre-teste.log | head -15 | while IFS= read -r l; do diz "ATHENA_COFRE_LOG $l"; done
+  diz "ATHENA_COFRE_SISTEMA $(journalctl -b --no-pager -o cat 2>/dev/null | grep -a -i 'athena-cofre\|org.athena.Cofre' | tail -8 | tr '\n' '|' | cut -c1-1500)"
+  id=$(grep -a '^ATHENA_COFRE_ID' /tmp/cofre-teste.log | awk '{print $2}')
+  [ -z "$id" ] && return
+  local tema
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 4
+    destravar_teste
+    pkill -f "^(/usr/bin/)?athena-criptografia" ; sleep 1
+    app_abrir athena-criptografia athena-criptografia --escolher "$id"; sleep 2; foto "190-$tema-cofre-forte-trancado" 1
+    pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+    app_abrir athena-criptografia athena-criptografia --escolher "$id" --codigo; sleep 2; foto "191-$tema-cofre-forte-codigo" 1
+    pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+    local p
+    for p in 0 1 2; do
+      app_abrir athena-criptografia athena-criptografia --novo $p; sleep 2; foto "19$((2+p))-$tema-cofre-novo-passo-$p" 1
+      pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+    done
+    echo 'Senha-de-teste-123' | athena-criptografia --teste-destrancar "$id" 2>&1 | grep -a '^ATHENA_COFRE' | while IFS= read -r l; do diz "$l"; done
+    app_abrir athena-criptografia athena-criptografia --escolher "$id"; sleep 2; foto "195-$tema-cofre-forte-aberto" 1
+    pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+    app_abrir athena-criptografia athena-criptografia --escolher "$id" --ajustes; sleep 3; foto "196-$tema-cofre-forte-ajustes" 1
+    pkill -f "^(/usr/bin/)?athena-criptografia"; sleep 1
+    athena-criptografia --teste-trancar "$id" 2>&1 | grep -a '^ATHENA_COFRE' | while IFS= read -r l; do diz "$l"; done
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -673,6 +712,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs apps2 /etc/athena-foco && teste_apps2
   grep -qs kde /etc/athena-foco && teste_kde
   grep -qs classico /etc/athena-foco && teste_classico
+  grep -qs cofre /etc/athena-foco && teste_cofre
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -990,4 +1030,5 @@ teste_apps
 teste_apps2
 teste_kde
 teste_classico
+teste_cofre
 diz "ATHENA_FIM"

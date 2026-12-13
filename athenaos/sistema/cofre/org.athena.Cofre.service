@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.athena.Cofre
+Exec=/usr/lib/athena/athena-cofre-sistema
+User=root

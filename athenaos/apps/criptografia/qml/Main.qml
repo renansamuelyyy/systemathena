@@ -5,6 +5,9 @@ Moldura {
     title: "Criptografia"
     property string escolhido: ""
     property string filtro: ""
+    property bool ajustes: false
+    property string codigoUsado: ""
+    readonly property bool forte: !!c && !!c.forte
     readonly property var lista: Cofres.lista.filter(c => !filtro || c.nome.toLowerCase().indexOf(filtro.toLowerCase()) >= 0)
     readonly property var c: Cofres.lista.find(x => x.id === escolhido) || Cofres.lista[0] || null
     readonly property var opcoesTrancar: [5, 15, 30, 60, 0]
@@ -19,6 +22,47 @@ Moldura {
         }
     }
 
+    Connections {
+        target: Fortes
+        function onResultado(acao, ok, dado) {
+            if (acao === "criar" && ok) { jan.escolhido = dado; jan.ajustes = false }
+            else if (acao === "destrancar" && ok) { jan.ajustes = false; Cofres.abrir(dado) }
+            else if (acao === "codigo" && ok) {
+                // abriu com o código: senha nova e chaves de novo (o código usado deixa de valer)
+                const id = dado, cod = jan.codigoUsado
+                folhaPedido.abrir({ titulo: "Senha nova e chaves", semSenha: true, chaves: true, acao: "refazer", botao: "Salvar",
+                                    texto: "O cofre abriu com o código de recuperação. Crie uma senha nova e cadastre as chaves físicas que estão com você.",
+                                    extras: [{ dica: "Senha nova", segredo: true }, { dica: "Repita a senha nova", segredo: true }],
+                                    depois: (novo) => { jan.codigoUsado = ""; folhaCodigo.mostrar(novo, jan.c ? jan.c.nome : "") },
+                                    faz: (s, ex, ch) => {
+                                        if (Fortes.forca(ex[0]) < 2) return "Use uma senha mais forte: pelo menos 10 caracteres, misturando letras e números."
+                                        if (ex[0] !== ex[1]) return "As duas senhas não são iguais."
+                                        if (!ch.length) return "Cadastre pelo menos uma chave física."
+                                        Fortes.refazer(id, cod, ex[0], Fortes.temChip && !!Fortes.detalhes(id).chip, ch); return "" } })
+            }
+            else if (!ok && ["trancar", "copia", "chave", "panico", "chip", "apagar"].indexOf(acao) >= 0 && !folhaPedido.aberta) recado.mostrar(dado)
+            else if (ok && acao === "copia") recado.mostrar("Cópia de segurança feita.")
+            else if (ok && acao === "escondido") recado.mostrar("Cofre escondido criado. Para abrir, tranque e destranque com a senha dele.")
+        }
+        function onTocarChave() { recado.mostrar("Encoste o dedo na chave de segurança") }
+    }
+    Component.onCompleted: {
+        if (Inicio.escolher) jan.escolhido = Inicio.escolher
+        if (Inicio.ajustes) jan.ajustes = true
+        if (Inicio.codigo) vistaForte.mostrarCodigoDemo()
+        if (Inicio.novo !== undefined) { folhaTipo.abrir(); folhaTipo.demo(Inicio.novo) }
+        if (Inicio.escolher || Inicio.novo !== undefined) return
+        // treino da senha: de tempos em tempos pede a senha só para conferir que você lembra
+        for (const x of Cofres.lista)
+            if (x.forte && Fortes.treinoPendente(x.id)) {
+                jan.escolhido = x.id
+                folhaPedido.abrir({ titulo: "Treino da senha · " + x.nome, texto: "Só para conferir que você lembra (com a chave física conectada). Nada é aberto.",
+                                    botao: "Conferir", acao: "treino", depois: () => recado.mostrar("Certo! Você lembra da senha."),
+                                    faz: (s) => { Fortes.treinar(x.id, s); return "" } })
+                break
+            }
+    }
+
     lateral: [
         Busca { x: 12; y: 16; width: 238; dica: "Buscar cofres"; onTextoChanged: jan.filtro = texto },
         Column {
@@ -30,8 +74,9 @@ Moldura {
                     required property var modelData
                     nome: modelData.nome
                     sub: modelData.aberto ? "aberto" : "trancado"
+                    selo: modelData.forte ? "FORTE" : ""
                     selecionado: jan.c && jan.c.id === modelData.id
-                    onClicado: jan.escolhido = modelData.id
+                    onClicado: { jan.escolhido = modelData.id; jan.ajustes = false }
                     Quadradinho { simbolo: modelData.aberto ? "cadab" : "cad"; color: modelData.aberto ? "#34C759" : "#5E5CE6"; lado: 30 }
                 }
             }
@@ -39,8 +84,7 @@ Moldura {
         Acao {
             x: 12; y: parent.height - 14 - height
             texto: "Novo cofre…"
-            ativo: Cofres.temGocryptfs
-            onClicado: folhaNovo.abrir()
+            onClicado: folhaTipo.abrir()
         }
     ]
 
@@ -49,23 +93,44 @@ Moldura {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         Text { anchors.verticalCenter: parent.verticalCenter; text: jan.c ? jan.c.nome : ""; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
-        Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.c ? (jan.c.aberto ? "cofre aberto" : "cofre trancado") : ""; tamanho: 12.5; cor: Tema.tx2 }
+        Texto {
+            anchors.verticalCenter: parent.verticalCenter
+            text: !jan.c ? "" : (jan.forte ? "cofre forte · " : "cofre ") + (jan.c.aberto ? "aberto" : "trancado") + (jan.forte && jan.c.aberto && jan.ajustes ? " · ajustes" : "")
+            tamanho: 12.5; cor: Tema.tx2
+        }
     }
 
     Flickable {
         id: rolagem
         anchors.fill: parent
-        contentHeight: corpo.implicitHeight + 4 + 24
+        contentHeight: (vistaForte.visible ? vistaForte.implicitHeight : vistaAjustes.visible ? vistaAjustes.implicitHeight : corpo.implicitHeight) + 4 + 24
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        VistaForteTrancado {
+            id: vistaForte
+            visible: jan.forte && !jan.c.aberto
+            x: 40; width: rolagem.width - 80
+            cofre: jan.forte ? jan.c : null
+            onUsouCodigo: (c) => jan.codigoUsado = c
+        }
+        VistaAjustes {
+            id: vistaAjustes
+            visible: jan.forte && jan.c.aberto && jan.ajustes
+            x: 40; width: rolagem.width - 80
+            cofre: visible ? jan.c : null
+            onPedir: (p) => folhaPedido.abrir(p)
+            onMostrarCodigo: (c) => folhaCodigo.mostrar(c, jan.c.nome)
+        }
         Column {
             id: corpo
-            visible: !!jan.c
+            visible: !!jan.c && !(jan.forte && (!jan.c.aberto || jan.ajustes))
             x: 40; y: 4
             width: rolagem.width - 80
             spacing: 12
             Item { width: 1; height: 44 - 12 }
+            Escudo { visible: jan.forte; anchors.horizontalCenter: parent.horizontalCenter; lado: 96; cor: "#34C759" }
             Rectangle {
+                visible: !jan.forte
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 96; height: 96; radius: 26
                 color: jan.c && jan.c.aberto ? "#34C759" : "#5E5CE6"
@@ -94,10 +159,12 @@ Moldura {
                 topPadding: 6
                 Acao { visible: jan.c && !jan.c.aberto; texto: "Destrancar…"; ativo: !Cofres.ocupado; onClicado: folhaSenha.abrir() }
                 Acao { visible: jan.c && jan.c.aberto; texto: "Abrir no Arquivos"; onClicado: Cofres.abrir(jan.c.id) }
-                Acao { visible: jan.c && jan.c.aberto; secundario: true; texto: "Trancar"; ativo: !Cofres.ocupado; onClicado: Cofres.trancar(jan.c.id) }
+                Acao { visible: jan.c && jan.c.aberto; secundario: true; texto: "Trancar"; ativo: !Cofres.ocupado && !Fortes.ocupado; onClicado: jan.forte ? Fortes.trancar(jan.c.id, false) : Cofres.trancar(jan.c.id) }
+                Acao { visible: jan.forte && jan.c.aberto; secundario: true; texto: "Ajustes do cofre…"; onClicado: jan.ajustes = true }
             }
             Item { width: 1; height: 28 - 12 }
             Cartao {
+                visible: !jan.forte
                 width: Math.min(560, corpo.width)
                 anchors.horizontalCenter: parent.horizontalCenter
                 Linha { titulo: "Pasta"; valor: jan.c ? jan.c.pasta : "" }
@@ -119,6 +186,7 @@ Moldura {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: jan.c && jan.c.aberto
                 text: "Mudar o tempo vale a partir da próxima vez que destrancar"
+                opacity: jan.forte ? 0 : 1
                 tamanho: 11.5; cor: Tema.tx3
             }
             Botaozinho {
@@ -138,15 +206,18 @@ Moldura {
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Nenhum cofre ainda"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
             Texto {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Cofres.temGocryptfs ? "Um cofre é uma pasta trancada com senha. Crie um em “Novo cofre…”." : "Falta o gocryptfs no sistema para criar cofres."
+                text: "Um cofre guarda arquivos trancados. Crie um em “Novo cofre…”."
                 tamanho: 12.5; cor: Tema.tx2
             }
         }
     }
 
-    Recado { id: recado; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 } fixo: Cofres.ocupado ? "Trabalhando…" : "" }
+    Recado { id: recado; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 } fixo: Cofres.ocupado ? "Trabalhando…" : (Fortes.ocupado && !folhaTipo.aberta && !folhaPedido.aberta && !vistaForte.visible ? Fortes.etapa : "") }
 
     sobre: [
+        FolhaNovoForte { id: folhaTipo; onEscolheuComum: folhaNovo.abrir() },
+        FolhaPedido { id: folhaPedido },
+        FolhaCodigo { id: folhaCodigo },
         Folha {
             id: folhaSenha
             property string erro: ""
@@ -197,14 +268,18 @@ Moldura {
             id: folhaApagar
             onFora: aberta = false
             Text { text: "Apagar o cofre “" + (jan.c ? jan.c.nome : "") + "”?"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
-            Texto { width: parent.width; wrapMode: Text.Wrap; text: "Ele vai para a Lixeira, ainda trancado. Esvaziando a Lixeira, os arquivos dele somem de vez."; tamanho: 12.5; cor: Tema.tx2 }
+            Texto {
+                width: parent.width; wrapMode: Text.Wrap; tamanho: 12.5; cor: Tema.tx2
+                text: jan.forte ? "As fechaduras do cofre são destruídas e o arquivo é apagado. Não tem volta, nem com o código de recuperação."
+                                : "Ele vai para a Lixeira, ainda trancado. Esvaziando a Lixeira, os arquivos dele somem de vez."
+            }
             Item {
                 width: parent.width; height: 30
                 Row {
                     anchors.right: parent.right
                     spacing: 8
                     Acao { secundario: true; texto: "Cancelar"; onClicado: folhaApagar.aberta = false }
-                    Acao { texto: "Apagar"; color: "#FF3B30"; onClicado: { Cofres.apagar(jan.c.id); folhaApagar.aberta = false } }
+                    Acao { texto: "Apagar"; color: "#FF3B30"; onClicado: { jan.forte ? Fortes.apagar(jan.c.id) : Cofres.apagar(jan.c.id); folhaApagar.aberta = false } }
                 }
             }
         }

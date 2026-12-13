@@ -7,6 +7,7 @@ Rectangle {
     property string nome
     property string sub: ""
     property string direita: ""
+    property string selo: ""            // etiqueta à direita (ex.: FORTE no cofre forte)
     property bool selecionado: false
     default property alias icone: caixa.data      // o quadradinho ou a imagem do app
     property int ladoIcone: sub ? 30 : 20
@@ -25,7 +26,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
     }
     Column {
-        anchors { left: caixa.right; leftMargin: it.sub ? 10 : 9; right: dir.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        anchors { left: caixa.right; leftMargin: it.sub ? 10 : 9; right: selo.visible ? selo.left : dir.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
         spacing: 1
         Text {
             width: parent.width
@@ -35,6 +36,14 @@ Rectangle {
             color: Tema.tx
         }
         Texto { visible: it.sub !== ""; width: parent.width; text: it.sub; tamanho: 11.5; cor: Tema.tx3; elide: Text.ElideRight }
+    }
+    Rectangle {
+        id: selo
+        visible: it.selo !== ""
+        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+        width: seloTexto.implicitWidth + 12; height: 18; radius: 5
+        color: Qt.rgba(94 / 255, 92 / 255, 230 / 255, .14)
+        Texto { id: seloTexto; anchors.centerIn: parent; text: it.selo; tamanho: 10.5; peso: 600; cor: "#5E5CE6" }
     }
     Texto {
         id: dir

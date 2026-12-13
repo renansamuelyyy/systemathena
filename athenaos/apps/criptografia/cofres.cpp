@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -39,7 +40,8 @@ bool montado(const QString &mounts, const QString &onde)
     e.replace(QLatin1Char(' '), QStringLiteral("\\040"));
     for (const QString &l : mounts.split(QLatin1Char('\n'))) {
         const QStringList c = l.split(QLatin1Char(' '));
-        if (c.size() > 2 && c[1] == e && c[2].contains(QLatin1String("gocryptfs"))) return true;
+        // cofre comum (gocryptfs) ou forte (área do arquivo aberta pelo serviço do sistema)
+        if (c.size() > 2 && c[1] == e && (c[2].contains(QLatin1String("gocryptfs")) || c[0].startsWith(QLatin1String("/dev/mapper/athena-cofre-")))) return true;
     }
     return false;
 }
@@ -99,6 +101,11 @@ void Cofres::ler()
         c.insert(QStringLiteral("arquivos"), n);
         c.insert(QStringLiteral("trancarApos"), apos);
         c.insert(QStringLiteral("criadoTexto"), br.toString(QDateTime::fromMSecsSinceEpoch(qint64(c.value(QStringLiteral("criado")).toDouble())).date(), QStringLiteral("d 'de' MMMM 'de' yyyy")));
+        c.insert(QStringLiteral("forte"), c.value(QStringLiteral("forte")).toBool());
+        if (c.value(QStringLiteral("copiaUltima")).toDouble() > 0) {
+            const QDateTime u = QDateTime::fromMSecsSinceEpoch(qint64(c.value(QStringLiteral("copiaUltima")).toDouble()));
+            c.insert(QStringLiteral("copiaTexto"), (u.date() == QDate::currentDate() ? QStringLiteral("hoje, ") : br.toString(u.date(), QStringLiteral("d/MM, "))) + u.toString(QStringLiteral("HH:mm")));
+        }
         r.append(c);
     }
     m_lista = r;
@@ -108,6 +115,8 @@ void Cofres::ler()
     for (const QVariant &v : std::as_const(m_lista)) {
         const QVariantMap c = v.toMap();
         const bool aberto = c.value(QStringLiteral("aberto")).toBool();
+        // cofre forte trancado: o tamanho de dentro é segredo (o arquivo tem sempre o mesmo tamanho)
+        if (c.value(QStringLiteral("forte")).toBool() && !aberto) continue;
         medidas.append({c.value(QStringLiteral("id")).toString(),
                         aberto ? pastaAberta(c.value(QStringLiteral("nome")).toString()) : pastaCifrada(c.value(QStringLiteral("id")).toString()), aberto});
     }
@@ -143,8 +152,8 @@ void Cofres::gravarLista(const QVariantList &l)
     for (const QVariant &v : l) {
         QVariantMap c = v.toMap();
         // só o que é do cofre (o resto é calculado na hora)
-        a.append(QJsonObject{{QStringLiteral("id"), c.value(QStringLiteral("id")).toString()}, {QStringLiteral("nome"), c.value(QStringLiteral("nome")).toString()},
-                             {QStringLiteral("criado"), c.value(QStringLiteral("criado")).toDouble()}, {QStringLiteral("trancarApos"), c.value(QStringLiteral("trancarApos"), 15).toInt()}});
+        for (const char *k : {"aberto", "pasta", "tamanho", "arquivos", "criadoTexto", "copiaTexto"}) c.remove(QLatin1String(k));
+        a.append(QJsonObject::fromVariantMap(c));
     }
     m_cfg->group(QStringLiteral("Cofres")).writeEntry("Lista", QString::fromUtf8(QJsonDocument(a).toJson(QJsonDocument::Compact)), KConfig::Notify);
     m_cfg->sync();
@@ -274,5 +283,57 @@ void Cofres::trancarApos(const QString &id, int minutos)
         if (c.value(QStringLiteral("id")).toString() == id) { c.insert(QStringLiteral("trancarApos"), minutos); v = c; }
     }
     gravarLista(l);
+    ler();
+}
+
+bool Cofres::existeNome(const QString &nome) const
+{
+    for (const QVariant &v : m_lista)
+        if (v.toMap().value(QStringLiteral("nome")).toString().compare(nome, Qt::CaseInsensitive) == 0) return true;
+    return false;
+}
+
+void Cofres::adicionar(const QVariantMap &c)
+{
+    QVariantList l = m_lista;
+    l.append(c);
+    gravarLista(l);
+    ler();
+}
+
+void Cofres::atualizar(const QString &id, const QVariantMap &campos)
+{
+    QVariantList l = m_lista;
+    for (QVariant &v : l) {
+        QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("id")).toString() != id) continue;
+        for (auto it = campos.cbegin(); it != campos.cend(); ++it) c.insert(it.key(), it.value());
+        v = c;
+    }
+    gravarLista(l);
+    ler();
+}
+
+void Cofres::remover(const QString &id)
+{
+    QVariantList l;
+    for (const QVariant &v : std::as_const(m_lista))
+        if (v.toMap().value(QStringLiteral("id")).toString() != id) l.append(v);
+    gravarLista(l);
+    ler();
+}
+
+QString Cofres::arquivoAbertos() { return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/athena/cofres-abertos.json"); }
+
+void Cofres::anotarAberto(const QString &id, const QString &chave)
+{
+    // na memória (XDG_RUNTIME_DIR): com que chave cada cofre forte foi aberto, para o vigia trancar se ela sair
+    QDir().mkpath(QFileInfo(arquivoAbertos()).path());
+    QFile f(arquivoAbertos());
+    QJsonObject o;
+    if (f.open(QIODevice::ReadOnly)) { o = QJsonDocument::fromJson(f.readAll()).object(); f.close(); }
+    if (chave == QLatin1String("-")) o.remove(id);
+    else o.insert(id, chave);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
     ler();
 }

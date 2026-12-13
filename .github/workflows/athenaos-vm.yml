@@ -82,7 +82,7 @@ jobs:
             rm -f /etc/apt/apt.conf.d/docker-clean
             printf "Dir::Cache::Archives \"/w/.cache-athena/apt\";\nAPT::Keep-Downloaded-Packages \"true\";\n" > /etc/apt/apt.conf.d/90athena-cache
             apt-get update -q >/dev/null
-            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 python3 ffmpeg >/dev/null
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 python3 ffmpeg swtpm swtpm-tools >/dev/null
             V=.vm OUT=resultados athenaos/vm/rodar.sh
           '
           sudo chown -R "$(id -u):$(id -g)" resultados .cache-athena
