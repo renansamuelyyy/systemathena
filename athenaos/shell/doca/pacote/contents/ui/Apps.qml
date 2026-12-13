@@ -222,10 +222,11 @@ Window {
                     color: Qt.rgba(1, 1, 1, 0.75)
                     font: busca.font
                 }
-                Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
+                Keys.onEscapePressed: { console.warn("athena-apps: esc", busca.text.length); busca.text ? busca.text = "" : menuApps.fechar() }
                 Keys.onReturnPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onEnterPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onPressed: (e) => {
+                    console.warn("athena-apps: tecla", e.key)
                     e.accepted = false
                     const n = menuApps.ordenados.length
                     let s = menuApps.selecionado
