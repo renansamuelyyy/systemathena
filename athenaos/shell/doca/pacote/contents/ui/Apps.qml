@@ -131,9 +131,9 @@ Window {
         sequences: ["Escape"]
         context: Qt.WindowShortcut
         enabled: menuApps.aberto
-        onActivated: { console.warn("athena-apps: esc (janela)"); busca.text ? busca.text = "" : menuApps.fechar() }
+        onActivated: busca.text ? busca.text = "" : menuApps.fechar()
     }
-    function alternar() { console.warn("athena-apps: alternar", aberto ? "fechar" : "abrir", "visível", visible); aberto ? fechar() : abrir() }
+    function alternar() { aberto ? fechar() : abrir() }
     signal abriu(string id)
     function iniciar(a) {
         if (!a) return
@@ -229,11 +229,10 @@ Window {
                     color: Qt.rgba(1, 1, 1, 0.75)
                     font: busca.font
                 }
-                Keys.onEscapePressed: { console.warn("athena-apps: esc", busca.text.length); busca.text ? busca.text = "" : menuApps.fechar() }
+                Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
                 Keys.onReturnPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onEnterPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onPressed: (e) => {
-                    console.warn("athena-apps: tecla", e.key)
                     e.accepted = false
                     const n = menuApps.ordenados.length
                     let s = menuApps.selecionado
