@@ -1,0 +1,16 @@
+diff --git a/discover/AbstractAppsModel.cpp b/discover/AbstractAppsModel.cpp
+index f30e757b0..b7b1053e8 100644
+--- a/discover/AbstractAppsModel.cpp
++++ b/discover/AbstractAppsModel.cpp
+@@ -97,7 +97,10 @@ void AbstractAppsModel::setUris(const QVector<QUrl> &uris)
+     if (!m_backend)
+         return;
+ 
+-    if (m_uris == uris) {
++    // Athena: na primeira abertura a lista é pedida antes de o catálogo (Flathub) terminar de carregar e volta vazia;
++    // quando o catálogo termina, a mesma lista chega de novo e era ignorada, deixando o Início em "Não foi possível
++    // carregar". Só ignora quando a busca anterior já achou os apps.
++    if (m_uris == uris && !m_resources.isEmpty()) {
+         return;
+     }
+     m_uris = uris;
