@@ -144,7 +144,7 @@ Column {
             Repeater {
                 model: [{ id: "vidro", rot: "Vidro", sub: "Com profundidade e luz", ic: "/usr/share/athena/configuracoes/estilo-vidro.png" },
                         { id: "plano", rot: "Plano", sub: "Cores chapadas, sem transparência", ic: "/usr/share/athena/configuracoes/estilo-plano.png" },
-                        { id: "classico", rot: "Clássico", sub: "Brilho e volume dos anos 2000", ic: "/usr/share/athena/configuracoes/estilo-classico.png" }]
+                        { id: "classico", rot: "Clássico", sub: "Brilho dos anos 2000", ic: "/usr/share/athena/configuracoes/estilo-classico.png" }]
                 delegate: Rectangle {
                     id: est
                     required property var modelData
