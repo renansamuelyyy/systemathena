@@ -673,7 +673,7 @@ teste_cofre(){
   diz "ATHENA_COFRE_DISCOS $(lsblk -rpno NAME,TRAN,RM,TYPE,FSTYPE,LABEL | tr '\n' '|')"
   raiz=$(findmnt -no TARGET "$dev" 2>/dev/null | head -1)
   [ -z "$raiz" ] && { udisksctl mount -b "$dev" >/dev/null 2>&1; sleep 2; raiz=$(findmnt -no TARGET "$dev" | head -1); }
-  diz "ATHENA_COFRE_AMBIENTE pendrive=$dev raiz=$raiz tpm=$(ls /dev/tpmrm0 2>&1) grupos=$(id -nG) ferramentas=$(command -v cryptsetup tpm2_unseal fido2-token fuser | tr '\n' ' ')"
+  diz "ATHENA_COFRE_AMBIENTE pendrive=$dev raiz=$raiz tpm=$(ls /dev/tpmrm0 2>&1) grupos=$(id -nG) ferramentas=$(command -v cryptsetup tpm2_unseal fido2-token fuser | tr '\n' ' ') sbin=$(ls /usr/sbin/mkfs.ext4 /sbin/mkfs.ext4 /usr/sbin/mke2fs /usr/sbin/cryptsetup /usr/sbin/losetup /usr/bin/mount 2>&1 | tr '\n' ' ')"
   athena-criptografia --teste-forte "$raiz" > /tmp/cofre-teste.log 2>&1
   grep -a '^ATHENA_COFRE' /tmp/cofre-teste.log | while IFS= read -r l; do diz "$l"; sleep 0.05; done
   grep -a -i 'erro\|error\|warn' /tmp/cofre-teste.log | head -15 | while IFS= read -r l; do diz "ATHENA_COFRE_LOG $l"; done

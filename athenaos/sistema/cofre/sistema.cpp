@@ -50,7 +50,27 @@ Resultado rodar(const QString &prog, const QStringList &args, const QByteArray &
     amb.insert(QStringLiteral("PATH"), QStringLiteral("/usr/sbin:/usr/bin:/sbin:/bin"));
     amb.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
     p.setProcessEnvironment(amb);
-    p.start(prog, args);
+    // o caminho certo varia entre versões (/usr/sbin, /sbin, /usr/bin); só procura em pastas do sistema
+    QString exe = prog;
+    QStringList argsReais = args;
+    if (!QFileInfo(exe).isExecutable()) {
+        exe.clear();
+        const QString base = QFileInfo(prog).fileName();
+        QStringList nomes{base};
+        if (base == QLatin1String("mkfs.ext4")) nomes << QStringLiteral("mke2fs");
+        for (const QString &nome : std::as_const(nomes)) {
+            for (const char *d : {"/usr/sbin/", "/sbin/", "/usr/bin/", "/bin/"}) {
+                const QString c = QLatin1String(d) + nome;
+                if (QFileInfo(c).isExecutable()) { exe = c; break; }
+            }
+            if (!exe.isEmpty()) {
+                if (nome == QLatin1String("mke2fs")) argsReais.prepend(QStringLiteral("ext4")), argsReais.prepend(QStringLiteral("-t"));
+                break;
+            }
+        }
+        if (exe.isEmpty()) exe = prog;
+    }
+    p.start(exe, argsReais);
     Resultado r;
     if (!p.waitForStarted(5000)) { r.falha = QStringLiteral("não iniciou: ") + p.errorString(); r.ms = t.elapsed(); return r; }
     if (!entrada.isEmpty()) p.write(entrada);
