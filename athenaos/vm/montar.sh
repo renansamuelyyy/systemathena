@@ -101,6 +101,7 @@ install -D -m 755 "$NOVO" "$TEMA_RAIZ/usr/bin/plasma-discover"
 if [ -n "$RP" ]; then patchelf --set-rpath "$RP" "$TEMA_RAIZ/usr/bin/plasma-discover"; else patchelf --remove-rpath "$TEMA_RAIZ/usr/bin/plasma-discover"; fi
 strip "$TEMA_RAIZ/usr/bin/plasma-discover"
 echo "Loja: plasma-discover corrigido $(stat -c %s "$TEMA_RAIZ/usr/bin/plasma-discover") bytes (original $(stat -c %s /usr/bin/plasma-discover))"
+install -D -m 644 "$AQUI/tema/discover/discoverrc" "$TEMA_RAIZ/etc/xdg/discoverrc"
 marca discover
 
 # Terminal (Konsole): cores claro/escuro, perfis e barra de abas como no desenho
