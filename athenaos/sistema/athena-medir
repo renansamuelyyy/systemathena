@@ -583,7 +583,7 @@ teste_kde(){
     app_log "konsole-$tema"; pkill -x konsole; sleep 1
 
     pkill -f plasma-discover; sleep 1
-    kde_abrir "loja-$tema" discover plasma-discover
+    kde_abrir "loja-$tema" discover env QT_LOGGING_RULES="org.kde.plasma.libdiscover*=true;org.kde.plasma.libdiscover.backend*=true;org.kde.discover*=true" plasma-discover
     sleep 60; foto "171-$tema-loja" 2
     diz "ATHENA_LOJA_LOG $(grep -a -i 'featur\|http\|network\|odrs\|error\|erro\|fail' "/tmp/loja-$tema.log" | grep -v scenegraph | sort -u | head -30 | tr '\n' '|' | cut -c1-2500)"
     diz "ATHENA_LOJA_URL $(python3 -c 'import urllib.request as u
@@ -595,6 +595,7 @@ for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.
     foto "171b-$tema-loja-todos" 2
     toque $n 544 234 20; n=$((n+1))    # volta ao "Início" (já com tudo carregado)
     foto "171c-$tema-loja-inicio-de-novo" 2
+    grep -a -i 'backend\|fetch\|pool\|appstream\|current\|featured\|odrs\|error\|fail\|warn' "/tmp/loja-$tema.log" | grep -v 'scenegraph\|qt.rhi' | awk '{print substr($0,1,220)}' | head -60 | while IFS= read -r l; do diz "ATHENA_LOJA_DEPURA $tema $l"; sleep 0.05; done
     diz "ATHENA_LOJA_FONTE $(kreadconfig6 --file discoverrc --group ResourcesModel --key currentApplicationBackend) swcache=$(ls -la /var/cache/swcatalog/cache 2>&1 | tr '\n' ' ' | cut -c1-400)"
     diz "ATHENA_LOJA_CACHE $(find ~/.cache/discover ~/.local/share/discover ~/.cache/flatpak ~/.local/share/flatpak -maxdepth 3 -type f -not -path '*qmlcache*' -not -path '*pipelinecache*' -printf '%p %s %TY-%Tm-%Td_%TH:%TM\n' 2>/dev/null | head -40 | tr '\n' '|' | cut -c1-2500)"
     diz "ATHENA_LOJA_APT dep11=$(ls /var/lib/apt/lists/ 2>/dev/null | grep -c -i dep11) listas=$(ls /var/lib/apt/lists/ 2>/dev/null | wc -l) swcatalog=$(ls /var/lib/swcatalog/yaml /var/cache/swcatalog 2>&1 | tr '\n' ' ' | cut -c1-300)"
