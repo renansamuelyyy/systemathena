@@ -633,7 +633,8 @@ teste_classico(){
     echo teste > /tmp/lixo-teste.txt; gio trash /tmp/lixo-teste.txt 2>/dev/null || kioclient move /tmp/lixo-teste.txt trash:/ 2>/dev/null; sleep 3
     diz "ATHENA_LIXEIRA $tema arquivos=$(ls -A ~/.local/share/Trash/files 2>/dev/null | wc -l) gio=$(command -v gio) kioclient=$(command -v kioclient) doca=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-doca: lixeira' | tail -2 | tr '\n' ' ')"
     foto "180b-$tema-classico-doca-lixeira-cheia" 1
-    gio trash --empty 2>/dev/null || rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/*; sleep 3
+    gio trash --empty 2>/dev/null; rm -rf ~/.local/share/Trash/files/* ~/.local/share/Trash/info/*; sleep 3
+    foto "180c-$tema-classico-doca-lixeira-vazia-de-novo" 1
     destravar_teste; sleep 2
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
     diz "ATHENA_CLASSICO_MENU $tema $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -4 | tr '\n' ' ' | cut -c1-300)"
