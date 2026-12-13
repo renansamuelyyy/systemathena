@@ -180,7 +180,7 @@ else
 fi
 # Loja: índice dos apps do Debian (AppStream) já montado; sem ele o Discover monta o índice na primeira abertura
 # e nessa vez não acha nenhum app para a página Início
-chroot "$R" appstreamcli refresh-cache --force >/dev/null 2>&1 && echo "Loja: índice AppStream pronto ($(du -sh "$R/var/cache/swcatalog" 2>/dev/null | cut -f1))" || echo "AVISO: appstreamcli refresh-cache falhou"
+chroot "$R" env LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8 LANGUAGE=pt_BR:pt appstreamcli refresh-cache --force >/dev/null 2>&1 && ls "$R/var/cache/swcatalog/cache" | tr "\n" " " && echo "Loja: índice AppStream pronto ($(du -sh "$R/var/cache/swcatalog" 2>/dev/null | cut -f1))" || echo "AVISO: appstreamcli refresh-cache falhou"
 # Loja: notas (ODRS) e destaques já no sistema, para a página Início abrir completa já na primeira vez
 # (sem isso o Discover baixa os dois enquanto monta a página e mostra "Não foi possível carregar")
 baixar(){ python3 -c 'import sys,urllib.request; open(sys.argv[2],"wb").write(urllib.request.urlopen(sys.argv[1],timeout=90).read())' "$1" "$2"; }
