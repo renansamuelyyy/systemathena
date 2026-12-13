@@ -677,7 +677,7 @@ teste_cofre(){
   athena-criptografia --teste-forte "$raiz" > /tmp/cofre-teste.log 2>&1
   grep -a '^ATHENA_COFRE' /tmp/cofre-teste.log | while IFS= read -r l; do diz "$l"; sleep 0.05; done
   grep -a -i 'erro\|error\|warn' /tmp/cofre-teste.log | head -15 | while IFS= read -r l; do diz "ATHENA_COFRE_LOG $l"; done
-  diz "ATHENA_COFRE_SISTEMA $(journalctl -b --no-pager -o cat 2>/dev/null | grep -a -i 'athena-cofre\|org.athena.Cofre' | tail -8 | tr '\n' '|' | cut -c1-1500)"
+  diz "ATHENA_COFRE_SISTEMA $({ sudo -n journalctl -b --no-pager -o cat 2>/dev/null || journalctl -b --no-pager -o cat 2>/dev/null; } | grep -a -i 'athena-cofre\|org.athena.Cofre' | tail -8 | tr '\n' '|' | cut -c1-1500)"
   id=$(grep -a '^ATHENA_COFRE_ID' /tmp/cofre-teste.log | awk '{print $2}')
   [ -z "$id" ] && return
   local tema

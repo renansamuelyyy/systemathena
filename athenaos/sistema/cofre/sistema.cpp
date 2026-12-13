@@ -232,6 +232,9 @@ private:
             rodar(QStringLiteral("/usr/sbin/cryptsetup"), {QStringLiteral("close"), mapa});
             rodar(QStringLiteral("/usr/sbin/losetup"), {QStringLiteral("-d"), loop});
         };
+        // espera o dispositivo aparecer (o udev cria o nó em /dev/mapper)
+        rodar(QStringLiteral("/usr/bin/udevadm"), {QStringLiteral("settle"), QStringLiteral("--timeout=10")});
+        for (int i = 0; i < 50 && !QFileInfo::exists(dev); ++i) QThread::msleep(100);
         // 3. chave certa = existe um ext4 ali (com a chave errada só há ruído)
         const bool temExt4 = QString::fromUtf8(rodar(QStringLiteral("/usr/sbin/blkid"), {QStringLiteral("-p"), QStringLiteral("-o"), QStringLiteral("value"),
                                                                                      QStringLiteral("-s"), QStringLiteral("TYPE"), dev})
@@ -245,7 +248,12 @@ private:
                                        {QStringLiteral("-q"), QStringLiteral("-F"), QStringLiteral("-m"), QStringLiteral("0"), QStringLiteral("-L"), QStringLiteral("Cofre"),
                                         QStringLiteral("-E"), QStringLiteral("root_owner=%1:%2,nodiscard").arg(uid).arg(gid), dev},
                                        {}, 600000);
-            if (mk.codigo != 0) { desfazer(); return QStringLiteral("erro: mkfs"); }
+            if (mk.codigo != 0) {
+                desfazer();
+                const QString detalhe = QString::fromUtf8(mk.saida).simplified().right(300);
+                qWarning("athena-cofre: mkfs falhou (%d): %s", mk.codigo, qPrintable(detalhe));
+                return QStringLiteral("erro: mkfs (%1) %2").arg(mk.codigo).arg(detalhe);
+            }
             // formatar só prepara: fecha de novo (quem chamou abre em seguida, se quiser)
             desfazer();
             return QString();
@@ -253,7 +261,12 @@ private:
         // 4. monta na pasta da pessoa (sem programas com privilégio, sem dispositivos)
         const Resultado mo = rodar(QStringLiteral("/usr/bin/mount"),
                                    {QStringLiteral("-t"), QStringLiteral("ext4"), QStringLiteral("-o"), QStringLiteral("nosuid,nodev,noatime,nodiscard"), dev, ponto});
-        if (mo.codigo != 0) { desfazer(); return QStringLiteral("erro: mount"); }
+        if (mo.codigo != 0) {
+            desfazer();
+            const QString detalhe = QString::fromUtf8(mo.saida).simplified().right(300);
+            qWarning("athena-cofre: mount falhou (%d): %s", mo.codigo, qPrintable(detalhe));
+            return QStringLiteral("erro: mount (%1) %2").arg(mo.codigo).arg(detalhe);
+        }
         m_abertos.insert(mapa, real + QLatin1Char('|') + QString::number(inicio) + QLatin1Char('|') + ponto);
         return QString();
     }
