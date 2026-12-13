@@ -94,8 +94,9 @@ public:
             if (!i.isEmpty()) nome = i;
         }
         // lixeira com alguma coisa dentro: o ícone de lixeira cheia (o tema decide o desenho)
-        if ((app == QLatin1String("athena-lixeira") || app == QLatin1String("athena-lixeira.desktop")) && lixeiraCheia())
+        if ((app.contains(QLatin1String("athena-lixeira")) || arq.endsWith(QLatin1String("/athena-lixeira.desktop"))) && lixeiraCheia())
             nome = QStringLiteral("user-trash-full");
+        if (app.contains(QLatin1String("lixeira"))) qWarning("athena-doca: lixeira %s -> %s (%s)", qPrintable(app), qPrintable(nome), qPrintable(QIcon::themeName()));
         // ícone instalado pela pessoa (ex.: programas do Windows) vem direto do maior PNG dele: nítido no tamanho da Athena
         QIcon icone;
         if (!nome.startsWith(QLatin1Char('/'))) {
