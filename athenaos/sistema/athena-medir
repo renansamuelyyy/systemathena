@@ -668,7 +668,9 @@ teste_cofre(){
   destravar_teste
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
   local dev raiz id
-  dev=$(lsblk -rpno NAME,RM,TYPE,FSTYPE | awk '$2==1 && $4!="" {print $1; exit}')
+  dev=$(lsblk -rpno NAME,TRAN,RM,FSTYPE | awk '($2=="usb" || $3==1) && $4!="" {print $1; exit}')
+  [ -z "$dev" ] && dev=$(lsblk -rpno NAME,LABEL | awk '$2=="PENDRIVE" {print $1; exit}')
+  diz "ATHENA_COFRE_DISCOS $(lsblk -rpno NAME,TRAN,RM,TYPE,FSTYPE,LABEL | tr '\n' '|')"
   raiz=$(findmnt -no TARGET "$dev" 2>/dev/null | head -1)
   [ -z "$raiz" ] && { udisksctl mount -b "$dev" >/dev/null 2>&1; sleep 2; raiz=$(findmnt -no TARGET "$dev" | head -1); }
   diz "ATHENA_COFRE_AMBIENTE pendrive=$dev raiz=$raiz tpm=$(ls /dev/tpmrm0 2>&1) grupos=$(id -nG) ferramentas=$(command -v cryptsetup tpm2_unseal fido2-token fuser | tr '\n' ' ')"

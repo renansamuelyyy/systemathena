@@ -11,7 +11,9 @@ SER="$OUT/serial.log"
 : > "$SER"
 
 # SOMENTE TESTE: um pendrive (256 MB, FAT32) no USB, para o app Unidades
-if [ ! -f "$V/pendrive.img" ]; then
+# (refeito se ficou sem sistema de arquivos — antes faltava o mkfs.vfat na máquina de testes)
+if [ ! -f "$V/pendrive.img" ] || ! head -c 512 "$V/pendrive.img" | grep -aq FAT32; then
+  rm -f "$V/pendrive.img"
   truncate -s 256M "$V/pendrive.img"
   command -v mkfs.vfat >/dev/null && mkfs.vfat -F 32 -n PENDRIVE "$V/pendrive.img" >/dev/null 2>&1
 fi
