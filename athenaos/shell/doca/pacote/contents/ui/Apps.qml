@@ -76,7 +76,38 @@ Window {
     readonly property int yPontos: height - 145
     readonly property int linhas: Math.max(1, Math.floor((yPontos - 20 - topoGrade + 40) / 162))
     readonly property int porPagina: colunas * linhas
-    readonly property int paginas: Math.max(1, Math.ceil(filtrados.length / porPagina))
+    // páginas: normalmente a lista em sequência. No modo Clássico (sem busca), primeiro os apps com ícone clássico e,
+    // arrastando para o lado, numa parte separada, os que ainda não têm (com o ícone normal deles)
+    property int versaoClassico: 0
+    Connections { target: Plasmoid; function onClassicoMudou() { menuApps.versaoClassico++ } function onPedidoRecarregar() { menuApps.versaoClassico++ } }
+    readonly property bool separar: Plasmoid.classico && !busca.text.trim()
+    readonly property var ordenados: {
+        if (!separar || versaoClassico < 0) return filtrados
+        const c = [], o = []
+        for (const a of filtrados) (Plasmoid.temClassico(a.id) ? c : o).push(a)
+        return c.concat(o)
+    }
+    readonly property int qtdClassicos: {
+        if (!separar || versaoClassico < 0) return ordenados.length
+        let n = 0
+        for (const a of filtrados) if (Plasmoid.temClassico(a.id)) n++
+        return n
+    }
+    // início (na lista "ordenados") de cada página
+    readonly property var inicios: {
+        const r = []
+        const partes = separar && qtdClassicos < ordenados.length ? [[0, qtdClassicos], [qtdClassicos, ordenados.length]] : [[0, ordenados.length]]
+        for (const [de, ate] of partes) {
+            if (de === ate && (r.length || partes.length > 1)) continue
+            for (let i = de; i < Math.max(ate, de + 1); i += porPagina) r.push([i, Math.min(ate, i + porPagina)])
+        }
+        return r
+    }
+    readonly property int paginas: Math.max(1, inicios.length)
+    function paginaDe(i) {
+        for (let p = 0; p < inicios.length; p++) if (i >= inicios[p][0] && i < inicios[p][1]) return p
+        return 0
+    }
 
     function abrir() {
         recarregar()
@@ -130,8 +161,24 @@ Window {
         }
         // clicar fora dos ícones fecha
         MouseArea {
+            id: fundoArea
             anchors.fill: parent
-            onClicked: menuApps.fechar()
+            // arrastar para o lado troca de página (a grade acompanha o dedo/mouse e assenta na página)
+            property real x0: 0
+            property bool arrastando: false
+            onPressed: (m) => { x0 = m.x; arrastando = false }
+            onPositionChanged: (m) => {
+                if (!arrastando && Math.abs(m.x - x0) > 12 && menuApps.paginas > 1) arrastando = true
+                if (arrastando) trilho.arrasto = m.x - x0
+            }
+            onReleased: (m) => {
+                if (!arrastando) return
+                const dx = m.x - x0
+                if (dx < -paginasArea.width * 0.12) menuApps.pagina = Math.min(menuApps.paginas - 1, menuApps.pagina + 1)
+                else if (dx > paginasArea.width * 0.12) menuApps.pagina = Math.max(0, menuApps.pagina - 1)
+                trilho.arrasto = 0
+            }
+            onClicked: if (!arrastando) menuApps.fechar()
             onWheel: (w) => {
                 if (Math.abs(w.angleDelta.y) + Math.abs(w.angleDelta.x) < 60) return
                 const d = (w.angleDelta.y || -w.angleDelta.x) < 0 ? 1 : -1
@@ -176,11 +223,11 @@ Window {
                     font: busca.font
                 }
                 Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
-                Keys.onReturnPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
-                Keys.onEnterPressed: menuApps.iniciar(menuApps.filtrados[Math.max(0, menuApps.selecionado)])
+                Keys.onReturnPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
+                Keys.onEnterPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onPressed: (e) => {
                     e.accepted = false
-                    const n = menuApps.filtrados.length
+                    const n = menuApps.ordenados.length
                     let s = menuApps.selecionado
                     if (e.key === Qt.Key_Right && (!busca.text || busca.cursorPosition === busca.text.length)) s = Math.min(n - 1, s + 1)
                     else if (e.key === Qt.Key_Left && (!busca.text || busca.cursorPosition === 0)) s = Math.max(0, s - 1)
@@ -191,7 +238,7 @@ Window {
                     else return
                     e.accepted = true
                     menuApps.selecionado = s
-                    menuApps.pagina = Math.floor(Math.max(0, s) / menuApps.porPagina)
+                    menuApps.pagina = menuApps.paginaDe(Math.max(0, s))
                 }
             }
         }
@@ -206,15 +253,17 @@ Window {
 
             Row {
                 id: trilho
-                x: -menuApps.pagina * paginasArea.width
-                Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                property real arrasto: 0
+                x: -menuApps.pagina * paginasArea.width + arrasto
+                Behavior on x { enabled: !fundoArea.arrastando; NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                 Repeater {
                     model: menuApps.paginas
                     delegate: Item {
                         id: pag
                         required property int index
                         width: paginasArea.width; height: paginasArea.height
-                        readonly property var itens: menuApps.filtrados.slice(index * menuApps.porPagina, (index + 1) * menuApps.porPagina)
+                        readonly property var faixa: menuApps.inicios[index] || [0, 0]
+                        readonly property var itens: menuApps.ordenados.slice(faixa[0], faixa[1])
                         readonly property int x0: Math.round((width - menuApps.colunas * 150) / 2)
 
                         // ícones (sombra do desenho: drop-shadow 0 8px 14px rgba(0,0,0,.28)), numa camada só
@@ -264,7 +313,7 @@ Window {
                                 id: celula
                                 required property var modelData
                                 required property int index
-                                readonly property int global: pag.index * menuApps.porPagina + index
+                                readonly property int global: pag.faixa[0] + index
                                 x: pag.x0 + (index % menuApps.colunas) * 150 + 15
                                 y: Math.floor(index / menuApps.colunas) * 162 - 8
                                 width: 120; height: 140
@@ -302,7 +351,7 @@ Window {
         }
 
         Text {
-            visible: busca.text && menuApps.filtrados.length === 0
+            visible: busca.text && menuApps.ordenados.length === 0
             anchors.centerIn: parent
             text: "Nenhum app encontrado"
             color: Qt.rgba(1, 1, 1, 0.75)

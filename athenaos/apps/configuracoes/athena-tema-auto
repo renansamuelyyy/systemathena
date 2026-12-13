@@ -1,6 +1,6 @@
 #!/bin/sh
 # Aplica o tema da Athena conforme ~/.config/athenarc [Aparencia]:
-#   Modo = claro | escuro | auto (claro das 7h às 18h)   Icones = vidro | plano   Destaque = #rrggbb
+#   Modo = claro | escuro | auto (claro das 7h às 18h)   Icones = vidro | plano | classico   Destaque = #rrggbb
 # Usado pelas Configurações (na hora) e pelo temporizador athena-tema-auto.timer (só no modo automático).
 ler() { kreadconfig6 --file athenarc --group Aparencia --key "$1" --default "$2"; }
 modo=$(ler Modo claro); estilo=$(ler Icones vidro); destaque=$(ler Destaque "#3478f6"); grafite=$(ler IconesGrafite false)
@@ -11,6 +11,7 @@ fi
 [ "$lado" = escuro ] || lado=claro
 case "$lado-$estilo" in
   claro-plano) icones=AthenaPlano ;; escuro-plano) icones=AthenaPlanoEscuro ;;
+  claro-classico) icones=AthenaClassico ;; escuro-classico) icones=AthenaClassicoEscuro ;;
   escuro-*) icones=AthenaEscuro; [ "$grafite" = true ] && icones=AthenaEscuroGrafite ;; *) icones=Athena ;;
 esac
 cores=AthenaClaro; [ "$lado" = escuro ] && cores=AthenaEscuro
@@ -25,6 +26,8 @@ if [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" != "$icones" 
   for p in /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons /usr/libexec/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons; do
     [ -x "$p" ] && { "$p" "$icones" >/dev/null 2>&1; break; }
   done
+  # a doca e o menu de apps releem quem tem ícone clássico (no Clássico, os outros vão para a parte separada)
+  dbus-send --session --dest=org.athena.Doca /org/athena/Doca org.athena.Doca.RecarregarIcones >/dev/null 2>&1
 fi
 # Terminal: perfil claro/escuro como padrão, e troca também nas abas já abertas (pelo D-Bus de cada Konsole)
 perfil="Athena Claro"; [ "$lado" = escuro ] && perfil="Athena Escuro"

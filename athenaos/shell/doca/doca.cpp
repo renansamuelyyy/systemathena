@@ -28,6 +28,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegion>
+#include <QSet>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
@@ -205,6 +206,9 @@ class Doca : public Plasma::Applet
 {
     Q_OBJECT
     Q_PROPERTY(QStringList padrao READ padrao CONSTANT)
+    // estilo de ícones Clássico (Configurações › Aparência): só os apps com ícone clássico ficam na doca e na
+    // primeira parte do menu de apps; os outros vão para uma parte separada e só aparecem na doca abertos
+    Q_PROPERTY(bool classico READ classico NOTIFY classicoMudou)
 
 public:
     Doca(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -214,12 +218,15 @@ public:
         connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
         connect(dbus, &MotionsDBus::iconesAnimados, this, &Doca::pedidoIconesAnimados);
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::pedidoRecarregar);
+        connect(dbus, &MotionsDBus::recarregar, this, &Doca::lerClassico);
+        lerClassico();
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
             bus.registerService(QStringLiteral("org.athena.Doca"));
     }
 
 Q_SIGNALS:
+    void classicoMudou();
     void pedidoMotion(const QString &app);
     void pedidoIconesAnimados(bool sim);
     void pedidoRecarregar();
@@ -241,6 +248,30 @@ public:
     }
 
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
+
+    bool classico() const { return m_classico; }
+    void lerClassico()
+    {
+        KSharedConfig::Ptr rc = KSharedConfig::openConfig(QStringLiteral("athenarc"));
+        rc->reparseConfiguration();
+        const bool c = rc->group(QStringLiteral("Aparencia")).readEntry("Icones", QString()) == QLatin1String("classico");
+        if (m_nomesClassicos.isEmpty()) {
+            QFile f(QStringLiteral("/usr/share/athena/icones-classicos.txt"));
+            if (f.open(QIODevice::ReadOnly))
+                for (const QByteArray &l : f.readAll().split('\n'))
+                    if (!l.trimmed().isEmpty()) m_nomesClassicos.insert(QString::fromUtf8(l.trimmed()));
+        }
+        if (c != m_classico) { m_classico = c; Q_EMIT classicoMudou(); }
+    }
+    // o app tem ícone clássico? (o ícone do .desktop está na lista; ícone escolhido pela pessoa não conta)
+    Q_INVOKABLE bool temClassico(const QString &appId) const
+    {
+        QString id = appId;
+        if (id.endsWith(QLatin1String(".desktop"))) id.chop(8);
+        const QString arq = arquivoDoApp(id);
+        const QString icone = arq.isEmpty() ? id : KDesktopFile(arq).readIcon();
+        return m_nomesClassicos.contains(icone) || m_nomesClassicos.contains(id);
+    }
     // tema de ícones escuro (Athena Escuro): alguns ícones trocam para a versão de fundo grafite
     // ícone escolhido pela pessoa (arquivo próprio no .desktop): o motion não combina com ele, vai o zoom
     Q_INVOKABLE bool iconeProprio(const QString &id) const
@@ -328,6 +359,10 @@ public:
         KWindowEffects::enableBlurBehind(w, true, r);
         KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.8, r);
     }
+
+private:
+    bool m_classico = false;
+    QSet<QString> m_nomesClassicos;
 };
 
 K_PLUGIN_CLASS(Doca)

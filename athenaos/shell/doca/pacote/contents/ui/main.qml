@@ -66,7 +66,8 @@ PlasmoidItem {
     signal tocarZoom(string appId)
     function pedirMotion(appId) {
         const id = semDesktop(appId)
-        if (!iconesAnimados || Plasmoid.iconeProprio(id)) { tocarZoom(id); return }
+        // os motions são do desenho Vidro: no Clássico, o toque de zoom
+        if (!iconesAnimados || Plasmoid.classico || Plasmoid.iconeProprio(id)) { tocarZoom(id); return }
         // no tema de ícones escuro, os ícones de fundo grafite não têm motion (os quadros são de fundo claro): toque de zoom
         if (Plasmoid.iconesEscuros() && escuros.indexOf(motionDe(id)) >= 0) { tocarZoom(id); return }
         if (!motionDe(id) || emMotion[id] !== undefined) return
@@ -213,6 +214,10 @@ PlasmoidItem {
                         readonly property bool fixo: model.IsLauncher === true || model.HasLauncher === true
                         readonly property string appId: model.AppId || ""
                         readonly property url lancador: model.LauncherUrlWithoutIcon || ""
+                        // modo Clássico: só os apps com ícone clássico ficam fixados à vista; os outros aparecem só abertos
+                        // (a lixeira fica sempre: é um lugar, não um app)
+                        visible: !Plasmoid.classico || aberto || raiz.semDesktop(appId) === "athena-lixeira"
+                                 || (raiz.versaoIcones >= 0 && Plasmoid.temClassico(raiz.semDesktop(appId)))
 
                         // posição do ícone na tela: o KWin anima o minimizar até aqui
                         function publicar() {

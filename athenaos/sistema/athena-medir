@@ -618,6 +618,40 @@ for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
 }
+# ── ícones Clássicos: doca só com os clássicos, menu de apps em duas partes, app sem clássico aberto aparece na doca,
+#    Configurações › Aparência com o cartão Clássico; e continua igual depois de reiniciar a área de trabalho
+teste_classico(){
+  destravar_teste
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  local tema n=2500
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"
+    kwriteconfig6 --file athenarc --group Aparencia --key Icones classico; athena-tema-auto; sleep 6
+    diz "ATHENA_CLASSICO $tema tema=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) lista=$(wc -l < /usr/share/athena/icones-classicos.txt)"
+    foto "180-$tema-classico-doca" 2
+    busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
+    foto "181-$tema-classico-apps-1" 1
+    tecla $n pgdn 2; n=$((n+1))
+    foto "182-$tema-classico-apps-2" 1
+    tecla $n esc 2; n=$((n+1))
+    kcalc >/dev/null 2>&1 & sleep 4
+    foto "183-$tema-classico-doca-calculadora-aberta" 1
+    pkill -x kcalc; sleep 2
+    foto "184-$tema-classico-doca-calculadora-fechada" 1
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  app_abrir athena-configuracoes athena-configuracoes --pagina aparencia
+  sleep 2; foto "185-claro-configuracoes-icones-classico" 1
+  pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+  # persistência: reinicia a área de trabalho; a doca tem que voltar só com os clássicos
+  systemctl --user restart plasma-plasmashell.service; sleep 15
+  destravar_teste
+  diz "ATHENA_CLASSICO_DEPOIS_REINICIAR icones=$(kreadconfig6 --file athenarc --group Aparencia --key Icones) tema=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)"
+  foto "186-claro-classico-doca-depois-de-reiniciar" 2
+  # volta para o Vidro: a doca inteira de volta
+  kwriteconfig6 --file athenarc --group Aparencia --key Icones vidro; athena-tema-auto; sleep 6
+  foto "187-claro-vidro-de-volta" 2
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -628,6 +662,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs 'apps\b' /etc/athena-foco && teste_apps
   grep -qs apps2 /etc/athena-foco && teste_apps2
   grep -qs kde /etc/athena-foco && teste_kde
+  grep -qs classico /etc/athena-foco && teste_classico
   diz "ATHENA_FIM"; exit 0
 fi
 
@@ -944,4 +979,5 @@ teste_windows
 teste_apps
 teste_apps2
 teste_kde
+teste_classico
 diz "ATHENA_FIM"

@@ -143,12 +143,13 @@ Column {
             spacing: 10
             Repeater {
                 model: [{ id: "vidro", rot: "Vidro", sub: "Com profundidade e luz", ic: "/usr/share/athena/configuracoes/estilo-vidro.png" },
-                        { id: "plano", rot: "Plano", sub: "Cores chapadas, sem transparência", ic: "/usr/share/athena/configuracoes/estilo-plano.png" }]
+                        { id: "plano", rot: "Plano", sub: "Cores chapadas, sem transparência", ic: "/usr/share/athena/configuracoes/estilo-plano.png" },
+                        { id: "classico", rot: "Clássico", sub: "Brilho e volume dos anos 2000", ic: "/usr/share/athena/configuracoes/estilo-classico.png" }]
                 delegate: Rectangle {
                     id: est
                     required property var modelData
                     readonly property bool sel: Ajustes.estiloIcones === modelData.id
-                    width: (parent.width - 10) / 2
+                    width: (parent.width - 20) / 3
                     height: 68
                     radius: 12
                     color: "transparent"
@@ -164,7 +165,7 @@ Column {
                     Column {   // linhas do navegador: 13 px e 11,5 px um pouco mais baixas que as do Qt (medido no desenho)
                         anchors { left: ic.right; leftMargin: 12; verticalCenter: parent.verticalCenter; verticalCenterOffset: 2 }
                         Text { text: est.modelData.rot; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
-                        Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2; topPadding: -1 }
+                        Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2; topPadding: -1; width: est.width - 12 - 44 - 12 - 10; wrapMode: Text.WordWrap }
                     }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
                 }

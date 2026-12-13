@@ -27,7 +27,7 @@ Window {
          { id: "som", nome: "Som", icone: "lat-som", cor: "#FF2D55", pagina: "PaginaSom.qml", chaves: "volume alto-falante fone microfone saída entrada" },
          { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", pagina: "PaginaEnergia.qml", kcm: "kcm_powerdevilprofilesconfig", chaves: "bateria suspender economia tela desligar tampa desempenho" },
          { id: "multitarefa", nome: "Multitarefa", icone: "lat-multi", cor: "#5E5CE6", pagina: "PaginaMultitarefa.qml", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
-         { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano" },
+         { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano clássico classico" },
          { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
          { id: "doca", nome: "Doca e área de trabalho", icone: "lat-doca", cor: "#636366", pagina: "PaginaDoca.qml", chaves: "ícones animados motion ícone app trocar foto" }],
         [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },

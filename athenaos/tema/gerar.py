@@ -252,3 +252,34 @@ for app in ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptogr
         d = os.path.join(SHARE, "icons/hicolor", f"{t}x{t}", "apps")
         os.makedirs(d, exist_ok=True)
         img.resize((t, t), Image.LANCZOS).save(os.path.join(d, f"athena-{app}.png"))
+
+# ── estilo Clássico (Configurações › Aparência › Ícones): os ícones clássicos que o Renan escolheu.
+# O tema herda o Vidro: app sem ícone clássico continua com o ícone normal (no modo Clássico ele vai para a parte
+# separada do menu de apps e só aparece na doca enquanto está aberto). A lista de nomes fica em
+# /usr/share/athena/icones-classicos.txt para a doca e o menu de apps saberem quem tem ícone clássico.
+CLASSICOS = {"firefox": TERCEIROS["firefox"], "tor": TERCEIROS["tor"], "videos": MAPA["videos"],
+             "downloads": MAPA["downloads"], "loja": MAPA["loja"]}
+NOVOS_APPS = ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas"]   # os mesmos nos dois estilos
+def tema_classico(nome, rotulo, herda):
+    base = os.path.join(SHARE, "icons", nome)
+    dirs = []
+    for t in TAMANHOS:
+        os.makedirs(os.path.join(base, f"{t}x{t}", "apps"), exist_ok=True)
+        dirs.append((f"{t}x{t}/apps", t))
+    for chave, alvo in CLASSICOS.items():
+        img = Image.open(os.path.join(AQUI, "icones-fonte/classicos", chave + ".png")).convert("RGBA")
+        for t in TAMANHOS:
+            img.resize((t, t), Image.LANCZOS).save(os.path.join(base, f"{t}x{t}", "apps", alvo[0] + ".png"), optimize=True)
+            for extra in alvo[1:]:
+                l = os.path.join(base, f"{t}x{t}", "apps", extra + ".png")
+                if not os.path.lexists(l): os.symlink(alvo[0] + ".png", l)
+    linhas = [f"[Icon Theme]\nName={rotulo}\nComment=Ícones clássicos da Athena OS\nInherits={herda}\nDirectories=" + ",".join(d for d, _ in dirs) + "\n"]
+    for d, t in dirs:
+        linhas.append(f"[{d}]\nSize={t}\nContext=Applications\nType=Fixed\n")
+    open(os.path.join(base, "index.theme"), "w").write("\n".join(linhas))
+tema_classico("AthenaClassico", "Athena (Clássico)", "Athena,breeze,hicolor")
+tema_classico("AthenaClassicoEscuro", "Athena (Clássico, escuro)", "AthenaEscuro,breeze-dark,hicolor")
+nomes = sorted({n for alvo in CLASSICOS.values() for n in alvo} | {"athena-" + a for a in NOVOS_APPS})
+open(os.path.join(SHARE, "athena/icones-classicos.txt"), "w").write("\n".join(nomes) + "\n")
+Image.open(os.path.join(AQUI, "icones-fonte/classicos/loja.png")).convert("RGBA").resize((128, 128), Image.LANCZOS) \
+    .save(os.path.join(SHARE, "athena/configuracoes", "estilo-classico.png"))
