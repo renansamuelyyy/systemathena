@@ -258,7 +258,10 @@ for app in ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptogr
 # separada do menu de apps e só aparece na doca enquanto está aberto). A lista de nomes fica em
 # /usr/share/athena/icones-classicos.txt para a doca e o menu de apps saberem quem tem ícone clássico.
 CLASSICOS = {"firefox": TERCEIROS["firefox"], "tor": TERCEIROS["tor"], "videos": MAPA["videos"],
-             "downloads": MAPA["downloads"], "loja": MAPA["loja"]}
+             "downloads": MAPA["downloads"], "loja": MAPA["loja"], "musica": MAPA["musica"], "fotos": MAPA["fotos"],
+             "calendario": MAPA["calendario"], "calculadora": MAPA["calculadora"], "terminal": MAPA["terminal"],
+             "monitor": MAPA["monitor"], "configuracoes": MAPA["configuracoes"],
+             "lixeira": ["user-trash", "trashcan_empty"], "lixeira-cheia": ["user-trash-full", "trashcan_full"]}
 NOVOS_APPS = ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas"]   # os mesmos nos dois estilos
 def tema_classico(nome, rotulo, herda):
     base = os.path.join(SHARE, "icons", nome)
@@ -279,7 +282,7 @@ def tema_classico(nome, rotulo, herda):
     open(os.path.join(base, "index.theme"), "w").write("\n".join(linhas))
 tema_classico("AthenaClassico", "Athena (Clássico)", "Athena,breeze,hicolor")
 tema_classico("AthenaClassicoEscuro", "Athena (Clássico, escuro)", "AthenaEscuro,breeze-dark,hicolor")
-nomes = sorted({n for alvo in CLASSICOS.values() for n in alvo} | {"athena-" + a for a in NOVOS_APPS})
+nomes = sorted({n for alvo in CLASSICOS.values() for n in alvo} | {"athena-" + a for a in NOVOS_APPS} | {"athena-lixeira"})
 open(os.path.join(SHARE, "athena/icones-classicos.txt"), "w").write("\n".join(nomes) + "\n")
 Image.open(os.path.join(AQUI, "icones-fonte/classicos/loja.png")).convert("RGBA").resize((128, 128), Image.LANCZOS) \
     .save(os.path.join(SHARE, "athena/configuracoes", "estilo-classico.png"))

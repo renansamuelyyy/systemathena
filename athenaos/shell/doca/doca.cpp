@@ -30,6 +30,7 @@
 #include <QQuickWindow>
 #include <QRegion>
 #include <QSet>
+#include <QFileSystemWatcher>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
@@ -72,6 +73,12 @@ QString iconeSolto(const QString &nome)
 
 // Ícone pelo id do app (.desktop → Icon=). Pede no dobro do tamanho e reduz com filtro suave:
 // os 54 px do desenho saem nítidos, sem ampliar o de 48 px.
+static QString pastaDaLixeira() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash/files"); }
+static bool lixeiraCheia()
+{
+    return !QDir(pastaDaLixeira()).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+}
+
 class IconeApp : public QQuickImageProvider
 {
 public:
@@ -86,6 +93,8 @@ public:
             const QString i = KDesktopFile(arq).readIcon();
             if (!i.isEmpty()) nome = i;
         }
+        // lixeira com alguma coisa dentro: o ícone de lixeira cheia (o tema decide o desenho)
+        if (app == QLatin1String("athena-lixeira") && lixeiraCheia()) nome = QStringLiteral("user-trash-full");
         // ícone instalado pela pessoa (ex.: programas do Windows) vem direto do maior PNG dele: nítido no tamanho da Athena
         QIcon icone;
         if (!nome.startsWith(QLatin1Char('/'))) {
@@ -221,6 +230,14 @@ public:
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::pedidoRecarregar);
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::lerClassico);
         lerClassico();
+        // a lixeira troca de ícone sozinha quando enche ou esvazia
+        QDir().mkpath(pastaDaLixeira());
+        m_lixeira.addPath(pastaDaLixeira());
+        m_cheia = lixeiraCheia();
+        connect(&m_lixeira, &QFileSystemWatcher::directoryChanged, this, [this] {
+            const bool c = lixeiraCheia();
+            if (c != m_cheia) { m_cheia = c; Q_EMIT lixeiraMudou(); }
+        });
         // a escolha de estilo nas Configurações vale na hora (sem reiniciar a área de trabalho)
         m_vigia = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
         connect(m_vigia.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) {
@@ -233,6 +250,7 @@ public:
 
 Q_SIGNALS:
     void classicoMudou();
+    void lixeiraMudou();
     void pedidoMotion(const QString &app);
     void pedidoIconesAnimados(bool sim);
     void pedidoRecarregar();
@@ -370,6 +388,8 @@ private:
     bool m_classico = false;
     QSet<QString> m_nomesClassicos;
     KConfigWatcher::Ptr m_vigia;
+    QFileSystemWatcher m_lixeira;
+    bool m_cheia = false;
 };
 
 K_PLUGIN_CLASS(Doca)
