@@ -82,25 +82,8 @@ cmake --build "$SAIDA/estilo-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/estilo-build"
 find "$TEMA_RAIZ" -name "libathena.so" -path "*styles*" | grep -q . || { echo "estilo Athena não instalado"; exit 1; }
 
-# Loja (Discover): o mesmo Discover do Debian, recompilado com uma correção (tema/discover/*.patch): a página Início
-# abre completa já na primeira vez. Só o programa plasma-discover muda; numa atualização do Debian ele volta a ser
-# o original (sem a correção), sem quebrar nada.
-sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
-DEBIAN_FRONTEND=noninteractive apt-get update -q >/dev/null
-DEBIAN_FRONTEND=noninteractive apt-get build-dep -y -q --no-install-recommends plasma-discover >/dev/null
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends dpkg-dev patchelf plasma-discover >/dev/null
-DS="$SAIDA/discover-fonte"; rm -rf "$DS"; mkdir -p "$DS"
-( cd "$DS" && apt-get source -q plasma-discover >/dev/null )
-DD=$(find "$DS" -maxdepth 1 -mindepth 1 -type d | head -1); echo "Loja: fonte $(basename "$DD")"
-for pt in "$AQUI"/tema/discover/*.patch; do patch -d "$DD" -p1 --forward < "$pt"; done
-cmake -S "$DD" -B "$SAIDA/discover-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_LIBDIR=lib/x86_64-linux-gnu > "$SAIDA/discover.log" 2>&1 || { tail -30 "$SAIDA/discover.log"; exit 1; }
-cmake --build "$SAIDA/discover-build" --target plasma-discover -j"$(nproc)" >> "$SAIDA/discover.log" 2>&1 || { tail -40 "$SAIDA/discover.log"; exit 1; }
-NOVO=$(find "$SAIDA/discover-build" -type f -name plasma-discover -perm -u+x | head -1)
-RP=$(readelf -d /usr/bin/plasma-discover | sed -n 's/.*R\(UN\)\?PATH.*\[\(.*\)\]/\2/p' | head -1); echo "Loja: caminho das bibliotecas do original: ${RP:-nenhum}"
-install -D -m 755 "$NOVO" "$TEMA_RAIZ/usr/bin/plasma-discover"
-if [ -n "$RP" ]; then patchelf --set-rpath "$RP" "$TEMA_RAIZ/usr/bin/plasma-discover"; else patchelf --remove-rpath "$TEMA_RAIZ/usr/bin/plasma-discover"; fi
-strip "$TEMA_RAIZ/usr/bin/plasma-discover"
-echo "Loja: plasma-discover corrigido $(stat -c %s "$TEMA_RAIZ/usr/bin/plasma-discover") bytes (original $(stat -c %s /usr/bin/plasma-discover))"
+# Loja (Discover): os apps vêm do Flathub por padrão (com o PackageKit como fonte principal, a página Início
+# não acha nenhum app na primeira abertura e mostra "Não foi possível carregar"; com o Flathub abre completa)
 install -D -m 644 "$AQUI/tema/discover/discoverrc" "$TEMA_RAIZ/etc/xdg/discoverrc"
 marca discover
 
