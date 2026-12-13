@@ -127,8 +127,9 @@ int rodarTesteForte(int argc, char **argv)
     r = esperar(f, QStringLiteral("destrancar"));
     diz("principal_intacto", r.ok && QFile::exists(pasta + QStringLiteral("/segredo.txt")) && !QFile::exists(pasta + QStringLiteral("/escondido.txt")));
 
-    // 6. o vigia tranca quando a chave (pendrive) sai
-    pausa(3000);
+    // 6. o vigia não tranca à toa com a chave no lugar, e tranca quando a chave (pendrive) sai
+    pausa(8000);
+    diz("vigia_quieto_com_chave", montado(nome));
     QProcess fm;
     fm.start(QStringLiteral("findmnt"), {QStringLiteral("-no"), QStringLiteral("SOURCE"), raiz});
     fm.waitForFinished(10000);

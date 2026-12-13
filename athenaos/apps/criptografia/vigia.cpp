@@ -107,6 +107,22 @@ void Vigia::trancar(const Aberto &a, const char *motivo)
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
 }
 
+namespace
+{
+bool pontoMontado(const QString &pasta)
+{
+    QFile f(QStringLiteral("/proc/self/mounts"));
+    if (!f.open(QIODevice::ReadOnly)) return true;   // sem como saber: não tranca por engano
+    QString alvo = QDir::cleanPath(pasta);
+    alvo.replace(QLatin1Char(' '), QStringLiteral("\\040"));
+    for (const QByteArray &l : f.readAll().split('\n')) {
+        const QList<QByteArray> c = l.split(' ');
+        if (c.size() > 1 && QString::fromUtf8(c[1]) == alvo) return true;
+    }
+    return false;
+}
+}
+
 void Vigia::conferir()
 {
     const QList<Aberto> l = abertos();
@@ -122,7 +138,8 @@ void Vigia::conferir()
         if (!a.trancarChave || a.chave.isEmpty()) continue;
         // a chave com que abriu saiu?
         const QString tipo = a.chave.section(QLatin1Char('|'), 0, 0), onde = a.chave.section(QLatin1Char('|'), 1);
-        const bool saiu = tipo == QLatin1String("pendrive") ? !QDir(onde).exists() || QDir(onde).isEmpty() : tipo == QLatin1String("fido") ? !QFile::exists(onde) : false;
+        // pendrive: a pasta dele precisa continuar montada (a chave fica numa pasta escondida, então "pasta vazia" não serve de sinal)
+        const bool saiu = tipo == QLatin1String("pendrive") ? !pontoMontado(onde) : tipo == QLatin1String("fido") ? !QFile::exists(onde) : false;
         if (saiu) trancar(a, "chave retirada");
     }
 }
