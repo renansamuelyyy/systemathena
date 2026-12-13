@@ -595,6 +595,7 @@ for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.
     foto "171b-$tema-loja-todos" 2
     toque $n 544 234 20; n=$((n+1))    # volta ao "Início" (já com tudo carregado)
     foto "171c-$tema-loja-inicio-de-novo" 2
+    diz "ATHENA_LOJA_FONTE $(kreadconfig6 --file discoverrc --group ResourcesModel --key currentApplicationBackend) swcache=$(ls -la /var/cache/swcatalog/cache 2>&1 | tr '\n' ' ' | cut -c1-400)"
     diz "ATHENA_LOJA_CACHE $(find ~/.cache/discover ~/.local/share/discover ~/.cache/flatpak ~/.local/share/flatpak -maxdepth 3 -type f -not -path '*qmlcache*' -not -path '*pipelinecache*' -printf '%p %s %TY-%Tm-%Td_%TH:%TM\n' 2>/dev/null | head -40 | tr '\n' '|' | cut -c1-2500)"
     diz "ATHENA_LOJA_APT dep11=$(ls /var/lib/apt/lists/ 2>/dev/null | grep -c -i dep11) listas=$(ls /var/lib/apt/lists/ 2>/dev/null | wc -l) swcatalog=$(ls /var/lib/swcatalog/yaml /var/cache/swcatalog 2>&1 | tr '\n' ' ' | cut -c1-300)"
     app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
