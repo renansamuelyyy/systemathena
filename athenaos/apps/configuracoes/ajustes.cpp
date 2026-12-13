@@ -211,7 +211,7 @@ void Ajustes::definirIconesGrafite(bool sim)
 
 void Ajustes::definirEstiloIcones(const QString &estilo)
 {
-    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Icones", estilo);
+    athenarc()->group(QStringLiteral("Aparencia")).writeEntry("Icones", estilo, KConfig::Persistent | KConfig::Notify);
     aplicarTema();
     Q_EMIT temaMudou();
 }

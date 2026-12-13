@@ -27,7 +27,7 @@ if [ "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)" != "$icones" 
     [ -x "$p" ] && { "$p" "$icones" >/dev/null 2>&1; break; }
   done
   # a doca e o menu de apps releem quem tem ícone clássico (no Clássico, os outros vão para a parte separada)
-  dbus-send --session --dest=org.athena.Doca /org/athena/Doca org.athena.Doca.RecarregarIcones >/dev/null 2>&1
+  dbus-send --session --type=method_call --dest=org.athena.Doca /org/athena/Doca org.athena.Doca.RecarregarIcones >/dev/null 2>&1
 fi
 # Terminal: perfil claro/escuro como padrão, e troca também nas abas já abertas (pelo D-Bus de cada Konsole)
 perfil="Athena Claro"; [ "$lado" = escuro ] && perfil="Athena Escuro"

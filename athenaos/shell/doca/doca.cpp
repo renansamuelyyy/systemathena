@@ -6,6 +6,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 #include <KConfigGroup>
+#include <KConfigWatcher>
 #include <KDesktopFile>
 #include <KSharedConfig>
 #include <KPluginFactory>
@@ -220,6 +221,11 @@ public:
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::pedidoRecarregar);
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::lerClassico);
         lerClassico();
+        // a escolha de estilo nas Configurações vale na hora (sem reiniciar a área de trabalho)
+        m_vigia = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
+        connect(m_vigia.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) {
+            if (g.name() == QLatin1String("Aparencia")) lerClassico();
+        });
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
             bus.registerService(QStringLiteral("org.athena.Doca"));
@@ -363,6 +369,7 @@ public:
 private:
     bool m_classico = false;
     QSet<QString> m_nomesClassicos;
+    KConfigWatcher::Ptr m_vigia;
 };
 
 K_PLUGIN_CLASS(Doca)
