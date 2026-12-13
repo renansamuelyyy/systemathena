@@ -631,7 +631,7 @@ teste_classico(){
     foto "180-$tema-classico-doca" 2
     destravar_teste; sleep 2
     busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu >/dev/null 2>&1; sleep 3
-    diz "ATHENA_CLASSICO_MENU $tema $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -2 | tr '\n' ' ' | cut -c1-300)"
+    diz "ATHENA_CLASSICO_MENU $tema $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -4 | tr '\n' ' ' | cut -c1-300)"
     foto "181-$tema-classico-apps-1" 1
     tecla $n pgdn 2; n=$((n+1))
     foto "182-$tema-classico-apps-2" 1

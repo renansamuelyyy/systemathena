@@ -95,6 +95,7 @@ PlasmoidItem {
     Connections {
         target: Plasmoid
         function onActivated() {
+            console.warn("athena-apps: ativado", carregaApps.active, carregaApps.status)
             if (!carregaApps.active) carregaApps.active = true      // ao carregar, ele já abre
             else if (carregaApps.item) carregaApps.item.alternar()
         }

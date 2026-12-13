@@ -126,7 +126,7 @@ Window {
         aberto = false
         saida.start()
     }
-    function alternar() { aberto ? fechar() : abrir() }
+    function alternar() { console.warn("athena-apps: alternar", aberto ? "fechar" : "abrir", "visível", visible); aberto ? fechar() : abrir() }
     signal abriu(string id)
     function iniciar(a) {
         if (!a) return
