@@ -19,6 +19,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QThread>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <fcntl.h>
 #include <openssl/crypto.h>
@@ -36,9 +37,13 @@ constexpr quint64 MIB = 1024ull * 1024ull;
 struct Resultado {
     int codigo = -1;
     QByteArray saida;
+    QString falha;   // por que não rodou (não iniciou, passou do tempo, caiu)
+    qint64 ms = 0;
 };
 Resultado rodar(const QString &prog, const QStringList &args, const QByteArray &entrada = {}, int espera = 120000)
 {
+    QElapsedTimer t;
+    t.start();
     QProcess p;
     p.setProcessChannelMode(QProcess::MergedChannels);
     QProcessEnvironment amb;
@@ -46,11 +51,21 @@ Resultado rodar(const QString &prog, const QStringList &args, const QByteArray &
     amb.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
     p.setProcessEnvironment(amb);
     p.start(prog, args);
-    if (!p.waitForStarted(5000)) return {};
+    Resultado r;
+    if (!p.waitForStarted(5000)) { r.falha = QStringLiteral("não iniciou: ") + p.errorString(); r.ms = t.elapsed(); return r; }
     if (!entrada.isEmpty()) p.write(entrada);
     p.closeWriteChannel();
-    if (!p.waitForFinished(espera)) { p.kill(); p.waitForFinished(2000); return {}; }
-    return {p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1, p.readAll()};
+    if (!p.waitForFinished(espera)) {
+        r.falha = QStringLiteral("passou do tempo: ") + p.errorString();
+        p.kill(); p.waitForFinished(2000);
+        r.saida = p.readAll(); r.ms = t.elapsed();
+        return r;
+    }
+    r.saida = p.readAll();
+    r.ms = t.elapsed();
+    if (p.exitStatus() == QProcess::NormalExit) r.codigo = p.exitCode();
+    else r.falha = QStringLiteral("caiu: ") + p.errorString();
+    return r;
 }
 
 bool nomeValido(const QString &n)
@@ -252,7 +267,7 @@ private:
                 desfazer();
                 const QString detalhe = QString::fromUtf8(mk.saida).simplified().right(300);
                 qWarning("athena-cofre: mkfs falhou (%d): %s", mk.codigo, qPrintable(detalhe));
-                return QStringLiteral("erro: mkfs (%1) %2").arg(mk.codigo).arg(detalhe);
+                return QStringLiteral("erro: mkfs (%1, %2 ms, %3) %4").arg(mk.codigo).arg(mk.ms).arg(mk.falha, detalhe);
             }
             // formatar só prepara: fecha de novo (quem chamou abre em seguida, se quiser)
             desfazer();
