@@ -18,9 +18,22 @@ fi
 # SOMENTE TESTE: chip de segurança (TPM 2.0) virtual, para o cofre forte
 TPM_ARGS=()
 if command -v swtpm >/dev/null; then
-  mkdir -p "$V/tpm"
-  swtpm socket --tpmstate dir="$V/tpm" --ctrl type=unixio,path=/tmp/athena-swtpm.sock --tpm2 --daemon 2>>"$OUT/qemu.log" \
-    && TPM_ARGS=(-chardev socket,id=chrtpm,path=/tmp/athena-swtpm.sock -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0)
+  # estado em /tmp (o AppArmor do swtpm no Ubuntu só deixa gravar em lugares conhecidos), chip "fabricado" antes
+  TPM_DIR=/tmp/athena-tpm; TPM_SOCK=/tmp/athena-swtpm.sock
+  rm -rf "$TPM_DIR" "$TPM_SOCK"; mkdir -p "$TPM_DIR"
+  if command -v swtpm_setup >/dev/null; then
+    swtpm_setup --tpm2 --tpmstate "$TPM_DIR" --overwrite >>"$OUT/qemu.log" 2>&1 || true
+  fi
+  swtpm socket --tpmstate dir="$TPM_DIR" --ctrl type=unixio,path="$TPM_SOCK" --tpm2 \
+    --log file="$OUT/swtpm.log",level=5 --daemon 2>>"$OUT/qemu.log"
+  for _ in $(seq 20); do [ -S "$TPM_SOCK" ] && break; sleep 0.25; done
+  # confere se o chip responde antes de entregar à máquina; se não, a máquina sobe sem chip (o teste diz isso)
+  if [ -S "$TPM_SOCK" ] && swtpm_ioctl --unix "$TPM_SOCK" -i >>"$OUT/qemu.log" 2>&1; then
+    TPM_ARGS=(-chardev socket,id=chrtpm,path="$TPM_SOCK" -tpmdev emulator,id=tpm0,chardev=chrtpm -device tpm-tis,tpmdev=tpm0)
+    echo "TPM virtual pronto" >>"$OUT/qemu.log"
+  else
+    echo "TPM virtual não respondeu; seguindo sem chip" >>"$OUT/qemu.log"; tail -20 "$OUT/swtpm.log" >>"$OUT/qemu.log" 2>/dev/null
+  fi
 fi
 qemu-system-x86_64 "${TPM_ARGS[@]}" \
   -enable-kvm -cpu host -smp 4 -m 4096 -machine q35 \
