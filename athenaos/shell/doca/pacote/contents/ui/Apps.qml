@@ -126,6 +126,13 @@ Window {
         aberto = false
         saida.start()
     }
+    // Esc fecha de qualquer lugar da janela (não só com o foco na busca)
+    Shortcut {
+        sequences: ["Escape"]
+        context: Qt.WindowShortcut
+        enabled: menuApps.aberto
+        onActivated: { console.warn("athena-apps: esc (janela)"); busca.text ? busca.text = "" : menuApps.fechar() }
+    }
     function alternar() { console.warn("athena-apps: alternar", aberto ? "fechar" : "abrir", "visível", visible); aberto ? fechar() : abrir() }
     signal abriu(string id)
     function iniciar(a) {

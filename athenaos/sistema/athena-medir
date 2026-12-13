@@ -636,6 +636,7 @@ teste_classico(){
     tecla $n pgdn 2; n=$((n+1))
     foto "182-$tema-classico-apps-2" 1
     tecla $n esc 2; n=$((n+1))
+    tecla $n escape 2; n=$((n+1))
     diz "ATHENA_CLASSICO_ESC $tema $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-apps' | tail -5 | tr '\n' ' ' | cut -c1-500)"
     kcalc >/dev/null 2>&1 & sleep 4
     foto "183-$tema-classico-doca-calculadora-aberta" 1
