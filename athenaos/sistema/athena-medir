@@ -970,7 +970,11 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   diz "ATHENA_TC camera2 $(lsmod | grep -c '^uvcvideo')"
   # print (F11 / Print): pela tecla Print do teclado
   diz "ATHENA_TC print_atalho $(grep -A1 'athena-print' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
+  diz "ATHENA_TC componentes $(busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel allComponents 2>&1 | cut -c1-900)"
   diz "ATHENA_TECLA $((n+3)) sysrq 200"; sleep 3; foto "349-print" 2
+  diz "ATHENA_TC prints_pela_tecla $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
+  athena-print > /tmp/print.log 2>&1; sleep 0.5; foto "349b-print-direto" 2
+  diz "ATHENA_TC print_direto $(tail -c 600 /tmp/print.log | tr '\n' '|')"
   diz "ATHENA_TC prints $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
   # escuro
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
@@ -1000,7 +1004,7 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   # ── bloqueio sem senha (Athena ao vivo): bloqueia pelo sistema e entra com Enter ──
   echo athena | sudo -S passwd -d athena >/dev/null 2>&1
   sudo mkdir -p /etc/athena; echo "Athena ao vivo (pendrive)" | sudo tee /etc/athena/ao-vivo >/dev/null
-  loginctl lock-session; sleep 5
+  diz "ATHENA_TECLA $((n+8)) meta_l-l 300"; sleep 5
   diz "ATHENA_TC bloqueada $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
   foto "353-bloqueio-ao-vivo" 2
   tecla $((n+6)) ret 3; foto "354-bloqueio-enter-1" 2

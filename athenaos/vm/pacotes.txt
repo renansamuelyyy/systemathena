@@ -24,4 +24,4 @@ ca-certificates
 # memória comprimida (não é serviço rodando)
 systemd-zram-generator
 # teclas: pactl (nome da saída de som no aviso) e wl-copy (copiar o print)
-pulseaudio-utils wl-clipboard
+pulseaudio-utils wl-clipboard pkexec
