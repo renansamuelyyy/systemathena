@@ -1,0 +1,31 @@
+name: Athena OS · conferir a ligação com o Hugging Face
+on:
+  push:
+    paths: [".github/workflows/hf-verificar.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir a chave e criar o repositório privado da ISO
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -e
+          if [ -z "$HF_TOKEN" ]; then echo "ATHENA_HF sem_segredo (HF_TOKEN não encontrado)"; exit 1; fi
+          pip install -q huggingface_hub
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          eu = api.whoami()
+          usuario = eu["name"]
+          papel = (eu.get("auth") or {}).get("accessToken", {}).get("role", "?")
+          print("ATHENA_HF usuario", usuario, "permissao", papel)
+          url = api.create_repo(f"{usuario}/athenaos-iso", repo_type="model", private=True, exist_ok=True)
+          info = api.repo_info(f"{usuario}/athenaos-iso")
+          print("ATHENA_HF repositorio", info.id, "privado" if info.private else "PUBLICO")
+          PY
