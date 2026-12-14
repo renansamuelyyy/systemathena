@@ -965,11 +965,13 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   # câmera (F10): sem câmera na máquina virtual, mas o driver entra e sai
   diz "ATHENA_TC camera_diag $(ls /lib/modules/$(uname -r)/kernel/drivers/media/usb/uvc/ 2>&1 | tr '\n' ' ') $(pkexec /usr/libexec/athena/athena-camera-driver ligar 2>&1 | head -3 | tr '\n' ' ') rc=$? lsmod=$(lsmod | grep -c '^uvcvideo')"
   athena-camera; sleep 0.5; foto "347-camera-1" 1
-  diz "ATHENA_TC camera1 $(lsmod | grep -c '^uvcvideo')"
+  diz "ATHENA_TC camera1 $(lsmod | grep -c '^uvcvideo')"; sleep 1; foto "347b-camera-1" 1
   athena-camera; sleep 0.5; foto "348-camera-2" 1
   diz "ATHENA_TC camera2 $(lsmod | grep -c '^uvcvideo')"
   # print (F11 / Print): pela tecla Print do teclado
   diz "ATHENA_TC print_atalho $(grep -A1 'athena-print' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
+  busctl --user call org.kde.kglobalaccel /component/athena_print_desktop org.kde.kglobalaccel.Component invokeShortcut s _launch >/dev/null 2>&1; sleep 3
+  diz "ATHENA_TC prints_pelo_atalho $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
   diz "ATHENA_TC componentes $(busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel allComponents 2>&1 | cut -c1-900)"
   diz "ATHENA_TECLA $((n+3)) sysrq 200"; sleep 3; foto "349-print" 2
   diz "ATHENA_TC prints_pela_tecla $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
@@ -996,17 +998,11 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   diz "ATHENA_TC depois_tecla atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
   busctl --user call org.kde.kglobalaccel "/component/KDE_Keyboard_Layout_Switcher" org.kde.kglobalaccel.Component invokeShortcut s "Switch to Next Keyboard Layout" >/dev/null 2>&1; sleep 2
   diz "ATHENA_TC depois_invocar atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
-  diz "ATHENA_TECLA $((n+5)) meta_l-l 300"; sleep 4; foto "352-meta-l" 1
-  diz "ATHENA_TC meta_l_bloqueou $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
-  loginctl unlock-session; sleep 3
-  # Meta+Espaço de novo, agora que o atalho vai na conta
-  diz "ATHENA_TC atalho_na_conta $(grep -A1 'Layout Switcher' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
-  # ── bloqueio sem senha (Athena ao vivo): bloqueia pelo sistema e entra com Enter ──
+  # ── bloqueio sem senha (Athena ao vivo): conta sem senha, Meta+L bloqueia, Enter entra ──
   echo athena | sudo -S passwd -d athena >/dev/null 2>&1
   sudo mkdir -p /etc/athena; echo "Athena ao vivo (pendrive)" | sudo tee /etc/athena/ao-vivo >/dev/null
-  diz "ATHENA_TECLA $((n+8)) meta_l-l 300"; sleep 5
+  diz "ATHENA_TECLA $((n+5)) meta_l-l 300"; sleep 5; foto "353-bloqueio-ao-vivo" 2
   diz "ATHENA_TC bloqueada $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
-  foto "353-bloqueio-ao-vivo" 2
   tecla $((n+6)) ret 3; foto "354-bloqueio-enter-1" 2
   diz "ATHENA_TC depois_enter1 $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
   tecla $((n+7)) ret 4; foto "355-bloqueio-enter-2" 2
