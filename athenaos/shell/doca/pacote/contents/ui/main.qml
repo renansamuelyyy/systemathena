@@ -514,7 +514,7 @@ PlasmoidItem {
                     if (pronto) recorte.grabToImage((r) => { parada.source = r.url; mini.ligado = false }, Qt.size(janela.miniL2 * 2, janela.miniA2 * 2))
                     else ligado = false
                 }
-                Timer { id: pulso; interval: 900 }
+                Timer { id: pulso; interval: 1500 }
                 onProntoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " pronto=" + pronto + " uuid=" + uuid)
                 onLigadoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " uuid=" + uuid)
                 Component.onCompleted: Qt.callLater(() => pulso.start())
@@ -577,7 +577,8 @@ PlasmoidItem {
                             height: mini.geo.height * recorte.esc
                             anchors.centerIn: parent
                             nodeId: pedido.nodeId
-                            visible: mini.pronto
+                            // visível assim que o KWin abre o fluxo (o primeiro quadro só chega com ele visível)
+                            visible: nodeId > 0
                             TaskManager.ScreencastingRequest {
                                 id: pedido
                                 uuid: mini.ligado ? mini.uuid : ""

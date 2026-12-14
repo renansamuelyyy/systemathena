@@ -191,7 +191,9 @@ private:
                                : tipo == QLatin1String("hd")     ? QStringLiteral("HD externo")
                                : tipo == QLatin1String("ssd")    ? QStringLiteral("SSD externo") : QStringLiteral("Pendrive");
             QString nome = marca.isEmpty() ? base : base + QLatin1Char(' ') + marca;
-            if (marca.isEmpty() && !rotulo.value(it.key()).isEmpty()) nome = base + QStringLiteral(" “") + rotulo.value(it.key()) + QStringLiteral("”");
+            const QString rot = rotulo.value(it.key()).trimmed();
+            if (marca.isEmpty() && !rot.isEmpty() && rot.compare(base, Qt::CaseInsensitive) != 0)
+                nome = base + QStringLiteral(" “") + rot + QStringLiteral("”");
             QString sub = tamanho(tam);
             const QString mp = ponto.value(it.key());
             struct statvfs s;

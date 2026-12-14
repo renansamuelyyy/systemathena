@@ -33,6 +33,7 @@ Window {
     }
     onVisibleChanged: if (!visible) fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
+    Shortcut { sequences: [StandardKey.Cancel]; onActivated: painel.close() }
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
 
     Rectangle {

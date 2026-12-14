@@ -815,12 +815,12 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
     diz "ATHENA_BARRA $tema $l"
     diz "ATHENA_BARRA $tema topo $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: topo do papel' | tail -1)"
     temp=$(echo "$l" | grep -o 'temp=[0-9-]*' | cut -d= -f2); ejetar=$(echo "$l" | grep -o 'ejetar=[0-9-]*' | cut -d= -f2); teclado=$(echo "$l" | grep -o 'teclado=[0-9-]*' | cut -d= -f2)
-    [ "${temp:--1}" -gt 0 ] && { toque $n "$temp" 15 2; foto "301-$tema-painel-temperatura" 1; tecla $((n+1)) esc 1; }
-    [ "${ejetar:--1}" -gt 0 ] && { toque $((n+2)) "$ejetar" 15 2; foto "302-$tema-painel-ejetar" 1; tecla $((n+3)) esc 1; }
-    [ "${teclado:--1}" -gt 0 ] && { toque $((n+4)) "$teclado" 15 2; foto "303-$tema-painel-teclado" 1; tecla $((n+5)) esc 1; }
+    [ "${temp:--1}" -gt 0 ] && { toque $n "$temp" 15 4; foto "301-$tema-painel-temperatura" 1; tecla $((n+1)) esc 2; }
+    [ "${ejetar:--1}" -gt 0 ] && { toque $((n+2)) "$ejetar" 15 4; foto "302-$tema-painel-ejetar" 1; tecla $((n+3)) esc 2; }
+    [ "${teclado:--1}" -gt 0 ] && { toque $((n+4)) "$teclado" 15 4; foto "303-$tema-painel-teclado" 1; tecla $((n+5)) esc 2; }
     diz "ATHENA_BARRA $tema paineis $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel' | tail -3 | tr '\n' '|')"
     # mostrar a área de trabalho (as janelas descem para a doca) e passar o mouse na primeira miniatura
-    busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Show Desktop" >/dev/null 2>&1; sleep 3
+    busctl --user call org.kde.KWin /KWin org.kde.KWin showDesktop b true >/dev/null 2>&1; sleep 4
     foto "304-$tema-area-doca" 1
     mini=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca: miniaturas' | tail -1)
     diz "ATHENA_BARRA $tema $mini"
@@ -830,7 +830,7 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
       move $((n+6)) "$cx" "$cy" 3; foto "305-$tema-doca-miniatura-mouse" 1
       move $((n+7)) 960 500 1
     fi
-    busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Show Desktop" >/dev/null 2>&1; sleep 2
+    busctl --user call org.kde.KWin /KWin org.kde.KWin showDesktop b false >/dev/null 2>&1; sleep 2
     n=$((n+10))
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4

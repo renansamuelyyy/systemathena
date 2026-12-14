@@ -53,6 +53,12 @@ Window {
     }
     onVisibleChanged: if (!visible) fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
+    // Esc fecha; o painel de ejetar fecha sozinho quando não sobra nada conectado
+    Shortcut { sequences: [StandardKey.Cancel]; onActivated: painel.close() }
+    Connections {
+        target: painel.remov
+        function onMudou() { if (painel.visible && painel.tipo === "ejetar" && painel.remov.lista.length === 0) painel.close() }
+    }
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
     function abrirApp(cmd) { close(); rodar.connectSource(cmd) }
 
