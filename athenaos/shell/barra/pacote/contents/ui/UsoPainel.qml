@@ -11,6 +11,10 @@ Window {
     flags: Qt.Popup | Qt.FramelessWindowHint
     property bool esc: false
     property real fechadaEm: 0
+    // tamanhos fracionados do desenho (px): o Qt só aceita pixel inteiro, então vão em pontos, medindo a fonte de verdade
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
     readonly property int mE: 40
     readonly property int mT: 6
     readonly property int mB: 60
@@ -61,7 +65,7 @@ Window {
                     Column {
                         x: 48; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                         Text { text: modelData.app; color: painel.tx; font { family: "Inter"; pixelSize: 13; weight: 600 } }
-                        Text { text: (modelData.tipo === "camera" ? "Câmera" : "Microfone") + " · desde " + modelData.desde; color: painel.tx2; font { family: "Inter"; pixelSize: 11.5 } }
+                        Text { text: (modelData.tipo === "camera" ? "Câmera" : "Microfone") + " · desde " + modelData.desde; color: painel.tx2; font { family: "Inter"; pointSize: 11.5 * painel.kPt } }
                     }
                     Rectangle {
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }

@@ -152,9 +152,9 @@ PlasmoidItem {
         color: "transparent"
         flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
 
-        // zoom da doca (pedido do Renan): tudo dela 15% maior, junto — ícones, espaços, cantos, sombra, pontinho e nome.
-        // As medidas abaixo são as do desenho × zoom, arredondadas para pixels inteiros (nítido a 100%).
-        readonly property real zoom: 1.15
+        // zoom da doca: as medidas do desenho aprovado ("Barra e doca") × zoom, arredondadas para pixels inteiros.
+        // No desenho anterior o Renan pediu 15% a mais; o desenho novo já foi aprovado no tamanho dele (zoom 1).
+        readonly property real zoom: 1.0
         readonly property int ic: Math.round(52 * zoom)          // ícone: 52 → 60
         readonly property int vao: Math.round(15 * zoom)         // entre os itens: 15 → 17
         readonly property int padV: Math.round(12 * zoom)        // em cima e embaixo dos ícones: 12 → 14
@@ -515,6 +515,8 @@ PlasmoidItem {
                     else ligado = false
                 }
                 Timer { id: pulso; interval: 900 }
+                onProntoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " pronto=" + pronto + " uuid=" + uuid)
+                onLigadoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " uuid=" + uuid)
                 Component.onCompleted: Qt.callLater(() => pulso.start())
                 readonly property bool ativa: model.IsActive === true
                 onAtivaChanged: if (!ativa) pulso.restart()
@@ -550,7 +552,7 @@ PlasmoidItem {
                         Image {
                             anchors.centerIn: parent
                             width: Math.round(parent.height * 0.55); height: width
-                            source: "image://athena-app/" + (mini.model.AppId || "")
+                            source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId)
                             sourceSize: Qt.size(width * 2, height * 2)
                             visible: parada.status !== Image.Ready && !mini.pronto
                         }
@@ -599,7 +601,7 @@ PlasmoidItem {
                     width: janela.selo; height: janela.selo
                     x: parent.width - width + Math.round(5 * janela.zoom)
                     y: parent.height - height + Math.round(5 * janela.zoom)
-                    source: "image://athena-app/" + (mini.model.AppId || "")
+                    source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId)
                     sourceSize: Qt.size(width * 2, height * 2)
                     smooth: true
                     layer.enabled: true

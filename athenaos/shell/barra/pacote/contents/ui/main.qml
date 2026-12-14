@@ -17,6 +17,10 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
 
     readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
+    // tamanhos fracionados do desenho (px): o Qt só aceita pixel inteiro, então vão em pontos, medindo a fonte de verdade
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
     // no tema claro, papel de parede escuro atrás da barra: texto e ícones brancos
     readonly property bool claroNaBarra: esc || Plasmoid.topoEscuro
     readonly property color tx: esc ? "#F2F4F8" : (Plasmoid.topoEscuro ? "#FFFFFF" : "#1C1F26")
@@ -319,7 +323,7 @@ PlasmoidItem {
                             height: itemTemp.dois ? 8.5 : implicitHeight
                             text: itemTemp.cpu + "°"
                             color: itemTemp.cor(itemTemp.cpu)
-                            font { family: "Inter"; pixelSize: itemTemp.dois ? 8.5 : 11; weight: 600; features: { "tnum": 1 } }
+                            font { family: "Inter"; pointSize: (itemTemp.dois ? 8.5 : 11) * raiz.kPt; weight: 600; features: { "tnum": 1 } }
                             verticalAlignment: Text.AlignVCenter
                             renderType: Text.QtRendering
                         }
@@ -329,7 +333,7 @@ PlasmoidItem {
                             text: itemTemp.gpu + "°"
                             color: itemTemp.cor(itemTemp.gpu)
                             opacity: itemTemp.dois && itemTemp.gpu < 85 ? 0.75 : 1
-                            font { family: "Inter"; pixelSize: itemTemp.dois ? 8.5 : 11; weight: 600; features: { "tnum": 1 } }
+                            font { family: "Inter"; pointSize: (itemTemp.dois ? 8.5 : 11) * raiz.kPt; weight: 600; features: { "tnum": 1 } }
                             verticalAlignment: Text.AlignVCenter
                             renderType: Text.QtRendering
                         }
@@ -426,7 +430,7 @@ PlasmoidItem {
                             anchors.centerIn: parent
                             text: raiz.tecl ? raiz.tecl.sigla : ""
                             color: raiz.claroNaBarra ? "#2A2C35" : "#E9E8EE"
-                            font { family: "Inter"; pixelSize: 7.5; weight: 750; letterSpacing: 0.1 }
+                            font { family: "Inter"; pointSize: 7.5 * raiz.kPt; weight: 750; letterSpacing: 0.1 }
                             renderType: Text.QtRendering
                         }
                     }

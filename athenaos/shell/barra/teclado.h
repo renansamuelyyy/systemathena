@@ -7,6 +7,8 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusServiceWatcher>
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QObject>
 #include <QVariant>
 
@@ -74,6 +76,10 @@ private Q_SLOTS:
             if (rl.type() == QDBusMessage::ReplyMessage && !rl.arguments().isEmpty()) {
                 const uint atual = ra.type() == QDBusMessage::ReplyMessage && !ra.arguments().isEmpty() ? ra.arguments().first().toUInt() : 0;
                 const QDBusArgument arg = rl.arguments().first().value<QDBusArgument>();
+                // a variante (ex.: "intl") não vem na resposta: está no kxkbrc, na mesma ordem
+                KSharedConfig::Ptr kx = KSharedConfig::openConfig(QStringLiteral("kxkbrc"));
+                kx->reparseConfiguration();
+                const QStringList variantes = kx->group(QStringLiteral("Layout")).readEntry("VariantList", QString()).split(QLatin1Char(','));
                 arg.beginArray();
                 int i = 0;
                 while (!arg.atEnd()) {
@@ -82,6 +88,7 @@ private Q_SLOTS:
                     arg >> curto >> variante >> nome;
                     arg.endStructure();
                     const QString s = curto.left(2).toUpper();
+                    if (variante.isEmpty()) variante = variantes.value(i).trimmed();
                     lista << QVariantMap{{QStringLiteral("sigla"), s}, {QStringLiteral("nome"), nomeDe(curto, variante, nome)},
                                          {QStringLiteral("atual"), uint(i) == atual}};
                     if (uint(i) == atual) sigla = s;

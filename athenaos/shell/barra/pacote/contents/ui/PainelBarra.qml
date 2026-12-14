@@ -14,6 +14,10 @@ Window {
     property bool esc: false
     property string tipo: ""            // "temp" | "ejetar" | "teclado"
     property real fechadaEm: 0
+    // tamanhos fracionados do desenho (px): o Qt só aceita pixel inteiro, então vão em pontos, medindo a fonte de verdade
+    FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
+    FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
+    readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
     readonly property int mE: 40         // espaço da sombra (0 16px 40px)
     readonly property int mT: 6
     readonly property int mB: 60
@@ -139,7 +143,7 @@ Window {
                     Text {
                         anchors { left: tNome.right; leftMargin: 8; baseline: tNome.baseline; right: tGraus.left; rightMargin: 8 }
                         text: modelData.sub; color: painel.tx2; elide: Text.ElideRight
-                        font { family: "Inter"; pixelSize: 11.5 }
+                        font { family: "Inter"; pointSize: 11.5 * painel.kPt }
                     }
                     Text {
                         id: tGraus
@@ -167,7 +171,7 @@ Window {
                     : maior >= 85 ? "Esquentando. Acima de 95 °C o número fica vermelho."
                     : "Tudo tranquilo. Acima de 85 °C o número fica laranja; acima de 95 °C, vermelho."
                 color: painel.tx2
-                font { family: "Inter"; pixelSize: 11.5 }
+                font { family: "Inter"; pointSize: 11.5 * painel.kPt }
             }
             Separador {}
             Link { texto: "Abrir o Gráfico…"; cor: painel.azul; onClicado: painel.abrirApp("athena-grafico") }
@@ -203,7 +207,7 @@ Window {
                         x: 48; anchors.verticalCenter: parent.verticalCenter; spacing: 1
                         width: parent.width - 48 - 48
                         Text { width: parent.width; elide: Text.ElideRight; text: modelData.nome; color: painel.tx; font { family: "Inter"; pixelSize: 13; weight: 600 } }
-                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.sub; color: painel.tx2; font { family: "Inter"; pixelSize: 11.5 } }
+                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.sub; color: painel.tx2; font { family: "Inter"; pointSize: 11.5 * painel.kPt } }
                     }
                     Rectangle {
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
@@ -226,7 +230,7 @@ Window {
                 width: parent.width; wrapMode: Text.WordWrap
                 text: painel.remov ? painel.remov.erro : ""
                 color: "#FF3B30"
-                font { family: "Inter"; pixelSize: 11.5 }
+                font { family: "Inter"; pointSize: 11.5 * painel.kPt }
             }
             Separador {}
             Link { texto: "Ejetar todos"; visible: !!painel.remov && painel.remov.lista.length > 1; height: visible ? 31 : 0; onClicado: painel.remov.ejetarTodos() }
@@ -257,7 +261,7 @@ Window {
                         x: 35; anchors.verticalCenter: parent.verticalCenter
                         width: 24; height: 17; radius: 4
                         color: "transparent"; border { width: 1.3; color: painel.tx }
-                        Text { anchors.centerIn: parent; text: modelData.sigla; color: painel.tx; font { family: "Inter"; pixelSize: 8.5; weight: 750 } }
+                        Text { anchors.centerIn: parent; text: modelData.sigla; color: painel.tx; font { family: "Inter"; pointSize: 8.5 * painel.kPt; weight: 750 } }
                     }
                     Text {
                         anchors { left: sig.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
@@ -270,7 +274,7 @@ Window {
             Text {
                 leftPadding: 10; topPadding: 6; bottomPadding: 2
                 text: "Trocar rápido: Meta + Espaço"; color: painel.tx2
-                font { family: "Inter"; pixelSize: 11.5 }
+                font { family: "Inter"; pointSize: 11.5 * painel.kPt }
             }
             Separador {}
             Link { texto: "Configurações do teclado…"; cor: painel.azul; onClicado: painel.abrirApp("athena-configuracoes --pagina teclado") }

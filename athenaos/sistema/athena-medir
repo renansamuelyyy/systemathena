@@ -856,7 +856,8 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
     foto "307-claro-depois-de-ejetar" 1
     diz "ATHENA_BARRA ejetou $(lsblk -o NAME,TRAN,SIZE -n 2>/dev/null | tr '\n' ';') itens=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1)"
   fi
-  diz "ATHENA_BARRA erros_qml $(journalctl --user -b -o cat 2>/dev/null | grep -a -iE '(barra|doca)/contents/ui/.*(error|TypeError|ReferenceError|not defined|Cannot)' | sort -u | head -12 | tr '\n' '|' | cut -c1-1800)"
+  diz "ATHENA_BARRA erros_qml $(journalctl --user -b -o cat 2>/dev/null | grep -a -E 'org\.athena\.(barra|doca)/contents' | sort -u | head -15 | tr '\n' '|' | cut -c1-2500)"
+  diz "ATHENA_BARRA miniaturas_log $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca: miniatura ' | tail -12 | tr '\n' '|' | cut -c1-2000)"
   systemctl --user unset-environment ATHENA_HWMON
 }
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
