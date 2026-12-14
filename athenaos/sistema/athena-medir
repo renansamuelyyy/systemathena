@@ -889,6 +889,62 @@ teste_papeis(){ # papéis de parede em 8K (os originais do Renan): o pacote, a i
   pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
   plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaPoste >/dev/null 2>&1; sleep 3
 }
+teste_ajustes(){ # o que o Renan achou no PC: Meta+Espaço, tela de bloqueio sem senha, modo Clássico na doca, Loja
+  destravar_teste
+  local n=950
+  # ── 1. Meta + Espaço (com dois layouts, como no PC) ──
+  kwriteconfig6 --file kxkbrc --group Layout --key LayoutList br,us
+  kwriteconfig6 --file kxkbrc --group Layout --key VariantList ,intl
+  dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig; sleep 3
+  diz "ATHENA_AJ atalhos_meta_espaco $(grep -h -i -B1 'Meta+Space' /etc/xdg/kglobalshortcutsrc ~/.config/kglobalshortcutsrc 2>/dev/null | tr '\n' '|' | cut -c1-900)"
+  diz "ATHENA_AJ layout_antes $(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+  local antes; antes=$(date +%s)
+  diz "ATHENA_GRAVAR_INICIO meta-espaco"; sleep 1.5
+  tecla $n meta_l-spc 3
+  diz "ATHENA_GRAVAR_FIM meta-espaco"; sleep 1
+  foto "330-depois-meta-espaco" 1
+  diz "ATHENA_AJ layout_depois $(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+  diz "ATHENA_AJ registro_meta_espaco $(journalctl --user -b -o cat --since "@$antes" 2>/dev/null | grep -aiE 'shortcut|atalho|kglobalaccel|krunner|lock|bloque|launcher|apps|overview' | head -25 | tr '\n' '|' | cut -c1-2500)"
+  # ── 2. tela de bloqueio com a conta sem senha (como na Athena ao vivo) ──
+  echo athena | sudo -S passwd -d athena >/dev/null 2>&1
+  sudo mkdir -p /etc/athena; echo "Athena ao vivo (pendrive)" | sudo tee /etc/athena/ao-vivo >/dev/null
+  diz "ATHENA_AJ senha_vazia $(sudo -n passwd -S athena 2>&1 | awk '{print $2}') nullok=$(grep -c nullok /etc/pam.d/common-auth)"
+  tecla $((n+1)) meta_l-l 5
+  foto "331-bloqueio-ao-vivo" 2
+  tecla $((n+2)) ret 4
+  foto "332-bloqueio-depois-enter" 2
+  diz "ATHENA_AJ bloqueada_depois_enter $(busctl --user get-property org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Active 2>&1; busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  # se ainda estiver bloqueada, mais um Enter (a primeira tecla só mostra o campo)
+  tecla $((n+3)) ret 4
+  foto "333-bloqueio-segundo-enter" 2
+  diz "ATHENA_AJ bloqueada_final $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  echo 'athena:athena' | sudo chpasswd; sudo rm -f /etc/athena/ao-vivo
+  destravar_teste
+  # ── 3. modo Clássico: a doca só com os apps de ícone clássico ──
+  diz "ATHENA_AJ lista_classicos $(wc -l < /usr/share/athena/icones-classicos.txt 2>&1) $(head -c 600 /usr/share/athena/icones-classicos.txt | tr '\n' ' ')"
+  kwriteconfig6 --file athenarc --group Aparencia --key Icones classico
+  busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1; sleep 5
+  foto "334-doca-classico" 2
+  diz "ATHENA_AJ tema_icones $(kreadconfig6 --file kdeglobals --group Icons --key Theme)"
+  diz "ATHENA_AJ doca_classico_log $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca' | tail -8 | tr '\n' '|' | cut -c1-1500)"
+  app_abrir athena-configuracoes athena-configuracoes --pagina aparencia; sleep 4; foto "335-config-aparencia-classico" 2
+  pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+  kwriteconfig6 --file athenarc --group Aparencia --key Icones vidro
+  busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1; sleep 3
+  # ── 4. Loja: com internet e sem internet ──
+  local p
+  plasma-discover > /tmp/loja1.log 2>&1 & p=$!; sleep 25
+  foto "336-loja-com-internet" 2
+  diz "ATHENA_AJ loja_com_internet viva=$(kill -0 $p 2>/dev/null && echo sim || echo NAO) $(tail -c 1500 /tmp/loja1.log | tr '\n' '|')"
+  kill $p 2>/dev/null; sleep 2
+  nmcli networking off 2>/dev/null || echo athena | sudo -S nmcli networking off; sleep 3
+  plasma-discover > /tmp/loja2.log 2>&1 & p=$!; sleep 25
+  foto "337-loja-sem-internet" 2
+  diz "ATHENA_AJ loja_sem_internet viva=$(kill -0 $p 2>/dev/null && echo sim || echo NAO) $(tail -c 1800 /tmp/loja2.log | tr '\n' '|')"
+  kill $p 2>/dev/null
+  nmcli networking on 2>/dev/null || echo athena | sudo -S nmcli networking on; sleep 3
+  diz "ATHENA_AJ wifi_pacotes $(dpkg-query -W -f '${Package}=${Status} ' wpasupplicant iw wireless-regdb 2>&1)"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -904,6 +960,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs seguranca /etc/athena-foco && teste_seguranca
   grep -qs barra /etc/athena-foco && teste_barra_doca
   grep -qs papeis /etc/athena-foco && teste_papeis
+  grep -qs ajustes /etc/athena-foco && teste_ajustes
   diz "ATHENA_FIM"; exit 0
 fi
 

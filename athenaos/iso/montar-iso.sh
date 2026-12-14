@@ -31,6 +31,8 @@ grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste
 # Sem senha: o desbloqueio da tela e o "sudo" aceitam só Enter (o PAM do Debian permite senha vazia).
 # Nenhuma senha fica escrita na ISO.
 chroot "$R" passwd -d athena >/dev/null
+# a tela de bloqueio sabe que é a Athena ao vivo: mostra "aperte Enter" e aceita entrar sem senha
+mkdir -p "$R/etc/athena"; echo "Athena ao vivo (pendrive)" > "$R/etc/athena/ao-vivo"
 mkdir -p "$R/etc/systemd/system/getty@tty1.service.d"
 cat > "$R/etc/systemd/system/getty@tty1.service.d/athena-ao-vivo.conf" <<'X'
 [Service]
@@ -59,7 +61,7 @@ chroot "$R" apt-get update -q
 PC_REAL="live-boot live-boot-initramfs-tools
   firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-realtek firmware-iwlwifi
   firmware-atheros firmware-brcm80211 firmware-intel-sound firmware-sof-signed firmware-mediatek
-  amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers"
+  amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver i965-va-driver"
 INSTALAR=""
 for p in $PC_REAL; do
   if chroot "$R" apt-cache show "$p" >/dev/null 2>&1; then INSTALAR="$INSTALAR $p"; else echo "AVISO: pacote ausente no Debian: $p"; fi

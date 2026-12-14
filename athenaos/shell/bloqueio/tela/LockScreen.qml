@@ -30,6 +30,8 @@ Item {
     readonly property string fotoEscolhida: typeof kscreenlocker_userImage !== "undefined" && kscreenlocker_userImage
                                             && Sessao.existe(String(kscreenlocker_userImage).replace(/^file:\/\//, ""))
                                             ? String(kscreenlocker_userImage) : ""
+    // Athena ao vivo (pendrive): a conta não tem senha, Enter já entra
+    readonly property bool aoVivo: Sessao.existe("/etc/athena/ao-vivo")
     readonly property string fotoConta: Sessao.existe(Sessao.pastaDados + "/foto-conta.png") ? Sessao.pastaDados + "/foto-conta.png" : ""
     readonly property string foto: fotoEscolhida || fotoConta
 
@@ -190,7 +192,7 @@ Item {
                     y: 2
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.erro || "Digite a senha"
+                    text: root.erro || (root.aoVivo ? "Athena ao vivo · aperte Enter para entrar" : "Digite a senha")
                     color: "white"
                     font { family: "Inter"; pixelSize: 12; weight: 600 }
                 }
@@ -289,7 +291,9 @@ Item {
         Keys.onPressed: (ev) => { root.digitando = true; ociosa.restart(); ev.accepted = false }
     }
     function entrar() {
-        if (typeof authenticator === "undefined" || senha.text.length === 0) return
+        if (typeof authenticator === "undefined") return
+        // sem senha digitada só vale na Athena ao vivo (conta sem senha); no PC instalado, Enter vazio não faz nada
+        if (senha.text.length === 0 && !root.aoVivo) return
         authenticator.respond(senha.text)
     }
     Timer {
