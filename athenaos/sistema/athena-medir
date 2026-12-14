@@ -699,15 +699,15 @@ PY
   diz "ATHENA_SEG apag_cap_vdb $($A Capacidades s /dev/vdb 2>&1 | cut -c1-900)"
   nv=$(ls /dev/nvme*n1 2>/dev/null | head -1)
   diz "ATHENA_SEG apag_cap_nvme $nv $($A Capacidades s "${nv:-/dev/nvme0n1}" 2>&1 | cut -c1-900)"
-  diz "ATHENA_SEG apag_sistema $($A Comecar sbbs /dev/vda sobrescrever true athena 2>&1)"
-  diz "ATHENA_SEG apag_senha_errada $($A Comecar sbbs /dev/vdb sobrescrever true errada 2>&1)"
-  diz "ATHENA_SEG apag_comecar $($A Comecar sbbs /dev/vdb sobrescrever true athena 2>&1)"
+  diz "ATHENA_SEG apag_sistema $($A Comecar ssbs /dev/vda sobrescrever true athena 2>&1)"
+  diz "ATHENA_SEG apag_senha_errada $($A Comecar ssbs /dev/vdb sobrescrever true errada 2>&1)"
+  diz "ATHENA_SEG apag_comecar $($A Comecar ssbs /dev/vdb sobrescrever true athena 2>&1)"
   for _ in $(seq 120); do $A Trabalhando 2>/dev/null | grep -q true || break; sleep 1; done
   diz "ATHENA_SEG apag_relatorio $($A UltimoRelatorio 2>&1 | cut -c1-1200)"
   if [ -n "$nv" ]; then
     local m; m=$($A Capacidades s "$nv" 2>/dev/null | grep -o 'nvme-[a-z-]*' | head -1)
     if [ -n "$m" ]; then
-      diz "ATHENA_SEG apag_nvme_comecar $m $($A Comecar sbbs "$nv" "$m" true athena 2>&1)"
+      diz "ATHENA_SEG apag_nvme_comecar $m $($A Comecar ssbs "$nv" "$m" true athena 2>&1)"
       for _ in $(seq 120); do $A Trabalhando 2>/dev/null | grep -q true || break; sleep 1; done
       diz "ATHENA_SEG apag_nvme_relatorio $($A UltimoRelatorio 2>&1 | cut -c1-1200)"
     fi
@@ -733,9 +733,10 @@ PY
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
   # microfone em uso: o ponto laranja aparece na barra
   (command -v pw-record >/dev/null && timeout 12 pw-record /dev/null) >/dev/null 2>&1 &
+  local gravando=$!
   sleep 5; foto "220-claro-barra-microfone" 1
   diz "ATHENA_SEG uso $(cat ~/.local/share/athena/uso-camera-microfone.json 2>/dev/null)"
-  wait
+  wait "$gravando" 2>/dev/null
   diz "ATHENA_SEG apag_sistema_log $(journalctl -b --no-pager -o cat 2>/dev/null | grep -a -i 'apagamento' | tail -5 | tr '\n' '|' | cut -c1-800)"
 }
 teste_cofre(){

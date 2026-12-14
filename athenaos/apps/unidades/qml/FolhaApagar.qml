@@ -283,7 +283,7 @@ Item {
                     Row {
                         spacing: 8
                         Text { text: f.porcento + "%"; font { family: Tema.fonte; pixelSize: 30; weight: 700 } color: Tema.tx }
-                        Texto { anchors.baseline: parent.children[0].baseline; tamanho: 13; cor: Tema.tx2
+                        Texto { anchors.bottom: parent.bottom; anchors.bottomMargin: 7; tamanho: 13; cor: Tema.tx2
                             text: f.etapa === "liberar" ? "O PC dorme alguns segundos para liberar o disco"
                                 : f.etapa === "conferir" ? "Conferindo o disco inteiro" : f.etapa === "preparar" ? "Preparando"
                                 : ((f.cap.metodos || []).find(m => m.id === f.metodo) || { nome: "" }).nome.replace(/^[^·]*· /, "") + " · " + f.tempoRestante() }
