@@ -33,6 +33,11 @@ grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste
 chroot "$R" passwd -d athena >/dev/null
 # a tela de bloqueio sabe que é a Athena ao vivo: mostra "aperte Enter" e aceita entrar sem senha
 mkdir -p "$R/etc/athena"; echo "Athena ao vivo (pendrive)" > "$R/etc/athena/ao-vivo"
+# ao vivo a conta não tem senha: a tela não bloqueia sozinha (por tempo parado nem ao acordar). Se bloquear (Meta+L),
+# a tela de bloqueio entra com Enter (LockScreen.qml confere /etc/athena/ao-vivo)
+mkdir -p "$R/home/athena/.config"
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$R/home/athena/.config/kscreenlockerrc"
+chroot "$R" chown -R athena:athena /home/athena/.config
 mkdir -p "$R/etc/systemd/system/getty@tty1.service.d"
 cat > "$R/etc/systemd/system/getty@tty1.service.d/athena-ao-vivo.conf" <<'X'
 [Service]
