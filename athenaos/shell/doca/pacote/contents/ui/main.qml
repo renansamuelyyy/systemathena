@@ -505,7 +505,7 @@ PlasmoidItem {
                 }
 
                 // ao vivo ↔ imagem parada
-                readonly property bool querVivo: ehJanela && (raiz.sobreDoca || pulso.running)
+                readonly property bool querVivo: ehJanela && model.IsMinimized !== true && (raiz.sobreDoca || pulso.running)
                 property bool ligado: false
                 readonly property bool pronto: fonte.nodeId > 0 && (fonte.ready === undefined || fonte.ready)
                 onQuerVivoChanged: {
@@ -519,7 +519,7 @@ PlasmoidItem {
                 onLigadoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " uuid=" + uuid)
                 Component.onCompleted: Qt.callLater(() => pulso.start())
                 readonly property bool ativa: model.IsActive === true
-                onAtivaChanged: if (!ativa) pulso.restart()
+                onAtivaChanged: if (!ativa && model.IsMinimized !== true) pulso.restart()
 
                 // sombra (0 2px 6px rgba(0,0,0,.18))
                 Rectangle {
@@ -571,17 +571,28 @@ PlasmoidItem {
                         clip: true
                         // "cover": a janela preenche a miniatura e o que sobra é cortado no centro
                         readonly property real esc: Math.max(width / Math.max(1, mini.geo.width), height / Math.max(1, mini.geo.height))
-                        PipeWire.PipeWireSourceItem {
-                            id: fonte
-                            width: mini.geo.width * recorte.esc
-                            height: mini.geo.height * recorte.esc
+                        // a janela (1000 px ou mais) vira uma miniatura de ~70 px: desenhada 6× maior numa camada com
+                        // mipmap e reduzida, para sair lisa (reduzir direto 15× deixa só pontinhos do texto)
+                        readonly property int k: 6
+                        Item {
+                            id: grande
+                            width: Math.round(mini.geo.width * recorte.esc * recorte.k)
+                            height: Math.round(mini.geo.height * recorte.esc * recorte.k)
                             anchors.centerIn: parent
-                            nodeId: pedido.nodeId
-                            // visível assim que o KWin abre o fluxo (o primeiro quadro só chega com ele visível)
-                            visible: nodeId > 0
-                            TaskManager.ScreencastingRequest {
-                                id: pedido
-                                uuid: mini.ligado ? mini.uuid : ""
+                            scale: 1 / recorte.k
+                            layer.enabled: fonte.visible
+                            layer.mipmap: true
+                            layer.smooth: true
+                            PipeWire.PipeWireSourceItem {
+                                id: fonte
+                                anchors.fill: parent
+                                nodeId: pedido.nodeId
+                                // visível assim que o KWin abre o fluxo (o primeiro quadro só chega com ele visível)
+                                visible: nodeId > 0
+                                TaskManager.ScreencastingRequest {
+                                    id: pedido
+                                    uuid: mini.ligado ? mini.uuid : ""
+                                }
                             }
                         }
                     }

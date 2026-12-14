@@ -780,6 +780,11 @@ teste_cofre(){
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
 }
+kwin_js(){ # roda um trecho de script do KWin (ex.: minimizar todas as janelas)
+  local f=/tmp/kwin-$RANDOM.js; printf '%s\n' "$1" > "$f"
+  busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$f" "athena$RANDOM" >/dev/null 2>&1
+  busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting start >/dev/null 2>&1
+}
 teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, teclado, vidro, miniaturas das janelas, lixeira
   destravar_teste
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
@@ -820,7 +825,7 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
     [ "${teclado:--1}" -gt 0 ] && { toque $((n+4)) "$teclado" 15 4; foto "303-$tema-painel-teclado" 1; tecla $((n+5)) esc 2; }
     diz "ATHENA_BARRA $tema paineis $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel' | tail -3 | tr '\n' '|')"
     # mostrar a área de trabalho (as janelas descem para a doca) e passar o mouse na primeira miniatura
-    busctl --user call org.kde.KWin /KWin org.kde.KWin showDesktop b true >/dev/null 2>&1; sleep 4
+    kwin_js "workspace.windowList().forEach(function (w) { if (w.normalWindow) w.minimized = true; });"; sleep 4
     foto "304-$tema-area-doca" 1
     mini=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca: miniaturas' | tail -1)
     diz "ATHENA_BARRA $tema $mini"
@@ -830,14 +835,15 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
       move $((n+6)) "$cx" "$cy" 3; foto "305-$tema-doca-miniatura-mouse" 1
       move $((n+7)) 960 500 1
     fi
-    busctl --user call org.kde.KWin /KWin org.kde.KWin showDesktop b false >/dev/null 2>&1; sleep 2
+    kwin_js "workspace.windowList().forEach(function (w) { if (w.normalWindow) w.minimized = false; });"; sleep 3
     n=$((n+10))
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
   # trocar o layout pelo painel da barra: o selo vira US
   l=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1); teclado=$(echo "$l" | grep -o 'teclado=[0-9-]*' | cut -d= -f2)
   if [ "${teclado:--1}" -gt 0 ]; then
-    toque 930 "$teclado" 15 2
+    tecla 929 esc 2
+    toque 930 "$teclado" 15 4
     local p; p=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel teclado' | tail -1 | grep -o 'caixa=[0-9]*,[0-9]*' | cut -d= -f2)
     # segunda linha do painel (US): caixa + 10 de margem + cabeçalho 25 + 31 da primeira + meia linha
     [ -n "$p" ] && toque 931 $(( ${p%,*} + 120 )) $(( ${p#*,} + 10 + 25 + 2 + 31 + 2 + 15 )) 2
