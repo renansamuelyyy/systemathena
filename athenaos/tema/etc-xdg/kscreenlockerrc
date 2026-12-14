@@ -2,5 +2,5 @@
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/AthenaFloresta/
-PreviewImage=file:///usr/share/wallpapers/AthenaFloresta/
+Image=file:///usr/share/wallpapers/AthenaPoste/
+PreviewImage=file:///usr/share/wallpapers/AthenaPoste/

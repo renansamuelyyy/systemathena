@@ -29,7 +29,16 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#include "removiveis.h"
+#include "teclado.h"
+#include "temperatura.h"
 #include "uso.h"
+#include <Plasma/Containment>
+#include <Plasma/Corona>
+#include <QDir>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QUrl>
 
 class Barra : public Plasma::Applet
 {
@@ -41,6 +50,12 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(int folgaMenu MEMBER m_folga NOTIFY folgaMenuChanged)
     // câmera e microfone em uso (o ponto verde e o laranja ao lado do Wi-Fi)
     Q_PROPERTY(QObject *uso READ uso CONSTANT)
+    // temperatura (processador e placa de vídeo), aparelhos para ejetar e layout do teclado
+    Q_PROPERTY(QObject *temperatura READ temperatura CONSTANT)
+    Q_PROPERTY(QObject *removiveis READ removiveis CONSTANT)
+    Q_PROPERTY(QObject *teclado READ teclado CONSTANT)
+    // o papel de parede é escuro atrás da barra: no tema claro, texto e ícones ficam brancos (como no macOS)
+    Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
 
 public:
     Barra(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -49,12 +64,22 @@ public:
         // avisa os apps que existe menu global (eles escondem a barra de menus da própria janela)
         registrar(true);
         m_uso = new UsoCameraMic(this);
+        m_temp = new Temperatura(this);
+        m_remov = new Removiveis(this);
+        m_tecl = new Teclado(this);
+        // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
+        QTimer::singleShot(0, this, &Barra::ligarAoPapel);
+        QTimer::singleShot(3000, this, &Barra::ligarAoPapel);   // as áreas de trabalho podem chegar depois da barra
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
     }
     ~Barra() override = default;
 
     int currentIndex() const { return m_atual; }
     QObject *uso() const { return m_uso; }
+    QObject *temperatura() const { return m_temp; }
+    QObject *removiveis() const { return m_remov; }
+    QObject *teclado() const { return m_tecl; }
+    bool topoEscuro() const { return m_topoEscuro; }
 
     Q_INVOKABLE void trigger(QQuickItem *ctx, int idx)
     {
@@ -161,6 +186,7 @@ Q_SIGNALS:
     void buttonGridChanged();
     void folgaMenuChanged();
     void requestActivateIndex(int index);
+    void topoMudou();
 
 protected:
     bool eventFilter(QObject *obj, QEvent *ev) override
@@ -191,6 +217,85 @@ protected:
     }
 
 private:
+    void ligarAoPapel()
+    {
+        if (!containment() || !containment()->corona()) return;
+        Plasma::Corona *c = containment()->corona();
+        if (m_corona != c) {
+            m_corona = c;
+            connect(c, &Plasma::Corona::configSynced, this, &Barra::medirTopo, Qt::UniqueConnection);
+            const auto conts = c->containments();
+            for (Plasma::Containment *k : conts)
+                connect(k, &Plasma::Containment::wallpaperPluginChanged, this, &Barra::medirTopo, Qt::UniqueConnection);
+        }
+        medirTopo();
+    }
+    // imagem (versão clara) do papel de parede da tela da barra
+    QString papelClaro() const
+    {
+        QString img;
+        if (containment() && containment()->corona()) {
+            const int tela = containment()->screen();
+            const auto conts = containment()->corona()->containments();
+            for (Plasma::Containment *c : conts) {
+                if (c->containmentType() != Plasma::Containment::Desktop || (tela >= 0 && c->screen() != tela)) continue;
+                const KConfigGroup g = c->config().group(QStringLiteral("Wallpaper")).group(c->wallpaperPlugin()).group(QStringLiteral("General"));
+                img = c->wallpaperPlugin() == QLatin1String("org.athena.vivo") ? g.readEntry("Pacote", QStringLiteral("/usr/share/wallpapers/AthenaHorizonte"))
+                                                                               : g.readEntry("Image", QString());
+                if (!img.isEmpty()) break;
+            }
+        }
+        if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
+        if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaPoste/");
+        if (QFileInfo(img).isDir()) {
+            const auto lista = QDir(img + QStringLiteral("/contents/images")).entryInfoList(QDir::Files, QDir::Size);
+            return lista.isEmpty() ? QString() : lista.first().absoluteFilePath();
+        }
+        return img;
+    }
+    // claridade média da faixa de 30 px do topo, com o papel "preenchendo" a tela (cortado no centro, como o Plasma faz)
+    void medirTopo()
+    {
+        const QString arq = papelClaro();
+        QImageReader r(arq);
+        const QSize org = r.size();
+        bool escuro = m_topoEscuro;
+        if (org.isValid() && !org.isEmpty()) {
+            QSizeF tela(1920, 1080);
+            if (containment() && containment()->corona() && containment()->screen() >= 0) {
+                const QRect g = containment()->corona()->screenGeometry(containment()->screen());
+                if (g.isValid()) tela = g.size();
+            }
+            // lê pequeno (o decodificador de JPEG já reduz ao abrir): 480 px de largura bastam para a média
+            const double k = qMin(1.0, 480.0 / org.width());
+            r.setScaledSize((QSizeF(org) * k).toSize());
+            const QImage img = r.read().convertToFormat(QImage::Format_RGB32);
+            if (!img.isNull()) {
+                const double esc = qMax(tela.width() / img.width(), tela.height() / img.height());
+                const double visH = tela.height() / esc, visW = tela.width() / esc;
+                const double y0 = (img.height() - visH) / 2, x0 = (img.width() - visW) / 2;
+                const int y1 = qBound(1, qRound(y0 + 30 / esc), img.height());
+                double soma = 0; int n = 0;
+                for (int y = qMax(0, qRound(y0)); y < y1; ++y) {
+                    const QRgb *l = reinterpret_cast<const QRgb *>(img.constScanLine(y));
+                    for (int x = qMax(0, qRound(x0)); x < qMin(img.width(), qRound(x0 + visW)); ++x) {
+                        soma += 0.2126 * qRed(l[x]) + 0.7152 * qGreen(l[x]) + 0.0722 * qBlue(l[x]);
+                        ++n;
+                    }
+                }
+                // a faixa clareia 8% (rgba(255,255,255,.08)); texto preto só se o fundo ficar claro de verdade
+                if (n > 0) {
+                    const double media = (soma / n) * 0.92 + 255 * 0.08;
+                    escuro = media < 150;
+                    qWarning() << "athena-barra: topo do papel" << arq << "claridade" << qRound(media) << (escuro ? "escuro" : "claro");
+                }
+            }
+        }
+        if (escuro != m_topoEscuro) {
+            m_topoEscuro = escuro;
+            Q_EMIT topoMudou();
+        }
+    }
     void fechou() { definirAtual(-1); }
     void definirAtual(int i)
     {
@@ -214,6 +319,11 @@ private:
     int m_atual = -1;
     int m_folga = 4;
     UsoCameraMic *m_uso = nullptr;
+    Temperatura *m_temp = nullptr;
+    Removiveis *m_remov = nullptr;
+    Teclado *m_tecl = nullptr;
+    QPointer<Plasma::Corona> m_corona;
+    bool m_topoEscuro = false;
 };
 
 K_PLUGIN_CLASS(Barra)

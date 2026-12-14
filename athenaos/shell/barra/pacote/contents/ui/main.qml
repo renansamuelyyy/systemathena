@@ -8,7 +8,8 @@ import org.kde.plasma.private.appmenu as AppMenuPrivate
 import org.kde.taskmanager as TaskManager
 import org.kde.kirigami as Kirigami
 
-// Barra do topo (desenho: 30 px, padding 0 16 px, 20 px entre os itens, Inter 13 px peso 500)
+// Barra do topo (desenho "Athena OS · Barra e doca": 30 px, vidro fino sobre o papel de parede, 17 px entre os itens
+// da direita, Inter 13 px peso 500). O texto acompanha o papel de parede: branco sobre fundo escuro, como no macOS.
 PlasmoidItem {
     id: raiz
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -16,8 +17,9 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
 
     readonly property bool esc: Kirigami.Theme.textColor.hslLightness > 0.5
-    readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color furo: esc ? "#1A1D26" : "#E9E8EE"
+    // no tema claro, papel de parede escuro atrás da barra: texto e ícones brancos
+    readonly property bool claroNaBarra: esc || Plasmoid.topoEscuro
+    readonly property color tx: esc ? "#F2F4F8" : (Plasmoid.topoEscuro ? "#FFFFFF" : "#1C1F26")
 
     TaskManager.TasksModel {
         id: tarefas
@@ -54,8 +56,12 @@ PlasmoidItem {
         interval: 60000 - (new Date().getSeconds() * 1000 + new Date().getMilliseconds()) + 20
         onTriggered: { raiz.agora = new Date(); interval = 60000 - (raiz.agora.getSeconds() * 1000 + raiz.agora.getMilliseconds()) + 20; start() }
     }
-    readonly property var dias: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
-    readonly property var meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+    // "Seg. 14 de dez. 00:38"
+    readonly property var dias: ["Dom.", "Seg.", "Ter.", "Qua.", "Qui.", "Sex.", "Sáb."]
+    readonly property var meses: ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
+    readonly property var temp: Plasmoid.temperatura
+    readonly property var remov: Plasmoid.removiveis
+    readonly property var tecl: Plasmoid.teclado
 
     readonly property color acento: "#3478F6"   // acento do desenho (vai virar opção nas Configurações)
 
@@ -110,6 +116,30 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Central não carregou")
         }
 
+        // Temperatura, Conectados e Teclado: uma janela só, carregada na primeira vez
+        Loader {
+            id: carregaPainel
+            active: false
+            source: "PainelBarra.qml"
+            property string pedido: ""
+            property real centro: 0
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.esc = Qt.binding(() => raiz.esc)
+                item.abrir(pedido, centro)
+            }
+        }
+        function alternarPainel(qual, alvo) {
+            const centro = alvo.mapToItem(null, alvo.width / 2, 0).x
+            if (!carregaPainel.active) { carregaPainel.pedido = qual; carregaPainel.centro = centro; carregaPainel.active = true; return }
+            const p = carregaPainel.item
+            if (!p) return
+            if (p.visible && p.tipo === qual) { p.close(); return }
+            if (!p.visible && p.tipo === qual && Date.now() - p.fechadaEm < 300) return   // o clique que fechou
+            p.abrir(qual, centro)
+        }
+        readonly property string painelAberto: carregaPainel.item && carregaPainel.item.visible ? carregaPainel.item.tipo : ""
+
         Item {
             id: faixa
             x: -cheio.origem.x
@@ -117,9 +147,10 @@ PlasmoidItem {
             width: cheio.larguraJanela
             height: 30
 
+            // vidro fino: o papel de parede aparece quase inteiro, desfocado (o KWin desfoca atrás do painel)
             Rectangle {
                 anchors.fill: parent
-                color: raiz.esc ? Qt.rgba(14 / 255, 16 / 255, 24 / 255, 0.28) : Qt.rgba(1, 1, 1, 0.22)
+                color: raiz.esc ? Qt.rgba(16 / 255, 18 / 255, 24 / 255, 0.42) : Qt.rgba(1, 1, 1, 0.08)
             }
 
             // ── esquerda: marca, app, menus ──
@@ -222,12 +253,20 @@ PlasmoidItem {
                 }
             }
 
-            // ── direita: bateria, rede, busca, central, relógio ──
+            // ── direita: bateria, temperatura, câmera/microfone, Wi-Fi, busca, ejetar, teclado, central, data e hora ──
             Row {
                 id: direita
                 x: Math.round(parent.width - 16 - width)
                 height: 30
-                spacing: 20
+                spacing: 17
+                // posição de cada item no registro (o teste clica neles)
+                function anotar() {
+                    const c = (it) => it.visible ? Math.round(it.mapToItem(null, it.width / 2, 0).x) : -1
+                    console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado)
+                                + " topoEscuro=" + Plasmoid.topoEscuro)
+                }
+                onWidthChanged: Qt.callLater(anotar)
+                onXChanged: Qt.callLater(anotar)
 
                 // ícones do desenho (viewBox 24, encaixados como o SVG faz: escala uniforme e centralizado)
                 Item {
@@ -247,6 +286,56 @@ PlasmoidItem {
                             startX: 22.2; startY: 10.2; PathLine { x: 22.2; y: 13.8 } }
                     }
                 }
+                // temperatura: processador em cima, placa de vídeo embaixo (some se a máquina não tem sensor)
+                Item {
+                    id: itemTemp
+                    readonly property int cpu: raiz.temp ? raiz.temp.cpu : -1
+                    readonly property int gpu: raiz.temp ? raiz.temp.gpu : -1
+                    readonly property bool dois: cpu >= 0 && gpu >= 0
+                    function cor(g) { return g >= 95 ? "#FF453A" : g >= 85 ? "#FF9F0A" : raiz.tx }
+                    visible: cpu >= 0 || gpu >= 0
+                    width: termo.width + 2 + numeros.width; height: 30
+                    Accessible.name: "Temperatura: processador " + cpu + " graus" + (gpu >= 0 ? ", placa de vídeo " + gpu + " graus" : "")
+                    Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "temp" }
+                    Shape {
+                        id: termo
+                        width: 15; height: 15
+                        anchors.verticalCenter: parent.verticalCenter
+                        preferredRendererType: Shape.CurveRenderer
+                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
+                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.5; fillColor: "transparent"
+                            PathSvg { path: "M10.3 4.8a1.7 1.7 0 0 1 3.4 0v9.4a3.6 3.6 0 1 1-3.4 0z" } }
+                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
+                            PathAngleArc { centerX: 12; centerY: 17.2; radiusX: 1.9; radiusY: 1.9; startAngle: 0; sweepAngle: 360 } }
+                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.5; capStyle: ShapePath.RoundCap; fillColor: "transparent"
+                            startX: 12; startY: 9.5; PathLine { x: 12; y: 16.5 } }
+                    }
+                    Column {
+                        id: numeros
+                        x: termo.width + 2 - 4      // o desenho junta os números ao termômetro (margin-left -2 com gap 4)
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text {
+                            visible: itemTemp.cpu >= 0
+                            height: itemTemp.dois ? 8.5 : implicitHeight
+                            text: itemTemp.cpu + "°"
+                            color: itemTemp.cor(itemTemp.cpu)
+                            font { family: "Inter"; pixelSize: itemTemp.dois ? 8.5 : 11; weight: 600; features: { "tnum": 1 } }
+                            verticalAlignment: Text.AlignVCenter
+                            renderType: Text.QtRendering
+                        }
+                        Text {
+                            visible: itemTemp.gpu >= 0
+                            height: itemTemp.dois ? 8.5 : implicitHeight
+                            text: itemTemp.gpu + "°"
+                            color: itemTemp.cor(itemTemp.gpu)
+                            opacity: itemTemp.dois && itemTemp.gpu < 85 ? 0.75 : 1
+                            font { family: "Inter"; pixelSize: itemTemp.dois ? 8.5 : 11; weight: 600; features: { "tnum": 1 } }
+                            verticalAlignment: Text.AlignVCenter
+                            renderType: Text.QtRendering
+                        }
+                    }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: cheio.alternarPainel("temp", itemTemp) }
+                }
                 // câmera (verde) e microfone (laranja) em uso
                 Rectangle {
                     id: pontosUso
@@ -254,7 +343,7 @@ PlasmoidItem {
                     visible: !!uso && uso.ligado && (uso.camera || uso.microfone)
                     width: pontosLinha.implicitWidth + 16; height: 22; radius: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Qt.rgba(1, 1, 1, raiz.esc ? 0.12 : 0.22)
+                    color: Qt.rgba(1, 1, 1, raiz.claroNaBarra ? 0.12 : 0.22)
                     Accessible.name: "Câmera ou microfone em uso"
                     Row {
                         id: pontosLinha
@@ -274,37 +363,77 @@ PlasmoidItem {
                     }
                 }
                 Item {
-                    width: 16; height: 16
+                    width: 15; height: 15
                     anchors.verticalCenter: parent.verticalCenter
                     Accessible.name: "Wi-Fi"
                     Shape {
                         width: 24; height: 24
                         preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 16 / 24; yScale: 16 / 24 }
+                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
                         ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
                             PathSvg { path: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z" } }
                     }
                 }
                 Item {
-                    width: 15; height: 15
+                    width: 14; height: 14
                     anchors.verticalCenter: parent.verticalCenter
                     Accessible.name: "Buscar"
                     Shape {
                         width: 24; height: 24
                         preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 2; fillColor: "transparent"
-                            PathAngleArc { centerX: 10.5; centerY: 10.5; radiusX: 6.5; radiusY: 6.5; startAngle: 0; sweepAngle: 360 } }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 2.2; capStyle: ShapePath.RoundCap; fillColor: "transparent"
-                            startX: 15.5; startY: 15.5; PathLine { x: 20.5; y: 20.5 } }
+                        transform: Scale { xScale: 14 / 24; yScale: 14 / 24 }
+                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.8; fillColor: "transparent"
+                            PathAngleArc { centerX: 10.5; centerY: 10.5; radiusX: 6.3; radiusY: 6.3; startAngle: 0; sweepAngle: 360 } }
+                        ShapePath { strokeColor: raiz.tx; strokeWidth: 2; capStyle: ShapePath.RoundCap; fillColor: "transparent"
+                            startX: 15.3; startY: 15.3; PathLine { x: 20; y: 20 } }
                     }
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -7
                         onClicked: rodar.connectSource("busctl --user call org.kde.krunner /App org.kde.krunner.App display")
                     }
                 }
+                // ejetar: só com pendrive, HD ou cartão conectado
                 Item {
-                    width: 16; height: 16
+                    id: itemEjetar
+                    visible: !!raiz.remov && raiz.remov.lista.length > 0
+                    width: 14; height: 30
+                    Accessible.name: "Ejetar"
+                    Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "ejetar" }
+                    Shape {
+                        width: 24; height: 24
+                        y: 8
+                        preferredRendererType: Shape.CurveRenderer
+                        transform: Scale { xScale: 14 / 24; yScale: 14 / 24 }
+                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
+                            PathSvg { path: "M12 5.5l6.5 7.5h-13z" } }
+                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
+                            PathRectangle { x: 5.5; y: 15.8; width: 13; height: 2.2; radius: 1 } }
+                    }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: cheio.alternarPainel("ejetar", itemEjetar) }
+                }
+                // layout do teclado (BR, US…): some quando há um só
+                Item {
+                    id: itemTeclado
+                    visible: !!raiz.tecl && raiz.tecl.lista.length > 1
+                    width: 19; height: 30
+                    Accessible.name: "Teclado: " + (raiz.tecl ? raiz.tecl.sigla : "")
+                    Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "teclado" }
+                    Rectangle {
+                        width: 19; height: 14; radius: 3
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: raiz.tx
+                        Text {
+                            anchors.centerIn: parent
+                            text: raiz.tecl ? raiz.tecl.sigla : ""
+                            color: raiz.claroNaBarra ? "#2A2C35" : "#E9E8EE"
+                            font { family: "Inter"; pixelSize: 7.5; weight: 750; letterSpacing: 0.1 }
+                            renderType: Text.QtRendering
+                        }
+                    }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: cheio.alternarPainel("teclado", itemTeclado) }
+                }
+                Item {
+                    width: 15; height: 15
                     anchors.verticalCenter: parent.verticalCenter
                     Accessible.name: "Central"
                     MouseArea {
@@ -319,15 +448,14 @@ PlasmoidItem {
                     Shape {
                         width: 24; height: 24
                         preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 16 / 24; yScale: 16 / 24 }
+                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
                         ShapePath { strokeColor: raiz.tx; strokeWidth: 1.6; fillColor: "transparent"
                             PathRectangle { x: 2; y: 4; width: 20; height: 7; radius: 3.5 } }
                         ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
                             PathAngleArc { centerX: 6; centerY: 7.5; radiusX: 2; radiusY: 2; startAngle: 0; sweepAngle: 360 } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathRectangle { x: 2; y: 13; width: 20; height: 7; radius: 3.5 } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.furo
-                            PathAngleArc { centerX: 18; centerY: 16.5; radiusX: 2; radiusY: 2; startAngle: 0; sweepAngle: 360 } }
+                        // a pílula de baixo com o furo de verdade (o papel de parede aparece pelo furo)
+                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx; fillRule: ShapePath.OddEvenFill
+                            PathSvg { path: "M5.5 13h13a3.5 3.5 0 0 1 0 7h-13a3.5 3.5 0 0 1 0-7zM18 14.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z" } }
                     }
                 }
                 Text {
@@ -336,7 +464,6 @@ PlasmoidItem {
                           + " " + Qt.formatTime(raiz.agora, "hh:mm")
                     color: raiz.tx
                     font.family: "Inter"; font.pixelSize: 13; font.weight: 500
-                    font.letterSpacing: -0.26
                     font.features: { "tnum": 1, "cv11": 1 }
                     renderType: Text.QtRendering
                 }

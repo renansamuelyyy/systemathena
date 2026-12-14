@@ -369,7 +369,7 @@ public:
             }
         }
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
-        if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaFloresta/");
+        if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaPoste/");
         if (QFileInfo(img).isDir()) {
             // pacote de papel de parede: a maior imagem da pasta certa
             QDir d(img + (escuro && QDir(img + QStringLiteral("/contents/images_dark")).exists() ? QStringLiteral("/contents/images_dark") : QStringLiteral("/contents/images")));

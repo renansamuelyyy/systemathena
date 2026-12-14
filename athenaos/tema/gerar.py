@@ -26,10 +26,13 @@ MAPA = {
     "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard"],
     "configuracoes": ["athena-configuracoes", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "downloads": ["athena-downloads"],
-    "lixeira": ["user-trash", "user-trash-full", "trashcan_empty", "trashcan_full"],
+    # a lixeira é a mesma em todos os estilos (Vidro, Plano, Clássico, claro e escuro): vazia e cheia (pedido do Renan)
+    "lixeira": ["user-trash", "trashcan_empty"],
+    "lixeira-cheia": ["user-trash-full", "trashcan_full"],
 }
+LIXEIRAS = {"lixeira", "lixeira-cheia"}   # vêm de icones-fonte/classicos, em qualquer estilo
 TERCEIROS = {"firefox": ["firefox", "firefox-esr"], "discord": ["discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
-LUGARES = {"lixeira"}
+LUGARES = {"lixeira", "lixeira-cheia"}
 
 # pastas e arquivos (desenho do app Arquivos): os mesmos no Vidro e no Plano
 PASTAS = {
@@ -86,6 +89,8 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros, escuro=False):
         for k in MAPA:
             e = os.path.join(AQUI, "icones-fonte", pasta, k + "-escuro.png")
             if os.path.exists(e): fontes[k] = e
+    for k in LIXEIRAS:
+        fontes[k] = os.path.join(AQUI, "icones-fonte", "classicos", k + ".png")
     if incluir_terceiros:
         fontes.update({k: os.path.join(AQUI, "icones-fonte", "terceiros", k + ".png") for k in TERCEIROS})
     nomes = {**MAPA, **(TERCEIROS if incluir_terceiros else {})}
@@ -226,7 +231,7 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
         f"[kdeglobals][KDE]\nwidgetStyle=Athena\n\n[kdeglobals][General]\nColorScheme={cores}\n\n[kdeglobals][Icons]\nTheme=Athena\n\n"
         "[plasmarc][Theme]\nname=athena\n\n[ksplashrc][KSplash]\nEngine=none\nTheme=None\n\n[kcminputrc][Mouse]\ncursorTheme=Breeze_Light\n\n"
         "[kwinrc][org.kde.kdecoration2]\nlibrary=org.athena.decoracao\ntheme=Athena\nButtonsOnLeft=\nButtonsOnRight=IAX\n\n"
-        "[Wallpaper]\nImage=AthenaFloresta\n")
+        "[Wallpaper]\nImage=AthenaPoste\n")
 import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "plasma", "gerar_plasma.py"), RAIZ], check=True)
 # widgets da área de trabalho (plasmoides em QML)

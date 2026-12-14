@@ -3,7 +3,7 @@ var telas = desktopsForActivity(currentActivity());
 for (var i = 0; i < telas.length; i++) {
     telas[i].wallpaperPlugin = "org.kde.image";
     telas[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-    telas[i].writeConfig("Image", "file:///usr/share/wallpapers/AthenaFloresta/");
+    telas[i].writeConfig("Image", "file:///usr/share/wallpapers/AthenaPoste/");
     // ícones da área de trabalho como no desenho: no canto de cima à direita, em coluna, 64 px
     telas[i].currentConfigGroup = ["General"];
     telas[i].writeConfig("alignment", 1);

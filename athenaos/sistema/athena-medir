@@ -208,7 +208,7 @@ papel_animado(){ # liga/desliga o papel animado (área de trabalho e bloqueio), 
     kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.athena.vivo
     kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.athena.vivo --group General --key Pacote /usr/share/wallpapers/AthenaHorizonte
   else
-    plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaFloresta >/dev/null 2>&1
+    plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaPoste >/dev/null 2>&1
     kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
   fi
 }
@@ -780,6 +780,85 @@ teste_cofre(){
   done
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
 }
+teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, teclado, vidro, miniaturas das janelas, lixeira
+  destravar_teste
+  kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
+  # SOMENTE TESTE: a máquina virtual não tem sensores de temperatura; arquivos no mesmo formato do núcleo
+  # (Ryzen com k10temp e uma Radeon RX 580 com amdgpu) e a barra lê dali (ATHENA_HWMON). O código é o mesmo do PC.
+  local H=/tmp/hwmon-teste
+  rm -rf "$H"; mkdir -p "$H/hwmon0" "$H/hwmon1/device"
+  echo k10temp > "$H/hwmon0/name"; echo Tctl > "$H/hwmon0/temp1_label"; echo 55250 > "$H/hwmon0/temp1_input"
+  echo amdgpu > "$H/hwmon1/name"; echo edge > "$H/hwmon1/temp1_label"; echo 50125 > "$H/hwmon1/temp1_input"
+  echo 0x1002 > "$H/hwmon1/device/vendor"; echo 0x67df > "$H/hwmon1/device/device"
+  systemctl --user set-environment ATHENA_HWMON="$H"
+  # dois layouts de teclado (o BR que vem e o US internacional): o selo aparece
+  kwriteconfig6 --file kxkbrc --group Layout --key LayoutList br,us
+  kwriteconfig6 --file kxkbrc --group Layout --key VariantList ,intl
+  dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig
+  systemctl --user restart plasma-plasmashell; sleep 15
+  destravar_teste
+  diz "ATHENA_BARRA lixeira_icones $(for t in Athena AthenaEscuro AthenaPlano AthenaEscuroGrafite AthenaClassico; do printf '%s=%s ' $t "$(md5sum < /usr/share/icons/$t/64x64/places/user-trash.png 2>/dev/null | cut -c1-8)$(md5sum < /usr/share/icons/$t/64x64/apps/user-trash.png 2>/dev/null | cut -c1-8)"; done)"
+  diz "ATHENA_BARRA teclado $(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList 2>&1 | cut -c1-300) atalho=$(grep -h 'Next Keyboard' /etc/xdg/kglobalshortcutsrc ~/.config/kglobalshortcutsrc 2>/dev/null | head -2 | tr '\n' ' ')"
+  diz "ATHENA_BARRA pendrive $(lsblk -o NAME,TRAN,RM,SIZE,LABEL,MOUNTPOINTS -n 2>/dev/null | tr '\n' ';')"
+  # três janelas abertas: viram miniaturas na doca
+  app_abrir athena-configuracoes athena-configuracoes --pagina privacidade
+  app_abrir athena-unidades athena-unidades
+  pkill -x athena-arquivos; sleep 1; athena-arquivos "$(xdg-user-dir DOCUMENTS)" >/dev/null 2>&1 & sleep 5
+  local tema l temp ejetar teclado mini topo cx cy n=900
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 5
+    destravar_teste
+    # cada janela deixa de ser a da frente uma vez (a miniatura guarda a imagem)
+    sleep 3
+    foto "300-$tema-barra-doca-janelas" 1
+    l=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1)
+    diz "ATHENA_BARRA $tema $l"
+    diz "ATHENA_BARRA $tema topo $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: topo do papel' | tail -1)"
+    temp=$(echo "$l" | grep -o 'temp=[0-9-]*' | cut -d= -f2); ejetar=$(echo "$l" | grep -o 'ejetar=[0-9-]*' | cut -d= -f2); teclado=$(echo "$l" | grep -o 'teclado=[0-9-]*' | cut -d= -f2)
+    [ "${temp:--1}" -gt 0 ] && { toque $n "$temp" 15 2; foto "301-$tema-painel-temperatura" 1; tecla $((n+1)) esc 1; }
+    [ "${ejetar:--1}" -gt 0 ] && { toque $((n+2)) "$ejetar" 15 2; foto "302-$tema-painel-ejetar" 1; tecla $((n+3)) esc 1; }
+    [ "${teclado:--1}" -gt 0 ] && { toque $((n+4)) "$teclado" 15 2; foto "303-$tema-painel-teclado" 1; tecla $((n+5)) esc 1; }
+    diz "ATHENA_BARRA $tema paineis $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel' | tail -3 | tr '\n' '|')"
+    # mostrar a área de trabalho (as janelas descem para a doca) e passar o mouse na primeira miniatura
+    busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Show Desktop" >/dev/null 2>&1; sleep 3
+    foto "304-$tema-area-doca" 1
+    mini=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca: miniaturas' | tail -1)
+    diz "ATHENA_BARRA $tema $mini"
+    cx=$(echo "$mini" | grep -o ' [0-9]*:' | head -1 | tr -d ' :'); topo=$(echo "$mini" | grep -o 'topo=[0-9]*' | cut -d= -f2)
+    if [ -n "$cx" ] && [ -n "$topo" ]; then
+      cy=$((topo + 50))
+      move $((n+6)) "$cx" "$cy" 3; foto "305-$tema-doca-miniatura-mouse" 1
+      move $((n+7)) 960 500 1
+    fi
+    busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Show Desktop" >/dev/null 2>&1; sleep 2
+    n=$((n+10))
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  # trocar o layout pelo painel da barra: o selo vira US
+  l=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1); teclado=$(echo "$l" | grep -o 'teclado=[0-9-]*' | cut -d= -f2)
+  if [ "${teclado:--1}" -gt 0 ]; then
+    toque 930 "$teclado" 15 2
+    local p; p=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel teclado' | tail -1 | grep -o 'caixa=[0-9]*,[0-9]*' | cut -d= -f2)
+    # segunda linha do painel (US): caixa + 10 de margem + cabeçalho 25 + 31 da primeira + meia linha
+    [ -n "$p" ] && toque 931 $(( ${p%,*} + 120 )) $(( ${p#*,} + 10 + 25 + 2 + 31 + 2 + 15 )) 2
+    diz "ATHENA_BARRA teclado_depois $(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+    foto "306-claro-barra-teclado-us" 1
+  fi
+  # ejetar o pendrive pelo painel: ele sai da lista e o ícone some
+  l=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1); ejetar=$(echo "$l" | grep -o 'ejetar=[0-9-]*' | cut -d= -f2)
+  if [ "${ejetar:--1}" -gt 0 ]; then
+    toque 932 "$ejetar" 15 2
+    local p; p=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: painel ejetar' | tail -1 | grep -o 'caixa=[0-9]*,[0-9]* [0-9]*' | sed 's/caixa=//')
+    if [ -n "$p" ]; then
+      local px=${p%%,*} resto=${p#*,}; local py=${resto%% *} lg=${resto#* }
+      toque 933 $(( px + lg - 34 )) $(( py + 10 + 25 + 2 + 21 )) 4
+    fi
+    foto "307-claro-depois-de-ejetar" 1
+    diz "ATHENA_BARRA ejetou $(lsblk -o NAME,TRAN,SIZE -n 2>/dev/null | tr '\n' ';') itens=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -1)"
+  fi
+  diz "ATHENA_BARRA erros_qml $(journalctl --user -b -o cat 2>/dev/null | grep -a -iE '(barra|doca)/contents/ui/.*(error|TypeError|ReferenceError|not defined|Cannot)' | sort -u | head -12 | tr '\n' '|' | cut -c1-1800)"
+  systemctl --user unset-environment ATHENA_HWMON
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -793,6 +872,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs classico /etc/athena-foco && teste_classico
   grep -qs cofre /etc/athena-foco && teste_cofre
   grep -qs seguranca /etc/athena-foco && teste_seguranca
+  grep -qs barra /etc/athena-foco && teste_barra_doca
   diz "ATHENA_FIM"; exit 0
 fi
 

@@ -6,9 +6,12 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
+import org.kde.pipewire as PipeWire
 import org.athena.motions as Motions
 
 // Doca da Athena: a janela é criada aqui e presa embaixo da tela; o widget em si não ocupa espaço na barra.
+// Desenho "Athena OS · Barra e doca": vidro bem transparente (como o do macOS), apps | divisória | miniaturas das
+// janelas abertas | Downloads | Lixeira. Medidas do desenho × o zoom de 15% que o Renan pediu.
 PlasmoidItem {
     id: raiz
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -23,11 +26,11 @@ PlasmoidItem {
     // motions dos ícones (peças animadas ao vivo): app → motion
     readonly property var motions: ({
         "org.kde.dolphin": "arquivos", "athena-arquivos": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes", "athena-configuracoes": "configuracoes",
-        "athena-downloads": "downloads", "athena-lixeira": "lixeira", "org.kde.elisa": "musica", "org.kde.gwenview": "fotos",
+        "athena-downloads": "downloads", "org.kde.elisa": "musica", "org.kde.gwenview": "fotos",
         "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.marknote": "notas", "org.kde.kcalc": "calculadora",
         "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
     })
-    readonly property var escuros: ["fotos", "navegador", "calendario", "notas", "configuracoes", "lixeira"]
+    readonly property var escuros: ["fotos", "navegador", "calendario", "notas", "configuracoes"]
     property bool animacoes: true
     readonly property real fatorAnim: Kirigami.Units.longDuration / 200     // velocidade das animações do sistema
     // motions em andamento. O motion não fica dentro do ícone da doca: o Plasma refaz o ícone quando o app abre
@@ -71,7 +74,9 @@ PlasmoidItem {
         if (!iconesAnimados || Plasmoid.classico || Plasmoid.iconeProprio(id)) { tocarZoom(id); return }
         // no tema de ícones escuro, os ícones de fundo grafite não têm motion (os quadros são de fundo claro): toque de zoom
         if (Plasmoid.iconesEscuros() && escuros.indexOf(motionDe(id)) >= 0) { tocarZoom(id); return }
-        if (!motionDe(id) || emMotion[id] !== undefined) return
+        // sem motion (ex.: a Lixeira, que tem um desenho só, o mesmo em todos os estilos): o toque de zoom
+        if (!motionDe(id)) { tocarZoom(id); return }
+        if (emMotion[id] !== undefined) return
         emMotion[id] = Date.now()
         console.warn("athena-motion: pedido", id, motionDe(id))
         ativos.append({ app: id })
@@ -84,12 +89,17 @@ PlasmoidItem {
         for (let i = 0; i < ativos.count; ++i) if (ativos.get(i).app === id) { ativos.remove(i); break }
     }
     function iconeDe(id) {
-        for (let i = 0; i < repetidor.count; ++i) {
-            const it = repetidor.itemAt(i)
-            if (it && semDesktop(it.appId) === id) return it
+        for (const r of [repetidor, repetidorFim]) {
+            for (let i = 0; i < r.count; ++i) {
+                const it = r.itemAt(i)
+                if (it && it.visible && semDesktop(it.appId) === id) return it
+            }
         }
         return null
     }
+    // Downloads e Lixeira ficam no fim, depois das janelas (são lugares, não apps)
+    function ehDoFim(appId) { const a = semDesktop(appId); return a === "athena-downloads" || a === "athena-lixeira" }
+    property bool sobreDoca: false      // mouse em cima da doca: as miniaturas ficam ao vivo
 
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
     // Só é carregado na primeira vez que abre; depois fica pronto para abrir na hora.
@@ -123,6 +133,18 @@ PlasmoidItem {
                                    Plasmoid.configuration.lancadores = launcherList
     }
 
+    // janelas abertas (uma por janela, sem agrupar): as miniaturas depois da divisória
+    TaskManager.TasksModel {
+        id: janelasModel
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        sortMode: TaskManager.TasksModel.SortManual
+        separateLaunchers: true
+        filterByVirtualDesktop: false
+        filterByScreen: false
+        filterByActivity: false
+        filterHidden: true
+    }
+
     Window {
         id: janela
         visible: false
@@ -133,13 +155,24 @@ PlasmoidItem {
         // zoom da doca (pedido do Renan): tudo dela 15% maior, junto — ícones, espaços, cantos, sombra, pontinho e nome.
         // As medidas abaixo são as do desenho × zoom, arredondadas para pixels inteiros (nítido a 100%).
         readonly property real zoom: 1.15
-        readonly property int ic: Math.round(54 * zoom)          // ícone: 54 → 62
+        readonly property int ic: Math.round(52 * zoom)          // ícone: 52 → 60
+        readonly property int vao: Math.round(15 * zoom)         // entre os itens: 15 → 17
+        readonly property int padV: Math.round(12 * zoom)        // em cima e embaixo dos ícones: 12 → 14
+        readonly property int padH: Math.round(14 * zoom)        // nos lados: 14 → 16
         readonly property int raio: Math.round(22 * zoom)        // cantos da caixa: 22 → 25
-        readonly property int lado: Math.round(56 * zoom)        // espaço da sombra nos lados
-        readonly property int topo: Math.round(40 * zoom)        // em cima (sombra e nome do app ao passar o mouse)
-        readonly property int folga: Math.round(10 * zoom)       // da borda de baixo da tela
+        readonly property int lado: Math.round(40 * zoom)        // espaço da sombra nos lados
+        readonly property int topo: Math.round(44 * zoom)        // em cima (sombra, nome do app e título da janela)
+        readonly property int folga: Math.round(12 * zoom)       // da borda de baixo da tela
+        // miniaturas das janelas: 68 × 45 (86 × 57 com o mouse em cima), cantos de 6, ícone do app de 20 no canto
+        readonly property int miniL: Math.round(68 * zoom)
+        readonly property int miniA: Math.round(45 * zoom)
+        readonly property int miniL2: Math.round(86 * zoom)
+        readonly property int miniA2: Math.round(57 * zoom)
+        readonly property int selo: Math.round(20 * zoom)
 
-        width: caixa.width + 2 * lado
+        // a janela tem a largura da tela (a caixa cresce e encolhe dentro dela sem refazer a janela);
+        // só a caixa recebe clique, desfoque e saturação
+        width: Screen.width > 0 ? Screen.width : caixa.width + 2 * lado
         height: topo + caixa.height + folga
 
         function reforma() { Plasmoid.forma(janela, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), janela.raio) }
@@ -151,7 +184,7 @@ PlasmoidItem {
             visible = true
         }
 
-        // sombra do desenho (0 14px 34px rgba(15,20,45,.22)), só por fora da caixa
+        // sombra do desenho (0 0 0 1px rgba(0,0,0,.10), 0 8px 30px rgba(0,0,0,.12)), só por fora da caixa
         Item {
             id: fonteSombra
             anchors.fill: parent; visible: false
@@ -167,9 +200,9 @@ PlasmoidItem {
             anchors.fill: parent
             source: fonteSombra
             shadowEnabled: true
-            shadowColor: Qt.rgba(15 / 255, 20 / 255, 45 / 255, 0.22)
-            shadowVerticalOffset: Math.round(14 * janela.zoom)
-            blurMax: Math.round(34 * janela.zoom)
+            shadowColor: Qt.rgba(0, 0, 0, 0.12)
+            shadowVerticalOffset: Math.round(8 * janela.zoom)
+            blurMax: Math.round(30 * janela.zoom)
             shadowBlur: 1.0
             maskEnabled: true
             maskSource: furo
@@ -179,169 +212,96 @@ PlasmoidItem {
 
         Rectangle {
             id: caixa
-            x: janela.lado
+            x: Math.round((janela.width - width) / 2)
             y: janela.topo
-            width: fila.width + 2 * fila.x
-            height: Math.round(69 * janela.zoom)          // 69 → 79
+            onXChanged: Qt.callLater(janela.reforma)
+            onWidthChanged: Qt.callLater(janela.reforma)
+            width: linha.width + 2 * janela.padH
+            height: janela.ic + 2 * janela.padV
             radius: janela.raio
-            color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.42) : Qt.rgba(1, 1, 1, 0.36)
-            // contornos de 0,5 px do desenho: a 100% cobrem meio pixel → 1 px com metade da opacidade
+            // vidro bem transparente: o papel de parede passa com as cores (o KWin desfoca e satura atrás)
+            color: raiz.esc ? Qt.rgba(28 / 255, 28 / 255, 34 / 255, 0.34) : Qt.rgba(1, 1, 1, 0.16)
+            Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
             Rectangle {
+                // contorno de fora (rgba(0,0,0,.10))
                 anchors.fill: parent; anchors.margins: -1; radius: janela.raio + 1
-                color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.05)
+                color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.10)
             }
             Rectangle {
+                // brilho da borda de dentro
                 anchors.fill: parent; radius: janela.raio
                 color: "transparent"; border.width: 1
-                border.color: raiz.esc ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.35)
+                border.color: raiz.esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.34)
             }
+            HoverHandler { id: sobre; onHoveredChanged: raiz.sobreDoca = hovered }
 
             Row {
-                id: fila
-                x: Math.round(6 * janela.zoom); y: Math.round(5 * janela.zoom)      // 7 e 6
-                spacing: Math.round(4 * janela.zoom)                              // 5
-                move: Transition { NumberAnimation { properties: "x"; duration: 180; easing.type: Easing.OutCubic } }
-                Repeater {
-                    id: repetidor
-                    model: tarefas
-                    onItemAdded: raiz.versaoIcones++
-                    onItemRemoved: raiz.versaoIcones++
-                    delegate: Item {
-                        id: item
-                        required property int index
-                        required property var model
-                        width: janela.ic; height: Math.round(61 * janela.zoom)
-                        readonly property bool aberto: model.IsWindow === true || model.IsStartup === true
-                        readonly property bool fixo: model.IsLauncher === true || model.HasLauncher === true
-                        readonly property string appId: model.AppId || ""
-                        readonly property url lancador: model.LauncherUrlWithoutIcon || ""
-                        // modo Clássico: só os apps com ícone clássico ficam fixados à vista; os outros aparecem só abertos
-                        // (a lixeira fica sempre: é um lugar, não um app)
-                        visible: !Plasmoid.classico || aberto || raiz.semDesktop(appId) === "athena-lixeira"
-                                 || (raiz.versaoIcones >= 0 && Plasmoid.temClassico(raiz.semDesktop(appId)))
-
-                        // posição do ícone na tela: o KWin anima o minimizar até aqui
-                        function publicar() {
-                            if (typeof tarefas === "undefined" || !tarefas || index < 0) return   // o ícone já saiu da doca
-                            const p = icone.mapToItem(null, 0, 0)
-                            tarefas.requestPublishDelegateGeometry(tarefas.makeModelIndex(index),
-                                Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.ic, janela.ic), item)
+                id: linha
+                x: janela.padH; y: janela.padV
+                height: janela.ic
+                spacing: janela.vao
+                Row {
+                    id: fila
+                    readonly property bool fim: false
+                    spacing: janela.vao
+                    move: Transition { NumberAnimation { properties: "x"; duration: 180; easing.type: Easing.OutCubic } }
+                    Repeater {
+                        id: repetidor
+                        model: tarefas
+                        onItemAdded: raiz.versaoIcones++
+                        onItemRemoved: raiz.versaoIcones++
+                        delegate: iconeApp
+                    }
+                }
+                Rectangle {
+                    // divisória (só quando há janela aberta)
+                    visible: janelasRep.visiveis > 0
+                    width: 1; height: Math.round(48 * janela.zoom)
+                    y: Math.round((janela.ic - height) / 2)
+                    color: raiz.esc ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.16)
+                }
+                Row {
+                    id: miniaturas
+                    visible: janelasRep.visiveis > 0
+                    height: janela.ic
+                    spacing: janela.vao
+                    Repeater {
+                        id: janelasRep
+                        property int visiveis: 0
+                        function contar() {
+                            let n = 0
+                            for (let i = 0; i < count; ++i) { const it = itemAt(i); if (it && it.ehJanela) ++n }
+                            visiveis = n
+                            anotador.restart()
                         }
-                        onXChanged: if (aberto) Qt.callLater(publicar)
-                        onAbertoChanged: if (aberto) Qt.callLater(publicar)
-
-                        Item {
-                            id: icone
-                            width: janela.ic; height: janela.ic
-                            // ícones simples: afunda um pouco ao apertar e volta com um leve quique ao soltar
-                            // (ScaleAnimator roda na linha de desenho: fluido mesmo com o app abrindo)
-                            readonly property bool afundado: !raiz.iconesAnimados && area.pressed && (area.pressedButtons & Qt.LeftButton) && !area.arrastando
-                            onAfundadoChanged: {
-                                if (afundado) { volta.stop(); quique.stop(); desce.restart() }
-                                else if (!quique.running) { desce.stop(); volta.restart() }
-                            }
-                            function pular() { desce.stop(); volta.stop(); quique.restart() }
-                            ScaleAnimator { id: desce; target: icone; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
-                            ScaleAnimator { id: volta; target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
-                            SequentialAnimation {
-                                id: quique        // aberto por outro caminho (menu de apps): o mesmo toque, sem o dedo
-                                ScaleAnimator { target: icone; from: 1.0; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
-                                ScaleAnimator { target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
-                            }
-                            Connections {
-                                target: raiz
-                                function onTocarZoom(id) { if (id === raiz.semDesktop(item.appId) && !icone.afundado && !volta.running) icone.pular() }
-                            }
-                            readonly property bool doTema: Plasmoid.conhecido(item.appId)
-                            // a sombra fica numa camada por dentro: o zoom (ScaleAnimator) age no item de fora, sem camada
-                            Item {
-                                anchors.fill: parent
-                                Image {
-                                    anchors.fill: parent
-                                    visible: icone.doTema
-                                    source: icone.doTema ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
-                                    sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
-                                    asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
-                                    smooth: true
+                        // posição de cada miniatura no registro (o teste passa o mouse nelas), depois que a fila assenta
+                        property Timer anotador: Timer {
+                            interval: 600
+                            onTriggered: {
+                                let xs = []
+                                for (let i = 0; i < janelasRep.count; ++i) {
+                                    const it = janelasRep.itemAt(i)
+                                    if (it && it.ehJanela) xs.push(Math.round(it.mapToItem(null, it.width / 2, 0).x) + ":" + it.model.AppId)
                                 }
-                                Kirigami.Icon {
-                                    anchors.fill: parent
-                                    visible: !icone.doTema
-                                    // a lixeira troca sozinha entre vazia e cheia (o tema de ícones traz os dois desenhos)
-                                    source: raiz.semDesktop(item.appId) === "athena-lixeira"
-                                            ? (Plasmoid.lixeiraCheia ? "user-trash-full" : "user-trash") : item.model.decoration
-                                    roundToIconSize: false
-                                }
-                                // os ícones do tema já trazem a sombra no desenho (molde); só os de fora ganham esta
-                                layer.enabled: !icone.doTema
-                                layer.effect: MultiEffect {
-                                    shadowEnabled: true
-                                    shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
-                                    shadowVerticalOffset: Math.round(3 * janela.zoom)
-                                    blurMax: Math.round(10 * janela.zoom)
-                                    shadowBlur: 0.5
-                                }
+                                console.warn("athena-doca: miniaturas " + xs.join(" ") + " topo=" + Math.round(Screen.height - janela.height + caixa.y))
                             }
                         }
-                        Rectangle {
-                            // pontinho de app aberto: 4 → 5 px, centrado embaixo do ícone
-                            width: Math.round(4 * janela.zoom); height: width; radius: width / 2
-                            x: (janela.ic - width) / 2; y: Math.round(57 * janela.zoom)
-                            color: raiz.esc ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(30 / 255, 34 / 255, 44 / 255, 0.55)
-                            visible: item.aberto
-                        }
-
-                        // nome do app em cima do ícone ao parar o mouse
-                        Rectangle {
-                            id: nome
-                            visible: area.containsMouse && !area.arrastando && dica.ativo && !menu.aberto
-                            anchors.horizontalCenter: icone.horizontalCenter
-                            y: -Math.round(13 * janela.zoom) - height
-                            width: rotulo.implicitWidth + Math.round(20 * janela.zoom); height: Math.round(26 * janela.zoom)
-                            radius: Math.round(8 * janela.zoom)
-                            color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.92) : Qt.rgba(1, 1, 1, 0.92)
-                            border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.08)
-                            Text {
-                                id: rotulo
-                                anchors.centerIn: parent
-                                text: item.model.AppName || item.model.display || ""
-                                color: raiz.esc ? "#F2F4F8" : "#1C1F26"
-                                font.family: "Inter"; font.pixelSize: Math.round(12 * janela.zoom); font.weight: 500
-                            }
-                        }
-                        Timer { id: dica; property bool ativo: false; interval: 350; onTriggered: ativo = true }
-
-                        MouseArea {
-                            id: area
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-                            property bool arrastando: false
-                            property real x0: 0
-                            onContainsMouseChanged: { dica.ativo = false; if (containsMouse) dica.restart(); else dica.stop() }
-                            onPressed: (m) => { x0 = m.x; arrastando = false }
-                            onPositionChanged: (m) => {
-                                if (!pressed || !(pressedButtons & Qt.LeftButton)) return
-                                if (!arrastando && Math.abs(m.x - x0) > 6) arrastando = true
-                                if (!arrastando) return
-                                // arrastar para os lados reordena a doca
-                                const px = item.mapToItem(fila, m.x, 0).x
-                                const alvo = Math.max(0, Math.min(repetidor.count - 1, Math.floor(px / (janela.ic + fila.spacing))))
-                                if (alvo !== item.index) tarefas.move(item.index, alvo)
-                            }
-                            onReleased: { if (arrastando) { arrastando = false; tarefas.syncLaunchers() } }
-                            onClicked: (m) => {
-                                if (arrastando) return
-                                const i = tarefas.makeModelIndex(item.index)
-                                if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
-                                else if (m.button === Qt.RightButton) menu.abrir(item)
-                                else {
-                                    tarefas.requestActivate(i)          // o app abre na hora...
-                                    if (!item.aberto) raiz.pedirMotion(item.appId)   // ...e o motion toca junto
-                                    if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
-                                }
-                            }
-                        }
+                        model: janelasModel
+                        onItemAdded: Qt.callLater(contar)
+                        onItemRemoved: Qt.callLater(contar)
+                        delegate: miniatura
+                    }
+                }
+                Row {
+                    id: filaFim
+                    readonly property bool fim: true
+                    spacing: janela.vao
+                    Repeater {
+                        id: repetidorFim
+                        model: tarefas
+                        onItemAdded: raiz.versaoIcones++
+                        onItemRemoved: raiz.versaoIcones++
+                        delegate: iconeApp
                     }
                 }
             }
@@ -356,14 +316,371 @@ PlasmoidItem {
                     width: janela.ic; height: janela.ic
                     // segue o ícone do app (ele pode ser refeito ou mudar de lugar no meio do motion)
                     readonly property Item alvo: { raiz.versaoIcones; return raiz.iconeDe(anim.app) }
-                    x: alvo ? fila.x + alvo.x : -200
-                    y: fila.y
+                    x: { linha.width; fila.width; return alvo ? alvo.mapToItem(caixa, 0, 0).x : -200 }
+                    y: linha.y
                     visible: alvo !== null
                     icone: raiz.motionDe(anim.app)
                     animacoes: raiz.animacoes
                     onTerminou: { console.warn("athena-motion: travadas", anim.app, anim.travadas); Qt.callLater(raiz.fimMotion, anim.app) }
                     Component.onCompleted: tocar()
                 }
+            }
+        }
+
+        // ── ícone de app (o mesmo para os apps e para Downloads/Lixeira no fim) ──
+        Component {
+            id: iconeApp
+            Item {
+                id: item
+                required property int index
+                required property var model
+                width: janela.ic; height: janela.ic
+                readonly property bool aberto: model.IsWindow === true || model.IsStartup === true
+                readonly property bool fixo: model.IsLauncher === true || model.HasLauncher === true
+                readonly property string appId: model.AppId || ""
+                readonly property url lancador: model.LauncherUrlWithoutIcon || ""
+                readonly property bool noFim: parent ? parent.fim === true : false
+                // cada app aparece numa fila só: Downloads e Lixeira na do fim, o resto na principal.
+                // Modo Clássico: só os apps com ícone clássico ficam fixados à vista; os outros aparecem só abertos
+                // (a lixeira fica sempre: é um lugar, não um app)
+                visible: raiz.ehDoFim(appId) === noFim
+                         && (!Plasmoid.classico || aberto || raiz.semDesktop(appId) === "athena-lixeira"
+                             || (raiz.versaoIcones >= 0 && Plasmoid.temClassico(raiz.semDesktop(appId))))
+
+                // posição do ícone na tela: o KWin anima o minimizar até aqui
+                function publicar() {
+                    if (typeof tarefas === "undefined" || !tarefas || index < 0 || !visible) return   // o ícone já saiu da doca
+                    const p = icone.mapToItem(null, 0, 0)
+                    tarefas.requestPublishDelegateGeometry(tarefas.makeModelIndex(index),
+                        Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.ic, janela.ic), item)
+                }
+                onXChanged: if (aberto) Qt.callLater(publicar)
+                onAbertoChanged: if (aberto) Qt.callLater(publicar)
+
+                Item {
+                    id: icone
+                    width: janela.ic; height: janela.ic
+                    // ícones simples: afunda um pouco ao apertar e volta com um leve quique ao soltar
+                    // (ScaleAnimator roda na linha de desenho: fluido mesmo com o app abrindo)
+                    readonly property bool afundado: !raiz.iconesAnimados && area.pressed && (area.pressedButtons & Qt.LeftButton) && !area.arrastando
+                    onAfundadoChanged: {
+                        if (afundado) { volta.stop(); quique.stop(); desce.restart() }
+                        else if (!quique.running) { desce.stop(); volta.restart() }
+                    }
+                    function pular() { desce.stop(); volta.stop(); quique.restart() }
+                    ScaleAnimator { id: desce; target: icone; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
+                    ScaleAnimator { id: volta; target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+                    SequentialAnimation {
+                        id: quique        // aberto por outro caminho (menu de apps): o mesmo toque, sem o dedo
+                        ScaleAnimator { target: icone; from: 1.0; to: 0.86; duration: 110 * raiz.fatorAnim; easing.type: Easing.OutQuad }
+                        ScaleAnimator { target: icone; to: 1.0; duration: 340 * raiz.fatorAnim; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+                    }
+                    Connections {
+                        target: raiz
+                        function onTocarZoom(id) { if (item.visible && id === raiz.semDesktop(item.appId) && !icone.afundado && !volta.running) icone.pular() }
+                    }
+                    readonly property bool doTema: Plasmoid.conhecido(item.appId)
+                    // a sombra fica numa camada por dentro: o zoom (ScaleAnimator) age no item de fora, sem camada
+                    Item {
+                        anchors.fill: parent
+                        Image {
+                            anchors.fill: parent
+                            visible: icone.doTema
+                            source: icone.doTema && item.visible ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
+                            sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
+                            asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
+                            smooth: true
+                        }
+                        Kirigami.Icon {
+                            anchors.fill: parent
+                            visible: !icone.doTema
+                            // a lixeira troca sozinha entre vazia e cheia (o tema de ícones traz os dois desenhos)
+                            source: raiz.semDesktop(item.appId) === "athena-lixeira"
+                                    ? (Plasmoid.lixeiraCheia ? "user-trash-full" : "user-trash") : item.model.decoration
+                            roundToIconSize: false
+                        }
+                        // os ícones do tema já trazem a sombra no desenho (molde); só os de fora ganham esta
+                        layer.enabled: !icone.doTema
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)
+                            shadowVerticalOffset: Math.round(3 * janela.zoom)
+                            blurMax: Math.round(10 * janela.zoom)
+                            shadowBlur: 0.5
+                        }
+                    }
+                }
+                Rectangle {
+                    // pontinho de app aberto: 4 → 5 px, centrado embaixo do ícone (desenho: 9 px abaixo do ícone)
+                    width: Math.round(4 * janela.zoom); height: width; radius: width / 2
+                    x: (janela.ic - width) / 2; y: janela.ic + Math.round(9 * janela.zoom) - width
+                    color: raiz.esc ? Qt.rgba(1, 1, 1, 0.8) : Qt.rgba(30 / 255, 34 / 255, 44 / 255, 0.55)
+                    visible: item.aberto
+                }
+
+                // nome do app em cima do ícone ao parar o mouse
+                Rectangle {
+                    id: nome
+                    visible: area.containsMouse && !area.arrastando && dica.ativo && !menu.aberto
+                    anchors.horizontalCenter: icone.horizontalCenter
+                    y: -Math.round(13 * janela.zoom) - height
+                    width: rotulo.implicitWidth + Math.round(20 * janela.zoom); height: Math.round(26 * janela.zoom)
+                    radius: Math.round(8 * janela.zoom)
+                    color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.92) : Qt.rgba(1, 1, 1, 0.92)
+                    border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.08)
+                    Text {
+                        id: rotulo
+                        anchors.centerIn: parent
+                        text: item.model.AppName || item.model.display || ""
+                        color: raiz.esc ? "#F2F4F8" : "#1C1F26"
+                        font.family: "Inter"; font.pixelSize: Math.round(12 * janela.zoom); font.weight: 500
+                    }
+                }
+                Timer { id: dica; property bool ativo: false; interval: 350; onTriggered: ativo = true }
+
+                MouseArea {
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    property bool arrastando: false
+                    property real x0: 0
+                    onContainsMouseChanged: { dica.ativo = false; if (containsMouse) dica.restart(); else dica.stop() }
+                    onPressed: (m) => { x0 = m.x; arrastando = false }
+                    onPositionChanged: (m) => {
+                        if (item.noFim || !pressed || !(pressedButtons & Qt.LeftButton)) return
+                        if (!arrastando && Math.abs(m.x - x0) > 6) arrastando = true
+                        if (!arrastando) return
+                        // arrastar para os lados reordena a doca: vai para o lugar do ícone visível mais perto
+                        const px = item.mapToItem(fila, m.x, 0).x
+                        let alvo = item.index, melhor = 1e9
+                        for (let i = 0; i < repetidor.count; ++i) {
+                            const o = repetidor.itemAt(i)
+                            if (!o || !o.visible) continue
+                            const d = Math.abs(o.x + o.width / 2 - px)
+                            if (d < melhor) { melhor = d; alvo = i }
+                        }
+                        if (alvo !== item.index) tarefas.move(item.index, alvo)
+                    }
+                    onReleased: { if (arrastando) { arrastando = false; tarefas.syncLaunchers() } }
+                    onClicked: (m) => {
+                        if (arrastando) return
+                        const i = tarefas.makeModelIndex(item.index)
+                        if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
+                        else if (m.button === Qt.RightButton) menu.abrir(item)
+                        else {
+                            tarefas.requestActivate(i)          // o app abre na hora...
+                            if (!item.aberto) raiz.pedirMotion(item.appId)   // ...e o motion toca junto
+                            if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── miniatura de uma janela aberta ──
+        // Ao vivo só quando precisa: com o mouse em cima da doca, e por um instante quando a janela abre ou deixa de
+        // ser a ativa (aí a imagem é guardada). No resto do tempo fica a imagem parada: nada de vídeo rodando à toa.
+        Component {
+            id: miniatura
+            Item {
+                id: mini
+                required property int index
+                required property var model
+                readonly property bool ehJanela: model.IsWindow === true
+                visible: ehJanela
+                readonly property bool grande: toque.containsMouse && !menuJanela.aberto
+                width: grande ? janela.miniL2 : janela.miniL
+                height: grande ? janela.miniA2 : janela.miniA
+                y: janela.ic - height
+                Behavior on width { NumberAnimation { duration: 140 * raiz.fatorAnim; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: 140 * raiz.fatorAnim; easing.type: Easing.OutCubic } }
+                onEhJanelaChanged: Qt.callLater(janelasRep.contar)
+
+                readonly property string uuid: model.WinIdList && model.WinIdList.length > 0 ? String(model.WinIdList[0]) : ""
+                readonly property rect geo: model.Geometry || Qt.rect(0, 0, 16, 10)
+                readonly property string titulo: {
+                    const t = model.display || "", a = model.AppName || ""
+                    return !a || t.indexOf(a) >= 0 ? t : a + " — " + t
+                }
+
+                // ao vivo ↔ imagem parada
+                readonly property bool querVivo: ehJanela && (raiz.sobreDoca || pulso.running)
+                property bool ligado: false
+                readonly property bool pronto: fonte.nodeId > 0 && (fonte.ready === undefined || fonte.ready)
+                onQuerVivoChanged: {
+                    if (querVivo) { ligado = true; return }
+                    if (!ligado) return
+                    if (pronto) recorte.grabToImage((r) => { parada.source = r.url; mini.ligado = false }, Qt.size(janela.miniL2 * 2, janela.miniA2 * 2))
+                    else ligado = false
+                }
+                Timer { id: pulso; interval: 900 }
+                Component.onCompleted: Qt.callLater(() => pulso.start())
+                readonly property bool ativa: model.IsActive === true
+                onAtivaChanged: if (!ativa) pulso.restart()
+
+                // sombra (0 2px 6px rgba(0,0,0,.18))
+                Rectangle {
+                    id: fonteSombraMini
+                    anchors.fill: parent; radius: 6; color: "black"; visible: false
+                }
+                MultiEffect {
+                    source: fonteSombraMini
+                    anchors.fill: parent
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.18)
+                    shadowVerticalOffset: Math.round(2 * janela.zoom)
+                    blurMax: Math.round(6 * janela.zoom) * 2
+                    shadowBlur: 0.5
+                }
+                Item {
+                    id: quadro
+                    anchors.fill: parent
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: mascara
+                        maskThresholdMin: 0.5
+                        maskSpreadAtMin: 1.0
+                    }
+                    Rectangle {
+                        // enquanto não há imagem: o ícone do app num cartão
+                        anchors.fill: parent
+                        color: raiz.esc ? "#2C2E38" : "#F4F4F7"
+                        Image {
+                            anchors.centerIn: parent
+                            width: Math.round(parent.height * 0.55); height: width
+                            source: "image://athena-app/" + (mini.model.AppId || "")
+                            sourceSize: Qt.size(width * 2, height * 2)
+                            visible: parada.status !== Image.Ready && !mini.pronto
+                        }
+                    }
+                    Image {
+                        id: parada
+                        anchors.fill: parent
+                        fillMode: Image.PreserveAspectCrop
+                        visible: status === Image.Ready && !(mini.ligado && mini.pronto)
+                        smooth: true
+                    }
+                    Item {
+                        id: recorte
+                        anchors.fill: parent
+                        visible: mini.ligado
+                        clip: true
+                        // "cover": a janela preenche a miniatura e o que sobra é cortado no centro
+                        readonly property real esc: Math.max(width / Math.max(1, mini.geo.width), height / Math.max(1, mini.geo.height))
+                        PipeWire.PipeWireSourceItem {
+                            id: fonte
+                            width: mini.geo.width * recorte.esc
+                            height: mini.geo.height * recorte.esc
+                            anchors.centerIn: parent
+                            nodeId: pedido.nodeId
+                            visible: mini.pronto
+                            TaskManager.ScreencastingRequest {
+                                id: pedido
+                                uuid: mini.ligado ? mini.uuid : ""
+                            }
+                        }
+                    }
+                }
+                Item {
+                    id: mascara
+                    anchors.fill: parent; visible: false
+                    layer.enabled: true
+                    Rectangle { anchors.fill: parent; radius: Math.round(6 * janela.zoom); color: "black" }
+                }
+                Rectangle {
+                    // contorno (0 0 0 1px rgba(0,0,0,.12))
+                    anchors.fill: parent; anchors.margins: -1; radius: Math.round(6 * janela.zoom) + 1
+                    color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
+                }
+                Image {
+                    // ícone do app no canto (20 px, 5 px para fora)
+                    width: janela.selo; height: janela.selo
+                    x: parent.width - width + Math.round(5 * janela.zoom)
+                    y: parent.height - height + Math.round(5 * janela.zoom)
+                    source: "image://athena-app/" + (mini.model.AppId || "")
+                    sourceSize: Qt.size(width * 2, height * 2)
+                    smooth: true
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        shadowEnabled: true
+                        shadowColor: Qt.rgba(0, 0, 0, 0.3)
+                        shadowVerticalOffset: 1
+                        blurMax: 4
+                        shadowBlur: 0.5
+                    }
+                }
+                // título da janela em cima, com o mouse
+                Rectangle {
+                    visible: mini.grande && dicaJanela.ativo
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -Math.round(18 * janela.zoom) - height
+                    width: Math.min(rotuloJanela.implicitWidth, Math.round(360 * janela.zoom)) + Math.round(20 * janela.zoom)
+                    height: Math.round(27 * janela.zoom)
+                    radius: Math.round(8 * janela.zoom)
+                    color: raiz.esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.92) : Qt.rgba(1, 1, 1, 0.92)
+                    border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.08)
+                    Text {
+                        id: rotuloJanela
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, Math.round(360 * janela.zoom))
+                        elide: Text.ElideRight
+                        text: mini.titulo
+                        color: raiz.esc ? "#F2F4F8" : "#1C1F26"
+                        font.family: "Inter"; font.pixelSize: Math.round(12.5 * janela.zoom); font.weight: 500
+                    }
+                }
+                Timer { id: dicaJanela; property bool ativo: false; interval: 250; onTriggered: ativo = true }
+
+                // a janela minimiza para cá (o KWin anima até a miniatura)
+                function publicar() {
+                    if (index < 0 || !ehJanela) return
+                    const p = mini.mapToItem(null, 0, 0)
+                    janelasModel.requestPublishDelegateGeometry(janelasModel.makeModelIndex(index),
+                        Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.miniL, janela.miniA), mini)
+                }
+                onXChanged: Qt.callLater(publicar)
+
+                MouseArea {
+                    id: toque
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    onContainsMouseChanged: { dicaJanela.ativo = false; if (containsMouse) dicaJanela.restart(); else dicaJanela.stop() }
+                    onClicked: (m) => {
+                        const i = janelasModel.makeModelIndex(mini.index)
+                        if (m.button === Qt.MiddleButton) janelasModel.requestClose(i)
+                        else if (m.button === Qt.RightButton) menuJanela.abrir(mini)
+                        else if (mini.ativa) janelasModel.requestToggleMinimized(i)    // a da frente: some para cá
+                        else janelasModel.requestActivate(i)
+                        if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
+                    }
+                }
+            }
+        }
+
+        // menu do botão direito numa miniatura
+        PlasmaExtras.Menu {
+            id: menuJanela
+            property bool aberto: false
+            property var alvo: null
+            onStatusChanged: aberto = (status === PlasmaExtras.Menu.Open)
+            function abrir(m) {
+                alvo = m
+                minimizar.text = m.model.IsMinimized === true ? "Mostrar" : "Minimizar"
+                visualParent = m
+                openRelative()
+            }
+            placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
+            PlasmaExtras.MenuItem {
+                id: minimizar
+                onClicked: janelasModel.requestToggleMinimized(janelasModel.makeModelIndex(menuJanela.alvo.index))
+            }
+            PlasmaExtras.MenuItem { separator: true }
+            PlasmaExtras.MenuItem {
+                text: "Fechar janela"
+                onClicked: janelasModel.requestClose(janelasModel.makeModelIndex(menuJanela.alvo.index))
             }
         }
 
