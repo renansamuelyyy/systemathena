@@ -6,7 +6,7 @@ name: Athena OS · teste na máquina virtual
 on:
   push:
     branches: [main]
-    paths: ['athenaos/**', '.github/workflows/athenaos-vm.yml']
+    paths: ['athenaos/**', '!athenaos/iso/**', '.github/workflows/athenaos-vm.yml']
   workflow_dispatch:
 
 permissions:

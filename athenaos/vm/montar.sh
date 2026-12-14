@@ -107,18 +107,22 @@ install -m 644 "$AQUI/tema/konsole/"*.colorscheme "$AQUI/tema/konsole/"*.profile
 install -m 644 "$AQUI/tema/konsole/konsolerc" "$TEMA_RAIZ/etc/xdg/konsolerc"
 install -D -m 644 "$AQUI/tema/konsole/prompt.sh" "$TEMA_RAIZ/etc/athena/prompt.sh"
 
-# SOMENTE TESTE: janela com os controles do Qt, para comparar com o desenho "Componentes"
+# SOMENTE TESTE: janela com os controles do Qt, para comparar com o desenho "Componentes" (fora da ISO)
+[ "${ISO:-0}" = 1 ] || {
 cmake -S "$AQUI/vm/teste-componentes" -B "$SAIDA/componentes-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/componentes-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/componentes-build"
+}
 
-# SOMENTE TESTE: um programa do Windows pequeno (com ícone próprio) e o instalador dele, para testar o Wine
+# SOMENTE TESTE: um programa do Windows pequeno (com ícone próprio) e o instalador dele, para testar o Wine (fora da ISO)
+[ "${ISO:-0}" = 1 ] || {
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends gcc-mingw-w64-i686 binutils-mingw-w64-i686 nsis >/dev/null
 TW="$SAIDA/teste-windows"; rm -rf "$TW"; cp -r "$AQUI/vm/teste-windows" "$TW"
 ( cd "$TW" && i686-w64-mingw32-windres ola.rc -O coff -o ola.res && i686-w64-mingw32-gcc -O2 -mwindows ola.c ola.res -o ola.exe \
   && makensis -V2 instalador.nsi && ls -l ola.exe setup-ola.exe )
 install -D -m 644 "$TW/ola.exe" "$TEMA_RAIZ/usr/share/athena/teste-windows/ola.exe"
 install -D -m 644 "$TW/setup-ola.exe" "$TEMA_RAIZ/usr/share/athena/teste-windows/setup-ola.exe"
+}
 
 # motions dos ícones (camadas ao vivo) + quadros de teste
 marca programas
@@ -192,6 +196,9 @@ echo "TAMANHO_RAIZ $(du -sh --apparent-size "$SAIDA/raiz" | cut -f1)"
 echo "PACOTES_INSTALADOS $(chroot "$SAIDA/raiz" dpkg-query -f '.\n' -W | wc -l)"
 chroot "$SAIDA/raiz" dpkg-query -W -f '${Installed-Size}\t${Package}\n' | sort -rn > "$SAIDA/maiores-pacotes.txt"
 sed -i '26,$d' "$SAIDA/maiores-pacotes.txt"
+
+# a ISO continua daqui com a raiz pronta (iso/montar-iso.sh)
+if [ "${ISO:-0}" = 1 ]; then echo "raiz pronta para a ISO"; exit 0; fi
 
 cp "$SAIDA"/raiz/boot/vmlinuz-* "$SAIDA/vmlinuz"
 cp "$SAIDA"/raiz/boot/initrd.img-* "$SAIDA/initrd"

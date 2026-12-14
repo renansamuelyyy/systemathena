@@ -1,0 +1,125 @@
+#!/bin/bash
+# ISO da Athena OS (pendrive que dá partida no PC). Roda dentro do contêiner debian:trixie, como root, depois do
+# vm/montar.sh com ISO=1 (que deixa a raiz do sistema pronta em $SAIDA/raiz).
+#
+# O que esta ISO é: o sistema "ao vivo" no pendrive (tudo na memória; ao desligar, nada fica gravado).
+# Ainda não tem: instalador no SSD, disco criptografado e pendrive com persistência (próximas etapas).
+set -euo pipefail
+AQUI=$(cd "$(dirname "$0")/.." && pwd)
+SAIDA=${SAIDA:-/w/.vm}
+R="$SAIDA/raiz"
+ISO_DIR="$SAIDA/iso"
+NOME=${NOME:-AthenaOS}
+VERSAO=${VERSAO:-1.0}
+t0=$(date +%s); marca(){ echo "TEMPO $1 $(( $(date +%s) - t0 ))s"; }
+[ -d "$R/usr" ] || { echo "raiz não encontrada em $R (rode o vm/montar.sh com ISO=1 antes)"; exit 1; }
+
+# ── 1. tirar tudo o que era só da máquina de teste ──
+rm -f "$R/etc/systemd/system/getty@tty1.service.d/teste.conf" \
+      "$R/etc/systemd/system/serial-getty@ttyS0.service" \
+      "$R/etc/udev/rules.d/99-athena-teste.rules" \
+      "$R/etc/systemd/system/athena-diagnostico.service" \
+      "$R/etc/systemd/system/multi-user.target.wants/athena-diagnostico.service" \
+      "$R/usr/local/bin/athena-medir" "$R/etc/athena-foco" \
+      "$R/home/athena/.config/autostart/athena-medir.desktop" \
+      "$R/home/athena/.config/environment.d/athena-teste.conf"
+rm -rf "$R/usr/share/athena/teste-windows"
+for f in "$R"/usr/share/applications/*componentes*.desktop "$R"/usr/bin/athena-teste-componentes; do [ -e "$f" ] && rm -f "$f"; done
+grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste usando a serial"; exit 1; } || true
+
+# ── 2. sessão ao vivo: entra direto na Athena (sem senha; quem quiser põe uma depois) ──
+# Sem senha: o desbloqueio da tela e o "sudo" aceitam só Enter (o PAM do Debian permite senha vazia).
+# Nenhuma senha fica escrita na ISO.
+chroot "$R" passwd -d athena >/dev/null
+mkdir -p "$R/etc/systemd/system/getty@tty1.service.d"
+cat > "$R/etc/systemd/system/getty@tty1.service.d/athena-ao-vivo.conf" <<'X'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin athena --noclear %I $TERM
+X
+cat > "$R/home/athena/.bash_profile" <<'X'
+[ -f ~/.bashrc ] && . ~/.bashrc
+# Athena ao vivo: no primeiro terminal (tty1) a área de trabalho abre sozinha
+if [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  exec startplasma-wayland > /dev/null 2>&1
+fi
+X
+chroot "$R" chown athena:athena /home/athena/.bash_profile
+# disco do sistema ao vivo: a raiz é montada pelo live-boot (não há /dev/vda)
+printf '# a raiz da Athena ao vivo é montada pelo live-boot\n' > "$R/etc/fstab"
+marca limpeza
+
+# ── 3. o que um PC de verdade precisa e a máquina virtual não: partida pelo pendrive (live-boot),
+#       firmware de placas de vídeo, Wi-Fi, som e rede, microcódigo do processador e Vulkan ──
+RESOLV_ORIG=$(readlink "$R/etc/resolv.conf" || true)
+rm -f "$R/etc/resolv.conf"; cp /etc/resolv.conf "$R/etc/resolv.conf"
+for d in proc sys dev; do mount --bind "/$d" "$R/$d"; done
+trap 'for d in dev sys proc; do umount -l "$R/$d" 2>/dev/null || true; done' EXIT
+chroot "$R" apt-get update -q
+PC_REAL="live-boot live-boot-initramfs-tools
+  firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-realtek firmware-iwlwifi
+  firmware-atheros firmware-brcm80211 firmware-intel-sound firmware-sof-signed firmware-mediatek
+  amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers"
+INSTALAR=""
+for p in $PC_REAL; do
+  if chroot "$R" apt-cache show "$p" >/dev/null 2>&1; then INSTALAR="$INSTALAR $p"; else echo "AVISO: pacote ausente no Debian: $p"; fi
+done
+chroot "$R" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $INSTALAR
+chroot "$R" update-initramfs -u -k all
+chroot "$R" apt-get clean
+rm -rf "$R"/var/lib/apt/lists/*
+for d in dev sys proc; do umount -l "$R/$d"; done
+trap - EXIT
+rm -f "$R/etc/resolv.conf"
+[ -n "$RESOLV_ORIG" ] && ln -sf "$RESOLV_ORIG" "$R/etc/resolv.conf"
+marca pc-real
+
+# ── 4. limpeza final (nada de registro, histórico ou chave de máquina dentro da ISO) ──
+rm -rf "$R"/var/log/*.log "$R"/var/log/apt/* "$R"/var/cache/debconf/*-old "$R"/tmp/* "$R"/var/tmp/* "$R"/root/.bash_history
+: > "$R/etc/machine-id"; rm -f "$R/var/lib/dbus/machine-id"
+find "$R" -name ".env" | grep . && { echo "arquivo .env dentro da ISO"; exit 1; } || true
+echo "TAMANHO_RAIZ_ISO $(du -sh --apparent-size "$R" | cut -f1)"
+
+# ── 5. sistema comprimido (squashfs) + núcleo e initrd ──
+rm -rf "$ISO_DIR"; mkdir -p "$ISO_DIR/live" "$ISO_DIR/boot/grub"
+cp "$R"/boot/vmlinuz-* "$ISO_DIR/live/vmlinuz"
+cp "$R"/boot/initrd.img-* "$ISO_DIR/live/initrd.img"
+# zstd nível 19: menor que o padrão e descompacta rápido (o sistema abre depressa do pendrive)
+mksquashfs "$R" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 19 -b 1M -noappend -no-progress \
+  -e boot/vmlinuz-* -e boot/initrd.img-*
+echo "TAMANHO_SQUASHFS $(du -h "$ISO_DIR/live/filesystem.squashfs" | cut -f1)"
+marca squashfs
+
+# ── 6. partida (BIOS antigo e UEFI) pelo GRUB ──
+# linha do núcleo com as proteções da Athena (as mesmas do sistema instalado)
+SEG="init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge"
+cat > "$ISO_DIR/boot/grub/grub.cfg" <<X
+set default=0
+set timeout=5
+insmod all_video
+insmod gfxterm
+terminal_output gfxterm
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-gray
+
+menuentry "Athena OS $VERSAO" {
+  linux /live/vmlinuz boot=live quiet splash $SEG
+  initrd /live/initrd.img
+}
+menuentry "Athena OS $VERSAO (tudo na memória: pode tirar o pendrive depois de abrir)" {
+  linux /live/vmlinuz boot=live toram quiet splash $SEG
+  initrd /live/initrd.img
+}
+menuentry "Athena OS $VERSAO (modo seguro de vídeo)" {
+  linux /live/vmlinuz boot=live nomodeset $SEG
+  initrd /live/initrd.img
+}
+X
+printf 'Athena OS %s (base Debian 13)\n' "$VERSAO" > "$ISO_DIR/ATHENA"
+grub-mkrescue -o "$SAIDA/$NOME.iso" "$ISO_DIR" -- -volid "ATHENA_OS" 2>&1 | tail -5
+marca iso
+TAM=$(stat -c %s "$SAIDA/$NOME.iso")
+echo "TAMANHO_ISO $TAM bytes ($(numfmt --to=iec "$TAM"))"
+[ "$TAM" -le $((5 * 1000 * 1000 * 1000)) ] || { echo "ISO passou de 5 GB"; exit 1; }
+( cd "$SAIDA" && sha256sum "$NOME.iso" > "$NOME.iso.sha256" && cat "$NOME.iso.sha256" )
+rm -rf "$R" "$ISO_DIR"
