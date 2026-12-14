@@ -490,8 +490,8 @@ PlasmoidItem {
                 readonly property bool ehJanela: model.IsWindow === true
                 visible: ehJanela
                 readonly property bool grande: toque.containsMouse && !menuJanela.aberto
-                width: grande ? janela.miniL2 : janela.miniL
-                height: grande ? janela.miniA2 : janela.miniA
+                width: mini.grande ? janela.miniL2 : janela.miniL
+                height: mini.grande ? janela.miniA2 : janela.miniA
                 y: janela.ic - height
                 Behavior on width { NumberAnimation { duration: 140 * raiz.fatorAnim; easing.type: Easing.OutCubic } }
                 Behavior on height { NumberAnimation { duration: 140 * raiz.fatorAnim; easing.type: Easing.OutCubic } }
@@ -515,8 +515,6 @@ PlasmoidItem {
                     else ligado = false
                 }
                 Timer { id: pulso; interval: 1500 }
-                onProntoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " pronto=" + pronto + " uuid=" + uuid)
-                onLigadoChanged: console.warn("athena-doca: miniatura " + raiz.semDesktop(model.AppId) + " ligado=" + ligado + " no=" + fonte.nodeId + " uuid=" + uuid)
                 Component.onCompleted: Qt.callLater(() => pulso.start())
                 readonly property bool ativa: model.IsActive === true
                 onAtivaChanged: if (!ativa && model.IsMinimized !== true) pulso.restart()
@@ -575,7 +573,7 @@ PlasmoidItem {
                         // mipmap e reduzida, para sair lisa (reduzir direto 15× deixa só pontinhos do texto)
                         readonly property int k: 6
                         Item {
-                            id: grande
+                            id: camadaGrande
                             width: Math.round(mini.geo.width * recorte.esc * recorte.k)
                             height: Math.round(mini.geo.height * recorte.esc * recorte.k)
                             anchors.centerIn: parent
