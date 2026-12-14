@@ -43,7 +43,7 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         width: seloTexto.implicitWidth + 12; height: 18; radius: 5
         color: Qt.rgba(94 / 255, 92 / 255, 230 / 255, .14)
-        Texto { id: seloTexto; anchors.centerIn: parent; text: it.selo; tamanho: 10.5; peso: 600; cor: "#5E5CE6" }
+        Texto { id: seloTexto; anchors.centerIn: parent; text: it.selo; tamanho: 10.5; peso: 600; cor: Tema.escuro ? "#A9A8FF" : "#5E5CE6" }
     }
     Texto {
         id: dir
