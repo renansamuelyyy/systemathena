@@ -225,10 +225,14 @@ private:
         Plasma::Corona *c = containment()->corona();
         if (m_corona != c) {
             m_corona = c;
-            connect(c, &Plasma::Corona::configSynced, this, &Barra::medirTopo, Qt::UniqueConnection);
+            // o aviso chega antes de o papel novo estar gravado: mede um instante depois
+            m_esperaPapel.setSingleShot(true);
+            m_esperaPapel.setInterval(1200);
+            connect(&m_esperaPapel, &QTimer::timeout, this, &Barra::medirTopo, Qt::UniqueConnection);
+            connect(c, &Plasma::Corona::configSynced, &m_esperaPapel, qOverload<>(&QTimer::start), Qt::UniqueConnection);
             const auto conts = c->containments();
             for (Plasma::Containment *k : conts)
-                connect(k, &Plasma::Containment::wallpaperPluginChanged, this, &Barra::medirTopo, Qt::UniqueConnection);
+                connect(k, &Plasma::Containment::wallpaperPluginChanged, &m_esperaPapel, qOverload<>(&QTimer::start), Qt::UniqueConnection);
         }
         medirTopo();
     }
@@ -333,6 +337,7 @@ private:
     QPointer<Plasma::Corona> m_corona;
     bool m_topoEscuro = false;
     QString m_ultimoPapel;
+    QTimer m_esperaPapel;
 };
 
 K_PLUGIN_CLASS(Barra)
