@@ -334,7 +334,11 @@ void Ajustes::definirPapel(const QString &caminho)
         if (papelBloqueio()) papelNoBloqueio();
         return;
     }
-    rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this](int, const QByteArray &) {
+    rodar(QStringLiteral("plasma-apply-wallpaperimage"), {caminho}, [this, caminho](int, const QByteArray &) {
+        // a barra ajusta a cor do texto ao papel novo na hora
+        auto b = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("PapelMudou"));
+        b << caminho;
+        QDBusConnection::sessionBus().call(b, QDBus::NoBlock);
         if (papelBloqueio()) papelNoBloqueio();
         if (m_ajuste != 0) definirAjustePapel(m_ajuste);      // o aplicador volta para "preencher"
         else lerPapeis();

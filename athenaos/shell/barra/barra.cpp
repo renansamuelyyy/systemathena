@@ -42,6 +42,20 @@
 #include <QImageReader>
 #include <QUrl>
 
+// pelo D-Bus da sessão (org.athena.Barra /org/athena/Barra): as Configurações avisam na hora que o papel de parede mudou
+// (o Plasma só grava a configuração alguns segundos depois; sem o aviso a cor do texto da barra mudaria com atraso)
+class BarraDBus : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.athena.Barra")
+public:
+    using QObject::QObject;
+public Q_SLOTS:
+    Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
+Q_SIGNALS:
+    void papel(const QString &caminho);
+};
+
 class Barra : public Plasma::Applet
 {
     Q_OBJECT
@@ -70,6 +84,10 @@ public:
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
+        auto *dbus = new BarraDBus(this);
+        connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
+        if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/athena/Barra"), dbus, QDBusConnection::ExportScriptableSlots))
+            QDBusConnection::sessionBus().registerService(QStringLiteral("org.athena.Barra"));
         QTimer::singleShot(0, this, &Barra::ligarAoPapel);
         QTimer::singleShot(3000, this, &Barra::ligarAoPapel);   // as áreas de trabalho podem chegar depois da barra
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
@@ -229,7 +247,7 @@ private:
             m_esperaPapel.setSingleShot(true);
             m_esperaPapel.setInterval(1200);
             connect(&m_esperaPapel, &QTimer::timeout, this, &Barra::medirTopo, Qt::UniqueConnection);
-            connect(c, &Plasma::Corona::configSynced, &m_esperaPapel, qOverload<>(&QTimer::start), Qt::UniqueConnection);
+            connect(c, &Plasma::Corona::configSynced, this, [this] { m_papelAvisado.clear(); m_esperaPapel.start(); }, Qt::UniqueConnection);
             const auto conts = c->containments();
             for (Plasma::Containment *k : conts)
                 connect(k, &Plasma::Containment::wallpaperPluginChanged, &m_esperaPapel, qOverload<>(&QTimer::start), Qt::UniqueConnection);
@@ -237,10 +255,12 @@ private:
         medirTopo();
     }
     // imagem (versão clara) do papel de parede da tela da barra
-    QString papelClaro() const
+    QString papelClaro()
     {
         QString img;
-        if (containment() && containment()->corona()) {
+        // o caminho que as Configurações avisaram vale até o Plasma gravar a configuração com ele
+        if (!m_papelAvisado.isEmpty()) img = m_papelAvisado;
+        else if (containment() && containment()->corona()) {
             const int tela = containment()->screen();
             const auto conts = containment()->corona()->containments();
             for (Plasma::Containment *c : conts) {
@@ -338,6 +358,7 @@ private:
     bool m_topoEscuro = false;
     QString m_ultimoPapel;
     QTimer m_esperaPapel;
+    QString m_papelAvisado;
 };
 
 K_PLUGIN_CLASS(Barra)

@@ -874,7 +874,9 @@ teste_papeis(){ # papéis de parede em 8K (os originais do Renan): o pacote, a i
   done
   diz "ATHENA_PAPEL total_mb $(du -sm /usr/share/wallpapers 2>/dev/null | cut -f1)"
   for p in Arco Praia Floresta Montanhas Passaros Poste; do
-    plasma-apply-wallpaperimage /usr/share/wallpapers/Athena$p >/dev/null 2>&1; sleep 6
+    plasma-apply-wallpaperimage /usr/share/wallpapers/Athena$p >/dev/null 2>&1
+    busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra PapelMudou s "/usr/share/wallpapers/Athena$p" >/dev/null 2>&1   # o que as Configurações fazem
+    sleep 6
     ps=$(pgrep -x plasmashell | head -1)
     diz "ATHENA_PAPEL $p plasmashell_pss_mb $(awk '/^Pss:/{print int($2/1024)}' /proc/$ps/smaps_rollup 2>/dev/null) aberto=$(ls -l /proc/$ps/fd 2>/dev/null | grep -o 'wallpapers/[^ ]*' | head -2 | tr '\n' ' ') topo=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: topo do papel' | tail -1 | grep -o 'claridade.*')"
     foto "320-papel-$(echo $p | tr 'A-Z' 'a-z')" 1
