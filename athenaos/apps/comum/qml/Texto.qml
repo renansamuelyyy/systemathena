@@ -17,6 +17,7 @@ Item {
     readonly property real fator: fracionado ? .5 : 1
     property real leftPadding: 0
     property real topPadding: 0
+    property real alturaLinha: 0        // entrelinha do desenho em px (0 = a da fonte)
 
     implicitWidth: txt.implicitWidth * fator + leftPadding
     implicitHeight: txt.implicitHeight * fator + topPadding
@@ -31,5 +32,7 @@ Item {
         renderType: t.fracionado ? Text.QtRendering : Text.NativeRendering
         font { family: Tema.fonte; pixelSize: Math.round(t.tamanho / t.fator); weight: t.peso }
         color: t.cor
+        lineHeightMode: t.alturaLinha > 0 ? Text.FixedHeight : Text.ProportionalHeight
+        lineHeight: t.alturaLinha > 0 ? t.alturaLinha / t.fator : 1
     }
 }

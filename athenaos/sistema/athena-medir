@@ -1012,6 +1012,23 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   # Gráfico: ventoinha sem ",00" e rede com download e upload
   app_abrir athena-grafico athena-grafico; sleep 5; foto "356-grafico" 2; pkill -f athena-grafico
 }
+teste_instalador(){ # desenho "Athena OS · Instalador": cada tela (com os discos do desenho, sem mexer em disco nenhum), claro e escuro
+  destravar_teste
+  local t i=360 modo
+  for modo in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$modo"; athena-tema-auto; sleep 4
+    for t in boas disco como inteiro senha codigo conta resumo instalando pronto; do
+      [ "$modo" = escuro ] && case "$t" in como|senha|resumo|instalando) ;; *) continue ;; esac
+      athena-instalador --demo "$t" > "/tmp/inst-$t.log" 2>&1 &
+      sleep 4; foto "$i-instalador-$t-$modo" 2; i=$((i+1))
+      pkill -f athena-instalador; sleep 1
+    done
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
+  diz "ATHENA_INST registro $(cat /tmp/inst-*.log 2>/dev/null | grep -v '^$' | sort -u | head -20 | tr '\n' '|' | cut -c1-2500)"
+  # o programa que grava no disco: só a lista de discos (não grava nada)
+  diz "ATHENA_INST discos $(echo athena | sudo -S /usr/libexec/athena/athena-instalar discos 2>&1 | tr '\t' ' ' | tr '\n' '|' | cut -c1-800)"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -1029,6 +1046,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs papeis /etc/athena-foco && teste_papeis
   grep -qs ajustes /etc/athena-foco && teste_ajustes
   grep -qs teclas /etc/athena-foco && teste_teclas
+  grep -qs instalador /etc/athena-foco && teste_instalador
   diz "ATHENA_FIM"; exit 0
 fi
 

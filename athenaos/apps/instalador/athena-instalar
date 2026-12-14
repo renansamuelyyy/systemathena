@@ -1,0 +1,308 @@
+#!/bin/bash
+# Parte do instalador da Athena OS que mexe no disco. Roda como root (pkexec, liberado só para quem está sentado no PC
+# na Athena ao vivo). O app (athena-instalador) só desenha as telas e conversa com este programa:
+#
+#   athena-instalar discos          lista os discos (uma linha por disco, campos separados por TAB)
+#   athena-instalar instalar        instala; lê as escolhas pela entrada padrão (CHAVE=valor, uma por linha)
+#
+# Na instalação, cada linha de saída é: PASSO <n> | PCT <0-100> | AVISO <texto> | ERRO <texto> | FIM
+# As senhas chegam só pela entrada padrão e nunca são escritas em disco fora da área trancada, nem no registro.
+set -uo pipefail
+export LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+ALVO=/run/athena-instalar/alvo
+ESP_MNT=/run/athena-instalar/esp
+MAPA=athena-raiz
+SQUASH=${ATHENA_SQUASH:-/run/live/medium/live/filesystem.squashfs}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# disco de onde a Athena ao vivo está rodando (não dá para instalar nele)
+disco_do_pendrive() {
+    local src
+    src=$(findmnt -no SOURCE /run/live/medium 2>/dev/null | head -1)
+    [ -n "$src" ] && lsblk -no PKNAME "$src" 2>/dev/null | head -1
+}
+parte() { # parte <disco> <n> -> /dev/sda1 ou /dev/nvme0n1p1
+    case "$1" in *[0-9]) echo "${1}p$2" ;; *) echo "${1}$2" ;; esac
+}
+
+# ── discos ───────────────────────────────────────────────────────────────────
+# DISCO  caminho  bytes  modelo  transporte  rotacional  windows(0/1)  bitlocker(0/1)  parte_windows  bytes_parte
+#        minimo_windows_bytes  usado_bytes  gpt(0/1)  esp  livre_esp_bytes  pendrive(0/1)
+listar_discos() {
+    local vivo; vivo=$(disco_do_pendrive)
+    mkdir -p "$ESP_MNT"
+    lsblk -dnb -o NAME,SIZE,TYPE,RM,RO -e 1,7,11,251 | while read -r nome bytes tipo rm ro; do
+        [ "$tipo" = disk ] || continue
+        [ "$ro" = 1 ] && continue
+        [ "$bytes" -lt 20000000000 ] && continue          # menos de 20 GB: não serve
+        local d=/dev/$nome
+        local modelo tran rota pt
+        modelo=$(lsblk -dno MODEL "$d" | sed 's/[[:space:]]*$//')
+        tran=$(lsblk -dno TRAN "$d" | tr -d ' ')
+        rota=$(lsblk -dno ROTA "$d" | tr -d ' ')
+        pt=$(lsblk -dno PTTYPE "$d" | tr -d ' ')
+        local gpt=0; [ "$pt" = gpt ] && gpt=1
+        local win=0 bl=0 pwin="" bwin=0 minwin=0 usado=0 esp="" livre_esp=0
+        # partição EFI com o Windows (EFI/Microsoft/Boot/bootmgfw.efi)
+        while read -r p ptipo fst; do
+            [ -n "$p" ] || continue
+            if [ "$ptipo" = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b" ]; then
+                esp=$p
+                if mount -o ro "$p" "$ESP_MNT" 2>/dev/null; then
+                    [ -f "$ESP_MNT/EFI/Microsoft/Boot/bootmgfw.efi" ] && win=1
+                    livre_esp=$(df -B1 --output=avail "$ESP_MNT" | tail -1 | tr -d ' ')
+                    umount "$ESP_MNT"
+                fi
+            fi
+        done < <(lsblk -lnpo NAME,PARTTYPE,FSTYPE "$d" | tail -n +2)
+        # a maior partição NTFS (ou BitLocker) é o disco C: do Windows
+        local maior=0
+        while read -r p pb fst; do
+            case "$fst" in
+                ntfs|BitLocker) if [ "$pb" -gt "$maior" ]; then maior=$pb; pwin=$p; bwin=$pb; [ "$fst" = BitLocker ] && bl=1 || bl=0; fi ;;
+            esac
+        done < <(lsblk -lnpbo NAME,SIZE,FSTYPE "$d" | tail -n +2)
+        if [ -n "$pwin" ] && [ "$bl" = 0 ]; then
+            # quanto o Windows ocupa e até onde dá para diminuir (sem gravar nada)
+            local info; info=$(ntfsresize --info --force --no-progress-bar "$pwin" 2>&1)
+            minwin=$(sed -n 's/.*You might resize at \([0-9]*\) bytes.*/\1/p' <<<"$info" | head -1)
+            usado=$(sed -n 's/^Space in use *: *\([0-9]*\) MB.*/\1/p' <<<"$info" | head -1)
+            [ -n "$usado" ] && usado=$((usado * 1000000)) || usado=0
+            [ -n "$minwin" ] || minwin=0
+        fi
+        local vivo_aqui=0; [ "$nome" = "$vivo" ] && vivo_aqui=1
+        printf 'DISCO\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+            "$d" "$bytes" "${modelo:-Disco}" "${tran:-?}" "${rota:-0}" "$win" "$bl" "$pwin" "$bwin" "$minwin" "$usado" "$gpt" "$esp" "$livre_esp" "$vivo_aqui"
+    done
+}
+
+# ── instalar ─────────────────────────────────────────────────────────────────
+passo() { echo "PASSO $1"; }
+pct() { echo "PCT $1"; }
+falhar() {
+    echo "ERRO $*"
+    limpar
+    exit 1
+}
+limpar() {
+    sync
+    for m in "$ALVO/boot/efi" "$ALVO/boot" "$ALVO/dev/pts" "$ALVO/dev" "$ALVO/proc" "$ALVO/sys/firmware/efi/efivars" "$ALVO/sys" "$ALVO/run" "$ALVO"; do
+        mountpoint -q "$m" 2>/dev/null && umount -l "$m" 2>/dev/null
+    done
+    [ -e "/dev/mapper/$MAPA" ] && cryptsetup close "$MAPA" 2>/dev/null
+    [ -n "${SEGREDOS:-}" ] && { shred -u "$SEGREDOS"/* 2>/dev/null; rmdir "$SEGREDOS" 2>/dev/null; }
+}
+roda() { # roda <descrição do erro> <comando...> : sem eco das senhas, a saída só vai para o registro do sistema
+    local desc=$1; shift
+    local saida
+    if ! saida=$("$@" 2>&1); then
+        logger -t athena-instalar "falhou: $desc: $(tail -c 800 <<<"$saida")"
+        falhar "$desc"
+    fi
+}
+
+instalar() {
+    # escolhas (entrada padrão)
+    local DISCO="" MODO="" ATHENA_BYTES=0 NOME="" USUARIO="" COMPUTADOR="athena" ENTRAR_DIRETO=1 TECLADO=br FUSO=America/Sao_Paulo
+    SEGREDOS=$(mktemp -d /run/athena-instalar-XXXXXX); chmod 700 "$SEGREDOS"
+    local linha chave valor
+    while IFS= read -r linha; do
+        [ "$linha" = FIM ] && break
+        chave=${linha%%=*}; valor=${linha#*=}
+        case "$chave" in
+            DISCO) DISCO=$valor ;;
+            MODO) MODO=$valor ;;
+            ATHENA_BYTES) ATHENA_BYTES=$valor ;;
+            NOME) NOME=$valor ;;
+            USUARIO) USUARIO=$valor ;;
+            COMPUTADOR) COMPUTADOR=$valor ;;
+            ENTRAR_DIRETO) ENTRAR_DIRETO=$valor ;;
+            TECLADO) TECLADO=$valor ;;
+            FUSO) FUSO=$valor ;;
+            SENHA_DISCO) printf '%s' "$valor" > "$SEGREDOS/disco" ;;
+            SENHA_CONTA) printf '%s' "$valor" > "$SEGREDOS/conta" ;;
+            CODIGO) printf '%s' "$valor" > "$SEGREDOS/codigo" ;;
+        esac
+    done
+    [ -b "$DISCO" ] || falhar "Disco não encontrado: $DISCO"
+    [ -s "$SEGREDOS/disco" ] || falhar "Falta a senha do disco."
+    [ -s "$SEGREDOS/conta" ] || falhar "Falta a senha da conta."
+    [[ "$USUARIO" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || falhar "Nome de usuário inválido."
+    [[ "$COMPUTADOR" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] || COMPUTADOR=athena
+    [ "$(disco_do_pendrive)" = "$(basename "$DISCO")" ] && falhar "Esse é o pendrive da Athena."
+    [ -d /sys/firmware/efi ] || falhar "O PC ligou no modo antigo (BIOS). Ligue o pendrive no modo UEFI para instalar."
+    [ -f "$SQUASH" ] || falhar "Não achei a Athena no pendrive ($SQUASH)."
+    for m in $(lsblk -lnpo MOUNTPOINTS "$DISCO" | grep -v '^$'); do umount -l "$m" 2>/dev/null; done
+    swapoff -a 2>/dev/null
+
+    local ESP BOOT RAIZ inicio fim setor
+    setor=$(cat "/sys/block/$(basename "$DISCO")/queue/logical_block_size" 2>/dev/null || echo 512)
+
+    # ── 1. dividir o disco ──
+    passo 1; pct 1
+    if [ "$MODO" = inteiro ]; then
+        roda "Não consegui limpar o disco." wipefs -a "$DISCO"
+        roda "Não consegui limpar o disco." sgdisk --zap-all "$DISCO"
+        roda "Não consegui dividir o disco." sgdisk -n1:0:+512M -t1:ef00 -c1:EFI -n2:0:+1G -t2:8300 -c2:athena-partida -n3:0:0 -t3:8309 -c3:athena "$DISCO"
+        partprobe "$DISCO" 2>/dev/null; udevadm settle
+        ESP=$(parte "$DISCO" 1); BOOT=$(parte "$DISCO" 2); RAIZ=$(parte "$DISCO" 3)
+        roda "Não consegui preparar a partição de partida." mkfs.vfat -F32 -n EFI "$ESP"
+    elif [ "$MODO" = aolado ]; then
+        # o Windows: a maior partição NTFS; a partição EFI que já existe é usada pelos dois
+        local pwin bwin
+        read -r pwin bwin < <(lsblk -lnpbo NAME,SIZE,FSTYPE "$DISCO" | awk '$3=="ntfs"{print $1, $2}' | sort -k2 -n | tail -1)
+        [ -n "$pwin" ] || falhar "Não achei o Windows nesse disco."
+        ESP=$(lsblk -lnpo NAME,PARTTYPE "$DISCO" | awk '$2=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"{print $1; exit}')
+        [ -n "$ESP" ] || falhar "Não achei a partição EFI do Windows."
+        local novo=$(( bwin - ATHENA_BYTES ))
+        novo=$(( novo / 1048576 * 1048576 ))
+        [ "$novo" -gt 0 ] || falhar "Espaço inválido para a Athena."
+        # confere se o Windows foi desligado direito (sem hibernação) e se cabe, sem gravar nada
+        local teste; teste=$(ntfsresize --no-action --force --size "$novo" "$pwin" 2>&1)
+        if grep -qi "hibernat\|unclean\|inconsistent\|chkdsk" <<<"$teste"; then
+            falhar "O Windows não foi desligado direito. Entre no Windows, desligue pelo menu Iniciar segurando Shift, e tente de novo."
+        fi
+        grep -qi "successfully would be resized\|would be resized\|Nothing to do" <<<"$teste" || { logger -t athena-instalar "ntfsresize teste: $(tail -c 800 <<<"$teste")"; falhar "Não dá para diminuir o Windows desse tamanho."; }
+        pct 3
+        roda "Não consegui diminuir o Windows." ntfsresize --force --no-progress-bar --size "$novo" "$pwin" <<<"y"
+        pct 12
+        # diminui a partição (mesmo começo, mesmo identificador: o Windows continua ligando)
+        local num; num=$(cat "/sys/class/block/$(basename "$pwin")/partition")
+        local comeco; comeco=$(cat "/sys/class/block/$(basename "$pwin")/start")   # em setores de 512
+        local setores=$(( novo / setor ))
+        roda "Não consegui ajustar a partição do Windows." sh -c "echo ', $setores' | sfdisk --no-reread --no-tell-kernel -N $num '$DISCO'"
+        partprobe "$DISCO" 2>/dev/null; udevadm settle
+        # partida (1 GB) e Athena no espaço que sobrou logo depois do Windows
+        inicio=$(( (comeco * 512 / setor) + setores ))
+        inicio=$(( (inicio + 2047) / 2048 * 2048 ))
+        local livre; livre=$(sgdisk -F "$DISCO" 2>/dev/null)   # primeiro setor livre (só para o registro)
+        logger -t athena-instalar "Windows diminuído; Athena a partir do setor $inicio (primeiro livre: $livre)"
+        local nb nr
+        nb=$(sgdisk -p "$DISCO" | awk '/^ +[0-9]+ /{n=$1} END{print n+1}')
+        nr=$((nb + 1))
+        roda "Não consegui criar a partição de partida." sgdisk -n${nb}:${inicio}:+1G -t${nb}:8300 -c${nb}:athena-partida "$DISCO"
+        roda "Não consegui criar a partição da Athena." sgdisk -n${nr}:0:0 -t${nr}:8309 -c${nr}:athena "$DISCO"
+        # (o "0:0" pega o maior espaço livre — logo depois da partida, o espaço que o Windows soltou)
+        partprobe "$DISCO" 2>/dev/null; udevadm settle
+        BOOT=$(parte "$DISCO" "$nb"); RAIZ=$(parte "$DISCO" "$nr")
+    else
+        falhar "Modo de instalação desconhecido."
+    fi
+    [ -b "$BOOT" ] && [ -b "$RAIZ" ] || falhar "As partições novas não apareceram."
+    roda "Não consegui preparar a partição de partida." mkfs.ext4 -q -F -L athena-partida "$BOOT"
+    pct 15
+
+    # ── 2. trancar com a senha (LUKS2, AES-256, Argon2id) ──
+    passo 2
+    roda "Não consegui trancar o disco." cryptsetup luksFormat --batch-mode --type luks2 --cipher aes-xts-plain64 --key-size 512 \
+        --hash sha512 --pbkdf argon2id --label athena --key-file "$SEGREDOS/disco" "$RAIZ"
+    if [ -s "$SEGREDOS/codigo" ]; then
+        roda "Não consegui gravar o código de recuperação." cryptsetup luksAddKey --batch-mode --pbkdf argon2id \
+            --key-file "$SEGREDOS/disco" "$RAIZ" "$SEGREDOS/codigo"
+    fi
+    roda "Não consegui destrancar o disco novo." cryptsetup open --allow-discards --key-file "$SEGREDOS/disco" "$RAIZ" "$MAPA"
+    roda "Não consegui preparar o disco da Athena." mkfs.ext4 -q -F -L athena "/dev/mapper/$MAPA"
+    pct 20
+
+    # ── 3. copiar a Athena ──
+    passo 3
+    mkdir -p "$ALVO"
+    roda "Não consegui abrir o disco da Athena." mount "/dev/mapper/$MAPA" "$ALVO"
+    mkdir -p "$ALVO/boot"
+    roda "Não consegui abrir a partição de partida." mount "$BOOT" "$ALVO/boot"
+    mkdir -p "$ALVO/boot/efi"
+    roda "Não consegui abrir a partição EFI." mount "$ESP" "$ALVO/boot/efi"
+    # unsquashfs mostra o andamento; a cópia vai de 20 a 85%
+    unsquashfs -f -d "$ALVO" -percentage "$SQUASH" 2>/dev/null | while IFS= read -r p; do
+        p=${p//[!0-9]/}; [ -n "$p" ] && pct $(( 20 + p * 65 / 100 ))
+    done
+    [ -x "$ALVO/usr/bin/plasmashell" ] || falhar "A cópia da Athena não terminou."
+    pct 86
+
+    # ── 4. a sua conta (e tirar o que era só do pendrive) ──
+    passo 4
+    for d in dev dev/pts proc sys run; do mkdir -p "$ALVO/$d"; mount --bind "/$d" "$ALVO/$d"; done
+    [ -d /sys/firmware/efi/efivars ] && mount --bind /sys/firmware/efi/efivars "$ALVO/sys/firmware/efi/efivars" 2>/dev/null
+    rm -f "$ALVO/etc/athena/ao-vivo" "$ALVO/etc/systemd/system/getty@tty1.service.d/athena-ao-vivo.conf" \
+          "$ALVO/etc/polkit-1/rules.d/49-athena-ao-vivo.rules" "$ALVO/usr/share/applications/athena-instalador.desktop"
+    chroot "$ALVO" env DEBIAN_FRONTEND=noninteractive dpkg --purge live-boot live-boot-initramfs-tools live-config live-config-systemd live-tools >/dev/null 2>&1
+    chroot "$ALVO" userdel -r athena >/dev/null 2>&1
+    rm -rf "$ALVO/home/athena"
+    roda "Não consegui criar a sua conta." chroot "$ALVO" useradd -m -s /bin/bash -G sudo,video,render,input,audio -c "$NOME" "$USUARIO"
+    roda "Não consegui pôr a senha da conta." sh -c "printf '%s:%s\n' '$USUARIO' \"\$(cat '$SEGREDOS/conta')\" | chroot '$ALVO' chpasswd"
+    : > "$ALVO/etc/machine-id"; rm -f "$ALVO/var/lib/dbus/machine-id"   # cada PC ganha a sua na primeira partida
+    # fuso horário e teclado escolhidos nas boas-vindas
+    if [[ "$FUSO" =~ ^[A-Za-z_]+/[A-Za-z_/-]+$ ]] && [ -f "$ALVO/usr/share/zoneinfo/$FUSO" ]; then
+        ln -sf "/usr/share/zoneinfo/$FUSO" "$ALVO/etc/localtime"; echo "$FUSO" > "$ALVO/etc/timezone"
+    fi
+    local lay var
+    if [ "$TECLADO" = us-intl ]; then lay="us,br"; var="intl,"; else lay="br,us"; var=",intl"; fi
+    sed -i "s/^XKBLAYOUT=.*/XKBLAYOUT=\"${lay%%,*}\"/; s/^XKBVARIANT=.*/XKBVARIANT=\"${var%%,*}\"/" "$ALVO/etc/default/keyboard" 2>/dev/null
+    echo "$COMPUTADOR" > "$ALVO/etc/hostname"
+    printf '127.0.0.1\tlocalhost\n127.0.1.1\t%s\n::1\tlocalhost ip6-localhost ip6-loopback\n' "$COMPUTADOR" > "$ALVO/etc/hosts"
+    # entrar: depois de destrancar o disco, a área de trabalho abre sozinha (ou pede a senha da conta no terminal 1)
+    mkdir -p "$ALVO/etc/systemd/system/getty@tty1.service.d"
+    if [ "$ENTRAR_DIRETO" = 1 ]; then
+        printf '[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin %s --noclear %%I $TERM\n' "$USUARIO" \
+            > "$ALVO/etc/systemd/system/getty@tty1.service.d/athena-entrar.conf"
+    fi
+    cat > "$ALVO/home/$USUARIO/.bash_profile" <<'X'
+[ -f ~/.bashrc ] && . ~/.bashrc
+# no primeiro terminal (tty1) a área de trabalho abre sozinha
+if [ "$(tty)" = /dev/tty1 ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  exec startplasma-wayland > /dev/null 2>&1
+fi
+X
+    mkdir -p "$ALVO/home/$USUARIO/.config"
+    printf '[Layout]\nUse=true\nLayoutList=%s\nVariantList=%s\n' "$lay" "$var" > "$ALVO/home/$USUARIO/.config/kxkbrc"
+    chroot "$ALVO" chown -R "$USUARIO:$USUARIO" "/home/$USUARIO"
+    pct 89
+
+    # ── 5. preparar a partida ──
+    passo 5
+    local uraiz uluks uboot uesp
+    uluks=$(blkid -s UUID -o value "$RAIZ"); uraiz=$(blkid -s UUID -o value "/dev/mapper/$MAPA")
+    uboot=$(blkid -s UUID -o value "$BOOT"); uesp=$(blkid -s UUID -o value "$ESP")
+    cat > "$ALVO/etc/fstab" <<X
+# Athena OS
+UUID=$uraiz  /          ext4  errors=remount-ro,noatime  0 1
+UUID=$uboot  /boot      ext4  defaults,noatime           0 2
+UUID=$uesp   /boot/efi  vfat  umask=0077                 0 1
+X
+    echo "$MAPA UUID=$uluks none luks,discard" > "$ALVO/etc/crypttab"
+    roda "Não consegui preparar a partida (initramfs)." chroot "$ALVO" update-initramfs -u -k all
+    pct 94
+    # rEFInd: o menu da partida (Athena ou Windows), na partição EFI
+    local R=/usr/share/refind/refind
+    [ -d "$ALVO$R" ] || falhar "Falta o menu da partida (rEFInd) na Athena."
+    mkdir -p "$ALVO/boot/efi/EFI/athena/drivers_x64"
+    cp "$ALVO$R/refind_x64.efi" "$ALVO/boot/efi/EFI/athena/"
+    cp "$ALVO$R/drivers_x64/ext4_x64.efi" "$ALVO/boot/efi/EFI/athena/drivers_x64/"
+    cp -r "$ALVO$R/icons" "$ALVO/boot/efi/EFI/athena/" 2>/dev/null
+    [ -d "$ALVO/usr/share/athena/partida" ] && cp -r "$ALVO/usr/share/athena/partida/." "$ALVO/boot/efi/EFI/athena/"
+    [ -f "$ALVO/boot/efi/EFI/athena/refind.conf" ] || cat > "$ALVO/boot/efi/EFI/athena/refind.conf" <<'X'
+timeout 5
+use_graphics_for linux,windows
+scanfor internal,manual
+dont_scan_dirs ESP:/EFI/BOOT,ESP:/EFI/athena
+X
+    printf '"Athena OS"  "root=UUID=%s ro quiet splash"\n' "$uraiz" > "$ALVO/boot/refind_linux.conf"
+    if [ "$MODO" = inteiro ]; then   # alguns PCs só procuram no caminho padrão
+        mkdir -p "$ALVO/boot/efi/EFI/BOOT"
+        cp "$ALVO/boot/efi/EFI/athena/refind_x64.efi" "$ALVO/boot/efi/EFI/BOOT/BOOTX64.EFI"
+        cp -r "$ALVO/boot/efi/EFI/athena/drivers_x64" "$ALVO/boot/efi/EFI/athena/icons" "$ALVO/boot/efi/EFI/athena/refind.conf" "$ALVO/boot/efi/EFI/BOOT/" 2>/dev/null
+    fi
+    local nesp; nesp=$(cat "/sys/class/block/$(basename "$ESP")/partition")
+    efibootmgr -q -B -L "Athena OS" >/dev/null 2>&1
+    roda "Não consegui pôr a Athena no menu da placa-mãe." efibootmgr -q -c -d "$DISCO" -p "$nesp" -L "Athena OS" -l '\EFI\athena\refind_x64.efi'
+    pct 99
+    limpar
+    pct 100
+    echo FIM
+}
+
+case "${1:-}" in
+    discos) listar_discos ;;
+    instalar) trap 'limpar' EXIT; instalar; trap - EXIT ;;
+    *) echo "uso: athena-instalar discos | instalar" >&2; exit 2 ;;
+esac

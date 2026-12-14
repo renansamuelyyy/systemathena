@@ -33,6 +33,13 @@ grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste
 chroot "$R" passwd -d athena >/dev/null
 # a tela de bloqueio sabe que é a Athena ao vivo: mostra "aperte Enter" e aceita entrar sem senha
 mkdir -p "$R/etc/athena"; echo "Athena ao vivo (pendrive)" > "$R/etc/athena/ao-vivo"
+# ao vivo, quem está sentado no PC instala sem senha (a conta ao vivo não tem senha)
+mkdir -p "$R/etc/polkit-1/rules.d"
+cat > "$R/etc/polkit-1/rules.d/49-athena-ao-vivo.rules" <<'X'
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.athena.instalar" && subject.local && subject.active) return polkit.Result.YES;
+});
+X
 # ao vivo a conta não tem senha: a tela não bloqueia sozinha (por tempo parado nem ao acordar). Se bloquear (Meta+L),
 # a tela de bloqueio entra com Enter (LockScreen.qml confere /etc/athena/ao-vivo)
 mkdir -p "$R/home/athena/.config"
@@ -63,10 +70,13 @@ rm -f "$R/etc/resolv.conf"; cp /etc/resolv.conf "$R/etc/resolv.conf"
 for d in proc sys dev; do mount --bind "/$d" "$R/$d"; done
 trap 'for d in dev sys proc; do umount -l "$R/$d" 2>/dev/null || true; done' EXIT
 chroot "$R" apt-get update -q
+# o rEFInd (menu da partida) é gravado no disco pelo instalador, não no pendrive
+echo "refind refind/install_to_esp boolean false" | chroot "$R" debconf-set-selections
 PC_REAL="live-boot live-boot-initramfs-tools
   firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-realtek firmware-iwlwifi
   firmware-atheros firmware-brcm80211 firmware-intel-sound firmware-sof-signed firmware-mediatek
-  amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver i965-va-driver"
+  amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver i965-va-driver
+  cryptsetup cryptsetup-initramfs refind efibootmgr gdisk dosfstools ntfs-3g squashfs-tools parted"
 INSTALAR=""
 for p in $PC_REAL; do
   if chroot "$R" apt-cache show "$p" >/dev/null 2>&1; then INSTALAR="$INSTALAR $p"; else echo "AVISO: pacote ausente no Debian: $p"; fi
