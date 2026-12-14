@@ -20,7 +20,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QGuiApplication>
 #include <QImageReader>
+#include <QScreen>
 #include <QJsonArray>
 #include <QPointer>
 #include <QTimer>
@@ -86,6 +88,26 @@ static KSharedConfig::Ptr bloqueiorc()
 {
     static KSharedConfig::Ptr c = KSharedConfig::openConfig(QStringLiteral("athena-bloqueiorc"));
     return c;
+}
+
+// imagem de um pacote de papel de parede no tamanho da tela: a menor que cobre a tela (os nomes são "LxA.ext");
+// assim um papel 8K não é aberto inteiro (130 MB) quando a tela é 1080p — o pacote já traz a versão reduzida
+static QString imagemParaTela(const QString &pastaImagens)
+{
+    const QScreen *tela = QGuiApplication::primaryScreen();
+    const QSize alvo = tela ? (QSizeF(tela->size()) * tela->devicePixelRatio()).toSize() : QSize(1920, 1080);
+    QString melhor, maior; qint64 melhorArea = 0, maiorArea = 0;
+    const auto lista = QDir(pastaImagens).entryInfoList({QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"), QStringLiteral("*.png"), QStringLiteral("*.webp")}, QDir::Files);
+    for (const QFileInfo &f : lista) {
+        QSize t;
+        const QStringList wh = f.completeBaseName().split(QLatin1Char('x'));
+        if (wh.size() == 2) t = QSize(wh[0].toInt(), wh[1].toInt());
+        if (t.isEmpty()) t = QImageReader(f.absoluteFilePath()).size();
+        const qint64 area = qint64(t.width()) * t.height();
+        if (area > maiorArea) { maiorArea = area; maior = f.absoluteFilePath(); }
+        if (t.width() >= alvo.width() && t.height() >= alvo.height() && (melhor.isEmpty() || area < melhorArea)) { melhorArea = area; melhor = f.absoluteFilePath(); }
+    }
+    return melhor.isEmpty() ? maior : melhor;
 }
 
 QString miniaturaDoPapel(const QString &pasta)
@@ -258,11 +280,12 @@ void Ajustes::lerPapeis()
                 p[QStringLiteral("nome")] = nomeDoPapel(fi.absoluteFilePath());
                 p[QStringLiteral("miniatura")] = QUrl::fromLocalFile(mini);
                 // imagem grande (clara e escura) para a prévia da página Papel de parede
-                QDirIterator ic(fi.absoluteFilePath() + QStringLiteral("/contents/images"), {QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.jpeg"), QStringLiteral("*.webp")}, QDir::Files);
-                QDirIterator ie(fi.absoluteFilePath() + QStringLiteral("/contents/images_dark"), {QStringLiteral("*.jpg"), QStringLiteral("*.png"), QStringLiteral("*.jpeg"), QStringLiteral("*.webp")}, QDir::Files);
-                const QString clara = ic.hasNext() ? ic.next() : mini;
+                // (no tamanho da tela: um papel 8K não é aberto inteiro só para a prévia)
+                QString clara = imagemParaTela(fi.absoluteFilePath() + QStringLiteral("/contents/images"));
+                if (clara.isEmpty()) clara = mini;
+                const QString escura = imagemParaTela(fi.absoluteFilePath() + QStringLiteral("/contents/images_dark"));
                 p[QStringLiteral("grande")] = QUrl::fromLocalFile(clara);
-                p[QStringLiteral("grandeEscura")] = QUrl::fromLocalFile(ie.hasNext() ? ie.next() : clara);
+                p[QStringLiteral("grandeEscura")] = QUrl::fromLocalFile(escura.isEmpty() ? clara : escura);
                 p[QStringLiteral("animado")] = papelAnimado(fi.absoluteFilePath());
                 if (p[QStringLiteral("animado")].toBool()) {
                     QDirIterator iv(fi.absoluteFilePath() + QStringLiteral("/contents/videos"), {QStringLiteral("*.mp4"), QStringLiteral("*.webm"), QStringLiteral("*.mkv"), QStringLiteral("*.mov")}, QDir::Files);
@@ -282,7 +305,7 @@ void Ajustes::lerPapeis()
         }
     }
     // ordem do desenho; da Athena primeiro, depois as fotos que a pessoa adicionou (papéis de outros pacotes ficam fora)
-    static const QStringList ordem = {QStringLiteral("AthenaFloresta"), QStringLiteral("AthenaAurora"), QStringLiteral("AthenaEstrelas"),
+    static const QStringList ordem = {QStringLiteral("AthenaFloresta"), QStringLiteral("AthenaArco"), QStringLiteral("AthenaPraia"), QStringLiteral("AthenaAurora"), QStringLiteral("AthenaEstrelas"),
                                       QStringLiteral("AthenaPassaros"), QStringLiteral("AthenaPoste"), QStringLiteral("AthenaMontanhas"), QStringLiteral("AthenaLamina"),
                                       QStringLiteral("AthenaHorizonte"), QStringLiteral("AthenaOrbita")};
     std::stable_sort(athena.begin(), athena.end(), [](const QVariant &a, const QVariant &b) {

@@ -36,6 +36,9 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QUrl>
+#include <QGuiApplication>
+#include <QImageReader>
+#include <QScreen>
 
 namespace
 {
@@ -79,6 +82,26 @@ static QString pastaDaLixeira() { return QStandardPaths::writableLocation(QStand
 static bool lixeiraCheia()
 {
     return !QDir(pastaDaLixeira()).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+}
+
+// imagem de um pacote de papel de parede no tamanho da tela: a menor que cobre a tela (os nomes são "LxA.ext");
+// assim um papel 8K não é aberto inteiro (130 MB) quando a tela é 1080p — o pacote já traz a versão reduzida
+static QString imagemParaTela(const QString &pastaImagens)
+{
+    const QScreen *tela = QGuiApplication::primaryScreen();
+    const QSize alvo = tela ? (QSizeF(tela->size()) * tela->devicePixelRatio()).toSize() : QSize(1920, 1080);
+    QString melhor, maior; qint64 melhorArea = 0, maiorArea = 0;
+    const auto lista = QDir(pastaImagens).entryInfoList({QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"), QStringLiteral("*.png"), QStringLiteral("*.webp")}, QDir::Files);
+    for (const QFileInfo &f : lista) {
+        QSize t;
+        const QStringList wh = f.completeBaseName().split(QLatin1Char('x'));
+        if (wh.size() == 2) t = QSize(wh[0].toInt(), wh[1].toInt());
+        if (t.isEmpty()) t = QImageReader(f.absoluteFilePath()).size();
+        const qint64 area = qint64(t.width()) * t.height();
+        if (area > maiorArea) { maiorArea = area; maior = f.absoluteFilePath(); }
+        if (t.width() >= alvo.width() && t.height() >= alvo.height() && (melhor.isEmpty() || area < melhorArea)) { melhorArea = area; melhor = f.absoluteFilePath(); }
+    }
+    return melhor.isEmpty() ? maior : melhor;
 }
 
 class IconeApp : public QQuickImageProvider
@@ -371,10 +394,8 @@ public:
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaPoste/");
         if (QFileInfo(img).isDir()) {
-            // pacote de papel de parede: a maior imagem da pasta certa
-            QDir d(img + (escuro && QDir(img + QStringLiteral("/contents/images_dark")).exists() ? QStringLiteral("/contents/images_dark") : QStringLiteral("/contents/images")));
-            const auto lista = d.entryInfoList(QDir::Files, QDir::Size);
-            return lista.isEmpty() ? QString() : lista.first().absoluteFilePath();
+            // pacote de papel de parede: a imagem do tamanho da tela, da pasta certa (clara ou escura)
+            return imagemParaTela(img + (escuro && QDir(img + QStringLiteral("/contents/images_dark")).exists() ? QStringLiteral("/contents/images_dark") : QStringLiteral("/contents/images")));
         }
         return img;
     }

@@ -36,6 +36,8 @@
 #include <Plasma/Containment>
 #include <Plasma/Corona>
 #include <QDir>
+#include <QDateTime>
+#include <QFile>
 #include <QFileInfo>
 #include <QImageReader>
 #include <QUrl>
@@ -248,7 +250,9 @@ private:
         if (img.startsWith(QLatin1String("file://"))) img = QUrl(img).toLocalFile();
         if (img.isEmpty()) img = QStringLiteral("/usr/share/wallpapers/AthenaPoste/");
         if (QFileInfo(img).isDir()) {
-            const auto lista = QDir(img + QStringLiteral("/contents/images")).entryInfoList(QDir::Files, QDir::Size);
+            // a miniatura do pacote (400 px, versão clara) basta para a média e abre na hora, mesmo de um papel 8K
+            if (QFile::exists(img + QStringLiteral("/contents/screenshot.jpg"))) return img + QStringLiteral("/contents/screenshot.jpg");
+            const auto lista = QDir(img + QStringLiteral("/contents/images")).entryInfoList(QDir::Files, QDir::Size | QDir::Reversed);
             return lista.isEmpty() ? QString() : lista.first().absoluteFilePath();
         }
         return img;
@@ -257,6 +261,10 @@ private:
     void medirTopo()
     {
         const QString arq = papelClaro();
+        // o Plasma grava a configuração por muitos motivos: só mede de novo se o papel mudou
+        const QString chave = arq + QLatin1Char('|') + QString::number(QFileInfo(arq).lastModified().toMSecsSinceEpoch());
+        if (chave == m_ultimoPapel) return;
+        m_ultimoPapel = chave;
         QImageReader r(arq);
         const QSize org = r.size();
         bool escuro = m_topoEscuro;
@@ -324,6 +332,7 @@ private:
     Teclado *m_tecl = nullptr;
     QPointer<Plasma::Corona> m_corona;
     bool m_topoEscuro = false;
+    QString m_ultimoPapel;
 };
 
 K_PLUGIN_CLASS(Barra)

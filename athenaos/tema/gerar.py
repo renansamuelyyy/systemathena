@@ -171,24 +171,51 @@ for estilo in ("vidro", "plano"):
 os.makedirs(os.path.join(RAIZ, "etc/skel/Imagens"), exist_ok=True)
 open(os.path.join(RAIZ, "etc/skel/Imagens/.directory"), "w").write("[Desktop Entry]\nIcon=athena-pasta-fotos-estampada\n")
 
-# papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho)
-PAPEIS = [("Floresta", "floresta", .38), ("Aurora", "aurora", .18), ("Estrelas no mar", "estrelas", .18),
-          ("Pássaros", "passaros", .18), ("Poste", "poste", .18), ("Montanhas", "montanhas", .38), ("Lâmina", "lamina", None)]
+# papéis de parede: cada um com versão clara e escura (a escura recebe o véu do desenho).
+# Os que o Renan mandou em 8K (PNG) entram com a qualidade máxima: o arquivo original vai para o pacote sem ser
+# recomprimido, e a versão escura sai do original, também em PNG (sem perda). Junto vão versões menores feitas do
+# original (4K, 1440p e 1080p, PNG): o Plasma escolhe a do tamanho da tela — na tela de 1920 × 1080 a imagem já vem
+# reduzida com o melhor filtro, sem o sistema carregar 8K (130 MB) na memória.
+PAPEIS = [("Floresta", "floresta", .38), ("Arco", "arco", .38), ("Praia", "praia", .38), ("Aurora", "aurora", .18),
+          ("Estrelas no mar", "estrelas", .18), ("Pássaros", "passaros", .18), ("Poste", "poste", .18),
+          ("Montanhas", "montanhas", .38), ("Lâmina", "lamina", None)]
+MENORES = [(3840, 2160), (2560, 1440), (1920, 1080)]
+Image.MAX_IMAGE_PIXELS = None
+def salvar_tamanhos(img, pasta, original=None):
+    """a imagem no tamanho dela (ou o arquivo original, copiado byte a byte) + as menores do mesmo formato de tela"""
+    ext = os.path.splitext(original)[1].lower() if original else ".png"
+    if original:
+        shutil.copyfile(original, os.path.join(pasta, f"{img.width}x{img.height}{ext}"))
+    else:
+        img.save(os.path.join(pasta, f"{img.width}x{img.height}.png"), compress_level=6)
+    if img.width >= 3000:   # só as grandes ganham versões menores (as antigas já são pequenas)
+        for w, h in MENORES:
+            if w >= img.width: continue
+            k = max(w / img.width, h / img.height)
+            r = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+            l, t = (r.width - w) // 2, (r.height - h) // 2
+            r.crop((l, t, l + w, t + h)).save(os.path.join(pasta, f"{w}x{h}.png"), compress_level=6)
 for rot, chave, veu in PAPEIS:
     base = os.path.join(SHARE, "wallpapers", "Athena" + chave.capitalize())
     os.makedirs(os.path.join(base, "contents/images"), exist_ok=True)
     os.makedirs(os.path.join(base, "contents/images_dark"), exist_ok=True)
     if veu is None:
-        claro = Image.open(os.path.join(AQUI, "papeis", "lamina-claro.jpg")).convert("RGB")
-        escuro = Image.open(os.path.join(AQUI, "papeis", "lamina-escuro.jpg")).convert("RGB")
+        org_c, org_e = os.path.join(AQUI, "papeis", "lamina-claro.jpg"), os.path.join(AQUI, "papeis", "lamina-escuro.jpg")
+        claro, escuro = Image.open(org_c).convert("RGB"), Image.open(org_e).convert("RGB")
     else:
-        claro = Image.open(os.path.join(AQUI, "papeis", chave + ".jpg")).convert("RGB")
+        org_c = next(os.path.join(AQUI, "papeis", chave + e) for e in (".png", ".jpg") if os.path.exists(os.path.join(AQUI, "papeis", chave + e)))
+        claro = Image.open(org_c).convert("RGB")
         escuro = Image.blend(claro, Image.new("RGB", claro.size, (6, 8, 10)), veu)
-    claro.save(os.path.join(base, f"contents/images/{claro.width}x{claro.height}.jpg"), quality=95)
-    escuro.save(os.path.join(base, f"contents/images_dark/{escuro.width}x{escuro.height}.jpg"), quality=95)
-    claro.resize((400, int(400 * claro.height / claro.width)), Image.LANCZOS).save(os.path.join(base, "contents/screenshot.jpg"), quality=88)
+        org_e = None
+    salvar_tamanhos(claro, os.path.join(base, "contents/images"), org_c)
+    if org_e: salvar_tamanhos(escuro, os.path.join(base, "contents/images_dark"), org_e)
+    elif org_c.endswith(".png"): salvar_tamanhos(escuro, os.path.join(base, "contents/images_dark"))
+    else: escuro.save(os.path.join(base, f"contents/images_dark/{escuro.width}x{escuro.height}.jpg"), quality=95)
+    mini = claro.copy(); mini.thumbnail((400, 400), Image.LANCZOS)
+    mini.save(os.path.join(base, "contents/screenshot.jpg"), quality=92)
     json.dump({"KPlugin": {"Id": "Athena" + chave.capitalize(), "Name": rot, "Authors": [{"Name": "Athena OS"}], "License": "Uso na Athena OS"}},
               open(os.path.join(base, "metadata.json"), "w"), ensure_ascii=False, indent=1)
+    del claro, escuro
 
 # papéis animados (vídeos enviados pelo Renan, em loop sem emenda feito por papeis/vivos/laco.sh: 60 fps, sem som)
 # + o primeiro quadro de cada um (a imagem parada é exatamente o quadro em que o vídeo começa).

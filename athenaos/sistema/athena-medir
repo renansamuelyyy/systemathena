@@ -866,6 +866,27 @@ teste_barra_doca(){ # desenho "Athena OS · Barra e doca": temperatura, ejetar, 
   diz "ATHENA_BARRA miniaturas_log $(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-doca: miniatura ' | tail -12 | tr '\n' '|' | cut -c1-2000)"
   systemctl --user unset-environment ATHENA_HWMON
 }
+teste_papeis(){ # papéis de parede em 8K (os originais do Renan): o pacote, a imagem que o Plasma usa e a memória
+  destravar_teste
+  local p ps
+  for p in Arco Praia Floresta Montanhas Passaros Poste; do
+    diz "ATHENA_PAPEL $p $(ls -la /usr/share/wallpapers/Athena$p/contents/images /usr/share/wallpapers/Athena$p/contents/images_dark 2>&1 | awk 'NF>5{print $5, $9}' | tr '\n' ' ')"
+  done
+  diz "ATHENA_PAPEL total_mb $(du -sm /usr/share/wallpapers 2>/dev/null | cut -f1)"
+  for p in Arco Praia Floresta Montanhas Passaros Poste; do
+    plasma-apply-wallpaperimage /usr/share/wallpapers/Athena$p >/dev/null 2>&1; sleep 6
+    ps=$(pgrep -x plasmashell | head -1)
+    diz "ATHENA_PAPEL $p plasmashell_pss_mb $(awk '/^Pss:/{print int($2/1024)}' /proc/$ps/smaps_rollup 2>/dev/null) aberto=$(ls -l /proc/$ps/fd 2>/dev/null | grep -o 'wallpapers/[^ ]*' | head -2 | tr '\n' ' ') topo=$(journalctl --user -b -o cat 2>/dev/null | grep -a 'athena-barra: topo do papel' | tail -1 | grep -o 'claridade.*')"
+    foto "320-papel-$(echo $p | tr 'A-Z' 'a-z')" 1
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaPraia >/dev/null 2>&1; sleep 6; foto "321-papel-praia-escuro" 1
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+  app_abrir athena-configuracoes athena-configuracoes --pagina papel; sleep 4; foto "322-configuracoes-papel" 1
+  pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+  plasma-apply-wallpaperimage /usr/share/wallpapers/AthenaPoste >/dev/null 2>&1; sleep 3
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -880,6 +901,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs cofre /etc/athena-foco && teste_cofre
   grep -qs seguranca /etc/athena-foco && teste_seguranca
   grep -qs barra /etc/athena-foco && teste_barra_doca
+  grep -qs papeis /etc/athena-foco && teste_papeis
   diz "ATHENA_FIM"; exit 0
 fi
 
