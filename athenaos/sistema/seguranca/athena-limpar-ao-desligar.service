@@ -1,0 +1,17 @@
+[Unit]
+Description=Athena: limpar memória, troca e temporários ao desligar
+DefaultDependencies=no
+After=local-fs.target swap.target systemd-user-sessions.service
+RequiresMountsFor=/var/tmp
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/usr/lib/athena/athena-limpar-ao-desligar
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

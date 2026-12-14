@@ -81,6 +81,7 @@ Q_SIGNALS:
     void erro(const QString &texto);
 
 private:
+    void apagarDeVez(const QStringList &caminhos, const QList<QUrl> &avisar, bool lixeiraToda);
     void lerTema();
     void lerDispositivos();
     QUrl nomeLivre(const QUrl &dentro, const QString &base, const QString &extensao) const;

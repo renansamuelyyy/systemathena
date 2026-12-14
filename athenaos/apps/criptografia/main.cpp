@@ -6,6 +6,7 @@
 #include "cofres.h"
 #include "fortes.h"
 #include "vigia.h"
+#include "rastros.h"
 int rodarTesteForte(int argc, char **argv);   // teste.cpp (SOMENTE TESTE)
 int rodarTesteAbrir(int argc, char **argv, bool abrir);
 #include <cstring>
@@ -21,6 +22,11 @@ int main(int argc, char *argv[])
         if (!std::strcmp(argv[i], "--teste-forte")) return rodarTesteForte(argc, argv);
         else if (!std::strcmp(argv[i], "--teste-destrancar")) return rodarTesteAbrir(argc, argv, true);
         else if (!std::strcmp(argv[i], "--teste-trancar")) return rodarTesteAbrir(argc, argv, false);
+        else if (!std::strcmp(argv[i], "--teste-rastros") && i + 1 < argc) {
+            QCoreApplication app(argc, argv);
+            limparRastrosAgora(QString::fromLocal8Bit(argv[i + 1]));
+            return 0;
+        }
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
     Aparencia aparencia;

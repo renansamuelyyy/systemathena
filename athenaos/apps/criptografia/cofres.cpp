@@ -1,4 +1,5 @@
 #include "cofres.h"
+#include "rastros.h"
 #include <KConfigGroup>
 #include <QCoreApplication>
 #include <QDateTime>
@@ -248,7 +249,7 @@ void Cofres::trancar(const QString &id)
     connect(p, &QProcess::finished, this, [this, p, onde](int codigo) {
         p->deleteLater();
         setOcupado(false);
-        if (codigo == 0) QDir().rmdir(onde);
+        if (codigo == 0) { QDir().rmdir(onde); limparRastros(onde); }
         ler();
         Q_EMIT resultado(QStringLiteral("trancar"), codigo == 0, codigo == 0 ? QString() : QStringLiteral("Tem arquivo do cofre aberto. Feche e tente de novo."));
     });

@@ -1,4 +1,5 @@
 #include "fortes.h"
+#include "rastros.h"
 #include "cofres.h"
 #include "forte.h"
 #include "pecas.h"
@@ -592,6 +593,7 @@ void Fortes::trancar(const QString &id, bool forcar)
             eu->m_cofres->anotarAberto(id, QStringLiteral("-"));
             // cópia de segurança automática, se o HD dela estiver conectado
             const QVariantMap c = eu->m_cofres->cofre(id);
+            limparRastros(QDir::homePath() + QStringLiteral("/Cofres/") + c.value(QStringLiteral("nome")).toString());
             const QString raiz = c.value(QStringLiteral("copiaRaiz")).toString();
             if (!raiz.isEmpty() && QDir(raiz).exists()) eu->copiarAgora(id);
         });

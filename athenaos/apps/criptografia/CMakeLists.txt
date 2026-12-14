@@ -14,7 +14,7 @@ find_package(KF6WindowSystem REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../comum/athena-app.cmake)
-athena_app(athena-criptografia Athena.Criptografia main.cpp cofres.cpp cofres.h forte.cpp forte.h pecas.cpp pecas.h fortes.cpp fortes.h vigia.cpp vigia.h teste.cpp)
+athena_app(athena-criptografia Athena.Criptografia main.cpp cofres.cpp cofres.h forte.cpp forte.h pecas.cpp pecas.h fortes.cpp fortes.h vigia.cpp vigia.h rastros.cpp rastros.h teste.cpp)
 
 target_link_libraries(athena-criptografia PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Concurrent Qt6::DBus KF6::ConfigCore KF6::WindowSystem OpenSSL::Crypto PkgConfig::ARGON2)
 

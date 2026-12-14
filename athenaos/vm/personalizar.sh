@@ -150,7 +150,7 @@ done
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS 1.0 (base Debian 13)"/' "$R/usr/lib/os-release" 2>/dev/null || true
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
-printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\n' > "$R/etc/systemd/journald.conf.d/athena.conf"
+printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\nMaxRetentionSec=7day\nForwardToSyslog=no\n' > "$R/etc/systemd/journald.conf.d/athena.conf"
 # memória comprimida (zram): cabe mais app aberto na mesma RAM
 printf '[zram0]\nzram-size = min(ram / 2, 4096)\ncompression-algorithm = zstd\n' > "$R/etc/systemd/zram-generator.conf"
 
@@ -200,6 +200,51 @@ if [ -f "$R/etc/cups/cupsd.conf" ]; then
   sed -i '/^PreserveJobFiles/d;/^PreserveJobHistory/d' "$R/etc/cups/cupsd.conf"
   printf 'PreserveJobFiles No\nPreserveJobHistory No\n' >> "$R/etc/cups/cupsd.conf"
 fi
+# ── segurança (Configurações › Privacidade e segurança liga e desliga cada um) ──
+S="$(dirname "$0")/../sistema/seguranca"
+# firewall: nada entra sem pedir
+install -m 644 "$S/nftables.conf" "$R/etc/nftables.conf"
+chroot "$R" systemctl enable nftables.service >/dev/null 2>&1 || echo "AVISO: nftables não ligou"
+# núcleo e rede endurecidos; sem despejo de memória de programas travados
+install -m 644 "$S/sysctl.conf" "$R/etc/sysctl.d/90-athena-seguranca.conf"
+mkdir -p "$R/etc/systemd/system.conf.d" "$R/etc/systemd/user.conf.d" "$R/etc/systemd/coredump.conf.d" "$R/etc/security/limits.d"
+install -m 644 "$S/limites.conf" "$R/etc/systemd/system.conf.d/90-athena-sem-despejo.conf"
+install -m 644 "$S/limites.conf" "$R/etc/systemd/user.conf.d/90-athena-sem-despejo.conf"
+install -m 644 "$S/coredump.conf" "$R/etc/systemd/coredump.conf.d/athena.conf"
+printf '* hard core 0\n* soft core 0\n' > "$R/etc/security/limits.d/90-athena-sem-despejo.conf"
+# DNS protegido (DNS sobre TLS) pelo systemd-resolved; o NetworkManager entrega o DNS a ele
+if [ -x "$R/usr/lib/systemd/systemd-resolved" ] || [ -x "$R/lib/systemd/systemd-resolved" ]; then
+  mkdir -p "$R/etc/systemd/resolved.conf.d"
+  install -m 644 "$S/resolved.conf" "$R/etc/systemd/resolved.conf.d/90-athena.conf"
+  chroot "$R" systemctl enable systemd-resolved.service >/dev/null 2>&1 || true
+  ln -sf ../run/systemd/resolve/stub-resolv.conf "$R/etc/resolv.conf"
+else
+  echo "AVISO: systemd-resolved ausente (sem DNS protegido)"
+fi
+# endereço Wi-Fi privado e sem o nome do computador no roteador
+mkdir -p "$R/etc/NetworkManager/conf.d"
+install -m 644 "$S/nm-privacidade.conf" "$R/etc/NetworkManager/conf.d/90-athena-privacidade.conf"
+# correções de segurança do Debian entram sozinhas (só as de segurança)
+rm -f "$R/etc/apt/sources.list"
+install -m 644 "$S/debian.sources" "$R/etc/apt/sources.list.d/debian.sources"
+mkdir -p "$R/etc/apt/apt.conf.d"
+install -m 644 "$S/52athena-atualizacoes" "$R/etc/apt/apt.conf.d/52athena-atualizacoes"
+install -m 644 "$S/20auto-upgrades" "$R/etc/apt/apt.conf.d/20auto-upgrades"
+# limpar ao desligar: temporários, troca e cache de arquivos; memória zerada ao ser devolvida (linha do núcleo)
+chroot "$R" systemctl enable athena-limpar-ao-desligar.service >/dev/null 2>&1 || echo "AVISO: limpar ao desligar não ligou"
+mkdir -p "$R/etc/default/grub.d"
+install -m 644 "$S/grub-athena.cfg" "$R/etc/default/grub.d/90-athena-seguranca.cfg"
+# área de transferência: o histórico do Klipper não vai para o disco
+for c in "$R/etc/xdg" "$H/.config"; do
+  mkdir -p "$c"
+  printf '[General]\nKeepClipboardContents=false\n' > "$c/klipperrc"
+done
+# sem telemetria: a pesquisa de uso do KDE fica no nível zero (ela já vem desligada; aqui fica escrito)
+for c in "$R/etc/xdg" "$H/.config"; do
+  mkdir -p "$c"
+  printf '[Global]\nFeedbackLevel=0\n[UserFeedback]\nEnabled=false\n' > "$c/PlasmaUserFeedback"
+done
+
 chroot "$R" chown -R athena:athena /home/athena
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*

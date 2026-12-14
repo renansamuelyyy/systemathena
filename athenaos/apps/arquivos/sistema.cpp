@@ -14,6 +14,8 @@
 #include <KIO/MkdirJob>
 #include <KIO/OpenUrlJob>
 #include <KIO/RestoreJob>
+#include <KIO/WidgetsAskUserActionHandler>
+#include <KDirNotify>
 #include <KJobTrackerInterface>
 #include <KPropertiesDialog>
 #include <KSharedConfig>
@@ -282,17 +284,94 @@ void Sistema::lixeira(const QList<QUrl> &urls)
     KIO::FileUndoManager::self()->recordJob(KIO::FileUndoManager::Trash, urls, QUrl(QStringLiteral("trash:/")), preparado(job));
 }
 
+// "Apagar arquivos de verdade" (Configurações › Privacidade e segurança): ligado, o apagar e o esvaziar da
+// lixeira passam pelo athena-apagar, que cobre cada arquivo com dados aleatórios antes de ele sumir.
+static bool apagarDeVerdade()
+{
+    KSharedConfig::Ptr c = KSharedConfig::openConfig(QStringLiteral("athenarc"));
+    c->reparseConfiguration();
+    return c->group(QStringLiteral("Seguranca")).readEntry("ApagarDeVerdade", true)
+        && !QStandardPaths::findExecutable(QStringLiteral("athena-apagar")).isEmpty();
+}
+
+// caminho no disco de um item (arquivo comum ou da lixeira da pessoa: trash:/0-nome/...)
+static QStringList caminhosNoDisco(const QUrl &u)
+{
+    if (u.isLocalFile()) return {u.toLocalFile()};
+    if (u.scheme() != QLatin1String("trash")) return {};
+    const QString caminho = u.path();                       // /0-nome ou /0-nome/dentro/da/pasta
+    if (!caminho.startsWith(QLatin1String("/0-"))) return {}; // outra lixeira (pendrive): fica com o KIO
+    const QString resto = caminho.mid(3);
+    const QString topo = resto.section(QLatin1Char('/'), 0, 0), dentro = resto.section(QLatin1Char('/'), 1);
+    const QString lix = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash");
+    if (topo.isEmpty() || topo.contains(QLatin1String(".."))) return {};
+    if (!dentro.isEmpty()) return {lix + QStringLiteral("/files/") + topo + QLatin1Char('/') + dentro};
+    return {lix + QStringLiteral("/files/") + topo, lix + QStringLiteral("/info/") + topo + QStringLiteral(".trashinfo")};
+}
+
+static void marcarLixeiraVazia()
+{
+    KSharedConfig::Ptr t = KSharedConfig::openConfig(QStringLiteral("trashrc"), KConfig::SimpleConfig);
+    t->group(QStringLiteral("Status")).writeEntry("Empty", true);
+    t->sync();
+}
+
+void Sistema::apagarDeVez(const QStringList &caminhos, const QList<QUrl> &avisar, bool lixeiraToda)
+{
+    auto *p = new QProcess(this);
+    p->setProgram(QStringLiteral("athena-apagar"));
+    p->setArguments(lixeiraToda ? QStringList{QStringLiteral("--lixeira")} : QStringList{QStringLiteral("--")} + caminhos);
+    p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
+    connect(p, &QProcess::finished, this, [this, p, avisar, lixeiraToda](int codigo) {
+        p->deleteLater();
+        if (lixeiraToda) {
+            marcarLixeiraVazia();
+            org::kde::KDirNotify::emitFilesAdded(QUrl(QStringLiteral("trash:/")));
+        }
+        if (!avisar.isEmpty()) org::kde::KDirNotify::emitFilesRemoved(avisar);
+        if (codigo != 0) Q_EMIT erro(QStringLiteral("Alguns itens não puderam ser apagados de verdade."));
+    });
+    p->start();
+}
+
 void Sistema::apagar(const QList<QUrl> &urls)
 {
     if (urls.isEmpty()) return;
-    auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, this);
-    job->start();
+    QStringList caminhos;
+    bool todos = apagarDeVerdade();
+    for (const QUrl &u : urls) {
+        const QStringList c = caminhosNoDisco(u);
+        if (c.isEmpty()) { todos = false; break; }
+        caminhos << c;
+    }
+    if (!todos) {
+        auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, this);
+        job->start();
+        return;
+    }
+    // a mesma pergunta do KIO ("apagar de vez?"); só a forma de apagar muda
+    auto *pergunta = new KIO::WidgetsAskUserActionHandler(this);
+    connect(pergunta, &KIO::AskUserActionInterface::askUserDeleteResult, this,
+            [this, pergunta, caminhos](bool pode, const QList<QUrl> &itens) {
+                pergunta->deleteLater();
+                if (pode) apagarDeVez(caminhos, itens, false);
+            });
+    pergunta->askUserDelete(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, nullptr);
 }
 
 void Sistema::esvaziarLixeira()
 {
-    auto *job = new KIO::DeleteOrTrashJob({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, this);
-    job->start();
+    if (!apagarDeVerdade()) {
+        auto *job = new KIO::DeleteOrTrashJob({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, this);
+        job->start();
+        return;
+    }
+    auto *pergunta = new KIO::WidgetsAskUserActionHandler(this);
+    connect(pergunta, &KIO::AskUserActionInterface::askUserDeleteResult, this, [this, pergunta](bool pode) {
+        pergunta->deleteLater();
+        if (pode) apagarDeVez({}, {}, true);
+    });
+    pergunta->askUserDelete({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, nullptr);
 }
 
 void Sistema::restaurar(const QList<QUrl> &urls)

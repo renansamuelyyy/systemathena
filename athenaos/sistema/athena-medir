@@ -664,6 +664,38 @@ teste_classico(){
 }
 # ── cofre forte: de ponta a ponta pelo mesmo código da janela (criar, trancar, senha errada, escondido, chave saindo,
 #    código de recuperação, pânico) e as fotos das telas
+teste_seguranca(){
+  destravar_teste
+  local x
+  # firewall
+  diz "ATHENA_SEG firewall ativo=$(systemctl is-active nftables 2>&1) tabela=$(sudo -n nft list tables 2>/dev/null | tr '\n' ' ' || echo sem_sudo) arquivo=$(grep -c 'policy drop' /etc/nftables.conf)"
+  # DNS protegido: resolve nomes pelo TLS
+  diz "ATHENA_SEG dns resolved=$(systemctl is-active systemd-resolved 2>&1) dot=$(resolvectl status 2>/dev/null | grep -m1 -o 'DNSOverTLS[^ ]*\|+DNSOverTLS\|-DNSOverTLS' | tr '\n' ' ') resolve=$(getent hosts deb.debian.org >/dev/null && echo ok || echo falhou) atual=$(resolvectl status 2>/dev/null | grep -m1 'Current DNS Server' | tr -s ' ')"
+  # núcleo
+  diz "ATHENA_SEG nucleo $(for k in kernel.kptr_restrict kernel.dmesg_restrict kernel.yama.ptrace_scope fs.suid_dumpable net.ipv4.conf.all.accept_redirects kernel.unprivileged_bpf_disabled; do printf '%s=%s ' "$k" "$(sysctl -n $k 2>&1)"; done) core_ulimit=$(ulimit -c) cmdline_init_on_free=$(grep -o 'init_on_free=1' /proc/cmdline)"
+  # Wi-Fi privado, atualizações, registros, telemetria
+  diz "ATHENA_SEG rede nm_conf=$(ls /etc/NetworkManager/conf.d/ | tr '\n' ' ') atualizacoes=$(apt-config dump 2>/dev/null | grep -c 'Debian-Security') fontes=$(grep -h '^Suites' /etc/apt/sources.list.d/*.sources | tr '\n' ' ') timer=$(systemctl is-enabled apt-daily-upgrade.timer 2>&1)"
+  diz "ATHENA_SEG registros $(grep -h 'MaxRetention' /etc/systemd/journald.conf.d/*.conf) feedback=$(grep -h FeedbackLevel ~/.config/PlasmaUserFeedback 2>/dev/null) klipper=$(grep -h Keep ~/.config/klipperrc 2>/dev/null) limpar=$(systemctl is-active athena-limpar-ao-desligar 2>&1)"
+  # apagar de verdade: um arquivo na lixeira, esvaziar pelo athena-apagar, e o conteúdo não fica no disco livre
+  mkdir -p ~/.local/share/Trash/files ~/.local/share/Trash/info
+  x=$(printf 'ATHENA-SEGREDO-%s' "$(date +%s%N)"); printf '%s' "$x" > ~/.local/share/Trash/files/seg.txt
+  printf '[Trash Info]\nPath=/home/athena/seg.txt\nDeletionDate=2026-12-13T22:00:00\n' > ~/.local/share/Trash/info/seg.txt.trashinfo
+  sync
+  athena-apagar --progresso --lixeira > /tmp/apagar.log 2>&1; diz "ATHENA_SEG apagar rc=$? progresso=$(tail -1 /tmp/apagar.log) sobrou=$(ls -A ~/.local/share/Trash/files ~/.local/share/Trash/info | grep -vc ':$')"
+  # rastros de um cofre: miniatura, recentes
+  mkdir -p ~/.cache/thumbnails/normal ~/Cofres/Teste\ rastros
+  python3 - <<'PY'
+import zlib,struct,os
+h=os.path.expanduser("~")
+def ch(t,d): return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
+d=ch(b"IHDR",struct.pack(">IIBBBBB",1,1,8,2,0,0,0))+ch(b"tEXt",("Thumb::URI\0file://"+h+"/Cofres/Teste%20rastros/f.jpg").encode())+ch(b"IDAT",zlib.compress(b"\0\0\0\0"))+ch(b"IEND",b"")
+open(h+"/.cache/thumbnails/normal/seg-teste.png","wb").write(b"\x89PNG\r\n\x1a\n"+d)
+PY
+  athena-criptografia --teste-rastros "$HOME/Cofres/Teste rastros" >/dev/null 2>&1
+  diz "ATHENA_SEG rastros miniatura_sobrou=$(ls ~/.cache/thumbnails/normal/seg-teste.png 2>/dev/null | wc -l)"
+  rmdir ~/Cofres/Teste\ rastros 2>/dev/null
+  # Configurações › Privacidade e segurança (fotos da página nova virão depois do desenho aprovado)
+}
 teste_cofre(){
   destravar_teste
   kill -0 "$JPID" 2>/dev/null || { journalctl --user -f -n0 -o cat 2>/dev/null | grep --line-buffered -o 'ATHENA_WIN .*' >> /tmp/win.log & JPID=$!; sleep 1; }
@@ -717,6 +749,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs kde /etc/athena-foco && teste_kde
   grep -qs classico /etc/athena-foco && teste_classico
   grep -qs cofre /etc/athena-foco && teste_cofre
+  grep -qs seguranca /etc/athena-foco && teste_seguranca
   diz "ATHENA_FIM"; exit 0
 fi
 

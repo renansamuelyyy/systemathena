@@ -40,7 +40,7 @@ fi
 qemu-system-x86_64 "${TPM_ARGS[@]}" \
   -enable-kvm -cpu host -smp 4 -m 4096 -machine q35 \
   -kernel "$V/vmlinuz" -initrd "$V/initrd" \
-  -append "root=/dev/vda rw quiet console=ttyS0,115200 video=Virtual-1:1920x1080" \
+  -append "root=/dev/vda rw quiet console=ttyS0,115200 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge video=Virtual-1:1920x1080" \
   -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe \
   -device virtio-vga,xres=1920,yres=1080 \
   -display none \

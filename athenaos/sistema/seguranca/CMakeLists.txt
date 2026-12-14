@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(athena-seguranca C)
+set(CMAKE_C_STANDARD 11)
+add_executable(athena-apagar athena-apagar.c)
+target_compile_options(athena-apagar PRIVATE -O2 -Wall -Wextra -D_FORTIFY_SOURCE=2 -fstack-protector-strong)
+install(TARGETS athena-apagar RUNTIME DESTINATION bin)
+install(PROGRAMS athena-limpar-ao-desligar DESTINATION lib/athena)
+install(FILES athena-limpar-ao-desligar.service DESTINATION lib/systemd/system)

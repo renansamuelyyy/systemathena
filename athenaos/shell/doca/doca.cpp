@@ -7,6 +7,7 @@
 */
 #include <KConfigGroup>
 #include <KConfigWatcher>
+#include "guarda_area.h"
 #include <KDesktopFile>
 #include <KSharedConfig>
 #include <KPluginFactory>
@@ -246,8 +247,10 @@ public:
             if (g.name() == QLatin1String("Aparencia")) lerClassico();
         });
         auto bus = QDBusConnection::sessionBus();
-        if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots))
+        if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots)) {
             bus.registerService(QStringLiteral("org.athena.Doca"));
+            new GuardaArea(this);   // uma só (a primeira doca): esvaziar a área de transferência
+        }
     }
 
 Q_SIGNALS:

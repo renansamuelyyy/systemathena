@@ -36,3 +36,5 @@ fonts-jetbrains-mono
 flatpak plasma-discover-backend-flatpak appstream
 # Cofre forte: dm-crypt (cryptsetup), fechar programas ao trancar (fuser), chip de segurança (TPM), chaves FIDO2 (YubiKey…), Argon2id
 cryptsetup-bin e2fsprogs psmisc tpm2-tools tpm-udev fido2-tools libargon2-1 cups-client
+# Segurança: firewall, DNS protegido (DNS sobre TLS), correções de segurança automáticas
+nftables systemd-resolved unattended-upgrades

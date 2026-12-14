@@ -1,0 +1,23 @@
+#!/bin/sh
+# Athena: limpar ao desligar (Configurações › Privacidade e segurança › Limpar ao desligar).
+# Roda no fim do desligamento, depois que a sessão da pessoa fechou e antes de os discos serem desmontados.
+# A memória: com init_on_free=1 (linha do núcleo) toda memória devolvida é zerada na hora — o que os programas
+# usaram já sai zerado quando eles fecham; aqui o resto (área de troca e cache de arquivos) é devolvido também.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+# arquivos temporários que ficam no disco (o /tmp fica na memória e some sozinho)
+if [ -d /var/tmp ]; then
+  find /var/tmp -mindepth 1 -maxdepth 1 ! -name 'systemd-private-*' -exec /usr/bin/athena-apagar -- {} + 2>/dev/null
+fi
+# área de troca comprimida na memória (zram): desligada e zerada
+for z in /sys/block/zram*; do
+  [ -e "$z" ] || continue
+  d=/dev/$(basename "$z")
+  swapoff "$d" 2>/dev/null
+  echo 1 > "$z/reset" 2>/dev/null
+done
+# cache de arquivos (pedaços de arquivos lidos, inclusive de cofres): devolvido à memória livre (e zerado)
+sync
+echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
+echo 1 > /proc/sys/vm/compact_memory 2>/dev/null
+exit 0

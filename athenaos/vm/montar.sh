@@ -17,7 +17,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cca
 export CCACHE_DIR="$CACHE/ccache" CCACHE_BASEDIR=/w CCACHE_COMPRESS=1 CCACHE_MAXSIZE=400M CMAKE_CXX_COMPILER_LAUNCHER=ccache CMAKE_C_COMPILER_LAUNCHER=ccache
 
 # ── tema da Athena (decoração em C++ e arquivos gerados) numa raiz à parte, copiada para o sistema
-TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/cofre-build" "$SAIDA/estilo-build" "$SAIDA/componentes-build" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
+TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/seguranca-build" "$SAIDA/cofre-build" "$SAIDA/estilo-build" "$SAIDA/componentes-build" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
@@ -41,7 +41,7 @@ grep -E "Found KWin|Installing:.*\.so" "$SAIDA/cantos.log" | head -5
 
 marca cantos
 # doca (widget do Plasma em C++/QML; a janela é uma camada do Wayland dentro do plasmashell)
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev libkf6config-dev libkf6package-dev qt6-declarative-dev libplasma-dev >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends liblayershellqtinterface-dev libkf6windowsystem-dev libkf6config-dev libkf6package-dev libkf6guiaddons-dev qt6-declarative-dev libplasma-dev >/dev/null
 cmake -S "$AQUI/shell/doca" -B "$SAIDA/doca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/doca-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
@@ -62,6 +62,10 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/arquivos-build"
 # Mensagens, Gráfico, Relógio, Gravador, Unidades, Criptografia e Mapas (apps nativos em C++/QML; a janela, o tema e os símbolos vêm de apps/comum)
 # Criptografia (cofre forte): Argon2id e OpenSSL; e o serviço do sistema que abre e tranca as áreas dos cofres fortes
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libargon2-dev libssl-dev pkg-config >/dev/null
+# segurança: apagar de verdade (athena-apagar) e limpar ao desligar
+cmake -S "$AQUI/sistema/seguranca" -B "$SAIDA/seguranca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/seguranca-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/seguranca-build"
 cmake -S "$AQUI/sistema/cofre" -B "$SAIDA/cofre-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/cofre-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cofre-build"

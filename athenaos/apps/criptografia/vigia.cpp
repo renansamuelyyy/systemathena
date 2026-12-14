@@ -2,6 +2,7 @@
 // Tranca (à força, fechando os programas que estiverem com arquivo do cofre aberto) quando:
 //   a tela bloqueia · o PC vai suspender · o PC vai desligar · a chave física sai · fica parado o tempo escolhido.
 #include "vigia.h"
+#include "rastros.h"
 #include <QDateTime>
 #include <QFileInfo>
 #include <KConfigGroup>
@@ -83,7 +84,7 @@ QList<Vigia::Aberto> Vigia::abertos() const
         for (quint64 inicio : {quint64(0), total - reserva}) {
             if (!QFile::exists(QStringLiteral("/dev/mapper/") + nomeMapa(arq, inicio))) continue;
             r.append({id, arq, inicio, c.value(QStringLiteral("trancarTela")).toBool(true), c.value(QStringLiteral("trancarSuspender")).toBool(true),
-                      c.value(QStringLiteral("trancarChave")).toBool(true), c.value(QStringLiteral("trancarApos")).toInt(15), com.value(id).toString()});
+                      c.value(QStringLiteral("trancarChave")).toBool(true), c.value(QStringLiteral("trancarApos")).toInt(15), com.value(id).toString(), c.value(QStringLiteral("nome")).toString()});
         }
     }
     return r;
@@ -105,6 +106,9 @@ void Vigia::trancar(const Aberto &a, const char *motivo)
     if (f.open(QIODevice::ReadOnly)) { o = QJsonDocument::fromJson(f.readAll()).object(); f.close(); }
     o.remove(a.id);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(QJsonDocument(o).toJson(QJsonDocument::Compact));
+    f.close();
+    // miniaturas, recentes e histórico do que estava no cofre
+    if (!a.nome.isEmpty()) limparRastrosAgora(QDir::homePath() + QStringLiteral("/Cofres/") + a.nome);
 }
 
 namespace
