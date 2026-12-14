@@ -120,11 +120,11 @@ while kill -0 $QEMU 2>/dev/null; do
   while read -r tipo n x y ms; do
     case " $acoes " in *" $n "*) continue ;; esac
     acoes="$acoes $n"
-    if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x"
+    if [ "$tipo" = ATHENA_TECLA ]; then monitor "sendkey $x${y:+ $y}"
     elif [ "$tipo" = ATHENA_SEGURA ]; then mouse SEGURA "$x" "$y" "$ms" &
     else mouse "${tipo#ATHENA_}" "$x" "$y"; fi
     echo "ação $n: $tipo $x $y"
-  done < <(grep -aoE 'ATHENA_SEGURA [0-9]+ [0-9]+ [0-9]+ [0-9]+|ATHENA_(TOQUE|MOVE|DIREITO|DUPLO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+' "$SER")
+  done < <(grep -aoE 'ATHENA_SEGURA [0-9]+ [0-9]+ [0-9]+ [0-9]+|ATHENA_(TOQUE|MOVE|DIREITO|DUPLO) [0-9]+ [0-9]+ [0-9]+|ATHENA_TECLA [0-9]+ [a-z0-9_-]+( [0-9]+)?' "$SER")
   for n in $(grep -ao 'ATHENA_FOTO [0-9a-z-]*' "$SER" | awk '{print $2}'); do
     case " $feitas " in *" $n "*) continue ;; esac
     monitor "screendump $PWD/$OUT/$n.png -f png" && feitas="$feitas $n" && echo "print: $n"

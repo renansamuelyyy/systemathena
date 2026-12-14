@@ -945,6 +945,68 @@ teste_ajustes(){ # o que o Renan achou no PC: Meta+Espaço, tela de bloqueio sem
   nmcli networking on 2>/dev/null || echo athena | sudo -S nmcli networking on; sleep 3
   diz "ATHENA_AJ wifi_pacotes $(dpkg-query -W -f '${Package}=${Status} ' wpasupplicant iw wireless-regdb 2>&1)"
 }
+osd(){ busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService "$@" >/dev/null 2>&1; }
+# repete o aviso enquanto a foto é tirada (ele some sozinho em 1,5 s)
+osd_foto(){ local nome=$1; shift; ( for _ in 1 2 3 4 5 6 7 8 9 10; do osd "$@"; sleep 0.4; done ) & local p=$!; sleep 0.8; foto "$nome" 1; wait $p; sleep 2; }
+teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touchpad, teclado, câmera e print; e o Meta+Espaço / bloqueio de novo
+  destravar_teste
+  local n=1300
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  osd_foto "340-aviso-som" volumeChanged i 64
+  osd_foto "341-aviso-brilho" brightnessChanged i 40
+  osd_foto "342-aviso-mudo" volumeChanged i 0
+  osd_foto "343-aviso-touchpad" touchpadEnabledChanged b false
+  osd_foto "344-aviso-teclado" kbdLayoutChanged s "Português (Brasil)"
+  # teclas de verdade: som + (a tecla do teclado vai para o Plasma, que muda o volume e avisa)
+  diz "ATHENA_TC som_antes $(pactl get-sink-volume @DEFAULT_SINK@ 2>&1 | head -1)"
+  tecla $n volumeup 0.6; foto "345-tecla-som-mais" 1
+  diz "ATHENA_TC som_depois $(pactl get-sink-volume @DEFAULT_SINK@ 2>&1 | head -1) saida=$(pactl get-default-sink 2>&1)"
+  tecla $((n+1)) audiomute 0.6; foto "346-tecla-mudo" 1; tecla $((n+2)) audiomute 1
+  # câmera (F10): sem câmera na máquina virtual, mas o driver entra e sai
+  athena-camera; sleep 0.5; foto "347-camera-1" 1
+  diz "ATHENA_TC camera1 $(lsmod | grep -c '^uvcvideo')"
+  athena-camera; sleep 0.5; foto "348-camera-2" 1
+  diz "ATHENA_TC camera2 $(lsmod | grep -c '^uvcvideo')"
+  # print (F11 / Print): pela tecla Print do teclado
+  tecla $((n+3)) sysrq 3; foto "349-print" 2
+  diz "ATHENA_TC prints $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
+  # escuro
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  osd_foto "350-aviso-som-escuro" volumeChanged i 30
+  osd_foto "351-aviso-brilho-escuro" brightnessChanged i 85
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  diz "ATHENA_TC registro $(journalctl --user -b -o cat 2>/dev/null | grep -a 'Indicador\|athena-barra' | tail -8 | tr '\n' '|' | cut -c1-1500)"
+  # ── Meta + Espaço: o atalho está registrado? funciona segurando as teclas? ──
+  kwriteconfig6 --file kxkbrc --group Layout --key Use true
+  kwriteconfig6 --file kxkbrc --group Layout --key LayoutList br,us
+  kwriteconfig6 --file kxkbrc --group Layout --key VariantList ,intl
+  dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig; sleep 3
+  diz "ATHENA_TC atalho_registrado $(busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel allComponents 2>&1 | tr ' ' '\n' | grep -i 'layout\|kwin' | tr '\n' ' ')"
+  diz "ATHENA_TC quem_tem_meta_espaco $(busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel globalShortcutsByKey 'ai' 1 $((0x10000000|0x20)) 2>&1 | cut -c1-400)"
+  diz "ATHENA_TC layouts $(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList 2>&1 | cut -c1-200) atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+  diz "ATHENA_GRAVAR_INICIO meta-espaco-2"; sleep 1.5
+  diz "ATHENA_TECLA $((n+4)) meta_l-spc 300"; sleep 3
+  diz "ATHENA_GRAVAR_FIM meta-espaco-2"; sleep 1
+  diz "ATHENA_TC depois_tecla atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+  busctl --user call org.kde.kglobalaccel "/component/KDE_Keyboard_Layout_Switcher" org.kde.kglobalaccel.Component invokeShortcut s "Switch to Next Keyboard Layout" >/dev/null 2>&1; sleep 2
+  diz "ATHENA_TC depois_invocar atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
+  diz "ATHENA_TECLA $((n+5)) meta_l-l 300"; sleep 4; foto "352-meta-l" 1
+  diz "ATHENA_TC meta_l_bloqueou $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  # ── bloqueio sem senha (Athena ao vivo): bloqueia pelo sistema e entra com Enter ──
+  echo athena | sudo -S passwd -d athena >/dev/null 2>&1
+  sudo mkdir -p /etc/athena; echo "Athena ao vivo (pendrive)" | sudo tee /etc/athena/ao-vivo >/dev/null
+  loginctl lock-session; sleep 5
+  diz "ATHENA_TC bloqueada $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  foto "353-bloqueio-ao-vivo" 2
+  tecla $((n+6)) ret 3; foto "354-bloqueio-enter-1" 2
+  diz "ATHENA_TC depois_enter1 $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  tecla $((n+7)) ret 4; foto "355-bloqueio-enter-2" 2
+  diz "ATHENA_TC depois_enter2 $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  echo 'athena:athena' | sudo chpasswd; sudo rm -f /etc/athena/ao-vivo
+  destravar_teste
+  # Gráfico: ventoinha sem ",00" e rede com download e upload
+  app_abrir athena-grafico athena-grafico; sleep 5; foto "356-grafico" 2; pkill -f athena-grafico
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -961,6 +1023,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs barra /etc/athena-foco && teste_barra_doca
   grep -qs papeis /etc/athena-foco && teste_papeis
   grep -qs ajustes /etc/athena-foco && teste_ajustes
+  grep -qs teclas /etc/athena-foco && teste_teclas
   diz "ATHENA_FIM"; exit 0
 fi
 

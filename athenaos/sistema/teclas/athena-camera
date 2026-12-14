@@ -1,0 +1,8 @@
+#!/bin/sh
+# F10: liga e desliga a câmera de verdade (tira o driver da câmera do sistema: nenhum app consegue usar)
+if lsmod | grep -q '^uvcvideo'; then
+    pkexec /usr/libexec/athena/athena-camera-driver desligar && estado=camera-desligada
+else
+    pkexec /usr/libexec/athena/athena-camera-driver ligar && estado=camera-ligada
+fi
+[ -n "$estado" ] && busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Indicador ss "$estado" "" >/dev/null 2>&1

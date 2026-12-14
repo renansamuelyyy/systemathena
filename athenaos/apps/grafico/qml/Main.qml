@@ -133,7 +133,7 @@ Moldura {
                 CartaoMetrica {
                     width: grade.col
                     nome: "Rede"
-                    detalhe: "download · upload " + Formato.taxa(jan.a.tx)
+                    detalhe: "download " + Formato.taxa(jan.a.rx) + " · upload " + Formato.taxa(jan.a.tx)
                     valor: Formato.taxa(jan.a.rx)
                     cor: "#34C759"
                     valores: jan.s.rx || []; inicio: jan.s.inicio; maximo: jan.s.maxRede || 1

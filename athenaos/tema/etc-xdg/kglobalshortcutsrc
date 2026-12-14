@@ -1,2 +1,15 @@
 [KDE Keyboard Layout Switcher]
 Switch to Next Keyboard Layout=Meta+Space\tMeta+Alt+K,Meta+Alt+K,Trocar para o próximo layout de teclado
+
+[services][athena-print.desktop]
+_launch=Print\tMeta+Shift+S
+
+[services][athena-camera.desktop]
+_launch=WebCam
+
+[services][athena-configuracoes.desktop]
+_launch=Launch (1)
+
+[services][org.kde.spectacle.desktop]
+_launch=none
+RectangularRegionScreenShot=none

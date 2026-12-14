@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Print da tela
+Exec=athena-print
+Icon=preferences-system
+NoDisplay=true
+X-KDE-GlobalAccel-CommandShortcut=true

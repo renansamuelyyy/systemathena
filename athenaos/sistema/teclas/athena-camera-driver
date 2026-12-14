@@ -1,0 +1,7 @@
+#!/bin/sh
+# roda como root (pkexec, sem senha para quem está sentado no PC): só aceita "ligar" ou "desligar"
+case "$1" in
+    desligar) modprobe -r uvcvideo ;;
+    ligar) modprobe uvcvideo ;;
+    *) exit 2 ;;
+esac

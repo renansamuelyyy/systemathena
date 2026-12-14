@@ -94,6 +94,13 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Avisos não carregou")
         }
 
+        // aviso das teclas (som, brilho, touchpad, câmera, print): sempre ativo
+        Loader {
+            source: "Indicador.qml"
+            onLoaded: item.esc = Qt.binding(() => raiz.esc)
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Indicador não carregou")
+        }
+
         // painel da câmera e do microfone em uso (carregado na primeira vez)
         Loader {
             id: carregaUso

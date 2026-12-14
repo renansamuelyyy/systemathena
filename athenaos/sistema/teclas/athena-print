@@ -1,0 +1,8 @@
+#!/bin/sh
+# F11 / Print / Meta+Shift+S: print da tela inteira, salvo em Imagens/Prints, e o aviso da Athena no canto (Abrir, Copiar)
+dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Prints"
+mkdir -p "$dir"
+arq="$dir/Print $(date '+%Y-%m-%d às %H.%M.%S').png"
+spectacle --background --nonotify --fullscreen --output "$arq" >/dev/null 2>&1
+[ -s "$arq" ] || exit 1
+busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Indicador ss print "$arq" >/dev/null 2>&1

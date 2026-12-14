@@ -15,7 +15,7 @@ QtObject {
     }
     function taxa(v) { return bytes(v) + "/s" }
     function por(v) { return Math.round(v) + "%" }
-    function milhar(v) { return Math.round(v).toLocaleString(Qt.locale("pt_BR")) }
+    function milhar(v) { return Number(Math.round(v)).toLocaleString(Qt.locale("pt_BR"), "f", 0) }   // sem ",00" (o QML põe duas casas)
     function duracao(ms) {
         const s = Math.max(0, Math.floor(ms / 1000))
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60

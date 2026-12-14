@@ -91,6 +91,15 @@ install -D -m 755 "$S/athena-area" "$R/usr/libexec/athena/athena-area"
 chroot "$R" /usr/libexec/athena/athena-area
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-area ] && /usr/libexec/athena/athena-area || true"; };' > "$R/etc/apt/apt.conf.d/90athena-area"
 install -D -m 755 "$S/athena-bloqueio" "$R/usr/libexec/athena/athena-bloqueio"
+# teclas do notebook (desenho "Teclas de atalho"): print e câmera; o aviso de som e brilho é desenhado pela barra
+T="$(dirname "$0")/../sistema/teclas"
+install -D -m 755 "$T/athena-print" "$R/usr/bin/athena-print"
+install -D -m 755 "$T/athena-camera" "$R/usr/bin/athena-camera"
+install -D -m 755 "$T/athena-camera-driver" "$R/usr/libexec/athena/athena-camera-driver"
+install -D -m 644 "$T/org.athena.camera.policy" "$R/usr/share/polkit-1/actions/org.athena.camera.policy"
+install -D -m 644 "$T/athena-print.desktop" "$R/usr/share/applications/athena-print.desktop"
+install -D -m 644 "$T/athena-camera.desktop" "$R/usr/share/applications/athena-camera.desktop"
+for p in org.athena.claro org.athena.escuro; do install -D -m 644 "$T/Osd.qml" "$R/usr/share/plasma/look-and-feel/$p/contents/osd/Osd.qml"; done
 chroot "$R" /usr/libexec/athena/athena-bloqueio
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-bloqueio ] && /usr/libexec/athena/athena-bloqueio || true"; };' > "$R/etc/apt/apt.conf.d/90athena-bloqueio"
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"

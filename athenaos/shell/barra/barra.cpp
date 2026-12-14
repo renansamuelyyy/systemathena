@@ -52,8 +52,11 @@ public:
     using QObject::QObject;
 public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
+    // aviso das teclas que o Plasma não mostra (tipo: camera-ligada, camera-desligada, print; texto: o caminho do print)
+    Q_SCRIPTABLE void Indicador(const QString &tipo, const QString &texto) { Q_EMIT indicador(tipo, texto); }
 Q_SIGNALS:
     void papel(const QString &caminho);
+    void indicador(const QString &tipo, const QString &texto);
 };
 
 class Barra : public Plasma::Applet
@@ -86,6 +89,12 @@ public:
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
+        connect(dbus, &BarraDBus::indicador, this, [this](const QString &t, const QString &x) { Q_EMIT indicadorTexto(t, x); });
+        // avisos de som, brilho, touchpad e teclado: o próprio Plasma (org.kde.osdService) avisa; o desenho é o da Athena
+        QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/osdService"), QStringLiteral("org.kde.osdService"),
+                                              QStringLiteral("osdProgress"), this, SLOT(osdProgresso(QString, int, int, QString)));
+        QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/osdService"), QStringLiteral("org.kde.osdService"),
+                                              QStringLiteral("osdText"), this, SLOT(osdTexto(QString, QString)));
         if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/athena/Barra"), dbus, QDBusConnection::ExportScriptableSlots))
             QDBusConnection::sessionBus().registerService(QStringLiteral("org.athena.Barra"));
         QTimer::singleShot(0, this, &Barra::ligarAoPapel);
@@ -157,6 +166,28 @@ public:
         c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
         c->setScope(QStringLiteral("athena-avisos"));
     }
+    // aviso das teclas (som, brilho...): camada por cima de tudo, no canto de cima à direita, sem pegar o teclado nem o mouse
+    Q_INVOKABLE void prepararIndicador(QQuickWindow *w)
+    {
+        if (!w) return;
+        auto *c = LayerShellQt::Window::get(w);
+        c->setLayer(LayerShellQt::Window::LayerOverlay);
+        c->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorRight));
+        c->setExclusiveZone(-1);
+        c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityNone);
+        c->setScope(QStringLiteral("athena-indicador"));
+    }
+    // só o desfoque na caixa; nenhum clique (o aviso não atrapalha o que está embaixo)
+    Q_INVOKABLE void formaSemToque(QQuickWindow *w, const QRectF &caixa, qreal raio)
+    {
+        if (!w) return;
+        QPainterPath p;
+        p.addRoundedRect(caixa, raio, raio);
+        const QRegion r(p.toFillPolygon().toPolygon());
+        w->setMask(QRegion(-1, -1, 1, 1));
+        KWindowEffects::enableBlurBehind(w, true, r);
+        KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.6, r);
+    }
     // vários cartões: desfoque exatamente nos cantos arredondados; clique numa área 8 px maior (botão de fechar no canto)
     Q_INVOKABLE void formaVarias(QQuickWindow *w, const QVariantList &caixas, qreal raio)
     {
@@ -200,7 +231,13 @@ public:
                                                                           QStringLiteral("org.kde.KWin"), QStringLiteral("reconfigure")), QDBus::NoBlock);
     }
 
+public Q_SLOTS:
+    void osdProgresso(const QString &icone, int valor, int maximo, const QString &texto) { Q_EMIT indicadorNivel(icone, valor, maximo, texto); }
+    void osdTexto(const QString &icone, const QString &texto) { Q_EMIT indicadorTexto(icone, texto); }
+
 Q_SIGNALS:
+    void indicadorNivel(const QString &icone, int valor, int maximo, const QString &texto);
+    void indicadorTexto(const QString &icone, const QString &texto);
     void modelChanged();
     void currentIndexChanged();
     void buttonGridChanged();
