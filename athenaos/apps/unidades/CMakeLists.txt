@@ -11,7 +11,7 @@ find_package(KF6WindowSystem REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../comum/athena-app.cmake)
-athena_app(athena-unidades Athena.Unidades main.cpp discos.cpp discos.h)
+athena_app(athena-unidades Athena.Unidades main.cpp discos.cpp discos.h apagamento.cpp apagamento.h)
 
 target_link_libraries(athena-unidades PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Concurrent
     KF6::ConfigCore KF6::WindowSystem)

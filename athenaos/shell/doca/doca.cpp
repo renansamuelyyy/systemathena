@@ -8,6 +8,7 @@
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include "guarda_area.h"
+#include "guarda_usb.h"
 #include <KDesktopFile>
 #include <KSharedConfig>
 #include <KPluginFactory>
@@ -250,6 +251,7 @@ public:
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots)) {
             bus.registerService(QStringLiteral("org.athena.Doca"));
             new GuardaArea(this);   // uma só (a primeira doca): esvaziar a área de transferência
+            new GuardaUsb(this);    // e o aviso "Liberar?" dos aparelhos USB novos
         }
     }
 

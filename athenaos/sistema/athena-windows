@@ -1,33 +1,98 @@
 #!/bin/bash
 # Abre um programa do Windows (.exe, .msi, atalho .lnk) com o Wine — o que acontece ao dar dois cliques nele.
-# Na primeira vez prepara o "Windows" da pessoa (~/.wine), com um aviso, e desliga o Wine de tomar conta dos
-# outros tipos de arquivo (o .txt continua abrindo nos apps da Athena). O Wine só roda enquanto o programa está
-# aberto: alguns segundos depois de fechar o último, ele sai sozinho.
-arq=${1:-}
-[ -n "$arq" ] || exit 1
-case "$arq" in file://*) arq=${arq#file://}; arq=$(printf '%b' "${arq//%/\\x}") ;; esac
-export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}" WINEDEBUG=-all
-if [ ! -f "$WINEPREFIX/system.reg" ]; then
+# Na primeira vez prepara o "Windows" da pessoa, com um aviso, e desliga o Wine de tomar conta dos outros tipos de
+# arquivo (o .txt continua abrindo nos apps da Athena). O Wine só roda enquanto o programa está aberto: alguns
+# segundos depois de fechar o último, ele sai sozinho.
+#
+# Programas do Windows isolados (Configurações › Privacidade e segurança, ligado de fábrica): o programa roda numa
+# caixa (bubblewrap) que só enxerga a pasta ~/Windows — onde fica o "C:" e o que ele salvar — e a pasta do próprio
+# arquivo que foi aberto, só para leitura. A pasta pessoal, os cofres (abertos ou não), as senhas, os pendrives e o
+# resto ficam invisíveis para ele. Os atalhos que o instalador cria no menu também abrem por aqui.
+#
+#   athena-windows ARQUIVO [args]       abre um .exe/.msi/.lnk
+#   athena-windows --wine ARGS…         roda o wine com esses argumentos (atalhos do menu)
+WIN="$HOME/Windows"
+isolado=$(kreadconfig6 --file athenarc --group Seguranca --key WindowsIsolado --default true 2>/dev/null || echo true)
+if [ "$isolado" = true ]; then
+  export WINEPREFIX="$WIN/.wine"
+  # quem já tinha o Windows em ~/.wine: passa para dentro da pasta Windows (uma vez)
+  if [ ! -e "$WINEPREFIX" ] && [ -f "$HOME/.wine/system.reg" ]; then mkdir -p "$WIN" && mv "$HOME/.wine" "$WINEPREFIX"; fi
+  mkdir -p "$WIN"
+  [ -f "$WIN/.directory" ] || printf '[Desktop Entry]\nIcon=folder-windows\nComment=O que os programas do Windows enxergam\n' > "$WIN/.directory"
+else
+  export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}"
+fi
+export WINEDEBUG=-all
+
+# a caixa: o sistema só para leitura, uma pasta pessoal vazia com a pasta Windows dentro, as telas e o som
+caixa(){
+  [ "$isolado" = true ] && command -v bwrap >/dev/null || { "$@"; return; }
+  local rt=${XDG_RUNTIME_DIR:-/run/user/$(id -u)} a=()
+  a+=(--ro-bind / / --dev-bind /dev /dev --proc /proc --tmpfs /tmp --tmpfs /home --tmpfs /root --tmpfs /media --tmpfs /mnt)
+  [ -d /run/media ] && a+=(--tmpfs /run/media)
+  a+=(--tmpfs "$rt" --bind "$WIN" "$WIN")
+  # o que o Wine precisa para mostrar janelas, tocar som e criar os atalhos no menu (sem o barramento da sessão:
+  # por ele daria para pedir as senhas guardadas)
+  [ -d /tmp/.X11-unix ] && a+=(--ro-bind /tmp/.X11-unix /tmp/.X11-unix)
+  for s in "${WAYLAND_DISPLAY:-wayland-0}" pulse pipewire-0; do [ -e "$rt/$s" ] && a+=(--bind "$rt/$s" "$rt/$s"); done
+  [ -n "$XAUTHORITY" ] && [ -f "$XAUTHORITY" ] && a+=(--ro-bind "$XAUTHORITY" "$XAUTHORITY")
+  for d in "$HOME/.local/share/applications/wine" "$HOME/.local/share/icons" "$HOME/.config/menus/applications-merged" "$HOME/.local/share/desktop-directories"; do
+    mkdir -p "$d"; a+=(--bind "$d" "$d")
+  done
+  # o arquivo aberto (fora da pasta Windows): só para ler
+  [ -n "$PASTA_ARQ" ] && [ -d "$PASTA_ARQ" ] && case "$PASTA_ARQ/" in "$WIN"/*) ;; *) a+=(--ro-bind "$PASTA_ARQ" "$PASTA_ARQ") ;; esac
+  a+=(--setenv HOME "$HOME" --setenv WINEPREFIX "$WINEPREFIX" --die-with-parent --new-session --chdir "${PASTA_ARQ:-$WIN}")
+  bwrap "${a[@]}" "$@"
+}
+
+# os atalhos que o Wine cria no menu abrem pela caixa também
+consertar_atalhos(){
+  [ -d "$HOME/.local/share/applications/wine" ] || return
+  find "$HOME/.local/share/applications/wine" -name '*.desktop' -print0 | xargs -0 -r sed -i -E \
+    's#^Exec=env WINEPREFIX="[^"]*" wine #Exec=athena-windows --wine #; s#^Exec=env WINEPREFIX=[^ ]* wine #Exec=athena-windows --wine #'
+  kbuildsycoca6 >/dev/null 2>&1
+  dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null
+}
+
+preparar(){
+  [ -f "$WINEPREFIX/system.reg" ] && return
   notify-send -a "Programas do Windows" -i application-x-ms-dos-executable \
     "Preparando para abrir programas do Windows" "Só na primeira vez: leva alguns segundos." 2>/dev/null
   # sem pedir para baixar o .NET (Mono) e o navegador (Gecko) agora: o Wine pede depois, se um programa precisar
   # sem tela (não aparece a janelinha do próprio Wine); se não der assim, do jeito normal
-  DISPLAY= WAYLAND_DISPLAY= WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
-  [ -f "$WINEPREFIX/system.reg" ] || WINEDLLOVERRIDES="mscoree,mshtml=" wineboot -i >/dev/null 2>&1
-  wine reg add 'HKCU\Software\Wine\FileOpenAssociations' /v Enable /d N /f >/dev/null 2>&1
-  wineserver -w 2>/dev/null
+  DISPLAY= WAYLAND_DISPLAY= WINEDLLOVERRIDES="mscoree,mshtml=" caixa wineboot -i >/dev/null 2>&1
+  [ -f "$WINEPREFIX/system.reg" ] || WINEDLLOVERRIDES="mscoree,mshtml=" caixa wineboot -i >/dev/null 2>&1
+  caixa wine reg add 'HKCU\Software\Wine\FileOpenAssociations' /v Enable /d N /f >/dev/null 2>&1
+  if [ "$isolado" = true ]; then
+    # o "Z:" do Wine é o computador inteiro; na caixa ele só acharia pastas vazias, mas some de vez para não confundir
+    rm -f "$WINEPREFIX/dosdevices/z:"
+    ln -sfn "$WIN" "$WINEPREFIX/dosdevices/w:"
+  fi
+  caixa wineserver -w 2>/dev/null
+}
+
+if [ "${1:-}" = "--wine" ]; then
+  shift
+  preparar
+  caixa wine "$@"; r=$?
+  consertar_atalhos
+  exit $r
 fi
+
+arq=${1:-}
+[ -n "$arq" ] || exit 1
+case "$arq" in file://*) arq=${arq#file://}; arq=$(printf '%b' "${arq//%/\\x}") ;; esac
+arq=$(readlink -f -- "$arq")
+PASTA_ARQ=$(dirname -- "$arq")
+preparar
 shift
-cd "$(dirname "$arq")" 2>/dev/null || true
+cd "$PASTA_ARQ" 2>/dev/null || true
 # espera o programa fechar: se foi um instalador, os apps novos (e os ícones deles) aparecem na hora no menu
 case "${arq,,}" in
-  *.msi) wine msiexec /i "$arq" "$@" ;;
-  *.lnk) wine start /wait "$arq" "$@" ;;
-  *)     wine start /wait /unix "$arq" "$@" ;;
+  *.msi) caixa wine msiexec /i "$arq" "$@" ;;
+  *.lnk) caixa wine start /wait "$arq" "$@" ;;
+  *)     caixa wine start /wait /unix "$arq" "$@" ;;
 esac
 r=$?
-if [ -d "$HOME/.local/share/applications/wine" ]; then
-  kbuildsycoca6 >/dev/null 2>&1
-  dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null
-fi
+consertar_atalhos
 exit $r

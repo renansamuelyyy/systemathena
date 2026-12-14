@@ -84,6 +84,18 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Avisos não carregou")
         }
 
+        // painel da câmera e do microfone em uso (carregado na primeira vez)
+        Loader {
+            id: carregaUso
+            active: false
+            source: "UsoPainel.qml"
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.esc = Qt.binding(() => raiz.esc)
+                item.abrir(pontosUso.mapToItem(null, pontosUso.width / 2, 0).x)
+            }
+        }
+
         // Central: carregada só na primeira vez que abre (e fica pronta para as próximas)
         Loader {
             id: carregaCentral
@@ -233,6 +245,32 @@ PlasmoidItem {
                             PathRectangle { x: 3.3; y: 7.8; width: Math.max(1.5, 15.1 * raiz.pct / 100); height: 8.4; radius: 2 } }
                         ShapePath { strokeColor: Qt.alpha(raiz.tx, 0.55); strokeWidth: 1.5; capStyle: ShapePath.RoundCap; fillColor: "transparent"
                             startX: 22.2; startY: 10.2; PathLine { x: 22.2; y: 13.8 } }
+                    }
+                }
+                // câmera (verde) e microfone (laranja) em uso
+                Rectangle {
+                    id: pontosUso
+                    readonly property var uso: Plasmoid.uso
+                    visible: !!uso && uso.ligado && (uso.camera || uso.microfone)
+                    width: pontosLinha.implicitWidth + 16; height: 22; radius: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Qt.rgba(1, 1, 1, raiz.esc ? 0.12 : 0.22)
+                    Accessible.name: "Câmera ou microfone em uso"
+                    Row {
+                        id: pontosLinha
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Rectangle { visible: !!pontosUso.uso && pontosUso.uso.camera; width: 8; height: 8; radius: 4; color: "#34C759"; border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) } }
+                        Rectangle { visible: !!pontosUso.uso && pontosUso.uso.microfone; width: 8; height: 8; radius: 4; color: "#FF9500"; border { width: 1.5; color: Qt.rgba(1, 1, 1, 0.7) } }
+                    }
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -6
+                        onClicked: {
+                            if (!carregaUso.active) { carregaUso.active = true; return }
+                            const p = carregaUso.item
+                            if (!p) return
+                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir(pontosUso.mapToItem(null, pontosUso.width / 2, 0).x)
+                        }
                     }
                 }
                 Item {

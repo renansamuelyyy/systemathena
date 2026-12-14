@@ -1,0 +1,3 @@
+# Apagamento seguro de discos: confere a senha da própria pessoa antes de apagar
+@include common-auth
+@include common-account

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.athena.Seguranca
+Exec=/usr/lib/athena/athena-seguranca
+User=root

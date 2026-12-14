@@ -17,6 +17,10 @@ if [ ! -f "$V/pendrive.img" ] || ! head -c 512 "$V/pendrive.img" | grep -aq FAT3
   truncate -s 256M "$V/pendrive.img"
   command -v mkfs.vfat >/dev/null && mkfs.vfat -F 32 -n PENDRIVE "$V/pendrive.img" >/dev/null 2>&1
 fi
+# SOMENTE TESTE: dois discos vazios para o Apagamento seguro (um comum e um NVMe)
+[ -f "$V/disco2.img" ] || truncate -s 96M "$V/disco2.img"
+[ -f "$V/nvme.img" ] || truncate -s 96M "$V/nvme.img"
+DISCOS_TESTE=(-drive file="$V/disco2.img",if=virtio,format=raw,cache=unsafe -drive file="$V/nvme.img",if=none,id=nv0,format=raw -device nvme,serial=ATHENA0001,drive=nv0)
 # SOMENTE TESTE: chip de segurança (TPM 2.0) virtual, para o cofre forte
 TPM_ARGS=()
 if command -v swtpm >/dev/null; then
@@ -41,7 +45,7 @@ qemu-system-x86_64 "${TPM_ARGS[@]}" \
   -enable-kvm -cpu host -smp 4 -m 4096 -machine q35 \
   -kernel "$V/vmlinuz" -initrd "$V/initrd" \
   -append "root=/dev/vda rw quiet console=ttyS0,115200 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge video=Virtual-1:1920x1080" \
-  -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe \
+  -drive file="$V/disco.img",if=virtio,format=raw,cache=unsafe "${DISCOS_TESTE[@]}" \
   -device virtio-vga,xres=1920,yres=1080 \
   -display none \
   -device qemu-xhci -device usb-tablet \

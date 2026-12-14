@@ -29,6 +29,7 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#include "uso.h"
 
 class Barra : public Plasma::Applet
 {
@@ -38,6 +39,8 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(QQuickItem *buttonGrid MEMBER m_grade NOTIFY buttonGridChanged)
     // distância entre a borda de baixo da barra e o menu que abre
     Q_PROPERTY(int folgaMenu MEMBER m_folga NOTIFY folgaMenuChanged)
+    // câmera e microfone em uso (o ponto verde e o laranja ao lado do Wi-Fi)
+    Q_PROPERTY(QObject *uso READ uso CONSTANT)
 
 public:
     Barra(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -45,11 +48,13 @@ public:
     {
         // avisa os apps que existe menu global (eles escondem a barra de menus da própria janela)
         registrar(true);
+        m_uso = new UsoCameraMic(this);
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
     }
     ~Barra() override = default;
 
     int currentIndex() const { return m_atual; }
+    QObject *uso() const { return m_uso; }
 
     Q_INVOKABLE void trigger(QQuickItem *ctx, int idx)
     {
@@ -208,6 +213,7 @@ private:
     QPointer<QMenu> m_menu;
     int m_atual = -1;
     int m_folga = 4;
+    UsoCameraMic *m_uso = nullptr;
 };
 
 K_PLUGIN_CLASS(Barra)

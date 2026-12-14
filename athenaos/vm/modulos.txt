@@ -38,3 +38,9 @@ flatpak plasma-discover-backend-flatpak appstream
 cryptsetup-bin e2fsprogs psmisc tpm2-tools tpm-udev fido2-tools libargon2-1 cups-client
 # Segurança: firewall, DNS protegido (DNS sobre TLS), correções de segurança automáticas
 nftables systemd-resolved unattended-upgrades
+# Apagamento seguro de discos: NVMe (Sanitize, Format), SATA (Secure Erase), sono curto para descongelar o disco
+nvme-cli hdparm util-linux parted
+# Pendrives e aparelhos USB: só depois de liberar
+usbguard
+# Permissões dos apps da Loja (Flatpak) nas Configurações
+flatpak-kcm

@@ -13,6 +13,7 @@ Moldura {
             const a = Discos.lista.find(x => (x.nome + " " + x.sub + " " + x.dispositivo + " " + x.tipo).toLowerCase().indexOf(t) >= 0)
             if (a) escolhido = a.id
         }
+        if (demoApagar) Qt.callLater(() => folhaApagar.demo(jan.d, demoApagar))   // SOMENTE TESTE
     }
     Connections { target: Discos; function onAviso(t) { recado.mostrar(t) } }
 
@@ -85,6 +86,7 @@ Moldura {
             Acao { visible: jan.d && jan.d.conectado; secundario: true; texto: "Ejetar"; ativo: !Discos.ocupado; onClicado: Discos.ejetar(jan.d.id) }
             Acao { visible: jan.d && jan.d.conectado; secundario: true; texto: "Formatar…"; ativo: !Discos.ocupado; onClicado: folha.abrir() }
             Acao { visible: jan.d && !jan.d.conectado; secundario: true; texto: "Partições…"; onClicado: Discos.particoes() }
+            Acao { visible: !!jan.d; secundario: true; texto: "Apagar com segurança…"; ativo: !Discos.ocupado && !Apagamento.trabalhando; onClicado: folhaApagar.abrir(jan.d) }
         }
     ]
 
@@ -202,7 +204,13 @@ Moldura {
         fixo: Discos.ocupado ? "Trabalhando…" : ""
     }
 
-    sobre: Folha {
+    sobre: Item {
+    anchors.fill: parent
+    FolhaApagar {
+        id: folhaApagar
+        onFormatar: folha.abrir()
+    }
+    Folha {
         id: folha
         largura: 420
         property int tipo: 0
@@ -231,5 +239,6 @@ Moldura {
                 }
             }
         }
+    }
     }
 }

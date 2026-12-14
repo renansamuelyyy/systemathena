@@ -672,7 +672,7 @@ teste_seguranca(){
   # DNS protegido: resolve nomes pelo TLS
   diz "ATHENA_SEG dns resolved=$(systemctl is-active systemd-resolved 2>&1) dot=$(resolvectl status 2>/dev/null | grep -m1 -o 'DNSOverTLS[^ ]*\|+DNSOverTLS\|-DNSOverTLS' | tr '\n' ' ') resolve=$(getent hosts deb.debian.org >/dev/null && echo ok || echo falhou) atual=$(resolvectl status 2>/dev/null | grep -m1 'Current DNS Server' | tr -s ' ')"
   # núcleo
-  diz "ATHENA_SEG nucleo $(for k in kernel.kptr_restrict kernel.dmesg_restrict kernel.yama.ptrace_scope fs.suid_dumpable net.ipv4.conf.all.accept_redirects kernel.unprivileged_bpf_disabled; do printf '%s=%s ' "$k" "$(sysctl -n $k 2>&1)"; done) core_ulimit=$(ulimit -c) cmdline_init_on_free=$(grep -o 'init_on_free=1' /proc/cmdline)"
+  diz "ATHENA_SEG nucleo $(for k in kernel.kptr_restrict kernel.dmesg_restrict kernel.yama.ptrace_scope fs.suid_dumpable net.ipv4.conf.all.accept_redirects kernel.unprivileged_bpf_disabled; do printf '%s=%s ' "$k" "$(cat /proc/sys/$(echo $k | tr . /) 2>&1)"; done) core_ulimit=$(ulimit -c) cmdline_init_on_free=$(grep -o 'init_on_free=1' /proc/cmdline)"
   # Wi-Fi privado, atualizações, registros, telemetria
   diz "ATHENA_SEG rede nm_conf=$(ls /etc/NetworkManager/conf.d/ | tr '\n' ' ') atualizacoes=$(apt-config dump 2>/dev/null | grep -c 'Debian-Security') fontes=$(grep -h '^Suites' /etc/apt/sources.list.d/*.sources | tr '\n' ' ') timer=$(systemctl is-enabled apt-daily-upgrade.timer 2>&1)"
   diz "ATHENA_SEG registros $(grep -h 'MaxRetention' /etc/systemd/journald.conf.d/*.conf) feedback=$(grep -h FeedbackLevel ~/.config/PlasmaUserFeedback 2>/dev/null) klipper=$(grep -h Keep ~/.config/klipperrc 2>/dev/null) limpar=$(systemctl is-active athena-limpar-ao-desligar 2>&1)"
@@ -681,7 +681,7 @@ teste_seguranca(){
   x=$(printf 'ATHENA-SEGREDO-%s' "$(date +%s%N)"); printf '%s' "$x" > ~/.local/share/Trash/files/seg.txt
   printf '[Trash Info]\nPath=/home/athena/seg.txt\nDeletionDate=2026-12-13T22:00:00\n' > ~/.local/share/Trash/info/seg.txt.trashinfo
   sync
-  athena-apagar --progresso --lixeira > /tmp/apagar.log 2>&1; diz "ATHENA_SEG apagar rc=$? progresso=$(tail -1 /tmp/apagar.log) sobrou=$(ls -A ~/.local/share/Trash/files ~/.local/share/Trash/info | grep -vc ':$')"
+  athena-apagar --progresso --lixeira > /tmp/apagar.log 2>&1; diz "ATHENA_SEG apagar rc=$? progresso=$(tail -1 /tmp/apagar.log) sobrou=$(find ~/.local/share/Trash/files ~/.local/share/Trash/info -mindepth 1 | wc -l)"
   # rastros de um cofre: miniatura, recentes
   mkdir -p ~/.cache/thumbnails/normal ~/Cofres/Teste\ rastros
   python3 - <<'PY'
@@ -694,7 +694,49 @@ PY
   athena-criptografia --teste-rastros "$HOME/Cofres/Teste rastros" >/dev/null 2>&1
   diz "ATHENA_SEG rastros miniatura_sobrou=$(ls ~/.cache/thumbnails/normal/seg-teste.png 2>/dev/null | wc -l)"
   rmdir ~/Cofres/Teste\ rastros 2>/dev/null
-  # Configurações › Privacidade e segurança (fotos da página nova virão depois do desenho aprovado)
+  # Apagamento seguro de discos (serviço do sistema): o que cada disco aceita, recusas e um apagamento de verdade
+  local A="busctl --system call org.athena.Apagamento /org/athena/Apagamento org.athena.Apagamento1" nv
+  diz "ATHENA_SEG apag_cap_vdb $($A Capacidades s /dev/vdb 2>&1 | cut -c1-900)"
+  nv=$(ls /dev/nvme*n1 2>/dev/null | head -1)
+  diz "ATHENA_SEG apag_cap_nvme $nv $($A Capacidades s "${nv:-/dev/nvme0n1}" 2>&1 | cut -c1-900)"
+  diz "ATHENA_SEG apag_sistema $($A Comecar sbbs /dev/vda sobrescrever true athena 2>&1)"
+  diz "ATHENA_SEG apag_senha_errada $($A Comecar sbbs /dev/vdb sobrescrever true errada 2>&1)"
+  diz "ATHENA_SEG apag_comecar $($A Comecar sbbs /dev/vdb sobrescrever true athena 2>&1)"
+  for _ in $(seq 120); do $A Trabalhando 2>/dev/null | grep -q true || break; sleep 1; done
+  diz "ATHENA_SEG apag_relatorio $($A UltimoRelatorio 2>&1 | cut -c1-1200)"
+  if [ -n "$nv" ]; then
+    local m; m=$($A Capacidades s "$nv" 2>/dev/null | grep -o 'nvme-[a-z-]*' | head -1)
+    if [ -n "$m" ]; then
+      diz "ATHENA_SEG apag_nvme_comecar $m $($A Comecar sbbs "$nv" "$m" true athena 2>&1)"
+      for _ in $(seq 120); do $A Trabalhando 2>/dev/null | grep -q true || break; sleep 1; done
+      diz "ATHENA_SEG apag_nvme_relatorio $($A UltimoRelatorio 2>&1 | cut -c1-1200)"
+    fi
+  fi
+  # fotos: Configurações › Privacidade e segurança, Unidades › Apagar com segurança, ponto do microfone na barra
+  local tema p
+  for tema in claro escuro; do
+    kwriteconfig6 --file athenarc --group Aparencia --key Modo "$tema"; athena-tema-auto; sleep 4
+    destravar_teste
+    pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+    app_abrir athena-configuracoes athena-configuracoes --pagina privacidade; sleep 3; foto "200-$tema-privacidade-topo" 1
+    pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+    app_abrir athena-configuracoes athena-configuracoes --pagina privacidade@fim; sleep 3; foto "201-$tema-privacidade-fim" 1
+    pkill -f "^(/usr/bin/)?athena-configuracoes"; sleep 1
+    local n=1
+    for p in metodo confirmar progresso pronto; do
+      app_abrir athena-unidades athena-unidades --disco vdb --demo-apagar $p; sleep 3; foto "21$n-$tema-apagar-$p" 1; n=$((n+1))
+      pkill -f "^(/usr/bin/)?athena-unidades"; sleep 1
+    done
+    app_abrir athena-unidades athena-unidades --disco vda --demo-apagar sistema; sleep 3; foto "215-$tema-apagar-sistema" 1
+    pkill -f "^(/usr/bin/)?athena-unidades"; sleep 1
+  done
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 3
+  # microfone em uso: o ponto laranja aparece na barra
+  (command -v pw-record >/dev/null && timeout 12 pw-record /dev/null) >/dev/null 2>&1 &
+  sleep 5; foto "220-claro-barra-microfone" 1
+  diz "ATHENA_SEG uso $(cat ~/.local/share/athena/uso-camera-microfone.json 2>/dev/null)"
+  wait
+  diz "ATHENA_SEG apag_sistema_log $(journalctl -b --no-pager -o cat 2>/dev/null | grep -a -i 'apagamento' | tail -5 | tr '\n' '|' | cut -c1-800)"
 }
 teste_cofre(){
   destravar_teste

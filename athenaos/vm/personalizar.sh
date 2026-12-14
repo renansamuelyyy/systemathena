@@ -239,6 +239,16 @@ for c in "$R/etc/xdg" "$H/.config"; do
   mkdir -p "$c"
   printf '[General]\nKeepClipboardContents=false\n' > "$c/klipperrc"
 done
+# pendrives e aparelhos USB: o que já está conectado ao ligar funciona; aparelho novo só depois de a pessoa liberar
+# (teclado, mouse e hubs sempre). A pergunta "liberar?" aparece como aviso do sistema.
+if [ -f "$R/etc/usbguard/usbguard-daemon.conf" ]; then
+  printf '# Athena: teclado, mouse e hubs sempre; o resto só depois de a pessoa liberar\nallow with-interface one-of { 03:*:* }\nallow with-interface equals { 09:00:* }\n' > "$R/etc/usbguard/rules.conf"
+  chmod 600 "$R/etc/usbguard/rules.conf"
+  sed -i 's/^PresentDevicePolicy=.*/PresentDevicePolicy=allow/; s/^PresentControllerPolicy=.*/PresentControllerPolicy=allow/; s/^InsertedDevicePolicy=.*/InsertedDevicePolicy=apply-policy/; s/^ImplicitPolicyTarget=.*/ImplicitPolicyTarget=block/' "$R/etc/usbguard/usbguard-daemon.conf"
+  chroot "$R" systemctl enable usbguard.service >/dev/null 2>&1 || true
+else
+  echo "AVISO: USBGuard ausente"
+fi
 # sem telemetria: a pesquisa de uso do KDE fica no nível zero (ela já vem desligada; aqui fica escrito)
 for c in "$R/etc/xdg" "$H/.config"; do
   mkdir -p "$c"

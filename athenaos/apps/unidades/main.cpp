@@ -5,6 +5,7 @@
 #include <QQmlContext>
 #include "base.h"
 #include "discos.h"
+#include "apagamento.h"
 #include "janela.h"
 
 int main(int argc, char *argv[])
@@ -14,6 +15,8 @@ int main(int argc, char *argv[])
     args.addHelpOption();
     QCommandLineOption disco(QStringLiteral("disco"), QStringLiteral("Abre neste disco (parte do nome ou do dispositivo)."), QStringLiteral("nome"));
     args.addOption(disco);
+    QCommandLineOption demo(QStringLiteral("demo-apagar"), QStringLiteral("SOMENTE TESTE: mostra a folha de apagar neste passo."), QStringLiteral("passo"));
+    args.addOption(demo);
     args.process(app);
 
     QQmlApplicationEngine engine;
@@ -23,7 +26,10 @@ int main(int argc, char *argv[])
     Discos discos;
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Discos"), &discos);
+    Apagamento apagamento;
+    engine.rootContext()->setContextProperty(QStringLiteral("Apagamento"), &apagamento);
     engine.rootContext()->setContextProperty(QStringLiteral("discoInicial"), args.value(disco));
+    engine.rootContext()->setContextProperty(QStringLiteral("demoApagar"), args.value(demo));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Athena.Unidades", "Main");
     return app.exec();
