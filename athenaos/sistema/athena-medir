@@ -963,12 +963,14 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   diz "ATHENA_TC som_depois $(pactl get-sink-volume @DEFAULT_SINK@ 2>&1 | head -1) saida=$(pactl get-default-sink 2>&1)"
   tecla $((n+1)) audiomute 0.6; foto "346-tecla-mudo" 1; tecla $((n+2)) audiomute 1
   # câmera (F10): sem câmera na máquina virtual, mas o driver entra e sai
+  diz "ATHENA_TC camera_diag $(ls /lib/modules/$(uname -r)/kernel/drivers/media/usb/uvc/ 2>&1 | tr '\n' ' ') $(pkexec /usr/libexec/athena/athena-camera-driver ligar 2>&1 | head -3 | tr '\n' ' ') rc=$? lsmod=$(lsmod | grep -c '^uvcvideo')"
   athena-camera; sleep 0.5; foto "347-camera-1" 1
   diz "ATHENA_TC camera1 $(lsmod | grep -c '^uvcvideo')"
   athena-camera; sleep 0.5; foto "348-camera-2" 1
   diz "ATHENA_TC camera2 $(lsmod | grep -c '^uvcvideo')"
   # print (F11 / Print): pela tecla Print do teclado
-  tecla $((n+3)) sysrq 3; foto "349-print" 2
+  diz "ATHENA_TC print_atalho $(grep -A1 'athena-print' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
+  diz "ATHENA_TECLA $((n+3)) sysrq 200"; sleep 3; foto "349-print" 2
   diz "ATHENA_TC prints $(ls "$(xdg-user-dir PICTURES)/Prints" 2>&1 | tr '\n' '|')"
   # escuro
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
@@ -992,6 +994,9 @@ teste_teclas(){ # desenho "Teclas de atalho": avisos de som, brilho, mudo, touch
   diz "ATHENA_TC depois_invocar atual=$(busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayout 2>&1)"
   diz "ATHENA_TECLA $((n+5)) meta_l-l 300"; sleep 4; foto "352-meta-l" 1
   diz "ATHENA_TC meta_l_bloqueou $(busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>&1)"
+  loginctl unlock-session; sleep 3
+  # Meta+Espaço de novo, agora que o atalho vai na conta
+  diz "ATHENA_TC atalho_na_conta $(grep -A1 'Layout Switcher' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
   # ── bloqueio sem senha (Athena ao vivo): bloqueia pelo sistema e entra com Enter ──
   echo athena | sudo -S passwd -d athena >/dev/null 2>&1
   sudo mkdir -p /etc/athena; echo "Athena ao vivo (pendrive)" | sudo tee /etc/athena/ao-vivo >/dev/null

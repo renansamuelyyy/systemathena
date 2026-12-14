@@ -292,8 +292,9 @@ Item {
     }
     function entrar() {
         if (typeof authenticator === "undefined") return
-        // sem senha digitada só vale na Athena ao vivo (conta sem senha); no PC instalado, Enter vazio não faz nada
-        if (senha.text.length === 0 && !root.aoVivo) return
+        // sem senha digitada só vale na Athena ao vivo (conta sem senha); no PC instalado, Enter vazio não faz nada.
+        // (confere na hora: a tela de bloqueio pode ter sido aberta antes)
+        if (senha.text.length === 0 && !Sessao.existe("/etc/athena/ao-vivo")) return
         authenticator.respond(senha.text)
     }
     Timer {

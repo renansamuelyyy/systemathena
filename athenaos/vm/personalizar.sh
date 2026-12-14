@@ -151,6 +151,11 @@ chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || tr
 chroot "$R" systemctl disable cups.service cups-browsed.service >/dev/null 2>&1 || true
 chroot "$R" systemctl enable cups.socket >/dev/null 2>&1 || true
 # celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento
+# atalhos (Meta+Espaço, print, câmera...): o kglobalaccel só lê o arquivo da própria conta (não junta com /etc/xdg),
+# então o arquivo vai para cada conta nova e para a conta da Athena
+for d in "$R/etc/skel/.config" "$H/.config"; do
+  install -D -m 644 "$(dirname "$0")/../tema/etc-xdg/kglobalshortcutsrc" "$d/kglobalshortcutsrc"
+done
 for d in "$R/etc/skel/.config/autostart" "$H/.config/autostart"; do
   mkdir -p "$d"
   [ -f "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" ] && { cp "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" "$d/"; printf 'Hidden=true\n' >> "$d/org.kde.kdeconnect.daemon.desktop"; }
