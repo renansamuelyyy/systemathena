@@ -126,7 +126,7 @@ PlasmoidItem {
         filterByVirtualDesktop: false
         filterByScreen: false
         filterByActivity: false
-        filterHidden: true
+        filterHidden: false     // (no Wayland, "escondida" = minimizada: ela continua na doca)
         launcherList: Plasmoid.configuration.lancadores.length > 0 ? Plasmoid.configuration.lancadores : Plasmoid.padrao
         // fixar, tirar ou reordenar fica salvo
         onLauncherListChanged: if (launcherList.join() !== Plasmoid.padrao.join() || Plasmoid.configuration.lancadores.length > 0)
@@ -142,7 +142,7 @@ PlasmoidItem {
         filterByVirtualDesktop: false
         filterByScreen: false
         filterByActivity: false
-        filterHidden: true
+        filterHidden: false     // (no Wayland, "escondida" = minimizada: ela continua na doca)
     }
 
     Window {
