@@ -938,5 +938,12 @@ void Fortes::vigiar()
 {
     // o vigia tranca os cofres fortes (tela bloqueada, suspensão, chave retirada, tempo parado); sai sozinho quando
     // não houver cofre forte aberto
-    QProcess::startDetached(QCoreApplication::applicationFilePath(), {QStringLiteral("--vigia")});
+    // sem herdar a entrada/saída de quem abriu (um terminal ou outro programa ficaria esperando o vigia terminar)
+    QProcess p;
+    p.setProgram(QCoreApplication::applicationFilePath());
+    p.setArguments({QStringLiteral("--vigia")});
+    p.setStandardInputFile(QProcess::nullDevice());
+    p.setStandardOutputFile(QProcess::nullDevice());
+    p.setStandardErrorFile(QProcess::nullDevice());
+    p.startDetached();
 }
