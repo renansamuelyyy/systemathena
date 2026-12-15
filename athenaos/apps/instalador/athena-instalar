@@ -287,7 +287,7 @@ X
     cp -r "$ALVO$R/icons" "$ALVO/boot/efi/EFI/athena/" 2>/dev/null
     [ -d "$ALVO/usr/share/athena/partida" ] && cp -r "$ALVO/usr/share/athena/partida/." "$ALVO/boot/efi/EFI/athena/"
     if [ -f "$ALVO/boot/efi/EFI/athena/tema.conf" ]; then
-        echo "include tema.conf" > "$ALVO/boot/efi/EFI/athena/refind.conf"
+        printf 'include tema.conf\nshowtools shutdown\n' > "$ALVO/boot/efi/EFI/athena/refind.conf"
         # o Windows entra depois da Athena (como no desenho): entrada própria, com o cartão do tema
         if [ "$MODO" = aolado ] && [ -f "$ALVO/boot/efi/EFI/Microsoft/Boot/bootmgfw.efi" ]; then
             printf 'menuentry "Windows" {\n    icon EFI/athena/temas/os_win8.png\n    loader /EFI/Microsoft/Boot/bootmgfw.efi\n}\n' >> "$ALVO/boot/efi/EFI/athena/refind.conf"
