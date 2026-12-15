@@ -1,0 +1,25 @@
+SERIAL: comandos rodados 3
+OK   espaço trancado criado no pendrive
+PEN|/dev/sda|17179869184|QEMU HARDDISK|usb|2489032704|2489319424|14689501184|0
+PEN|/dev/sda|17179869184|QEMU HARDDISK|usb|2489032704|8489271296|8689549312|1
+OK   o pendrive se reconhece como já guardando
+/dev/loop0p1      64      307      244  122K Microsoft basic data
+/dev/loop0p2     308     6067     5760  2.8M EFI System
+/dev/loop0p3    6068  4860743  4854676  2.3G Apple HFS/HFS+
+/dev/loop0p4 4860744  4861343      600  300K Microsoft basic data
+/dev/loop0p5 4861952 16580607 11718656  5.6G Linux filesystem
+OK   partição trancada: /dev/loop0p5
+OK   persistence.conf: / union
+OK   senha da conta ao vivo guardada como hash (não a senha)
+OK   nada legível no espaço trancado
+total 36
+drwxr-xr-x 5 root root  4096 Dec 15 19:04 .
+drwxrwxrwt 1 root root  4096 Dec 15 19:06 ..
+drwx------ 2 root root 16384 Dec 15 19:03 lost+found
+-rw-r--r-- 1 root root     8 Dec 15 19:03 persistence.conf
+drwxr-xr-x 5 root root  4096 Dec 15 19:04 rw
+drwxr-xr-x 3 root root  4096 Dec 15 19:04 work
+OK   a 2ª partida guardou 278 arquivos no pendrive
+OK   a senha da conta ao vivo foi aplicada (arquivo consumido)
+OK   conta ao vivo com senha, guardada no pendrive
+== fim (pendrive): 0 falha(s)
