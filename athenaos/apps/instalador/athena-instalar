@@ -285,7 +285,8 @@ X
     # o programa do menu: o da Athena (rEFInd 0.13, sem o defeito dos botões da 0.14.2), senão o do pacote
     local P=$R; [ -f "$ALVO/usr/share/athena/partida/refind/refind_x64.efi" ] && P=/usr/share/athena/partida/refind
     cp "$ALVO$P/refind_x64.efi" "$ALVO/boot/efi/EFI/athena/"
-    cp "$ALVO$P/drivers_x64/ext4_x64.efi" "$ALVO/boot/efi/EFI/athena/drivers_x64/"
+    # o leitor de ext4 vem da versão nova: o do Debian 12 não abre o ext4 que o Debian 13 cria (orphan_file)
+    cp "$ALVO$R/drivers_x64/ext4_x64.efi" "$ALVO/boot/efi/EFI/athena/drivers_x64/"
     cp -r "$ALVO$R/icons" "$ALVO/boot/efi/EFI/athena/" 2>/dev/null
     if [ -d "$ALVO/usr/share/athena/partida" ]; then
         cp -r "$ALVO/usr/share/athena/partida/temas" "$ALVO/usr/share/athena/partida/tema.conf" "$ALVO/boot/efi/EFI/athena/"
