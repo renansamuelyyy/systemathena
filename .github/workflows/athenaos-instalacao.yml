@@ -1,0 +1,93 @@
+name: Athena OS · instalação de verdade (teste)
+
+# Bloco 4: monta a ISO (só para o teste: não vai para o Hugging Face), instala num disco virtual nos dois modos
+# (disco inteiro; ao lado de um "Windows" de mentira), confere o disco por fora e liga o PC instalado duas vezes.
+# Roda quando athenaos/iso/teste-instalacao muda (ou à mão, pela aba Actions).
+on:
+  push:
+    branches: [main]
+    paths: ['athenaos/iso/teste-instalacao']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: athenaos-instalacao
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço e ligar o KVM
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          df -h /
+
+      - name: Semana (base do Debian refeita toda semana)
+        id: semana
+        run: echo "semana=$(date +%G%V)" >> "$GITHUB_OUTPUT"
+
+      - name: Base guardada
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-athena/base
+          key: athena-base-${{ hashFiles('athenaos/vm/pacotes.txt', 'athenaos/vm/apps.txt', 'athenaos/vm/modulos.txt') }}-${{ steps.semana.outputs.semana }}
+
+      - name: Folhas dos motions guardadas
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-athena/motions
+          key: athena-motions-${{ hashFiles('athenaos/motions/flipbook.py', 'athenaos/motions/aprovado/**', 'athenaos/tema/molde.py', 'athenaos/tema/icones-fonte/vidro/**') }}
+
+      - name: Montar o sistema e a ISO (só para o teste)
+        run: |
+          sudo docker run --rm --privileged -v "$PWD:/w" debian:trixie bash -c '
+            set -e
+            apt-get update -q
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin \
+              squashfs-tools xorriso mtools grub-pc-bin grub-efi-amd64-bin grub-common >/dev/null
+            ISO=1 /w/athenaos/vm/montar.sh
+            NOME=AthenaOS-teste VERSAO=teste /w/athenaos/iso/montar-iso.sh
+          ' 2>&1 | tee montar-iso.log
+          sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
+          grep -a "^TEMPO\|^TAMANHO\|^AVISO\|partida ok" montar-iso.log || true
+          ls -l .vm/*.iso
+          rm -rf .vm/raiz .vm/iso || true
+          df -h /
+
+      - name: Instalar e ligar (disco inteiro e ao lado do Windows)
+        run: |
+          sudo docker run --rm --privileged -v /dev:/dev -v "$PWD:/w" -w /w debian:trixie bash -c '
+            apt-get update -q >/dev/null
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 xorriso gdisk \
+              dosfstools ntfs-3g cryptsetup-bin grub-efi-amd64-bin systemd udev util-linux >/dev/null
+            for m in inteiro aolado; do
+              OUT=resultados-instalacao timeout 4800 athenaos/iso/testar-instalacao.sh .vm/AthenaOS-teste.iso $m
+              rm -f /tmp/disco-$m.img
+            done
+          ' 2>&1 | tee teste.log
+          sudo chown -R "$(id -u):$(id -g)" resultados-instalacao
+          cp montar-iso.log teste.log resultados-instalacao/
+          cat resultados-instalacao/*/relatorio.txt
+
+      - name: Guardar os resultados no ramo athenaos-instalacao-resultados
+        if: always()
+        run: |
+          mkdir -p resultados-instalacao && cd resultados-instalacao
+          git init -q && git checkout -q -b athenaos-instalacao-resultados
+          git config user.name "athena-bot" && git config user.email "athena-bot@users.noreply.github.com"
+          echo "${{ github.sha }}" > COMMIT
+          git add -A && git commit -qm "instalação ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:athenaos-instalacao-resultados

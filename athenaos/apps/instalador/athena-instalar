@@ -270,7 +270,7 @@ UUID=$uraiz  /          ext4  errors=remount-ro,noatime  0 1
 UUID=$uboot  /boot      ext4  defaults,noatime           0 2
 UUID=$uesp   /boot/efi  vfat  umask=0077                 0 1
 X
-    echo "$MAPA UUID=$uluks none luks,discard" > "$ALVO/etc/crypttab"
+    echo "$MAPA UUID=$uluks none luks,discard,initramfs" > "$ALVO/etc/crypttab"
     # o nome do disco na tela de destrancar (tema da partida)
     local tema=$ALVO/usr/share/plymouth/themes/athena/athena.script
     [ -f "$tema" ] && sed -i "s|@DISCO@|$(printf '%s' "${MODELO:-disco do sistema}" | tr -d '"|\\&' | cut -c1-40)|" "$tema"

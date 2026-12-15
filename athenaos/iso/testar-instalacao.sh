@@ -1,0 +1,158 @@
+#!/bin/bash
+# Bloco 4: instala a Athena de verdade num disco virtual, pela ISO, e liga o PC instalado (SOMENTE TESTE).
+#   testar-instalacao.sh <iso> <inteiro|aolado>
+# 1. prepara o disco (vazio; ou com um "Windows" de mentira: partição EFI, MSR, NTFS com arquivos e a de recuperação)
+# 2. liga a Athena ao vivo pela ISO (UEFI), abre o instalador com os discos de verdade e instala pelo athena-instalar
+# 3. confere o disco por fora: partições, Windows intacto, disco trancado, código de recuperação, nada legível sem a senha
+# 4. liga o PC instalado duas vezes: menu do rEFInd, tela de destrancar (senha errada e certa), área de trabalho
+set -uo pipefail
+ISO=$(realpath "$1"); MODO=$2; OUT=${OUT:-resultados-instalacao}/$MODO
+mkdir -p "$OUT"; OUT=$(realpath "$OUT")
+DISCO=/tmp/disco-$MODO.img
+SENHA=senha-do-disco-2026
+SENHA_CONTA=conta-2026
+CODIGO=4K7Q-M2XD-9TBW-PH3R-C8VN-J6FA-2ZEY-TQ5L
+diz(){ echo "== $*" | tee -a "$OUT/relatorio.txt"; }
+ok(){ echo "OK   $*" | tee -a "$OUT/relatorio.txt"; }
+falha(){ echo "FALHA $*" | tee -a "$OUT/relatorio.txt"; FALHAS=$((${FALHAS:-0} + 1)); }
+
+# ── 1. o disco ──
+rm -f "$DISCO"
+if [ "$MODO" = inteiro ]; then
+  truncate -s 64G "$DISCO"
+else
+  truncate -s 128G "$DISCO"
+  sgdisk -n1:0:+260M -t1:ef00 -c1:"EFI system partition" -n2:0:+16M -t2:0c01 -c2:"Microsoft reserved partition" \
+         -n3:0:-1G -t3:0700 -c3:"Basic data partition" -n4:0:0 -t4:2700 -c4:"Recovery" "$DISCO" >/dev/null
+  L=$(losetup -fP --show "$DISCO"); udevadm settle 2>/dev/null; sleep 1
+  mkfs.vfat -F32 -n SYSTEM "${L}p1" >/dev/null
+  mkntfs -Q -L Windows "${L}p3" >/dev/null; mkntfs -Q -L Recovery "${L}p4" >/dev/null
+  mkdir -p /tmp/m; mount "${L}p1" /tmp/m
+  mkdir -p /tmp/m/EFI/Microsoft/Boot /tmp/m/EFI/Boot
+  cp /usr/lib/grub/x86_64-efi/monolithic/grubx64.efi /tmp/m/EFI/Microsoft/Boot/bootmgfw.efi   # um programa EFI no lugar do Windows
+  umount /tmp/m
+  ntfs-3g "${L}p3" /tmp/m
+  mkdir -p "/tmp/m/Users/Renan/Documents" /tmp/m/Windows/System32
+  head -c 3G /dev/urandom > "/tmp/m/Users/Renan/Documents/fotos.bin"
+  echo "arquivo importante do Windows" > "/tmp/m/Users/Renan/Documents/importante.txt"
+  ( cd /tmp/m && find Users -type f -exec md5sum {} \; | sort ) > "$OUT/windows-antes.md5"
+  umount /tmp/m
+  sgdisk -i3 "$L" | grep "unique GUID" > "$OUT/windows-guid-antes.txt"
+  losetup -d "$L"
+  diz "Windows de mentira: $(cat "$OUT/windows-guid-antes.txt"), $(wc -l < "$OUT/windows-antes.md5") arquivos"
+fi
+
+# ── 2. Athena ao vivo pela ISO ──
+mkdir -p /tmp/iso-$MODO && xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz /tmp/iso-$MODO/vmlinuz -extract /live/initrd.img /tmp/iso-$MODO/initrd.img >/dev/null 2>&1
+cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars-$MODO.fd
+FW=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/vars-$MODO.fd)
+if [ "$MODO" = inteiro ]; then DEV=(-drive if=none,id=d0,format=raw,file="$DISCO",discard=unmap -device nvme,drive=d0,serial=ATHENA0001)
+else DEV=(-drive if=virtio,format=raw,file="$DISCO",discard=unmap); fi
+MON=/tmp/mon-$MODO; SER=/tmp/ser-$MODO
+monitor(){ printf '%s\n' "$1" | python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(sys.stdin.buffer.read()); time.sleep(.6)' "$MON" >/dev/null 2>&1; }
+foto(){ monitor "screendump $OUT/$1.png -f png"; echo "print: $1"; }
+digitar(){ # letras minúsculas, números e "-" (o teclado do PC é ABNT2: essas teclas ficam no mesmo lugar)
+  local t=$1 i c
+  for ((i = 0; i < ${#t}; i++)); do
+    c=${t:i:1}; case "$c" in -) c=minus ;; ' ') c=spc ;; esac
+    monitor "sendkey $c"
+  done
+}
+
+rm -f "$SER" "$MON"
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" \
+  -kernel /tmp/iso-$MODO/vmlinuz -initrd /tmp/iso-$MODO/initrd.img \
+  -append "boot=live components console=tty0 console=ttyS0,115200n8 quiet splash" \
+  -cdrom "$ISO" "${DEV[@]}" \
+  -device virtio-vga,xres=1920,yres=1080 -display none -device qemu-xhci -device usb-tablet -device usb-kbd \
+  -monitor unix:$MON,server,nowait -chardev socket,id=s0,path=$SER,server=on,wait=off -serial chardev:s0 &
+QEMU=$!
+sleep 5
+if [ "$MODO" = inteiro ]; then ALVO=/dev/nvme0n1; else ALVO=/dev/vda; fi
+cat > /tmp/cmds-$MODO <<X
+sleep 20; export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
+echo | sudo -S -p '' /usr/libexec/athena/athena-instalar discos | tr '\t' '|'
+( athena-instalador > /tmp/inst.log 2>&1 & ); sleep 12
+X
+cat > /tmp/cmds2-$MODO <<X
+pkill -f athena-instalador; true
+printf '\nDISCO=$ALVO\nMODELO=Disco de teste\nMODO=$MODO\nATHENA_BYTES=60000000000\nNOME=Renan\nUSUARIO=renan\nCOMPUTADOR=athena-renan\nENTRAR_DIRETO=1\nTECLADO=br\nFUSO=America/Sao_Paulo\nSENHA_DISCO=$SENHA\nSENHA_CONTA=$SENHA_CONTA\nCODIGO=$CODIGO\nFIM\n' | sudo -S -p '' /usr/libexec/athena/athena-instalar instalar 2>&1 | tr '\n' ' '; echo
+echo | sudo -S -p '' journalctl -t athena-instalar --no-pager | tail -20
+X
+python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds-$MODO || falha "não entrei na Athena ao vivo pela serial"
+foto "01-ao-vivo-instalador-discos-de-verdade"
+python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds2-$MODO
+sleep 2; foto "02-ao-vivo-depois-de-instalar"
+grep -aq "PCT 100 FIM" "$OUT/serial-ao-vivo.log" && ok "instalação terminou (FIM)" || falha "instalação não terminou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-ao-vivo.log" | head -1)"
+grep -a "DISCO|" "$OUT/serial-ao-vivo.log" | head -3 | tee -a "$OUT/relatorio.txt"
+monitor "quit"; sleep 2; kill $QEMU 2>/dev/null; wait $QEMU 2>/dev/null
+
+# ── 3. conferir o disco por fora ──
+L=$(losetup -fP --show "$DISCO"); udevadm settle 2>/dev/null; sleep 1
+sgdisk -p "$L" | tee "$OUT/particoes.txt" | tail -8
+if [ "$MODO" = aolado ]; then
+  sgdisk -i3 "$L" | grep "unique GUID" > "$OUT/windows-guid-depois.txt"
+  cmp -s "$OUT/windows-guid-antes.txt" "$OUT/windows-guid-depois.txt" && ok "identificador da partição do Windows não mudou" || falha "identificador do Windows mudou"
+  if ntfs-3g -o ro "${L}p3" /tmp/m; then
+    ( cd /tmp/m && find Users -type f -exec md5sum {} \; | sort ) > "$OUT/windows-depois.md5"
+    df -h /tmp/m | tail -1 | tee -a "$OUT/relatorio.txt"; umount /tmp/m
+    cmp -s "$OUT/windows-antes.md5" "$OUT/windows-depois.md5" && ok "arquivos do Windows intactos (md5 iguais)" || falha "arquivos do Windows mudaram"
+  else falha "o NTFS do Windows não abre"; fi
+  mount -o ro "${L}p1" /tmp/m && { [ -f /tmp/m/EFI/Microsoft/Boot/bootmgfw.efi ] && ok "Windows continua na partição EFI" || falha "sumiu o Windows da EFI"
+                                    [ -f /tmp/m/EFI/athena/refind_x64.efi ] && ok "rEFInd na partição EFI" || falha "sem rEFInd"; umount /tmp/m; }
+  RAIZ=$(sgdisk -p "$L" | awk '$6=="8309"{print $1}'); RAIZ=${L}p$RAIZ
+else
+  mount -o ro "${L}p1" /tmp/m && { [ -f /tmp/m/EFI/athena/refind_x64.efi ] && [ -f /tmp/m/EFI/BOOT/BOOTX64.EFI ] && ok "rEFInd na partição EFI (e no caminho padrão)" || falha "sem rEFInd"; ls -R /tmp/m/EFI | head -30 > "$OUT/efi.txt"; umount /tmp/m; }
+  RAIZ=${L}p3
+fi
+cryptsetup luksDump "$RAIZ" | grep -E "Version|Cipher|PBKDF|Keyslots|^  [0-9]: luks2" | tee "$OUT/luks.txt"
+grep -q "aes-xts-plain64" "$OUT/luks.txt" && grep -q argon2id "$OUT/luks.txt" && ok "disco trancado: LUKS2, AES-XTS, Argon2id" || falha "criptografia diferente do esperado"
+printf '%s' "$CODIGO" | cryptsetup open --test-passphrase --key-file - "$RAIZ" && ok "código de recuperação destranca" || falha "código de recuperação não destranca"
+printf '%s' "errada-123" | cryptsetup open --test-passphrase --key-file - "$RAIZ" 2>/dev/null && falha "senha errada destrancou!" || ok "senha errada não destranca"
+# nada legível sem a senha: procura no disco cru palavras que estão aos milhares dentro do sistema
+for p in plasmashell "Athena OS" "Renan" "/home/renan"; do
+  if dd if="$RAIZ" bs=16M count=256 status=none | grep -aq -- "$p"; then falha "achei \"$p\" no disco trancado"; else ok "\"$p\" não aparece no disco trancado (primeiros 4 GB)"; fi
+done
+printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
+  mount -o ro /dev/mapper/teste-raiz /tmp/m
+  [ -d /tmp/m/home/renan ] && ok "conta renan criada" || falha "sem a pasta da conta"
+  [ -e /tmp/m/home/athena ] && falha "a conta do pendrive ficou" || ok "a conta do pendrive saiu"
+  [ -e /tmp/m/etc/athena/ao-vivo ] && falha "ficou a marca de ao vivo" || ok "sem a marca de ao vivo"
+  cat /tmp/m/etc/crypttab /tmp/m/etc/fstab > "$OUT/crypttab-fstab.txt"
+  readlink /tmp/m/etc/localtime | tee -a "$OUT/relatorio.txt"
+  grep -c "^renan:" /tmp/m/etc/shadow | grep -q 1 && ok "senha da conta gravada" || falha "sem senha da conta"
+  umount /tmp/m; cryptsetup close teste-raiz; }
+losetup -d "$L"
+
+# ── 4. ligar o PC instalado (duas vezes) ──
+ligar(){ # $1 = 1|2
+  local v=$1
+  rm -f "$MON"
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" "${DEV[@]}" \
+    -device virtio-vga,xres=1920,yres=1080 -display none -device qemu-xhci -device usb-tablet -device usb-kbd \
+    -monitor unix:$MON,server,nowait -serial file:"$OUT/serial-instalado-$v.log" &
+  local q=$!
+  sleep 4; foto "1$v-a-menu-ao-ligar"
+  sleep 3; foto "1$v-b-menu-ao-ligar"
+  sleep 25; foto "1$v-c-destrancar"
+  if [ "$v" = 1 ]; then
+    digitar "errada123"; sleep 1; foto "1$v-d-digitando"; monitor "sendkey ret"; sleep 12; foto "1$v-e-senha-errada"
+  fi
+  digitar "$SENHA"; monitor "sendkey ret"
+  sleep 20; foto "1$v-f-entrando"
+  sleep 70; foto "1$v-g-area-de-trabalho"
+  monitor "system_powerdown"; sleep 40; monitor "quit"; sleep 2; kill $q 2>/dev/null; wait $q 2>/dev/null
+}
+ligar 1
+ligar 2
+# depois das duas partidas: o registro do sistema guardou as duas (o que foi gravado no disco ficou)
+L=$(losetup -fP --show "$DISCO"); udevadm settle 2>/dev/null; sleep 1
+printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
+  mount -o ro /dev/mapper/teste-raiz /tmp/m
+  journalctl -D /tmp/m/var/log/journal --list-boots --no-pager 2>/dev/null | tee "$OUT/partidas.txt"
+  n=$(grep -c . "$OUT/partidas.txt" 2>/dev/null); n=$((n > 0 ? n - 1 : 0))
+  [ "$n" -ge 2 ] && ok "o sistema instalado ligou $n vezes e guardou tudo entre elas" || falha "partidas guardadas: $n"
+  journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
+  umount /tmp/m; cryptsetup close teste-raiz; }
+losetup -d "$L"
+diz "fim ($MODO): ${FALHAS:-0} falha(s)"
