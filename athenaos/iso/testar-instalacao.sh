@@ -73,15 +73,12 @@ cat > /tmp/cmds-$MODO <<X
 sleep 20; export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 echo | sudo -S -p '' /usr/libexec/athena/athena-instalar discos | tr '\t' '|'
 ( athena-instalador > /tmp/inst.log 2>&1 & ); sleep 12
-X
-cat > /tmp/cmds2-$MODO <<X
+#foto 01-ao-vivo-instalador-discos-de-verdade
 pkill -f athena-instalador; true
 printf '\nDISCO=$ALVO\nMODELO=Disco de teste\nMODO=$MODO\nATHENA_BYTES=60000000000\nNOME=Renan\nUSUARIO=renan\nCOMPUTADOR=athena-renan\nENTRAR_DIRETO=1\nTECLADO=br\nFUSO=America/Sao_Paulo\nSENHA_DISCO=$SENHA\nSENHA_CONTA=$SENHA_CONTA\nCODIGO=$CODIGO\nFIM\n' | sudo -S -p '' /usr/libexec/athena/athena-instalar instalar 2>&1 | tr '\n' ' '; echo
 echo | sudo -S -p '' journalctl -t athena-instalar --no-pager | tail -20
 X
-python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds-$MODO || falha "não entrei na Athena ao vivo pela serial"
-foto "01-ao-vivo-instalador-discos-de-verdade"
-python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds2-$MODO
+python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds-$MODO "$MON" "$OUT" || falha "a conversa pela serial com a Athena ao vivo parou"
 sleep 2; foto "02-ao-vivo-depois-de-instalar"
 grep -aq "PCT 100 FIM" "$OUT/serial-ao-vivo.log" && ok "instalação terminou (FIM)" || falha "instalação não terminou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-ao-vivo.log" | head -1)"
 grep -a "DISCO|" "$OUT/serial-ao-vivo.log" | head -3 | tee -a "$OUT/relatorio.txt"
