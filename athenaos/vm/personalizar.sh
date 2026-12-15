@@ -99,6 +99,7 @@ install -D -m 755 "$T/athena-camera-driver" "$R/usr/libexec/athena/athena-camera
 install -D -m 644 "$T/org.athena.camera.policy" "$R/usr/share/polkit-1/actions/org.athena.camera.policy"
 install -D -m 644 "$T/athena-print.desktop" "$R/usr/share/applications/athena-print.desktop"
 install -D -m 644 "$T/athena-camera.desktop" "$R/usr/share/applications/athena-camera.desktop"
+install -D -m 644 "$T/athena-telas.desktop" "$R/usr/share/applications/athena-telas.desktop"
 for p in org.athena.claro org.athena.escuro; do install -D -m 644 "$T/Osd.qml" "$R/usr/share/plasma/look-and-feel/$p/contents/osd/Osd.qml"; done
 chroot "$R" /usr/libexec/athena/athena-bloqueio
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-bloqueio ] && /usr/libexec/athena/athena-bloqueio || true"; };' > "$R/etc/apt/apt.conf.d/90athena-bloqueio"

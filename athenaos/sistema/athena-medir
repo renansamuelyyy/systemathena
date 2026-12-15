@@ -1029,6 +1029,23 @@ teste_instalador(){ # desenho "Athena OS · Instalador": cada tela (com os disco
   # o programa que grava no disco: só a lista de discos (não grava nada)
   diz "ATHENA_INST discos $(echo athena | sudo -S /usr/libexec/athena/athena-instalar discos 2>&1 | tr '\t' ' ' | tr '\n' '|' | cut -c1-800)"
 }
+teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha 9); com uma TV de mentira e sem nenhuma
+  destravar_teste
+  local d="$XDG_RUNTIME_DIR/athena-telas-demo" n=1400
+  diz "ATHENA_TL atalho $(grep -A1 'athena-telas' ~/.config/kglobalshortcutsrc | tr '\n' ' ') kscreen=$(grep -A2 'kscreen.desktop' ~/.config/kglobalshortcutsrc | tr '\n' ' ')"
+  : > "$d"
+  diz "ATHENA_TECLA $n meta_l-p 300"; sleep 3; foto "380-telas-meta-p" 2
+  tecla $((n+1)) f8 1; foto "381-telas-f8" 2
+  tecla $((n+2)) ret 2
+  diz "ATHENA_TL escolhido $(cat "$d")"
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 5
+  : > "$d"; busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 2; foto "382-telas-escuro" 2
+  tecla $((n+3)) esc 1
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 4
+  rm -f "$d"
+  busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
+  diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -1047,6 +1064,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs ajustes /etc/athena-foco && teste_ajustes
   grep -qs teclas /etc/athena-foco && teste_teclas
   grep -qs instalador /etc/athena-foco && teste_instalador
+  grep -qs telas /etc/athena-foco && teste_telas
   diz "ATHENA_FIM"; exit 0
 fi
 

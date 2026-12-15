@@ -282,10 +282,14 @@ X
     local R=/usr/share/refind/refind
     [ -d "$ALVO$R" ] || falhar "Falta o menu da partida (rEFInd) na Athena."
     mkdir -p "$ALVO/boot/efi/EFI/athena/drivers_x64"
-    cp "$ALVO$R/refind_x64.efi" "$ALVO/boot/efi/EFI/athena/"
-    cp "$ALVO$R/drivers_x64/ext4_x64.efi" "$ALVO/boot/efi/EFI/athena/drivers_x64/"
+    # o programa do menu: o da Athena (rEFInd 0.13, sem o defeito dos botões da 0.14.2), senão o do pacote
+    local P=$R; [ -f "$ALVO/usr/share/athena/partida/refind/refind_x64.efi" ] && P=/usr/share/athena/partida/refind
+    cp "$ALVO$P/refind_x64.efi" "$ALVO/boot/efi/EFI/athena/"
+    cp "$ALVO$P/drivers_x64/ext4_x64.efi" "$ALVO/boot/efi/EFI/athena/drivers_x64/"
     cp -r "$ALVO$R/icons" "$ALVO/boot/efi/EFI/athena/" 2>/dev/null
-    [ -d "$ALVO/usr/share/athena/partida" ] && cp -r "$ALVO/usr/share/athena/partida/." "$ALVO/boot/efi/EFI/athena/"
+    if [ -d "$ALVO/usr/share/athena/partida" ]; then
+        cp -r "$ALVO/usr/share/athena/partida/temas" "$ALVO/usr/share/athena/partida/tema.conf" "$ALVO/boot/efi/EFI/athena/"
+    fi
     if [ -f "$ALVO/boot/efi/EFI/athena/tema.conf" ]; then
         printf 'include tema.conf\nshowtools shutdown\n' > "$ALVO/boot/efi/EFI/athena/refind.conf"
         # o Windows entra depois da Athena (como no desenho): entrada própria, com o cartão do tema

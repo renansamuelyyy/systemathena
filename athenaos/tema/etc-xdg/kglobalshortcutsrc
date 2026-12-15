@@ -13,3 +13,10 @@ _launch=Launch (1)
 [services][org.kde.spectacle.desktop]
 _launch=none
 RectangularRegionScreenShot=none
+
+[services][athena-telas.desktop]
+_launch=Meta+P\tDisplay
+
+[services][org.kde.kscreen.desktop]
+ShowOSD=none
+_launch=none

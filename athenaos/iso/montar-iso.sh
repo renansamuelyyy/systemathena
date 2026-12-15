@@ -82,6 +82,22 @@ for p in $PC_REAL; do
   if chroot "$R" apt-cache show "$p" >/dev/null 2>&1; then INSTALAR="$INSTALAR $p"; else echo "AVISO: pacote ausente no Debian: $p"; fi
 done
 chroot "$R" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $INSTALAR
+# rEFInd: o programa do menu vem da versão do Debian 12 (0.13). A 0.14.2 do Debian 13 tem um defeito conhecido:
+# ignora o "showtools" e mostra botões repetidos e o de informações embaixo do menu. Os ícones e o resto vêm da 0.14.
+echo "deb http://deb.debian.org/debian bookworm main" > "$R/etc/apt/sources.list.d/athena-refind-antigo.list"
+chroot "$R" apt-get update -q >/dev/null
+rm -rf "$R/tmp/refind-antigo"; mkdir -p "$R/tmp/refind-antigo"
+if chroot "$R" sh -c 'cd /tmp/refind-antigo && apt-get download -q refind/bookworm' && ls "$R"/tmp/refind-antigo/refind_*.deb >/dev/null 2>&1; then
+  dpkg-deb -x "$R"/tmp/refind-antigo/refind_*.deb "$R/tmp/refind-antigo/x"
+  mkdir -p "$R/usr/share/athena/partida/refind"
+  cp "$R/tmp/refind-antigo/x/usr/share/refind/refind/refind_x64.efi" "$R/usr/share/athena/partida/refind/"
+  cp -r "$R/tmp/refind-antigo/x/usr/share/refind/refind/drivers_x64" "$R/usr/share/athena/partida/refind/"
+  echo "rEFInd do menu: $(basename "$R"/tmp/refind-antigo/refind_*.deb)"
+else
+  echo "AVISO: não baixei o rEFInd do Debian 12; o menu usa o 0.14.2 (com os botões extras)"
+fi
+rm -rf "$R/tmp/refind-antigo" "$R/etc/apt/sources.list.d/athena-refind-antigo.list"
+chroot "$R" apt-get update -q >/dev/null
 # partida com o tema da Athena (destrancar o disco); a fonte Inter vai junto para dentro do initramfs
 mkdir -p "$R/etc/initramfs-tools/hooks"
 cat > "$R/etc/initramfs-tools/hooks/athena-fontes" <<'X'

@@ -101,6 +101,13 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Indicador não carregou")
         }
 
+        // F8 / Meta+P: escolher tela
+        Loader {
+            source: "EscolherTela.qml"
+            onLoaded: item.esc = Qt.binding(() => raiz.esc)
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: EscolherTela não carregou")
+        }
+
         // painel da câmera e do microfone em uso (carregado na primeira vez)
         Loader {
             id: carregaUso

@@ -19,6 +19,10 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QProcess>
+#include <QStandardPaths>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
@@ -54,9 +58,12 @@ public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
     // aviso das teclas que o Plasma não mostra (tipo: camera-ligada, camera-desligada, print; texto: o caminho do print)
     Q_SCRIPTABLE void Indicador(const QString &tipo, const QString &texto) { Q_EMIT indicador(tipo, texto); }
+    // F8 / Meta+P: escolher tela (abre; se já estiver aberta, passa para a próxima opção)
+    Q_SCRIPTABLE void Telas() { Q_EMIT telas(); }
 Q_SIGNALS:
     void papel(const QString &caminho);
     void indicador(const QString &tipo, const QString &texto);
+    void telas();
 };
 
 class Barra : public Plasma::Applet
@@ -89,6 +96,7 @@ public:
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
+        connect(dbus, &BarraDBus::telas, this, [this] { Q_EMIT pedirTelas(); });
         connect(dbus, &BarraDBus::indicador, this, [this](const QString &t, const QString &x) { Q_EMIT indicadorTexto(t, x); });
         // avisos de som, brilho, touchpad e teclado: o próprio Plasma (org.kde.osdService) avisa; o desenho é o da Athena
         QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/osdService"), QStringLiteral("org.kde.osdService"),
@@ -220,6 +228,87 @@ public:
     }
 
     // Luz noturna do KWin ligada/desligada na hora (modo constante; horários ficam nas Configurações)
+    // telas ligadas (kscreen-doctor): nome, se é a do notebook, ligada, largura lógica e o nome para mostrar
+    // SOMENTE TESTE: com o arquivo athena-telas-demo na pasta de execução, finge um notebook com uma TV no HDMI
+    static QString arquivoDemo() { return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/athena-telas-demo"); }
+    Q_INVOKABLE QVariantList saidas() const
+    {
+        if (QFile::exists(arquivoDemo()))
+            return {QVariantMap{{QStringLiteral("nome"), QStringLiteral("eDP-1")}, {QStringLiteral("interna"), true}, {QStringLiteral("ligada"), true},
+                                {QStringLiteral("largura"), 1920}, {QStringLiteral("conexao"), QStringLiteral("eDP-1")}},
+                    QVariantMap{{QStringLiteral("nome"), QStringLiteral("HDMI-A-1")}, {QStringLiteral("interna"), false}, {QStringLiteral("ligada"), true},
+                                {QStringLiteral("largura"), 1920}, {QStringLiteral("conexao"), QStringLiteral("TV · HDMI")}}};
+        QProcess p;
+        p.start(QStringLiteral("kscreen-doctor"), {QStringLiteral("-j")});
+        if (!p.waitForFinished(3000)) return {};
+        const QJsonArray l = QJsonDocument::fromJson(p.readAllStandardOutput()).object().value(QStringLiteral("outputs")).toArray();
+        QVariantList r;
+        for (const QJsonValue &v : l) {
+            const QJsonObject o = v.toObject();
+            if (!o.value(QStringLiteral("connected")).toBool()) continue;
+            const QString nome = o.value(QStringLiteral("name")).toString();
+            const QJsonValue tipo = o.value(QStringLiteral("type"));
+            const bool interna = nome.startsWith(QLatin1String("eDP")) || nome.startsWith(QLatin1String("LVDS")) || nome.startsWith(QLatin1String("DSI"))
+                                 || tipo.toString() == QLatin1String("Panel") || (tipo.isDouble() && tipo.toInt() == 7);
+            // largura lógica do modo atual
+            int larg = 0;
+            const QString atual = o.value(QStringLiteral("currentModeId")).toString();
+            for (const QJsonValue &m : o.value(QStringLiteral("modes")).toArray())
+                if (m.toObject().value(QStringLiteral("id")).toString() == atual)
+                    larg = m.toObject().value(QStringLiteral("size")).toObject().value(QStringLiteral("width")).toInt();
+            const double escala = o.value(QStringLiteral("scale")).toDouble(1.0);
+            if (escala > 0) larg = int(larg / escala);
+            QString mostrar = nome.startsWith(QLatin1String("HDMI")) ? QStringLiteral("HDMI") : nome.startsWith(QLatin1String("DP")) ? QStringLiteral("DisplayPort")
+                            : nome.startsWith(QLatin1String("USB")) ? QStringLiteral("USB-C") : nome;
+            r << QVariantMap{{QStringLiteral("nome"), nome}, {QStringLiteral("interna"), interna},
+                             {QStringLiteral("ligada"), o.value(QStringLiteral("enabled")).toBool()}, {QStringLiteral("largura"), larg},
+                             {QStringLiteral("conexao"), mostrar}};
+        }
+        return r;
+    }
+    // modo: "so" (só esta tela), "duplicar", "estender", "outra" (só a outra tela)
+    Q_INVOKABLE void aplicarTelas(const QString &modo)
+    {
+        if (QFile::exists(arquivoDemo())) {   // SOMENTE TESTE: anota a escolha em vez de mexer nas telas
+            QFile f(arquivoDemo()); if (f.open(QIODevice::WriteOnly)) f.write(modo.toUtf8());
+            return;
+        }
+        const QVariantList l = saidas();
+        QString interna, externa; int largInterna = 1920;
+        for (const QVariant &v : l) {
+            const QVariantMap m = v.toMap();
+            if (m.value(QStringLiteral("interna")).toBool() && interna.isEmpty()) { interna = m.value(QStringLiteral("nome")).toString(); largInterna = qMax(1, m.value(QStringLiteral("largura")).toInt()); }
+            else if (!m.value(QStringLiteral("interna")).toBool() && externa.isEmpty()) externa = m.value(QStringLiteral("nome")).toString();
+        }
+        if (interna.isEmpty() && l.size() >= 2) { interna = l[0].toMap().value(QStringLiteral("nome")).toString(); externa = l[1].toMap().value(QStringLiteral("nome")).toString(); }
+        if (interna.isEmpty() || externa.isEmpty()) return;
+        const QString i = QStringLiteral("output.") + interna, e = QStringLiteral("output.") + externa;
+        QStringList a;
+        if (modo == QLatin1String("so")) a = {i + QStringLiteral(".enable"), e + QStringLiteral(".disable")};
+        else if (modo == QLatin1String("outra")) a = {e + QStringLiteral(".enable"), i + QStringLiteral(".disable")};
+        else if (modo == QLatin1String("estender")) a = {i + QStringLiteral(".enable"), e + QStringLiteral(".enable"), i + QStringLiteral(".position.0,0"),
+                                                       e + QStringLiteral(".position.%1,0").arg(largInterna)};
+        else if (modo == QLatin1String("duplicar")) {
+            // espelhar (Plasma 6.1 em diante); se o kscreen-doctor não souber, as duas no mesmo lugar mostram o mesmo
+            QProcess p;
+            p.start(QStringLiteral("kscreen-doctor"), {i + QStringLiteral(".enable"), e + QStringLiteral(".enable"), e + QStringLiteral(".mirror.") + interna});
+            if (p.waitForFinished(5000) && p.exitCode() == 0) return;
+            a = {i + QStringLiteral(".enable"), e + QStringLiteral(".enable"), i + QStringLiteral(".position.0,0"), e + QStringLiteral(".position.0,0")};
+        }
+        if (!a.isEmpty()) QProcess::startDetached(QStringLiteral("kscreen-doctor"), a);
+    }
+    // a janela de escolher tela pega o teclado (setas, Enter, Esc, F8) enquanto está aberta
+    Q_INVOKABLE void prepararTelas(QQuickWindow *w)
+    {
+        if (!w) return;
+        auto *c = LayerShellQt::Window::get(w);
+        c->setLayer(LayerShellQt::Window::LayerOverlay);
+        c->setAnchors(LayerShellQt::Window::Anchors());
+        c->setExclusiveZone(-1);
+        c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
+        c->setScope(QStringLiteral("athena-telas"));
+    }
+
     Q_INVOKABLE void luzNoturna(bool ligar)
     {
         KSharedConfig::Ptr k = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
@@ -238,6 +327,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void indicadorNivel(const QString &icone, int valor, int maximo, const QString &texto);
     void indicadorTexto(const QString &icone, const QString &texto);
+    void pedirTelas();
     void modelChanged();
     void currentIndexChanged();
     void buttonGridChanged();
