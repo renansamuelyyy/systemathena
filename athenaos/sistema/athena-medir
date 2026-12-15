@@ -1017,9 +1017,10 @@ teste_instalador(){ # desenho "Athena OS · Instalador": cada tela (com os disco
   local t i=360 modo
   for modo in claro escuro; do
     kwriteconfig6 --file athenarc --group Aparencia --key Modo "$modo"; athena-tema-auto; sleep 4
+    spectacle -b -n -f -o /tmp/foto-demo.png >/dev/null 2>&1
     for t in boas disco como inteiro senha codigo conta resumo instalando pronto; do
       [ "$modo" = escuro ] && case "$t" in como|senha|resumo|instalando) ;; *) continue ;; esac
-      athena-instalador --demo "$t" > "/tmp/inst-$t.log" 2>&1 &
+      ATHENA_FOTO_DEMO=/tmp/foto-demo.png athena-instalador --demo "$t" > "/tmp/inst-$t.log" 2>&1 &
       sleep 4; foto "$i-instalador-$t-$modo" 2; i=$((i+1))
       pkill -f athena-instalador; sleep 1
     done

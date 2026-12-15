@@ -31,6 +31,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Instalador"), &instalador);
     engine.rootContext()->setContextProperty(QStringLiteral("telaDemo"), telaDemo);
+    // SOMENTE TESTE: uma foto para a tela da conta
+    engine.rootContext()->setContextProperty(QStringLiteral("fotoDemo"), QUrl::fromLocalFile(qEnvironmentVariable("ATHENA_FOTO_DEMO")));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Athena.Instalador", "Main");
     return app.exec();

@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Dialogs
+import QtQuick.Effects
 
 // Instalador da Athena OS — desenho "Athena OS · Instalador" (pranchas 1 a 10, claro e escuro).
 // Boas-vindas → Disco → Como (ao lado do Windows ou disco inteiro) → Senha do disco → Código → Conta → Resumo → Instalando → Pronto
@@ -23,6 +25,7 @@ Moldura {
     property bool guardou: false
     property bool mesmaSenha: false
     property bool entrarDireto: true
+    property url foto: ""
 
     readonly property var d: Instalador.discos.find(x => x.caminho === discoSel) || null
     readonly property bool temWindows: !!d && d.windows && !d.bitlocker
@@ -57,7 +60,7 @@ Moldura {
         if (telaDemo) {   // SOMENTE TESTE: fotografar as telas na máquina virtual
             discoSel = "/dev/nvme0n1"; athenaBytes = 360e9
             if (telaDemo === "inteiro") { tela = "como"; modo = "inteiro" }
-            else if (telaDemo === "conta") { tela = "conta"; campoNome.texto = "Renan"; campoUsuario.texto = "renan"; senhaConta.texto = "abcdefghijkl"; senhaConta2.texto = "abcdefghijkl" }
+            else if (telaDemo === "conta") { tela = "conta"; if (fotoDemo.toString() !== "file:") foto = Instalador.prepararFoto(fotoDemo); campoNome.texto = "Renan"; campoUsuario.texto = "renan"; senhaConta.texto = "abcdefghijkl"; senhaConta2.texto = "abcdefghijkl" }
             else if (telaDemo === "senha") { tela = "senha"; senhaDisco.texto = "tres coisas da janela 42"; senhaDisco2.texto = "tres coisas da janela 42" }
             else if (telaDemo === "codigo") { tela = "codigo"; codigo = "4K7Q-M2XD-9TBW-PH3R-C8VN-J6FA-2ZEY-TQ5L"; guardou = true }
             else if (telaDemo === "resumo") { tela = "resumo"; campoNome.texto = "Renan"; campoUsuario.texto = "renan" }
@@ -456,13 +459,34 @@ Moldura {
                 Grande { titulo: "Sua conta"; texto: "É com ela que você entra na Athena, desbloqueia a tela e instala apps." }
                 Row {
                     width: parent.width; spacing: 28
-                    Rectangle {
-                        width: 92; height: 92; radius: 46; clip: true
-                        gradient: Gradient { GradientStop { position: 0; color: "#B8BCC6" } GradientStop { position: 1; color: "#8E929C" } }
-                        Simbolo { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; nome: "inst-avatar"; tamanho: 74; cor: "#fff" }
+                    Column {
+                        spacing: 10
+                        Item {
+                            width: 92; height: 92
+                            Rectangle {
+                                anchors.fill: parent; radius: 46; clip: true; visible: !jan.foto.toString()
+                                gradient: Gradient { GradientStop { position: 0; color: "#B8BCC6" } GradientStop { position: 1; color: "#8E929C" } }
+                                Simbolo { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; nome: "inst-avatar"; tamanho: 74; cor: "#fff" }
+                            }
+                            Image {
+                                id: imgFoto
+                                anchors.fill: parent; visible: !!jan.foto.toString(); source: jan.foto; fillMode: Image.PreserveAspectCrop
+                                sourceSize: Qt.size(184, 184); cache: false
+                                layer.enabled: true
+                                layer.effect: MultiEffect { maskEnabled: true; maskSource: mascaraFoto; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
+                            }
+                            Item { id: mascaraFoto; anchors.fill: parent; visible: false; layer.enabled: true; layer.smooth: true
+                                Rectangle { anchors.fill: parent; radius: 46; color: "black" } }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+                        }
+                        Texto {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: "Escolher foto…"; cor: Tema.destaque; tamanho: 12.5; peso: 500
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+                        }
                     }
                     Column {
-                        width: parent.width - 92 - 28; spacing: 12
+                        width: parent.width - 92 - 28; spacing: 12   // (a coluna da foto tem 92 de largura)
                         Row { width: parent.width; spacing: 14
                             CampoRotulo { id: campoNome; width: (parent.width - 14) / 2; rotulo: "Nome"; dica: "Seu nome"
                                           onTextoChanged: if (!campoUsuario.editado) campoUsuario.texto = jan.usuarioDe(texto) }
@@ -626,6 +650,16 @@ Moldura {
                 ativo: jan.podeSeguir
                 onClicado: jan.seguir()
             }
+        }
+    }
+
+    FileDialog {
+        id: escolherFoto
+        title: "Escolha uma foto para a sua conta"
+        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
+        onAccepted: {
+            const u = Instalador.prepararFoto(selectedFile)
+            if (u.toString()) jan.foto = u; else recado.mostrar("Essa imagem não abre")
         }
     }
 

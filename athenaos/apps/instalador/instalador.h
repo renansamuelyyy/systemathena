@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QObject>
 #include <QPainter>
 #include <QPdfWriter>
@@ -143,6 +144,7 @@ public:
         linha("SENHA_DISCO", e.value(QStringLiteral("senhaDisco")).toString());
         linha("SENHA_CONTA", e.value(QStringLiteral("senhaConta")).toString());
         linha("CODIGO", e.value(QStringLiteral("codigo")).toString());
+        linha("FOTO", m_foto);
         m_proc->write("FIM\n");
         m_proc->closeWriteChannel();
     }
@@ -194,6 +196,24 @@ public:
         return l;
     }
 
+    // foto da conta: corta o meio da imagem num quadrado de 512 px (PNG) e guarda até instalar
+    Q_INVOKABLE QUrl prepararFoto(const QUrl &arquivo)
+    {
+        QImageReader leitor(arquivo.toLocalFile());
+        leitor.setAutoTransform(true);
+        const QImage img = leitor.read();
+        if (img.isNull()) return {};
+        const int l = qMin(img.width(), img.height());
+        const QImage foto = img.copy((img.width() - l) / 2, (img.height() - l) / 2, l, l)
+                                .scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+        m_foto = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/athena-foto-conta.png");
+        QFile::remove(m_foto);
+        if (!foto.save(m_foto, "PNG")) { m_foto.clear(); return {}; }
+        QUrl u = QUrl::fromLocalFile(m_foto);
+        u.setQuery(QStringLiteral("v=%1").arg(QDateTime::currentMSecsSinceEpoch()));
+        return u;
+    }
+
     Q_INVOKABLE void copiar(const QString &t) const { QGuiApplication::clipboard()->setText(t); }
 
     // salva o código num arquivo de texto (num pendrive, de preferência)
@@ -243,6 +263,6 @@ private:
     bool m_procurando = false, m_demo = false, m_terminou = false, m_instalando = false;
     int m_passo = 0, m_pct = 0;
     qint64 m_inicio = 0;
-    QString m_erro;
+    QString m_erro, m_foto;
     QProcess *m_proc = nullptr;
 };

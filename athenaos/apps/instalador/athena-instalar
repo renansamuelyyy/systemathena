@@ -103,7 +103,7 @@ roda() { # roda <descrição do erro> <comando...> : sem eco das senhas, a saíd
 
 instalar() {
     # escolhas (entrada padrão)
-    local DISCO="" MODO="" ATHENA_BYTES=0 NOME="" USUARIO="" COMPUTADOR="athena" ENTRAR_DIRETO=1 TECLADO=br FUSO=America/Sao_Paulo MODELO=""
+    local DISCO="" MODO="" ATHENA_BYTES=0 NOME="" USUARIO="" COMPUTADOR="athena" ENTRAR_DIRETO=1 TECLADO=br FUSO=America/Sao_Paulo MODELO="" FOTO=""
     SEGREDOS=$(mktemp -d /run/athena-instalar-XXXXXX); chmod 700 "$SEGREDOS"
     local linha chave valor
     while IFS= read -r linha; do
@@ -120,6 +120,7 @@ instalar() {
             TECLADO) TECLADO=$valor ;;
             FUSO) FUSO=$valor ;;
             MODELO) MODELO=$valor ;;
+            FOTO) FOTO=$valor ;;
             SENHA_DISCO) printf '%s' "$valor" > "$SEGREDOS/disco" ;;
             SENHA_CONTA) printf '%s' "$valor" > "$SEGREDOS/conta" ;;
             CODIGO) printf '%s' "$valor" > "$SEGREDOS/codigo" ;;
@@ -258,6 +259,13 @@ fi
 X
     mkdir -p "$ALVO/home/$USUARIO/.config"
     printf '[Layout]\nUse=true\nLayoutList=%s\nVariantList=%s\n' "$lay" "$var" > "$ALVO/home/$USUARIO/.config/kxkbrc"
+    # a foto escolhida no instalador (PNG de 512 px feito pelo app): na conta e na tela de bloqueio
+    if [ -n "$FOTO" ] && [ -f "$FOTO" ] && [ "$(head -c 8 "$FOTO" | od -An -tx1 | tr -d ' \n')" = "89504e470d0a1a0a" ] && [ "$(stat -c %s "$FOTO")" -lt 8000000 ]; then
+        install -m 644 "$FOTO" "$ALVO/home/$USUARIO/.face.icon"
+        install -D -m 644 "$FOTO" "$ALVO/var/lib/AccountsService/icons/$USUARIO"
+        mkdir -p "$ALVO/var/lib/AccountsService/users"
+        printf '[User]\nIcon=/var/lib/AccountsService/icons/%s\n' "$USUARIO" > "$ALVO/var/lib/AccountsService/users/$USUARIO"
+    fi
     chroot "$ALVO" chown -R "$USUARIO:$USUARIO" "/home/$USUARIO"
     pct 89
 
