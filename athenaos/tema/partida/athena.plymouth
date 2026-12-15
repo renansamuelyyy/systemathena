@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Athena OS
+Description=Partida da Athena OS: destrancar o disco (desenho do instalador, pranchas 12 e 13)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/athena
+ScriptFile=/usr/share/plymouth/themes/athena/athena.script

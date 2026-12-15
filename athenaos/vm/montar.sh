@@ -20,7 +20,7 @@ export CCACHE_DIR="$CACHE/ccache" CCACHE_BASEDIR=/w CCACHE_COMPRESS=1 CCACHE_MAX
 TEMA_RAIZ="$SAIDA/tema-raiz"; rm -rf "$TEMA_RAIZ" "$SAIDA/apagamento-build" "$SAIDA/seguranca-build" "$SAIDA/cofre-build" "$SAIDA/estilo-build" "$SAIDA/componentes-build" "$SAIDA/bloqueio-build" "$SAIDA/decoracao-build" "$SAIDA/doca-build" "$SAIDA/barra-build" "$SAIDA/config-build"; mkdir -p "$TEMA_RAIZ"
 DEV=$(apt-cache --names-only search '^libkdecorations?3-dev$' | awk '{print $1}')
 echo "pacote de desenvolvimento da decoração: $DEV"
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends cmake g++ make extra-cmake-modules qt6-base-dev libkf6coreaddons-dev $DEV python3-pil fonts-inter fonts-dejavu-core >/dev/null
 cmake -S "$AQUI/tema/decoracao" -B "$SAIDA/decoracao-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 cmake --build "$SAIDA/decoracao-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/decoracao-build"

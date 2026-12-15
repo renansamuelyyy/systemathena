@@ -1,0 +1,112 @@
+# Partida da Athena OS (desenho do instalador, pranchas 12 e 13): o fundo da tela de bloqueio, a esfera, "Athena OS",
+# o disco trancado e o campo da senha. Senha errada: o campo fica com contorno branco, balança e o aviso fica vermelho.
+# Medidas do desenho em 1920×1080; em outras telas tudo acompanha a altura.
+
+L = Window.GetWidth();
+A = Window.GetHeight();
+e = A / 1080;
+Window.SetBackgroundTopColor(0.10, 0.10, 0.13);
+Window.SetBackgroundBottomColor(0.10, 0.10, 0.13);
+
+fun pt(px) { return Math.Int(px * e * 0.75 + 0.5); }   # pixels do desenho → pontos da fonte
+
+fundo.img = Image("fundo.png");
+fundo.esc = Math.Max(L / fundo.img.GetWidth(), A / fundo.img.GetHeight());
+fundo.sp = Sprite(fundo.img.Scale(fundo.img.GetWidth() * fundo.esc, fundo.img.GetHeight() * fundo.esc));
+fundo.sp.SetX((L - fundo.img.GetWidth() * fundo.esc) / 2);
+fundo.sp.SetY((A - fundo.img.GetHeight() * fundo.esc) / 2);
+fundo.sp.SetZ(-100);
+
+topo = 330 * e;
+esfera.img = Image("esfera.png").Scale(78 * e, 78 * e);
+esfera.sp = Sprite(esfera.img);
+esfera.sp.SetX((L - esfera.img.GetWidth()) / 2);
+esfera.sp.SetY(topo);
+
+nome.img = Image.Text("Athena OS", 1, 1, 1, 1, "Inter SemiBold " + pt(28));
+nome.sp = Sprite(nome.img);
+nome.sp.SetX((L - nome.img.GetWidth()) / 2);
+nome.sp.SetY(topo + 78 * e + 22 * e);
+
+# "Disco trancado · <disco>" (o instalador troca @DISCO@ pelo nome do disco)
+cad.img = Image("cadeado.png").Scale(14 * e, 14 * e);
+disco.img = Image.Text("Disco trancado · @DISCO@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+disco.y = topo + 78 * e + 22 * e + nome.img.GetHeight() + 18 * e;
+disco.x = (L - disco.img.GetWidth() - 20 * e) / 2;
+cad.sp = Sprite(cad.img); cad.sp.SetX(disco.x); cad.sp.SetY(disco.y + (disco.img.GetHeight() - cad.img.GetHeight()) / 2);
+disco.sp = Sprite(disco.img); disco.sp.SetX(disco.x + 20 * e); disco.sp.SetY(disco.y);
+
+# campo da senha (aparece quando o disco pede a senha)
+campo.y = disco.y + disco.img.GetHeight() + 22 * e + 18 * e;
+campo.img = Image("campo.png").Scale(300 * e, 40 * e);
+campo.erro = Image("campo-erro.png").Scale(300 * e, 40 * e);
+campo.sp = Sprite(campo.img);
+campo.x0 = (L - 300 * e) / 2;
+campo.sp.SetX(campo.x0); campo.sp.SetY(campo.y); campo.sp.SetOpacity(0);
+seta.sp = Sprite(Image("seta.png").Scale(28 * e, 28 * e));
+seta.sp.SetOpacity(0);
+ponto.img = Image("ponto.png").Scale(8 * e, 8 * e);
+for (i = 0; i < 24; i++) { pontos[i] = Sprite(ponto.img); pontos[i].SetOpacity(0); pontos[i].SetZ(10); }
+
+dica.normal = Image.Text("Digite a senha do disco para ligar a Athena", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+dica.erro = Image.Text("Senha errada. Tente de novo", 1, 0.706, 0.682, 1, "Inter SemiBold " + pt(13));
+dica.sp = Sprite(dica.normal);
+dica.sp.SetOpacity(0);
+rodape.img = Image.Text("Esqueceu a senha? Digite o código de recuperação no lugar dela, com os tracinhos", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+rodape.sp = Sprite(rodape.img);
+rodape.sp.SetX((L - rodape.img.GetWidth()) / 2); rodape.sp.SetY(A - 46 * e - rodape.img.GetHeight());
+rodape.sp.SetOpacity(0);
+
+pedidos = 0;
+balanco = 0;
+
+fun posicionar(dx) {
+    campo.sp.SetX(campo.x0 + dx);
+    seta.sp.SetX(campo.x0 + dx + 300 * e - 6 * e - 28 * e);
+    seta.sp.SetY(campo.y + 6 * e);
+}
+
+fun senha_cb(prompt, bolinhas) {
+    if (global.mostrando == 0) {          # um pedido novo: se já houve outro, a senha anterior estava errada
+        pedidos++;
+        global.mostrando = 1;
+        if (pedidos > 1) { balanco = 24; campo.sp.SetImage(campo.erro); dica.sp.SetImage(dica.erro); }
+        else { campo.sp.SetImage(campo.img); dica.sp.SetImage(dica.normal); }
+    }
+    if (bolinhas > 0 && pedidos > 1) { campo.sp.SetImage(campo.img); }
+    campo.sp.SetOpacity(1); seta.sp.SetOpacity(1); dica.sp.SetOpacity(1); rodape.sp.SetOpacity(1);
+    dica.sp.SetX((L - dica.sp.GetImage().GetWidth()) / 2);
+    dica.sp.SetY(campo.y + 40 * e + 18 * e);
+    posicionar(0);
+    for (i = 0; i < 24; i++) {
+        if (i < bolinhas) {
+            pontos[i].SetX(campo.x0 + 16 * e + i * 12 * e);
+            pontos[i].SetY(campo.y + 16 * e);
+            pontos[i].SetOpacity(1);
+        } else pontos[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(senha_cb);
+
+fun normal_cb() {
+    global.mostrando = 0;
+    campo.sp.SetOpacity(0); seta.sp.SetOpacity(0); dica.sp.SetOpacity(0); rodape.sp.SetOpacity(0);
+    for (i = 0; i < 24; i++) pontos[i].SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(normal_cb);
+global.mostrando = 0;
+
+# a tremidinha da senha errada
+fun quadro_cb() {
+    if (balanco > 0) {
+        balanco--;
+        dx = Math.Sin(balanco * 1.1) * balanco * 0.5 * e;
+        posicionar(dx);
+        for (i = 0; i < 24; i++) pontos[i].SetX(campo.x0 + dx + 16 * e + i * 12 * e);
+    }
+}
+Plymouth.SetRefreshFunction(quadro_cb);
+
+# ao desligar/reiniciar: só a esfera e o nome
+fun mensagem_cb(t) { }
+Plymouth.SetMessageFunction(mensagem_cb);

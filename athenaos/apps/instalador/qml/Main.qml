@@ -30,7 +30,11 @@ Moldura {
     readonly property real minAthena: 60e9
     readonly property bool cabeAoLado: temWindows && d.gpt && d.livreEsp > 20e6 && d.bytesWindows - minWindows >= minAthena
 
-    function gb(b) { return b >= 1e12 ? (Math.round(b / 1e11) / 10).toLocaleString(Qt.locale("pt_BR")) + " TB" : Math.round(b / 1e9) + " GB" }
+    function gb(b) {
+        if (b < 1e12) return Math.round(b / 1e9) + " GB"
+        const t = Math.round(b / 1e11) / 10
+        return Number(t).toLocaleString(Qt.locale("pt_BR"), "f", t % 1 ? 1 : 0) + " TB"
+    }
     function tipoDisco(x) {
         if (x.transporte === "usb") return "USB"
         if (x.transporte === "nvme") return "SSD NVMe"
@@ -455,7 +459,7 @@ Moldura {
                     Rectangle {
                         width: 92; height: 92; radius: 46; clip: true
                         gradient: Gradient { GradientStop { position: 0; color: "#B8BCC6" } GradientStop { position: 1; color: "#8E929C" } }
-                        Simbolo { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; nome: "inst-pessoa"; tamanho: 74; cor: "#fff" }
+                        Simbolo { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; nome: "inst-avatar"; tamanho: 74; cor: "#fff" }
                     }
                     Column {
                         width: parent.width - 92 - 28; spacing: 12
@@ -653,7 +657,7 @@ Moldura {
         case "resumo":
             tela = "instalando"
             Instalador.instalar({
-                disco: d.caminho, modo: modo, athenaBytes: modo === "aolado" ? athenaBytes : 0,
+                disco: d.caminho, modelo: d.modelo, modo: modo, athenaBytes: modo === "aolado" ? athenaBytes : 0,
                 nome: campoNome.texto.trim(), usuario: campoUsuario.texto, computador: "athena-" + campoUsuario.texto,
                 entrarDireto: entrarDireto, teclado: teclado === 0 ? "br" : "us-intl", fuso: fusos[fuso][1],
                 senhaDisco: senhaDisco.texto, senhaConta: mesmaSenha ? senhaDisco.texto : senhaConta.texto, codigo: comCodigo ? codigo : ""

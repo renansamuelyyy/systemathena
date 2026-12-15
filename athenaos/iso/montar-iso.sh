@@ -76,12 +76,27 @@ PC_REAL="live-boot live-boot-initramfs-tools
   firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-realtek firmware-iwlwifi
   firmware-atheros firmware-brcm80211 firmware-intel-sound firmware-sof-signed firmware-mediatek
   amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver i965-va-driver
-  cryptsetup cryptsetup-initramfs refind efibootmgr gdisk dosfstools ntfs-3g squashfs-tools parted"
+  cryptsetup cryptsetup-initramfs refind efibootmgr gdisk dosfstools ntfs-3g squashfs-tools parted plymouth plymouth-label"
 INSTALAR=""
 for p in $PC_REAL; do
   if chroot "$R" apt-cache show "$p" >/dev/null 2>&1; then INSTALAR="$INSTALAR $p"; else echo "AVISO: pacote ausente no Debian: $p"; fi
 done
 chroot "$R" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $INSTALAR
+# partida com o tema da Athena (destrancar o disco); a fonte Inter vai junto para dentro do initramfs
+mkdir -p "$R/etc/initramfs-tools/hooks"
+cat > "$R/etc/initramfs-tools/hooks/athena-fontes" <<'X'
+#!/bin/sh
+PREREQ="plymouth"
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+. /usr/share/initramfs-tools/hook-functions
+for f in Inter-Regular Inter-Medium Inter-SemiBold; do
+  [ -f "/usr/share/fonts/opentype/inter/$f.otf" ] && copy_file font "/usr/share/fonts/opentype/inter/$f.otf"
+done
+exit 0
+X
+chmod 755 "$R/etc/initramfs-tools/hooks/athena-fontes"
+[ -d "$R/usr/share/plymouth/themes/athena" ] && chroot "$R" plymouth-set-default-theme athena
 chroot "$R" update-initramfs -u -k all
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*

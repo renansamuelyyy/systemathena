@@ -261,6 +261,8 @@ for pid, rot, cores, icones in (("org.athena.claro", "Athena Claro", "AthenaClar
         "[Wallpaper]\nImage=AthenaPoste\n")
 import subprocess
 subprocess.run([sys.executable, os.path.join(AQUI, "plasma", "gerar_plasma.py"), RAIZ], check=True)
+# telas da partida: menu Athena/Windows (rEFInd) e destrancar o disco (Plymouth)
+subprocess.run([sys.executable, os.path.join(AQUI, "partida", "gerar_partida.py"), RAIZ], check=True)
 # widgets da área de trabalho (plasmoides em QML)
 pl = os.path.join(SHARE, "plasma/plasmoids")
 os.makedirs(pl, exist_ok=True)

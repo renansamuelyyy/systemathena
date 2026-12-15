@@ -139,6 +139,7 @@ public:
         linha("ENTRAR_DIRETO", e.value(QStringLiteral("entrarDireto")).toBool() ? QStringLiteral("1") : QStringLiteral("0"));
         linha("TECLADO", e.value(QStringLiteral("teclado")).toString());
         linha("FUSO", e.value(QStringLiteral("fuso")).toString());
+        linha("MODELO", e.value(QStringLiteral("modelo")).toString());
         linha("SENHA_DISCO", e.value(QStringLiteral("senhaDisco")).toString());
         linha("SENHA_CONTA", e.value(QStringLiteral("senhaConta")).toString());
         linha("CODIGO", e.value(QStringLiteral("codigo")).toString());
