@@ -31,7 +31,8 @@ Item {
                                             && Sessao.existe(String(kscreenlocker_userImage).replace(/^file:\/\//, ""))
                                             ? String(kscreenlocker_userImage) : ""
     // Athena ao vivo (pendrive): a conta não tem senha, Enter já entra
-    readonly property bool aoVivo: Sessao.existe("/etc/athena/ao-vivo")
+    // ao vivo sem senha (no "Guardar no pendrive" a conta ao vivo pode ganhar senha: aí é como no PC instalado)
+    readonly property bool aoVivo: Sessao.existe("/etc/athena/ao-vivo") && !Sessao.existe("/etc/athena/ao-vivo-com-senha")
     readonly property string fotoConta: Sessao.existe(Sessao.pastaDados + "/foto-conta.png") ? Sessao.pastaDados + "/foto-conta.png" : ""
     readonly property string foto: fotoEscolhida || fotoConta
 
@@ -294,7 +295,7 @@ Item {
         if (typeof authenticator === "undefined") return
         // sem senha digitada só vale na Athena ao vivo (conta sem senha); no PC instalado, Enter vazio não faz nada.
         // (confere na hora: a tela de bloqueio pode ter sido aberta antes)
-        if (senha.text.length === 0 && !Sessao.existe("/etc/athena/ao-vivo")) return
+        if (senha.text.length === 0 && !(Sessao.existe("/etc/athena/ao-vivo") && !Sessao.existe("/etc/athena/ao-vivo-com-senha"))) return
         authenticator.respond(senha.text)
     }
     Timer {

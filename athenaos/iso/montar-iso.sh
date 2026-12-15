@@ -124,7 +124,7 @@ cat > "$R/usr/libexec/athena/athena-senha-ao-vivo" <<'X'
 for f in /run/live/persistence/*/.athena-senha-ao-vivo /.athena-senha-ao-vivo; do
   [ -s "$f" ] || continue
   h=$(head -1 "$f")
-  case "$h" in '$6$'*) usermod -p "$h" athena ;; esac
+  case "$h" in '$6$'*) usermod -p "$h" athena && : > /etc/athena/ao-vivo-com-senha ;; esac
   rm -f "$f"
 done
 exit 0
