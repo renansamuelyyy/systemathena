@@ -159,11 +159,13 @@ instalar() {
         novo=$(( novo / 1048576 * 1048576 ))
         [ "$novo" -gt 0 ] || falhar "Espaço inválido para a Athena."
         # confere se o Windows foi desligado direito (sem hibernação) e se cabe, sem gravar nada
-        local teste; teste=$(ntfsresize --no-action --force --size "$novo" "$pwin" 2>&1)
-        if grep -qi "hibernat\|unclean\|inconsistent\|chkdsk" <<<"$teste"; then
+        local teste rc
+        teste=$(ntfsresize --no-action --force --size "$novo" "$pwin" 2>&1); rc=$?
+        logger -t athena-instalar "ntfsresize (teste, rc=$rc): $(tail -c 600 <<<"$teste")"
+        if grep -qi "hibernat\|unclean\|marked dirty\|is dirty" <<<"$teste"; then
             falhar "O Windows não foi desligado direito. Entre no Windows, desligue pelo menu Iniciar segurando Shift, e tente de novo."
         fi
-        grep -qi "successfully would be resized\|would be resized\|Nothing to do" <<<"$teste" || { logger -t athena-instalar "ntfsresize teste: $(tail -c 800 <<<"$teste")"; falhar "Não dá para diminuir o Windows desse tamanho."; }
+        [ "$rc" = 0 ] || falhar "Não dá para diminuir o Windows desse tamanho."
         pct 3
         roda "Não consegui diminuir o Windows." ntfsresize --force --no-progress-bar --size "$novo" "$pwin" <<<"y"
         pct 12
