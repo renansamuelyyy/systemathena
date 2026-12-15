@@ -38,7 +38,7 @@ Window {
         const l = Plasmoid.saidas()
         // só há o que escolher com duas telas ligadas (num PC de mesa com um monitor só, a única tela não é "a outra")
         const interna = l.find(x => x.interna) || l[0] || null
-        const outra = l.length >= 2 ? l.find(x => x !== interna) : null
+        const outra = l.length >= 2 ? l.find(x => x.nome !== interna.nome) : null
         temOutra = !!outra
         nomeOutra = outra ? outra.conexao : ""
         if (!outra) atual = 0
