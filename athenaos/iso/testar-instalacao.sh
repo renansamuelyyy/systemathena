@@ -16,6 +16,75 @@ diz(){ echo "== $*" | tee -a "$OUT/relatorio.txt"; }
 ok(){ echo "OK   $*" | tee -a "$OUT/relatorio.txt"; }
 falha(){ echo "FALHA $*" | tee -a "$OUT/relatorio.txt"; FALHAS=$((${FALHAS:-0} + 1)); }
 
+# ── guardar no pendrive: a ISO gravada num "pendrive" USB de 16 GB, guardar, ligar de novo e conferir ──
+if [ "$MODO" = pendrive ]; then
+  PEN=/tmp/pendrive.img; SENHA_PEN=pen-senha-2026
+  rm -f "$PEN"; truncate -s 16G "$PEN"; dd if="$ISO" of="$PEN" bs=4M conv=notrunc status=none
+  mkdir -p /tmp/iso-pen && xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz /tmp/iso-pen/vmlinuz -extract /live/initrd.img /tmp/iso-pen/initrd.img >/dev/null 2>&1
+  cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars-pen.fd
+  FW=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/vars-pen.fd)
+  USB=(-device qemu-xhci,id=x -drive if=none,id=pen,format=raw,file="$PEN" -device usb-storage,bus=x.0,drive=pen,removable=on -device usb-tablet -device usb-kbd)
+  MON=/tmp/mon-pen; SER=/tmp/ser-pen
+  monitor(){ printf '%s\n' "$1" | python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(sys.stdin.buffer.read()); time.sleep(.6)' "$MON" >/dev/null 2>&1; }
+  foto(){ monitor "screendump $OUT/$1.png -f png"; }
+  digitar(){ local t=$1 i c; for ((i = 0; i < ${#t}; i++)); do c=${t:i:1}; case "$c" in -) c=minus ;; esac; monitor "sendkey $c"; done; }
+  # 1ª partida: ao vivo, sem guardar; cria o espaço trancado
+  rm -f "$SER" "$MON"
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" -kernel /tmp/iso-pen/vmlinuz -initrd /tmp/iso-pen/initrd.img \
+    -append "boot=live components console=tty0 console=ttyS0,115200n8 quiet splash" "${USB[@]}" \
+    -device virtio-vga,xres=1920,yres=1080 -display none -monitor unix:$MON,server,nowait -chardev socket,id=s0,path=$SER,server=on,wait=off -serial chardev:s0 &
+  Q=$!; sleep 5
+  cat > /tmp/cmds-pen <<X
+sleep 15; echo | sudo -S -p '' /usr/libexec/athena/athena-instalar pendrive | tr '\t' '|'
+printf '\nTAMANHO=6000000000\nMESMA=1\nSENHA_PEN=$SENHA_PEN\nFIM\n' | sudo -S -p '' /usr/libexec/athena/athena-instalar persistencia 2>&1 | tr '\n' ' '; echo
+echo | sudo -S -p '' /usr/libexec/athena/athena-instalar pendrive | tr '\t' '|'
+X
+  python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-pendrive.log" /tmp/cmds-pen "$MON" "$OUT" || falha "a conversa pela serial parou"
+  grep -aq "PCT 100 FIM" "$OUT/serial-pendrive.log" && ok "espaço trancado criado no pendrive" || falha "não criou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-pendrive.log" | head -1)"
+  grep -a "^PEN|" "$OUT/serial-pendrive.log" | tee -a "$OUT/relatorio.txt"
+  grep -a "^PEN|" "$OUT/serial-pendrive.log" | tail -1 | grep -q "|1$" && ok "o pendrive se reconhece como já guardando" || falha "não se reconhece guardando"
+  monitor quit; sleep 2; kill $Q 2>/dev/null; wait $Q 2>/dev/null
+  # conferir por fora
+  L=$(losetup -fP --show "$PEN"); udevadm settle 2>/dev/null; sleep 1
+  sfdisk -l "$L" | tail -5 | tee "$OUT/particoes.txt"
+  P=$(lsblk -lnpo NAME,FSTYPE "$L" | awk '$2=="crypto_LUKS"{print $1}' | head -1)
+  [ -n "$P" ] && ok "partição trancada: $P" || falha "sem partição LUKS"
+  mount -o ro "${L}p1" /tmp/m 2>/dev/null && { [ -f /tmp/m/live/filesystem.squashfs ] && ok "a Athena continua no pendrive" || falha "a Athena sumiu do pendrive"; umount /tmp/m; }
+  printf '%s' "$SENHA_PEN" | cryptsetup open --key-file - "$P" teste-pen && {
+    mount -o ro /dev/mapper/teste-pen /tmp/m
+    [ "$(cat /tmp/m/persistence.conf)" = "/ union" ] && ok "persistence.conf: / union" || falha "persistence.conf errado"
+    grep -q '^\$6\$' /tmp/m/.athena-senha-ao-vivo 2>/dev/null && ok "senha da conta ao vivo guardada como hash (não a senha)" || falha "sem a senha da conta"
+    grep -aq "$SENHA_PEN" /tmp/m/.athena-senha-ao-vivo && falha "a senha está escrita no pendrive!" || true
+    umount /tmp/m; cryptsetup close teste-pen; }
+  dd if="$P" bs=4M count=64 status=none | grep -aq "union" && falha "texto legível no espaço trancado" || ok "nada legível no espaço trancado"
+  losetup -d "$L"
+  # 2ª partida: pelo menu do pendrive (GRUB), como no PC: pede a senha, abre e guarda
+  rm -f "$MON"
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" "${USB[@]}" \
+    -device virtio-vga,xres=1920,yres=1080 -display none -monitor unix:$MON,server,nowait -serial file:"$OUT/serial-pendrive-2.log" &
+  Q=$!
+  sleep 6; foto "20-pendrive-menu"
+  sleep 34; foto "21-pendrive-destrancar"
+  digitar "$SENHA_PEN"; monitor "sendkey ret"
+  sleep 25; foto "22-pendrive-entrando"
+  sleep 60; foto "23-pendrive-area-de-trabalho"
+  monitor "sendkey meta_l-l"; sleep 4; foto "24-pendrive-bloqueio-com-senha"
+  monitor "system_powerdown"; sleep 40; monitor quit; sleep 2; kill $Q 2>/dev/null; wait $Q 2>/dev/null
+  L=$(losetup -fP --show "$PEN"); udevadm settle 2>/dev/null; sleep 1
+  P=$(lsblk -lnpo NAME,FSTYPE "$L" | awk '$2=="crypto_LUKS"{print $1}' | head -1)
+  printf '%s' "$SENHA_PEN" | cryptsetup open --key-file - "$P" teste-pen && {
+    mount -o ro /dev/mapper/teste-pen /tmp/m
+    ls -la /tmp/m | tee "$OUT/pendrive-raiz.txt"
+    n=$(find /tmp/m -xdev -type f 2>/dev/null | wc -l)
+    [ "$n" -gt 20 ] && ok "a 2ª partida guardou $n arquivos no pendrive" || falha "a 2ª partida guardou só $n arquivos"
+    [ -e /tmp/m/.athena-senha-ao-vivo ] && falha "a senha da conta não foi aplicada" || ok "a senha da conta ao vivo foi aplicada (arquivo consumido)"
+    s=$(find /tmp/m -xdev -path '*etc/shadow' | head -1); [ -n "$s" ] && grep -q '^athena:\$6\$' "$s" && ok "conta ao vivo com senha, guardada no pendrive" || falha "shadow da conta ao vivo não guardado"
+    umount /tmp/m; cryptsetup close teste-pen; }
+  losetup -d "$L"; rm -f "$PEN"
+  diz "fim (pendrive): ${FALHAS:-0} falha(s)"
+  exit 0
+fi
+
 # ── 1. o disco ──
 rm -f "$DISCO"
 if [ "$MODO" = inteiro ]; then

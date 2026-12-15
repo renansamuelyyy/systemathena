@@ -73,7 +73,7 @@ jobs:
             apt-get update -q >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 xorriso gdisk \
               dosfstools ntfs-3g cryptsetup-bin grub-efi-amd64-bin systemd udev util-linux >/dev/null
-            for m in inteiro aolado; do
+            for m in pendrive inteiro aolado; do
               OUT=resultados-instalacao timeout 4800 athenaos/iso/testar-instalacao.sh .vm/AthenaOS-teste.iso $m
               rm -f /tmp/disco-$m.img
             done

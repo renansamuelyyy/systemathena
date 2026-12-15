@@ -111,6 +111,11 @@ dc.arc([7 * f, 4 * f, 13 * f, 14 * f], 180, 360, fill=(255, 255, 255, 191), widt
 dc.line([(7 * f, 9 * f), (7 * f, 7 * f)], fill=(255, 255, 255, 191), width=round(1.5 * f))
 dc.line([(13 * f, 9 * f), (13 * f, 7 * f)], fill=(255, 255, 255, 191), width=round(1.5 * f))
 cad.resize((14, 14), Image.LANCZOS).save(os.path.join(PLY, "cadeado.png"))
-for n in ("athena.plymouth", "athena.script"):
-    with open(os.path.join(AQUI, n)) as a, open(os.path.join(PLY, n), "w") as b: b.write(a.read())
+# o modelo fica guardado (com @TRANCADO@, @DICA@, @RODAPE@); o athena.script vem com os textos do disco instalado
+# (a ISO troca pelos do pendrive; o instalador gera de novo a partir do modelo, com o nome do disco)
+modelo = open(os.path.join(AQUI, "athena.script")).read()
+open(os.path.join(PLY, "athena.script.modelo"), "w").write(modelo)
+open(os.path.join(PLY, "athena.script"), "w").write(modelo.replace("@TRANCADO@", "Disco trancado").replace(
+    "@DICA@", "Digite a senha do disco para ligar a Athena").replace("@RODAPE@", "Esqueceu a senha? Digite o código de recuperação no lugar dela, com os tracinhos"))
+with open(os.path.join(AQUI, "athena.plymouth")) as a, open(os.path.join(PLY, "athena.plymouth"), "w") as b: b.write(a.read())
 print("partida ok:", REFIND, PLY)

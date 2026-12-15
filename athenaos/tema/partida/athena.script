@@ -28,9 +28,10 @@ nome.sp = Sprite(nome.img);
 nome.sp.SetX((L - nome.img.GetWidth()) / 2);
 nome.sp.SetY(topo + 78 * e + 22 * e);
 
-# "Disco trancado · <disco>" (o instalador troca @DISCO@ pelo nome do disco)
+# "Disco trancado · <disco>" ou "Pendrive trancado…": @TRANCADO@, @DICA@ e @RODAPE@ são trocados ao montar a ISO (pendrive)
+# e pelo instalador (disco), a partir do athena.script.modelo
 cad.img = Image("cadeado.png").Scale(14 * e, 14 * e);
-disco.img = Image.Text("Disco trancado · @DISCO@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+disco.img = Image.Text("@TRANCADO@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
 disco.y = topo + 78 * e + 22 * e + nome.img.GetHeight() + 18 * e;
 disco.x = (L - disco.img.GetWidth() - 20 * e) / 2;
 cad.sp = Sprite(cad.img); cad.sp.SetX(disco.x); cad.sp.SetY(disco.y + (disco.img.GetHeight() - cad.img.GetHeight()) / 2);
@@ -48,11 +49,11 @@ seta.sp.SetOpacity(0);
 ponto.img = Image("ponto.png").Scale(8 * e, 8 * e);
 for (i = 0; i < 24; i++) { pontos[i] = Sprite(ponto.img); pontos[i].SetOpacity(0); pontos[i].SetZ(10); }
 
-dica.normal = Image.Text("Digite a senha do disco para ligar a Athena", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+dica.normal = Image.Text("@DICA@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
 dica.erro = Image.Text("Senha errada. Tente de novo", 1, 0.706, 0.682, 1, "Inter SemiBold " + pt(13));
 dica.sp = Sprite(dica.normal);
 dica.sp.SetOpacity(0);
-rodape.img = Image.Text("Esqueceu a senha? Digite o código de recuperação no lugar dela, com os tracinhos", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+rodape.img = Image.Text("@RODAPE@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
 rodape.sp = Sprite(rodape.img);
 rodape.sp.SetX((L - rodape.img.GetWidth()) / 2); rodape.sp.SetY(A - 46 * e - rodape.img.GetHeight());
 rodape.sp.SetOpacity(0);

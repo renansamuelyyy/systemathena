@@ -10,7 +10,11 @@ Moldura {
 
     // ── escolhas ──
     property string tela: "boas"
-    property string inicio: "instalar"            // "instalar" | "experimentar"
+    property string inicio: "instalar"            // "instalar" | "pendrive" | "experimentar"
+    readonly property bool fluxoPen: inicio === "pendrive"
+    property real guardBytes: 0
+    property bool mesmaSenhaPen: true
+    readonly property var pen: Instalador.pendrive
     property int teclado: 0                       // 0 ABNT2, 1 US internacional
     property int fuso: 0
     readonly property var fusos: [["São Paulo (GMT−3)", "America/Sao_Paulo"], ["Recife (GMT−3)", "America/Recife"], ["Fortaleza (GMT−3)", "America/Fortaleza"],
@@ -38,6 +42,7 @@ Moldura {
         const t = Math.round(b / 1e11) / 10
         return Number(t).toLocaleString(Qt.locale("pt_BR"), "f", t % 1 ? 1 : 0) + " TB"
     }
+    function gbFino(b) { return b < 10e9 ? Number(b / 1e9).toLocaleString(Qt.locale("pt_BR"), "f", 1) + " GB" : gb(b) }
     function tipoDisco(x) {
         if (x.transporte === "usb") return "USB"
         if (x.transporte === "nvme") return "SSD NVMe"
@@ -53,8 +58,10 @@ Moldura {
     function usuarioDe(n) {
         return n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "").slice(0, 24)
     }
-    readonly property var passos: ["Boas-vindas", "Disco", "Senha do disco", "Sua conta", "Resumo", "Instalar"]
-    readonly property int passoAtual: ({ boas: 0, disco: 1, como: 1, senha: 2, codigo: 2, conta: 3, resumo: 4, instalando: 5, pronto: 5 })[tela]
+    readonly property var passos: fluxoPen ? ["Boas-vindas", "Espaço no pendrive", "Senha do pendrive", "Pronto"]
+                                           : ["Boas-vindas", "Disco", "Senha do disco", "Sua conta", "Resumo", "Instalar"]
+    readonly property int passoAtual: ({ boas: 0, disco: 1, como: 1, senha: 2, codigo: 2, conta: 3, resumo: 4, instalando: 5, pronto: 5,
+                                         espaco: 1, senhaPen: 2, preparando: 3, prontoPen: 3 })[tela]
 
     Component.onCompleted: {
         if (telaDemo) {   // SOMENTE TESTE: fotografar as telas na máquina virtual
@@ -64,6 +71,11 @@ Moldura {
             else if (telaDemo === "senha") { tela = "senha"; senhaDisco.texto = "tres coisas da janela 42"; senhaDisco2.texto = "tres coisas da janela 42" }
             else if (telaDemo === "codigo") { tela = "codigo"; codigo = "4K7Q-M2XD-9TBW-PH3R-C8VN-J6FA-2ZEY-TQ5L"; guardou = true }
             else if (telaDemo === "resumo") { tela = "resumo"; campoNome.texto = "Renan"; campoUsuario.texto = "renan" }
+            else if (["espaco", "senhaPen", "preparando", "prontoPen", "boasPen"].indexOf(telaDemo) >= 0) {
+                inicio = "pendrive"; guardBytes = 64e9
+                tela = telaDemo === "boasPen" ? "boas" : telaDemo
+                if (telaDemo === "senhaPen") { senhaPen.texto = "tres coisas da janela"; senhaPen2.texto = "tres coisas da janela" }
+            }
             else tela = telaDemo
         } else Instalador.procurarDiscos()
     }
@@ -74,7 +86,11 @@ Moldura {
             const bom = Instalador.discos.find(x => !x.pendrive && x.windows) || Instalador.discos.find(x => !x.pendrive)
             if (bom) jan.discoSel = bom.caminho
         }
-        function onAndamento() { if (Instalador.terminou && !Instalador.instalando) jan.tela = "pronto" }
+        function onAndamento() { if (Instalador.terminou && !Instalador.instalando) jan.tela = jan.fluxoPen ? "prontoPen" : "pronto" }
+        function onPendriveMudou() {
+            const p = Instalador.pendrive
+            if (p.achou && !jan.guardBytes) jan.guardBytes = Math.max(4e9, Math.min(p.livre, Math.round(p.livre / 2 / 1e9) * 1e9))
+        }
     }
     onDChanged: if (d && cabeAoLado) athenaBytes = Math.max(minAthena, Math.min(d.bytesWindows - minWindows, Math.round(d.bytesWindows * 0.36)))
 
@@ -132,11 +148,13 @@ Moldura {
     cabecalho: Row {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
-        Text { anchors.verticalCenter: parent.verticalCenter; text: jan.passos[jan.passoAtual]; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
+        Text { anchors.verticalCenter: parent.verticalCenter; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx
+               text: jan.tela === "preparando" || jan.tela === "prontoPen" ? "Guardar no pendrive" : jan.passos[jan.passoAtual] }
         Texto {
             anchors.verticalCenter: parent.verticalCenter; tamanho: 12.5; cor: Tema.tx2
             text: (jan.tela === "como" && jan.d) ? jan.d.modelo + " · " + jan.gb(jan.d.bytes)
-                : jan.tela === "senha" ? "Criptografia LUKS2 · AES-256" : jan.tela === "codigo" ? "Código de recuperação" : ""
+                : jan.tela === "senha" || jan.tela === "senhaPen" ? "Criptografia LUKS2 · AES-256" : jan.tela === "codigo" ? "Código de recuperação"
+                : jan.tela === "espaco" && jan.pen.achou ? jan.pen.modelo + " · " + jan.gb(jan.pen.bytes) : ""
         }
     }
 
@@ -150,7 +168,7 @@ Moldura {
         Item {
             id: telas
             width: rolar.width
-            height: Math.max(...[boas, disco, como, senha, cod, conta, resumo, instalando, pronto].filter(x => x.visible).map(x => x.implicitHeight), 0)
+            height: Math.max(...[boas, disco, como, senha, cod, conta, resumo, instalando, pronto, espaco, senhaP, preparando, prontoP].filter(x => x.visible).map(x => x.implicitHeight), 0)
 
             // 1 · Boas-vindas
             Column {
@@ -161,42 +179,43 @@ Moldura {
                     width: parent.width; topPadding: 14; spacing: 10
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 96; height: 96; radius: 26
+                        width: 84; height: 84; radius: 23
                         gradient: Gradient { GradientStop { position: 0; color: "#2B2F3A" } GradientStop { position: 1; color: "#11131A" } }
-                        Simbolo { anchors.centerIn: parent; nome: "inst-esfera"; tamanho: 58; cor: "#fff" }
+                        Simbolo { anchors.centerIn: parent; nome: "inst-esfera"; tamanho: 50; cor: "#fff" }
                     }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 8; text: "Boas-vindas à Athena OS"
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 6; text: "Boas-vindas à Athena OS"
                            font { family: Tema.fonte; pixelSize: 26; weight: 700; letterSpacing: -0.3 } color: Tema.tx }
-                    Texto { anchors.horizontalCenter: parent.horizontalCenter; width: 520; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                    Texto { anchors.horizontalCenter: parent.horizontalCenter; width: 540; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                             alturaLinha: 20; tamanho: 13.5; cor: Tema.tx2
-                            text: "Instale no computador para a Athena ficar sempre com você — com o disco trancado por senha e tudo o que você guardar salvo de verdade." }
+                            text: "Instale no computador, ou leve a Athena no bolso: o pendrive passa a guardar o que você fizer, trancado com senha." }
                 }
-                Item { width: 1; height: 26 }
+                Item { width: 1; height: 22 }
                 Row {
-                    width: parent.width; spacing: 14
+                    width: parent.width; spacing: 12
                     Repeater {
                         model: [{ id: "instalar", s: "disco", c: "#3478F6", t: "Instalar no computador", x: "Num SSD ou HD deste PC — sozinha ou ao lado do Windows. Leva uns 10 minutos." },
-                                { id: "experimentar", s: "inst-pendrive", c: "#FF9500", t: "Continuar experimentando", x: "Volta para a Athena ao vivo, rodando do pendrive. Nada no computador muda." }]
+                                { id: "pendrive", s: "inst-cadeado", c: "#5E5CE6", t: "Guardar no pendrive", x: "A Athena ao vivo passa a lembrar arquivos, apps e ajustes, num espaço trancado do pendrive." },
+                                { id: "experimentar", s: "inst-pendrive", c: "#FF9500", t: "Continuar experimentando", x: "Volta para a Athena ao vivo. Nada é guardado e nada no computador muda." }]
                         delegate: Rectangle {
                             required property var modelData
                             readonly property bool lig: jan.inicio === modelData.id
-                            width: (parent.width - 14) / 2; height: colOp.implicitHeight + 36
+                            width: (parent.width - 24) / 3; height: colOp.implicitHeight + 32
                             radius: 14; color: Tema.card
                             border { width: lig ? 2 : 1; color: lig ? Tema.destaque : Tema.contorno }
                             Column {
                                 id: colOp
-                                x: 18; y: 18; width: parent.width - 36; spacing: 10
-                                Item { width: parent.width; height: 36
-                                    Quadradinho { lado: 36; radius: 9; simbolo: modelData.s; color: modelData.c; proporcao: 22 / 36 }
+                                x: 16; y: 16; width: parent.width - 32; spacing: 9
+                                Item { width: parent.width; height: 34
+                                    Quadradinho { lado: 34; radius: 9; simbolo: modelData.s; color: modelData.c; proporcao: 20 / 34 }
                                     Radio { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; ligado: lig } }
-                                Text { text: modelData.t; font { family: Tema.fonte; pixelSize: 14; weight: 650 } color: Tema.tx }
-                                Texto { width: parent.width; text: modelData.x; tamanho: 12; cor: Tema.tx2; wrapMode: Text.WordWrap; alturaLinha: 17 }
+                                Texto { text: modelData.t; tamanho: 13.5; peso: 650; cor: Tema.tx }
+                                Texto { width: parent.width; text: modelData.x; tamanho: 12; cor: Tema.tx2; wrapMode: Text.WordWrap; alturaLinha: 16 }
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.inicio = modelData.id }
                         }
                     }
                 }
-                Item { width: 1; height: 18 }
+                Item { width: 1; height: 16 }
                 Cartao {
                     LinhaInst { titulo: "Idioma"; simbolo: "globo"; cor: "#30B0C7"
                         Escolha { opcoes: ["Português (Brasil)"]; atual: 0 } }
@@ -585,6 +604,191 @@ Moldura {
                 Timer { id: relogio; property real agora: Date.now(); interval: 5000; repeat: true; running: jan.tela === "instalando"; onTriggered: agora = Date.now() }
             }
 
+            // ── Guardar no pendrive (desenho "Athena OS · Guardar no pendrive") ──
+            // 2 · Espaço no pendrive
+            Column {
+                id: espaco
+                visible: jan.tela === "espaco"
+                width: parent.width
+                Grande { titulo: "Quanto do pendrive usar para guardar?"
+                         texto: "A Athena fica como está. O espaço livre do pendrive vira um cofre: tudo o que você fizer na Athena ao vivo fica guardado ali, trancado com senha." }
+                Texto { visible: !jan.pen.achou && jan.pen.achou !== false; text: "Procurando o pendrive…"; tamanho: 13; cor: Tema.tx2 }
+                Rectangle {
+                    visible: !!jan.pen.achou
+                    width: parent.width; height: 60; radius: 13; color: Tema.card; border { width: 1; color: Tema.contorno }
+                    Row {
+                        x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 12
+                        Quadradinho { anchors.verticalCenter: parent.verticalCenter; lado: 34; radius: 9; proporcao: 20 / 34; simbolo: "inst-pendrive"; color: "#FF9500" }
+                        Column { anchors.verticalCenter: parent.verticalCenter; spacing: 2
+                            Texto { text: jan.pen.modelo || ""; tamanho: 13.5; peso: 600; cor: Tema.tx }
+                            Text { font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx2
+                                   text: jan.pen.achou ? jan.gb(jan.pen.bytes) + " · " + (jan.pen.transporte === "usb" ? "USB" : jan.pen.transporte) + " · a Athena ocupa " + jan.gbFino(jan.pen.athena) : "" } }
+                    }
+                    Selo { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } texto: "É daqui que a Athena roda" }
+                }
+                Item { width: 1; height: 14 }
+                Column {
+                    visible: !!jan.pen.achou && !jan.pen.ja && jan.pen.livre >= 4e9
+                    width: parent.width; spacing: 8
+                    Item {
+                        id: barraPen
+                        width: parent.width; height: 44
+                        readonly property real total: jan.pen.bytes || 1
+                        readonly property real fa: (jan.pen.athena || 0) / total
+                        readonly property real fg: jan.guardBytes / total
+                        Rectangle {
+                            anchors.fill: parent; radius: 10; color: Tema.seg; clip: true
+                            Rectangle { width: parent.width * barraPen.fa; height: parent.height
+                                gradient: Gradient { GradientStop { position: 0; color: "#FFB340" } GradientStop { position: 1; color: "#FF9500" } } }
+                            Rectangle { x: parent.width * barraPen.fa; width: parent.width * barraPen.fg; height: parent.height
+                                gradient: Gradient { GradientStop { position: 0; color: "#7D7BF0" } GradientStop { position: 1; color: "#5E5CE6" } }
+                                Row { x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 8; visible: parent.width > 150
+                                    Simbolo { nome: "inst-cadeado"; tamanho: 15; cor: "#fff"; anchors.verticalCenter: parent.verticalCenter }
+                                    Texto { text: "Guardado · " + jan.gb(jan.guardBytes); tamanho: 12.5; peso: 600; cor: "#fff" } } }
+                            Texto { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                                    visible: parent.width * (1 - barraPen.fa - barraPen.fg) > 110
+                                    text: "Livre · " + jan.gb(Math.max(0, jan.pen.livre - jan.guardBytes)); tamanho: 12.5; peso: 500; cor: Tema.tx2 }
+                        }
+                        Rectangle {
+                            x: barraPen.width * (barraPen.fa + barraPen.fg) - 7; y: 7; width: 14; height: 30; radius: 7; color: "#fff"
+                            Row { anchors.centerIn: parent; spacing: 2
+                                Rectangle { width: 1.5; height: 12; color: Qt.rgba(0, 0, 0, .25) }
+                                Rectangle { width: 1.5; height: 12; color: Qt.rgba(0, 0, 0, .25) } }
+                        }
+                        MouseArea {
+                            anchors.fill: parent; cursorShape: Qt.SizeHorCursor
+                            function mover(mx) {
+                                const f = Math.max(0, Math.min(1, mx / barraPen.width)) - barraPen.fa
+                                const g = Math.round(f * barraPen.total / 1e9) * 1e9
+                                jan.guardBytes = Math.max(4e9, Math.min(jan.pen.livre, g))
+                            }
+                            onPressed: (m) => mover(m.x)
+                            onPositionChanged: (m) => { if (pressed) mover(m.x) }
+                        }
+                    }
+                    Item { width: parent.width; height: 14
+                        Texto { tamanho: 11.5; cor: Tema.tx3; text: "Arraste para escolher · mínimo 4 GB" }
+                        Texto { anchors.right: parent.right; tamanho: 11.5; cor: Tema.tx3; text: "O que sobrar continua livre para usar como pendrive comum" } }
+                }
+                Item { width: 1; height: 18 }
+                Cartao {
+                    LinhaInst { titulo: "O que fica guardado"; simbolo: "inst-doc"; cor: "#8E8E93"
+                                sub: "Arquivos, fotos e downloads · apps que você instalar · Wi-Fi e senhas salvas · ajustes e papel de parede" }
+                    LinhaInst { titulo: "Ao ligar o pendrive"; simbolo: "inst-setas"; cor: "#34C759"; ultima: true
+                                sub: "A Athena pede a senha do pendrive. Para ligar sem guardar nada, escolha “sem guardar” no menu do pendrive." }
+                }
+                Item { width: 1; height: 12 }
+                Aviso { visible: !!jan.pen.achou && !jan.pen.ja && jan.pen.livre >= 4e9; cor: "#3478F6"; titulo: "Nada do pendrive é apagado"
+                        texto: "Só o espaço livre é usado. A Athena e o que já estiver no pendrive continuam lá." }
+                Aviso { visible: !!jan.pen.ja; cor: "#34C759"; simbolo: "inst-ok"; titulo: "Esse pendrive já está guardando"
+                        texto: "Ao ligar, escolha “Athena OS” no menu do pendrive e digite a senha dele." }
+                Aviso { visible: jan.pen.achou === false; cor: "#FF3B30"; simbolo: "alerta"; titulo: "Não achei o pendrive da Athena"
+                        texto: "A Athena precisa estar rodando de um pendrive (não de um DVD, nem com “tudo na memória”)." }
+                Aviso { visible: !!jan.pen.achou && !jan.pen.ja && jan.pen.livre < 4e9; cor: "#FF9500"; titulo: "Não sobra espaço livre no pendrive"
+                        texto: "Para guardar, o pendrive precisa ter pelo menos 4 GB livres depois da Athena." }
+            }
+
+            // 3 · Senha do pendrive
+            Column {
+                id: senhaP
+                visible: jan.tela === "senhaPen"
+                width: parent.width
+                Grande { titulo: "Crie a senha do pendrive"
+                         texto: "Toda vez que o pendrive ligar a Athena, essa senha destranca o que está guardado. Se você perder o pendrive, ninguém lê nada sem ela." }
+                Row {
+                    width: parent.width; spacing: 14
+                    CampoRotulo { id: senhaPen; width: (parent.width - 14) / 2; rotulo: "Senha do pendrive"; segredo: true; onConfirmado: senhaPen2.focar() }
+                    CampoRotulo { id: senhaPen2; width: (parent.width - 14) / 2; rotulo: "Repita a senha"; segredo: true; mostrar: senhaPen.mostrar }
+                }
+                Item { width: 1; height: 12 }
+                Forca { nivel: Instalador.forca(senhaPen.texto) }
+                Item { width: 1; height: 6 }
+                Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 12; alturaLinha: 16
+                        cor: senhaPen2.texto && senhaPen2.texto !== senhaPen.texto ? "#FF3B30" : Tema.tx3
+                        text: senhaPen2.texto && senhaPen2.texto !== senhaPen.texto ? "As duas senhas não são iguais."
+                            : senhaPen.texto && Instalador.forca(senhaPen.texto) < 2 ? "Essa senha é fraca. Use pelo menos 10 letras, misturando maiúsculas, números ou várias palavras."
+                            : "Dica: uma frase com 4 palavras ou mais é forte e fácil de lembrar." }
+                Item { width: 1; height: 18 }
+                Cartao {
+                    LinhaInst { titulo: "Usar a mesma senha da conta ao vivo"; simbolo: "inst-pessoa"; cor: "#0A84FF"; ultima: true
+                                sub: "A Athena ao vivo também passa a pedir essa senha para desbloquear a tela e instalar apps."
+                        Chave { ligada: jan.mesmaSenhaPen; onAlternada: (l) => jan.mesmaSenhaPen = l } }
+                }
+                Item { width: 1; height: 12 }
+                Aviso { cor: "#FF9500"; simbolo: "inst-cadeado"; titulo: "Sem a senha, não tem volta"
+                        texto: "Nem a Athena consegue abrir o que foi guardado. Dá para ligar sem guardar e criar de novo — mas o guardado se perde." }
+            }
+
+            // 4 · Preparando
+            Column {
+                id: preparando
+                visible: jan.tela === "preparando"
+                width: parent.width
+                Column {
+                    width: parent.width; topPadding: 40; spacing: 8
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 84; height: 84; radius: 24; color: Instalador.erro ? "#FF3B30" : "#5E5CE6"
+                        Simbolo { anchors.centerIn: parent; nome: Instalador.erro ? "alerta" : "inst-cadeado"; tamanho: 46; cor: "#fff" } }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 10; text: Instalador.erro ? "Não deu para guardar no pendrive" : "Preparando o pendrive…"
+                           font { family: Tema.fonte; pixelSize: 22; weight: 700 } color: Tema.tx }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Instalador.erro ? "A Athena e o que estava no pendrive não foram mexidos." : "Leva menos de um minuto. Não tire o pendrive."
+                           font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2 }
+                }
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter; width: 560; topPadding: 30; spacing: 10
+                    Row { spacing: 8
+                        Text { id: pctPen; text: Instalador.pct + "%"; font { family: Tema.fonte; pixelSize: 28; weight: 700 } color: Tema.tx }
+                        Text { anchors.baseline: pctPen.baseline; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2
+                               text: ["Criando o espaço no pendrive", "Trancando com a senha", "Preparando para guardar"][Math.max(0, Math.min(2, Instalador.passo - 1))] } }
+                    Rectangle { width: parent.width; height: 8; radius: 4; color: Tema.seg
+                        Rectangle { width: parent.width * Instalador.pct / 100; height: 8; radius: 4; color: Instalador.erro ? "#FF3B30" : Tema.destaque
+                            Behavior on width { NumberAnimation { duration: 300 } } } }
+                }
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter; width: 560; topPadding: 24; spacing: 11
+                    Repeater {
+                        model: ["Criar o espaço no pendrive", "Trancar com a senha", "Preparar para guardar"]
+                        delegate: PassoLinha { required property string modelData; required property int index; nome: modelData
+                            estado: Instalador.passo > index + 1 || Instalador.terminou ? "feito" : Instalador.passo === index + 1 ? "agora" : "" }
+                    }
+                }
+                Item { width: 1; height: 16; visible: !!Instalador.erro }
+                Aviso { visible: !!Instalador.erro; cor: "#FF3B30"; simbolo: "alerta"; titulo: "O que aconteceu"; texto: Instalador.erro }
+            }
+
+            // 5 · Pronto (pendrive)
+            Column {
+                id: prontoP
+                visible: jan.tela === "prontoPen"
+                width: parent.width
+                Column {
+                    width: parent.width; topPadding: 40; spacing: 8
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 84; height: 84; radius: 24; color: "#34C759"
+                        Simbolo { anchors.centerIn: parent; nome: "inst-ok"; tamanho: 46; cor: "#fff" } }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 10; text: "O pendrive vai guardar tudo"
+                           font { family: Tema.fonte; pixelSize: 24; weight: 700 } color: Tema.tx }
+                    Texto { anchors.horizontalCenter: parent.horizontalCenter; tamanho: 13.5; cor: Tema.tx2
+                            text: "Reinicie para começar a guardar. O que você fizer antes de reiniciar não fica." }
+                }
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter; width: 480; topPadding: 30; spacing: 14
+                    Repeater {
+                        model: [["Ao ligar, digite a senha do pendrive", "A Athena abre com tudo como você deixou"],
+                                ["Para ligar sem guardar nada", "Escolha “Athena OS (sem guardar)” no menu do pendrive"],
+                                ["Em qualquer computador", "Leve o pendrive: a Athena e as suas coisas vão junto"]]
+                        delegate: Row {
+                            required property var modelData
+                            required property int index
+                            spacing: 12
+                            Rectangle { width: 22; height: 22; radius: 11; color: Tema.seg
+                                Text { anchors.centerIn: parent; text: index + 1; font { family: Tema.fonte; pixelSize: 12; weight: 600 } color: Tema.tx } }
+                            Column { spacing: 2
+                                Text { text: modelData[0]; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
+                                Text { text: modelData[1]; font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx2 } }
+                        }
+                    }
+                }
+            }
+
             // 9 · Pronto
             Column {
                 id: pronto
@@ -633,20 +837,25 @@ Moldura {
         Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 1; color: Tema.linha6 }
         Row {
             x: 28; anchors.verticalCenter: parent.verticalCenter; spacing: 8
-            Texto { visible: jan.tela === "boas"; anchors.verticalCenter: parent.verticalCenter; text: "Nada é gravado no computador até a última tela."; tamanho: 12; cor: Tema.tx3 }
+            Texto { visible: jan.tela === "boas"; anchors.verticalCenter: parent.verticalCenter; text: "Nada é gravado até a última tela."; tamanho: 12; cor: Tema.tx3 }
+            Text { visible: jan.tela === "preparando" && !Instalador.erro; anchors.verticalCenter: parent.verticalCenter; text: "Não tire o pendrive."
+                   font { family: Tema.fonte; pixelSize: 12; weight: 500 } color: Tema.tx2 }
             Text { visible: jan.tela === "instalando" && !Instalador.erro; anchors.verticalCenter: parent.verticalCenter; text: "Não desligue o computador nem tire o pendrive."
                    font { family: Tema.fonte; pixelSize: 12; weight: 500 } color: Tema.tx2 }
-            BotaoInst { visible: ["disco", "como", "senha", "codigo", "conta", "resumo"].indexOf(jan.tela) >= 0; texto: "Voltar"; onClicado: jan.voltar() }
+            BotaoInst { visible: ["disco", "como", "senha", "codigo", "conta", "resumo", "espaco", "senhaPen"].indexOf(jan.tela) >= 0; texto: "Voltar"; onClicado: jan.voltar() }
             BotaoInst { visible: jan.tela === "pronto"; texto: "Continuar experimentando"; onClicado: Instalador.sair() }
+            BotaoInst { visible: jan.tela === "prontoPen"; texto: "Depois"; onClicado: Instalador.sair() }
         }
         Row {
             anchors { right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter }
             spacing: 8
             BotaoInst { visible: jan.tela === "instalando" && !!Instalador.erro; texto: "Voltar ao resumo"; onClicado: jan.tela = "resumo" }
+            BotaoInst { visible: jan.tela === "preparando" && !!Instalador.erro; texto: "Voltar"; onClicado: jan.tela = "senhaPen" }
             BotaoInst {
-                visible: jan.tela !== "instalando"
-                tipo: "pri"; larguraMinima: jan.tela === "pronto" ? 130 : 110
-                texto: jan.tela === "resumo" ? "Instalar" : jan.tela === "pronto" ? "Reiniciar agora" : "Continuar"
+                visible: jan.tela !== "instalando" && jan.tela !== "preparando"
+                tipo: "pri"; larguraMinima: jan.tela === "pronto" || jan.tela === "prontoPen" ? 130 : jan.tela === "senhaPen" ? 150 : 110
+                texto: jan.tela === "resumo" ? "Instalar" : jan.tela === "pronto" || jan.tela === "prontoPen" ? "Reiniciar agora"
+                     : jan.tela === "senhaPen" ? "Guardar no pendrive" : "Continuar"
                 ativo: jan.podeSeguir
                 onClicado: jan.seguir()
             }
@@ -677,12 +886,25 @@ Moldura {
                              && (mesmaSenha || (senhaConta.texto.length >= 6 && senhaConta.texto === senhaConta2.texto))
         case "resumo": return !!d
         case "pronto": return true
+        case "espaco": return !!pen.achou && !pen.ja && pen.livre >= 4e9 && guardBytes >= 4e9
+        case "senhaPen": return senhaPen.texto.length >= 8 && senhaPen.texto === senhaPen2.texto && Instalador.forca(senhaPen.texto) >= 2
+        case "prontoPen": return true
         }
         return false
     }
     function seguir() {
         switch (tela) {
-        case "boas": if (inicio === "experimentar") Instalador.sair(); else tela = "disco"; break
+        case "boas":
+            if (inicio === "experimentar") Instalador.sair()
+            else if (inicio === "pendrive") { tela = "espaco"; if (!pen.achou) Instalador.procurarPendrive() }
+            else tela = "disco"
+            break
+        case "espaco": tela = "senhaPen"; break
+        case "senhaPen":
+            tela = "preparando"
+            Instalador.guardarNoPendrive({ tamanho: guardBytes, senha: senhaPen.texto, mesma: mesmaSenhaPen })
+            break
+        case "prontoPen": Instalador.reiniciar(); break
         case "disco": modo = cabeAoLado ? "aolado" : "inteiro"; tela = "como"; break
         case "como": tela = "senha"; break
         case "senha": if (comCodigo) { if (!codigo) codigo = Instalador.gerarCodigo(); guardou = false; tela = "codigo" } else tela = "conta"; break
@@ -701,7 +923,8 @@ Moldura {
         }
     }
     function voltar() {
-        const antes = { disco: "boas", como: "disco", senha: "como", codigo: "senha", conta: comCodigo ? "codigo" : "senha", resumo: "conta" }
+        const antes = { disco: "boas", como: "disco", senha: "como", codigo: "senha", conta: comCodigo ? "codigo" : "senha", resumo: "conta",
+                        espaco: "boas", senhaPen: "espaco" }
         if (antes[tela]) tela = antes[tela]
     }
 }

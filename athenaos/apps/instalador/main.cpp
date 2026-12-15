@@ -27,6 +27,7 @@ int main(int argc, char *argv[])
         instalador.usarDiscosDoDesenho();
         if (telaDemo == QLatin1String("instalando")) instalador.demoAndamento(3, 47);
         if (telaDemo == QLatin1String("pronto")) instalador.demoAndamento(6, 100);
+        if (telaDemo == QLatin1String("preparando")) instalador.demoAndamento(2, 62);
     }
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Instalador"), &instalador);

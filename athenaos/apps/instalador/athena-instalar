@@ -4,6 +4,8 @@
 #
 #   athena-instalar discos          lista os discos (uma linha por disco, campos separados por TAB)
 #   athena-instalar instalar        instala; lê as escolhas pela entrada padrão (CHAVE=valor, uma por linha)
+#   athena-instalar pendrive        o pendrive de onde a Athena ao vivo está rodando (uma linha, campos separados por TAB)
+#   athena-instalar persistencia    "guardar no pendrive": cria um espaço trancado (LUKS2) no espaço livre do pendrive
 #
 # Na instalação, cada linha de saída é: PASSO <n> | PCT <0-100> | AVISO <texto> | ERRO <texto> | FIM
 # As senhas chegam só pela entrada padrão e nunca são escritas em disco fora da área trancada, nem no registro.
@@ -89,6 +91,7 @@ limpar() {
     for m in "$ALVO/boot/efi" "$ALVO/boot" "$ALVO/dev/pts" "$ALVO/dev" "$ALVO/proc" "$ALVO/sys/firmware/efi/efivars" "$ALVO/sys" "$ALVO/run" "$ALVO"; do
         mountpoint -q "$m" 2>/dev/null && umount -l "$m" 2>/dev/null
     done
+    mountpoint -q /run/athena-pendrive 2>/dev/null && umount -l /run/athena-pendrive
     [ -e "/dev/mapper/$MAPA" ] && cryptsetup close "$MAPA" 2>/dev/null
     [ -n "${SEGREDOS:-}" ] && { shred -u "$SEGREDOS"/* 2>/dev/null; rmdir "$SEGREDOS" 2>/dev/null; }
 }
@@ -283,7 +286,11 @@ X
     echo "$MAPA UUID=$uluks none luks,discard,initramfs" > "$ALVO/etc/crypttab"
     # o nome do disco na tela de destrancar (tema da partida)
     local tema=$ALVO/usr/share/plymouth/themes/athena/athena.script
-    [ -f "$tema" ] && sed -i "s|@DISCO@|$(printf '%s' "${MODELO:-disco do sistema}" | tr -d '"|\\&' | cut -c1-40)|" "$tema"
+    if [ -f "$tema.modelo" ]; then
+        local nome_disco; nome_disco=$(printf '%s' "${MODELO:-disco do sistema}" | tr -d '"|\\&' | cut -c1-40)
+        sed -e "s|@TRANCADO@|Disco trancado · $nome_disco|" -e "s|@DICA@|Digite a senha do disco para ligar a Athena|" \
+            -e "s|@RODAPE@|Esqueceu a senha? Digite o código de recuperação no lugar dela, com os tracinhos|" "$tema.modelo" > "$tema"
+    fi
     roda "Não consegui preparar a partida (initramfs)." chroot "$ALVO" update-initramfs -u -k all
     pct 94
     # rEFInd: o menu da partida (Athena ou Windows), na partição EFI
@@ -324,8 +331,84 @@ X
     echo FIM
 }
 
+# ── guardar no pendrive (persistência do live-boot, trancada) ───────────────
+# PEN  caminho  bytes  modelo  transporte  bytes_da_athena  inicio_livre_bytes  livre_bytes  ja_guarda(0/1)
+info_pendrive() {
+    local nome; nome=$(disco_do_pendrive)
+    [ -n "$nome" ] || { echo "NENHUM"; return; }
+    local d=/dev/$nome bytes modelo tran iso fim ja=0 setor inicio livre
+    bytes=$(blockdev --getsize64 "$d")
+    modelo=$(lsblk -dno MODEL "$d" | sed 's/[[:space:]]*$//'); tran=$(lsblk -dno TRAN "$d" | tr -d ' ')
+    iso=$(( $(isosize -d 512 "$d" 2>/dev/null || echo 0) * 512 ))
+    # o fim da última partição (a Athena e o que mais já houver)
+    fim=$(sfdisk -d "$d" 2>/dev/null | sed -n 's/.*start= *\([0-9]*\), *size= *\([0-9]*\).*/\1 \2/p' | awk 'BEGIN{m=0}{e=($1+$2)*512; if(e>m)m=e}END{print m}')
+    [ "$iso" -gt "$fim" ] && fim=$iso
+    inicio=$(( (fim + 1048575) / 1048576 * 1048576 ))
+    livre=$(( bytes - inicio - 1048576 )); [ "$livre" -lt 0 ] && livre=0
+    lsblk -lnpo NAME,FSTYPE "$d" | awk '$2=="crypto_LUKS"' | while read -r p _; do
+        cryptsetup luksDump "$p" 2>/dev/null | grep -q "Label:.*athena-pendrive" && echo sim
+    done | grep -q sim && ja=1
+    printf 'PEN\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$d" "$bytes" "${modelo:-Pendrive}" "${tran:-usb}" "$iso" "$inicio" "$livre" "$ja"
+}
+
+persistencia() {
+    local TAMANHO=0 MESMA=1 linha chave valor
+    SEGREDOS=$(mktemp -d /run/athena-instalar-XXXXXX); chmod 700 "$SEGREDOS"
+    while IFS= read -r linha; do
+        [ "$linha" = FIM ] && break
+        chave=${linha%%=*}; valor=${linha#*=}
+        case "$chave" in
+            TAMANHO) TAMANHO=$valor ;;
+            MESMA) MESMA=$valor ;;
+            SENHA_PEN) printf '%s' "$valor" > "$SEGREDOS/pen" ;;
+        esac
+    done
+    [ -s "$SEGREDOS/pen" ] || falhar "Falta a senha do pendrive."
+    local info d inicio livre ja
+    info=$(info_pendrive)
+    [ "${info%%$'\t'*}" = PEN ] || falhar "Não achei o pendrive da Athena."
+    IFS=$'\t' read -r _ d _ _ _ _ inicio livre ja <<<"$info"
+    [ "$ja" = 1 ] && falhar "Esse pendrive já está guardando."
+    [ "$TAMANHO" -ge 4000000000 ] 2>/dev/null || falhar "O espaço precisa ter pelo menos 4 GB."
+    [ "$TAMANHO" -le "$livre" ] || TAMANHO=$livre
+    [ "$TAMANHO" -ge 4000000000 ] || falhar "Não sobra espaço livre no pendrive (precisa de 4 GB)."
+    passo 1; pct 5
+    # GPT: a cópia de segurança da tabela vai para o fim do pendrive (a ISO deixa no fim da imagem)
+    [ "$(lsblk -dno PTTYPE "$d" | tr -d ' ')" = gpt ] && sfdisk --relocate gpt-bak-std "$d" >/dev/null 2>&1
+    local setores=$(( TAMANHO / 512 / 2048 * 2048 ))
+    roda "Não consegui criar o espaço no pendrive." sh -c "echo '$((inicio / 512)), $setores, L' | sfdisk --append --no-reread --no-tell-kernel '$d'"
+    # o pendrive está em uso (a Athena roda dele): avisa o núcleo só da partição nova
+    partx -a "$d" 2>/dev/null || partprobe "$d" 2>/dev/null; udevadm settle
+    local P; P=$(lsblk -lnpo NAME,START "$d" | awk -v s=$((inicio / 512)) '$2==s{print $1}')
+    [ -n "$P" ] && [ -b "$P" ] || P=$(lsblk -lnpo NAME "$d" | tail -1)
+    [ -b "$P" ] || falhar "O espaço novo do pendrive não apareceu."
+    pct 25
+    passo 2
+    roda "Não consegui trancar o espaço do pendrive." cryptsetup luksFormat --batch-mode --type luks2 --cipher aes-xts-plain64 --key-size 512 \
+        --hash sha512 --pbkdf argon2id --label athena-pendrive --key-file "$SEGREDOS/pen" "$P"
+    pct 60
+    roda "Não consegui destrancar o espaço novo." cryptsetup open --key-file "$SEGREDOS/pen" "$P" athena-pendrive
+    MAPA=athena-pendrive
+    pct 70
+    passo 3
+    roda "Não consegui preparar o espaço." mkfs.ext4 -q -F -L persistence /dev/mapper/athena-pendrive
+    mkdir -p /run/athena-pendrive
+    roda "Não consegui abrir o espaço." mount /dev/mapper/athena-pendrive /run/athena-pendrive
+    echo "/ union" > /run/athena-pendrive/persistence.conf
+    if [ "$MESMA" = 1 ]; then   # a conta ao vivo passa a ter a mesma senha (aplicada na primeira partida que guarda)
+        local h; h=$(perl -e 'open my $f, "<", $ARGV[0] or die; local $/; my $s = <$f>; my @c = ("a".."z","A".."Z",0..9,".","/"); my $sal = join "", map { $c[rand @c] } 1..16; print crypt($s, "\$6\$$sal\$")' "$SEGREDOS/pen")
+        case "$h" in '$6$'*) printf '%s\n' "$h" > /run/athena-pendrive/.athena-senha-ao-vivo; chmod 600 /run/athena-pendrive/.athena-senha-ao-vivo ;; esac
+    fi
+    sync; umount /run/athena-pendrive; cryptsetup close athena-pendrive; MAPA=athena-raiz
+    pct 100
+    shred -u "$SEGREDOS"/* 2>/dev/null; rmdir "$SEGREDOS" 2>/dev/null
+    echo FIM
+}
+
 case "${1:-}" in
     discos) listar_discos ;;
+    pendrive) info_pendrive ;;
+    persistencia) trap 'limpar' EXIT; persistencia; trap - EXIT ;;
     instalar) trap 'limpar' EXIT; instalar; trap - EXIT ;;
-    *) echo "uso: athena-instalar discos | instalar" >&2; exit 2 ;;
+    *) echo "uso: athena-instalar discos | instalar | pendrive | persistencia" >&2; exit 2 ;;
 esac

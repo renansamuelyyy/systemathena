@@ -112,6 +112,36 @@ done
 exit 0
 X
 chmod 755 "$R/etc/initramfs-tools/hooks/athena-fontes"
+# no pendrive, a tela de destrancar fala do pendrive (o que foi guardado nele)
+if [ -f "$R/usr/share/plymouth/themes/athena/athena.script.modelo" ]; then
+  sed -e "s|@TRANCADO@|Pendrive trancado · o que você guardou|" -e "s|@DICA@|Digite a senha do pendrive para ligar a Athena|" \
+      -e "s|@RODAPE@|Para ligar sem guardar nada, reinicie e escolha “Athena OS (sem guardar)” no menu do pendrive|" \
+      "$R/usr/share/plymouth/themes/athena/athena.script.modelo" > "$R/usr/share/plymouth/themes/athena/athena.script"
+fi
+# guardar no pendrive: a senha da conta ao vivo escolhida no "Guardar no pendrive" vale a partir da primeira partida que guarda
+cat > "$R/usr/libexec/athena/athena-senha-ao-vivo" <<'X'
+#!/bin/sh
+for f in /run/live/persistence/*/.athena-senha-ao-vivo /.athena-senha-ao-vivo; do
+  [ -s "$f" ] || continue
+  h=$(head -1 "$f")
+  case "$h" in '$6$'*) usermod -p "$h" athena ;; esac
+  rm -f "$f"
+done
+exit 0
+X
+chmod 755 "$R/usr/libexec/athena/athena-senha-ao-vivo"
+cat > "$R/etc/systemd/system/athena-senha-ao-vivo.service" <<'X'
+[Unit]
+Description=Athena ao vivo: senha da conta escolhida ao guardar no pendrive
+After=local-fs.target
+Before=getty@tty1.service systemd-user-sessions.service
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/athena/athena-senha-ao-vivo
+[Install]
+WantedBy=multi-user.target
+X
+chroot "$R" systemctl enable athena-senha-ao-vivo.service >/dev/null 2>&1
 [ -d "$R/usr/share/plymouth/themes/athena" ] && chroot "$R" plymouth-set-default-theme athena
 chroot "$R" update-initramfs -u -k all
 chroot "$R" apt-get clean
@@ -151,6 +181,10 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 
 menuentry "Athena OS $VERSAO" {
+  linux /live/vmlinuz boot=live persistence persistence-encryption=luks persistence-media=removable-usb quiet splash $SEG
+  initrd /live/initrd.img
+}
+menuentry "Athena OS $VERSAO (sem guardar)" {
   linux /live/vmlinuz boot=live quiet splash $SEG
   initrd /live/initrd.img
 }

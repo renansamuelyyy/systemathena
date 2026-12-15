@@ -35,6 +35,7 @@ class Instalador : public QObject
     Q_PROPERTY(qint64 inicio READ inicio NOTIFY andamento)
     Q_PROPERTY(bool uefi READ uefi CONSTANT)
     Q_PROPERTY(QString nomeUsuario READ nomeUsuario CONSTANT)
+    Q_PROPERTY(QVariantMap pendrive READ pendrive NOTIFY pendriveMudou)
 public:
     static constexpr const char *PROGRAMA = "/usr/libexec/athena/athena-instalar";
 
@@ -65,8 +66,12 @@ public:
         m_discos = {d(QStringLiteral("/dev/nvme0n1"), 1000204886016LL, QStringLiteral("Samsung 980"), QStringLiteral("nvme"), true, 999000000000LL, 612000000000LL, false),
                     d(QStringLiteral("/dev/sda"), 480103981056LL, QStringLiteral("SSD Kingston"), QStringLiteral("sata"), false, 0, 0, false),
                     d(QStringLiteral("/dev/sdb"), 128043712512LL, QStringLiteral("Pendrive da Athena"), QStringLiteral("usb"), false, 0, 0, true)};
+        m_pen = {{QStringLiteral("caminho"), QStringLiteral("/dev/sdb")}, {QStringLiteral("bytes"), 128043712512LL}, {QStringLiteral("modelo"), QStringLiteral("SanDisk Ultra")},
+                 {QStringLiteral("transporte"), QStringLiteral("usb")}, {QStringLiteral("athena"), 2400000000LL}, {QStringLiteral("livre"), 125000000000LL},
+                 {QStringLiteral("ja"), false}, {QStringLiteral("achou"), true}};
         m_demo = true;
         Q_EMIT discosMudaram();
+        Q_EMIT pendriveMudou();
     }
     void demoAndamento(int passo, int pct) { m_passo = passo; m_pct = pct; m_instalando = passo < 6; m_terminou = passo >= 6; m_inicio = QDateTime::currentMSecsSinceEpoch() - 240000; Q_EMIT andamento(); }
 
@@ -99,8 +104,46 @@ public:
     }
 
     // escolhas: disco, modo ("inteiro"|"aolado"), athenaBytes, nome, usuario, computador, entrarDireto, senhaDisco, senhaConta, codigo,
-    //           teclado ("br"|"us-intl"), fuso ("America/Sao_Paulo"...)
+    //           teclado ("br"|"us-intl"), fuso ("America/Sao_Paulo"...), modelo
     Q_INVOKABLE void instalar(const QVariantMap &e)
+    {
+        auto v = [&e](const char *k) { return e.value(QString::fromLatin1(k)).toString(); };
+        rodar(QStringLiteral("instalar"), {
+            {"DISCO", v("disco")}, {"MODO", v("modo")}, {"ATHENA_BYTES", QString::number(e.value(QStringLiteral("athenaBytes")).toLongLong())},
+            {"NOME", v("nome")}, {"USUARIO", v("usuario")}, {"COMPUTADOR", v("computador")},
+            {"ENTRAR_DIRETO", e.value(QStringLiteral("entrarDireto")).toBool() ? QStringLiteral("1") : QStringLiteral("0")},
+            {"TECLADO", v("teclado")}, {"FUSO", v("fuso")}, {"MODELO", v("modelo")},
+            {"SENHA_DISCO", v("senhaDisco")}, {"SENHA_CONTA", v("senhaConta")}, {"CODIGO", v("codigo")}, {"FOTO", m_foto}});
+    }
+
+    // guardar no pendrive: tamanho (bytes), senha, mesma (a conta ao vivo passa a usar a mesma senha)
+    Q_INVOKABLE void guardarNoPendrive(const QVariantMap &e)
+    {
+        rodar(QStringLiteral("persistencia"), {
+            {"TAMANHO", QString::number(e.value(QStringLiteral("tamanho")).toLongLong())},
+            {"MESMA", e.value(QStringLiteral("mesma")).toBool() ? QStringLiteral("1") : QStringLiteral("0")},
+            {"SENHA_PEN", e.value(QStringLiteral("senha")).toString()}});
+    }
+
+    QVariantMap pendrive() const { return m_pen; }
+    Q_INVOKABLE void procurarPendrive()
+    {
+        if (m_demo) return;
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p] {
+            const QStringList c = QString::fromUtf8(p->readAllStandardOutput()).trimmed().split(QLatin1Char('\t'));
+            if (c.size() >= 9 && c[0] == QLatin1String("PEN"))
+                m_pen = {{QStringLiteral("caminho"), c[1]}, {QStringLiteral("bytes"), c[2].toLongLong()}, {QStringLiteral("modelo"), c[3]},
+                         {QStringLiteral("transporte"), c[4]}, {QStringLiteral("athena"), c[5].toLongLong()}, {QStringLiteral("livre"), c[7].toLongLong()},
+                         {QStringLiteral("ja"), c[8] == QLatin1String("1")}, {QStringLiteral("achou"), true}};
+            else m_pen = {{QStringLiteral("achou"), false}};
+            p->deleteLater();
+            Q_EMIT pendriveMudou();
+        });
+        p->start(QStringLiteral("pkexec"), {QString::fromLatin1(PROGRAMA), QStringLiteral("pendrive")});
+    }
+
+    void rodar(const QString &acao, const QList<QPair<const char *, QString>> &linhas)
     {
         if (m_instalando) return;
         m_erro.clear(); m_passo = 1; m_pct = 0; m_terminou = false; m_instalando = true;
@@ -121,30 +164,16 @@ public:
         connect(m_proc, &QProcess::finished, this, [this](int codigo, QProcess::ExitStatus st) {
             m_instalando = false;
             if (!m_terminou && m_erro.isEmpty())
-                m_erro = (codigo == 126 || codigo == 127) ? QStringLiteral("A instalação precisa da sua permissão.")
-                                                         : QStringLiteral("A instalação parou sem terminar (código %1).").arg(st == QProcess::CrashExit ? -1 : codigo);
+                m_erro = (codigo == 126 || codigo == 127) ? QStringLiteral("É preciso a sua permissão.")
+                                                         : QStringLiteral("Parou sem terminar (código %1).").arg(st == QProcess::CrashExit ? -1 : codigo);
             m_proc->deleteLater(); m_proc = nullptr;
             Q_EMIT andamento();
         });
-        m_proc->start(QStringLiteral("pkexec"), {QString::fromLatin1(PROGRAMA), QStringLiteral("instalar")});
-        auto linha = [this](const char *chave, const QString &valor) {
-            QString v = valor; v.remove(QLatin1Char('\n')).remove(QLatin1Char('\r'));
-            m_proc->write(QByteArray(chave) + '=' + v.toUtf8() + '\n');
-        };
-        linha("DISCO", e.value(QStringLiteral("disco")).toString());
-        linha("MODO", e.value(QStringLiteral("modo")).toString());
-        linha("ATHENA_BYTES", QString::number(e.value(QStringLiteral("athenaBytes")).toLongLong()));
-        linha("NOME", e.value(QStringLiteral("nome")).toString());
-        linha("USUARIO", e.value(QStringLiteral("usuario")).toString());
-        linha("COMPUTADOR", e.value(QStringLiteral("computador")).toString());
-        linha("ENTRAR_DIRETO", e.value(QStringLiteral("entrarDireto")).toBool() ? QStringLiteral("1") : QStringLiteral("0"));
-        linha("TECLADO", e.value(QStringLiteral("teclado")).toString());
-        linha("FUSO", e.value(QStringLiteral("fuso")).toString());
-        linha("MODELO", e.value(QStringLiteral("modelo")).toString());
-        linha("SENHA_DISCO", e.value(QStringLiteral("senhaDisco")).toString());
-        linha("SENHA_CONTA", e.value(QStringLiteral("senhaConta")).toString());
-        linha("CODIGO", e.value(QStringLiteral("codigo")).toString());
-        linha("FOTO", m_foto);
+        m_proc->start(QStringLiteral("pkexec"), {QString::fromLatin1(PROGRAMA), acao});
+        for (const auto &[chave, valor] : linhas) {
+            QString val = valor; val.remove(QLatin1Char('\n')).remove(QLatin1Char('\r'));
+            m_proc->write(QByteArray(chave) + '=' + val.toUtf8() + '\n');
+        }
         m_proc->write("FIM\n");
         m_proc->closeWriteChannel();
     }
@@ -257,9 +286,11 @@ public:
 Q_SIGNALS:
     void discosMudaram();
     void andamento();
+    void pendriveMudou();
 
 private:
     QVariantList m_discos;
+    QVariantMap m_pen;
     bool m_procurando = false, m_demo = false, m_terminou = false, m_instalando = false;
     int m_passo = 0, m_pct = 0;
     qint64 m_inicio = 0;
