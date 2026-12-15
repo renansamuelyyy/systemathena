@@ -7,7 +7,7 @@
 # 4. liga o PC instalado duas vezes: menu do rEFInd, tela de destrancar (senha errada e certa), área de trabalho
 set -uo pipefail
 ISO=$(realpath "$1"); MODO=$2; OUT=${OUT:-resultados-instalacao}/$MODO
-mkdir -p "$OUT"; OUT=$(realpath "$OUT")
+mkdir -p "$OUT" /tmp/m; OUT=$(realpath "$OUT")
 DISCO=/tmp/disco-$MODO.img
 SENHA=senha-do-disco-2026
 SENHA_CONTA=conta-2026

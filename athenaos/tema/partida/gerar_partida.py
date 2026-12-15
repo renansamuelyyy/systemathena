@@ -52,7 +52,7 @@ fundo = Image.open(os.path.join(AQUI, "fundo.jpg")).convert("RGB").resize((1920,
 # O rEFInd desenha cada ícone num quadrado (big_icon_size 256) e põe a "seleção" por trás do escolhido.
 # Os cartões vão dentro do quadrado (256×188, a proporção do desenho); o nome e o disco vão desenhados no cartão.
 banner = Image.blend(fundo, Image.new("RGB", fundo.size, (0, 0, 0)), 0.28).convert("RGBA")
-texto_centro(banner, 1080 * 0.70, "←  →  para escolher   ·   Enter para abrir", fonte(500, 19), (255, 255, 255, 190))
+texto_centro(banner, 1080 * 0.86, "←  →  para escolher   ·   Enter para abrir", fonte(500, 19), (255, 255, 255, 190))
 banner.convert("RGB").save(os.path.join(REFIND, "temas/fundo.png"))
 
 L, CW, CH = 256, 256, 188
@@ -73,14 +73,22 @@ for n in ("os_win8", "os_win"):
 sel = Image.new("RGBA", (L, L), (0, 0, 0, 0))
 sel.alpha_composite(caixa(CW, CH, 19, (255, 255, 255, 46), (255, 255, 255, 140), 1.5), (0, (L - CH) // 2))
 sel.save(os.path.join(REFIND, "temas/selecao.png"))
+caixa(64, 64, 32, (255, 255, 255, 60), (255, 255, 255, 140), 1.5).save(os.path.join(REFIND, "temas/selecao-peq.png"))
 Image.new("RGBA", (64, 64), (0, 0, 0, 0)).save(os.path.join(REFIND, "temas/vazio.png"))
+deslig = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+deslig.alpha_composite(caixa(48, 48, 24, (255, 255, 255, 30), (255, 255, 255, 60), 1))
+g = Image.new("RGBA", (48 * K, 48 * K), (0, 0, 0, 0)); dg = ImageDraw.Draw(g); f = 48 * K / 24
+dg.arc([7.5 * f, 7.5 * f, 16.5 * f, 16.5 * f], 300, 240, fill=(255, 255, 255, 230), width=round(1.8 * f))
+dg.line([(12 * f, 6 * f), (12 * f, 12 * f)], fill=(255, 255, 255, 230), width=round(1.8 * f))
+deslig.alpha_composite(g.resize((48, 48), Image.LANCZOS))
+deslig.save(os.path.join(REFIND, "temas/func_shutdown.png"))
 with open(os.path.join(REFIND, "tema.conf"), "w") as f:
     f.write("# tema da Athena OS para o rEFInd (desenho do instalador, prancha 11)\n"
-            "timeout 5\nhideui singleuser,hints,arrows,label,badges,editor,safemode\nshowtools\n"
+            "timeout 5\nhideui singleuser,hints,arrows,label,badges,editor,safemode\nshowtools shutdown\n"
             "icons_dir temas\nbanner temas/fundo.png\nbanner_scale fillscreen\n"
-            "selection_big temas/selecao.png\nselection_small temas/vazio.png\nbig_icon_size 256\nsmall_icon_size 48\n"
-            "use_graphics_for linux,windows\nscanfor internal\nfold_linux_kernels true\n"
-            "dont_scan_dirs ESP:/EFI/BOOT,ESP:/EFI/athena\ndont_scan_files shim.efi,MokManager.efi,mmx64.efi,fbx64.efi\n"
+            "selection_big temas/selecao.png\nselection_small temas/selecao-peq.png\nbig_icon_size 256\nsmall_icon_size 48\n"
+            "use_graphics_for linux,windows\nscanfor internal,manual\nfold_linux_kernels true\n"
+            "dont_scan_dirs ESP:/EFI/BOOT,ESP:/EFI/athena\ndont_scan_files shim.efi,MokManager.efi,mmx64.efi,fbx64.efi,bootmgfw.efi,bootmgr.efi\n"
             "default_selection vmlinuz\n")
 
 # ── Plymouth (pranchas 12 e 13): destrancar o disco ──
