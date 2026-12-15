@@ -41,13 +41,13 @@ echo | sudo -S -p '' /usr/libexec/athena/athena-instalar pendrive | tr '\t' '|'
 X
   python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-pendrive.log" /tmp/cmds-pen "$MON" "$OUT" || falha "a conversa pela serial parou"
   grep -aq "PCT 100 FIM" "$OUT/serial-pendrive.log" && ok "espaço trancado criado no pendrive" || falha "não criou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-pendrive.log" | head -1)"
-  grep -a "^PEN|" "$OUT/serial-pendrive.log" | tee -a "$OUT/relatorio.txt"
-  grep -a "^PEN|" "$OUT/serial-pendrive.log" | tail -1 | grep -q "|1$" && ok "o pendrive se reconhece como já guardando" || falha "não se reconhece guardando"
+  grep -ao "PEN|.*" "$OUT/serial-pendrive.log" | tr -d '\r' | tee -a "$OUT/relatorio.txt"
+  grep -ao "PEN|.*" "$OUT/serial-pendrive.log" | tr -d '\r' | tail -1 | grep -q "|1$" && ok "o pendrive se reconhece como já guardando" || falha "não se reconhece guardando"
   monitor quit; sleep 2; kill $Q 2>/dev/null; wait $Q 2>/dev/null
   # conferir por fora
   L=$(losetup -fP --show "$PEN"); udevadm settle 2>/dev/null; sleep 1
   sfdisk -l "$L" | tail -5 | tee "$OUT/particoes.txt"
-  P=$(lsblk -lnpo NAME,FSTYPE "$L" | awk '$2=="crypto_LUKS"{print $1}' | head -1)
+  P=""; for x in "$L"p*; do cryptsetup isLuks "$x" 2>/dev/null && P=$x; done
   [ -n "$P" ] && ok "partição trancada: $P" || falha "sem partição LUKS"
   mount -o ro "${L}p1" /tmp/m 2>/dev/null && { [ -f /tmp/m/live/filesystem.squashfs ] && ok "a Athena continua no pendrive" || falha "a Athena sumiu do pendrive"; umount /tmp/m; }
   printf '%s' "$SENHA_PEN" | cryptsetup open --key-file - "$P" teste-pen && {
@@ -71,7 +71,7 @@ X
   monitor "sendkey meta_l-l"; sleep 4; foto "24-pendrive-bloqueio-com-senha"
   monitor "system_powerdown"; sleep 40; monitor quit; sleep 2; kill $Q 2>/dev/null; wait $Q 2>/dev/null
   L=$(losetup -fP --show "$PEN"); udevadm settle 2>/dev/null; sleep 1
-  P=$(lsblk -lnpo NAME,FSTYPE "$L" | awk '$2=="crypto_LUKS"{print $1}' | head -1)
+  P=""; for x in "$L"p*; do cryptsetup isLuks "$x" 2>/dev/null && P=$x; done
   printf '%s' "$SENHA_PEN" | cryptsetup open --key-file - "$P" teste-pen && {
     mount -o ro /dev/mapper/teste-pen /tmp/m
     ls -la /tmp/m | tee "$OUT/pendrive-raiz.txt"
