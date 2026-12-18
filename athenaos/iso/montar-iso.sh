@@ -23,7 +23,7 @@ rm -f "$R/etc/systemd/system/getty@tty1.service.d/teste.conf" \
       "$R/usr/local/bin/athena-medir" "$R/etc/athena-foco" \
       "$R/home/athena/.config/autostart/athena-medir.desktop" \
       "$R/home/athena/.config/environment.d/athena-teste.conf"
-rm -rf "$R/usr/share/athena/teste-windows"
+rm -rf "$R/usr/share/athena/teste-windows" "$R/usr/local/share/athena-amostras"
 for f in "$R"/usr/share/applications/*componentes*.desktop "$R"/usr/bin/athena-teste-componentes; do [ -e "$f" ] && rm -f "$f"; done
 grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste usando a serial"; exit 1; } || true
 

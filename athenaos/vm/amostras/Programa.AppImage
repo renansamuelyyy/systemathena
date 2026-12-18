@@ -1,0 +1,2 @@
+#!/bin/sh
+exec konsole --hold -e echo "programa de teste rodou"

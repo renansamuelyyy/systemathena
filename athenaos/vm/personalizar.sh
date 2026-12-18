@@ -83,6 +83,8 @@ mkdir -p "$R/etc/xdg"
 for d in "$R"/usr/share/applications/wine*.desktop; do [ -f "$d" ] && { grep -q '^NoDisplay=' "$d" || sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$d"; }; done
 # SOMENTE TESTE: foco do teste (vm/foco no repositório), para rodar só uma parte
 if [ -f "$S/../vm/foco" ]; then cp "$S/../vm/foco" "$R/etc/athena-foco"; fi
+# SOMENTE TESTE: arquivos de amostra do teste de uso real (zip, rar, pdf, música, programa baixado...)
+rm -rf "$R/usr/local/share/athena-amostras"; cp -r "$S/../vm/amostras" "$R/usr/local/share/athena-amostras"
 # nomes da Athena para os apps (e de novo depois de cada apt)
 # área de trabalho com o motion de abrir pasta (a do Plasma + o motion; refeita depois de cada atualização)
 mkdir -p "$R/usr/share/athena/area"

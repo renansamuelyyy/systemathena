@@ -1047,6 +1047,78 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_uso(){ # revisão de uso real: abrir cada tipo de arquivo, programas baixados, Loja, menu de apps, Terminal, memória
+  destravar_teste
+  local A=/usr/local/share/athena-amostras D; D=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -n "$D" ] || D=~/Downloads
+  mkdir -p "$D"; cp -r "$A"/. "$D"/
+  diz "ATHENA_USO pasta_downloads $D"
+  diz "ATHENA_USO navegador_padrao $(xdg-settings get default-web-browser 2>&1)"
+  diz "ATHENA_USO extratores $(for c in ark unrar unar 7z 7zz bsdtar unzip file-roller; do command -v $c >/dev/null && printf '%s ' $c; done)"
+  diz "ATHENA_USO menu_servico $(grep -rls 'ServiceMenus\|X-KDE-ServiceTypes=KonqPopupMenu' /usr/share/kio/servicemenus 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ')"
+  # ── 1. cada tipo de arquivo: quem abre (padrão) e se abre de verdade (o que o Arquivos faz no clique duplo) ──
+  local f m app k=0 antes
+  for f in fotos.zip trabalho.rar backup.7z projeto.tar.gz programa-linux.tar.bz2 contrato.pdf relatorio.docx notas.txt musica.mp3 video.mp4 foto.jpg Programa.AppImage; do
+    k=$((k+1)); m=$(xdg-mime query filetype "$D/$f" 2>/dev/null); app=$(xdg-mime query default "$m" 2>/dev/null)
+    antes=$(ps -e -o pid= | sort -n | tail -1)
+    : > /tmp/win.log; local t0; t0=$(ms)
+    kioclient exec "$D/$f" >/tmp/abrir.log 2>&1 &
+    local d; d=$(espera '.' "$t0")
+    sleep 3
+    diz "ATHENA_USO abrir $f mime=$m padrao=${app:-NENHUM} janela=${d:-NAO_ABRIU}ms classe=$(head -1 /tmp/win.log | awk '{print $2}') erro=$(tr '\n' ' ' < /tmp/abrir.log | cut -c1-300)"
+    foto "$(printf '4%02d' $k)-abrir-${f%%.*}" 2
+    # fecha o que abriu (menos o shell)
+    for w in $(awk '{print $2}' /tmp/win.log | sort -u); do pkill -f -i "$w" 2>/dev/null; done; sleep 1
+  done
+  # ── 2. abrir pelo próprio Arquivos (o app da Athena), como o Renan fez ──
+  app_abrir athena-arquivos athena-arquivos "$D"; sleep 3; foto 420-arquivos-downloads 2
+  diz "ATHENA_USO arquivos_log $(grep -av libEGL /tmp/athena-arquivos.log 2>/dev/null | head -c 800 | tr '\n' ' ')"
+  pkill -f athena-arquivos; sleep 1
+  # ── 3. programa baixado: o tar.bz2 extraído e o executável de dentro ──
+  mkdir -p /tmp/prog && tar xjf "$D/programa-linux.tar.bz2" -C /tmp/prog
+  diz "ATHENA_USO executavel_mime $(xdg-mime query filetype /tmp/prog/programa/programa) padrao=$(xdg-mime query default "$(xdg-mime query filetype /tmp/prog/programa/programa)")"
+  # ── 4. programa aberto pelo Terminal e o Terminal fechado ──
+  konsole -e bash -c 'sleep 600 & disown; xterm 2>/dev/null; sleep 600' >/dev/null 2>&1 & local kp=$!; sleep 6
+  local filho; filho=$(pgrep -f 'sleep 600' | head -1)
+  kill $kp 2>/dev/null; pkill -x konsole; sleep 3
+  diz "ATHENA_USO terminal_fechado programa_continua=$(kill -0 "$filho" 2>/dev/null && echo sim || echo NAO)"
+  # ── 5. Loja: fontes, backends e uma instalação pequena de verdade (Flathub e Debian) ──
+  diz "ATHENA_USO flatpak_remotes $(flatpak remotes --columns=name,options 2>&1 | tr '\n' ' ')"
+  diz "ATHENA_USO discover_backends $(ls /usr/lib/x86_64-linux-gnu/qt6/plugins/discover 2>&1 | tr '\n' ' ')"
+  diz "ATHENA_USO packagekit $(systemctl is-active packagekit 2>&1) $(dpkg-query -W -f '${Package} ' packagekit plasma-discover-backend-flatpak flatpak 2>&1)"
+  t0=$(ms); timeout 600 flatpak install -y --user --noninteractive flathub org.gnome.Calculator > /tmp/fp.log 2>&1
+  diz "ATHENA_USO flatpak_instalar codigo=$? tempo=$(( ($(ms)-t0)/1000 ))s fim=$(tail -c 600 /tmp/fp.log | tr '\n\r' '  ')"
+  t0=$(ms); timeout 300 pkcon -y install sl > /tmp/pk.log 2>&1
+  diz "ATHENA_USO pkcon_instalar codigo=$? tempo=$(( ($(ms)-t0)/1000 ))s fim=$(tail -c 600 /tmp/pk.log | tr '\n\r' '  ')"
+  plasma-discover --application org.mozilla.firefox > /tmp/loja.log 2>&1 & local lp=$!; sleep 30
+  foto 430-loja-firefox 2
+  diz "ATHENA_USO loja_log $(grep -av libEGL /tmp/loja.log | tail -c 1500 | tr '\n' '|')"
+  kill $lp 2>/dev/null; sleep 2
+  # ── 6. o menu de apps: tudo que aparece (nome e arquivo) ──
+  for f in /usr/share/applications/*.desktop ~/.local/share/applications/*.desktop /var/lib/flatpak/exports/share/applications/*.desktop ~/.local/share/flatpak/exports/share/applications/*.desktop; do
+    [ -f "$f" ] || continue
+    grep -qE '^(NoDisplay|Hidden)=true' "$f" && continue
+    grep -q '^Type=Application' "$f" || continue
+    grep -qE '^OnlyShowIn=' "$f" && ! grep -qE '^OnlyShowIn=.*KDE' "$f" && continue
+    diz "ATHENA_MENU $(basename "$f") | $(grep -m1 '^Name\[pt_BR\]=' "$f" | cut -d= -f2- || true) | $(grep -m1 '^Name=' "$f" | cut -d= -f2-) | $(grep -m1 '^Exec=' "$f" | cut -d= -f2- | cut -c1-80)"
+  done
+  # ── 6b. cada app do menu: abre, print, confere se continua vivo, fecha ──
+  local n=0
+  for f in /usr/share/applications/*.desktop ~/.local/share/applications/*.desktop; do
+    [ -f "$f" ] || continue
+    grep -qE '^(NoDisplay|Hidden)=true' "$f" && continue
+    grep -q '^Type=Application' "$f" || continue
+    case "$(basename "$f")" in athena-medir*|*instalador*) continue;; esac
+    n=$((n+1)); : > /tmp/win.log; t0=$(ms)
+    kioclient exec "$f" >/tmp/app.log 2>&1 &
+    d=$(espera '.' "$t0"); sleep 4
+    local cl; cl=$(head -1 /tmp/win.log | awk '{print $2}')
+    diz "ATHENA_APP $(basename "$f" .desktop) janela=${d:-NAO_ABRIU}ms classe=$cl vivo=$( [ -n "$cl" ] && pgrep -f -i "$cl" >/dev/null && echo sim || echo NAO) erro=$(grep -av 'libEGL\|dri2' /tmp/app.log | head -c 250 | tr '\n' ' ')"
+    foto "$(printf '5%02d' $n)-app-$(basename "$f" .desktop)" 2
+    for w in $(awk '{print $2}' /tmp/win.log | sort -u); do pkill -f -i "$w" 2>/dev/null; done; sleep 1
+  done
+  # ── 7. memória e swap ──
+  diz "ATHENA_USO swap $(tail -n +2 /proc/swaps | tr -s ' ' | tr '\n' ';') zram_conf=$(cat /usr/lib/systemd/zram-generator.conf /etc/systemd/zram-generator.conf 2>/dev/null | tr '\n' ' ')"
+}
 # SOMENTE TESTE: com /etc/athena-foco, roda só as partes pedidas (iteração rápida)
 if [ -s /etc/athena-foco ]; then
   grep -qs menu /etc/athena-foco && teste_menu_area
@@ -1066,6 +1138,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs teclas /etc/athena-foco && teste_teclas
   grep -qs instalador /etc/athena-foco && teste_instalador
   grep -qs telas /etc/athena-foco && teste_telas
+  grep -qs uso /etc/athena-foco && teste_uso
   diz "ATHENA_FIM"; exit 0
 fi
 
