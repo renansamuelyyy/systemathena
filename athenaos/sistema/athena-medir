@@ -1058,11 +1058,12 @@ teste_uso3(){ # correções do uso real (desenho "Uso de verdade"): cada tipo ab
     : > /tmp/win.log; kioclient exec "$D/$f" >/tmp/abrir.log 2>&1 & sleep 9
     diz "ATHENA_U3 abrir $f mime=$m padrao=${app:-NENHUM} janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') erro=$(grep -av 'libEGL\|dri2\|ALSA\|qt\.' /tmp/abrir.log | head -c 200 | tr '\n' ' ')"
     foto "$(printf '6%02d' $k)-abre-${f%%.*}" 2
-    pkill -f athena-arquivos; pkill -f okular; pkill -f kwrite; pkill -f soffice; sleep 2
+    pkill -f athena-arquivos; pkill -f okular; pkill -f kwrite; pkill -f soffice; pkill -x konsole; sleep 2
   done
   # ── 2. dentro do Arquivos, com o mouse: cada cenário numa pasta própria (o item fica sempre na 1ª posição: 763, 270) ──
   local x=763 y=270
-  cenario(){ rm -rf ~/T; mkdir -p ~/T; for a in "$@"; do cp "$D/$a" ~/T/; done; pkill -f athena-arquivos; sleep 1; athena-arquivos ~/T >/dev/null 2>&1 & sleep 6; }
+  cenario(){ rm -rf ~/T; mkdir -p ~/T; for a in "$@"; do cp "$D/$a" ~/T/; done; pkill -f athena-arquivos; sleep 1; athena-arquivos ~/T >>/tmp/arq.log 2>&1 & sleep 6
+             diz "ATHENA_U3 arquivos_log $(grep -av 'libEGL\|dri2\|qt.scenegraph\|qt.rhi\|Graphics API\|Debug markers\|Timestamps\|Prefer software\|Shader/pipeline' /tmp/arq.log | tail -c 1500 | tr '\n' '|')"; : > /tmp/arq.log; }
   cenario fotos.zip
   move $n $x $y 1; foto 620-zip-antes 1
   diz "ATHENA_DUPLO $((n+1)) $x $y"; sleep 7; foto 621-zip-por-dentro 2
