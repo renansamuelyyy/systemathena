@@ -1082,11 +1082,11 @@ teste_uso3(){ # correções do uso real (desenho "Uso de verdade"): cada tipo ab
   diz "ATHENA_U3 compactado $(ls ~/T | tr '\n' ',') conteudo=$(bsdtar -tf ~/T/*.zip 2>&1 | tr '\n' ',')"
   cenario segredo.zip
   diz "ATHENA_DUPLO $((n+11)) $x $y"; sleep 5; foto 629-senha 2
-  for c in e r r a d a; do tecla $((n+12+${#c}*0)) $c 0.2; n=$((n+1)); done; tecla $((n+13)) ret 5; foto 630-senha-errada 2
-  for c in a t h e n a 1 2 3; do tecla $((n+14)) $c 0.2; n=$((n+1)); done; tecla $((n+15)) ret 7; foto 631-senha-certa 2
+  for c in e r r a d a; do tecla $((n+12)) $c 0.6; n=$((n+1)); done; tecla $((n+13)) ret 8; foto 630-senha-errada 2
+  for c in a t h e n a 1 2 3; do tecla $((n+14)) $c 0.6; n=$((n+1)); done; tecla $((n+15)) ret 12; foto 631-senha-certa 2
   cenario programa-linux.tar.bz2
-  diz "ATHENA_DUPLO $((n+16)) $x $y"; sleep 9; foto 632-programa-pergunta 2
-  tecla $((n+17)) ret 1; sleep 1.5; foto 633-programa-instalando 1; sleep 8; foto 634-programa-pronto 2
+  diz "ATHENA_DUPLO $((n+16)) $x $y"; sleep 14; foto 632-programa-pergunta 3
+  tecla $((n+17)) ret 1; foto 633-programa-instalando 1; sleep 12; foto 634-programa-pronto 3
   diz "ATHENA_U3 instalado $(ls ~/Programas 2>&1 | tr '\n' ',') desktop=$(ls ~/.local/share/applications/athena-programa-* 2>&1 | tr '\n' ',')"
   tecla $((n+18)) esc 1; pkill -f athena-arquivos
   # o programa instalado abre pelo menu (como app normal) e continua vivo depois de fechar o Terminal
@@ -1111,7 +1111,8 @@ teste_uso3(){ # correções do uso real (desenho "Uso de verdade"): cada tipo ab
   diz "ATHENA_U3 loja $(grep -aiE 'encontrado|not found|error' /tmp/loja.log | head -3 | tr '\n' '|' | cut -c1-300) appstream=$(ls /var/lib/flatpak/appstream/flathub/x86_64/active/ 2>&1 | head -3 | tr '\n' ',')"
   kill $lp 2>/dev/null
   # ── 5. impressão: "Salvar como PDF" ──
-  diz "ATHENA_U3 impressoras $(lpstat -v 2>&1 | tr '\n' ' ')"
+  # ── 5. imprimir em PDF: o diálogo de impressão do Qt traz "Imprimir para arquivo (PDF)" sem impressora nenhuma ──
+  diz "ATHENA_U3 kate_no_menu $(grep -c '^NoDisplay=true' /usr/local/share/applications/org.kde.kate.desktop 2>/dev/null) padrao_txt=$(xdg-mime query default text/plain)"
 }
 teste_uso2(){ # revisão de uso real, 2ª rodada: Loja instalando de verdade, Abrir com, impressora, bluetooth, pendrive, copiar/colar, memória
   destravar_teste

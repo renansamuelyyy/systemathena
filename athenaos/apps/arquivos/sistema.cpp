@@ -579,6 +579,14 @@ void Sistema::infoPrograma(const QUrl &url)
         m.insert(QStringLiteral("arquivo"), url.fileName());
         Q_EMIT programaInfo(url, m);
         p->deleteLater();
+        // depois, sem segurar o botão Instalar: o mesmo app na Loja
+        auto *q = new QProcess(this);
+        connect(q, &QProcess::finished, this, [this, q, url, m]() mutable {
+            const QVariantMap l = linhasParaMapa(q->readAllStandardOutput());
+            if (l.contains(QStringLiteral("loja"))) { m.insert(QStringLiteral("loja"), l.value(QStringLiteral("loja"))); Q_EMIT programaInfo(url, m); }
+            q->deleteLater();
+        });
+        q->start(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("loja"), m.value(QStringLiteral("nome")).toString()});
     });
     p->start(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("info"), url.toLocalFile()});
 }

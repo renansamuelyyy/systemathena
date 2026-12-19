@@ -67,10 +67,12 @@ info(){
     deb) tam=$(( $(dpkg-deb -f "$f" Installed-Size 2>/dev/null || echo 0) * 1024 )); local n; n=$(dpkg-deb -f "$f" Package 2>/dev/null); [ -n "$n" ] && nome="${n^}" ;;
   esac
   echo "NOME $nome"; echo "FORMA $forma"; echo "TAMANHO $tam"; [ -n "$ic" ] && echo "ICONE $ic"
-  # o mesmo app na Loja (Flathub), para oferecer a versão que se atualiza sozinha
-  local loja; loja=$(timeout 6 flatpak search --columns=application,name "$nome" 2>/dev/null | awk -F'\t' -v n="$nome" 'tolower($2)==tolower(n){print $1; exit}')
-  [ -n "$loja" ] && echo "LOJA $loja"
   true
+}
+# o mesmo app na Loja (Flathub), para oferecer a versão que se atualiza sozinha (separado: a busca demora um pouco)
+loja(){
+  local l; l=$(timeout 8 flatpak search --columns=application,name "$1" 2>/dev/null | awk -F'\t' -v n="$1" 'tolower($2)==tolower(n){print $1; exit}')
+  [ -n "$l" ] && echo "LOJA $l"; true
 }
 
 instalar(){
@@ -132,6 +134,7 @@ desinstalar(){
 
 case "${1:-}" in
   info) info "$2" ;;
+  loja) loja "$2" ;;
   instalar) instalar "$2" ;;
   abrir) abrir "$2" ;;
   desinstalar) desinstalar "$2" ;;

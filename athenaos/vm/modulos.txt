@@ -50,5 +50,5 @@ pci.ids
 libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
 # o "portal" do KDE (apps da Loja e o navegador pedem por ele: salvar, abrir arquivo, abrir link) e o xdg-open
 xdg-desktop-portal-kde xdg-utils
-# PDF, texto e Office (Word, Excel, PowerPoint) com dois cliques; impressora "Salvar como PDF"
-okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br printer-driver-cups-pdf
+# PDF, texto e Office (Word, Excel, PowerPoint) com dois cliques
+okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br
