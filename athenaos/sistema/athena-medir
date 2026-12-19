@@ -1047,6 +1047,24 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_uso5(){ # Abrir na Loja (clique certo), botão direito num programa no menu de apps → Desinstalar; ids do LibreOffice
+  destravar_teste
+  local A=/usr/local/share/athena-amostras n=9600 x=763 y=270
+  diz "ATHENA_U5 libreoffice $(grep -l '^Name=LibreOffice' /usr/share/applications/*.desktop 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ') ocultos=$(grep -l '^NoDisplay=true' /usr/local/share/applications/libreoffice* 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ')"
+  rm -rf ~/T; mkdir -p ~/T; cp "$A/firefox-133.0.tar.bz2" ~/T/; athena-arquivos ~/T >/dev/null 2>&1 & sleep 6
+  diz "ATHENA_DUPLO $n $x $y"; sleep 20; foto 801-com-loja 2
+  : > /tmp/win.log; toque $((n+1)) 1106 635 30; foto 802-abriu-a-loja 2
+  diz "ATHENA_U5 abrir_na_loja janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',')"
+  pkill -f plasma-discover; pkill -f athena-arquivos; sleep 2
+  athena-programas instalar "$A/programa-linux.tar.bz2" >/dev/null 2>&1; kbuildsycoca6 >/dev/null 2>&1; sleep 3
+  toque $((n+2)) 24 15 3
+  for c in p r o g; do tecla $((n+3)) $c 0.4; n=$((n+1)); done; sleep 2
+  diz "ATHENA_DIREITO $((n+4)) 660 356"; sleep 2; foto 803-botao-direito-programa 2
+  toque $((n+5)) 720 467 5; foto 804-desinstalado 2
+  diz "ATHENA_U5 desinstalou programas=$(ls ~/Programas 2>/dev/null | tr '\n' ',') desktop=$(ls ~/.local/share/applications/athena-programa-* 2>/dev/null | wc -l)"
+  tecla $((n+6)) esc 2
+  toque $((n+7)) 24 15 3; foto 805-menu-de-apps 2; tecla $((n+8)) esc 1
+}
 teste_uso4(){ # o que faltou: botão direito no menu de apps, ponto azul, "Só abrir desta vez", "Abrir na Loja", selo "Novo"
   destravar_teste
   local A=/usr/local/share/athena-amostras n=9500 x=763 y=270
@@ -1272,6 +1290,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs uso2 /etc/athena-foco && teste_uso2
   grep -qs uso3 /etc/athena-foco && teste_uso3
   grep -qs uso4 /etc/athena-foco && teste_uso4
+  grep -qs uso5 /etc/athena-foco && teste_uso5
   diz "ATHENA_FIM"; exit 0
 fi
 
