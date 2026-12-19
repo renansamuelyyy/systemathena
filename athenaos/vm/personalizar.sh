@@ -79,6 +79,19 @@ mkdir -p "$R/etc/xdg"
   for m in application/x-ms-dos-executable application/x-msdownload application/vnd.microsoft.portable-executable application/x-msi application/x-ms-shortcut; do
     echo "$m=athena-windows.desktop"
   done; } >> "$R/etc/xdg/mimeapps.list"
+# Uso de verdade: arquivos compactados (.zip .rar .7z .tar .iso) e programas baixados (.tar.*, .AppImage, .deb) abrem pelo Arquivos;
+# PDF, texto e Office com dois cliques
+install -D -m 755 "$S/athena-compactados" "$R/usr/bin/athena-compactados"
+install -D -m 755 "$S/athena-programas" "$R/usr/bin/athena-programas"
+install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/athena-abrir-especial.desktop"
+{ for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
+  for m in application/pdf application/x-pdf; do echo "$m=org.kde.okular.desktop"; done
+  for m in text/plain text/markdown text/x-log application/x-shellscript text/csv; do echo "$m=org.kde.kwrite.desktop"; done
+  for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
+  for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet; do echo "$m=libreoffice-calc.desktop"; done
+  for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
+  echo "x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop"; } >> "$R/etc/xdg/mimeapps.list"
+chroot "$R" update-desktop-database -q /usr/share/applications 2>/dev/null || true
 # o próprio menu "Wine" do Debian (Bloco de notas, Configurar o Wine...) não aparece no menu de apps
 for d in "$R"/usr/share/applications/wine*.desktop; do [ -f "$d" ] && { grep -q '^NoDisplay=' "$d" || sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$d"; }; done
 # SOMENTE TESTE: foco do teste (vm/foco no repositório), para rodar só uma parte
@@ -195,6 +208,8 @@ if { command -v curl >/dev/null && curl -fsSL --retry 3 "$FH" -o "$R/etc/flatpak
 else
   echo "AVISO: não baixou o flathub.flatpakrepo ($(command -v curl python3 | tr '\n' ' '))"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
 fi
+# a Loja: os dados do Flathub (nomes, ícones, páginas dos apps) já vêm baixados, para a página de um app abrir na primeira vez
+chroot "$R" flatpak update --appstream -y >/dev/null 2>&1 && echo "Flathub: dados da Loja baixados" || echo "AVISO: dados do Flathub não baixados"
 # Loja: índice dos apps do Debian (AppStream) já montado; sem ele o Discover monta o índice na primeira abertura
 # e nessa vez não acha nenhum app para a página Início
 chroot "$R" env LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8 LANGUAGE=pt_BR:pt appstreamcli refresh-cache --force >/dev/null 2>&1 && ls "$R/var/cache/swcatalog/cache" | tr "\n" " " && echo "Loja: índice AppStream pronto ($(du -sh "$R/var/cache/swcatalog" 2>/dev/null | cut -f1))" || echo "AVISO: appstreamcli refresh-cache falhou"

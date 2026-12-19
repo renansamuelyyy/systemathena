@@ -12,8 +12,8 @@ QtObject {
 
     property Component modelo: Component { JanelaArquivos {} }
 
-    function abrir(url, selecionar) {
-        const j = modelo.createObject(null, { inicial: url, selecionarInicial: selecionar || [] })
+    function abrir(url, selecionar, especial) {
+        const j = modelo.createObject(null, { inicial: url, selecionarInicial: selecionar || [], especialInicial: !!especial })
         if (!j) return
         janelas.push(j)
         j.closing.connect(() => {
@@ -28,6 +28,6 @@ QtObject {
 
     property Connections pedidos: Connections {
         target: Sistema
-        function onNovaJanela(url, selecionar) { app.abrir(url, selecionar) }
+        function onNovaJanela(url, selecionar, especial) { app.abrir(url, selecionar, especial) }
     }
 }

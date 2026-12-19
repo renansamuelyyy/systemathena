@@ -36,6 +36,10 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QWindow>
+#include <QCryptographicHash>
+#include <QLocale>
+#include <memory>
+#include <sys/xattr.h>
 
 namespace
 {
@@ -222,7 +226,11 @@ void Sistema::abrirCom(const QList<QUrl> &urls, const QString &app)
     KIO::ApplicationLauncherJob *job;
     if (app.isEmpty()) job = new KIO::ApplicationLauncherJob();           // pergunta com qual app
     else {
-        const KService::Ptr s = KService::serviceByStorageId(app);
+        KService::Ptr s = KService::serviceByStorageId(app);
+        if (!s) {   // instalado agora (o cache do KDE ainda não sabe dele): lê o .desktop direto
+            const QString d = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, app.endsWith(QLatin1String(".desktop")) ? app : app + QStringLiteral(".desktop"));
+            if (!d.isEmpty()) s = KService::Ptr(new KService(d));
+        }
         if (!s) return;
         job = new KIO::ApplicationLauncherJob(s);
     }
@@ -512,10 +520,12 @@ void Sistema::preparar(QWindow *janela)
 void Sistema::moverJanela(QWindow *janela) { if (janela) janela->startSystemMove(); }
 void Sistema::redimensionar(QWindow *janela, int bordas) { if (janela) janela->startSystemResize(Qt::Edges(bordas)); }
 
-void Sistema::pedir(const QList<QUrl> &urls, bool selecionar)
+void Sistema::pedir(const QList<QUrl> &urls, bool selecionar, bool especial)
 {
-    if (urls.isEmpty()) { Q_EMIT novaJanela(QUrl::fromLocalFile(QDir::homePath()), {}); return; }
-    if (!selecionar) { for (const QUrl &u : urls) Q_EMIT novaJanela(u, {}); return; }
+    if (urls.isEmpty()) { Q_EMIT novaJanela(QUrl::fromLocalFile(QDir::homePath()), {}, false); return; }
+    // arquivo compactado ou programa aberto de fora (área de trabalho, navegador): a pasta dele, com ele escolhido, e já abrindo
+    if (especial) { for (const QUrl &u : urls) Q_EMIT novaJanela(u.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash), {u}, true); return; }
+    if (!selecionar) { for (const QUrl &u : urls) Q_EMIT novaJanela(u, {}, false); return; }
     // "mostrar na pasta": abre a pasta de cada um com ele selecionado (agrupados por pasta)
     QHash<QUrl, QList<QUrl>> porPasta;
     QList<QUrl> ordem;
@@ -524,5 +534,140 @@ void Sistema::pedir(const QList<QUrl> &urls, bool selecionar)
         if (!porPasta.contains(p)) ordem.append(p);
         porPasta[p].append(u);
     }
-    for (const QUrl &p : ordem) Q_EMIT novaJanela(p, porPasta.value(p));
+    for (const QUrl &p : ordem) Q_EMIT novaJanela(p, porPasta.value(p), false);
+}
+
+// ───────────────────────── compactados e programas baixados
+
+static QString ajudante(const QString &nome)
+{
+    const QString p = QStandardPaths::findExecutable(nome);
+    return p.isEmpty() ? QStringLiteral("/usr/bin/") + nome : p;
+}
+
+static QVariantMap linhasParaMapa(const QByteArray &saida)
+{
+    QVariantMap m;
+    for (const QByteArray &l : saida.split('\n')) {
+        const int i = l.indexOf(' ');
+        if (i > 0) m.insert(QString::fromUtf8(l.left(i)).toLower(), QString::fromUtf8(l.mid(i + 1)));
+    }
+    return m;
+}
+
+void Sistema::analisar(const QUrl &url)
+{
+    if (!url.isLocalFile()) { Q_EMIT analisado(url, {{QStringLiteral("tipo"), QStringLiteral("nada")}}); return; }
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p, url] {
+        Q_EMIT analisado(url, linhasParaMapa(p->readAllStandardOutput()));
+        p->deleteLater();
+    });
+    p->start(ajudante(QStringLiteral("athena-compactados")), {QStringLiteral("tipo"), url.toLocalFile()});
+}
+
+void Sistema::infoPrograma(const QUrl &url)
+{
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p, url] {
+        QVariantMap m = linhasParaMapa(p->readAllStandardOutput());
+        // de onde veio: o navegador anota o endereço no próprio arquivo (atributo user.xdg.origin.url)
+        QByteArray origem(2048, 0);
+        const ssize_t n = getxattr(QFile::encodeName(url.toLocalFile()).constData(), "user.xdg.origin.url", origem.data(), origem.size());
+        if (n > 0) m.insert(QStringLiteral("origem"), QUrl(QString::fromUtf8(origem.left(n))).host());
+        m.insert(QStringLiteral("data"), QFileInfo(url.toLocalFile()).lastModified());
+        m.insert(QStringLiteral("arquivo"), url.fileName());
+        Q_EMIT programaInfo(url, m);
+        p->deleteLater();
+    });
+    p->start(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("info"), url.toLocalFile()});
+}
+
+int Sistema::rodar(const QString &tipo, const QString &titulo, const QStringList &args, const QString &senha)
+{
+    const int id = m_proximaTarefa++;
+    auto *p = new QProcess(this);
+    m_tarefas.insert(id, p);
+    auto estado = std::make_shared<QVariantMap>();
+    (*estado)[QStringLiteral("pct")] = 0; (*estado)[QStringLiteral("passo")] = 0;
+    connect(p, &QProcess::readyReadStandardOutput, this, [this, p, id, tipo, titulo, estado] {
+        while (p->canReadLine()) {
+            const QString l = QString::fromUtf8(p->readLine()).trimmed();
+            if (l.startsWith(QLatin1String("PCT "))) (*estado)[QStringLiteral("pct")] = l.mid(4).toInt();
+            else if (l.startsWith(QLatin1String("PASSO "))) (*estado)[QStringLiteral("passo")] = l.mid(6).toInt();
+            else if (l.startsWith(QLatin1String("PASTA ")) || l.startsWith(QLatin1String("PRONTO"))) (*estado)[QStringLiteral("resultado")] = l.section(QLatin1Char(' '), 1);
+            else if (l == QLatin1String("SENHA") || l == QLatin1String("SENHA_ERRADA")) (*estado)[QStringLiteral("estado")] = l.toLower();
+            else if (l.startsWith(QLatin1String("ERRO "))) (*estado)[QStringLiteral("erro")] = l.mid(5);
+            else continue;
+            Q_EMIT tarefa(id, tipo, titulo, estado->value(QStringLiteral("pct")).toInt(), estado->value(QStringLiteral("passo")).toInt(), QStringLiteral("rodando"), QString());
+        }
+    });
+    connect(p, &QProcess::finished, this, [this, p, id, tipo, titulo, estado](int codigo, QProcess::ExitStatus st) {
+        QString e = estado->value(QStringLiteral("estado")).toString();
+        if (e.isEmpty()) e = (codigo == 0 && st == QProcess::NormalExit) ? QStringLiteral("pronto") : QStringLiteral("erro");
+        const QString r = e == QLatin1String("erro") ? estado->value(QStringLiteral("erro"), QStringLiteral("Não deu certo.")).toString()
+                                                     : estado->value(QStringLiteral("resultado")).toString();
+        if (!m_tarefas.contains(id)) e = QStringLiteral("cancelado");
+        m_tarefas.remove(id);
+        Q_EMIT tarefa(id, tipo, titulo, 100, estado->value(QStringLiteral("passo")).toInt(), e, r);
+        p->deleteLater();
+    });
+    p->start(ajudante(tipo == QLatin1String("instalar") ? QStringLiteral("athena-programas") : QStringLiteral("athena-compactados")), args);
+    // a senha vai pela entrada (nunca na linha de comando nem no registro)
+    p->write(senha.toUtf8() + '\n');
+    p->closeWriteChannel();
+    Q_EMIT tarefa(id, tipo, titulo, 0, 0, QStringLiteral("rodando"), QString());
+    return id;
+}
+
+QUrl Sistema::pastaDentro(const QUrl &arquivo) const
+{
+    const QByteArray h = QCryptographicHash::hash(arquivo.toLocalFile().toUtf8() + QByteArray::number(QFileInfo(arquivo.toLocalFile()).lastModified().toSecsSinceEpoch()),
+                                                  QCryptographicHash::Sha1).toHex().left(10);
+    return QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation)
+                               + QStringLiteral("/athena/dentro/") + QString::fromLatin1(h) + QLatin1Char('/') + arquivo.fileName());
+}
+
+int Sistema::extrair(const QUrl &arquivo, const QUrl &destino, const QString &senha, bool dentro)
+{
+    QStringList a{QStringLiteral("extrair"), arquivo.toLocalFile(), destino.toLocalFile()};
+    if (dentro) a << QStringLiteral("dentro");
+    return rodar(dentro ? QStringLiteral("dentro") : QStringLiteral("extrair"), arquivo.fileName(), a, senha);
+}
+
+int Sistema::compactar(const QList<QUrl> &urls, const QString &nome, const QString &forma, const QString &senha)
+{
+    if (urls.isEmpty()) return 0;
+    const QString pasta = urls.first().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toLocalFile();
+    QString n = nome.trimmed().isEmpty() ? QStringLiteral("Arquivos") : nome.trimmed();
+    const QString ext = forma == QLatin1String("7z") ? QStringLiteral(".7z") : QStringLiteral(".zip");
+    if (!n.endsWith(ext, Qt::CaseInsensitive)) n += ext;
+    QStringList a{QStringLiteral("compactar"), pasta + QLatin1Char('/') + n, forma};
+    for (const QUrl &u : urls) a << u.toLocalFile();
+    return rodar(QStringLiteral("compactar"), n, a, senha);
+}
+
+int Sistema::instalarPrograma(const QUrl &url)
+{
+    return rodar(QStringLiteral("instalar"), url.fileName(), {QStringLiteral("instalar"), url.toLocalFile()}, QString());
+}
+
+void Sistema::abrirPrograma(const QUrl &url)
+{
+    QProcess::startDetached(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("abrir"), url.toLocalFile()});
+}
+
+void Sistema::abrirNaLoja(const QString &appId)
+{
+    QProcess::startDetached(QStringLiteral("plasma-discover"), {QStringLiteral("appstream://") + appId});
+}
+
+void Sistema::cancelar(int id)
+{
+    if (QProcess *p = m_tarefas.take(id)) p->kill();
+}
+
+QString Sistema::tamanhoBonito(qint64 bytes) const
+{
+    return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat);
 }

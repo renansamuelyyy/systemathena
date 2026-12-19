@@ -135,6 +135,7 @@ Window {
     }
     function alternar() { aberto ? fechar() : abrir() }
     signal abriu(string id)
+    signal fixar(string id)
     function iniciar(a) {
         if (!a) return
         const ok = a.modelo.trigger(a.linha, "", null)
@@ -325,7 +326,11 @@ Window {
                                 y: Math.floor(index / menuApps.colunas) * 162 - 8
                                 width: 120; height: 140
                                 hoverEnabled: true
-                                onClicked: menuApps.iniciar(modelData)
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: (m) => {
+                                    if (m.button === Qt.RightButton) { const p = mapToItem(menuApp.parent, m.x, m.y); menuApp.abrirEm(modelData, p.x, p.y) }
+                                    else menuApps.iniciar(modelData)
+                                }
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: 22
@@ -365,4 +370,46 @@ Window {
             font.family: "Inter"; font.pixelSize: 15; font.weight: 500
         }
     }
+
+    // botão direito num app (desenho "Uso de verdade", prancha 7): abrir, manter na doca e, para programas baixados,
+    // mostrar no Arquivos e desinstalar. Mesmo vidro escuro do menu, cantos 12, itens de 30 px.
+    Item {
+        id: menuApp
+        anchors.fill: parent
+        visible: false
+        z: 50
+        property var app: null
+        property string pasta: ""
+        function abrirEm(a, x, y) {
+            app = a; pasta = Plasmoid.pastaDoPrograma(a.id)
+            caixaApp.x = Math.min(x, width - caixaApp.width - 12); caixaApp.y = Math.min(y, height - caixaApp.height - 12)
+            visible = true
+        }
+        readonly property var itens: !app ? [] : [{ t: "Abrir", f: () => menuApps.iniciar(app) },
+                                                  { t: "Manter na doca", f: () => menuApps.fixar(app.id) }]
+            .concat(pasta ? [{ t: "Mostrar no Arquivos", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } },
+                             { t: "Desinstalar", perigo: true, f: () => { Plasmoid.desinstalarPrograma(app.id) } }] : [])
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menuApp.visible = false }
+        Rectangle {
+            id: caixaApp
+            width: 220; height: colApp.height + 12; radius: 12
+            color: Qt.rgba(40 / 255, 42 / 255, 50 / 255, 0.92)
+            border { width: 1; color: Qt.rgba(1, 1, 1, 0.08) }
+            Column {
+                id: colApp
+                x: 6; y: 6; width: parent.width - 12
+                Repeater {
+                    model: menuApp.itens
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: colApp.width; height: 30; radius: 7
+                        color: mi.containsMouse ? (modelData.perigo ? "#FF3B30" : "#3478F6") : "transparent"
+                        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: "Inter"; font.pixelSize: 13.5 }
+                        MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { menuApp.visible = false; modelData.f() } }
+                    }
+                }
+            }
+        }
+    }
+
 }

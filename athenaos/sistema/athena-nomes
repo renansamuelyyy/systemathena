@@ -32,6 +32,21 @@ org.kde.marknote|Notas
 org.kde.merkuro.calendar|Calendário
 org.kde.falkon|Navegador
 firefox-esr|Firefox
+org.kde.okular|Leitor de PDF
+org.kde.kwrite|Editor de texto
+libreoffice-writer|Documentos
+libreoffice-calc|Planilhas
+libreoffice-impress|Apresentações
 LISTA
+# peças internas que não são apps para o dia a dia: continuam instaladas, mas fora do menu de apps
+# (o print é pela tecla, partições pelo Unidades, o Monitor virou o Gráfico, as Configurações da Athena cobrem as do KDE)
+for id in systemsettings kdesystemsettings org.kde.kdeconnect.app org.kde.kdeconnect.nonplasma org.kde.kdeconnect-settings \
+          org.kde.kdeconnect.sms org.kde.merkuro.contact org.kde.plasma.emojier org.kde.spectacle org.kde.drkonqi.coredump.gui \
+          org.kde.partitionmanager org.kde.plasma-systemmonitor libreoffice-startcenter libreoffice-xsltfilter; do
+  o=$ORIG/$id.desktop; d=$DEST/$id.desktop
+  [ -f "$o" ] || { rm -f "$d"; continue; }
+  [ -f "$d" ] || cp "$o" "$d"
+  grep -q '^NoDisplay=true' "$d" || awk '{ print } $0 == "[Desktop Entry]" && !feito { print "NoDisplay=true"; feito = 1 }' "$d" > "$d.novo" && mv "$d.novo" "$d"
+done
 command -v update-desktop-database >/dev/null && update-desktop-database -q "$DEST" 2>/dev/null
 exit 0

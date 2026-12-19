@@ -46,3 +46,9 @@ usbguard
 # Permissões dos apps da Loja (Flatpak) nas Configurações
 flatpak-kcm
 pci.ids
+# Uso de verdade (revisão de 18/12): abrir .zip/.rar/.7z/.tar/.iso (bsdtar, unar e 7z por trás do Arquivos), AppImage (FUSE 2)
+libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
+# o "portal" do KDE (apps da Loja e o navegador pedem por ele: salvar, abrir arquivo, abrir link) e o xdg-open
+xdg-desktop-portal-kde xdg-utils
+# PDF, texto e Office (Word, Excel, PowerPoint) com dois cliques; impressora "Salvar como PDF"
+okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br printer-driver-cups-pdf

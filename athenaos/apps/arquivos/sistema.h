@@ -67,7 +67,19 @@ public:
     Q_INVOKABLE void redimensionar(QWindow *janela, int bordas);
 
     // FileManager1 (pedido de outros apps: "mostrar na pasta") e novas janelas
-    void pedir(const QList<QUrl> &urls, bool selecionar);
+    void pedir(const QList<QUrl> &urls, bool selecionar, bool especial = false);
+
+    // arquivos compactados e programas baixados (athena-compactados / athena-programas)
+    Q_INVOKABLE void analisar(const QUrl &url);                       // → analisado(url, {tipo, nome, forma})
+    Q_INVOKABLE int extrair(const QUrl &arquivo, const QUrl &destino, const QString &senha, bool dentro);
+    Q_INVOKABLE int compactar(const QList<QUrl> &urls, const QString &nome, const QString &forma, const QString &senha);
+    Q_INVOKABLE void infoPrograma(const QUrl &url);                   // → programaInfo(url, {nome, forma, tamanho, icone, loja, origem})
+    Q_INVOKABLE int instalarPrograma(const QUrl &url);
+    Q_INVOKABLE void abrirPrograma(const QUrl &url);
+    Q_INVOKABLE void abrirNaLoja(const QString &appId);
+    Q_INVOKABLE void cancelar(int id);
+    Q_INVOKABLE QUrl pastaDentro(const QUrl &arquivo) const;          // onde o "ver por dentro" extrai
+    Q_INVOKABLE QString tamanhoBonito(qint64 bytes) const;
 
 Q_SIGNALS:
     void temaMudou();
@@ -77,7 +89,11 @@ Q_SIGNALS:
     void criado(const QUrl &url);                  // pasta nova pronta (para renomear em seguida)
     void montado(const QUrl &url);
     void etiquetasMudaram();
-    void novaJanela(const QUrl &url, const QList<QUrl> &selecionar);
+    void novaJanela(const QUrl &url, const QList<QUrl> &selecionar, bool especial);
+    void analisado(const QUrl &url, const QVariantMap &info);
+    void programaInfo(const QUrl &url, const QVariantMap &info);
+    // tarefa: estado rodando | pronto | erro | senha | senha_errada; resultado = pasta/arquivo/app criado; passo (instalar)
+    void tarefa(int id, const QString &tipo, const QString &titulo, int pct, int passo, const QString &estado, const QString &resultado);
     void erro(const QString &texto);
 
 private:
@@ -91,4 +107,7 @@ private:
     QVariantList m_dispositivos;
     KConfigWatcher::Ptr m_globais, m_athena;
     QHash<QWindow *, class Janela *> m_janelas;
+    int rodar(const QString &tipo, const QString &titulo, const QStringList &args, const QString &senha);
+    QHash<int, class QProcess *> m_tarefas;
+    int m_proximaTarefa = 1;
 };

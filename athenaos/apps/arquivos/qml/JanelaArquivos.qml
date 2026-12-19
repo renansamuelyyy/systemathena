@@ -28,11 +28,69 @@ Window {
     property var avancarLista: []
     property var aSelecionar: []           // depois de listar, escolhe estes (voltar sobe com a pasta de onde veio escolhida)
     property string aviso: ""
+    property bool especialInicial: false   // aberto de fora num .zip ou programa: já mostra o que fazer com ele
+
+    // ─── arquivos compactados e programas baixados (desenho "Uso de verdade")
+    property var dentroDe: ({})            // pasta onde o .zip foi aberto "por dentro" → url do .zip
+    property var minhas: ({})              // tarefas que esta janela começou → { arquivo, destino, dentro }
+    property string analisando: ""
+    property url selecionarDepois
+    readonly property var dentroAtual: {
+        const k = String(pasta.url)
+        for (const d in dentroDe) if (k === d || k.startsWith(d + "/")) return { pasta: d, arquivo: dentroDe[d] }
+        return null
+    }
+    function ehCompactado(nome) { return /\.(zip|rar|7z|tar|tgz|tbz2?|txz|tzst|iso|cab|gz|bz2|xz)$/i.test(nome || "") }
+    function ehPrograma(it) {
+        return /\.(appimage|deb)$/i.test(it.nome || "") || ["application/x-executable", "application/x-pie-executable",
+                "application/vnd.appimage", "application/x-iso9660-appimage", "application/vnd.debian.binary-package"].indexOf(it.mime) >= 0
+    }
+    function nomeDe(u) { const s = decodeURIComponent(String(u)); return s.substring(s.lastIndexOf("/") + 1) }
+    function pastaDe(u) { const s = String(u); return s.substring(0, s.lastIndexOf("/")) }
+    function analisar(u) { analisando = String(u); Sistema.analisar(u) }
+    function verDentro(u) {
+        const d = String(Sistema.pastaDentro(u))
+        if (Sistema.existe(d)) { const m = dentroDe; m[d] = u; dentroDe = m; ir(d); return }
+        comecar(Sistema.extrair(u, d, "", true), { arquivo: u, destino: d, dentro: true })
+    }
+    function extrairAqui(u) { comecar(Sistema.extrair(u, pastaDe(u), "", false), { arquivo: u, destino: pastaDe(u), dentro: false }) }
+    function comecar(id, info) { const m = minhas; m[id] = info; minhas = m }
+    function abrirPrograma(u) { folhaPrograma.mostrar(u) }
+
+    Connections {
+        target: Sistema
+        function onAnalisado(u, info) {
+            if (String(u) !== jan.analisando) return
+            jan.analisando = ""
+            if (info.tipo === "compactado") jan.verDentro(u)
+            else if (info.tipo === "programa") jan.abrirPrograma(u)
+            else Sistema.abrir([u])
+        }
+        function onTarefa(id, tipo, titulo, pct, passo, estado, resultado) {
+            const info = jan.minhas[id]
+            if (!info) return
+            if (tipo === "instalar") { folhaPrograma.andamento(id, pct, passo, estado, resultado); return }
+            tarefas.atualizar(id, tipo, titulo, pct, estado, resultado)
+            if (estado === "rodando") return
+            const m = jan.minhas; delete m[id]; jan.minhas = m
+            if (estado === "senha" || estado === "senha_errada") { folhaSenha.pedir(info, estado === "senha_errada"); return }
+            if (estado !== "pronto") return
+            if (tipo === "dentro") { const d = jan.dentroDe; d[info.destino] = info.arquivo; jan.dentroDe = d; jan.ir(info.destino) }
+            else if (resultado) {
+                const u = "file://" + resultado.split("/").map(encodeURIComponent).join("/")
+                if (jan.pastaDe(u) === String(pasta.url)) { jan.selecionarDepois = u; pasta.recarregar() }
+            }
+        }
+    }
 
     Pasta {
         id: pasta
         onListado: {
-            if (jan.aSelecionar.length) { pasta.selecionarUrls(jan.aSelecionar); vista.mostrar(pasta.atual); jan.aSelecionar = [] }
+            if (jan.aSelecionar.length) {
+                const pedidos = jan.aSelecionar
+                pasta.selecionarUrls(pedidos); vista.mostrar(pasta.atual); jan.aSelecionar = []
+                if (jan.especialInicial && pedidos.length === 1) { jan.especialInicial = false; jan.analisar(pedidos[0]) }
+            }
         }
     }
 
@@ -81,7 +139,9 @@ Window {
             const destino = it.url
             if (modo === "grade") { abrirDepois.destino = destino; abrirDepois.restart() }   // deixa o motion da pasta tocar
             else ir(destino)
-        } else Sistema.abrir(pasta.urlsSelecionadas().length > 1 && pasta.selecionado(i) ? pasta.urlsSelecionadas() : [it.url])
+        } else if (pasta.urlsSelecionadas().length > 1 && pasta.selecionado(i)) Sistema.abrir(pasta.urlsSelecionadas())
+        else if (pasta.local && (ehCompactado(it.nome) || ehPrograma(it))) analisar(it.url)
+        else Sistema.abrir([it.url])
     }
     Timer { id: abrirDepois; property url destino; interval: 200; onTriggered: jan.ir(destino) }
 
@@ -115,6 +175,10 @@ Window {
     Connections {
         target: pasta
         function onContagemMudou() {
+            if (String(jan.selecionarDepois) !== "") {
+                const k = pasta.indiceDe(jan.selecionarDepois)
+                if (k >= 0) { jan.selecionarDepois = ""; pasta.selecionar(k, 0); vista.mostrar(k) }
+            }
             if (String(jan.novaPendente) === "") return
             const i = pasta.indiceDe(jan.novaPendente)
             if (i < 0) return
@@ -141,6 +205,12 @@ Window {
         } else {
             const apps = it.ehPasta ? [] : Sistema.appsPara(it.mime)
             l.push({ texto: "Abrir", icone: "abrir", acao: () => jan.abrirIndice(i) })
+            if (!it.ehPasta && !varios && pasta.local && ehCompactado(it.nome)) {
+                l.push({ texto: "Extrair aqui", icone: "extrair", acao: () => jan.extrairAqui(it.url) })
+                l.push({ texto: "Extrair para…", icone: "extrairpara", acao: () => { escolherPasta.arquivo = it.url; escolherPasta.open() } })
+            }
+            if (!it.ehPasta && !varios && pasta.local && ehPrograma(it))
+                l.push({ texto: "Instalar…", icone: "instalar", acao: () => jan.abrirPrograma(it.url) })
             if (it.ehPasta) l.push({ texto: "Abrir em nova janela", icone: "janela", acao: () => jan.novaJanelaPedida(it.url) })
             else l.push({ texto: "Abrir com", icone: "abrir",
                           sub: apps.map(a => ({ texto: a.nome, acao: () => Sistema.abrirCom(sel, a.id) }))
@@ -149,6 +219,8 @@ Window {
             l.push({ texto: "Mostrar informações", icone: "info", acao: () => Sistema.propriedades(sel) })
             l.push({ texto: "Renomear", icone: "renomear", apagado: varios || !it.escrevivel, acao: () => { vista.editando = i } })
             l.push({ texto: "Duplicar", icone: "duplicar", apagado: !pasta.local, acao: () => Sistema.duplicar(sel) })
+            l.push({ texto: varios ? "Compactar " + sel.length + " itens…" : "Compactar…", icone: "compactar", apagado: !pasta.local || jan.dentroAtual !== null,
+                     acao: () => folhaCompactar.mostrar(sel) })
             l.push({ separador: true })
             l.push({ texto: "Copiar", icone: "copiar", acao: () => Sistema.copiar(sel, false) })
             l.push({ texto: "Recortar", icone: "recortar", acao: () => Sistema.copiar(sel, true) })
@@ -493,10 +565,45 @@ Window {
                 }
             }
 
+            // ─── faixa do .zip aberto por dentro: "fotos.zip é um arquivo compactado" + Extrair tudo
+            Item {
+                id: faixaDentro
+                anchors { left: parent.left; right: parent.right; top: cabecalho.bottom }
+                height: jan.dentroAtual ? 74 : 0
+                clip: true
+                Rectangle {
+                    visible: jan.dentroAtual !== null
+                    anchors { fill: parent; leftMargin: 26; rightMargin: 26; topMargin: 16; bottomMargin: 0 }
+                    radius: 12
+                    color: Tema.escuro ? "#262830" : "#F5F5F7"
+                    border { width: 1; color: Tema.contorno }
+                    Rectangle {
+                        id: quadDentro
+                        x: 14; anchors.verticalCenter: parent.verticalCenter
+                        width: 30; height: 30; radius: 8; color: "#8E8E93"
+                        Simbolo { anchors.centerIn: parent; nome: "compactar"; tamanho: 18; cor: "#FFFFFF" }
+                    }
+                    Column {
+                        anchors { left: quadDentro.right; leftMargin: 12; right: botaoTudo.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        spacing: 2
+                        Text { width: parent.width; elide: Text.ElideRight; text: jan.dentroAtual ? jan.nomeDe(jan.dentroAtual.arquivo) + " é um arquivo compactado" : ""
+                               font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
+                        Texto { width: parent.width; elide: Text.ElideRight; tamanho: 12; cor: Tema.tx2
+                                text: "Você está vendo o que tem dentro. Para editar ou usar os arquivos, extraia primeiro." }
+                    }
+                    BotaoFolha {
+                        id: botaoTudo
+                        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        texto: "Extrair tudo"; principal: true
+                        onClicado: jan.extrairAqui(jan.dentroAtual.arquivo)
+                    }
+                }
+            }
+
             // ─── conteúdo
             FocusScope {
                 id: area
-                anchors { left: parent.left; right: parent.right; top: cabecalho.bottom; bottom: rodape.top }
+                anchors { left: parent.left; right: parent.right; top: faixaDentro.bottom; bottom: rodape.top }
                 Keys.onPressed: (e) => jan.tecla(e)
 
                 Grade {
@@ -542,8 +649,18 @@ Window {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 30
                 Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 1; color: Tema.linha }
+                Texto {
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: jan.dentroAtual !== null
+                    tamanho: 11.5
+                    cor: Tema.tx3
+                    text: jan.dentroAtual ? "Este computador › " + decodeURIComponent(jan.pastaDe(jan.dentroAtual.arquivo)).replace(/^file:\/\//, "").split("/").filter(x => x).slice(-2).join(" › ")
+                                            + " › " + jan.nomeDe(jan.dentroAtual.arquivo) : ""
+                }
                 Row {
                     x: 16
+                    visible: jan.dentroAtual === null
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
                         model: pasta.migalhas
@@ -600,7 +717,22 @@ Window {
             MouseArea { anchors.fill: parent; onClicked: jan.aviso = "" }
         }
 
+        Tarefas { id: tarefas; janela: jan }
+        FolhaCompactar { id: folhaCompactar; onCompactar: (urls, nome, forma, senha) => jan.comecar(Sistema.compactar(urls, nome, forma, senha), { arquivo: urls[0], destino: pasta.url }) }
+        FolhaSenha {
+            id: folhaSenha
+            onTentar: (info, senha) => jan.comecar(Sistema.extrair(info.arquivo, info.destino, senha, info.dentro), info)
+        }
+        FolhaPrograma { id: folhaPrograma; janela: jan }
         MenuFlutuante { id: menu }
+    }
+    Plataforma.FolderDialog {
+        id: escolherPasta
+        property url arquivo
+        title: "Extrair para"
+        acceptLabel: "Extrair aqui"
+        folder: pasta.url
+        onAccepted: jan.comecar(Sistema.extrair(arquivo, folder, "", false), { arquivo: arquivo, destino: String(folder), dentro: false })
     }
 
     readonly property var vista: jan.modo === "grade" ? grade : lista

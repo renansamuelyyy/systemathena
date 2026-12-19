@@ -34,6 +34,7 @@
 #include <QSet>
 #include <QFileSystemWatcher>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QGuiApplication>
@@ -302,6 +303,22 @@ public:
     }
 
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
+
+    // programas baixados instalados pelo Arquivos (athena-programas): pasta deles, desinstalar, mostrar no Arquivos
+    Q_INVOKABLE QString pastaDoPrograma(const QString &id) const
+    {
+        if (!id.startsWith(QLatin1String("athena-programa-"))) return {};
+        const QString d = arquivoDoApp(id);
+        return d.isEmpty() ? QString() : KDesktopFile(d).desktopGroup().readEntry("X-Athena-Programa");
+    }
+    Q_INVOKABLE void desinstalarPrograma(const QString &id)
+    {
+        if (!pastaDoPrograma(id).isEmpty()) QProcess::startDetached(QStringLiteral("athena-programas"), {QStringLiteral("desinstalar"), id});
+    }
+    Q_INVOKABLE void mostrarNoArquivos(const QString &pasta)
+    {
+        if (!pasta.isEmpty()) QProcess::startDetached(QStringLiteral("athena-arquivos"), {pasta});
+    }
 
     bool classico() const { return m_classico; }
     bool lixeiraEstaCheia() const { return m_cheia; }

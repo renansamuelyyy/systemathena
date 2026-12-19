@@ -1047,6 +1047,71 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_uso3(){ # correções do uso real (desenho "Uso de verdade"): cada tipo abre, .zip por dentro, extrair, compactar, senha, programa baixado
+  destravar_teste
+  local A=/usr/local/share/athena-amostras D=~/Downloads n=9300 f m app k=0
+  mkdir -p "$D"; cp -r "$A"/. "$D"/
+  diz "ATHENA_U3 pacotes $(for c in bsdtar unar 7z okular kwrite libreoffice xdg-open; do command -v $c >/dev/null && printf '%s=ok ' $c || printf '%s=FALTA ' $c; done) portal=$(busctl --user list 2>/dev/null | grep -c 'portal.desktop.kde\|impl.portal.desktop.kde')"
+  # ── 1. cada tipo de arquivo: quem abre e se abre (o mesmo caminho do clique duplo na área de trabalho e no navegador) ──
+  for f in fotos.zip trabalho.rar backup.7z projeto.tar.gz contrato.pdf relatorio.docx notas.txt programa-linux.tar.bz2 Programa.AppImage; do
+    k=$((k+1)); m=$(xdg-mime query filetype "$D/$f"); app=$(xdg-mime query default "$m")
+    : > /tmp/win.log; kioclient exec "$D/$f" >/tmp/abrir.log 2>&1 & sleep 9
+    diz "ATHENA_U3 abrir $f mime=$m padrao=${app:-NENHUM} janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') erro=$(grep -av 'libEGL\|dri2\|ALSA\|qt\.' /tmp/abrir.log | head -c 200 | tr '\n' ' ')"
+    foto "$(printf '6%02d' $k)-abre-${f%%.*}" 2
+    pkill -f athena-arquivos; pkill -f okular; pkill -f kwrite; pkill -f soffice; sleep 2
+  done
+  # ── 2. dentro do Arquivos, com o mouse: cada cenário numa pasta própria (o item fica sempre na 1ª posição: 763, 270) ──
+  local x=763 y=270
+  cenario(){ rm -rf ~/T; mkdir -p ~/T; for a in "$@"; do cp "$D/$a" ~/T/; done; pkill -f athena-arquivos; sleep 1; athena-arquivos ~/T >/dev/null 2>&1 & sleep 6; }
+  cenario fotos.zip
+  move $n $x $y 1; foto 620-zip-antes 1
+  diz "ATHENA_DUPLO $((n+1)) $x $y"; sleep 7; foto 621-zip-por-dentro 2
+  toque $((n+2)) 1394 247 6; foto 622-zip-extrair-tudo 2
+  diz "ATHENA_U3 extraido $(ls ~/T | tr '\n' ',')"
+  tecla $((n+3)) alt-left 4; foto 623-zip-de-volta 2
+  cenario trabalho.rar
+  diz "ATHENA_DIREITO $((n+4)) $x $y"; sleep 2; foto 624-rar-menu 1
+  toque $((n+5)) $((x+60)) $((y+55)) 7; foto 625-rar-extraido 2
+  diz "ATHENA_U3 rar_extraido $(ls -R ~/T | tr '\n' ',' | cut -c1-200)"
+  cenario contrato.pdf foto.jpg relatorio.docx
+  toque $((n+6)) $x $y 1; tecla $((n+7)) ctrl-a 1
+  diz "ATHENA_DIREITO $((n+8)) $x $y"; sleep 2; foto 626-varios-menu 1
+  toque $((n+9)) $((x+60)) $((y+2+6+175)) 3; foto 627-compactar-folha 2
+  tecla $((n+10)) ret 6; foto 628-compactado 2
+  diz "ATHENA_U3 compactado $(ls ~/T | tr '\n' ',') conteudo=$(bsdtar -tf ~/T/*.zip 2>&1 | tr '\n' ',')"
+  cenario segredo.zip
+  diz "ATHENA_DUPLO $((n+11)) $x $y"; sleep 5; foto 629-senha 2
+  for c in e r r a d a; do tecla $((n+12+${#c}*0)) $c 0.2; n=$((n+1)); done; tecla $((n+13)) ret 5; foto 630-senha-errada 2
+  for c in a t h e n a 1 2 3; do tecla $((n+14)) $c 0.2; n=$((n+1)); done; tecla $((n+15)) ret 7; foto 631-senha-certa 2
+  cenario programa-linux.tar.bz2
+  diz "ATHENA_DUPLO $((n+16)) $x $y"; sleep 9; foto 632-programa-pergunta 2
+  tecla $((n+17)) ret 1; sleep 1.5; foto 633-programa-instalando 1; sleep 8; foto 634-programa-pronto 2
+  diz "ATHENA_U3 instalado $(ls ~/Programas 2>&1 | tr '\n' ',') desktop=$(ls ~/.local/share/applications/athena-programa-* 2>&1 | tr '\n' ',')"
+  tecla $((n+18)) esc 1; pkill -f athena-arquivos
+  # o programa instalado abre pelo menu (como app normal) e continua vivo depois de fechar o Terminal
+  kbuildsycoca6 >/dev/null 2>&1; : > /tmp/win.log
+  gtk-launch athena-programa-programa >/dev/null 2>&1 || kioclient exec ~/.local/share/applications/athena-programa-programa.desktop >/dev/null 2>&1 & sleep 6
+  diz "ATHENA_U3 programa_pelo_menu janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',')"
+  foto 635-programa-rodando 2; pkill -x konsole
+  # AppImage pela folha: "Só abrir desta vez" não precisa do Terminal
+  athena-programas info "$D/Programa.AppImage" | tr '\n' ' ' | sed 's/^/ATHENA_U3 appimage_info /' > /dev/ttyS0; echo > /dev/ttyS0
+  # desinstalar (o mesmo que o botão direito no menu de apps faz)
+  athena-programas desinstalar athena-programa-programa >/dev/null; diz "ATHENA_U3 desinstalado programas=$(ls ~/Programas 2>&1 | tr '\n' ',') desktop=$(ls ~/.local/share/applications/athena-programa-* 2>/dev/null | wc -l)"
+  # ── 3. menu de apps: o que aparece agora ──
+  kbuildsycoca6 >/dev/null 2>&1
+  for f in /usr/local/share/applications/*.desktop /usr/share/applications/*.desktop; do
+    b=$(basename "$f"); [ "${f#/usr/share}" != "$f" ] && [ -f "/usr/local/share/applications/$b" ] && continue
+    grep -qE '^(NoDisplay|Hidden)=true' "$f" && continue; grep -q '^Type=Application' "$f" || continue
+    printf '%s ' "$(grep -m1 '^Name\[pt_BR\]=' "$f" | cut -d= -f2- || grep -m1 '^Name=' "$f" | cut -d= -f2-)"
+  done | sed 's/^/ATHENA_U3 menu /' > /dev/ttyS0; echo > /dev/ttyS0
+  # ── 4. Loja: a página de um app do Flathub abre (antes: "não encontrado em nenhum repositório") ──
+  plasma-discover appstream://org.mozilla.firefox > /tmp/loja.log 2>&1 & local lp=$!; sleep 35
+  foto 640-loja-firefox 2
+  diz "ATHENA_U3 loja $(grep -aiE 'encontrado|not found|error' /tmp/loja.log | head -3 | tr '\n' '|' | cut -c1-300) appstream=$(ls /var/lib/flatpak/appstream/flathub/x86_64/active/ 2>&1 | head -3 | tr '\n' ',')"
+  kill $lp 2>/dev/null
+  # ── 5. impressão: "Salvar como PDF" ──
+  diz "ATHENA_U3 impressoras $(lpstat -v 2>&1 | tr '\n' ' ')"
+}
 teste_uso2(){ # revisão de uso real, 2ª rodada: Loja instalando de verdade, Abrir com, impressora, bluetooth, pendrive, copiar/colar, memória
   destravar_teste
   diz "ATHENA_USO2 grupos $(id -nG) polkit_admin $(grep -rh 'AdminIdentities\|addAdminRule' -A2 /etc/polkit-1 /usr/share/polkit-1/rules.d 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
@@ -1172,8 +1237,9 @@ if [ -s /etc/athena-foco ]; then
   grep -qs teclas /etc/athena-foco && teste_teclas
   grep -qs instalador /etc/athena-foco && teste_instalador
   grep -qs telas /etc/athena-foco && teste_telas
-  grep -qs 'uso\b' /etc/athena-foco && teste_uso
+  grep -qsx 'uso' /etc/athena-foco && teste_uso
   grep -qs uso2 /etc/athena-foco && teste_uso2
+  grep -qs uso3 /etc/athena-foco && teste_uso3
   diz "ATHENA_FIM"; exit 0
 fi
 

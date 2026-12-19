@@ -144,6 +144,12 @@ public Q_SLOTS:
         for (const QString &u : uris) l.append(QUrl(u));
         m_s->pedir(l, selecionar);
     }
+    Q_SCRIPTABLE void AbrirEspecial(const QStringList &uris)
+    {
+        QList<QUrl> l;
+        for (const QString &u : uris) l.append(QUrl(u));
+        m_s->pedir(l, true, true);
+    }
 private:
     Sistema *m_s;
 };
@@ -167,6 +173,8 @@ int main(int argc, char *argv[])
     QCommandLineOption servico(QStringLiteral("servico"), QStringLiteral("Iniciado pelo sistema (FileManager1): sem janela até pedirem."));
     args.addOption(selecionar);
     args.addOption(servico);
+    QCommandLineOption especial(QStringLiteral("especial"), QStringLiteral("Arquivo compactado ou programa baixado: abre a pasta dele e já mostra o que fazer."));
+    args.addOption(especial);
     args.addPositionalArgument(QStringLiteral("enderecos"), QStringLiteral("Pastas ou arquivos para abrir."), QStringLiteral("[endereço…]"));
     args.process(app);
 
@@ -181,8 +189,9 @@ int main(int argc, char *argv[])
     if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.athena.Arquivos"))) {
         if (args.isSet(servico)) return 0;
         auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Arquivos"), QStringLiteral("/Arquivos"),
-                                                QStringLiteral("org.athena.Arquivos"), QStringLiteral("Abrir"));
-        m << uris << args.isSet(selecionar);
+                                                QStringLiteral("org.athena.Arquivos"), args.isSet(especial) ? QStringLiteral("AbrirEspecial") : QStringLiteral("Abrir"));
+        m << uris;
+        if (!args.isSet(especial)) m << args.isSet(selecionar);
         bus.call(m, QDBus::Block, 3000);
         return 0;
     }
@@ -205,7 +214,7 @@ int main(int argc, char *argv[])
     if (!args.isSet(servico)) {
         QList<QUrl> l;
         for (const QString &u : std::as_const(uris)) l.append(QUrl(u));
-        QTimer::singleShot(0, &sistema, [&sistema, l, sel = args.isSet(selecionar)] { sistema.pedir(l, sel); });
+        QTimer::singleShot(0, &sistema, [&sistema, l, sel = args.isSet(selecionar), esp = args.isSet(especial)] { sistema.pedir(l, sel, esp); });
     }
     return app.exec();
 }

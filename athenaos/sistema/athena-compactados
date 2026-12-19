@@ -1,0 +1,137 @@
+#!/bin/bash
+# Athena OS · arquivos compactados (.zip .rar .7z .tar.* .iso) e programas baixados, para o Arquivos.
+#   tipo <arquivo>                       → "TIPO compactado|programa|nada" e "NOME <nome bonito>"
+#   extrair <arquivo> <pasta-destino>    → "PCT n" ... "PASTA <caminho criado>"; "SENHA" (sai 3) se pedir senha
+#   compactar <saida> zip|7z <itens...>  → "PCT n" ... "PRONTO <saida>"
+# A senha (extrair/compactar), quando há, vem pela entrada padrão (nunca na linha de comando nem em registro).
+set -u
+LC_ALL=C.UTF-8; export LC_ALL
+
+ehcompactado(){
+  case "${1,,}" in
+    *.zip|*.rar|*.7z|*.tar|*.tar.gz|*.tgz|*.tar.bz2|*.tbz2|*.tbz|*.tar.xz|*.txz|*.tar.zst|*.tzst|*.iso|*.cab|*.gz|*.bz2|*.xz) return 0;;
+  esac
+  return 1
+}
+
+# nome bonito para um programa: "firefox-133.0.tar.bz2" → "Firefox"; "Obsidian-1.5.3.AppImage" → "Obsidian"
+bonito(){
+  local n=$1
+  n=${n%.AppImage}; n=${n%.appimage}; n=${n%.deb}
+  n=$(sed -E 's/\.(tar\.(gz|bz2|xz|zst)|tgz|tbz2?|txz|zip|7z|rar)$//I' <<<"$n")
+  n=$(sed -E 's/[-_ ]?(v?[0-9]+([._][0-9a-z]+)*)([-_.](x86[-_]64|amd64|linux(64)?|x64|setup|release|stable))*$//I; s/[-_.](x86[-_]64|amd64|linux(64)?|x64)$//I' <<<"$n")
+  n=${n//[_-]/ }
+  [ -n "$n" ] || n=$1
+  echo "${n^}"
+}
+
+listar(){ # lista os caminhos de dentro (um por linha)
+  case "${1,,}" in
+    *.rar) lsar "$1" 2>/dev/null | tail -n +2 ;;
+    *) bsdtar -tf "$1" 2>/dev/null ;;
+  esac
+}
+
+tipo(){
+  local f=$1 b; b=$(basename "$f")
+  case "${b,,}" in
+    *.appimage) echo "TIPO programa"; echo "NOME $(bonito "$b")"; echo "FORMA appimage"; return;;
+    *.deb) echo "TIPO programa"; echo "NOME $(bonito "$b")"; echo "FORMA deb"; return;;
+  esac
+  if ehcompactado "$b"; then
+    # programa baixado: uma pasta só no topo, com um executável de mesmo nome dentro (firefox/firefox) ou um .desktop
+    local topo; topo=$(listar "$f" | sed 's#^\./##' | cut -d/ -f1 | grep -v '^$' | sort -u)
+    if [ "$(wc -l <<<"$topo")" = 1 ] && [ -n "$topo" ]; then
+      local exe; exe=$(bsdtar -tvf "$f" 2>/dev/null | awk -v t="$topo" '$1 ~ /^-..x/ {p=$NF; sub("^\\./","",p); n=split(p,a,"/"); if (n==2 && tolower(a[2])==tolower(t)) print p}' | head -1)
+      local desk; desk=$(listar "$f" | grep -m1 -E "^(\./)?$topo/[^/]+\.desktop$")
+      if [ -n "$exe" ] || [ -n "$desk" ]; then
+        echo "TIPO programa"; echo "NOME $(bonito "$topo")"; echo "FORMA tar"; return
+      fi
+    fi
+    echo "TIPO compactado"; echo "NOME ${b}"; return
+  fi
+  # executável solto (ELF ou script com permissão de executar)
+  if [ -x "$f" ] && [ -f "$f" ]; then
+    echo "TIPO programa"; echo "NOME $(bonito "$b")"; echo "FORMA executavel"; return
+  fi
+  echo "TIPO nada"
+}
+
+# nome livre ao lado: "fotos", "fotos (2)", ...
+livre(){ local base=$1 n=2 c=$1; while [ -e "$c" ]; do c="$base ($n)"; n=$((n+1)); done; echo "$c"; }
+
+extrair(){
+  local f=$1 destino=$2 dentro=${3:-} senha="" total feitos=0 linha tmp nome base
+  [ -t 0 ] || IFS= read -r senha || true
+  mkdir -p "$destino"
+  tmp=$(mktemp -d "$destino/.extraindo-XXXXXX") || { echo "ERRO Sem permissão para criar a pasta aqui."; exit 1; }
+  trap "rm -rf '$tmp'" EXIT
+  total=$(listar "$f" | wc -l); [ "$total" -gt 0 ] || total=1
+  local saida=0 log; log=$(mktemp)
+  progresso(){ while read -r linha; do printf '%s\n' "$linha" >> "$log"; feitos=$((feitos+1)); [ $feitos -le $total ] && echo "PCT $(( feitos * 100 / total ))"; done; }
+  case "${f,,}" in
+    *.rar)
+      if [ -n "$senha" ]; then unar -f -D -o "$tmp" -p "$senha" "$f" 2>&1 | progresso; else unar -f -D -o "$tmp" "$f" </dev/null 2>&1 | progresso; fi
+      saida=${PIPESTATUS[0]} ;;
+    *.tar.gz|*.tar.bz2|*.tar.xz|*.tar.zst|*.tgz|*.tbz|*.tbz2|*.txz|*.tzst|*.zip|*.7z|*.tar|*.iso|*.cab)
+      if [ -n "$senha" ]; then bsdtar -xvf "$f" -C "$tmp" --passphrase "$senha" 2>&1 | progresso; else bsdtar -xvf "$f" -C "$tmp" </dev/null 2>&1 | progresso; fi
+      saida=${PIPESTATUS[0]}
+      # o bsdtar não abre alguns .7z (cabeçalhos com senha, filtros novos): o 7z tenta
+      if [ "$saida" != 0 ] && command -v 7z >/dev/null; then
+        find "$tmp" -mindepth 1 -delete 2>/dev/null
+        if [ -n "$senha" ]; then printf '%s\n' "$senha" | 7z x -y -bd -o"$tmp" "$f" >>"$log" 2>&1; else 7z x -y -bd -o"$tmp" -p "$f" </dev/null >>"$log" 2>&1; fi
+        saida=$?
+      fi ;;
+    *.gz|*.bz2|*.xz)        # um arquivo só, comprimido (não é tar)
+      nome=$(basename "$f"); nome=${nome%.*}
+      case "${f,,}" in *.gz) gzip -dc "$f";; *.bz2) bzip2 -dc "$f";; *.xz) xz -dc "$f";; esac > "$tmp/$nome" 2>>"$log" || saida=1 ;;
+  esac
+  if [ "$saida" != 0 ] && grep -qiE 'passphrase|encrypt|password|senha|wrong password' "$log"; then
+    rm -f "$log"
+    [ -n "$senha" ] && { echo "SENHA_ERRADA"; exit 3; }
+    echo "SENHA"; exit 3
+  fi
+  rm -f "$log"
+  if [ "$saida" != 0 ] || [ -z "$(ls -A "$tmp")" ]; then
+    echo "ERRO Não deu para extrair: o arquivo pode estar incompleto ou corrompido."; exit 1
+  fi
+  # "ver por dentro": o conteúdo vai direto para a pasta pedida (o Arquivos mostra ela como se fosse o .zip)
+  if [ "$dentro" = dentro ]; then
+    find "$destino" -mindepth 1 -maxdepth 1 ! -name "$(basename "$tmp")" -exec rm -rf {} + 2>/dev/null
+    find "$tmp" -mindepth 1 -maxdepth 1 -exec mv -t "$destino" {} +
+    echo "PCT 100"; echo "PASTA $destino"; return
+  fi
+  # uma pasta só no topo: ela vira a pasta (sem "fotos/fotos"); vários itens: entram numa pasta com o nome do arquivo
+  local itens; itens=$(ls -A "$tmp")
+  base=$(basename "$f"); base=$(sed -E 's/\.(tar\.(gz|bz2|xz|zst)|tgz|tbz2?|txz|tzst|zip|rar|7z|tar|iso|cab|gz|bz2|xz)$//I' <<<"$base")
+  local final
+  if [ "$(wc -l <<<"$itens")" = 1 ] && [ -d "$tmp/$itens" ]; then
+    final=$(livre "$destino/$itens"); mv "$tmp/$itens" "$final"
+  elif [ "$(wc -l <<<"$itens")" = 1 ]; then
+    final=$(livre "$destino/$itens"); mv "$tmp/$itens" "$final"
+  else
+    final=$(livre "$destino/$base"); mv "$tmp" "$final"; trap - EXIT
+  fi
+  echo "PCT 100"; echo "PASTA $final"
+}
+
+compactar(){
+  local saida=$1 forma=$2; shift 2
+  local senha=""; [ -t 0 ] || IFS= read -r senha || true
+  local dir; dir=$(dirname "$1")
+  local rel=(); for i in "$@"; do rel+=("$(basename "$i")"); done
+  saida=$(livre "$saida")
+  local args=(a -y -bsp1 -bso0)
+  [ "$forma" = 7z ] && args+=(-t7z -mx=7) || args+=(-tzip -mx=6)
+  if [ -n "$senha" ]; then args+=("-p$senha"); [ "$forma" = 7z ] && args+=(-mhe=on); [ "$forma" = zip ] && args+=(-mem=AES256); fi
+  ( cd "$dir" && 7z "${args[@]}" "$saida" -- "${rel[@]}" ) 2>&1 | tr '\r\b' '\n\n' | grep --line-buffered -oE '^ *[0-9]+%' | while read -r p; do echo "PCT ${p%\%}"; done
+  [ "${PIPESTATUS[0]}" = 0 ] && [ -s "$saida" ] || { rm -f "$saida"; echo "ERRO Não deu para compactar aqui."; exit 1; }
+  echo "PCT 100"; echo "PRONTO $saida"
+}
+
+case "${1:-}" in
+  tipo) tipo "$2" ;;
+  extrair) extrair "$2" "$3" "${4:-}" ;;
+  compactar) shift; compactar "$@" ;;
+  *) echo "uso: athena-compactados tipo|extrair|compactar ..." >&2; exit 2 ;;
+esac

@@ -1,0 +1,139 @@
+#!/bin/bash
+# Athena OS · programas baixados fora da Loja (.tar.*, .AppImage, .deb, executável solto).
+#   info <arquivo>          → NOME, FORMA, TAMANHO (bytes, instalado), ICONE (png tirado de dentro, se houver)
+#   instalar <arquivo>      → "PASSO n" (1 extrair, 2 copiar, 3 ícone, 4 tipos de arquivo), "PCT n", "PRONTO <id do app>"
+#   abrir <arquivo>         → roda só desta vez, solto do Arquivos (fechar o Arquivos ou o Terminal não fecha ele)
+#   desinstalar <id>        → tira a pasta em ~/Programas e o ícone do menu
+# Fica em ~/Programas/<Nome>/ e o ícone em ~/.local/share/applications/athena-programa-<id>.desktop
+set -u
+export LC_ALL=C.UTF-8
+PROG="$HOME/Programas"; APPS="$HOME/.local/share/applications"; CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/athena/programas"
+C=/usr/bin/athena-compactados; [ -x "$C" ] || C="$(dirname "$0")/athena-compactados"
+
+campo(){ "$C" tipo "$1" | sed -n "s/^$2 //p"; }
+slug(){ tr '[:upper:]' '[:lower:]' <<<"$1" | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g'; }
+
+# o melhor ícone de uma pasta de programa: o maior .png com o nome do programa ou "icon"/"default" no nome
+icone_de(){ # pasta nome
+  local d=$1 n; n=$(slug "$2")
+  find "$d" -maxdepth 6 -type f \( -iname '*.png' -o -iname '*.svg' \) 2>/dev/null | while read -r p; do
+    local b; b=$(basename "$p" | tr '[:upper:]' '[:lower:]'); local pts=0
+    case "$b" in *"$n"*) pts=$((pts+40));; esac
+    case "$b" in *icon*|*default*|*logo*|*app*) pts=$((pts+20));; esac
+    case "$p" in *icons*|*hicolor*) pts=$((pts+10));; esac
+    case "$b" in *.svg) pts=$((pts+5)); echo "$((pts+1000)) $p"; continue;; esac
+    local w; w=$(file -b "$p" | grep -oE '[0-9]+ x [0-9]+' | head -1 | cut -d' ' -f1); [ -n "$w" ] || w=0
+    [ "$w" -ge 48 ] || continue
+    echo "$((pts*1000 + (w>512?512:w))) $p"
+  done | sort -rn | head -1 | cut -d' ' -f2-
+}
+# o executável principal de uma pasta de programa
+exe_de(){ # pasta nome
+  local d=$1 n; n=$(slug "$2")
+  for c in "$d/$n" "$d/$(basename "$d")" "$d/$n-bin" "$d/AppRun" "$d/bin/$n" "$d/$(tr '[:upper:]' '[:lower:]' <<<"$(basename "$d")")"; do
+    [ -f "$c" ] && [ -x "$c" ] && { echo "$c"; return; }
+  done
+  # um .desktop de dentro diz qual é
+  local dk; dk=$(find "$d" -maxdepth 2 -name '*.desktop' | head -1)
+  if [ -n "$dk" ]; then local e; e=$(sed -n 's/^Exec=//p' "$dk" | head -1 | awk '{print $1}'); e=${e#./}; [ -x "$d/$e" ] && { echo "$d/$e"; return; }; fi
+  find "$d" -maxdepth 2 -type f -perm -u+x -exec file {} + 2>/dev/null | grep -E 'ELF|script' | grep -v '\.so' | head -1 | cut -d: -f1
+}
+
+desktop(){ # id nome exec icone pasta
+  mkdir -p "$APPS"
+  cat > "$APPS/athena-programa-$1.desktop" <<X
+[Desktop Entry]
+Type=Application
+Name=$2
+Exec="$3" %U
+Icon=${4:-application-x-executable}
+Terminal=false
+StartupWMClass=$1
+Categories=Utility;
+X-Athena-Programa=$5
+X
+  update-desktop-database "$APPS" >/dev/null 2>&1 || true
+}
+
+info(){
+  local f=$1 nome forma tam=0 ic=""
+  nome=$(campo "$f" NOME); forma=$(campo "$f" FORMA)
+  case "$forma" in
+    tar) tam=$(bsdtar -tvf "$f" 2>/dev/null | awk '{s+=$5} END{print s+0}')
+         # ícone: tira só os .png do pacote, rápido
+         local t; t=$(mktemp -d); bsdtar -xf "$f" -C "$t" --include='*.png' --include='*.svg' 2>/dev/null; ic=$(icone_de "$t" "$nome")
+         [ -n "$ic" ] && { mkdir -p "$CACHE"; cp "$ic" "$CACHE/info-$(slug "$nome").${ic##*.}"; ic="$CACHE/info-$(slug "$nome").${ic##*.}"; }; rm -rf "$t" ;;
+    appimage|executavel) tam=$(stat -c %s "$f") ;;
+    deb) tam=$(( $(dpkg-deb -f "$f" Installed-Size 2>/dev/null || echo 0) * 1024 )); local n; n=$(dpkg-deb -f "$f" Package 2>/dev/null); [ -n "$n" ] && nome="${n^}" ;;
+  esac
+  echo "NOME $nome"; echo "FORMA $forma"; echo "TAMANHO $tam"; [ -n "$ic" ] && echo "ICONE $ic"
+  # o mesmo app na Loja (Flathub), para oferecer a versão que se atualiza sozinha
+  local loja; loja=$(timeout 6 flatpak search --columns=application,name "$nome" 2>/dev/null | awk -F'\t' -v n="$nome" 'tolower($2)==tolower(n){print $1; exit}')
+  [ -n "$loja" ] && echo "LOJA $loja"
+  true
+}
+
+instalar(){
+  local f=$1 nome forma id destino
+  nome=$(campo "$f" NOME); forma=$(campo "$f" FORMA); id=$(slug "$nome"); [ -n "$id" ] || id=programa
+  mkdir -p "$PROG"
+  case "$forma" in
+    tar)
+      echo "PASSO 1"; local t; t=$(mktemp -d "$PROG/.instalando-XXXXXX"); trap "rm -rf '$t'" EXIT
+      local total feitos=0; total=$(bsdtar -tf "$f" | wc -l); [ "$total" -gt 0 ] || total=1
+      bsdtar -xvf "$f" -C "$t" 2>&1 | while read -r _; do feitos=$((feitos+1)); [ $((feitos % 25)) = 0 ] && echo "PCT $(( feitos * 50 / total ))"; done
+      echo "PASSO 2"; destino="$PROG/$nome"; rm -rf "$destino"
+      mv "$t/$(ls -A "$t" | head -1)" "$destino"; rm -rf "$t"; trap - EXIT; echo "PCT 75"
+      echo "PASSO 3"; local e ic; e=$(exe_de "$destino" "$nome"); ic=$(icone_de "$destino" "$nome")
+      [ -n "$e" ] || { echo "ERRO Não achei o programa dentro do arquivo."; rm -rf "$destino"; exit 1; }
+      desktop "$id" "$nome" "$e" "$ic" "$destino" ;;
+    appimage)
+      echo "PASSO 2"; destino="$PROG/$nome"; mkdir -p "$destino"; cp "$f" "$destino/$nome.AppImage"; chmod +x "$destino/$nome.AppImage"; echo "PCT 60"
+      echo "PASSO 3"; local ic=""
+      ( cd "$destino" && "./$nome.AppImage" --appimage-extract '*.png' >/dev/null 2>&1; "./$nome.AppImage" --appimage-extract '*.svg' >/dev/null 2>&1; "./$nome.AppImage" --appimage-extract '*.desktop' >/dev/null 2>&1 ) || true
+      [ -d "$destino/squashfs-root" ] && { ic=$(icone_de "$destino/squashfs-root" "$nome"); [ -n "$ic" ] && cp "$ic" "$destino/icone.${ic##*.}" && ic="$destino/icone.${ic##*.}"; rm -rf "$destino/squashfs-root"; }
+      desktop "$id" "$nome" "$destino/$nome.AppImage" "$ic" "$destino" ;;
+    executavel)
+      echo "PASSO 2"; destino="$PROG/$nome"; mkdir -p "$destino"; cp "$f" "$destino/"; chmod +x "$destino/$(basename "$f")"
+      echo "PASSO 3"; desktop "$id" "$nome" "$destino/$(basename "$f")" "" "$destino" ;;
+    deb)
+      echo "PASSO 2"; echo "PCT 20"
+      # o apt instala com as dependências; a senha é pedida pela janela do sistema (polkit)
+      pkexec /usr/bin/apt-get install -y -q "$(readlink -f "$f")" 2>&1 | while read -r l; do case "$l" in *Unpacking*|*Desempacotando*) echo "PCT 60";; *Setting\ up*|*Configurando*) echo "PCT 85";; esac; done
+      [ "${PIPESTATUS[0]}" = 0 ] || { echo "ERRO A instalação não terminou (senha recusada ou pacote incompatível)."; exit 1; }
+      local pk; pk=$(dpkg-deb -f "$f" Package); id=$(dpkg -L "$pk" 2>/dev/null | grep -m1 '^/usr/share/applications/.*\.desktop$' | xargs -r basename | sed 's/\.desktop$//')
+      echo "PASSO 3"; echo "PASSO 4"; echo "PCT 100"; echo "PRONTO ${id:-$pk}"; return ;;
+    *) echo "ERRO Isto não é um programa que dê para instalar."; exit 1 ;;
+  esac
+  echo "PASSO 4"; update-mime-database "$HOME/.local/share/mime" >/dev/null 2>&1 || true
+  echo "PCT 100"; echo "PRONTO athena-programa-$id"
+}
+
+abrir(){
+  local f=$1 forma nome e; forma=$(campo "$f" FORMA); nome=$(campo "$f" NOME)
+  case "$forma" in
+    tar) local d="$CACHE/$(slug "$nome")"; rm -rf "$d"; mkdir -p "$d"; bsdtar -xf "$f" -C "$d"; e=$(exe_de "$d/$(ls -A "$d" | head -1)" "$nome") ;;
+    appimage|executavel) chmod +x "$f" 2>/dev/null; e=$f ;;
+    *) echo "ERRO Este tipo precisa ser instalado."; exit 1 ;;
+  esac
+  [ -n "$e" ] || { echo "ERRO Não achei o programa dentro do arquivo."; exit 1; }
+  setsid -f "$e" >/dev/null 2>&1 < /dev/null
+  echo "PRONTO"
+}
+
+desinstalar(){
+  local id=${1%.desktop} d; d="$APPS/$id.desktop"
+  [ -f "$d" ] || { echo "ERRO Não achei esse programa."; exit 1; }
+  local p; p=$(sed -n 's/^X-Athena-Programa=//p' "$d")
+  case "$p" in "$PROG"/?*) rm -rf "$p" ;; esac
+  rm -f "$d"; update-desktop-database "$APPS" >/dev/null 2>&1 || true
+  echo "PRONTO"
+}
+
+case "${1:-}" in
+  info) info "$2" ;;
+  instalar) instalar "$2" ;;
+  abrir) abrir "$2" ;;
+  desinstalar) desinstalar "$2" ;;
+  *) echo "uso: athena-programas info|instalar|abrir|desinstalar ..." >&2; exit 2 ;;
+esac

@@ -113,7 +113,7 @@ PlasmoidItem {
     Loader {
         id: carregaApps
         active: false
-        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc; onAbriu: (id) => raiz.pedirMotion(id) } }
+        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc; onAbriu: (id) => raiz.pedirMotion(id); onFixar: (id) => tarefas.requestAddLauncher("applications:" + id + ".desktop") } }
         onLoaded: item.alternar()
     }
 
