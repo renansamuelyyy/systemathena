@@ -311,6 +311,18 @@ public:
         const QString d = arquivoDoApp(id);
         return d.isEmpty() ? QString() : KDesktopFile(d).desktopGroup().readEntry("X-Athena-Programa");
     }
+    Q_INVOKABLE bool programaNovo(const QString &id) const
+    {
+        if (pastaDoPrograma(id).isEmpty()) return false;
+        return !KDesktopFile(arquivoDoApp(id)).desktopGroup().readEntry("X-Athena-Aberto", false);
+    }
+    Q_INVOKABLE void marcarAberto(const QString &id)
+    {
+        if (pastaDoPrograma(id).isEmpty()) return;
+        KDesktopFile f(arquivoDoApp(id));
+        f.desktopGroup().writeEntry("X-Athena-Aberto", true);
+        f.sync();
+    }
     Q_INVOKABLE void desinstalarPrograma(const QString &id)
     {
         if (!pastaDoPrograma(id).isEmpty()) QProcess::startDetached(QStringLiteral("athena-programas"), {QStringLiteral("desinstalar"), id});

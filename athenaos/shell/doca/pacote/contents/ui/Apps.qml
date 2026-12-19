@@ -136,8 +136,10 @@ Window {
     function alternar() { aberto ? fechar() : abrir() }
     signal abriu(string id)
     signal fixar(string id)
+    property int versaoNovos: 0
     function iniciar(a) {
         if (!a) return
+        if (Plasmoid.programaNovo(a.id)) { Plasmoid.marcarAberto(a.id); versaoNovos++ }
         const ok = a.modelo.trigger(a.linha, "", null)
         console.log("athena-apps: abrir", a.id, ok ? "ok" : "falhou")
         if (ok) abriu(a.id)
@@ -311,6 +313,13 @@ Window {
                                     text: modelData.nome
                                     color: "white"
                                     font.family: "Inter"; font.pixelSize: 13; font.weight: 500
+                                    // ponto azul: programa baixado recém-instalado, ainda não aberto (desenho "Uso de verdade", prancha 7)
+                                    Rectangle {
+                                        visible: menuApps.versaoNovos >= 0 && Plasmoid.programaNovo(modelData.id)
+                                        width: 7; height: 7; radius: 4; color: "#0A84FF"
+                                        x: (parent.width - parent.contentWidth) / 2 - 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                    }
                                 }
                             }
                         }

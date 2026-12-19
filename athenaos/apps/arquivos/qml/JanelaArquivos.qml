@@ -35,6 +35,7 @@ Window {
     property var minhas: ({})              // tarefas que esta janela começou → { arquivo, destino, dentro }
     property string analisando: ""
     property url selecionarDepois
+    property var novos: ({})               // o que esta janela extraiu ou criou agora: ganha o selo "Novo"
     readonly property var dentroAtual: {
         const k = String(pasta.url)
         for (const d in dentroDe) if (k === d || k.startsWith(d + "/")) return { pasta: d, arquivo: dentroDe[d] }
@@ -78,6 +79,7 @@ Window {
             if (tipo === "dentro") { const d = jan.dentroDe; d[info.destino] = info.arquivo; jan.dentroDe = d; jan.ir(info.destino) }
             else if (resultado) {
                 const u = "file://" + resultado.split("/").map(encodeURIComponent).join("/")
+                const nv = jan.novos; nv[u] = true; jan.novos = nv
                 if (jan.pastaDe(u) === String(pasta.url)) { jan.selecionarDepois = u; pasta.recarregar() }
             }
         }
@@ -613,6 +615,7 @@ Window {
                     focus: jan.modo === "grade"
                     model: jan.modo === "grade" ? pasta : null
                     pasta: pasta
+                    novos: jan.novos
                     onAbrirItem: (i) => jan.abrirIndice(i)
                     onMenuItem: (i, x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoItem(i, p.x, p.y) }
                     onMenuVazio: (x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoVazio(p.x, p.y) }

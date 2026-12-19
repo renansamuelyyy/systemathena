@@ -20,6 +20,7 @@ Item {
 
     property bool editando: false
     property bool alvoDeSoltura: false
+    property bool novo: false        // acabou de ser extraído ou criado (desenho "Uso de verdade", prancha 3)
 
     function tocarMotion() { motion.tocar() }
 
@@ -50,6 +51,15 @@ Item {
             mipmap: true
         }
         PastaMotion { id: motion; anchors.fill: icone; alvo: icone }
+        // selo "Novo": verde, 16 px de altura, cantos 8, texto 10/600 branco, no canto de cima à direita do ícone
+        Rectangle {
+            visible: c.novo
+            z: 5
+            anchors { right: parent.right; rightMargin: -10; top: parent.top; topMargin: -2 }
+            height: 16; width: seloNovo.implicitWidth + 12; radius: 8
+            color: "#34C759"
+            Texto { id: seloNovo; anchors.centerIn: parent; text: "Novo"; tamanho: 10; peso: 600; cor: "#FFFFFF" }
+        }
 
         // foto: 76 × 56, cantos 6, borda branca de 3 px e sombra 0 2px 6px rgba(0,0,0,.25)
         Item {

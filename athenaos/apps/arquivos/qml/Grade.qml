@@ -7,6 +7,7 @@ GridView {
     id: g
     property var pasta
     property int editando: -1
+    property var novos: ({})
     signal abrirItem(int i)
     signal menuItem(int i, real x, real y)
     signal menuVazio(real x, real y)
@@ -58,6 +59,7 @@ GridView {
             etiquetas: d.model.etiquetas || []
             editando: g.editando === d.index
             alvoDeSoltura: alvo.containsDrag
+            novo: !!g.novos[String(d.model.url)]
 
             // o arrasto leva o desenho do ícone
             Item { id: fantasma; width: 1; height: 1 }

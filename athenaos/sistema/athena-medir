@@ -1047,6 +1047,35 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_uso4(){ # o que faltou: botão direito no menu de apps, ponto azul, "Só abrir desta vez", "Abrir na Loja", selo "Novo"
+  destravar_teste
+  local A=/usr/local/share/athena-amostras n=9500 x=763 y=270
+  cenario(){ rm -rf ~/T; mkdir -p ~/T; for a in "$@"; do cp "$A/$a" ~/T/; done; pkill -f athena-arquivos; sleep 1; athena-arquivos ~/T >/dev/null 2>&1 & sleep 6; }
+  # selo "Novo" depois de extrair (botão direito → Extrair aqui)
+  cenario fotos.zip
+  diz "ATHENA_DIREITO $n $x $y"; sleep 2; toque $((n+1)) $((x+60)) $((y+55)) 7; foto 701-selo-novo 2
+  # "Só abrir desta vez": roda sem instalar e sem o Terminal
+  cenario programa-linux.tar.bz2
+  diz "ATHENA_DUPLO $((n+2)) $x $y"; sleep 12; foto 702-programa-folha 2
+  : > /tmp/win.log; toque $((n+3)) 812 666 6; foto 703-so-abrir 2
+  diz "ATHENA_U4 so_abrir janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') instalou=$(ls ~/Programas 2>/dev/null | wc -l)"
+  pkill -x konsole; sleep 1
+  # programa que também está na Loja: aparece o cartão "Abrir na Loja"
+  cenario firefox-133.0.tar.bz2
+  diz "ATHENA_DUPLO $((n+4)) $x $y"; sleep 20; foto 704-programa-com-loja 2
+  diz "ATHENA_U4 loja_busca $(athena-programas loja Firefox 2>&1 | tr '\n' ' ')"
+  : > /tmp/win.log; toque $((n+5)) 1126 655 25; foto 705-abrir-na-loja 2
+  diz "ATHENA_U4 abrir_na_loja janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',')"
+  pkill -f plasma-discover; pkill -f athena-arquivos; sleep 2
+  # instala um programa e vê no menu de apps: ponto azul, botão direito, Desinstalar
+  athena-programas instalar "$A/programa-linux.tar.bz2" >/dev/null 2>&1; kbuildsycoca6 >/dev/null 2>&1; sleep 3
+  toque $((n+6)) 24 15 3; foto 706-menu-ponto-azul 2
+  for c in p r o g; do tecla $((n+7)) $c 0.4; n=$((n+1)); done; sleep 2; foto 707-menu-busca 2
+  diz "ATHENA_DIREITO $((n+8)) 510 348"; sleep 2; foto 708-menu-botao-direito 2
+  toque $((n+9)) 570 459 4; foto 709-menu-desinstalado 2
+  diz "ATHENA_U4 desinstalou programas=$(ls ~/Programas 2>/dev/null | tr '\n' ',') desktop=$(ls ~/.local/share/applications/athena-programa-* 2>/dev/null | wc -l)"
+  tecla $((n+10)) esc 2
+}
 teste_uso3(){ # correções do uso real (desenho "Uso de verdade"): cada tipo abre, .zip por dentro, extrair, compactar, senha, programa baixado
   destravar_teste
   local A=/usr/local/share/athena-amostras D=~/Downloads n=9300 f m app k=0
@@ -1242,6 +1271,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qsx 'uso' /etc/athena-foco && teste_uso
   grep -qs uso2 /etc/athena-foco && teste_uso2
   grep -qs uso3 /etc/athena-foco && teste_uso3
+  grep -qs uso4 /etc/athena-foco && teste_uso4
   diz "ATHENA_FIM"; exit 0
 fi
 
