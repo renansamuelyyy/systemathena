@@ -1047,6 +1047,24 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_ram(){ # para onde vai a RAM com a Athena parada: total, por processo (PSS), serviços, zram
+  destravar_teste
+  sleep 120   # deixa assentar
+  diz "ATHENA_RAM free $(free -m | tr -s ' ' | tr '\n' ';')"
+  diz "ATHENA_RAM meminfo $(grep -E 'MemTotal|MemAvailable|Shmem:|Buffers|^Cached|SReclaimable|SUnreclaim|KernelStack|PageTables|AnonPages' /proc/meminfo | tr -s ' ' | tr '\n' ';')"
+  # PSS de cada processo (memória de verdade, dividindo a compartilhada), somado por nome
+  for p in /proc/[0-9]*; do
+    k=$(awk '/^Pss:/{print $2}' $p/smaps_rollup 2>/dev/null); [ -n "$k" ] || continue
+    printf '%s %s\n' "$k" "$(tr '\0' ' ' < $p/cmdline | cut -c1-90)"
+  done | sort -rn | head -45 | while read -r k c; do diz "ATHENA_RAM proc $((k/1024))MB $c"; done
+  diz "ATHENA_RAM pss_total $(( $(cat /proc/[0-9]*/smaps_rollup 2>/dev/null | awk '/^Pss:/{s+=$2} END{print s}') / 1024 ))MB"
+  diz "ATHENA_RAM servicos_sistema $(systemctl list-units --type=service --state=running --no-legend | awk '{print $1}' | tr '\n' ' ')"
+  diz "ATHENA_RAM servicos_usuario $(systemctl --user list-units --type=service --state=running --no-legend | awk '{print $1}' | tr '\n' ' ')"
+  diz "ATHENA_RAM autostart $(ls /etc/xdg/autostart ~/.config/autostart 2>/dev/null | tr '\n' ' ')"
+  diz "ATHENA_RAM zram $(zramctl 2>&1 | tr -s ' ' | tr '\n' ';') swappiness=$(cat /proc/sys/vm/swappiness)"
+  diz "ATHENA_RAM tmpfs $(df -m -t tmpfs | tr -s ' ' | tr '\n' ';')"
+  diz "ATHENA_RAM baloo $(balooctl6 status 2>&1 | head -2 | tr '\n' ' ') akonadi=$(pgrep -c akonadi)"
+}
 teste_uso5(){ # Abrir na Loja (clique certo), botão direito num programa no menu de apps → Desinstalar; ids do LibreOffice
   destravar_teste
   local A=/usr/local/share/athena-amostras n=9600 x=763 y=270
@@ -1291,6 +1309,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs uso3 /etc/athena-foco && teste_uso3
   grep -qs uso4 /etc/athena-foco && teste_uso4
   grep -qs uso5 /etc/athena-foco && teste_uso5
+  grep -qs ram /etc/athena-foco && teste_ram
   diz "ATHENA_FIM"; exit 0
 fi
 
