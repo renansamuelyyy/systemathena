@@ -404,7 +404,7 @@ Window {
                         required property var modelData
                         width: colApp.width; height: 30; radius: 7
                         color: mi.containsMouse ? (modelData.perigo ? "#FF3B30" : "#3478F6") : "transparent"
-                        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: "Inter"; font.pixelSize: 13.5 }
+                        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: "Inter"; font.pixelSize: 14 }
                         MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { menuApp.visible = false; modelData.f() } }
                     }
                 }

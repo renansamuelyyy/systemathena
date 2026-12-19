@@ -100,7 +100,7 @@ Folha {
             Column {
                 anchors { left: qLoja.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 1
-                Text { text: "O " + f.nome + " também está na Loja"; font { family: Tema.fonte; pixelSize: 12.5; weight: 600 } color: Tema.tx }
+                Texto { text: "O " + f.nome + " também está na Loja"; tamanho: 12.5; peso: 600; cor: Tema.tx }
                 Texto { text: "Pela Loja ele se atualiza sozinho"; tamanho: 11.5; cor: Tema.tx2 }
             }
             BotaoFolha { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } texto: "Abrir na Loja"

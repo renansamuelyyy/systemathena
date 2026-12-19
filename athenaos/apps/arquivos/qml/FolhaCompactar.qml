@@ -48,7 +48,7 @@ Folha {
                         spacing: 8
                         Text { text: modelData.t; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
                         Rectangle { visible: modelData.selo !== ""; height: 18; width: selo.implicitWidth + 12; radius: 5; color: Qt.rgba(52 / 255, 199 / 255, 89 / 255, .16)
-                            Text { id: selo; anchors.centerIn: parent; text: modelData.selo; font { family: Tema.fonte; pixelSize: 10.5; weight: 600 } color: Tema.escuro ? "#30D158" : "#248A3D" } }
+                            Texto { id: selo; anchors.centerIn: parent; text: modelData.selo; tamanho: 10.5; peso: 600; cor: Tema.escuro ? "#30D158" : "#248A3D" } }
                     }
                     Texto { width: parent.width; text: modelData.s; tamanho: 12; cor: Tema.tx2; wrapMode: Text.WordWrap }
                 }
