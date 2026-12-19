@@ -1047,6 +1047,34 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_ram2(){ # de onde vem a RAM do plasmashell (widgets, papel de parede), do kwin e dos serviços do sistema
+  destravar_teste
+  sleep 90
+  pss(){ awk '/^Pss:/{p=$2} /^Pss_Anon:/{a=$2} END{printf "%dMB(anon %dMB)", p/1024, a/1024}' /proc/$(pgrep -xo "$1")/smaps_rollup 2>/dev/null; }
+  diz "ATHENA_RAM2 inicio plasmashell=$(pss plasmashell) disponivel=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)MB"
+  # kwin e serviços do sistema (só o root lê a memória deles)
+  echo athena | sudo -S true 2>/dev/null
+  sudo bash -c 'for p in /proc/[0-9]*; do k=$(awk "/^Pss:/{print \$2}" $p/smaps_rollup 2>/dev/null); [ -n "$k" ] && [ "$k" -gt 3000 ] && printf "%s %s\n" "$k" "$(tr "\0" " " < $p/cmdline | cut -c1-70)"; done' | sort -rn | head -30 | while read -r k c; do diz "ATHENA_RAM2 root $((k/1024))MB $c"; done
+  diz "ATHENA_RAM2 kded_modulos $(qdbus6 org.kde.kded6 /kded org.kde.kded6.loadedModules 2>&1 | tr '\n' ' ')"
+  diz "ATHENA_RAM2 applets $(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'var r=[]; panels().concat(desktops()).forEach(function(c){ c.widgets().forEach(function(w){ r.push(c.type+":"+w.type) }); r.push(c.type+" papel="+c.wallpaperPlugin) }); print(r.join(" "))' 2>&1)"
+  # as maiores regiões de memória do plasmashell
+  local P; P=$(pgrep -xo plasmashell)
+  awk '/^[0-9a-f]+-[0-9a-f]+ /{nome=$6} /^Pss:/{if ($2>8000) printf "%dMB %s|", $2/1024, (nome==""?"[anon]":nome)}' /proc/$P/smaps | tr '|' '\n' | sort -rn | head -15 | tr '\n' ' ' | sed 's/^/ATHENA_RAM2 regioes /' > /dev/ttyS0; echo > /dev/ttyS0
+  reinicia(){ systemctl --user restart plasma-plasmashell; sleep 45; }
+  # 1) sem os widgets da área de trabalho
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'desktops().forEach(function(d){ d.widgets().forEach(function(w){ w.remove() }) })' >/dev/null 2>&1
+  reinicia; diz "ATHENA_RAM2 sem_widgets plasmashell=$(pss plasmashell)"; foto 901-sem-widgets 1
+  # 2) + papel de parede cor sólida
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'desktops().forEach(function(d){ d.wallpaperPlugin = "org.kde.color" })' >/dev/null 2>&1
+  reinicia; diz "ATHENA_RAM2 sem_widgets_cor plasmashell=$(pss plasmashell)"; foto 902-cor 1
+  # 3) + sem a barra de cima (só para medir)
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(function(p){ if (p.location == "top") p.remove() })' >/dev/null 2>&1
+  reinicia; diz "ATHENA_RAM2 sem_barra plasmashell=$(pss plasmashell)"
+  # 4) + sem a doca (só a casca vazia do Plasma)
+  qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'panels().forEach(function(p){ p.remove() })' >/dev/null 2>&1
+  reinicia; diz "ATHENA_RAM2 vazio plasmashell=$(pss plasmashell) disponivel=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)MB"
+  foto 903-vazio 1
+}
 teste_ram(){ # para onde vai a RAM com a Athena parada: total, por processo (PSS), serviços, zram
   destravar_teste
   sleep 120   # deixa assentar
@@ -1309,7 +1337,8 @@ if [ -s /etc/athena-foco ]; then
   grep -qs uso3 /etc/athena-foco && teste_uso3
   grep -qs uso4 /etc/athena-foco && teste_uso4
   grep -qs uso5 /etc/athena-foco && teste_uso5
-  grep -qs ram /etc/athena-foco && teste_ram
+  grep -qsx ram /etc/athena-foco && teste_ram
+  grep -qs ram2 /etc/athena-foco && teste_ram2
   diz "ATHENA_FIM"; exit 0
 fi
 
