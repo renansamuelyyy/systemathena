@@ -130,6 +130,7 @@ desinstalar(){
   local p; p=$(sed -n 's/^X-Athena-Programa=//p' "$d")
   case "$p" in "$PROG"/?*) rm -rf "$p" ;; esac
   rm -f "$d"; update-desktop-database "$APPS" >/dev/null 2>&1 || true
+  command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
   echo "PRONTO"
 }
 
