@@ -52,3 +52,5 @@ libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
 xdg-desktop-portal-kde xdg-utils
 # PDF, texto e Office (Word, Excel, PowerPoint) com dois cliques
 okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br
+# memória: fecha só a aba mais pesada quando a RAM acaba, em vez de congelar
+earlyoom

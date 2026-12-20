@@ -157,6 +157,12 @@ autoload=false
 autoload=false
 [Module-baloosearchmodule]
 autoload=false
+[Module-kded_accounts]
+autoload=false
+[Module-printmanager]
+autoload=false
+[Module-plasma_accentcolor_service]
+autoload=false
 X
 done
 # acessibilidade do teclado (teclas de aderência etc.) e atalho do leitor de tela: no Wayland o kaccess só atende
@@ -181,8 +187,30 @@ sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS 1.0 (base Debian 13)"/' "$R/usr
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
 printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\nMaxRetentionSec=7day\nForwardToSyslog=no\n' > "$R/etc/systemd/journald.conf.d/athena.conf"
-# memória comprimida (zram): cabe mais app aberto na mesma RAM
-printf '[zram0]\nzram-size = min(ram / 2, 4096)\ncompression-algorithm = zstd\n' > "$R/etc/systemd/zram-generator.conf"
+# memória comprimida (zram) no máximo: do tamanho da RAM inteira (com zstd cabe ~3x: num PC de 3,5 GB, uns 1,5 GB a
+# mais de apps abertos), e o sistema usa ela cedo, antes de a RAM acabar e a tela travar (o zram é RAM, não disco:
+# swappiness alto é o certo; page-cluster 0 = tira uma página de cada vez, sem atraso)
+printf '[zram0]\nzram-size = ram\ncompression-algorithm = zstd\nswap-priority = 100\n' > "$R/etc/systemd/zram-generator.conf"
+cat > "$R/etc/sysctl.d/90-athena-memoria.conf" <<'X'
+vm.swappiness = 180
+vm.page-cluster = 0
+vm.watermark_boost_factor = 0
+vm.watermark_scale_factor = 125
+X
+# o kernel não fica "jogando fora e lendo de novo" o que está em uso quando a memória aperta (MGLRU, 1 s)
+printf 'w- /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000\n' > "$R/etc/tmpfiles.d/athena-memoria.conf"
+# quando a memória acaba mesmo: fecha só a aba ou o documento mais pesado, em vez de congelar o PC inteiro
+# (nunca a área de trabalho, o kwin ou os apps da Athena)
+if chroot "$R" dpkg -s earlyoom >/dev/null 2>&1; then
+  cat > "$R/etc/default/earlyoom" <<'X'
+EARLYOOM_ARGS="-m 4 -s 8 -r 0 --prefer ^(Web.Content|Isolated.Web.Co|WebExtensions|chrome|discord|soffice\.bin)$ --avoid ^(plasmashell|kwin_wayland|Xwayland|ksmserver|kded6|systemd|athena-.*|sddm|pipewire|wireplumber)$"
+X
+  chroot "$R" systemctl enable earlyoom >/dev/null 2>&1 || true
+fi
+# programas parados à toa: o ajudante de atualização no desligar (Python, 20 MB, a Loja já atualiza) e a
+# transferência de arquivos por Bluetooth (obex; sobe sozinha se alguém mandar um arquivo pelo Bluetooth)
+chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
+chroot "$R" systemctl --global disable obex.service >/dev/null 2>&1 || true
 
 # teclado ABNT2
 cat > "$H/.config/kxkbrc" <<'X'

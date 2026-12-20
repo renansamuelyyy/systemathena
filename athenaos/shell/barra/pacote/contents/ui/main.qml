@@ -94,18 +94,37 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Avisos não carregou")
         }
 
-        // aviso das teclas (som, brilho, touchpad, câmera, print): sempre ativo
+        // aviso das teclas (som, brilho, touchpad, câmera, print) e F8 / Meta+P (escolher tela): montados só na
+        // primeira vez que são pedidos (antes ficavam na memória o tempo todo, escondidos); o primeiro pedido é repassado
         Loader {
+            id: carregaIndicador
+            active: false
             source: "Indicador.qml"
-            onLoaded: item.esc = Qt.binding(() => raiz.esc)
+            property var primeiro: null
+            onLoaded: { item.esc = Qt.binding(() => raiz.esc); if (primeiro) { primeiro(); primeiro = null } }
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Indicador não carregou")
         }
-
-        // F8 / Meta+P: escolher tela
         Loader {
+            id: carregaTelas
+            active: false
             source: "EscolherTela.qml"
-            onLoaded: item.esc = Qt.binding(() => raiz.esc)
+            onLoaded: { item.esc = Qt.binding(() => raiz.esc); item.abrir() }
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: EscolherTela não carregou")
+        }
+        Connections {
+            target: Plasmoid
+            enabled: !carregaIndicador.active || !carregaTelas.active
+            function onIndicadorNivel(icone, valor, maximo, texto) {
+                if (carregaIndicador.active) return
+                carregaIndicador.primeiro = () => carregaIndicador.item.nivel(icone, valor, maximo, texto)
+                carregaIndicador.active = true
+            }
+            function onIndicadorTexto(icone, texto) {
+                if (carregaIndicador.active) return
+                carregaIndicador.primeiro = () => carregaIndicador.item.textoAviso(icone, texto)
+                carregaIndicador.active = true
+            }
+            function onPedirTelas() { if (!carregaTelas.active) carregaTelas.active = true }
         }
 
         // painel da câmera e do microfone em uso (carregado na primeira vez)

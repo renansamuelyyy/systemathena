@@ -101,6 +101,7 @@ Window {
         mostrar(1500)
     }
     function textoAviso(ic, t) {
+        if (ic === "print") tC.text = "Copiar"
         if (ic === "audio-volume-muted") {
             modo = "nivel"; titulo = "Som"; sub = saidaSom; icone = "mudo"; iconePequeno = "som0"
             frac = ultimoSom; valor = "Mudo"; apagado = true; lerSaida(); mostrar(1500); return
@@ -277,6 +278,6 @@ Window {
     Connections {
         target: Plasmoid
         function onIndicadorNivel(icone, valor, maximo, texto) { ind.nivel(icone, valor, maximo, texto) }
-        function onIndicadorTexto(icone, texto) { if (icone === "print") tC.text = "Copiar"; ind.textoAviso(icone, texto) }
+        function onIndicadorTexto(icone, texto) { ind.textoAviso(icone, texto) }
     }
 }

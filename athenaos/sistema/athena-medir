@@ -1047,6 +1047,21 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_ram3(){ # depois dos cortes: memória parada, zram, earlyoom, serviços; o aviso de som e o F8 ainda funcionam
+  destravar_teste
+  sleep 120
+  echo athena | sudo -S true 2>/dev/null
+  diz "ATHENA_RAM3 usada=$(free -m | awk '/^Mem/{print $3}')MB disponivel=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)MB swap=$(tail -n +2 /proc/swaps | tr -s ' ' | tr '\n' ';')"
+  diz "ATHENA_RAM3 sysctl swappiness=$(cat /proc/sys/vm/swappiness) page_cluster=$(cat /proc/sys/vm/page-cluster) min_ttl=$(cat /sys/kernel/mm/lru_gen/min_ttl_ms 2>&1)"
+  diz "ATHENA_RAM3 earlyoom=$(systemctl is-active earlyoom) $(journalctl -u earlyoom -b --no-pager -o cat 2>/dev/null | head -4 | tr '\n' '|' | cut -c1-300)"
+  diz "ATHENA_RAM3 parados unattended=$(systemctl is-active unattended-upgrades) obex=$(systemctl --user is-active obex) kded=$(qdbus6 org.kde.kded6 /kded org.kde.kded6.loadedModules 2>&1 | tr '\n' ' ')"
+  sudo bash -c 'for p in /proc/[0-9]*; do k=$(awk "/^Pss:/{print \$2}" $p/smaps_rollup 2>/dev/null); [ -n "$k" ] && [ "$k" -gt 4000 ] && printf "%s %s\n" "$k" "$(tr "\0" " " < $p/cmdline | cut -c1-50)"; done' | sort -rn | head -14 | while read -r k c; do diz "ATHENA_RAM3 proc $((k/1024))MB $c"; done
+  diz "ATHENA_RAM3 pss_total $(( $(sudo cat /proc/[0-9]*/smaps_rollup 2>/dev/null | awk '/^Pss:/{s+=$2} END{print s}') / 1024 ))MB"
+  # o aviso das teclas e o F8 continuam funcionando (agora montados na primeira vez)
+  tecla 9701 volumeup 0.6; foto 911-tecla-som 1
+  sleep 3; tecla 9702 meta_l-p 1.5; foto 912-escolher-tela 1; tecla 9703 esc 1
+  diz "ATHENA_RAM3 depois_aviso plasmashell=$(awk '/^Pss:/{print int($2/1024)}' /proc/$(pgrep -xo plasmashell)/smaps_rollup)MB"
+}
 teste_ram2(){ # de onde vem a RAM do plasmashell (widgets, papel de parede), do kwin e dos serviços do sistema
   destravar_teste
   sleep 90
@@ -1339,6 +1354,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs uso5 /etc/athena-foco && teste_uso5
   grep -qsx ram /etc/athena-foco && teste_ram
   grep -qs ram2 /etc/athena-foco && teste_ram2
+  grep -qs ram3 /etc/athena-foco && teste_ram3
   diz "ATHENA_FIM"; exit 0
 fi
 
