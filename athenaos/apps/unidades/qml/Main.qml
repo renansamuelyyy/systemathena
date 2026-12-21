@@ -7,6 +7,11 @@ Moldura {
     readonly property var d: Discos.lista.find(x => x.id === escolhido) || Discos.lista[0] || null
     readonly property var internos: Discos.lista.filter(x => !x.conectado)
     readonly property var conectados: Discos.lista.filter(x => x.conectado)
+    // "o que ocupa espaço": a pasta pessoal no disco do sistema; nos outros, onde o disco abre
+    property bool espaco: false
+    readonly property string raizEspaco: !d ? "" : d.sistema ? Espaco.pastaPessoal() : (d.pontos && d.pontos.length ? d.pontos[0] : "")
+    function verEspaco() { espaco = true; paginaEspaco.abrir(raizEspaco) }
+    onEscolhidoChanged: if (espaco) { espaco = false; Espaco.parar() }
     Component.onCompleted: {
         if (discoInicial) {
             const t = discoInicial.toLowerCase()
@@ -14,6 +19,7 @@ Moldura {
             if (a) escolhido = a.id
         }
         if (demoApagar) Qt.callLater(() => folhaApagar.demo(jan.d, demoApagar))   // SOMENTE TESTE
+        if (abrirEspaco) Qt.callLater(jan.verEspaco)
     }
     Connections { target: Discos; function onAviso(t) { recado.mostrar(t) } }
 
@@ -72,14 +78,35 @@ Moldura {
 
     cabecalho: [
         Row {
-            visible: !!jan.d
+            visible: jan.espaco
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "‹"; font { family: Tema.fonte; pixelSize: 22 } color: Tema.destaque
+                MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: paginaEspaco.voltar() }
+            }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: paginaEspaco.pilha.length > 1 ? paginaEspaco.pasta.split("/").pop() : "O que ocupa espaço"
+                   font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
+            Texto { anchors.verticalCenter: parent.verticalCenter; tamanho: 12.5; cor: Tema.tx2
+                    text: (jan.d ? jan.d.nome : "") + (paginaEspaco.total > 0 ? " · " + (jan.d && jan.d.sistema && paginaEspaco.pilha.length === 1 ? "sua pasta, " : "") + Espaco.tamanho(paginaEspaco.total) : "") }
+        },
+        Row {
+            visible: jan.espaco
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 8
+            Acao { secundario: true; texto: "Abrir no Arquivos"; onClicado: Espaco.abrir(paginaEspaco.pasta) }
+            Acao { secundario: true; texto: "Atualizar"; ativo: !Espaco.medindo; onClicado: paginaEspaco.medir() }
+        },
+        Row {
+            visible: !!jan.d && !jan.espaco
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
             Text { anchors.verticalCenter: parent.verticalCenter; text: jan.d ? jan.d.nome : ""; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
             Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.d ? jan.d.sub : ""; tamanho: 12.5; cor: Tema.tx2 }
         },
         Row {
-            visible: !!jan.d
+            visible: !!jan.d && !jan.espaco
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 8
             Acao { secundario: true; texto: "Abrir no Arquivos"; ativo: !Discos.ocupado; onClicado: Discos.abrir(jan.d.id) }
@@ -90,8 +117,16 @@ Moldura {
         }
     ]
 
+    PaginaEspaco {
+        id: paginaEspaco
+        anchors.fill: parent
+        visible: jan.espaco
+        onSair: jan.espaco = false
+    }
+
     Flickable {
         id: rolagem
+        visible: !jan.espaco
         anchors.fill: parent
         contentHeight: corpo.implicitHeight + 4 + 24
         clip: true
@@ -185,6 +220,17 @@ Moldura {
                 Linha { titulo: "Saúde"; valor: jan.d ? jan.d.saude : "" }
                 Linha { titulo: "Temperatura"; valor: jan.d ? jan.d.temperatura : ""; ultima: !(jan.d && jan.d.conectado) }
                 Linha { visible: jan.d && jan.d.conectado; titulo: "Onde abre"; valor: jan.d && jan.d.pontos.length ? jan.d.pontos[0] : "fechado"; ultima: true }
+            }
+            Titulo { visible: jan.raizEspaco !== ""; text: jan.d && jan.d.sistema ? "Seus arquivos" : "Conteúdo" }
+            Cartao {
+                visible: jan.raizEspaco !== ""
+                Linha {
+                    titulo: "Ver o que ocupa espaço"
+                    clicavel: true; ultima: true
+                    onClicado: jan.verEspaco()
+                    Texto { anchors.verticalCenter: parent.verticalCenter; text: "Pastas e arquivos maiores primeiro"; tamanho: 12.5; cor: Tema.tx2 }
+                    Simbolo { anchors.verticalCenter: parent.verticalCenter; nome: "chevron"; tamanho: 12; cor: Tema.tx3 }
+                }
             }
             Texto {
                 width: parent.width

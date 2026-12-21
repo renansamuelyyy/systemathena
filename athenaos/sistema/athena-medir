@@ -1047,6 +1047,19 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espaço (e as próximas, conforme forem feitas)
+  destravar_teste
+  mkdir -p ~/Vídeos ~/Downloads ~/Imagens
+  fallocate -l 900M ~/Vídeos/"Aula de física — gravação.mp4"; fallocate -l 400M ~/Downloads/"Backup do celular.zip"
+  fallocate -l 120M ~/Imagens/"panorama.tif"; fallocate -l 60M ~/Downloads/"instalador.AppImage"; sync
+  pkill -f athena-unidades; athena-unidades >/tmp/un.log 2>&1 & sleep 6; foto 960-unidades-ver-espaco 2
+  pkill -f athena-unidades; sleep 1
+  : > /tmp/win.log; athena-unidades --espaco >>/tmp/un.log 2>&1 & sleep 10; foto 961-o-que-ocupa-espaco 2
+  # entra na pasta Vídeos (primeira da lista) e volta
+  toque 9801 900 316 4; foto 962-dentro-de-videos 2
+  diz "ATHENA_NOVAS unidades_log $(grep -av 'libEGL\|dri2\|qt.rhi\|scenegraph' /tmp/un.log | head -c 600 | tr '\n' '|')"
+  pkill -f athena-unidades
+}
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
   destravar_teste
   echo athena | sudo -S true 2>/dev/null
@@ -1415,6 +1428,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qs ram2 /etc/athena-foco && teste_ram2
   grep -qs ram3 /etc/athena-foco && teste_ram3
   grep -qs falta /etc/athena-foco && teste_falta
+  grep -qs novas /etc/athena-foco && teste_novas
   diz "ATHENA_FIM"; exit 0
 fi
 
