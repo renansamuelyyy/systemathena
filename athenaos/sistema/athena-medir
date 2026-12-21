@@ -1089,7 +1089,7 @@ teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resulta
   grep -q "emojier\|Meta+\\." ~/.config/kglobalshortcutsrc 2>/dev/null && r ok "emoji pelo teclado" "" || r FALTA "emoji pelo teclado (Meta+.)" "sem atalho; o seletor está fora do menu"
   # disco e sistema
   pk exfatprogs && r ok exFAT "" || r FALTA exFAT ""
-  modinfo hfsplus >/dev/null 2>&1 && r ok "pendrive do Mac" "módulo hfsplus do kernel" || r FALTA "pendrive do Mac (HFS+)" "sem o módulo hfsplus"
+  /usr/sbin/modinfo hfsplus >/dev/null 2>&1 && r ok "pendrive do Mac" "módulo hfsplus do kernel" || r FALTA "pendrive do Mac (HFS+)" "sem o módulo hfsplus"
   tem gocryptfs && r ok cofres "" || r FALTA cofres ""
   systemctl is-active systemd-timesyncd >/dev/null && r ok "hora certa" "timesyncd" || r FALTA "hora certa" "$(systemctl is-active systemd-timesyncd)"
   tem fwupdmgr && r ok "atualizar BIOS/firmware" "fwupd" || r FALTA "atualizar firmware" "sem fwupd"
