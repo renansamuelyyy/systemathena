@@ -123,6 +123,8 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { sairDeVez("athena-copiados", "Esc ou clique fora"); });
     engine.loadFromModule("Athena.Copiados", "Main");
-    return app.exec();
+    const int r = app.exec();
+    fprintf(stderr, "athena-copiados: laço terminou\n");
+    return r;
 }
 #include "main.moc"

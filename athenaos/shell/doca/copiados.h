@@ -85,6 +85,15 @@ public Q_SLOTS:
         m_area->setMimeData(d, QClipboard::Clipboard);
         return true;
     }
+    // o Emoji (Meta+.) põe o emoji aqui: quem segura o texto para colar é a doca, não a janela que já fechou
+    Q_SCRIPTABLE bool ColocarTexto(const QString &texto)
+    {
+        if (!m_area || texto.isEmpty()) return false;
+        auto *d = new QMimeData;
+        d->setText(texto);
+        m_area->setMimeData(d, QClipboard::Clipboard);
+        return true;
+    }
     Q_SCRIPTABLE void Fixar(qlonglong id, bool fixo)
     {
         const int n = indice(id);

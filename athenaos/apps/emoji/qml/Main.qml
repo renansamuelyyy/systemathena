@@ -133,11 +133,15 @@ Window {
                 onTextChanged: jan.busca = text
                 Keys.onPressed: (ev) => {
                     if (ev.key === Qt.Key_Escape) { Qt.quit(); ev.accepted = true }
-                    else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { jan.inserir(jan.sel, false); ev.accepted = true }
+                    else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { ev.accepted = true }   // insere ao soltar a tecla
                     else if (ev.key === Qt.Key_Right && (cursorPosition === text.length)) { jan.mover(1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Left && (cursorPosition === 0)) { jan.mover(-1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Down) { jan.vertical(1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Up) { jan.vertical(-1); ev.accepted = true }
+                }
+                // Enter insere ao soltar: a tecla já subiu quando o app de trás recebe o Ctrl+V (nada de Enter a mais lá)
+                Keys.onReleased: (ev) => {
+                    if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !ev.isAutoRepeat) { jan.inserir(jan.sel, false); ev.accepted = true }
                 }
                 Text {
                     visible: !campo.text.length

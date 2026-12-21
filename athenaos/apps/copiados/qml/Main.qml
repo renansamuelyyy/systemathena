@@ -124,12 +124,15 @@ Window {
                 onTextChanged: { jan.busca = text; jan.sel = 0 }
                 Keys.onPressed: (ev) => {
                     if (ev.key === Qt.Key_Escape) { Qt.quit(); ev.accepted = true }
-                    else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { jan.colar(jan.sel); ev.accepted = true }
+                    else if (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) { ev.accepted = true }   // cola ao soltar a tecla
                     else if (ev.key === Qt.Key_Down) { jan.mover(1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Up) { jan.mover(-1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Delete && !campo.text.length && jan.lista.length) {
                         Copiados.apagar(jan.lista[jan.sel].id); jan.recarregar(); ev.accepted = true
                     }
+                }
+                Keys.onReleased: (ev) => {
+                    if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !ev.isAutoRepeat) { jan.colar(jan.sel); ev.accepted = true }
                 }
                 Text {
                     visible: !campo.text.length

@@ -44,7 +44,12 @@ public:
         QDir().mkpath(QFileInfo(arquivoRecentes()).absolutePath());
         QFile r(arquivoRecentes()); if (r.open(QIODevice::WriteOnly)) r.write(m_recentes.join(QLatin1Char('\n')).toUtf8());
         Q_EMIT recentesMudou();
-        QGuiApplication::clipboard()->setText(e);
+        // a doca segura o texto (ela fica; esta janela sai logo depois de colar); sem a doca, a própria janela segura
+        auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Doca"), QStringLiteral("/org/athena/Copiados"),
+                                                QStringLiteral("org.athena.Copiados"), QStringLiteral("ColocarTexto"));
+        m.setArguments({e});
+        const QDBusMessage resp = QDBusConnection::sessionBus().call(m, QDBus::Block, 1500);
+        if (resp.type() != QDBusMessage::ReplyMessage || resp.arguments().value(0).toBool() != true) QGuiApplication::clipboard()->setText(e);
         janela->hide();
         auto *p = new QProcess(this);
         p->setProcessChannelMode(QProcess::ForwardedChannels);
@@ -101,6 +106,8 @@ int main(int argc, char *argv[])
     sessao.registerObject(QStringLiteral("/"), &fechador, QDBusConnection::ExportAllSlots);
     QObject::connect(&engine, &QQmlEngine::quit, &app, [] { sairDeVez("athena-emoji", "Esc ou clique fora"); });
     engine.loadFromModule("Athena.Emoji", "Main");
-    return app.exec();
+    const int r = app.exec();
+    fprintf(stderr, "athena-emoji: laço terminou\n");
+    return r;
 }
 #include "main.moc"

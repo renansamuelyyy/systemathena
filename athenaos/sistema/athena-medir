@@ -1073,11 +1073,11 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   n=9830; for k in r i n d o; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 971-emoji-busca-rindo 2
   tecla 9840 ret 3; foto 972-emoji-inserido 2
   tecla 9841 ctrl-s 2
-  diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar\|athena-emoji' | tail -n 4 | tr '\n' ' ')"
+  diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar\|athena-emoji' | tail -n 6 | tr '\n' ' ')"
   # clique insere e continua aberto; Esc fecha; no escuro
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
   tecla 9850 meta_l-dot 3; foto 973-emoji-escuro 2
-  tecla 9851 esc 2; diz "ATHENA_NOVAS emoji_esc proc=$(pgrep -c athena-emoji)"
+  tecla 9851 esc 4; diz "ATHENA_NOVAS emoji_esc proc=$(pgrep -c athena-emoji)"
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
   pkill -x kwrite; sleep 1
   # Meta+V: copia um endereço e um link no Editor de texto e uma foto no Visualizador; cola o endereço numa linha nova
@@ -1095,8 +1095,8 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   tecla 9876 meta_l-v 3; n=9877; for k in d i s c; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 978-copiados-busca 1
   tecla 9881 esc 2
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
-  tecla 9882 meta_l-v 3; foto 979-copiados-escuro 2; tecla 9883 meta_l-v 2
-  diz "ATHENA_NOVAS copiados_meta_v_fecha proc=$(pgrep -c athena-copiados)"
+  tecla 9882 meta_l-v 3; foto 979-copiados-escuro 2; tecla 9883 meta_l-v 5
+  diz "ATHENA_NOVAS copiados_meta_v_fecha proc=$(pgrep -c athena-copiados) log=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-copiados' | tail -n 5 | tr '\n' ' ')"
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
   pkill -x kwrite
   # gravar a tela: Meta+Shift+R começa (ponto vermelho + aviso), menu do ponto, liga o microfone, Meta+Shift+R salva
@@ -1114,7 +1114,8 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   # pausar e cancelar sem salvar
   for i in $(seq 1 10); do pgrep -f athena-gravar-tela >/dev/null || break; sleep 1; done
   tecla 9904 meta_l-shift-r 4
-  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 4; }
+  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 1; foto 985-gravar-cancelando 1; }
+  for i in $(seq 1 30); do pgrep -f athena-gravar-tela >/dev/null || break; sleep 1; done
   diz "ATHENA_NOVAS gravar_cancelado arquivos=$(ls ~/Vídeos/ 2>/dev/null | grep -c 'Gravação') proc=$(pgrep -c athena-gravar) restos=$(ls ~/.cache/athena/ 2>/dev/null | grep -c gravacao-)"
   pkill -f athena-gravar-tela; pkill -f athena-arquivos
 }
