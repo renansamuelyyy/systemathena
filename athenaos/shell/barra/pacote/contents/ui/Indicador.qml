@@ -46,6 +46,7 @@ Window {
     property string iconePequeno: "som0"
     property color corChave: "#8E8E93"
     property string caminhoPrint: ""
+    property var gravacao: ({})          // a gravação da tela salva: caminho, segundos, bytes, miniatura
     property real ultimoSom: 0.5
     property real ultimoMic: 0.5
     property string saidaSom: "Alto-falantes"
@@ -113,6 +114,13 @@ Window {
         if (ic === "print") {
             modo = "print"; caminhoPrint = t; mostrar(5000); return
         }
+        // gravar a tela (Meta+Shift+R): começou (some em 3 s) e salvou (com a miniatura e "Abrir")
+        if (ic === "gravando") { modo = "gravando"; mostrar(3000); return }
+        if (ic === "gravacao-salva") {
+            try { gravacao = JSON.parse(t) } catch (e) { gravacao = {} }
+            modo = "gravacao"; mostrar(6000); return
+        }
+        if (ic === "gravacao-erro") { modo = "chave"; icone = "info"; corChave = "#FF3B30"; titulo = "Gravação da tela"; sub = t; mostrar(5000); return }
         modo = "chave"
         const tabela = {
             "input-touchpad-off": ["touchOff", "#8E8E93", "Touchpad desligado", "Aperte F6 para ligar de novo"],
@@ -170,7 +178,7 @@ Window {
     }
     function reforma() {
         const r = Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)
-        if (modo === "print") Plasmoid.forma(ind, r, 18, 1.6)        // o print tem botões: a caixa recebe clique
+        if (modo === "print" || modo === "gravacao") Plasmoid.forma(ind, r, 18, 1.6)        // o print tem botões: a caixa recebe clique
         else Plasmoid.formaSemToque(ind, r, 18)
     }
 
@@ -189,8 +197,8 @@ Window {
         id: caixa
         property real desce: 0
         x: ind.mE; y: ind.mT + desce
-        width: 340
-        height: ind.modo === "nivel" ? 82 : ind.modo === "print" ? 132 : 64
+        width: ind.modo === "gravando" ? 380 : ind.modo === "gravacao" ? 400 : 340
+        height: ind.modo === "nivel" ? 82 : ind.modo === "print" ? 132 : ind.modo === "gravacao" ? 72 : 64
         radius: 18
         color: ind.vidro
         border { width: 1; color: ind.contorno }
@@ -239,6 +247,62 @@ Window {
                 Text { width: parent.width; elide: Text.ElideRight; text: ind.titulo; color: ind.tx; font { family: "Inter"; pixelSize: 13; weight: 650 } }
                 Text { width: parent.width; elide: Text.ElideRight; visible: text !== ""; text: ind.sub; color: ind.tx2; font { family: "Inter"; pixelSize: 12 } }
             }
+        }
+
+        // ── gravando a tela ──
+        Item {
+            anchors.fill: parent
+            visible: ind.modo === "gravando"
+            Rectangle {
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 16; color: "#FF3B30"
+                Rectangle { anchors.centerIn: parent; width: 12; height: 12; radius: 6; color: "white" }
+            }
+            Column {
+                x: 60; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - 60 - 16
+                Text { text: "Gravando a tela"; color: ind.tx; font { family: "Inter"; pointSize: 13.5 * ind.kPt; weight: 600 } }
+                Text { width: parent.width; elide: Text.ElideRight; text: "Para parar: clique no ponto vermelho ou Meta+Shift+R"; color: ind.tx2; font { family: "Inter"; pixelSize: 12 } }
+            }
+        }
+
+        // ── gravação salva ──
+        Item {
+            anchors.fill: parent
+            visible: ind.modo === "gravacao"
+            function duracao(s) { s = Math.round(s || 0); const m = Math.floor(s / 60); return m > 0 ? m + " min " + (s % 60) + " s" : s + " s" }
+            function tamanho(b) { b = b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(1, Math.round(b / 1e3)) + " kB" }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: { if (ind.gravacao.caminho) abrir.connectSource("athena-arquivos --selecionar '" + String(ind.gravacao.caminho).replace(/'/g, "") + "'"); some.interval = 1; some.restart() }
+            }
+            Rectangle {
+                id: miniGrav
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: 72; height: 44; radius: 8; clip: true
+                color: "#2B2D36"
+                Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false
+                        sourceSize: Qt.size(144, 88); source: ind.gravacao.miniatura ? "file://" + ind.gravacao.miniatura : "" }
+                Rectangle {
+                    anchors.centerIn: parent; width: 20; height: 20; radius: 10; color: Qt.rgba(0, 0, 0, 0.45)
+                    Image { anchors.centerIn: parent; anchors.horizontalCenterOffset: 1; width: 8; height: 9; sourceSize: Qt.size(16, 18)
+                            source: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9'><path d='M0 0l8 4.5L0 9z' fill='white'/></svg>" }
+                }
+            }
+            Column {
+                x: 16 + 72 + 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2
+                width: parent.width - x - botaoAbrir.width - 16 - 12
+                Text { text: "Gravação salva"; color: ind.tx; font { family: "Inter"; pointSize: 13.5 * ind.kPt; weight: 600 } }
+                Text { width: parent.width; elide: Text.ElideRight; color: ind.tx2; font { family: "Inter"; pixelSize: 12 }
+                       text: "Vídeos · " + parent.parent.duracao(ind.gravacao.segundos) + " · " + parent.parent.tamanho(ind.gravacao.bytes) }
+            }
+            Rectangle {
+                id: botaoAbrir
+                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                width: tAbrirG.implicitWidth + 24; height: 28; radius: 7
+                color: maAG.pressed ? Qt.darker(ind.botao, 1.4) : ind.botao
+                Text { id: tAbrirG; anchors.centerIn: parent; text: "Abrir"; color: ind.tx; font { family: "Inter"; pixelSize: 13; weight: 500 } }
+                MouseArea { id: maAG; anchors.fill: parent
+                    onClicked: { if (ind.gravacao.caminho) abrir.connectSource("xdg-open '" + String(ind.gravacao.caminho).replace(/'/g, "") + "'"); some.interval = 1; some.restart() } }
+            }
+            HoverHandler { onHoveredChanged: if (hovered) some.stop(); else some.restart() }
         }
 
         // ── print salvo ──

@@ -1099,6 +1099,21 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   diz "ATHENA_NOVAS copiados_meta_v_fecha proc=$(pgrep -c athena-copiados)"
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
   pkill -x kwrite
+  # gravar a tela: Meta+Shift+R começa (ponto vermelho + aviso), menu do ponto, liga o microfone, Meta+Shift+R salva
+  rm -f ~/Vídeos/"Gravação de tela"*; athena-arquivos >/dev/null 2>&1 & sleep 3
+  tecla 9900 meta_l-shift-r 3; foto 980-gravando 1
+  diz "ATHENA_NOVAS gravar_inicio proc=$(pgrep -c athena-gravar) estado=$(busctl --user call org.athena.GravarTela / org.athena.GravarTela Estado 2>&1) log=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-gravar\|kpipewire\|KPipeWire' | tail -n 4 | tr '\n' ' ')"
+  sleep 4
+  gx=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -n 1 | grep -o 'gravar=[0-9-]*' | cut -d= -f2)
+  diz "ATHENA_NOVAS gravar_ponto x=$gx"
+  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9901 "$gx" 15 2; foto 981-gravar-menu 1; toque 9902 "$gx" 115 3; foto 982-gravar-com-microfone 1; }
+  sleep 3; tecla 9903 meta_l-shift-r 10; foto 983-gravacao-salva 1
+  diz "ATHENA_NOVAS gravar_salvo arquivos=[$(ls -la ~/Vídeos/ 2>&1 | grep -a 'Gravação' | tr '\n' '|')] proc=$(pgrep -c athena-gravar) mini=$(ls -la ~/.cache/athena/ultima-gravacao.jpg 2>&1)"
+  # pausar e cancelar sem salvar
+  tecla 9904 meta_l-shift-r 4
+  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 4; }
+  diz "ATHENA_NOVAS gravar_cancelado arquivos=$(ls ~/Vídeos/ 2>/dev/null | grep -c 'Gravação') proc=$(pgrep -c athena-gravar) restos=$(ls ~/.cache/athena/ 2>/dev/null | grep -c gravacao-)"
+  pkill -x athena-gravar-tela; pkill -f athena-arquivos
 }
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
   destravar_teste

@@ -33,6 +33,7 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#include "gravacao.h"
 #include "removiveis.h"
 #include "teclado.h"
 #include "temperatura.h"
@@ -80,6 +81,8 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(QObject *temperatura READ temperatura CONSTANT)
     Q_PROPERTY(QObject *removiveis READ removiveis CONSTANT)
     Q_PROPERTY(QObject *teclado READ teclado CONSTANT)
+    // gravar a tela (Meta+Shift+R): o ponto vermelho com o tempo e o menu dele
+    Q_PROPERTY(QObject *gravacao READ gravacao CONSTANT)
     // o papel de parede é escuro atrás da barra: no tema claro, texto e ícones ficam brancos (como no macOS)
     Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
 
@@ -93,6 +96,7 @@ public:
         m_temp = new Temperatura(this);
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);
+        m_grav = new GravacaoTela(this);
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
@@ -116,6 +120,7 @@ public:
     QObject *temperatura() const { return m_temp; }
     QObject *removiveis() const { return m_remov; }
     QObject *teclado() const { return m_tecl; }
+    QObject *gravacao() const { return m_grav; }
     bool topoEscuro() const { return m_topoEscuro; }
 
     Q_INVOKABLE void trigger(QQuickItem *ctx, int idx)
@@ -481,6 +486,7 @@ private:
     Temperatura *m_temp = nullptr;
     Removiveis *m_remov = nullptr;
     Teclado *m_tecl = nullptr;
+    GravacaoTela *m_grav = nullptr;
     QPointer<Plasma::Corona> m_corona;
     bool m_topoEscuro = false;
     QString m_ultimoPapel;

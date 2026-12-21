@@ -61,3 +61,4 @@ fonts-noto-color-emoji hunspell-pt-br libspa-0.2-bluetooth
 usbmuxd libimobiledevice-utils ifuse libmtp-runtime
 network-manager-openvpn network-manager-openconnect network-manager-l2tp wireguard-tools
 fwupd openjdk-21-jre
+pipewire-bin

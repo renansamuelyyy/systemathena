@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gravar a tela
+Comment=Grava a tela inteira com o som do computador (Meta+Shift+R começa e para)
+Exec=/usr/bin/athena-gravar-tela
+Icon=media-record
+NoDisplay=true
+StartupNotify=false
+X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1

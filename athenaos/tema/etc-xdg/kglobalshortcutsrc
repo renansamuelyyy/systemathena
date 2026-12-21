@@ -13,6 +13,9 @@ _launch=Launch (1)
 [services][org.kde.spectacle.desktop]
 _launch=none
 RectangularRegionScreenShot=none
+RecordRegion=none
+RecordScreen=none
+RecordWindow=none
 
 [services][athena-telas.desktop]
 _launch=Meta+P\tDisplay
@@ -32,3 +35,6 @@ _launch=Meta+V
 
 [plasmashell]
 show-on-mouse-pos=none,Meta+V,Mostrar os itens da área de transferência na posição do mouse
+
+[services][athena-gravar-tela.desktop]
+_launch=Meta+Shift+R

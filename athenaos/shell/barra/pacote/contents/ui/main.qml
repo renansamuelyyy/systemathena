@@ -128,6 +128,16 @@ PlasmoidItem {
         }
 
         // painel da câmera e do microfone em uso (carregado na primeira vez)
+        // menu do ponto vermelho da gravação da tela (só carrega no primeiro clique)
+        Loader {
+            id: carregaGravar
+            active: false
+            source: "GravarMenu.qml"
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.abrir(pontoGravar.mapToItem(null, pontoGravar.width / 2, 0).x)
+            }
+        }
         Loader {
             id: carregaUso
             active: false
@@ -299,12 +309,58 @@ PlasmoidItem {
                 // posição de cada item no registro (o teste clica neles)
                 function anotar() {
                     const c = (it) => it.visible ? Math.round(it.mapToItem(null, it.width / 2, 0).x) : -1
-                    console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado)
+                    console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado) + " gravar=" + c(pontoGravar)
                                 + " topoEscuro=" + Plasmoid.topoEscuro)
                 }
                 onWidthChanged: Qt.callLater(anotar)
                 onXChanged: Qt.callLater(anotar)
 
+                // gravando a tela (Meta+Shift+R): ponto vermelho com o tempo; pausado fica cinza; clique abre o menu
+                Rectangle {
+                    id: pontoGravar
+                    readonly property var g: Plasmoid.gravacao
+                    readonly property bool pausado: !!g && g.estado === "pausado"
+                    readonly property bool salvando: !!g && g.estado === "salvando"
+                    function tempo(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return (h > 0 ? h + ":" + String(m % 60).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0") }
+                    visible: !!g && g.ativa
+                    width: linhaGravar.implicitWidth + 18; height: 24; radius: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: pausado || salvando ? "#8E8E93" : "#FF3B30"
+                    Accessible.name: salvando ? "Salvando a gravação da tela" : "Gravando a tela: " + tempo(g ? g.segundos : 0)
+                    Row {
+                        id: linhaGravar
+                        x: 8; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 7
+                        Item {
+                            width: 12; height: 12; anchors.verticalCenter: parent.verticalCenter
+                            Rectangle { visible: !pontoGravar.pausado && !pontoGravar.salvando; anchors.fill: parent; radius: 3; color: "white" }
+                            Row { visible: pontoGravar.pausado; anchors.centerIn: parent; spacing: 3
+                                Rectangle { width: 3.5; height: 11; radius: 1; color: "white" }
+                                Rectangle { width: 3.5; height: 11; radius: 1; color: "white" } }
+                            Rectangle { visible: pontoGravar.salvando; anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "transparent"
+                                border { width: 2; color: "white" }
+                                RotationAnimation on rotation { running: pontoGravar.salvando; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
+                                Rectangle { width: 4; height: 4; color: "#8E8E93"; x: 6; y: -1 } }
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: pontoGravar.salvando ? "Salvando…" : pontoGravar.tempo(pontoGravar.g ? pontoGravar.g.segundos : 0)
+                            color: "white"
+                            font { family: "Inter"; pointSize: 12.5 * raiz.kPt; weight: 600; features: { "tnum": 1 } }
+                            renderType: Text.QtRendering
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent; anchors.margins: -4
+                        enabled: !pontoGravar.salvando
+                        onClicked: {
+                            if (!carregaGravar.active) { carregaGravar.active = true; return }
+                            const p = carregaGravar.item
+                            if (!p) return
+                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir(pontoGravar.mapToItem(null, pontoGravar.width / 2, 0).x)
+                        }
+                    }
+                }
                 // ícones do desenho (viewBox 24, encaixados como o SVG faz: escala uniforme e centralizado)
                 Item {
                     visible: raiz.temBateria
