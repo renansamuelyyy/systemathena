@@ -26,3 +26,9 @@ _launch=Meta+.
 
 [services][org.kde.plasma.emojier.desktop]
 _launch=none
+
+[services][athena-copiados.desktop]
+_launch=Meta+V
+
+[plasmashell]
+show-on-mouse-pos=none,Meta+V,Mostrar os itens da área de transferência na posição do mouse

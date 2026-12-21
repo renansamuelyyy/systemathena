@@ -79,7 +79,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 sh "$AQUI/sistema/colar/montar.sh" "$SAIDA/colar-build"
 install -D -m 755 "$SAIDA/colar-build/athena-colar" "$TEMA_RAIZ/usr/libexec/athena/athena-colar"
 install -D -m 644 "$AQUI/sistema/colar/athena-colar.desktop" "$TEMA_RAIZ/usr/share/applications/athena-colar.desktop"
-for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji; do
+for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"

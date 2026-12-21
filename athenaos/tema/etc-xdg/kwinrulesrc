@@ -1,12 +1,27 @@
 [General]
-count=1
-rules=athena-emoji
+count=2
+rules=athena-emoji,athena-copiados
 
 [athena-emoji]
 Description=Emoji (Meta+.) junto do ponteiro, por cima de tudo, fora da doca e do Alt+Tab
 wmclass=athena-emoji
 wmclassmatch=1
 placement=7
+placementrule=2
+above=true
+aboverule=2
+skiptaskbar=true
+skiptaskbarrule=2
+skipswitcher=true
+skipswitcherrule=2
+skippager=true
+skippagerrule=2
+
+[athena-copiados]
+Description=Copiados (Meta+V) no meio da tela, por cima de tudo, fora da doca e do Alt+Tab
+wmclass=athena-copiados
+wmclassmatch=1
+placement=5
 placementrule=2
 above=true
 aboverule=2

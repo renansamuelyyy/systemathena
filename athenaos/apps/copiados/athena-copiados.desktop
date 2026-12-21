@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Copiados
+Comment=O que foi copiado: escolha e cole onde está digitando
+Exec=athena-copiados
+Icon=edit-paste
+NoDisplay=true
+StartupNotify=false

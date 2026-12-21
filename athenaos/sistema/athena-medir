@@ -1079,6 +1079,25 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   tecla 9850 meta_l-dot 3; foto 973-emoji-escuro 2
   tecla 9851 esc 2; diz "ATHENA_NOVAS emoji_esc proc=$(pgrep -c athena-emoji)"
   kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
+  pkill -x kwrite; sleep 1
+  # Meta+V: copia um endereço e um link no Editor de texto e uma foto no Visualizador; cola o endereço numa linha nova
+  printf 'Rua das Flores, 120 — Boa Viagem, Recife\nhttps://discord.gg/athena-os\n' > /tmp/copiar.txt
+  kwrite /tmp/copiar.txt >/tmp/kw.log 2>&1 & sleep 6
+  toque 9860 960 400 2; tecla 9861 ctrl-home 1; tecla 9862 shift-end 1; tecla 9863 ctrl-c 2
+  tecla 9864 down 1; tecla 9865 home 1; tecla 9866 shift-end 1; tecla 9867 ctrl-c 2
+  gwenview /usr/local/share/athena-amostras/foto.jpg >/dev/null 2>&1 & sleep 7; tecla 9868 ctrl-c 2; pkill -x gwenview; sleep 2
+  toque 9869 960 400 2; tecla 9870 ctrl-end 1
+  : > /tmp/win.log; tecla 9871 meta_l-v 3; foto 975-copiados 2
+  diz "ATHENA_NOVAS copiados janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') lista=$(busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados Lista 2>&1 | head -c 300)"
+  tecla 9872 down 1; tecla 9873 down 1; foto 976-copiados-escolhido 1
+  tecla 9874 ret 3; foto 977-copiados-colado 2; tecla 9875 ctrl-s 2
+  diz "ATHENA_NOVAS copiados_texto [$(tr '\n' '|' < /tmp/copiar.txt)] proc=$(pgrep -c athena-copiados)"
+  tecla 9876 meta_l-v 3; n=9877; for k in d i s c; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 978-copiados-busca 1
+  tecla 9881 esc 2
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
+  tecla 9882 meta_l-v 3; foto 979-copiados-escuro 2; tecla 9883 meta_l-v 2
+  diz "ATHENA_NOVAS copiados_meta_v_fecha proc=$(pgrep -c athena-copiados)"
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
   pkill -x kwrite
 }
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
