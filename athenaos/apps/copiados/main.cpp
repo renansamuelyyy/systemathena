@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <QWindow>
 #include "base.h"
+#include "sair.h"
 #include "janela.h"
 
 // miniaturas das imagens copiadas (image://copiado/<id>): a doca manda em JPEG base64 junto da lista
@@ -72,7 +73,7 @@ public:
         auto *p = new QProcess(this);
         p->setProcessChannelMode(QProcess::ForwardedChannels);
         // sai depois de colar (ou se o athena-colar não rodar ou demorar demais)
-        auto sair = [] { QTimer::singleShot(200, qApp, &QGuiApplication::quit); };
+        auto sair = [] { QTimer::singleShot(200, qApp, [] { sairDeVez("athena-copiados", "colou"); }); };
         connect(p, &QProcess::finished, this, sair);
         connect(p, &QProcess::errorOccurred, this, [sair](QProcess::ProcessError e) { qWarning("athena-copiados: athena-colar falhou (%d)", int(e)); sair(); });
         QTimer::singleShot(2500, this, sair);
@@ -94,7 +95,7 @@ class Fechador : public QObject
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.athena.CopiadosJanela")
 public Q_SLOTS:
-    void Fechar() { QGuiApplication::quit(); }
+    void Fechar() { sairDeVez("athena-copiados", "o atalho de novo fecha"); }
 };
 
 int main(int argc, char *argv[])
@@ -105,7 +106,7 @@ int main(int argc, char *argv[])
     auto sessao = QDBusConnection::sessionBus();
     if (!sessao.registerService(QStringLiteral("org.athena.CopiadosJanela"))) {
         sessao.call(QDBusMessage::createMethodCall(QStringLiteral("org.athena.CopiadosJanela"), QStringLiteral("/"),
-                                                   QStringLiteral("org.athena.CopiadosJanela"), QStringLiteral("Fechar")));
+                                                   QStringLiteral("org.athena.CopiadosJanela"), QStringLiteral("Fechar")), QDBus::Block, 2000);
         return 0;
     }
     Fechador fechador;
@@ -120,6 +121,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Copiados"), &copiados);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    QObject::connect(&engine, &QQmlEngine::quit, &app, [] { sairDeVez("athena-copiados", "Esc ou clique fora"); });
     engine.loadFromModule("Athena.Copiados", "Main");
     return app.exec();
 }

@@ -17,6 +17,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include "base.h"
+#include "sair.h"
 #include "janela.h"
 
 class Emojis : public QObject
@@ -54,7 +55,7 @@ public:
             if (*feito) return;
             *feito = true;
             qInfo("athena-emoji: colado (athena-colar %s, código %d)", p->state() == QProcess::NotRunning ? "terminou" : "ainda rodando", p->exitCode());
-            QTimer::singleShot(continuar ? 250 : 900, this, [janela, continuar] { if (continuar) { janela->show(); janela->requestActivate(); } else QGuiApplication::quit(); });
+            QTimer::singleShot(continuar ? 250 : 900, this, [janela, continuar] { if (continuar) { janela->show(); janela->requestActivate(); } else sairDeVez("athena-emoji", "colou"); });
         };
         connect(p, &QProcess::finished, this, depois);
         connect(p, &QProcess::errorOccurred, this, [depois](QProcess::ProcessError e) { qWarning("athena-emoji: athena-colar falhou (%d)", int(e)); depois(); });
@@ -74,7 +75,7 @@ class Fechador : public QObject
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.athena.Emoji")
 public Q_SLOTS:
-    void Fechar() { QGuiApplication::quit(); }
+    void Fechar() { sairDeVez("athena-emoji", "o atalho de novo fecha"); }
 };
 
 int main(int argc, char *argv[])
@@ -85,7 +86,7 @@ int main(int argc, char *argv[])
     auto sessao = QDBusConnection::sessionBus();
     if (!sessao.registerService(QStringLiteral("org.athena.Emoji"))) {
         sessao.call(QDBusMessage::createMethodCall(QStringLiteral("org.athena.Emoji"), QStringLiteral("/"),
-                                                   QStringLiteral("org.athena.Emoji"), QStringLiteral("Fechar")));
+                                                   QStringLiteral("org.athena.Emoji"), QStringLiteral("Fechar")), QDBus::Block, 2000);
         return 0;
     }
     QQmlApplicationEngine engine;
@@ -98,6 +99,7 @@ int main(int argc, char *argv[])
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     Fechador fechador;
     sessao.registerObject(QStringLiteral("/"), &fechador, QDBusConnection::ExportAllSlots);
+    QObject::connect(&engine, &QQmlEngine::quit, &app, [] { sairDeVez("athena-emoji", "Esc ou clique fora"); });
     engine.loadFromModule("Athena.Emoji", "Main");
     return app.exec();
 }

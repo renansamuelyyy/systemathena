@@ -320,7 +320,7 @@ PlasmoidItem {
                     id: pontoGravar
                     readonly property var g: Plasmoid.gravacao
                     readonly property bool pausado: !!g && g.estado === "pausado"
-                    readonly property bool salvando: !!g && g.estado === "salvando"
+                    readonly property bool salvando: !!g && (g.estado === "salvando" || g.estado === "cancelando")
                     function tempo(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return (h > 0 ? h + ":" + String(m % 60).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0") }
                     visible: !!g && g.ativa
                     width: linhaGravar.implicitWidth + 18; height: 24; radius: 12
@@ -344,7 +344,7 @@ PlasmoidItem {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: pontoGravar.salvando ? "Salvando…" : pontoGravar.tempo(pontoGravar.g ? pontoGravar.g.segundos : 0)
+                            text: pontoGravar.salvando ? (pontoGravar.g.estado === "cancelando" ? "Cancelando…" : "Salvando…") : pontoGravar.tempo(pontoGravar.g ? pontoGravar.g.segundos : 0)
                             color: "white"
                             font { family: "Inter"; pointSize: 12.5 * raiz.kPt; weight: 600; features: { "tnum": 1 } }
                             renderType: Text.QtRendering

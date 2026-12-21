@@ -17,7 +17,7 @@ add_custom_command(OUTPUT zkde-screencast-unstable-v1-client-protocol.h zkde-scr
     DEPENDS ${XML_CAST})
 add_executable(athena-gravar-tela gravartela.cpp tela.h juntar.h
     ${CMAKE_CURRENT_BINARY_DIR}/zkde-screencast-unstable-v1-client-protocol.h ${CMAKE_CURRENT_BINARY_DIR}/zkde-screencast-unstable-v1-protocol.c)
-target_include_directories(athena-gravar-tela PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_include_directories(athena-gravar-tela PRIVATE ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../../apps/comum)
 target_link_libraries(athena-gravar-tela PRIVATE Qt6::Core Qt6::Gui Qt6::DBus Qt6::Concurrent K::KPipeWireRecord PkgConfig::AV PkgConfig::WL)
 install(TARGETS athena-gravar-tela RUNTIME DESTINATION bin)
 install(FILES athena-gravar-tela.desktop DESTINATION share/applications)

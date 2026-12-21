@@ -32,7 +32,7 @@ Window {
     readonly property int mD: 16
     readonly property int mT: 40
     readonly property int mB: 60
-    width: mE + 340 + mD
+    width: mE + caixa.width + mD
     height: mT + caixa.height + mB
 
     // o que mostrar
@@ -120,6 +120,7 @@ Window {
             try { gravacao = JSON.parse(t) } catch (e) { gravacao = {} }
             modo = "gravacao"; mostrar(6000); return
         }
+        if (ic === "gravacao-cancelada") { modo = "chave"; icone = "info"; corChave = "#8E8E93"; titulo = "Gravação cancelada"; sub = "Nada foi salvo"; mostrar(2500); return }
         if (ic === "gravacao-erro") { modo = "chave"; icone = "info"; corChave = "#FF3B30"; titulo = "Gravação da tela"; sub = t; mostrar(5000); return }
         modo = "chave"
         const tabela = {
