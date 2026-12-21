@@ -56,8 +56,8 @@ okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffic
 earlyoom
 # o que faltava no dia a dia (varredura de 21/12): emoji colorido, corretor pt-BR, fone Bluetooth tocando,
 # celular pelo cabo (Android: MTP; iPhone: usbmuxd + libimobiledevice), VPN (OpenVPN, WireGuard, L2TP, de empresa),
-# pendrive do Mac, atualizações de BIOS/firmware (sobe só quando pedem) e Java para os .jar (só roda quando abre um)
+# pendrive do Mac (HFS+: o próprio kernel lê; o hfsprogs saiu do Debian 13), atualizações de BIOS/firmware (sobe só quando pedem) e Java para os .jar (só roda quando abre um)
 fonts-noto-color-emoji hunspell-pt-br libspa-0.2-bluetooth
 usbmuxd libimobiledevice-utils ifuse libmtp-runtime
 network-manager-openvpn network-manager-openconnect network-manager-l2tp wireguard-tools
-hfsprogs fwupd openjdk-21-jre
+fwupd openjdk-21-jre
