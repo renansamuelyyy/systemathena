@@ -1112,11 +1112,11 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   diz "ATHENA_NOVAS gravar_registro $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-gravar-tela' | tail -n 14 | tr '\n' ' ')"
   diz "ATHENA_NOVAS gravar_salvo arquivos=[$(ls -la ~/Vídeos/ 2>&1 | grep -a 'Gravação' | tr '\n' '|')] proc=$(pgrep -c athena-gravar) mini=$(ls -la ~/.cache/athena/ultima-gravacao.jpg 2>&1)"
   # pausar e cancelar sem salvar
-  for i in $(seq 1 10); do pgrep -x athena-gravar-te >/dev/null || break; sleep 1; done
+  for i in $(seq 1 10); do pgrep -f athena-gravar-tela >/dev/null || break; sleep 1; done
   tecla 9904 meta_l-shift-r 4
   [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 4; }
   diz "ATHENA_NOVAS gravar_cancelado arquivos=$(ls ~/Vídeos/ 2>/dev/null | grep -c 'Gravação') proc=$(pgrep -c athena-gravar) restos=$(ls ~/.cache/athena/ 2>/dev/null | grep -c gravacao-)"
-  pkill -x athena-gravar-tela; pkill -f athena-arquivos
+  pkill -f athena-gravar-tela; pkill -f athena-arquivos
 }
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
   destravar_teste
