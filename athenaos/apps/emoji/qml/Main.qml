@@ -40,9 +40,13 @@ Window {
     function casa(nome, palavras) {
         const n = " " + simples(nome)
         for (const p of palavras) {
-            const extra = apelidos[p]
             let ok = n.indexOf(" " + p) >= 0
-            if (!ok && extra) for (const e of extra.split(" ")) if (n.indexOf(" " + e) >= 0) { ok = true; break }
+            // apelidos: vale também enquanto ainda digita ("rin" já acha os de "rindo")
+            if (!ok) for (const k in apelidos) {
+                if (k.indexOf(p) !== 0) continue
+                for (const e of apelidos[k].split(" ")) if (n.indexOf(" " + e) >= 0) { ok = true; break }
+                if (ok) break
+            }
             if (!ok) return false
         }
         return true
@@ -66,7 +70,7 @@ Window {
         } else {
             const nomes = {}
             for (const g of Emojis.grupos) for (const e of g.lista) nomes[e[0]] = e[1]
-            ab.push(0)
+            ab.push(Emojis.recentes.length ? 0 : -1)        // sem nada usado ainda, a aba do relógio fica apagada
             secao("Usados há pouco", Emojis.recentes.map(e => [e, nomes[e] || ""]))
             for (const g of Emojis.grupos) { ab.push(R.length); secao(g.grupo, g.lista) }
         }
@@ -97,7 +101,8 @@ Window {
     }
     readonly property int abaAtual: {
         let a = 0
-        for (let i = 0; i < abaInicio.length; ++i) if (abaInicio[i] <= grade.indexAt(10, grade.contentY + 4)) a = i
+        const topo = Math.max(0, grade.indexAt(10, grade.contentY + 4))
+        for (let i = 0; i < abaInicio.length; ++i) if (abaInicio[i] >= 0 && abaInicio[i] <= topo) a = i
         return a
     }
 
@@ -149,6 +154,8 @@ Window {
             Repeater {
                 model: ["🕘", "😀", "👋", "🐶", "🍕", "✈️", "⚽", "💡", "❤️", "🏳️"]
                 Rectangle {
+                    readonly property bool vazia: !jan.busca.length && index < jan.abaInicio.length && jan.abaInicio[index] < 0
+                    opacity: vazia ? .35 : 1
                     width: 32; height: 30; radius: 8
                     color: !jan.busca.length && jan.abaAtual === index ? Tema.selecao : (ma.containsMouse ? Tema.passar : "transparent")
                     Text { anchors.centerIn: parent; text: modelData; font { family: "Noto Color Emoji"; pixelSize: 17 } }
@@ -156,7 +163,7 @@ Window {
                         id: ma; anchors.fill: parent; hoverEnabled: true
                         onClicked: {
                             if (jan.busca.length) campo.text = ""
-                            if (index < jan.abaInicio.length) { grade.positionViewAtIndex(jan.abaInicio[index], ListView.Beginning); jan.sel = jan.linhas[jan.abaInicio[index] + 1] ? jan.linhas[jan.abaInicio[index] + 1].ini : 0 }
+                            if (index < jan.abaInicio.length && jan.abaInicio[index] >= 0) { grade.positionViewAtIndex(jan.abaInicio[index], ListView.Beginning); jan.sel = jan.linhas[jan.abaInicio[index] + 1] ? jan.linhas[jan.abaInicio[index] + 1].ini : 0 }
                             campo.forceActiveFocus()
                         }
                     }

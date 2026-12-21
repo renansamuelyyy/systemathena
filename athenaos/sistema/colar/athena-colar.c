@@ -22,7 +22,8 @@ static const struct wl_registry_listener ouvir = { global, global_remove };
 
 int main(int argc, char **argv)
 {
-    int atraso_ms = argc > 1 ? atoi(argv[1]) : 120;   /* tempo para o app de trás voltar a ter o foco */
+    int atraso_ms = argc > 1 ? atoi(argv[1]) : 120;
+    alarm(3);                                          /* nunca fica preso: em 3 s sai de qualquer jeito */   /* tempo para o app de trás voltar a ter o foco */
     struct wl_display *tela = wl_display_connect(NULL);
     if (!tela) { fprintf(stderr, "athena-colar: sem Wayland\n"); return 1; }
     struct wl_registry *reg = wl_display_get_registry(tela);
@@ -40,5 +41,6 @@ int main(int argc, char **argv)
     org_kde_kwin_fake_input_keyboard_key(fi, KEY_LEFTCTRL, 0);
     wl_display_roundtrip(tela);
     wl_display_disconnect(tela);
+    fprintf(stderr, "athena-colar: Ctrl+V enviado\n");
     return 0;
 }

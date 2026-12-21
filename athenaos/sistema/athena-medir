@@ -1073,7 +1073,7 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   n=9830; for k in r i n d o; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 971-emoji-busca-rindo 2
   tecla 9840 ret 3; foto 972-emoji-inserido 2
   tecla 9841 ctrl-s 2
-  diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar' | tail -n 2 | tr '\n' ' ')"
+  diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar\|athena-emoji' | tail -n 4 | tr '\n' ' ')"
   # clique insere e continua aberto; Esc fecha; no escuro
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
   tecla 9850 meta_l-dot 3; foto 973-emoji-escuro 2

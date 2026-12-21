@@ -13,6 +13,7 @@
 #include <QWindow>
 #include <QTimer>
 #include <QMimeData>
+#include <memory>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include "base.h"
@@ -45,11 +46,19 @@ public:
         QGuiApplication::clipboard()->setText(e);
         janela->hide();
         auto *p = new QProcess(this);
-        connect(p, &QProcess::finished, this, [this, p, janela, continuar] {
-            p->deleteLater();
-            // o app de trás pede o texto ao Emoji: ele fica vivo um pouco depois de colar
+        p->setProcessChannelMode(QProcess::ForwardedChannels);
+        // depois de colar: o app de trás pede o texto ao Emoji, então ele fica vivo um pouco e só então sai
+        // (ou volta a aparecer, no clique). Vale também se o athena-colar não rodar ou demorar demais.
+        auto feito = std::make_shared<bool>(false);
+        auto depois = [this, p, janela, continuar, feito] {
+            if (*feito) return;
+            *feito = true;
+            qInfo("athena-emoji: colado (athena-colar %s, código %d)", p->state() == QProcess::NotRunning ? "terminou" : "ainda rodando", p->exitCode());
             QTimer::singleShot(continuar ? 250 : 900, this, [janela, continuar] { if (continuar) { janela->show(); janela->requestActivate(); } else QGuiApplication::quit(); });
-        });
+        };
+        connect(p, &QProcess::finished, this, depois);
+        connect(p, &QProcess::errorOccurred, this, [depois](QProcess::ProcessError e) { qWarning("athena-emoji: athena-colar falhou (%d)", int(e)); depois(); });
+        QTimer::singleShot(2500, this, depois);
         p->start(QStringLiteral("/usr/libexec/athena/athena-colar"), {QStringLiteral("150")});
     }
 Q_SIGNALS:

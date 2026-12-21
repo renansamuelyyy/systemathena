@@ -70,7 +70,12 @@ public:
         if (!r.isValid() || !r.value()) return;
         janela->hide();
         auto *p = new QProcess(this);
-        connect(p, &QProcess::finished, this, [p] { p->deleteLater(); QTimer::singleShot(200, qApp, &QGuiApplication::quit); });
+        p->setProcessChannelMode(QProcess::ForwardedChannels);
+        // sai depois de colar (ou se o athena-colar não rodar ou demorar demais)
+        auto sair = [] { QTimer::singleShot(200, qApp, &QGuiApplication::quit); };
+        connect(p, &QProcess::finished, this, sair);
+        connect(p, &QProcess::errorOccurred, this, [sair](QProcess::ProcessError e) { qWarning("athena-copiados: athena-colar falhou (%d)", int(e)); sair(); });
+        QTimer::singleShot(2500, this, sair);
         p->start(QStringLiteral("/usr/libexec/athena/athena-colar"), {QStringLiteral("150")});
     }
 private:
