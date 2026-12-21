@@ -14,6 +14,10 @@ Window {
     title: "Copiados"
     flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
 
+    // claro/escuro e destaque do sistema (os outros apps ganham isso da Moldura; aqui a janela é só o cartão)
+    Binding { target: Tema; property: "escuro"; value: Aparencia.escuro }
+    Binding { target: Tema; property: "destaque"; value: Aparencia.destaque }
+    Connections { target: Aparencia; function onMudou() { if (jan.visible) jan.preparar() } }
     readonly property color azul: Tema.destaque
     readonly property color laranja: "#FF9500"
     property var todos: Copiados.lista()
