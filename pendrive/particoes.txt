@@ -1,0 +1,5 @@
+/dev/loop0p1      64      307      244  122K Microsoft basic data
+/dev/loop0p2     308     6067     5760  2.8M EFI System
+/dev/loop0p3    6068  5165391  5159324  2.5G Apple HFS/HFS+
+/dev/loop0p4 5165392  5165991      600  300K Microsoft basic data
+/dev/loop0p5 5167104 16885759 11718656  5.6G Linux filesystem

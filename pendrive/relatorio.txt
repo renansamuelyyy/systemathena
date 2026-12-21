@@ -1,0 +1,12 @@
+OK   espaço trancado criado no pendrive
+PEN|/dev/sda|17179869184|QEMU HARDDISK|usb|2645012480|2645557248|14533263360|0
+PEN|/dev/sda|17179869184|QEMU HARDDISK|usb|2645012480|8645509120|8533311488|1
+OK   o pendrive se reconhece como já guardando
+OK   partição trancada: /dev/loop0p5
+OK   persistence.conf: / union
+OK   senha da conta ao vivo guardada como hash (não a senha)
+OK   nada legível no espaço trancado
+OK   a 2ª partida guardou 273 arquivos no pendrive
+OK   a senha da conta ao vivo foi aplicada (arquivo consumido)
+OK   conta ao vivo com senha, guardada no pendrive
+== fim (pendrive): 0 falha(s)

@@ -1,0 +1,7 @@
+total 36
+drwxr-xr-x 5 root root  4096 Dec 21 02:24 .
+drwxrwxrwt 1 root root  4096 Dec 21 02:26 ..
+drwx------ 2 root root 16384 Dec 21 02:23 lost+found
+-rw-r--r-- 1 root root     8 Dec 21 02:23 persistence.conf
+drwxr-xr-x 5 root root  4096 Dec 21 02:24 rw
+drwxr-xr-x 3 root root  4096 Dec 21 02:24 work
