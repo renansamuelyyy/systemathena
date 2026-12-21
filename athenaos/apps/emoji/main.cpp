@@ -60,7 +60,9 @@ public:
             if (*feito) return;
             *feito = true;
             qInfo("athena-emoji: colado (athena-colar %s, código %d)", p->state() == QProcess::NotRunning ? "terminou" : "ainda rodando", p->exitCode());
-            QTimer::singleShot(continuar ? 250 : 900, this, [janela, continuar] { qInfo("athena-emoji: depois de colar (%s)", continuar ? "continua" : "sai"); if (continuar) { janela->show(); janela->requestActivate(); } else sairDeVez("athena-emoji", "colou"); });
+            // a doca já segura o emoji: sem esperar mais nada, sai (ou volta a aparecer, no clique)
+            if (continuar) { janela->show(); janela->requestActivate(); }
+            else sairDeVez("athena-emoji", "colou");
         };
         connect(p, &QProcess::finished, this, depois);
         connect(p, &QProcess::errorOccurred, this, [depois](QProcess::ProcessError e) { qWarning("athena-emoji: athena-colar falhou (%d)", int(e)); depois(); });
