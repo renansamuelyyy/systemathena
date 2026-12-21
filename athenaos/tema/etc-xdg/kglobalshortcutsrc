@@ -20,3 +20,9 @@ _launch=Meta+P\tDisplay
 [services][org.kde.kscreen.desktop]
 ShowOSD=none
 _launch=none
+
+[services][athena-emoji.desktop]
+_launch=Meta+.
+
+[services][org.kde.plasma.emojier.desktop]
+_launch=none

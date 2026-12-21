@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Emoji
+Comment=Escolha um emoji e ele vai para onde você está digitando
+Exec=athena-emoji
+Icon=face-smile
+NoDisplay=true
+StartupNotify=false
+X-KDE-Wayland-Interfaces=org_kde_kwin_fake_input

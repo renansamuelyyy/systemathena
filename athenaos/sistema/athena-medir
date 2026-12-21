@@ -1056,15 +1056,30 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   pkill -f athena-unidades; sleep 1
   : > /tmp/win.log; athena-unidades --espaco >>/tmp/un.log 2>&1 & sleep 10; foto 961-o-que-ocupa-espaco 2
   # entra na pasta Vídeos (primeira da lista) e volta
-  toque 9801 900 316 4; foto 962-dentro-de-videos 2
+  toque 9801 900 291 4; foto 962-dentro-de-videos 2
   diz "ATHENA_NOVAS unidades_log $(grep -av 'libEGL\|dri2\|qt.rhi\|scenegraph' /tmp/un.log | head -c 600 | tr '\n' '|')"
   pkill -f athena-unidades
   # Câmera (a VM não tem webcam: abre no "Nenhuma câmera encontrada"; a última foto aparece na miniatura)
   mkdir -p ~/Imagens/Câmera; cp /usr/local/share/athena-amostras/foto.jpg ~/Imagens/Câmera/"Foto 21-12-2026 14h02m05.jpg"
   : > /tmp/win.log; athena-camera-app >/tmp/cam.log 2>&1 & sleep 7; foto 965-camera 2
   diz "ATHENA_NOVAS camera janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') log=$(grep -av 'libEGL\|dri2\|qt.rhi\|scenegraph\|pw.conf' /tmp/cam.log | head -c 500 | tr '\n' '|')"
-  toque 9810 1270 482 2; foto 966-camera-contagem-3s 1   # botão da contagem (3 s)
   pkill -f athena-camera-app
+  # Meta+. (emoji) num app de texto: abre junto do ponteiro, busca "rindo", Enter insere no Editor de texto
+  printf 'kkkkk muito bom ' > /tmp/nota.txt
+  : > /tmp/win.log; kwrite /tmp/nota.txt >/tmp/kw.log 2>&1 & sleep 6
+  toque 9820 960 400 2; tecla 9821 ctrl-end 1
+  tecla 9822 meta_l-dot 3; foto 970-emoji-aberto 2
+  diz "ATHENA_NOVAS emoji janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') proc=$(pgrep -c athena-emoji)"
+  n=9830; for k in r i n d o; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 971-emoji-busca-rindo 2
+  tecla 9840 ret 3; foto 972-emoji-inserido 2
+  tecla 9841 ctrl-s 2
+  diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar' | tail -n 2 | tr '\n' ' ')"
+  # clique insere e continua aberto; Esc fecha; no escuro
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
+  tecla 9850 meta_l-dot 3; foto 973-emoji-escuro 2
+  tecla 9851 esc 2; diz "ATHENA_NOVAS emoji_esc proc=$(pgrep -c athena-emoji)"
+  kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; athena-tema-auto; sleep 2
+  pkill -x kwrite
 }
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
   destravar_teste

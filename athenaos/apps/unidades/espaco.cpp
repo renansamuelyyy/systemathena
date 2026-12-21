@@ -49,7 +49,7 @@ void Espaco::medir(const QString &pasta)
         if (stat(QFile::encodeName(pasta).constData(), &base) != 0) return {};
         std::vector<Grande> grandes;
         QVariantList itens;
-        qint64 total = 0, soltos = 0;
+        qint64 total = 0, soltos = 0, escondidas = 0;
         const QFileInfoList filhos = QDir(pasta).entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
         QList<QPair<qint64, QVariantMap>> lista;
         for (const QFileInfo &f : filhos) {
@@ -62,13 +62,13 @@ void Espaco::medir(const QString &pasta)
             total += b;
             if (b < 1) continue;
             // arquivos soltos e pastas escondidas pequenas viram "Outros" (a lista fica curta e útil)
-            if (!S_ISDIR(st.st_mode) || (f.fileName().startsWith('.') && b < 200ll * 1024 * 1024)) { soltos += b; continue; }
+            if (!S_ISDIR(st.st_mode) || (f.fileName().startsWith('.') && b < 200ll * 1024 * 1024)) { soltos += b; if (S_ISDIR(st.st_mode)) escondidas += b; continue; }
             lista.append({b, QVariantMap{{"nome", f.fileName().startsWith('.') ? f.fileName().mid(1) : f.fileName()},
                                          {"caminho", f.absoluteFilePath()}, {"bytes", double(b)}, {"pasta", true}}});
         }
         std::sort(lista.begin(), lista.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
         for (const auto &p : lista) itens.append(p.second);
-        if (soltos > 0) itens.append(QVariantMap{{"nome", QStringLiteral("Outros")}, {"caminho", pasta}, {"bytes", double(soltos)}, {"pasta", false}});
+        if (soltos > 0) itens.append(QVariantMap{{"nome", escondidas > 0 ? QStringLiteral("Outros") : QStringLiteral("Arquivos nesta pasta")}, {"caminho", pasta}, {"bytes", double(soltos)}, {"pasta", false}});
         std::sort(grandes.begin(), grandes.end(), [](const Grande &a, const Grande &b) { return a.bytes > b.bytes; });
         QVariantList g;
         for (size_t i = 0; i < grandes.size() && i < 8; ++i) {

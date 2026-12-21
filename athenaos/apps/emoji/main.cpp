@@ -1,0 +1,95 @@
+// Emoji (Meta+.) da Athena OS (desenho "O que faltava", pranchas 9 e 10): busca em português, abas por grupo,
+// usados há pouco; Enter ou clique coloca o emoji onde o cursor estava (copia e aperta Ctrl+V no app de trás).
+#include <QGuiApplication>
+#include <QClipboard>
+#include <QFile>
+#include <QJsonDocument>
+#include <QProcess>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QStandardPaths>
+#include <QDir>
+#include <QFileInfo>
+#include <QWindow>
+#include <QTimer>
+#include <QMimeData>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include "base.h"
+#include "janela.h"
+
+class Emojis : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantList grupos READ grupos CONSTANT)
+    Q_PROPERTY(QStringList recentes READ recentes NOTIFY recentesMudou)
+public:
+    explicit Emojis(QObject *p = nullptr) : QObject(p)
+    {
+        QFile f(QStringLiteral(":/emojis.json"));
+        if (f.open(QIODevice::ReadOnly)) m_grupos = QJsonDocument::fromJson(f.readAll()).toVariant().toList();
+        QFile r(arquivoRecentes());
+        if (r.open(QIODevice::ReadOnly)) m_recentes = QString::fromUtf8(r.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    }
+    QVariantList grupos() const { return m_grupos; }
+    QStringList recentes() const { return m_recentes; }
+
+    // copia, some, aperta Ctrl+V no app de trás e (se pedirem) volta a aparecer
+    Q_INVOKABLE void inserir(const QString &e, QWindow *janela, bool continuar)
+    {
+        m_recentes.removeAll(e); m_recentes.prepend(e);
+        while (m_recentes.size() > 27) m_recentes.removeLast();
+        QDir().mkpath(QFileInfo(arquivoRecentes()).absolutePath());
+        QFile r(arquivoRecentes()); if (r.open(QIODevice::WriteOnly)) r.write(m_recentes.join(QLatin1Char('\n')).toUtf8());
+        Q_EMIT recentesMudou();
+        QGuiApplication::clipboard()->setText(e);
+        janela->hide();
+        auto *p = new QProcess(this);
+        connect(p, &QProcess::finished, this, [this, p, janela, continuar] {
+            p->deleteLater();
+            // o app de trás pede o texto ao Emoji: ele fica vivo um pouco depois de colar
+            QTimer::singleShot(continuar ? 250 : 900, this, [janela, continuar] { if (continuar) { janela->show(); janela->requestActivate(); } else QGuiApplication::quit(); });
+        });
+        p->start(QStringLiteral("/usr/libexec/athena/athena-colar"), {QStringLiteral("150")});
+    }
+Q_SIGNALS:
+    void recentesMudou();
+private:
+    static QString arquivoRecentes() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena/emoji-recentes"); }
+    QVariantList m_grupos;
+    QStringList m_recentes;
+};
+
+class Fechador : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.athena.Emoji")
+public Q_SLOTS:
+    void Fechar() { QGuiApplication::quit(); }
+};
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+    app.setQuitOnLastWindowClosed(false);
+    // um só: apertar Meta+. de novo com ele aberto fecha (como o Meta+Espaço)
+    auto sessao = QDBusConnection::sessionBus();
+    if (!sessao.registerService(QStringLiteral("org.athena.Emoji"))) {
+        sessao.call(QDBusMessage::createMethodCall(QStringLiteral("org.athena.Emoji"), QStringLiteral("/"),
+                                                   QStringLiteral("org.athena.Emoji"), QStringLiteral("Fechar")));
+        return 0;
+    }
+    QQmlApplicationEngine engine;
+    Aparencia aparencia;
+    prepararApp(app, engine, QStringLiteral("Athena.Emoji"), &aparencia, QStringLiteral("athena-emoji"), QStringLiteral("Emoji"));
+    Janela janela;
+    Emojis emojis;
+    engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
+    engine.rootContext()->setContextProperty(QStringLiteral("Emojis"), &emojis);
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+    Fechador fechador;
+    sessao.registerObject(QStringLiteral("/"), &fechador, QDBusConnection::ExportAllSlots);
+    engine.loadFromModule("Athena.Emoji", "Main");
+    return app.exec();
+}
+#include "main.moc"
