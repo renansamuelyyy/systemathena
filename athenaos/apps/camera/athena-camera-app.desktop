@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Câmera
+GenericName=Câmera
+Comment=Tire fotos e grave vídeos com a webcam
+Exec=athena-camera-app
+Icon=athena-camera
+Categories=AudioVideo;Video;Recorder;
+Keywords=câmera;webcam;foto;selfie;vídeo;gravar;
+StartupNotify=true

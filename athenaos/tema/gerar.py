@@ -280,7 +280,7 @@ print("tema gerado em", RAIZ)
 
 # Mensagens, Gráfico, Relógio, Gravador, Unidades, Criptografia e Mapas: os ícones que o Renan desenhou,
 # os mesmos nos dois estilos (Atual e Clássico); vão para o hicolor, que todos os temas herdam
-for app in ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas"]:
+for app in ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas", "camera"]:
     img = Image.open(os.path.join(AQUI, "icones-fonte/classicos", app + ".png")).convert("RGBA")
     for t in TAMANHOS:
         d = os.path.join(SHARE, "icons/hicolor", f"{t}x{t}", "apps")
@@ -296,7 +296,7 @@ CLASSICOS = {"firefox": TERCEIROS["firefox"], "tor": TERCEIROS["tor"], "videos":
              "calendario": MAPA["calendario"], "calculadora": MAPA["calculadora"], "terminal": MAPA["terminal"],
              "monitor": MAPA["monitor"], "configuracoes": MAPA["configuracoes"],
              "lixeira": ["user-trash", "trashcan_empty"], "lixeira-cheia": ["user-trash-full", "trashcan_full"]}
-NOVOS_APPS = ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas"]   # os mesmos nos dois estilos
+NOVOS_APPS = ["mensagens", "grafico", "relogio", "gravador", "unidades", "criptografia", "mapas", "camera"]   # os mesmos nos dois estilos
 def tema_classico(nome, rotulo, herda):
     base = os.path.join(SHARE, "icons", nome)
     dirs = []

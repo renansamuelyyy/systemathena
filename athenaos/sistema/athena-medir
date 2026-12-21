@@ -1059,6 +1059,12 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   toque 9801 900 316 4; foto 962-dentro-de-videos 2
   diz "ATHENA_NOVAS unidades_log $(grep -av 'libEGL\|dri2\|qt.rhi\|scenegraph' /tmp/un.log | head -c 600 | tr '\n' '|')"
   pkill -f athena-unidades
+  # Câmera (a VM não tem webcam: abre no "Nenhuma câmera encontrada"; a última foto aparece na miniatura)
+  mkdir -p ~/Imagens/Câmera; cp /usr/local/share/athena-amostras/foto.jpg ~/Imagens/Câmera/"Foto 21-12-2026 14h02m05.jpg"
+  : > /tmp/win.log; athena-camera-app >/tmp/cam.log 2>&1 & sleep 7; foto 965-camera 2
+  diz "ATHENA_NOVAS camera janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') log=$(grep -av 'libEGL\|dri2\|qt.rhi\|scenegraph\|pw.conf' /tmp/cam.log | head -c 500 | tr '\n' '|')"
+  toque 9810 1270 482 2; foto 966-camera-contagem-3s 1   # botão da contagem (3 s)
+  pkill -f athena-camera-app
 }
 teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
   destravar_teste
