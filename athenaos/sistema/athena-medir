@@ -1073,6 +1073,7 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   n=9830; for k in r i n d o; do tecla $n $k 0.4; n=$((n+1)); done; sleep 1; foto 971-emoji-busca-rindo 2
   tecla 9840 ret 3; foto 972-emoji-inserido 2
   tecla 9841 ctrl-s 2
+  for pid in $(pgrep athena-emoji); do diz "ATHENA_NOVAS emoji_preso pid=$pid $(grep -a '^State' /proc/$pid/status) fios=[$(for t in /proc/$pid/task/*; do printf '%s:%s:%s ' "$(cat $t/comm)" "$(cat $t/wchan 2>/dev/null)" "$(awk '{print $3}' $t/stat)"; done)]"; done
   diz "ATHENA_NOVAS emoji_texto [$(cat /tmp/nota.txt)] proc_depois=$(pgrep -c athena-emoji) colar=$(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-colar\|athena-emoji' | tail -n 6 | tr '\n' ' ')"
   # clique insere e continua aberto; Esc fecha; no escuro
   kwriteconfig6 --file athenarc --group Aparencia --key Modo escuro; athena-tema-auto; sleep 4
@@ -1114,7 +1115,9 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   # pausar e cancelar sem salvar
   for i in $(seq 1 10); do pgrep -f athena-gravar-tela >/dev/null || break; sleep 1; done
   tecla 9904 meta_l-shift-r 4
-  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 1; foto 985-gravar-cancelando 1; }
+  px(){ journalctl --user -b --no-pager -o cat 2>/dev/null | grep -a 'athena-barra: itens' | tail -n 1 | grep -o 'gravar=[0-9-]*' | cut -d= -f2; }
+  gx=$(px)
+  [ -n "$gx" ] && [ "$gx" -gt 0 ] && { toque 9905 "$gx" 15 2; toque 9906 "$gx" 85 2; foto 984-gravar-pausado 1; sleep 1; gx=$(px); diz "ATHENA_NOVAS gravar_ponto_pausado x=$gx"; toque 9907 "$gx" 15 2; toque 9908 "$gx" 145 1; foto 985-gravar-cancelando 1; }
   for i in $(seq 1 30); do pgrep -f athena-gravar-tela >/dev/null || break; sleep 1; done
   diz "ATHENA_NOVAS gravar_cancelado arquivos=$(ls ~/Vídeos/ 2>/dev/null | grep -c 'Gravação') proc=$(pgrep -c athena-gravar) restos=$(ls ~/.cache/athena/ 2>/dev/null | grep -c gravacao-)"
   pkill -f athena-gravar-tela; pkill -f athena-arquivos
