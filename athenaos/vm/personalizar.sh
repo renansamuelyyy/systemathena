@@ -84,13 +84,17 @@ mkdir -p "$R/etc/xdg"
 install -D -m 755 "$S/athena-compactados" "$R/usr/bin/athena-compactados"
 install -D -m 755 "$S/athena-programas" "$R/usr/bin/athena-programas"
 install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/athena-abrir-especial.desktop"
+install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-java.desktop"
 { for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
   for m in application/pdf application/x-pdf; do echo "$m=org.kde.okular.desktop"; done
   for m in text/plain text/markdown text/x-log application/x-shellscript text/csv; do echo "$m=org.kde.kwrite.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet; do echo "$m=libreoffice-calc.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
-  echo "x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop"; } >> "$R/etc/xdg/mimeapps.list"
+  echo "x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop"
+  echo "application/x-java-archive=athena-java.desktop"; echo "application/java-archive=athena-java.desktop"; } >> "$R/etc/xdg/mimeapps.list"
+# o fwupd só sobe quando a Loja pergunta por atualizações de firmware (não fica rodando parado)
+chroot "$R" systemctl disable fwupd-refresh.timer >/dev/null 2>&1 || true
 chroot "$R" update-desktop-database -q /usr/share/applications 2>/dev/null || true
 # o próprio menu "Wine" do Debian (Bloco de notas, Configurar o Wine...) não aparece no menu de apps
 for d in "$R"/usr/share/applications/wine*.desktop; do [ -f "$d" ] && { grep -q '^NoDisplay=' "$d" || sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$d"; }; done

@@ -1067,8 +1067,8 @@ teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resulta
     foto "95$(printf '%s' "$v" | cksum | cut -c1-2)-$v" 1; pkill -f haruna; pkill -f elisa; sleep 1
   done
   # celular: Android (MTP) e iPhone
-  ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/kio_mtp.so /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/mtp.so >/dev/null 2>&1 && r ok "celular Android" "mtp" || r FALTA "celular Android" "sem o acesso MTP (fotos do celular pelo cabo)"
-  ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/*afc* >/dev/null 2>&1 && pk usbmuxd && r ok iPhone "afc+usbmuxd" || r FALTA iPhone "sem afc/usbmuxd (fotos do iPhone pelo cabo)"
+  m=$(find /usr/lib -path '*kio*' -iname '*mtp*.so' 2>/dev/null | head -1); [ -n "$m" ] && kioclient ls mtp:/ >/dev/null 2>&1; [ -n "$m" ] && r ok "celular Android" "$m" || r FALTA "celular Android" "sem o acesso MTP"
+  a=$(find /usr/lib -path '*kio*' -iname '*afc*.so' 2>/dev/null | head -1); [ -n "$a" ] && pk usbmuxd && r ok iPhone "$a + usbmuxd" || r FALTA iPhone "afc=$a usbmuxd=$(pk usbmuxd && echo sim || echo nao)"
   # impressora e scanner
   pk avahi-daemon && r ok "impressora de rede" "avahi $(systemctl is-enabled avahi-daemon 2>&1)" || r FALTA "impressora de rede" "sem avahi: impressoras Wi-Fi não são achadas"
   n=$(lpinfo -m 2>/dev/null | grep -c everywhere); [ "${n:-0}" -gt 0 ] && r ok "impressora sem driver" "$n" || r FALTA "impressora sem driver" "lpinfo sem 'everywhere' (cups $(systemctl is-active cups.socket))"
@@ -1095,7 +1095,9 @@ teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resulta
   tem fwupdmgr && r ok "atualizar BIOS/firmware" "fwupd" || r FALTA "atualizar firmware" "sem fwupd"
   pk power-profiles-daemon && r ok "modo de energia" "" || r FALTA "modo de energia" ""
   ls /usr/share/applications | grep -qiE 'filelight' && r ok "o que ocupa o disco" "" || r FALTA "o que ocupa o disco" "sem filelight"
-  tem java && r ok java "" || r FALTA java "(.jar não abre; opcional)"
+  tem java && r ok java "$(java -version 2>&1 | head -1) padrao_jar=$(xdg-mime query default application/x-java-archive)" || r FALTA java "(.jar não abre)"
+  pk libspa-0.2-bluetooth && systemctl --user is-active wireplumber >/dev/null && r ok "som Bluetooth no wireplumber" "" || true
+  r info "RAM parada" "usada=$(free -m | awk '/^Mem/{print $3}')MB"
   ls /usr/share/applications | grep -qiE 'thunderbird|kmail|evolution|geary' && r ok "e-mail" "" || r FALTA "app de e-mail" "nenhum"
   ls /usr/share/applications | grep -qiE 'firefox|chromium|falkon' && r ok navegador "$(ls /usr/share/applications | grep -iE 'firefox|chromium|falkon' | tr '\n' ' ')" || r FALTA navegador ""
   tem flatpak && r ok "Loja (Flathub)" "$(flatpak remotes 2>/dev/null | tr '\n' ' ')" || r FALTA Loja ""

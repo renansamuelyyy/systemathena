@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Java
+Comment=Abrir programas em Java (.jar)
+Exec=java -jar %f
+Icon=application-x-java-archive
+NoDisplay=true
+Terminal=false
+MimeType=application/x-java-archive;application/java-archive;
