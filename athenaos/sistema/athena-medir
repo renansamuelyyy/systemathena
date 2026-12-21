@@ -1047,6 +1047,63 @@ teste_telas(){ # F8 / Meta+P: escolher tela (desenho "Teclas de atalho", prancha
   busctl --user call org.athena.Barra /org/athena/Barra org.athena.Barra Telas; sleep 1.5; foto "383-telas-sem-tv" 1
   diz "ATHENA_TL saidas_de_verdade $(kscreen-doctor -o 2>&1 | head -5 | tr '\n' ' ' | cut -c1-300)"
 }
+teste_falta(){ # o que um PC de uso diário precisa: existe e funciona? (resultado: ATHENA_FALTA ok|FALTA|ERRO <coisa> <detalhe>)
+  destravar_teste
+  echo athena | sudo -S true 2>/dev/null
+  r(){ diz "ATHENA_FALTA $1 $2 · $3"; }
+  tem(){ command -v "$1" >/dev/null 2>&1; }
+  pk(){ dpkg-query -W -f '${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+  # documentos do Windows: fontes com as mesmas medidas (Calibri, Cambria, Arial, Times, Courier) e corretor em português
+  for f in Calibri Cambria Arial "Times New Roman" "Courier New" "Segoe UI" Verdana; do
+    m=$(fc-match "$f" family | cut -d, -f1); case "$m" in Carlito|Caladea|"Liberation Sans"|"Liberation Serif"|"Liberation Mono"|"$f") r ok "fonte $f" "$m";; *) r FALTA "fonte $f" "vira $m";; esac
+  done
+  fc-list | grep -qi "color emoji" && r ok emoji "colorido" || r FALTA emoji "sem fonte de emoji colorida (Discord, sites)"
+  ls /usr/share/hunspell/pt_BR.dic >/dev/null 2>&1 && r ok corretor pt_BR || r FALTA corretor "sem dicionário pt_BR (LibreOffice, navegador)"
+  # vídeo e som: abrir cada formato no Vídeos/Música
+  for v in video.mp4 video-hevc.mp4 video.webm audio.m4a musica.mp3; do
+    : > /tmp/win.log; kioclient exec /usr/local/share/athena-amostras/$v >/tmp/v.log 2>&1 & sleep 7
+    erro=$(grep -aiE 'error|erro|codec|unsupported|failed' /tmp/v.log | grep -v libEGL | head -2 | tr '\n' ' ')
+    [ -s /tmp/win.log ] && [ -z "$erro" ] && r ok "abrir $v" "$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',')" || r ERRO "abrir $v" "janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') $erro"
+    foto "95$(printf '%s' "$v" | cksum | cut -c1-2)-$v" 1; pkill -f haruna; pkill -f elisa; sleep 1
+  done
+  # celular: Android (MTP) e iPhone
+  ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/kio_mtp.so /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/mtp.so >/dev/null 2>&1 && r ok "celular Android" "mtp" || r FALTA "celular Android" "sem o acesso MTP (fotos do celular pelo cabo)"
+  ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/*afc* >/dev/null 2>&1 && pk usbmuxd && r ok iPhone "afc+usbmuxd" || r FALTA iPhone "sem afc/usbmuxd (fotos do iPhone pelo cabo)"
+  # impressora e scanner
+  pk avahi-daemon && r ok "impressora de rede" "avahi $(systemctl is-enabled avahi-daemon 2>&1)" || r FALTA "impressora de rede" "sem avahi: impressoras Wi-Fi não são achadas"
+  n=$(lpinfo -m 2>/dev/null | grep -c everywhere); [ "${n:-0}" -gt 0 ] && r ok "impressora sem driver" "$n" || r FALTA "impressora sem driver" "lpinfo sem 'everywhere' (cups $(systemctl is-active cups.socket))"
+  pk printer-driver-hpcups || pk hplip && r ok "impressora HP" "" || r FALTA "impressora HP" "sem hplip (HP antigas)"
+  pk printer-driver-gutenprint && r ok "impressoras antigas" "gutenprint" || r FALTA "impressoras antigas" "sem gutenprint (Epson/Canon antigas)"
+  pk sane-airscan && r ok "scanner de rede" "" || r FALTA "scanner" "sem sane-airscan"
+  ls /usr/share/applications | grep -qiE 'skanlite|skanpage|simple-scan' && r ok "app de scanner" "" || r FALTA "app de scanner" "nenhum app para escanear"
+  # Bluetooth: fone (áudio) e arquivos
+  pk libspa-0.2-bluetooth && r ok "fone Bluetooth" "" || r FALTA "fone Bluetooth" "sem libspa-0.2-bluetooth: fone pareia mas não toca"
+  # rede: VPN, Wi-Fi corporativo
+  for v in network-manager-openvpn network-manager-openconnect network-manager-l2tp; do pk $v && r ok "VPN" "$v" || r FALTA "VPN" "$v"; done
+  nmcli -g NAME,TYPE connection show >/dev/null 2>&1; pk wireguard-tools && r ok VPN wireguard-tools || r FALTA VPN "wireguard-tools"
+  # tela: gravar a tela, câmera, área de transferência, emoji
+  tem spectacle && r ok "gravar a tela" "spectacle (fora do menu: $(grep -c NoDisplay=true /usr/local/share/applications/org.kde.spectacle.desktop 2>/dev/null))" || r FALTA "gravar a tela" ""
+  grep -q "Record\|Gravar" /usr/local/bin/athena-print 2>/dev/null && r ok "gravar a tela pelo atalho" "" || r FALTA "gravar a tela pelo atalho" "o athena-print só tira foto"
+  ls /usr/share/applications | grep -qiE 'kamoso|cheese|snapshot|camera' && r ok "app da câmera" "$(ls /usr/share/applications | grep -iE 'kamoso|cheese|snapshot|camera' | tr '\n' ' ')" || r FALTA "app da câmera" "nenhum app para ver/tirar foto com a webcam"
+  pgrep -x klipper >/dev/null || qdbus6 org.kde.klipper /klipper >/dev/null 2>&1 && r ok "histórico do copiar" "klipper" || r FALTA "histórico do copiar (Meta+V)" "klipper não roda"
+  grep -q "emojier\|Meta+\\." ~/.config/kglobalshortcutsrc 2>/dev/null && r ok "emoji pelo teclado" "" || r FALTA "emoji pelo teclado (Meta+.)" "sem atalho; o seletor está fora do menu"
+  # disco e sistema
+  pk exfatprogs && r ok exFAT "" || r FALTA exFAT ""
+  pk hfsprogs && r ok "pendrive do Mac" "" || r FALTA "pendrive do Mac (HFS+)" "hfsprogs"
+  tem gocryptfs && r ok cofres "" || r FALTA cofres ""
+  systemctl is-active systemd-timesyncd >/dev/null && r ok "hora certa" "timesyncd" || r FALTA "hora certa" "$(systemctl is-active systemd-timesyncd)"
+  tem fwupdmgr && r ok "atualizar BIOS/firmware" "fwupd" || r FALTA "atualizar firmware" "sem fwupd"
+  pk power-profiles-daemon && r ok "modo de energia" "" || r FALTA "modo de energia" ""
+  ls /usr/share/applications | grep -qiE 'filelight' && r ok "o que ocupa o disco" "" || r FALTA "o que ocupa o disco" "sem filelight"
+  tem java && r ok java "" || r FALTA java "(.jar não abre; opcional)"
+  ls /usr/share/applications | grep -qiE 'thunderbird|kmail|evolution|geary' && r ok "e-mail" "" || r FALTA "app de e-mail" "nenhum"
+  ls /usr/share/applications | grep -qiE 'firefox|chromium|falkon' && r ok navegador "$(ls /usr/share/applications | grep -iE 'firefox|chromium|falkon' | tr '\n' ' ')" || r FALTA navegador ""
+  tem flatpak && r ok "Loja (Flathub)" "$(flatpak remotes 2>/dev/null | tr '\n' ' ')" || r FALTA Loja ""
+  # áudio: a entrada (microfone) existe e grava
+  timeout 3 parecord --file-format=wav /tmp/mic.wav >/dev/null 2>&1; [ -s /tmp/mic.wav ] && r ok microfone "grava" || r ERRO microfone "não gravou"
+  # tela: luz noturna, escala
+  qdbus6 org.kde.KWin /org/kde/KWin/NightLight >/dev/null 2>&1 && r ok "luz noturna" "" || r FALTA "luz noturna" ""
+}
 teste_ram3(){ # depois dos cortes: memória parada, zram, earlyoom, serviços; o aviso de som e o F8 ainda funcionam
   destravar_teste
   sleep 120
@@ -1355,6 +1412,7 @@ if [ -s /etc/athena-foco ]; then
   grep -qsx ram /etc/athena-foco && teste_ram
   grep -qs ram2 /etc/athena-foco && teste_ram2
   grep -qs ram3 /etc/athena-foco && teste_ram3
+  grep -qs falta /etc/athena-foco && teste_falta
   diz "ATHENA_FIM"; exit 0
 fi
 
