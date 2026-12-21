@@ -97,11 +97,18 @@ esfera(78).save(os.path.join(PLY, "esfera.png"))
 # campo de senha: 300×40, vidro, contorno (normal e de erro), e a bolinha da seta
 caixa(300, 40, 20, (255, 255, 255, 46), (255, 255, 255, 71), 1).save(os.path.join(PLY, "campo.png"))
 caixa(300, 40, 20, (255, 255, 255, 46), (255, 255, 255, 230), 1).save(os.path.join(PLY, "campo-erro.png"))
-bola = caixa(28, 28, 14, (255, 255, 255, 230))
-seta = Image.new("RGBA", (28 * K, 28 * K), (0, 0, 0, 0)); ds = ImageDraw.Draw(seta); f = 28 * K / 20
-ds.line([(7 * f, 14 * f), (18 * f, 14 * f)], fill=(28, 31, 38, 255), width=round(2 * f))
-ds.line([(14 * f, 9.5 * f), (18.5 * f, 14 * f), (14 * f, 18.5 * f)], fill=(28, 31, 38, 255), width=round(2 * f), joint="curve")
-seta = seta.resize((28, 28), Image.LANCZOS)
+# a bolinha da seta: feita em 56 px (o Plymouth reduz para 28 × escala; em telas 2K/4K fica nítida) e a seta
+# centrada na bolinha, numa grade de 28: haste de 9 a 19, ponta em 19 com abas de 4,5; pontas arredondadas
+bola = caixa(56, 56, 28, (255, 255, 255, 230))
+S = 4; seta = Image.new("RGBA", (56 * S, 56 * S), (0, 0, 0, 0)); ds = ImageDraw.Draw(seta); f = 56 * S / 28
+cor = (28, 31, 38, 255); w = 2.2 * f
+def traco(a, b):
+    ds.line([a, b], fill=cor, width=round(w))
+    for x, y in (a, b): ds.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=cor)
+traco((9 * f, 14 * f), (19 * f, 14 * f))
+traco((14.5 * f, 9.5 * f), (19 * f, 14 * f))
+traco((19 * f, 14 * f), (14.5 * f, 18.5 * f))
+seta = seta.resize((56, 56), Image.LANCZOS)
 bola.alpha_composite(seta)
 bola.save(os.path.join(PLY, "seta.png"))
 ponto = caixa(10, 10, 5, (255, 255, 255, 255)); ponto.save(os.path.join(PLY, "ponto.png"))
