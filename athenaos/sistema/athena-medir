@@ -1086,6 +1086,7 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   kwrite /tmp/copiar.txt >/tmp/kw.log 2>&1 & sleep 6
   toque 9860 960 400 2; tecla 9861 ctrl-home 1; tecla 9862 shift-end 1; tecla 9863 ctrl-c 2
   tecla 9864 down 1; tecla 9865 home 1; tecla 9866 shift-end 1; tecla 9867 ctrl-c 2
+  diz "ATHENA_NOVAS copiados_depois_do_link $(busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados Lista 2>&1 | head -c 400)"
   gwenview /usr/local/share/athena-amostras/foto.jpg >/dev/null 2>&1 & sleep 7; tecla 9868 ctrl-c 2; pkill -x gwenview; sleep 2
   toque 9869 960 400 2; tecla 9870 ctrl-end 1
   : > /tmp/win.log; tecla 9871 meta_l-v 3; foto 975-copiados 2
