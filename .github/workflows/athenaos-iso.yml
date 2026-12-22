@@ -59,10 +59,10 @@ jobs:
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin \
               squashfs-tools xorriso mtools grub-pc-bin grub-efi-amd64-bin grub-common >/dev/null
             ISO=1 /w/athenaos/vm/montar.sh
-            NOME=AthenaOS-1.1 VERSAO=1.1 /w/athenaos/iso/montar-iso.sh
+            NOME=AthenaOS-1.2 VERSAO=1.2 /w/athenaos/iso/montar-iso.sh
           ' 2>&1 | tee montar-iso.log
           sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
-          grep -a "^TEMPO\|^TAMANHO\|AthenaOS-1.1.iso\|^AVISO" montar-iso.log || true
+          grep -a "^TEMPO\|^TAMANHO\|AthenaOS-1.2.iso\|^AVISO" montar-iso.log || true
           ls -l .vm/*.iso
 
       - name: Ligar a ISO numa máquina virtual (BIOS e UEFI)
@@ -70,17 +70,17 @@ jobs:
           sudo docker run --rm --device /dev/kvm -v "$PWD:/w" -w /w debian:trixie bash -c '
             apt-get update -q >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 >/dev/null
-            OUT=resultados-iso athenaos/iso/testar-iso.sh .vm/AthenaOS-1.1.iso
+            OUT=resultados-iso athenaos/iso/testar-iso.sh .vm/AthenaOS-1.2.iso
           '
           sudo chown -R "$(id -u):$(id -g)" resultados-iso
-          cp montar-iso.log .vm/AthenaOS-1.1.iso.sha256 resultados-iso/
+          cp montar-iso.log .vm/AthenaOS-1.2.iso.sha256 resultados-iso/
 
       - name: Mandar para o Hugging Face (privado)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           pip install -q huggingface_hub
-          python3 athenaos/iso/enviar-hf.py .vm/AthenaOS-1.1.iso .vm/AthenaOS-1.1.iso.sha256 | tee -a resultados-iso/envio.log
+          python3 athenaos/iso/enviar-hf.py .vm/AthenaOS-1.2.iso .vm/AthenaOS-1.2.iso.sha256 | tee -a resultados-iso/envio.log
 
       - name: Guardar os prints no ramo athenaos-iso-resultados
         if: always()
