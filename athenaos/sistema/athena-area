@@ -39,8 +39,8 @@ perl -0pi -e 's/(\n\s*)(id: folderViewLayer\b)/$1$2$1anchors.leftMargin: root.is
 perl -0pi -e 's/PlasmaComponents\.ScrollBar\.horizontal: PlasmaComponents\.ScrollBar \{\}/PlasmaComponents.ScrollBar.horizontal: PlasmaComponents.ScrollBar { policy: gridView.contentWidth > gridView.width + 95 ? 0 : 1 }/' "$V"
 # arquivo que chega de fora: o Plasma avisa a posição no meio da inclusão do ícone, e numa área de trabalho vazia a conta
 # dos ícones ficava errada (o arquivo aparecia repetido em todas as casas até a posição dele). A posição é aplicada logo
-# depois da inclusão; arrastar um ícone que já está na área continua na hora
-perl -0pi -e 's/onMove: \(x, y, urls\) => \{/onMove: (x, y, urls) => { if (dir.dragging) dir.athenaMover(x, y, urls); else Qt.callLater(() => dir.athenaMover(x, y, urls)) }\n            function athenaMover(x, y, urls) {/' "$V"
+# depois da inclusão, e o ícone fica onde foi solto (a ordem automática sai, como ao arrastar um ícone); arrastar um ícone que já está na área continua na hora
+perl -0pi -e 's/onMove: \(x, y, urls\) => \{/onMove: (x, y, urls) => { if (dir.dragging) dir.athenaMover(x, y, urls); else { if (root.isContainment \&\& dir.sortMode !== -1) dir.sortMode = -1; Qt.callLater(() => dir.athenaMover(x, y, urls)) } }\n            function athenaMover(x, y, urls) {/' "$V"
 grep -q "function athenaMover" "$V" || echo "athena-area: AVISO posição do arquivo solto não corrigida" >&2
 grep -q "menuAthena.item.direto(event)" "$V" && grep -q "Athena: colunas inteiras" "$M" || echo "athena-area: AVISO soltar/colunas não aplicados" >&2
 if grep -q "function tocarPasta" "$D" && grep -q "pastaMotion: pastaMotionItem" "$D" && grep -q "PastaMotion {" "$D" \

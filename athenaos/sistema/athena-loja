@@ -8,7 +8,7 @@ if [ -e /etc/athena/ao-vivo ] && ! grep -q ' /run/live/persistence' /proc/mounts
     : > "$marca"
     livre=$(df -m --output=avail / | tail -1); livre=$(LC_ALL=C awk -v m="$livre" 'BEGIN{printf m>=1000 ? "%.1f GB" : "%d MB", m>=1000 ? m/1000 : m}' | tr . ,)
     ( r=$(notify-send -a "Loja" -i org.kde.discover -u critical -A guardar="Guardar no pendrive" -A depois="Agora não" \
-          "Cabem $livre de apps nesta sessão" "Sem guardar no pendrive, os apps ficam na memória e somem ao desligar. Firefox e Discord cabem; para instalar à vontade, guarde no pendrive.")
+          "Cabem $livre de apps nesta sessão" "Eles ficam na memória e somem ao desligar. Para não perder nada, guarde no pendrive.")
       [ "$r" = guardar ] && exec athena-instalador --pendrive ) >/dev/null 2>&1 &
   fi
 fi

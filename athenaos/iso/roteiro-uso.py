@@ -31,7 +31,7 @@ ok(existe("~/Documentos/a-nota.txt") and not existe("~/Downloads/a-nota.txt"), "
 foto("12-depois")
 arrastar(*celula(2), *celula(0)); espera(2)
 ok(existe("~/Downloads/Apasta/b-nota.txt"), "Arquivos: arrastar um arquivo para dentro de uma pasta")
-arrastar(*celula(2), 1650, 560, foto_no_fim="13-levando-para-a-area"); espera(3); foto("14-na-area")
+arrastar(*celula(2), 1650, 560, foto_no_fim="13-levando-para-a-area"); espera(3); foto("14-na-area"); P = posicoes(); diz("ícones:", P); ok("c-nota.txt" in P and abs(P["c-nota.txt"][0] - 1650) <= 60 and abs(P["c-nota.txt"][1] - 560) <= 80, "área de trabalho: o arquivo fica onde foi solto")
 ok(existe(f"{D}/c-nota.txt") and not existe("~/Downloads/c-nota.txt"), "Arquivos: arrastar um arquivo para a área de trabalho")
 arrastar(*celula(1), *lateral(2)); espera(2)
 ok(existe("~/Documentos/tor-browser/start-tor-browser.desktop"), "Arquivos: arrastar a pasta do Tor para Documentos")
