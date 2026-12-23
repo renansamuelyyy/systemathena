@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Window
-import QtQuick.Dialogs
 
 Moldura {
     id: jan
@@ -192,7 +191,7 @@ Moldura {
                  apagadas: ["apagadas", "Nada apagado", "As fotos apagadas ficam aqui até a Lixeira ser esvaziada, e dá para trazer de volta.", ""] })[jan.vista]
             || ["biblioteca", "Este álbum está vazio", "Escolha fotos na biblioteca e use Pôr no álbum, ou arraste as fotos até o nome dele.", ""]
         simbolo: t[0]; titulo: t[1]; texto: t[2]; botao: t[3]
-        onClicado: escolherPasta.open()
+        onClicado: jan.escolherPastaDeFotos()
     }
 
     // ── o que fazer com as fotos
@@ -201,7 +200,7 @@ Moldura {
         Tema.pedirMenu(de, l.concat(l.length ? ["-"] : [], ["Novo álbum…"]), -1, (i) => { if (i < l.length) { Fotos.porNoAlbum(l[i], ids); Grade.largar() } else novoAlbum.abrir("", ids) })
     }
     function menuCompartilhar(de, ids) {
-        Tema.pedirMenu(de, ["Copiar", "Enviar para o celular", "Enviar por e-mail", "Salvar uma cópia em…"], -1, (i) => { if (i === 0) Fotos.copiar(ids); else if (i === 1) Fotos.enviarAoCelular(ids); else if (i === 2) Fotos.enviarPorEmail(ids); else { salvarEm.ids = ids; salvarEm.open() } })
+        Tema.pedirMenu(de, ["Copiar", "Enviar para o celular", "Enviar por e-mail", "Salvar uma cópia em…"], -1, (i) => { if (i === 0) Fotos.copiar(ids); else if (i === 1) Fotos.enviarAoCelular(ids); else if (i === 2) Fotos.enviarPorEmail(ids); else escolher.abrir("Salvar cópia em", (p) => Fotos.copiarPara(ids, p)) })
     }
     function menuFoto(id, x, y) {
         ancora.x = x; ancora.y = y - 4
@@ -306,11 +305,19 @@ Moldura {
             }
             Item {
                 width: parent.width; height: 32
-                Acao { texto: "Adicionar pasta…"; secundario: true; implicitHeight: 32; onClicado: escolherPasta.open() }
+                Acao { texto: "Adicionar pasta…"; secundario: true; implicitHeight: 32; onClicado: jan.escolherPastaDeFotos() }
                 Acao { anchors.right: parent.right; texto: "Pronto"; implicitHeight: 32; onClicado: pastas.aberta = false }
             }
         }
     ]
-    FolderDialog { id: escolherPasta; title: "Escolher uma pasta de fotos"; onAccepted: { Fotos.comecar(); Fotos.porPasta(selectedFolder) } }
-    FolderDialog { id: salvarEm; property var ids: []; title: "Salvar cópia em"; onAccepted: Fotos.copiarPara(ids, selectedFolder) }
+    // escolher pasta: a janela do sistema é criada na hora e jogada fora depois
+    Loader {
+        id: escolher
+        property var feito: null
+        active: false
+        source: active ? "EscolherPasta.qml" : ""
+        function abrir(titulo, f) { feito = f; active = false; active = true; item.title = titulo; item.open() }
+        Connections { target: escolher.item; function onEscolheu(p) { escolher.feito(p); Qt.callLater(() => escolher.active = false) } }
+    }
+    function escolherPastaDeFotos() { escolher.abrir("Escolher uma pasta de fotos", (p) => { Fotos.comecar(); Fotos.porPasta(p) }) }
 }

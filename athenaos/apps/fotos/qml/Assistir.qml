@@ -66,7 +66,7 @@ Item {
         Rectangle { z: 2; anchors { left: parent.left; right: parent.right; top: parent.top } height: 120; opacity: cima.opacity; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, .5) } GradientStop { position: 1; color: "transparent" } } }
         Rectangle { z: 2; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: parent.height * .5; opacity: nome.opacity; gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(0, 0, 0, .72) } } }
     }
-    HoverHandler { id: hv; onPointChanged: { cima.mostra = true; some.restart() } cursorShape: cima.mostra ? Qt.ArrowCursor : Qt.BlankCursor }
+    HoverHandler { id: hv; property point onde: Qt.point(-1, -1); onPointChanged: { const p = point.position; if (Math.abs(p.x - onde.x) + Math.abs(p.y - onde.y) > 3) { onde = p; cima.mostra = true; some.restart() } } cursorShape: cima.mostra ? Qt.ArrowCursor : Qt.BlankCursor }
     Timer { id: some; interval: 2200; running: a.ligado; onTriggered: cima.mostra = false }
     MouseArea { anchors.fill: parent; onClicked: a.pausado = !a.pausado; onWheel: (w) => {} }
     Column {

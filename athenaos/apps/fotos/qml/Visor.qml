@@ -112,7 +112,12 @@ Item {
     // some com os botões quando o mouse para, em tela cheia
     property bool quieto: false
     readonly property bool limpo: (cheia && quieto) || (tocador.active && tocador.item && tocador.item.tocando && quieto)
-    HoverHandler { id: hv; onPointChanged: { v.quieto = false; calma.restart() } }
+    HoverHandler {
+        id: hv
+        // o Qt avisa também quando só a imagem muda embaixo do mouse: vale o mouse que andou de verdade
+        property point onde: Qt.point(-1, -1)
+        onPointChanged: { const p = point.position; if (Math.abs(p.x - onde.x) + Math.abs(p.y - onde.y) > 3) { onde = p; v.quieto = false; calma.restart() } }
+    }
     Timer { id: calma; interval: 2500; running: v.visible; onTriggered: v.quieto = true }
     HoverHandler { cursorShape: v.cheia && v.quieto ? Qt.BlankCursor : Qt.ArrowCursor }
 
@@ -296,7 +301,7 @@ Item {
         model: v.visible ? Grade.total : 0
         // o ListView troca o currentIndex sozinho quando a lista muda; aqui quem manda é a foto aberta
         function certo() { currentIndex = v.indice }
-        onCountChanged: Qt.callLater(certo)
+        onCountChanged: Qt.callLater(() => { certo(); positionViewAtIndex(currentIndex, ListView.Center) })
         Connections { target: v; function onIndiceChanged() { tira.certo() } }
         highlightRangeMode: contentWidth > width ? ListView.ApplyRange : ListView.NoHighlightRange
         preferredHighlightBegin: width / 2 - 46; preferredHighlightEnd: width / 2 + 46

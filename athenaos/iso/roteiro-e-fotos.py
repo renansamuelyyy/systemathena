@@ -3,13 +3,12 @@ preparar(); amostras(); D0 = 50   # no teste local a janela fica 50 px mais emba
 diz(sh("tar xf ~/A/fotos.tar -C ~ && find ~/Imagens ~/Vídeos -type f | wc -l; rm ~/A/fotos.tar; which gwenview; ls /usr/share/applications | grep -i fotos; xdg-mime query default image/jpeg; xdg-mime query default image/heic; xdg-mime query default x-scheme-handler/athena-fotos")[1])
 ok("athena-fotos.desktop" in sh("xdg-mime query default image/jpeg")[1], "imagens abrem no Fotos"); ok(sh("which gwenview")[0] != 0, "o app antigo saiu")
 foto("01-area"); antes = int(sh("free -m | awk '/^Mem/{print $3}'")[1])
-# pela doca (o ícone da flor é o 5º)
-i = [x.split(":")[-1] for x in sh("grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 | tr ',' '\\n'")[1].split()]; diz("doca:", i)
-x, y = doca(next((k for k, a in enumerate(i) if "athena-fotos" in a), 4), max(len(i), 13)); clique(x, y); espera(6); foto("02-aberto-pela-doca"); j = janelas(); diz(j); ok(any("|athena-fotos|" in w and w.startswith("Fotos") for w in j), "abre pela doca")
+# pela doca (o ícone da flor é o 4º)
+x, y = doca(3); clique(x, y); espera(6); foto("02-aberto-pela-doca"); j = janelas(); diz(j); ok(any("|athena-fotos|" in w and w.startswith("Fotos") for w in j), "abre pela doca")
 if not any("|athena-fotos|" in w for w in j): sessao("athena-fotos"); espera(5)
 diz("lugar:", janelas()); mover(1500, 900 - D0); espera(3); foto("03-biblioteca")
 def pss(): return sh("for p in $(pgrep -x athena-fotos); do awk '/^Pss:/{print int($2/1024)}' /proc/$p/smaps_rollup; done")[1]
-diz("memória do app (MB):", pss(), "sistema:", int(sh("free -m | awk '/^Mem/{print $3}'")[1]) - antes)
+diz(sh("athena-relogio >/dev/null 2>&1 & sleep 5; awk '/^Pss:/{print \"só para comparar, o Relógio (MB):\", int($2/1024)}' /proc/$(pgrep -x athena-relogio)/smaps_rollup; pkill -x athena-relogio")[1]); diz("memória do app (MB):", pss(), "sistema:", int(sh("free -m | awk '/^Mem/{print $3}'")[1]) - antes)
 for k in range(12): qmp("input-send-event", events=[{"type": "btn", "data": {"button": "wheel-down", "down": True}}, {"type": "btn", "data": {"button": "wheel-down", "down": False}}]); espera(.05)
 espera(1); foto("04-rolando"); tecla("home"); espera(1)
 clique(640, 310 - D0); espera(1.5); foto("05-foto-aberta"); tecla("i"); espera(1.2); foto("06-informacoes"); tecla("i")
@@ -34,8 +33,8 @@ for a in sh("ls ~/A | grep -E '^(foto|animado|desenho)'")[1].split() + ["../Imag
 foto("31-voltar-leva-a-biblioteca"); fechar_tudo()
 sessao("athena-arquivos ~/Imagens"); espera(5); foto("32-arquivos"); fechar_tudo()
 # widget: a lembrança do dia
-sh("systemctl --user start athena-lembrancas.service", 60); diz(sh("systemctl --user list-timers --no-pager | grep -i lembr; ls ~/.local/share/athena/fotos/lembrancas; systemctl --user status athena-lembrancas.service --no-pager | tail -5")[1]); ok(sh("ls ~/.local/share/athena/fotos/lembrancas | wc -l")[1].strip() not in ("0", ""), "o serviço escolhe as lembranças do dia"); espera(3); foto("33-widget")
-sessao("xdg-open athena-fotos:lembranca/dia-2025"); espera(5); foto("34-lembranca-pelo-widget"); fechar_tudo()
+sh("systemctl --user start athena-lembrancas.service", 60); espera(45); diz(sh("systemctl --user list-timers --no-pager | grep -i lembr; ls ~/.local/share/athena/fotos/lembrancas; systemctl --user status athena-lembrancas.service --no-pager | tail -5")[1]); ok(sh("ls ~/.local/share/athena/fotos/lembrancas | wc -l")[1].strip() not in ("0", ""), "o serviço escolhe as lembranças do dia"); espera(3); foto("33-widget")
+clique(200, 310); espera(6); foto("34-lembranca-pelo-widget"); diz(janelas()); ok(any("|athena-fotos|" in w for w in janelas()), "clicar no widget abre a lembrança no Fotos"); fechar_tudo()
 # escuro
 sh("lookandfeeltool -l; plasma-apply-colorscheme AthenaEscuro", 30); espera(3); sessao("athena-fotos"); espera(5); foto("35-escuro"); clique(640, 310 - D0); espera(1.5); tecla("e"); espera(2.5); foto("36-escuro-editar"); fechar_tudo(); foto("37"); sh("plasma-apply-colorscheme AthenaClaro")
 diz("erros:", erros())

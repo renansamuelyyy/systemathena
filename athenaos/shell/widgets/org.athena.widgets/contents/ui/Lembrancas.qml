@@ -12,11 +12,14 @@ Item {
     // o app Fotos deixa aqui as capas, com nome "ordem~chave~título.jpg"
     FolderListModel {
         id: prontas
-        folder: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/athena/fotos/lembrancas"
+        readonly property string onde: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/athena/fotos/lembrancas"
+        folder: onde
         nameFilters: ["*~*~*.jpg"]
         showDirs: false
         sortField: FolderListModel.Name
     }
+    // a pasta só nasce quando o Fotos monta as primeiras lembranças: até lá, olha de novo de vez em quando
+    Timer { interval: 40000; repeat: true; running: raiz.nProntas < 1; onTriggered: { prontas.folder = "file:///usr/share"; prontas.folder = prontas.onde } }
     // sem a pasta, o FolderListModel mostra a pasta do programa: só vale o que tem o nome certo
     readonly property int nProntas: prontas.status === FolderListModel.Ready && String(prontas.folder).endsWith("/lembrancas") ? prontas.count : 0
     readonly property int qual: {
