@@ -77,7 +77,7 @@ Item {
         return true
     }
     Keys.onPressed: (e) => { if (tecla(e)) e.accepted = true }
-    readonly property bool podeEditar: foto >= 0 && d.id !== undefined && !d.video && !d.apagada && !d.animada
+    readonly property bool podeEditar: foto >= 0 && d.id !== undefined && !d.video && !d.apagada && !d.animada && d.w > 0
 
     // ── entrada e saída: a foto cresce do lugar dela no mosaico (e volta para lá)
     property real vai: 0
@@ -130,7 +130,7 @@ Item {
                 id: luzB
                 anchors.fill: parent; fillMode: Image.Stretch; smooth: true; asynchronous: true
                 source: v.d.mini ? v.d.mini.replace("image://mini/", "image://luz/") : ""
-                onStatusChanged: if (status === Image.Ready) troca.restart()
+                onStatusChanged: if (status === Image.Ready) troca.restart(); else if (status === Image.Error) luzA.source = ""
                 opacity: 0
                 NumberAnimation { id: troca; target: luzB; property: "opacity"; from: 0; to: 1; duration: 320; onFinished: luzA.source = luzB.source }
             }
