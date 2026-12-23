@@ -108,7 +108,7 @@ jobs:
         env:
           R: ${{ matrix.roteiro }}
         run: |
-          sudo docker run --rm --privileged -e R -v /dev:/dev -v "$PWD:/w" -w /w debian:trixie bash -c '
+          sudo docker run --rm --privileged -e "R=$R" -v /dev:/dev -v "$PWD:/w" -w /w debian:trixie bash -c '
             apt-get update -q >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 xorriso cryptsetup-bin util-linux fdisk udev exfatprogs mount >/dev/null
             bash athenaos/iso/amostras.sh
