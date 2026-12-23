@@ -96,8 +96,12 @@ def janela(classe, x, y, w, h):  # põe a janela de um app num lugar certo (pelo
     c, r = sh(f"printf '%s' \"{js}\" > /tmp/{nome}.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{nome}.js {nome}")
     i = r.split()[-1] if r else "0"
     sh(f"busctl --user call org.kde.KWin /Scripting/Script{i} org.kde.kwin.Script run"); espera(1)
-def doca(i, n=14):  # centro do ícone i da doca, com n ícones
-    w = n * 52 + (n - 1) * 15; return int((W - w) / 2 + 26 + i * 67), 1030
+def doca(i, n=14, janelas=0):  # centro do ícone i da doca, com n ícones e as miniaturas das janelas abertas
+    w = n * 52 + (n - 1) * 15 + janelas * 83 + (16 if janelas else 0)
+    return int((W - w) / 2 + 26 + i * 67 + (janelas * 83 + 16 if janelas and i >= n - 2 else 0)), 1030
+def escala_100():  # a tela da máquina virtual entra em 105%; no PC do Renan é 100%
+    o = sh("kscreen-doctor -o 2>/dev/null | sed 's/\\x1b\\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'")[1].strip()
+    sh(f"kscreen-doctor output.{o}.scale.1"); espera(6)
 def existe(p): return sh(f"[ -e {p} ]")[0] == 0
 exec(compile(open(ROT).read(), ROT, "exec"))
 diz("fim:", falhas, "falha(s)")

@@ -1,4 +1,4 @@
-espera(45); foto("01-area-de-novo")
+espera(45); escala_100(); foto("01-area-de-novo")
 a = sh("flatpak list --app --columns=application")[1]; ok("org.mozilla.firefox" in a and "com.discordapp.Discord" in a, "depois de reiniciar: Firefox e Discord continuam instalados")
 ok(sh("grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 | cmp - ~/lancadores.txt")[0] == 0 and len(sh("cat ~/lancadores.txt")[1]) > 20, "depois de reiniciar: a doca está igual")
 ok(sh("ls ~/'Área de trabalho' | cmp - ~/mesa.txt")[0] == 0 and "desktop" in sh("cat ~/mesa.txt")[1], "depois de reiniciar: o atalho continua na área de trabalho")

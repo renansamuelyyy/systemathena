@@ -71,6 +71,19 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
           grep -a "^TEMPO\|^TAMANHO\|^AVISO\|^ATHENA" montar-iso.log || true
           sudo rm -rf .vm/raiz .vm/iso
+      - name: Guardar a ISO do teste (para repetir só os roteiros)
+        if: steps.p.outputs.origem == 'montar'
+        uses: actions/cache/save@v4
+        with:
+          path: .vm/teste.iso
+          key: iso-teste-${{ github.sha }}
+      - name: ISO do último teste
+        if: steps.p.outputs.origem == 'guardada'
+        uses: actions/cache/restore@v4
+        with:
+          path: .vm/teste.iso
+          key: iso-teste-${{ github.sha }}
+          restore-keys: iso-teste-
       - name: Usar a Athena
         run: |
           sudo docker run --rm --privileged -v /dev:/dev -v "$PWD:/w" -w /w debian:trixie bash -c '

@@ -1,4 +1,4 @@
-espera(45); foto("01-area")
+espera(45); escala_100(); foto("01-area")
 diz(sh("df -m / | tail -1; grep -c persistence /proc/mounts")[1]); ok(int(sh("df -m --output=avail / | tail -1")[1]) > 9000, "guardando: o espaço livre é o do pendrive")
 T = time.time()
 # apps da Loja, .deb, programa registrado, doca, atalho, arquivo levado, tudo antes de desligar
