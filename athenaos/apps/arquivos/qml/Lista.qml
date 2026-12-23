@@ -109,7 +109,6 @@ ListView {
         Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
         Drag.proposedAction: Qt.MoveAction
         Drag.imageSource: "image://icone/" + d.model.icone
-        Drag.mimeData: ({ "text/uri-list": l.pasta ? l.pasta.textoSelecionadas().join("\r\n") : "" })
 
         MouseArea {
             id: area
@@ -128,7 +127,10 @@ ListView {
                 else if (m.modifiers & Qt.ControlModifier) l.pasta.selecionar(d.index, 1)
                 else if (!d.escolhido) l.pasta.selecionar(d.index, 0)
                 else soltarSelecao = true
+                // o que vai no arrasto é lido aqui, já com a escolha certa (lido na criação da linha, ia vazio)
+                d.Drag.mimeData = { "text/uri-list": l.pasta.textoSelecionadas().join("\r\n") + "\r\n" }
             }
+            onCanceled: { soltarSelecao = false; fantasma.x = 0; fantasma.y = 0 }
             onReleased: { if (soltarSelecao && !drag.active) l.pasta.selecionar(d.index, 0); fantasma.x = 0; fantasma.y = 0 }
             onClicked: (m) => { if (m.button === Qt.RightButton) { const p = mapToItem(l, m.x, m.y); l.menuItem(d.index, p.x, p.y) } }
             onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) l.abrirItem(d.index) }

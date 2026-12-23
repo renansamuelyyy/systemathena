@@ -1,0 +1,18 @@
+#!/bin/bash
+# Instala um .deb baixado (roda como administrador, pelo polkit: org.athena.programas.deb).
+# A Athena vem sem a lista de pacotes do Debian (economiza espaço): sem ela o apt não acha o que o programa precisa.
+set -u
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive
+f=$(readlink -f -- "${1:-}"); case "$f" in /*.deb) ;; *) echo "E: não é um .deb"; exit 2 ;; esac
+[ -f "$f" ] && dpkg-deb -f "$f" Package >/dev/null 2>&1 || { echo "E: o arquivo está incompleto ou não é um .deb"; exit 2; }
+novas=$(find /var/lib/apt/lists -maxdepth 1 -name '*_Packages*' -mtime -2 2>/dev/null | head -1)
+if [ -z "$novas" ]; then echo "LISTA"; apt-get update -q 2>&1; ls /var/lib/apt/lists/*_Packages* >/dev/null 2>&1 || { echo "SEM_INTERNET"; exit 3; }; fi
+precisa=$(( $(dpkg-deb -f "$f" Installed-Size 2>/dev/null || echo 0) / 1024 + 150 )); livre=$(df -m --output=avail / | tail -1)
+[ "$livre" -ge "$precisa" ] || { echo "SEM_ESPACO precisa=$precisa livre=$livre"; exit 4; }
+# o apt lê o arquivo como outro usuário (_apt): uma cópia com leitura liberada, fora da pasta da pessoa
+t=$(mktemp -d /var/tmp/athena-deb-XXXXXX); trap 'rm -rf "$t"' EXIT; chmod 755 "$t"
+cp -- "$f" "$t/programa.deb" || { echo "SEM_ESPACO"; exit 4; }; chmod 644 "$t/programa.deb"
+echo "INSTALAR"
+apt-get install -y -q "$t/programa.deb" 2>&1; r=$?
+apt-get clean
+exit $r

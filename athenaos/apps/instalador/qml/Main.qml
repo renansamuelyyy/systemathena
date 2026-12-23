@@ -64,6 +64,7 @@ Moldura {
                                          espaco: 1, senhaPen: 2, preparando: 3, prontoPen: 3 })[tela]
 
     Component.onCompleted: {
+        if (pedidoPendrive) inicio = "pendrive"
         if (telaDemo) {   // SOMENTE TESTE: fotografar as telas na máquina virtual
             discoSel = "/dev/nvme0n1"; athenaBytes = 360e9
             if (telaDemo === "inteiro") { tela = "como"; modo = "inteiro" }

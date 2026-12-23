@@ -2,6 +2,8 @@
 # Athena OS · programas baixados fora da Loja (.tar.*, .AppImage, .deb, executável solto).
 #   info <arquivo>          → NOME, FORMA, TAMANHO (bytes, instalado), ICONE (png tirado de dentro, se houver)
 #   instalar <arquivo>      → "PASSO n" (1 extrair, 2 copiar, 3 ícone, 4 tipos de arquivo), "PCT n", "PRONTO <id do app>"
+#   registrar <pasta|.desktop|executável> → põe no menu de apps um programa já extraído, sem tirar ele de onde está:
+#                             "NOME <nome>" e "PRONTO <id do app>"
 #   abrir <arquivo>         → roda só desta vez, solto do Arquivos (fechar o Arquivos ou o Terminal não fecha ele)
 #   desinstalar <id>        → tira a pasta em ~/Programas e o ícone do menu
 # Fica em ~/Programas/<Nome>/ e o ícone em ~/.local/share/applications/athena-programa-<id>.desktop
@@ -56,6 +58,68 @@ X
   command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true   # o menu de apps fica sabendo na hora
 }
 
+# põe no menu um programa que traz o próprio .desktop (ex.: o Tor Browser): mantém o que ele diz (nome, tipos de arquivo,
+# janela) e troca só os caminhos, que são relativos à pasta dele (inclusive o "%k", que quer dizer "onde está este arquivo")
+do_desktop(){ # .desktop de origem, chave (X-Athena-Programa|X-Athena-Registrado), valor → id
+  mkdir -p "$APPS"
+  python3 - "$1" "$2" "$3" "$APPS" "$(icone_de "$(dirname "$(readlink -f "$1")")" "$(basename "${1%.desktop}")")" <<'P'
+import os, re, sys, unicodedata
+orig, chave, valor, apps, icone = sys.argv[1:6]
+orig = os.path.realpath(orig); pasta = os.path.dirname(orig)
+linhas = open(orig, encoding="utf-8", errors="replace").read().splitlines()
+dentro, grupo, campos = [], None, {}
+for l in linhas:
+    if l.startswith("["): grupo = l.strip()
+    elif grupo == "[Desktop Entry]" and "=" in l and not l.startswith("#"):
+        k, v = l.split("=", 1); campos.setdefault(k.strip(), v.strip())
+nome = campos.get("Name", os.path.basename(orig)[:-8]); ex = campos.get("Exec", "")
+if not ex: print("ERRO Este atalho não abre nenhum programa."); sys.exit(1)
+if "%k" in ex:
+    k = orig.replace("%", "%%"); ex = ex.replace('"%k"', "%k").replace("%k", '"%s"' % k if re.search(r"[\s\"'$`]", k) else k)
+else:
+    p, _, resto = ex.partition(" "); q = p.strip('"'); c = os.path.join(pasta, q[2:] if q.startswith("./") else q)
+    if not q.startswith("/") and os.path.isfile(c): ex = ('"%s" %s' % (c, resto)).strip()
+i = campos.get("Icon", "")
+if not (i.startswith("/") and os.path.exists(i)): i = icone or (os.path.join(pasta, i) if os.path.isfile(os.path.join(pasta, i)) else i) or "application-x-executable"
+s = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower(); s = re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "programa"
+saida, grupo = [], None
+for l in linhas:
+    if l.startswith("#!"): continue
+    if l.startswith("["): grupo = l.strip()
+    if grupo == "[Desktop Entry]":
+        if l.strip() == grupo:
+            saida += [l, "Exec=" + ex, "Icon=" + i, chave + "=" + valor] + ([] if "Type" in campos else ["Type=Application"]); continue
+        if re.match(r"(Exec|TryExec|Icon|Path|NoDisplay|Hidden|X-Athena-[A-Za-z]+)\s*=", l): continue
+    elif l.startswith("Exec=") and "%k" in l: l = l.replace("%k", orig.replace("%", "%%"))
+    saida.append(l)
+f = os.path.join(apps, "athena-programa-%s.desktop" % s)
+open(f, "w", encoding="utf-8").write("\n".join(saida) + "\n"); os.chmod(f, 0o755)
+print("NOME " + nome); print("PRONTO athena-programa-" + s)
+P
+}
+avisar_menu(){
+  update-desktop-database "$APPS" >/dev/null 2>&1 || true
+  command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
+}
+registrar(){
+  local f d="" e nome; f=$(readlink -f "$1") || true
+  [ -e "$f" ] || { echo "ERRO Não achei esse programa."; exit 1; }
+  case "$f" in
+    *.desktop) d=$f ;;
+    *) [ -d "$f" ] && d=$(find "$f" -maxdepth 1 -name '*.desktop' -type f | sort | head -1) ;;
+  esac
+  if [ -n "$d" ]; then
+    local r; r=$(do_desktop "$d" X-Athena-Registrado "$(dirname "$d")") || { echo "$r"; exit 1; }
+    avisar_menu; echo "$r"; return
+  fi
+  if [ -d "$f" ]; then nome=$(basename "$f"); e=$(exe_de "$f" "$nome"); d=$f; else nome=$(campo "$f" NOME); e=$f; d=$(dirname "$f"); chmod u+x "$f" 2>/dev/null; fi
+  [ -n "$e" ] && [ -x "$e" ] || { echo "ERRO Não achei um programa aqui dentro."; exit 1; }
+  [ -n "$nome" ] || nome=$(basename "$f"); nome=${nome^}
+  desktop "$(slug "$nome")" "$nome" "$e" "$([ -d "$f" ] && icone_de "$f" "$nome")" ""
+  sed -i "s#^X-Athena-Programa=.*#X-Athena-Registrado=$d#" "$APPS/athena-programa-$(slug "$nome").desktop"; chmod +x "$APPS/athena-programa-$(slug "$nome").desktop"
+  echo "NOME $nome"; echo "PRONTO athena-programa-$(slug "$nome")"
+}
+
 info(){
   local f=$1 nome forma tam=0 ic=""
   nome=$(campo "$f" NOME); forma=$(campo "$f" FORMA)
@@ -87,6 +151,12 @@ instalar(){
       bsdtar -xvf "$f" -C "$t" 2>&1 | while read -r _; do feitos=$((feitos+1)); [ $((feitos % 25)) = 0 ] && echo "PCT $(( feitos * 50 / total ))"; done
       echo "PASSO 2"; destino="$PROG/$nome"; rm -rf "$destino"
       mv "$t/$(ls -A "$t" | head -1)" "$destino"; rm -rf "$t"; trap - EXIT; echo "PCT 75"
+      # programa que traz o próprio atalho (Tor Browser...): vale o que ele diz
+      local dk r; dk=$(find "$destino" -maxdepth 1 -name '*.desktop' -type f | sort | head -1)
+      if [ -n "$dk" ]; then
+        echo "PASSO 3"; r=$(do_desktop "$dk" X-Athena-Programa "$destino") || { echo "$r"; rm -rf "$destino"; exit 1; }
+        avisar_menu; echo "PASSO 4"; echo "PCT 100"; sed -n '/^PRONTO /p' <<<"$r"; return
+      fi
       echo "PASSO 3"; local e ic; e=$(exe_de "$destino" "$nome"); ic=$(icone_de "$destino" "$nome")
       [ -n "$e" ] || { echo "ERRO Não achei o programa dentro do arquivo."; rm -rf "$destino"; exit 1; }
       desktop "$id" "$nome" "$e" "$ic" "$destino" ;;
@@ -101,9 +171,20 @@ instalar(){
       echo "PASSO 3"; desktop "$id" "$nome" "$destino/$(basename "$f")" "" "$destino" ;;
     deb)
       echo "PASSO 2"; echo "PCT 20"
-      # o apt instala com as dependências; a senha é pedida pela janela do sistema (polkit)
-      pkexec /usr/bin/apt-get install -y -q "$(readlink -f "$f")" 2>&1 | while read -r l; do case "$l" in *Unpacking*|*Desempacotando*) echo "PCT 60";; *Setting\ up*|*Configurando*) echo "PCT 85";; esac; done
-      [ "${PIPESTATUS[0]}" = 0 ] || { echo "ERRO A instalação não terminou (senha recusada ou pacote incompatível)."; exit 1; }
+      # o ajudante busca a lista de pacotes se ela faltar (a ISO vem sem) e o apt instala com o que o programa precisa;
+      # a permissão é pedida pela janela do sistema (polkit)
+      local reg; reg=$(mktemp)
+      pkexec /usr/libexec/athena/athena-instalar-deb "$(readlink -f "$f")" 2>&1 | while read -r l; do
+        echo "$l" >> "$reg"; case "$l" in LISTA*) echo "PCT 30";; INSTALAR*) echo "PCT 45";; *Unpacking*) echo "PCT 65";; *Setting\ up*) echo "PCT 85";; esac; done
+      local cod=${PIPESTATUS[0]}
+      if [ "$cod" != 0 ]; then
+        if [ "$cod" = 126 ] || [ "$cod" = 127 ]; then echo "ERRO A permissão para instalar não foi dada."
+        elif grep -q "SEM_ESPACO\|No space left" "$reg"; then echo "ERRO Falta espaço para instalar."
+        elif grep -q "SEM_INTERNET" "$reg"; then echo "ERRO Sem internet para buscar o que este programa precisa."
+        else echo "ERRO Este pacote não serve para a Athena: $(grep -m1 -E '^E: |Depends:' "$reg" | sed 's/^E: //' | cut -c1-140)"; fi
+        rm -f "$reg"; exit 1
+      fi
+      rm -f "$reg"
       local pk; pk=$(dpkg-deb -f "$f" Package); id=$(dpkg -L "$pk" 2>/dev/null | grep -m1 '^/usr/share/applications/.*\.desktop$' | xargs -r basename | sed 's/\.desktop$//')
       echo "PASSO 3"; echo "PASSO 4"; echo "PCT 100"; echo "PRONTO ${id:-$pk}"; return ;;
     *) echo "ERRO Isto não é um programa que dê para instalar."; exit 1 ;;
@@ -138,6 +219,7 @@ case "${1:-}" in
   info) info "$2" ;;
   loja) loja "$2" ;;
   instalar) instalar "$2" ;;
+  registrar) registrar "$2" ;;
   abrir) abrir "$2" ;;
   desinstalar) desinstalar "$2" ;;
   *) echo "uso: athena-programas info|instalar|abrir|desinstalar ..." >&2; exit 2 ;;

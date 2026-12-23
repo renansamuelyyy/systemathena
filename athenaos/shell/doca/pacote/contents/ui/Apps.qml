@@ -135,7 +135,11 @@ Window {
     }
     function alternar() { aberto ? fechar() : abrir() }
     signal abriu(string id)
-    signal fixar(string id)
+    signal fixar(string id, bool sim)
+    property var fixados: []
+    function naDoca(id) { return fixados.indexOf("applications:" + id + ".desktop") >= 0 }
+    // levando um app para fora: o menu some e embaixo ficam a doca e a área de trabalho para receber
+    property bool levando: false
     property int versaoNovos: 0
     function iniciar(a) {
         if (!a) return
@@ -146,11 +150,13 @@ Window {
         fechar()
     }
 
+    Timer { id: fimDaCarga; interval: 260; onTriggered: { Plasmoid.deixarPassar(menuApps, false); menuApps.levando = false } }
+
     // abrir: aparece em 200 ms (opacidade) e a grade assenta de 1,06× para 1× — tudo pela placa de vídeo
     Item {
         id: conteudo
         anchors.fill: parent
-        opacity: menuApps.aberto ? 1 : 0
+        opacity: menuApps.aberto && !menuApps.levando ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         SequentialAnimation {
             id: saida
@@ -336,6 +342,25 @@ Window {
                                 width: 120; height: 140
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                // arrastar o app: para a doca (fica fixado) ou para a área de trabalho (atalho)
+                                drag.target: carga
+                                drag.threshold: 10
+                                onPressed: (m) => { if (m.button === Qt.LeftButton) carga.Drag.mimeData = { "text/uri-list": Plasmoid.enderecoDoApp(modelData.id) + "\r\n" } }
+                                onReleased: { carga.x = 0; carga.y = 0 }
+                                onCanceled: { carga.x = 0; carga.y = 0 }
+                                Item {
+                                    id: carga
+                                    width: 1; height: 1
+                                    Drag.active: celula.drag.active
+                                    Drag.dragType: Drag.Automatic
+                                    Drag.supportedActions: Qt.CopyAction | Qt.LinkAction
+                                    Drag.proposedAction: Qt.CopyAction
+                                    Drag.imageSource: "image://athena-app/" + celula.modelData.id
+                                    Drag.imageSourceSize: Qt.size(64, 64)
+                                    Drag.hotSpot: Qt.point(32, 32)
+                                    Drag.onDragStarted: { menuApps.levando = true; Plasmoid.deixarPassar(menuApps, true) }
+                                    Drag.onDragFinished: { menuApps.fechar(); fimDaCarga.restart() }
+                                }
                                 onClicked: (m) => {
                                     if (m.button === Qt.RightButton) { const p = mapToItem(menuApp.parent, m.x, m.y); menuApp.abrirEm(modelData, p.x, p.y) }
                                     else menuApps.iniciar(modelData)
@@ -395,7 +420,10 @@ Window {
             visible = true
         }
         readonly property var itens: !app ? [] : [{ t: "Abrir", f: () => menuApps.iniciar(app) },
-                                                  { t: "Manter na doca", f: () => menuApps.fixar(app.id) }]
+                                                  menuApps.naDoca(app.id) ? { t: "Remover da doca", f: () => menuApps.fixar(app.id, false) }
+                                                                          : { t: "Manter na doca", f: () => menuApps.fixar(app.id, true) },
+                                                  { t: "Pôr na área de trabalho", f: () => { Plasmoid.naAreaDeTrabalho(app.id); menuApps.fechar() } }]
+            .concat(Plasmoid.registrado(app.id) ? [{ t: "Tirar dos apps", perigo: true, f: () => Plasmoid.tirarDosApps(app.id) }] : [])
             .concat(pasta ? [{ t: "Mostrar no Arquivos", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } },
                              { t: "Desinstalar", perigo: true, f: () => { Plasmoid.desinstalarPrograma(app.id) } }] : [])
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menuApp.visible = false }

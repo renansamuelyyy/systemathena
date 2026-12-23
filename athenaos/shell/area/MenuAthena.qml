@@ -58,6 +58,35 @@ Item {
     }
     function fechar() { visivel = false; subAberto = false }
 
+    // soltar arquivos na área de trabalho (ou numa pasta dela): faz direto, sem perguntar "mover, copiar ou vincular?".
+    // Do mesmo disco, move; de outro disco, copia; app do menu de apps vira um atalho. Com Ctrl ou Shift vale a tecla.
+    QtObject {
+        id: recebido
+        property var mimeData: null
+        property int x: 0
+        property int y: 0
+        property int proposedAction: 0
+        property int possibleActions: 0
+        property int buttons: 0
+        property int modifiers: 0
+    }
+    function direto(ev) {
+        var urls = ev.mimeData && ev.mimeData.urls ? ev.mimeData.urls : []
+        if (!urls.length || ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier | Qt.AltModifier) || (modelo && modelo.dragging)) return ev
+        var app = true, fora = false
+        for (var i = 0; i < urls.length; ++i) {
+            var u = String(urls[i])
+            if (!/^file:\/\//.test(u)) return ev
+            if (!/\/share\/applications\/.*\.desktop$/.test(u)) app = false
+            if (!/^file:\/\/\/home\//.test(u)) fora = true
+        }
+        recebido.mimeData = ev.mimeData; recebido.x = ev.x; recebido.y = ev.y; recebido.buttons = ev.buttons
+        recebido.proposedAction = app ? Qt.LinkAction : fora ? Qt.CopyAction : Qt.MoveAction
+        recebido.possibleActions = Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
+        recebido.modifiers = app ? Qt.ControlModifier | Qt.ShiftModifier : fora ? Qt.ControlModifier : Qt.ShiftModifier
+        return recebido
+    }
+
     // o clique direito no fundo vazio é nosso; em cima de um ícone ou de um widget, segue para o menu dele
     function fundoVazio(x, y) {
         if (aplicativos && aplicativos.editMode) return false

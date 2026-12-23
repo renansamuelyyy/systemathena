@@ -15,6 +15,8 @@ int main(int argc, char *argv[])
     args.addHelpOption();
     QCommandLineOption demo(QStringLiteral("demo"), QStringLiteral("SOMENTE TESTE: abre nesta tela com os discos do desenho, sem mexer em nada."), QStringLiteral("tela"));
     args.addOption(demo);
+    QCommandLineOption pen(QStringLiteral("pendrive"), QStringLiteral("Abre com \"Guardar no pendrive\" escolhido."));
+    args.addOption(pen);
     args.process(app);
 
     QQmlApplicationEngine engine;
@@ -32,6 +34,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Instalador"), &instalador);
     engine.rootContext()->setContextProperty(QStringLiteral("telaDemo"), telaDemo);
+    engine.rootContext()->setContextProperty(QStringLiteral("pedidoPendrive"), args.isSet(pen));
     // SOMENTE TESTE: uma foto para a tela da conta
     engine.rootContext()->setContextProperty(QStringLiteral("fotoDemo"), QUrl::fromLocalFile(qEnvironmentVariable("ATHENA_FOTO_DEMO")));
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

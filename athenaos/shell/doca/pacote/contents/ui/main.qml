@@ -113,9 +113,28 @@ PlasmoidItem {
     Loader {
         id: carregaApps
         active: false
-        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc; onAbriu: (id) => raiz.pedirMotion(id); onFixar: (id) => tarefas.requestAddLauncher("applications:" + id + ".desktop") } }
+        sourceComponent: Component { Apps { doca: janela; esc: raiz.esc; onAbriu: (id) => raiz.pedirMotion(id); fixados: tarefas.launcherList
+            onFixar: (id, sim) => sim ? raiz.fixarEm(id, -1) : tarefas.requestRemoveLauncher("applications:" + id + ".desktop") } }
         onLoaded: item.alternar()
     }
+
+    // fixa um app na doca, no lugar em que foi solto (-1 = no fim)
+    function fixarEm(id, posicao) {
+        const u = "applications:" + id + ".desktop"
+        if (tarefas.launcherPosition(u) < 0) tarefas.requestAddLauncher(u)
+        console.warn("athena-doca: fixado", id, posicao)
+        if (posicao < 0) return
+        Qt.callLater(() => {
+            for (let i = 0; i < repetidor.count; ++i) {
+                const o = repetidor.itemAt(i)
+                if (!o || semDesktop(o.appId) !== id) continue
+                const alvo = Math.max(0, Math.min(repetidor.count - 1, i < posicao ? posicao - 1 : posicao))
+                if (alvo !== i) { tarefas.move(i, alvo); tarefas.syncLaunchers() }
+                return
+            }
+        })
+    }
+    Connections { target: Plasmoid; function onFixarPedido(id, posicao) { raiz.fixarEm(id, posicao) } }
 
     TaskManager.TasksModel {
         id: tarefas
@@ -234,6 +253,72 @@ PlasmoidItem {
                 border.color: raiz.esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(1, 1, 1, 0.34)
             }
             HoverHandler { id: sobre; onHoveredChanged: raiz.sobreDoca = hovered }
+
+            // ── soltar na doca ──
+            // um programa (do menu de apps, da área de trabalho ou do Arquivos) fica fixado onde a barrinha mostra;
+            // arquivos: em cima de um app abrem com ele, na Lixeira vão para a lixeira, em Downloads vão para lá
+            DropArea {
+                id: soltar
+                anchors.fill: parent
+                z: 5
+                keys: ["text/uri-list"]
+                property bool programas: false
+                property int posicao: -1        // onde o programa vai entrar
+                property real xBarra: 0
+                property Item alvo: null        // app, Lixeira ou Downloads debaixo dos arquivos
+                function limpar() { posicao = -1; alvo = null; programas = false }
+                function olhar(x) {
+                    alvo = null; posicao = -1
+                    for (const r of [repetidorFim, repetidor]) for (let i = 0; i < r.count; ++i) {
+                        const o = r.itemAt(i)
+                        if (!o || !o.visible) continue
+                        const p = o.mapToItem(caixa, 0, 0).x
+                        if (!programas && x >= p - janela.vao / 2 && x <= p + o.width + janela.vao / 2) { alvo = o; return }
+                    }
+                    if (!programas) return
+                    let ultimo = null
+                    for (let i = 0; i < repetidor.count; ++i) {
+                        const o = repetidor.itemAt(i)
+                        if (!o || !o.visible) continue
+                        const p = o.mapToItem(caixa, 0, 0).x
+                        if (x < p + o.width / 2) { posicao = i; xBarra = p - janela.vao / 2; return }
+                        ultimo = o
+                    }
+                    posicao = repetidor.count; xBarra = ultimo ? ultimo.mapToItem(caixa, 0, 0).x + ultimo.width + janela.vao / 2 : janela.padH
+                }
+                onEntered: (d) => { programas = Plasmoid.saoProgramas(d.urls); olhar(d.x) }
+                onPositionChanged: (d) => olhar(d.x)
+                onExited: limpar()
+                onDropped: (d) => {
+                    olhar(d.x)
+                    const urls = d.urls
+                    if (programas) Plasmoid.fixarSoltos(urls, posicao)
+                    else if (alvo) {
+                        const id = raiz.semDesktop(alvo.appId)
+                        if (id === "athena-lixeira") Plasmoid.levarPara(urls, "lixeira")
+                        else if (id === "athena-downloads") Plasmoid.levarPara(urls, "downloads")
+                        else tarefas.requestOpenUrls(tarefas.makeModelIndex(alvo.index), urls)
+                    }
+                    d.accept(Qt.CopyAction)     // quem trouxe não apaga nada: mover, aqui, é a doca que faz
+                    limpar()
+                }
+            }
+            Rectangle {
+                // onde o programa vai entrar
+                visible: soltar.containsDrag && soltar.posicao >= 0
+                x: Math.round(soltar.xBarra - width / 2); y: janela.padV
+                width: 3; height: janela.ic; radius: 1.5
+                color: raiz.esc ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(1, 1, 1, 0.95)
+                border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
+                Behavior on x { NumberAnimation { duration: 90 * raiz.fatorAnim; easing.type: Easing.OutCubic } }
+            }
+            Rectangle {
+                // o app (ou lugar) que vai receber os arquivos
+                visible: soltar.containsDrag && soltar.alvo !== null
+                readonly property real xa: soltar.alvo ? soltar.alvo.mapToItem(caixa, 0, 0).x : 0
+                x: xa - 6; y: janela.padV - 6; width: janela.ic + 12; height: width; radius: Math.round(17 * janela.zoom)
+                color: Qt.rgba(1, 1, 1, raiz.esc ? 0.18 : 0.38)
+            }
 
             Row {
                 id: linha

@@ -36,8 +36,14 @@ mkdir -p "$R/etc/athena"; echo "Athena ao vivo (pendrive)" > "$R/etc/athena/ao-v
 # ao vivo, quem está sentado no PC instala sem senha (a conta ao vivo não tem senha)
 mkdir -p "$R/etc/polkit-1/rules.d"
 cat > "$R/etc/polkit-1/rules.d/49-athena-ao-vivo.rules" <<'X'
+// sem senha na conta, a janela de senha da Loja não tem o que conferir: os pacotes do Debian também instalam direto,
+// até a pessoa escolher uma senha (em "Guardar no pendrive" ou nas Configurações)
+function semSenha() { try { polkit.spawn(["/usr/bin/test", "-e", "/etc/athena/ao-vivo-com-senha"]); return false } catch (e) { return true } }
 polkit.addRule(function(action, subject) {
-    if (action.id == "org.athena.instalar" && subject.local && subject.active) return polkit.Result.YES;
+    if (action.id == "org.freedesktop.packagekit.package-install" && subject.local && subject.active && semSenha()) return polkit.Result.YES;
+});
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.athena.instalar" || action.id == "org.athena.programas.deb") && subject.local && subject.active) return polkit.Result.YES;
 });
 X
 # ao vivo a conta não tem senha: a tela não bloqueia sozinha (por tempo parado nem ao acordar). Se bloquear (Meta+L),
@@ -144,6 +150,20 @@ X
 chroot "$R" systemctl enable athena-senha-ao-vivo.service >/dev/null 2>&1
 [ -d "$R/usr/share/plymouth/themes/athena" ] && chroot "$R" plymouth-set-default-theme athena
 chroot "$R" update-initramfs -u -k all
+# Loja: os pacotes de base que o Firefox e o Discord usam (o "runtime" do Freedesktop e as peças de vídeo) já vêm na ISO.
+# São ~650 MB cada: baixados na hora, não cabem na memória de um PC de 4 GB, e a Loja parava com "espaço insuficiente".
+# Com eles aqui, a Loja baixa só o app. A linguagem fica em português e inglês.
+chroot "$R" flatpak config --system --set languages "pt;en" || true
+BASES=$(for a in org.mozilla.firefox com.discordapp.Discord com.spotify.Client; do chroot "$R" flatpak remote-info --system --show-runtime flathub "$a" 2>/dev/null; done | sort -u)
+echo "ATHENA_BASES $(echo $BASES)"
+[ -n "$BASES" ] || { echo "não achei os pacotes de base da Loja"; exit 1; }
+for b in $BASES; do chroot "$R" flatpak install --system -y --noninteractive flathub "runtime/$b" 2>&1 | tail -4; done
+chroot "$R" flatpak list --system --runtime --columns=ref,size | sed 's/^/ATHENA_BASE /'
+[ "$(chroot "$R" flatpak list --system --runtime --columns=ref | grep -c 'Platform/')" -ge "$(wc -w <<<"$BASES")" ] || { echo "faltou pacote de base da Loja"; exit 1; }
+# a Loja exigia 500 MB livres sobrando; ao vivo, na memória, 80 MB bastam
+chroot "$R" ostree config --repo=/var/lib/flatpak/repo set core.min-free-space-size 80MB 2>/dev/null || sed -i '/^\[core\]/a min-free-space-size=80MB' "$R/var/lib/flatpak/repo/config"
+grep -A8 '^\[core\]' "$R/var/lib/flatpak/repo/config"
+marca bases-da-loja
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
 for d in dev sys proc; do umount -l "$R/$d"; done
@@ -181,11 +201,11 @@ set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 
 menuentry "Athena OS $VERSAO" {
-  linux /live/vmlinuz boot=live persistence persistence-encryption=luks persistence-media=removable-usb quiet splash $SEG
+  linux /live/vmlinuz boot=live persistence persistence-encryption=luks persistence-media=removable-usb overlay-size=85% quiet splash $SEG
   initrd /live/initrd.img
 }
 menuentry "Athena OS $VERSAO (sem guardar)" {
-  linux /live/vmlinuz boot=live quiet splash $SEG
+  linux /live/vmlinuz boot=live overlay-size=85% quiet splash $SEG
   initrd /live/initrd.img
 }
 menuentry "Athena OS $VERSAO (tudo na memória: pode tirar o pendrive depois de abrir)" {

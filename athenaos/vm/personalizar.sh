@@ -83,6 +83,9 @@ mkdir -p "$R/etc/xdg"
 # PDF, texto e Office com dois cliques
 install -D -m 755 "$S/athena-compactados" "$R/usr/bin/athena-compactados"
 install -D -m 755 "$S/athena-programas" "$R/usr/bin/athena-programas"
+install -D -m 755 "$S/athena-loja" "$R/usr/bin/athena-loja"
+install -D -m 755 "$S/athena-instalar-deb" "$R/usr/libexec/athena/athena-instalar-deb"
+install -D -m 644 "$S/org.athena.programas.policy" "$R/usr/share/polkit-1/actions/org.athena.programas.policy"
 install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/athena-abrir-especial.desktop"
 install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-java.desktop"
 { for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
@@ -229,6 +232,11 @@ mkdir -p "$H/Imagens"; cp "$R/etc/skel/Imagens/.directory" "$H/Imagens/.director
 for b in "$R/etc/skel/.bashrc" "$H/.bashrc"; do
   [ -f "$b" ] || cp "$R/etc/skel/.bashrc" "$b" 2>/dev/null || continue
   grep -q athena/prompt.sh "$b" || printf '\n[ -f /etc/athena/prompt.sh ] && . /etc/athena/prompt.sh\n' >> "$b"
+done
+# Terminal: Ctrl+V cola (Ctrl+Shift+V continua valendo). O arquivo só traz os atalhos: a versão 0 faz o Terminal juntar
+# estes atalhos ao menu dele, em vez de trocar o menu
+for c in "$R/etc/skel/.local/share/kxmlgui5/konsole" "$H/.local/share/kxmlgui5/konsole"; do
+  install -D -m 644 "$(dirname "$0")/../tema/konsole/sessionui.rc" "$c/sessionui.rc"
 done
 # Loja: Flathub ligado (o arquivo do repositório traz a chave de assinatura; sem ele a Loja só mostra o Debian)
 mkdir -p "$R/etc/flatpak/remotes.d"

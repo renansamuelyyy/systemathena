@@ -35,6 +35,7 @@
 #include <QMimeData>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QWindow>
 #include <QCryptographicHash>
 #include <QLocale>
@@ -279,6 +280,9 @@ void Sistema::soltar(const QList<QUrl> &urls, const QUrl &destino, bool copiar)
     }
     if (validos.isEmpty()) return;
     if (dest.scheme() == QLatin1String("trash")) { lixeira(validos); return; }
+    // de um disco para outro (pendrive, celular), soltar copia; no mesmo disco, move
+    if (!copiar && dest.isLocalFile() && validos.first().isLocalFile()
+        && QStorageInfo(QFileInfo(validos.first().toLocalFile()).absolutePath()).device() != QStorageInfo(dest.toLocalFile()).device()) copiar = true;
     KIO::CopyJob *job = copiar ? KIO::copy(validos, dest) : KIO::move(validos, dest);
     KIO::FileUndoManager::self()->recordCopyJob(preparado(job));
 }
@@ -663,6 +667,37 @@ int Sistema::instalarPrograma(const QUrl &url)
 void Sistema::abrirPrograma(const QUrl &url)
 {
     QProcess::startDetached(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("abrir"), url.toLocalFile()});
+}
+
+bool Sistema::podeVirarApp(const QUrl &url) const
+{
+    if (!url.isLocalFile()) return false;
+    const QFileInfo f(url.toLocalFile());
+    for (const QString &d : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation))
+        if (f.absoluteFilePath().startsWith(d + QLatin1Char('/'))) return false;      // já é um app do menu
+    if (f.isDir()) {
+        const QDir d(f.absoluteFilePath());
+        if (!d.entryList({QStringLiteral("*.desktop")}, QDir::Files).isEmpty()) return true;
+        const QFileInfo e(d.filePath(d.dirName()));
+        return e.isFile() && e.isExecutable();
+    }
+    if (f.suffix() == QLatin1String("desktop")) return true;
+    if (!f.isExecutable()) return false;
+    QFile q(f.absoluteFilePath());
+    return q.open(QIODevice::ReadOnly) && q.read(4) == QByteArray("\x7f" "ELF", 4) && !f.fileName().contains(QLatin1String(".so"));
+}
+
+void Sistema::adicionarAosApps(const QUrl &url)
+{
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p] {
+        const QVariantMap m = linhasParaMapa(p->readAllStandardOutput());
+        if (m.contains(QStringLiteral("pronto")))
+            Q_EMIT recado(QStringLiteral("%1 está no menu de apps. Para deixar na doca, arraste até ela.").arg(m.value(QStringLiteral("nome")).toString()));
+        else Q_EMIT recado(m.value(QStringLiteral("erro"), QStringLiteral("Não achei um programa aqui.")).toString());
+        p->deleteLater();
+    });
+    p->start(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("registrar"), url.toLocalFile()});
 }
 
 void Sistema::abrirNaLoja(const QString &appId)

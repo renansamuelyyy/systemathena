@@ -62,6 +62,22 @@ QString arquivoDoApp(const QString &id)
     return {};
 }
 
+// arquivo .desktop → id do app, se ele (ou um de mesmo nome) for um app do menu; vazio se for um programa solto
+QString idDoArquivo(const QString &arq)
+{
+    const QFileInfo f(arq);
+    if (f.suffix() != QLatin1String("desktop")) return {};
+    for (const QString &base : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+        for (const QString &c : {f.absoluteFilePath(), f.canonicalFilePath()}) {
+            if (!c.startsWith(base + QLatin1Char('/'))) continue;
+            QString rel = QDir(base).relativeFilePath(c);
+            rel.chop(8);
+            return rel.replace(QLatin1Char('/'), QLatin1Char('-'));
+        }
+    }
+    return QStandardPaths::locate(QStandardPaths::ApplicationsLocation, f.fileName()).isEmpty() ? QString() : f.completeBaseName();
+}
+
 // ícone que não está no tema mas foi instalado em hicolor (ex.: o que o Wine tira de um programa do Windows):
 // o maior PNG com esse nome nas pastas de ícones
 QString iconeSolto(const QString &nome)
@@ -288,6 +304,7 @@ Q_SIGNALS:
     void pedidoMotion(const QString &app);
     void pedidoIconesAnimados(bool sim);
     void pedidoRecarregar();
+    void fixarPedido(const QString &id, int posicao);
 
 public:
 
@@ -334,6 +351,69 @@ public:
     {
         if (!pasta.isEmpty()) QProcess::startDetached(QStringLiteral("athena-arquivos"), {pasta});
     }
+
+    // ── arrastar e soltar ──
+    // o que está sendo trazido é um programa (para fixar) ou são arquivos (para abrir com um app, mover, jogar fora)?
+    Q_INVOKABLE bool saoProgramas(const QList<QUrl> &urls) const
+    {
+        for (const QUrl &u : urls) {
+            if (u.scheme() == QLatin1String("applications")) continue;
+            if (!u.isLocalFile()) return false;
+            const QFileInfo f(u.toLocalFile());
+            if (f.suffix() == QLatin1String("desktop") || f.suffix().compare(QLatin1String("AppImage"), Qt::CaseInsensitive) == 0) continue;
+            if (f.isDir() && (!QDir(f.absoluteFilePath()).entryList({QStringLiteral("*.desktop")}, QDir::Files).isEmpty()
+                              || QFileInfo(f.absoluteFilePath() + QLatin1Char('/') + f.fileName()).isExecutable())) continue;
+            return false;
+        }
+        return !urls.isEmpty();
+    }
+    // id do app de cada coisa solta na doca; o que ainda não é um app do menu (ex.: o Tor extraído) é registrado antes
+    Q_INVOKABLE void fixarSoltos(const QList<QUrl> &urls, int posicao)
+    {
+        for (const QUrl &u : urls) {
+            if (u.scheme() == QLatin1String("applications")) { Q_EMIT fixarPedido(u.path().remove(QStringLiteral(".desktop")), posicao); continue; }
+            const QString arq = u.toLocalFile(), id = idDoArquivo(arq);
+            if (!id.isEmpty()) { Q_EMIT fixarPedido(id, posicao); continue; }
+            auto *p = new QProcess(this);
+            connect(p, &QProcess::finished, this, [this, p, posicao] {
+                for (const QByteArray &l : p->readAllStandardOutput().split('\n'))
+                    if (l.startsWith("PRONTO ")) Q_EMIT fixarPedido(QString::fromUtf8(l.mid(7)).trimmed(), posicao);
+                p->deleteLater();
+            });
+            p->start(QStringLiteral("athena-programas"), {QStringLiteral("registrar"), arq});
+        }
+    }
+    // arquivos soltos na Lixeira ou em Downloads (um app do sistema não vai para a lixeira)
+    Q_INVOKABLE void levarPara(const QList<QUrl> &urls, const QString &lugar)
+    {
+        QStringList a{QStringLiteral("--noninteractive"), QStringLiteral("move")};
+        for (const QUrl &u : urls) if (u.isLocalFile() && idDoArquivo(u.toLocalFile()).isEmpty()) a << u.toString(QUrl::FullyEncoded);
+        if (a.size() == 2) return;
+        a << (lugar == QLatin1String("lixeira") ? QStringLiteral("trash:/")
+                                                : QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).toString(QUrl::FullyEncoded));
+        QProcess::startDetached(QStringLiteral("kioclient"), a);
+    }
+    Q_INVOKABLE QString enderecoDoApp(const QString &id) const
+    {
+        const QString a = arquivoDoApp(id);
+        return a.isEmpty() ? QString() : QUrl::fromLocalFile(a).toString(QUrl::FullyEncoded);
+    }
+    // atalho do app na área de trabalho (um link: se o app for atualizado, o atalho acompanha)
+    Q_INVOKABLE bool naAreaDeTrabalho(const QString &id) const
+    {
+        const QString a = arquivoDoApp(id), d = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+        return !a.isEmpty() && QDir().mkpath(d) && (QFileInfo(d + QLatin1Char('/') + QFileInfo(a).fileName()).isSymLink() || QFile::link(a, d + QLatin1Char('/') + QFileInfo(a).fileName()));
+    }
+    // programa registrado de onde estava (não foi copiado para ~/Programas): tirar só tira do menu
+    Q_INVOKABLE bool registrado(const QString &id) const
+    {
+        const QString d = id.startsWith(QLatin1String("athena-programa-")) ? arquivoDoApp(id) : QString();
+        return !d.isEmpty() && !KDesktopFile(d).desktopGroup().readEntry("X-Athena-Registrado").isEmpty();
+    }
+    Q_INVOKABLE void tirarDosApps(const QString &id) { if (registrado(id)) QProcess::startDetached(QStringLiteral("athena-programas"), {QStringLiteral("desinstalar"), id}); }
+    // enquanto um app é levado do menu para fora, o menu some e deixa passar o mouse para a doca e a área de trabalho
+    // (a janela não pode fechar ainda: é dela que o arrasto saiu)
+    Q_INVOKABLE void deixarPassar(QQuickWindow *w, bool sim) const { if (w) w->setMask(sim ? QRegion(0, 0, 1, 1) : QRegion()); }
 
     bool classico() const { return m_classico; }
     bool lixeiraEstaCheia() const { return m_cheia; }

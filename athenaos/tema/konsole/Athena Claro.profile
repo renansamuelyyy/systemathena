@@ -15,6 +15,10 @@ TerminalMargin=14
 TerminalColumns=125
 TerminalRows=25
 
+[Interaction Options]
+AutoCopySelectedText=true
+TrimTrailingSpacesInSelectedText=true
+
 [Scrolling]
 HistoryMode=1
 HistorySize=5000

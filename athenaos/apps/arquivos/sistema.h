@@ -76,6 +76,8 @@ public:
     Q_INVOKABLE void infoPrograma(const QUrl &url);                   // → programaInfo(url, {nome, forma, tamanho, icone, loja, origem})
     Q_INVOKABLE int instalarPrograma(const QUrl &url);
     Q_INVOKABLE void abrirPrograma(const QUrl &url);
+    Q_INVOKABLE bool podeVirarApp(const QUrl &url) const;             // programa extraído: .desktop, pasta com programa ou executável
+    Q_INVOKABLE void adicionarAosApps(const QUrl &url);               // → recado("… está no menu de apps")
     Q_INVOKABLE void abrirNaLoja(const QString &appId);
     Q_INVOKABLE void cancelar(int id);
     Q_INVOKABLE QUrl pastaDentro(const QUrl &arquivo) const;          // onde o "ver por dentro" extrai
@@ -95,6 +97,7 @@ Q_SIGNALS:
     // tarefa: estado rodando | pronto | erro | senha | senha_errada; resultado = pasta/arquivo/app criado; passo (instalar)
     void tarefa(int id, const QString &tipo, const QString &titulo, int pct, int passo, const QString &estado, const QString &resultado);
     void erro(const QString &texto);
+    void recado(const QString &texto);
 
 private:
     void apagarDeVez(const QStringList &caminhos, const QList<QUrl> &avisar, bool lixeiraToda);

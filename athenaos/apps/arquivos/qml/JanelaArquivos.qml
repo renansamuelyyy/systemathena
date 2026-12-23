@@ -60,6 +60,7 @@ Window {
 
     Connections {
         target: Sistema
+        function onRecado(texto) { if (jan.active) { jan.aviso = texto; tempoAviso.restart() } }
         function onAnalisado(u, info) {
             if (String(u) !== jan.analisando) return
             jan.analisando = ""
@@ -213,6 +214,9 @@ Window {
             }
             if (!it.ehPasta && !varios && pasta.local && ehPrograma(it))
                 l.push({ texto: "Instalar…", icone: "instalar", acao: () => jan.abrirPrograma(it.url) })
+            // programa extraído (o .desktop dele, a pasta ou o executável): entra no menu de apps e pode ir para a doca
+            if (!varios && pasta.local && Sistema.podeVirarApp(it.url))
+                l.push({ texto: "Adicionar aos apps", icone: "instalar", acao: () => Sistema.adicionarAosApps(it.url) })
             if (it.ehPasta) l.push({ texto: "Abrir em nova janela", icone: "janela", acao: () => jan.novaJanelaPedida(it.url) })
             else l.push({ texto: "Abrir com", icone: "abrir",
                           sub: apps.map(a => ({ texto: a.nome, acao: () => Sistema.abrirCom(sel, a.id) }))

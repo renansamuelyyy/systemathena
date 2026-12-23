@@ -68,7 +68,6 @@ GridView {
             Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
             Drag.proposedAction: Qt.MoveAction
             Drag.hotSpot: Qt.point(39, 39)
-            Drag.mimeData: ({ "text/uri-list": g.pasta ? g.pasta.textoSelecionadas().join("\r\n") : "" })
 
             MouseArea {
                 id: area
@@ -95,12 +94,15 @@ GridView {
                     else if (ctrl) g.pasta.selecionar(d.index, 1)
                     else if (!d.model.selecionado) g.pasta.selecionar(d.index, 0)
                     else soltarSelecao = true          // já escolhido: pode ser o começo de um arrasto de vários
+                    // o que vai no arrasto é lido aqui, já com a escolha certa (lido na criação da célula, ia vazio)
+                    cel.Drag.mimeData = { "text/uri-list": g.pasta.textoSelecionadas().join("\r\n") + "\r\n" }
                     if (cel.Drag.active === false) cel.grabToImage((r) => { cel.Drag.imageSource = r.url }, Qt.size(cel.width, cel.height))
                 }
                 onReleased: (m) => {
                     if (soltarSelecao && !drag.active) g.pasta.selecionar(d.index, 0)
                     fantasma.x = 0; fantasma.y = 0
                 }
+                onCanceled: { soltarSelecao = false; fantasma.x = 0; fantasma.y = 0 }   // o arrasto terminou em outro lugar
                 onClicked: (m) => {
                     if (m.button === Qt.RightButton) {
                         const p = mapToItem(g, m.x, m.y)
