@@ -4,7 +4,7 @@ teclado de verdade pelo QMP (mover, clicar, arrastar), prints da tela.
   dirigir.py <socket serial> <socket qmp> <pasta de saída> <roteiro.py>
 O roteiro recebe: sh(cmd, limite) → (código, saída); foto(nome); mover(x, y); clique(x, y, botao); duplo(x, y);
 arrastar(x0, y0, x1, y1); tecla("ctrl-shift-v"); digitar("texto"); ok(cond, texto); diz(texto); espera(s)."""
-import json, re, socket, sys, time
+import json, os, re, socket, sys, time
 SER, QMP, OUT, ROT = sys.argv[1:5]
 W, H = 1920, 1080
 rel = open(f"{OUT}/relatorio.txt", "a", buffering=1)
@@ -76,6 +76,9 @@ def sh(cmd, limite=60):
     if not m: diz("sem resposta em", limite, "s:", cmd); mandar("\x03"); ate(rb"\$ ", 5); return 124, r.decode(errors="replace")
     ate(rb"\$ ", 5)
     return int(m[1]), re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.decode(errors="replace")).replace("\r", "").strip()
+SENHA = os.environ.get("SENHA_PEN", "")
+if SENHA:   # pendrive que guarda: a tela de destrancar pede a senha
+    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); tecla("ret")
 for _ in range(40):
     mandar("")
     m, _r = ate(rb"login: |\$ ", 15)
@@ -83,5 +86,18 @@ for _ in range(40):
     if m: break
 else: sys.exit("não entrei pela serial")
 mandar("export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400"); ate(rb"\$ ", 10); espera(1); ler(); buf = b""
+# ── ajudas ──
+def sessao(cmd):  # abre um programa como o menu de apps abre (dentro da sessão da pessoa)
+    return sh(f"systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c {json.dumps(cmd, ensure_ascii=False)}", 30)
+def janela(classe, x, y, w, h):  # põe a janela de um app num lugar certo (pelo próprio KWin)
+    js = ("workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('%s')>=0){"
+          "j.setMaximize(false,false);j.frameGeometry={x:%d,y:%d,width:%d,height:%d};workspace.activeWindow=j;}})" % (classe, x, y, w, h))
+    nome = f"t{int(time.time()*1000)}"
+    c, r = sh(f"printf '%s' \"{js}\" > /tmp/{nome}.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{nome}.js {nome}")
+    i = r.split()[-1] if r else "0"
+    sh(f"busctl --user call org.kde.KWin /Scripting/Script{i} org.kde.kwin.Script run"); espera(1)
+def doca(i, n=14):  # centro do ícone i da doca, com n ícones
+    w = n * 52 + (n - 1) * 15; return int((W - w) / 2 + 26 + i * 67), 1030
+def existe(p): return sh(f"[ -e {p} ]")[0] == 0
 exec(compile(open(ROT).read(), ROT, "exec"))
 diz("fim:", falhas, "falha(s)")
