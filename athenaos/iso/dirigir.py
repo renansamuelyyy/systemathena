@@ -135,11 +135,15 @@ def baixar(url, dest, limite=400):
 def plugar(img="/tmp/amostras.img"):  # espeta o pendrive de amostras com a Athena ligada
     qmp("blockdev-add", **{"driver": "raw", "node-name": "am", "file": {"driver": "file", "filename": img}})
     qmp("device_add", driver="usb-storage", id="amdev", bus="x.0", drive="am", removable=True); espera(6)
+def amostras():  # espeta o pendrive, clica em "Liberar" no aviso e deixa as amostras em ~/A
+    plugar(); espera(3); foto("00-aviso-do-pendrive"); clique(1652, 139); espera(6); foto("00-pendrive-liberado")
+    sh("mkdir -p ~/A; p=$(lsblk -rno NAME,LABEL | awk '/PEN/{print $1; exit}'); findmnt /dev/$p >/dev/null || udisksctl mount -b /dev/$p --no-user-interaction; cp -r \"$(findmnt -no TARGET /dev/$p | head -1)\"/Amostras/. ~/A/", 60)
+    r = sh("ls ~/A | wc -l; lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT | grep -i pen")[1]; diz("amostras:", r); return r.split()[0] not in ("0",)
 def tirar(): qmp("device_del", id="amdev"); espera(2); qmp("blockdev-del", **{"node-name": "am"})
 def existe(p): return sh(f"[ -e {p} ]")[0] == 0
 def preparar():  # espera a área de trabalho, tela em 100%, amostras em ~/Amostras
     espera(45); escala_100()
-try: exec(compile(open(ROT).read(), ROT, "exec"))
+try: exec(compile(open(ROT).read(), ROT, "exec"), dict(globals()))  # as variáveis do roteiro não mexem nas daqui
 except Exception as e:
     import traceback; diz("FALHA o roteiro parou:", traceback.format_exc()[-900:]); falhas += 1
 diz("quedas e erros:\n" + erros("-3h"))

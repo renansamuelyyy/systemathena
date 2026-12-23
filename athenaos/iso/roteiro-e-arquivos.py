@@ -1,7 +1,7 @@
 # Arquivos: tudo que se faz numa pasta, pelo mouse e pelo teclado, e um pendrive de verdade
 preparar(); JX, JY = 440, 110
 def pasta(p, n=None):
-    sh("pkill -f athena-arquivos; sleep 1"); sessao(f"athena-arquivos {p}"); espera(5); janela("rquivos", JX, JY, 1040, 672); espera(1)
+    fechar_tudo(); sessao(f"athena-arquivos {p}"); espera(5); janela("rquivos", JX, JY, 1040, 672); espera(1)
     if n: foto(n)
 def cel(i, cols=6): return JX + 260 + 126 * (i % cols) + 63, JY + 74 + 142 * (i // cols) + 45
 VAZIO = (1300, 700)
@@ -28,7 +28,7 @@ sh("mkdir -p ~/muitos; cd ~/muitos; for i in $(seq 5000); do : > arq$i.txt; done
 # imagem copiada vira arquivo ao colar; texto também?
 pasta("~/t2"); sh("f=$(find /usr/share -name '*.png' -size +20k | head -1); systemd-run --user --collect --quiet sh -c \"wl-copy -t image/png < $f\""); espera(2); clique(*VAZIO); tecla("ctrl-v"); espera(3); foto("32-imagem-colada"); diz(sh("ls -t ~/t2 | head -3")[1])
 # pendrive
-fechar_tudo(); plugar(); espera(4); foto("40-pendrive-espetado"); diz(sh("lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT; usbguard list-devices 2>&1 | tail -4; ls /media/athena /run/media/athena 2>&1")[1]); sessao("athena-arquivos"); espera(5); janela("rquivos", JX, JY, 1040, 672); foto("41-lateral"); clique(JX + 110, 110 + 52 + 32 + 30 * 10 + 20); espera(3); foto("42-dentro-do-pendrive")
+fechar_tudo(); amostras(); foto("40-pendrive-espetado"); diz(sh("lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT; usbguard list-devices 2>&1 | tail -4; ls /media/athena /run/media/athena 2>&1")[1]); sessao("athena-arquivos"); espera(5); janela("rquivos", JX, JY, 1040, 672); foto("41-lateral"); clique(JX + 110, 110 + 52 + 32 + 30 * 10 + 20); espera(3); foto("42-dentro-do-pendrive")
 espera(1); clique(1709, 15); espera(1.5); foto("43-ejetar-na-barra"); tecla("esc")
 sessao("athena-unidades"); espera(6); foto("44-unidades"); fechar_tudo()
 m = sh("ls -d /media/athena/*/ /run/media/athena/*/ 2>/dev/null | head -1")[1].strip()
