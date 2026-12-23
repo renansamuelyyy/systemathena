@@ -51,7 +51,7 @@ def arrastar(x0, y0, x1, y1, meio=None, foto_no_fim=None):
     botao("left", False); time.sleep(1.5)
 def tecla(t, s=.3):
     k = [{"type": "qcode", "data": x} for x in t.split("-")]; qmp("send-key", keys=k); time.sleep(s)
-MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus"}
+MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus", "_": "shift-minus", "=": "equal", "+": "shift-equal"}
 def digitar(t):
     for c in t: tecla(MAPA.get(c, c if not c.isupper() else "shift-" + c.lower()), .05)
 # ── serial ──
@@ -109,6 +109,38 @@ def doca(i, n=14, janelas=0):  # centro do ícone i da doca, com n ícones e as 
 def escala_100():  # a tela da máquina virtual entra em 105%; no PC do Renan é 100%
     o = sh("kscreen-doctor -o 2>/dev/null | sed 's/\\x1b\\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'")[1].strip()
     sh(f"kscreen-doctor output.{o}.scale.1"); espera(6)
+def q(t):
+    import shlex; return shlex.quote(t)
+def copiar_texto(t):  # põe um texto na área de transferência
+    sh(f"busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados ColocarTexto s {q(t)}"); espera(.6)
+def colar(t): copiar_texto(t); tecla("ctrl-v"); espera(.5)
+def janelas():  # título | classe | x,y,larg,alt | minimizada | maximizada de cada janela aberta
+    m = f"J{int(time.time()*1000)}"
+    js = "workspace.windowList().forEach(function(j){if(j.normalWindow||j.dialog)console.warn('%s|'+j.caption+'|'+j.resourceClass+'|'+Math.round(j.x)+','+Math.round(j.y)+','+Math.round(j.width)+','+Math.round(j.height)+'|'+j.minimized+'|'+j.active)})" % m
+    sh(f"printf '%s' {q(js)} > /tmp/{m}.js"); c, r = sh(f"busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{m}.js {m}")
+    sh(f"busctl --user call org.kde.KWin /Scripting/Script{r.split()[-1] if r else 0} org.kde.kwin.Script run"); espera(.6)
+    return [l.split(m + "|")[1] for l in sh(f"journalctl -b --no-pager -o cat | grep -a {q(m + '|')} | tail -40")[1].splitlines() if m + "|" in l]
+def erros(desde="-10min"):  # quedas e erros de interface
+    return sh(f"journalctl -b --no-pager -o short --since={q(desde)} | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25")[1]
+def fechar_tudo():
+    js = "workspace.windowList().forEach(function(j){if(j.normalWindow||j.dialog)j.closeWindow()})"
+    m = f"F{int(time.time()*1000)}"; sh(f"printf '%s' {q(js)} > /tmp/{m}.js"); c, r = sh(f"busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{m}.js {m}")
+    sh(f"busctl --user call org.kde.KWin /Scripting/Script{r.split()[-1] if r else 0} org.kde.kwin.Script run"); espera(2)
+def menu_apps(): clique(24, 15); espera(2.5)
+def procurar_no_menu(t, n):  # abre o menu de apps, digita e fotografa o que aparece
+    menu_apps(); digitar(t); espera(1.5); foto(n); tecla("esc"); tecla("esc"); espera(1)
+def baixar(url, dest, limite=400):
+    py = "import urllib.request as u,sys,shutil;r=u.urlopen(u.Request(sys.argv[1],headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64)'}),timeout=60);shutil.copyfileobj(r,open(sys.argv[2],'wb'))"
+    c, r = sh(f"python3 -c {q(py)} {q(url)} {dest} && ls -la {dest}", limite); diz("baixado:", r[-200:]); return c == 0
+def plugar(img="/tmp/amostras.img"):  # espeta o pendrive de amostras com a Athena ligada
+    qmp("blockdev-add", **{"driver": "raw", "node-name": "am", "file": {"driver": "file", "filename": img}})
+    qmp("device_add", driver="usb-storage", id="amdev", bus="x.0", drive="am", removable=True); espera(6)
+def tirar(): qmp("device_del", id="amdev"); espera(2); qmp("blockdev-del", **{"node-name": "am"})
 def existe(p): return sh(f"[ -e {p} ]")[0] == 0
-exec(compile(open(ROT).read(), ROT, "exec"))
+def preparar():  # espera a área de trabalho, tela em 100%, amostras em ~/Amostras
+    espera(45); escala_100()
+try: exec(compile(open(ROT).read(), ROT, "exec"))
+except Exception as e:
+    import traceback; diz("FALHA o roteiro parou:", traceback.format_exc()[-900:]); falhas += 1
+diz("quedas e erros:\n" + erros("-3h"))
 diz("fim:", falhas, "falha(s)")
