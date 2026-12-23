@@ -1,0 +1,10 @@
+# dois cliques numa música: toca a que foi clicada? (com o Música fechado, com lista salva, e já aberto)
+preparar(); amostras()
+def tocando():
+    return sh("busctl --user get-property org.mpris.MediaPlayer2.elisa /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player PlaybackStatus; busctl --user get-property org.mpris.MediaPlayer2.elisa /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata | grep -oE 'xesam:(url|title)\" s \"[^\"]*'")[1].replace("\n", " ")
+sh("touch /tmp/marca; cp ~/A/musica.mp3 ~/A/b.mp3; cp ~/A/musica.mp3 ~/A/c.mp3")
+sessao("xdg-open ~/A/musica.mp3"); espera(9); diz("1 fechado, sem lista:", tocando()); foto("1")
+sessao("xdg-open ~/A/b.mp3"); espera(5); diz("2 já aberto:", tocando()); foto("2")
+fechar_tudo(); espera(4); diz(sh("pgrep -a elisa; find ~/.config ~/.local/share -newer /tmp/marca -type f | grep -iv 'baloo\\|plasma\\|kactiv' | head -30")[1]); diz(sh("for f in $(grep -rl 'musica.mp3' ~/.config ~/.local/share 2>/dev/null | head -5); do echo == $f; head -c 3000 $f; done")[1])
+sh("pkill elisa; sleep 2"); sessao("xdg-open ~/A/c.mp3"); espera(9); diz("3 com lista salva:", tocando()); foto("3")
+fechar_tudo(); sh("pkill elisa; sleep 2"); diz(sh("dpkg -l elisa | tail -1; ls -la ~/.config/KDE ~/.config/elisarc ~/.local/share/elisa* 2>&1; cat ~/.config/elisarc")[1])
