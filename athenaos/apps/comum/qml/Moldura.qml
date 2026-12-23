@@ -17,6 +17,12 @@ Window {
 
     property bool comLateral: true
     property int larguraLateral: Tema.larguraLateral
+    property int alturaCabecalho: 51                    // 0 = sem cabeçalho (o conteúdo vai até o alto; os botões ficam por cima)
+    property int alturaBotoes: alturaCabecalho || 51
+    property int margemBotoes: 18
+    property bool linhaCabecalho: true
+    property int margemCabecalho: 28
+    property color corConteudo: Tema.conteudo2
     default property alias conteudo: area.data          // abaixo do cabeçalho
     property alias lateral: lateralConteudo.data        // dentro da lateral
     property alias cabecalho: cabConteudo.data          // dentro do cabeçalho (de 28 px até antes dos botões)
@@ -58,7 +64,7 @@ Window {
         Rectangle {
             id: direita
             anchors { left: lat.right; right: parent.right; top: parent.top; bottom: parent.bottom }
-            color: Tema.conteudo2
+            color: jan.corConteudo
             topRightRadius: jan.raio
             bottomRightRadius: jan.raio
             topLeftRadius: jan.comLateral ? 0 : jan.raio
@@ -67,11 +73,12 @@ Window {
             Rectangle {
                 id: cabecalho
                 anchors { left: parent.left; right: parent.right; top: parent.top }
-                height: 51
+                height: jan.alturaCabecalho
+                visible: height > 0
                 color: Tema.conteudo
                 topRightRadius: jan.raio
                 topLeftRadius: jan.comLateral ? 0 : jan.raio
-                Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha6 }
+                Rectangle { visible: jan.linhaCabecalho; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha6 }
                 MouseArea {
                     anchors.fill: parent
                     onPressed: (e) => { px = e.x; py = e.y; indo = false }
@@ -81,7 +88,7 @@ Window {
                 }
                 Item {
                     id: cabConteudo
-                    anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 120; top: parent.top; bottom: parent.bottom }
+                    anchors { left: parent.left; leftMargin: jan.margemCabecalho; right: parent.right; rightMargin: 120; top: parent.top; bottom: parent.bottom }
                 }
             }
             Item {
@@ -91,27 +98,9 @@ Window {
             }
         }
 
-        Row {
-            anchors { right: parent.right; rightMargin: 18; top: parent.top; topMargin: 19 }
-            spacing: 8
-            Repeater {
-                model: [{ cor: "#FEBC2E", acao: "min" }, { cor: "#28C840", acao: "max" }, { cor: "#FF5F57", acao: "fechar" }]
-                delegate: Rectangle {
-                    required property var modelData
-                    width: 13; height: 13; radius: 6.5
-                    color: modelData.cor
-                    border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
-                    Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: ma.containsMouse ? (ma.pressed ? .22 : .1) : 0 }
-                    MouseArea {
-                        id: ma
-                        anchors.fill: parent; anchors.margins: -4
-                        hoverEnabled: true
-                        onClicked: modelData.acao === "min" ? jan.showMinimized()
-                                 : modelData.acao === "max" ? (jan.maximizada ? jan.showNormal() : jan.showMaximized())
-                                 : jan.close()
-                    }
-                }
-            }
+        BotoesJanela {
+            janela: jan
+            anchors { right: parent.right; rightMargin: jan.margemBotoes; top: parent.top; topMargin: Math.floor((jan.alturaBotoes - 13) / 2) }
         }
     }
 
@@ -126,6 +115,21 @@ Window {
         property var opcoes: []
         property int atual: -1
         property var escolhido: null
+        // teclado: setas, Enter e Esc; ao fechar, o foco volta para onde estava
+        property int marcada: -1
+        property var focoAntes: null
+        onVisibleChanged: {
+            if (visible) { marcada = -1; focoAntes = jan.activeFocusItem; forceActiveFocus() }
+            else if (focoAntes) { if (activeFocus) focoAntes.forceActiveFocus(); focoAntes = null }
+        }
+        function andar(n) { let k = marcada; for (let i = 0; i < opcoes.length; i++) { k = (k + n + opcoes.length) % opcoes.length; if (opcoes[k] !== "-") break } marcada = k }
+        Keys.onPressed: (e) => {
+            e.accepted = true
+            if (e.key === Qt.Key_Escape) visible = false
+            else if (e.key === Qt.Key_Down) andar(1)
+            else if (e.key === Qt.Key_Up) { if (marcada < 0) marcada = 0; andar(-1) }
+            else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && marcada >= 0) { const k = marcada; visible = false; if (escolhido) escolhido(k) }
+        }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Rectangle {
             id: caixaMenu
@@ -146,12 +150,13 @@ Window {
                         width: Math.max(168, txt.implicitWidth + 44)
                         height: separador ? 9 : 30
                         radius: 7
-                        color: !separador && maOp.containsMouse ? Tema.destaque : "transparent"
+                        readonly property bool acesa: !separador && (maOp.containsMouse || camadaMenu.marcada === index)
+                        color: acesa ? Tema.destaque : "transparent"
                         Rectangle { visible: parent.separador; anchors.centerIn: parent; width: parent.width - 16; height: 1; color: Tema.linha6 }
                         Simbolo {
                             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                             nome: "check"; tamanho: 13
-                            cor: maOp.containsMouse ? "#fff" : Tema.tx
+                            cor: parent.acesa ? "#fff" : Tema.tx
                             visible: index === camadaMenu.atual
                         }
                         Text {
@@ -160,13 +165,14 @@ Window {
                             anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
                             text: parent.separador ? "" : modelData
                             font { family: Tema.fonte; pixelSize: 13 }
-                            color: maOp.containsMouse ? "#fff" : Tema.tx
+                            color: parent.acesa ? "#fff" : Tema.tx
                         }
                         MouseArea {
                             id: maOp
                             anchors.fill: parent
                             enabled: !parent.separador
                             hoverEnabled: true
+                            onEntered: camadaMenu.marcada = -1
                             onClicked: { camadaMenu.visible = false; if (camadaMenu.escolhido) camadaMenu.escolhido(index) }
                         }
                     }
@@ -180,8 +186,11 @@ Window {
                 camadaMenu.atual = atual
                 camadaMenu.escolhido = escolhido
                 const p = origem.mapToItem(corpo, 0, 0)
+                // altura contada pelas opções: a caixa só se ajusta depois
+                const alt = opcoes.reduce((s, o) => s + (o === "-" ? 9 : 30), 12)
                 let y = atual >= 0 ? p.y + origem.height / 2 - 6 - 15 - atual * 30 : p.y + origem.height + 4
-                y = Math.max(8, Math.min(y, jan.height - caixaMenu.height - 8))
+                if (atual < 0 && y + alt > jan.height - 8 && p.y - alt - 6 > 8) y = p.y - alt - 6      // sem lugar embaixo: abre para cima
+                y = Math.max(8, Math.min(y, jan.height - alt - 8))
                 caixaMenu.x = Math.max(8, Math.min(p.x, jan.width - caixaMenu.width - 8))
                 caixaMenu.y = y
                 camadaMenu.visible = true
