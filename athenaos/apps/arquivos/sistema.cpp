@@ -723,7 +723,7 @@ bool Sistema::podeVirarApp(const QUrl &url) const
     if (!url.isLocalFile()) return false;
     const QFileInfo f(url.toLocalFile());
     for (const QString &d : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation))
-        if (f.absoluteFilePath().startsWith(d + QLatin1Char('/'))) return false;      // já é um app do menu
+        if (f.absoluteFilePath().startsWith(d + QLatin1Char('/')) || f.canonicalFilePath().startsWith(d + QLatin1Char('/'))) return false;   // já é um app do menu (ou um atalho para ele)
     if (f.isDir()) {
         const QDir d(f.absoluteFilePath());
         if (!d.entryList({QStringLiteral("*.desktop")}, QDir::Files).isEmpty()) return true;
