@@ -31,7 +31,7 @@ if baixar("https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&l
 if baixar("https://discord.com/api/download?platform=linux&format=deb", "~/deb/discord.deb"):
     pasta("~/deb"); duplo(*C1); espera(14); foto("40-deb-dois-cliques"); tecla("ret"); espera(60); foto("41-deb-depois"); novos("Discord .deb"); fechar_tudo(); procurar_no_menu("disc", "42-discord-no-menu")
 # 5. pacote do Debian, como a Loja faz (PackageKit), e Flathub
-diz(sh("systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/pk.txt -p StandardError=file:/tmp/pk.txt sh -c "echo | sudo -S apt-get install -y -q gnome-chess"; tail -4 /tmp/pk.txt", 300)[1]); novos("Debian pela Loja"); procurar_no_menu("xadrez", "50-debian-no-menu")
+diz(sh("systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/pk.txt -p StandardError=file:/tmp/pk.txt sh -c 'echo | sudo -S apt-get install -y -q gnome-chess'; tail -4 /tmp/pk.txt", 300)[1]); novos("Debian pela Loja"); procurar_no_menu("xadrez", "50-debian-no-menu")
 diz(sh("systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/fl.txt -p StandardError=file:/tmp/fl.txt flatpak install -y --noninteractive flathub org.mozilla.firefox; tail -3 /tmp/fl.txt", 500)[1]); novos("Flathub"); espera(5); procurar_no_menu("fire", "51-flathub-no-menu")
 # 6. desinstalar pelo menu de apps (botão direito no primeiro resultado)
 for t, n in (("kee", "60-desinstalar-appimage"), ("disc", "61-desinstalar-deb"), ("xadrez", "62-desinstalar-debian"), ("fire", "63-desinstalar-flathub")):
