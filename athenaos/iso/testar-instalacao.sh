@@ -30,7 +30,7 @@ if [ "$MODO" = pendrive ]; then
   digitar(){ local t=$1 i c; for ((i = 0; i < ${#t}; i++)); do c=${t:i:1}; case "$c" in -) c=minus ;; esac; monitor "sendkey $c"; done; }
   # 1ª partida: ao vivo, sem guardar; cria o espaço trancado
   rm -f "$SER" "$MON"
-  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" -kernel /tmp/iso-pen/vmlinuz -initrd /tmp/iso-pen/initrd.img \
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "${FW[@]}" -kernel /tmp/iso-pen/vmlinuz -initrd /tmp/iso-pen/initrd.img \
     -append "boot=live components console=tty0 console=ttyS0,115200n8 quiet splash" "${USB[@]}" \
     -device virtio-vga,xres=1920,yres=1080 -display none -monitor unix:$MON,server,nowait -chardev socket,id=s0,path=$SER,server=on,wait=off -serial chardev:s0 &
   Q=$!; sleep 5
@@ -60,7 +60,7 @@ X
   losetup -d "$L"
   # 2ª partida: pelo menu do pendrive (GRUB), como no PC: pede a senha, abre e guarda
   rm -f "$MON"
-  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" "${USB[@]}" \
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "${FW[@]}" "${USB[@]}" \
     -device virtio-vga,xres=1920,yres=1080 -display none -monitor unix:$MON,server,nowait -serial file:"$OUT/serial-pendrive-2.log" &
   Q=$!
   sleep 6; foto "20-pendrive-menu"
@@ -129,7 +129,7 @@ digitar(){ # letras minúsculas, números e "-" (o teclado do PC é ABNT2: essas
 }
 
 rm -f "$SER" "$MON"
-qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" \
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "${FW[@]}" \
   -kernel /tmp/iso-$MODO/vmlinuz -initrd /tmp/iso-$MODO/initrd.img \
   -append "boot=live components console=tty0 console=ttyS0,115200n8 quiet splash" \
   -cdrom "$ISO" "${DEV[@]}" \
@@ -187,14 +187,21 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   cat /tmp/m/etc/crypttab /tmp/m/etc/fstab > "$OUT/crypttab-fstab.txt"
   readlink /tmp/m/etc/localtime | tee -a "$OUT/relatorio.txt"
   grep -c "^renan:" /tmp/m/etc/shadow | grep -q 1 && ok "senha da conta gravada" || falha "sem senha da conta"
-  umount /tmp/m; cryptsetup close teste-raiz; }
+  umount /tmp/m
+  if [ -n "${USO_SSD:-}" ]; then   # uso de verdade no sistema instalado: um roteiro que roda na sessão da pessoa
+    mount /dev/mapper/teste-raiz /tmp/m
+    install -m 755 "$(dirname "$0")/uso-ssd.sh" /tmp/m/home/renan/.uso-ssd.sh; mkdir -p /tmp/m/home/renan/.config/autostart
+    printf '[Desktop Entry]\nType=Application\nName=uso\nExec=/home/renan/.uso-ssd.sh\n' > /tmp/m/home/renan/.config/autostart/uso.desktop
+    chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.config; umount /tmp/m
+  fi
+  cryptsetup close teste-raiz; }
 losetup -d "$L"
 
 # ── 4. ligar o PC instalado (duas vezes) ──
 ligar(){ # $1 = 1|2
   local v=$1
   rm -f "$MON"
-  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${FW[@]}" "${DEV[@]}" \
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "${FW[@]}" "${DEV[@]}" \
     -device virtio-vga,xres=1920,yres=1080 -display none -device qemu-xhci -device usb-tablet -device usb-kbd \
     -monitor unix:$MON,server,nowait -serial file:"$OUT/serial-instalado-$v.log" &
   local q=$!
@@ -207,6 +214,7 @@ ligar(){ # $1 = 1|2
   digitar "$SENHA"; monitor "sendkey ret"
   sleep 20; foto "1$v-f-entrando"
   sleep 70; foto "1$v-g-area-de-trabalho"
+  [ -n "${USO_SSD:-}" ] && { sleep $([ "$v" = 1 ] && echo 150 || echo 30); foto "1$v-h-depois-de-usar"; }
   monitor "system_powerdown"; sleep 40; monitor "quit"; sleep 2; kill $q 2>/dev/null; wait $q 2>/dev/null
 }
 ligar 1
@@ -219,6 +227,10 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   n=$(grep -c . "$OUT/partidas.txt" 2>/dev/null); n=$((n > 0 ? n - 1 : 0))
   [ "$n" -ge 2 ] && ok "o sistema instalado ligou $n vezes e guardou tudo entre elas" || falha "partidas guardadas: $n"
   journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
+  if [ -n "${USO_SSD:-}" ]; then
+    cat /tmp/m/home/renan/uso-ssd.txt | tee -a "$OUT/relatorio.txt"; tail -5 /tmp/m/home/renan/uso-ssd-flatpak.txt >> "$OUT/relatorio.txt"
+    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 5 ] || falha "o roteiro no SSD não foi até o fim"
+  fi
   umount /tmp/m; cryptsetup close teste-raiz; }
 losetup -d "$L"
 diz "fim ($MODO): ${FALHAS:-0} falha(s)"
