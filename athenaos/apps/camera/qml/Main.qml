@@ -7,11 +7,11 @@ import QtMultimedia
 // de tirar (branco; gravando vira um quadrado vermelho), Foto | Vídeo, a contagem (desligada, 3 s, 10 s) e espelhar.
 Window {
     id: jan
-    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    // em tela pequena (ou com escala alta) a janela nasce menor, para caber entre a barra (30) e a doca (131)
     width: Math.min(1040, Math.max(minimumWidth, (Screen.width || 4000) - 40))
-    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 64))
+    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 172))
     minimumWidth: 640
-    minimumHeight: 440
+    minimumHeight: Math.min(440, (Screen.height || 4000) - 172)
     visible: true
     color: "transparent"
     title: "Câmera"

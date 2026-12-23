@@ -9,11 +9,11 @@ import Athena.Arquivos.Modelo
 // grade de ícones; rodapé de 30 px (caminho e espaço livre).
 Window {
     id: jan
-    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    // em tela pequena (ou com escala alta) a janela nasce menor, para caber entre a barra (30) e a doca (131)
     width: Math.min(1040, Math.max(minimumWidth, (Screen.width || 4000) - 40))
-    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 64))
+    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 172))
     minimumWidth: 720
-    minimumHeight: 420
+    minimumHeight: Math.min(420, (Screen.height || 4000) - 172)
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     title: pasta.titulo
