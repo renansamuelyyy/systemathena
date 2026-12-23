@@ -116,14 +116,14 @@ def copiar_texto(t):  # põe um texto na área de transferência
 def colar(t): copiar_texto(t); tecla("ctrl-v"); espera(.5)
 def janelas():  # título | classe | x,y,larg,alt | minimizada | maximizada de cada janela aberta
     m = f"J{int(time.time()*1000)}"
-    js = "workspace.windowList().forEach(function(j){if(j.normalWindow||j.dialog)console.warn('%s|'+j.caption+'|'+j.resourceClass+'|'+Math.round(j.x)+','+Math.round(j.y)+','+Math.round(j.width)+','+Math.round(j.height)+'|'+j.minimized+'|'+j.active)})" % m
+    js = "workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='plasmashell'&&j.caption==''))console.warn('%s|'+j.caption+'|'+j.resourceClass+'|'+Math.round(j.x)+','+Math.round(j.y)+','+Math.round(j.width)+','+Math.round(j.height)+'|'+j.minimized+'|'+j.active)})" % m
     sh(f"printf '%s' {q(js)} > /tmp/{m}.js"); c, r = sh(f"busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{m}.js {m}")
     sh(f"busctl --user call org.kde.KWin /Scripting/Script{r.split()[-1] if r else 0} org.kde.kwin.Script run"); espera(.6)
     return [l.split(m + "|")[1] for l in sh(f"journalctl -b --no-pager -o cat | grep -a {q(m + '|')} | tail -40")[1].splitlines() if m + "|" in l]
 def erros(desde="-10min"):  # quedas e erros de interface
     return sh(f"journalctl -b --no-pager -o short --since={q(desde)} | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25")[1]
 def fechar_tudo():
-    js = "workspace.windowList().forEach(function(j){if(j.normalWindow||j.dialog)j.closeWindow()})"
+    js = "workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='plasmashell'&&j.caption==''))j.closeWindow()})"
     m = f"F{int(time.time()*1000)}"; sh(f"printf '%s' {q(js)} > /tmp/{m}.js"); c, r = sh(f"busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/{m}.js {m}")
     sh(f"busctl --user call org.kde.KWin /Scripting/Script{r.split()[-1] if r else 0} org.kde.kwin.Script run"); espera(2)
 def menu_apps(): clique(24, 15); espera(2.5)
