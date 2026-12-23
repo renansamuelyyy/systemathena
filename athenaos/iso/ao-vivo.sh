@@ -8,7 +8,7 @@ xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz /tmp/vmlinuz -extract /
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars.fd; rm -f /tmp/ser /tmp/qmp /tmp/mon
 # a mesma linha do menu do pendrive (inclui o tamanho da memória que os programas podem usar), mais a serial do teste
 LINHA=$(awk '/linux \/live/{sub(/.*vmlinuz /,""); print; exit}' /tmp/grub.cfg)
-[ -n "${SEM_GUARDAR:-1}" ] && LINHA=$(sed -E 's/persistence[^ ]* ?//g' <<<"$LINHA")
+[ -n "${SEM_GUARDAR-1}" ] && LINHA=$(sed -E 's/persistence[^ ]* ?//g' <<<"$LINHA")
 echo "núcleo: $LINHA" | tee -a "$OUT/relatorio.txt"
 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-3584}" -machine q35 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/vars.fd \

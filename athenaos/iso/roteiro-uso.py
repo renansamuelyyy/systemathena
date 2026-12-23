@@ -57,10 +57,10 @@ arrastar(*app(5, 1), 1650, 760, meio=[(1500, 600)], foto_no_fim="33-levando-app-
 diz("área:", sh(f"ls -la {D}")[1]); ok(sh(f"ls {D}/*.desktop 2>/dev/null | wc -l")[1].strip() == "1", "área de trabalho: atalho do app arrastado do menu")
 clique(24, 15); espera(3); clique(*app(4, 2), b="right"); espera(1); foto("35-botao-direito-no-app"); tecla("esc"); tecla("esc"); espera(1); foto("36")
 # ── 3. área de trabalho: levar um ícone para a beirada esquerda não cria barra de rolagem
-arrastar(1656, 500, 40, 600, foto_no_fim="40-levando-icone-para-a-esquerda"); espera(2); foto("41-icone-na-esquerda")
+P = posicoes(); diz("ícones:", P); arrastar(*P.get("c-nota.txt", (1752, 500)), 40, 600, foto_no_fim="40-levando-icone-para-a-esquerda"); espera(4); foto("41-icone-na-esquerda"); P = posicoes(); diz("depois:", P); ok("c-nota.txt" in P and 60 <= P["c-nota.txt"][0] < 200, "área de trabalho: o ícone foi para a primeira coluna da esquerda, sem criar outra")
 # arquivo da área de trabalho para a Lixeira e para o Navegador
 sh(f"echo lixo > {D}/lixo.txt"); espera(3); foto("42-lixo")
-arrastar(1848, 84, *doca(len(l2.split(",")) - 1, len(l2.split(","))), foto_no_fim="43-levando-para-a-lixeira"); espera(4)
+P = posicoes(); diz("ícones:", P); arrastar(*P.get("lixo.txt", (1848, 84)), *doca(len(l2.split(",")) - 1, len(l2.split(","))), foto_no_fim="43-levando-para-a-lixeira"); espera(4)
 ok(existe("~/.local/share/Trash/files/lixo.txt") and not existe(f"{D}/lixo.txt"), "doca: arquivo solto na Lixeira vai para a lixeira"); foto("44-lixeira-cheia")
 # ── 4. Terminal: Ctrl+V cola, texto selecionado já fica copiado
 sessao("konsole"); espera(6); janela("konsole", 400, 150, 1100, 640); foto("50-terminal")
@@ -74,5 +74,5 @@ r = sh("busctl --user --json=short call org.athena.Doca /org/athena/Copiados org
 diz("copiado:", r[:300]); ok("vazio" not in r[:140].replace('\\"', ""), "Terminal: o texto escolhido vai para a área de transferência")
 sh("pkill konsole")
 # ── 5. Loja
-sessao("athena-loja appstream://org.mozilla.firefox || plasma-discover appstream://org.mozilla.firefox"); espera(35); janela("discover", 100, 80, 1320, 860); espera(3); foto("60-loja-firefox")
+sessao("athena-loja appstream://org.mozilla.firefox || plasma-discover appstream://org.mozilla.firefox"); espera(9); foto("59-aviso-da-loja"); espera(26); janela("discover", 100, 80, 1320, 860); espera(3); foto("60-loja-firefox")
 exec(open(os.path.join(os.path.dirname(ROT), "roteiro-loja.py")).read())

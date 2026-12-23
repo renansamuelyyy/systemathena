@@ -78,7 +78,7 @@ def sh(cmd, limite=60):
     return int(m[1]), re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.decode(errors="replace")).replace("\r", "").strip()
 SENHA = os.environ.get("SENHA_PEN", "")
 if SENHA:   # pendrive que guarda: a tela de destrancar pede a senha
-    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); tecla("ret")
+    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); tecla("ret"); s.sendall(SENHA.encode() + b"\r"); espera(20); foto("00-destrancado")
 for _ in range(40):
     mandar("")
     m, _r = ate(rb"login: |\$ ", 15)
@@ -87,6 +87,13 @@ for _ in range(40):
 else: sys.exit("não entrei pela serial")
 mandar("export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400"); ate(rb"\$ ", 10); espera(1); ler(); buf = b""
 # ── ajudas ──
+def posicoes():  # onde está cada ícone da área de trabalho: nome → (x, y) do centro dele na tela
+    r = sh("grep -h '^positions=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 | cut -d= -f2-")[1].replace("\\\\", "\\")
+    try: d = json.loads(r).get("1920x1080") or []
+    except ValueError: diz("posições:", r[:300]); return {}
+    return {d[i].split("/")[-1]: (1896 - 96 * int(d[i + 1]) - 48, 48 + 104 * int(d[i + 2]) + 36) for i in range(2, len(d) - 2, 3)}
+def desligar():
+    mandar("sudo -n systemctl poweroff || (echo | sudo -S -p '' systemctl poweroff)"); time.sleep(25)
 def sessao(cmd):  # abre um programa como o menu de apps abre (dentro da sessão da pessoa)
     return sh(f"systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c {json.dumps(cmd, ensure_ascii=False)}", 30)
 def janela(classe, x, y, w, h):  # põe a janela de um app num lugar certo (pelo próprio KWin)
