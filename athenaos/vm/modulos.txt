@@ -67,3 +67,5 @@ pipewire-bin
 fonts-noto-core fonts-noto-cjk fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-comic-neue
 # o básico no Terminal
 curl wget git nano unzip zip htop iputils-ping bash-completion rsync
+# fotos .webp (figurinhas do WhatsApp, imagens da internet), .tiff, .avif, .heic no Fotos, no Arquivos e na área de trabalho
+qt6-image-formats-plugins kimageformat6-plugins

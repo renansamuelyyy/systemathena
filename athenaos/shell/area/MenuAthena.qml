@@ -81,8 +81,10 @@ Item {
             if (++vezes > 60) { stop(); return }
             var i = onde(), g = m.vista ? m.vista.view : null
             if (i < 0) return
+            // o ícone fica onde a pessoa clicou, como ao soltar um arquivo: a ordem automática sai (vale na próxima volta)
+            if (Plasmoid.configuration.sortMode !== -1) { Plasmoid.configuration.sortMode = -1; return }
             stop()
-            if (Plasmoid.configuration.sortMode === -1 && g.flow === GridView.FlowTopToBottom && g.effectiveLayoutDirection === Qt.RightToLeft) {
+            if (g.flow === GridView.FlowTopToBottom && g.effectiveLayoutDirection === Qt.RightToLeft) {
                 var p = m.mapToItem(g, m.criadoX, m.criadoY), porColuna = Math.floor(g.height / g.cellHeight)
                 var para = Math.floor((g.width - p.x) / g.cellWidth) * porColuna + Math.min(porColuna - 1, Math.floor(p.y / g.cellHeight))
                 var la = para >= 0 ? g.itemAtIndex(para) : null
@@ -115,9 +117,9 @@ Item {
         property int buttons: 0
         property int modifiers: 0
     }
-    function direto(ev) {
+    function direto(ev, emCima) {   // emCima: ícone debaixo do mouse (-1 = fundo)
         var urls = ev.mimeData && ev.mimeData.urls ? ev.mimeData.urls : []
-        if (!urls.length || ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier | Qt.AltModifier) || (modelo && modelo.dragging)) return ev
+        if (!urls.length || ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier | Qt.AltModifier) || (modelo && modelo.dragging && !(emCima >= 0))) return ev
         var app = true, fora = false
         for (var i = 0; i < urls.length; ++i) {
             var u = String(urls[i])
@@ -353,9 +355,11 @@ Item {
                     icone: modelData.c ? "" : m.ordem === modelData.v ? "check" : ""
                     negrito: !modelData.c && m.ordem === modelData.v
                     onAcionado: {
-                        m.fechar()
-                        if (modelData.c) m.criar(modelData.c)
-                        else Plasmoid.configuration.sortMode = modelData.v
+                        // fechar troca a lista e desfaz este item: guarda antes o que vai usar
+                        var menu = m, tipo = modelData.c || "", ordem = modelData.v
+                        if (tipo) Qt.callLater(menu.criar, tipo)
+                        else Plasmoid.configuration.sortMode = ordem
+                        menu.fechar()
                     }
                 }
             }

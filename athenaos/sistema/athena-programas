@@ -73,7 +73,8 @@ for l in linhas:
     if l.startswith("["): grupo = l.strip()
     elif grupo == "[Desktop Entry]" and "=" in l and not l.startswith("#"):
         k, v = l.split("=", 1); campos.setdefault(k.strip(), v.strip())
-nome = campos.get("Name", os.path.basename(orig)[:-8]); ex = campos.get("Exec", "")
+nome = campos.get("Name", os.path.basename(orig)[:-8]); nome = re.sub(r"\s+(Setup|Installer)$", "", nome) or nome  # "Tor Browser Setup" é o Tor Browser
+ex = campos.get("Exec", "")
 if not ex: print("ERRO Este atalho não abre nenhum programa."); sys.exit(1)
 if "%k" in ex:
     k = orig.replace("%", "%%"); ex = ex.replace('"%k"', "%k").replace("%k", '"%s"' % k if re.search(r"[\s\"'$`]", k) else k)
@@ -88,6 +89,7 @@ for l in linhas:
     if l.startswith("#!"): continue
     if l.startswith("["): grupo = l.strip()
     if grupo == "[Desktop Entry]":
+        if re.match(r"Name(\[[^\]]*\])?\s*=", l): l = re.sub(r"\s+(Setup|Installer)\s*$", "", l)
         if l.strip() == grupo:
             saida += [l, "Exec=" + ex, "Icon=" + i, chave + "=" + valor] + ([] if "Type" in campos else ["Type=Application"]); continue
         if re.match(r"(Exec|TryExec|Icon|Path|NoDisplay|Hidden|X-Athena-[A-Za-z]+)\s*=", l): continue

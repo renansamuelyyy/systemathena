@@ -92,7 +92,9 @@ def posicoes():  # onde está cada ícone da área de trabalho: nome → (x, y) 
     try: d = json.loads(r).get("1920x1080") or []
     except ValueError: diz("posições:", r[:300]); return {}
     return {d[i].split("/")[-1]: (1896 - 96 * int(d[i + 1]) - 48, 48 + 104 * int(d[i + 2]) + 36) for i in range(2, len(d) - 2, 3)}
+desligado = False
 def desligar():
+    global desligado; desligado = True
     mandar("sudo -n systemctl poweroff || (echo | sudo -S -p '' systemctl poweroff)"); time.sleep(25)
 def sessao(cmd):  # abre um programa como o menu de apps abre (dentro da sessão da pessoa)
     return sh(f"systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c {json.dumps(cmd, ensure_ascii=False)}", 30)
@@ -146,5 +148,5 @@ def preparar():  # espera a área de trabalho, tela em 100%, amostras em ~/Amost
 try: exec(compile(open(ROT).read(), ROT, "exec"), dict(globals()))  # as variáveis do roteiro não mexem nas daqui
 except Exception as e:
     import traceback; diz("FALHA o roteiro parou:", traceback.format_exc()[-900:]); falhas += 1
-diz("quedas e erros:\n" + erros("-3h"))
+if not desligado: diz("quedas e erros:\n" + erros("-3h"))
 diz("fim:", falhas, "falha(s)")

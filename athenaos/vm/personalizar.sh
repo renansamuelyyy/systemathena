@@ -101,7 +101,7 @@ install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/
 install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-java.desktop"
 { for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
   for m in application/pdf application/x-pdf; do echo "$m=org.kde.okular.desktop"; done
-  for m in text/plain text/markdown text/x-log application/x-shellscript text/csv; do echo "$m=org.kde.kwrite.desktop"; done
+  for m in text/plain text/markdown text/x-log application/x-shellscript text/csv application/json application/xml text/xml application/javascript text/javascript text/css text/x-python text/x-python3 application/x-yaml application/yaml application/toml text/x-csrc text/x-chdr text/x-c++src text/x-java application/sql application/x-php application/x-desktop text/x-ini-file application/x-wine-extension-ini application/x-subrip text/vcard message/rfc822; do echo "$m=org.kde.kwrite.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet; do echo "$m=libreoffice-calc.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
