@@ -1,0 +1,12 @@
+# Reproduz o que o Renan contou, na ISO 1.2: Loja, Firefox e Discord pelo pendrive, com 3,5 GB
+espera(70); foto("01-area")
+diz(sh("free -m; df -h / /var/tmp /tmp; cat /proc/cmdline; zramctl")[1])
+sh("cat /etc/athena/ao-vivo; id"); diz("runtimes:", sh("flatpak list --runtime --columns=ref,installation,size; flatpak remotes -d")[1])
+t = time.time()
+c, r = sh("(while sleep 4; do echo \"$(date +%T) $(df -m / | awk 'NR==2{print $3,$4}') $(free -m | awk 'NR==2{print $7} NR==3{print $3}' | tr '\\n' ' ')\"; done > /tmp/vig.txt & echo $! > /tmp/vig.pid); flatpak install -y --system --noninteractive flathub org.mozilla.firefox 2>&1 | tail -25", 1500)
+diz("Firefox pela Loja:", c, int(time.time() - t), "s\n", r[-2500:])
+foto("02-firefox"); diz(sh("tail -3 /tmp/vig.txt; df -h /; free -m; journalctl -b --no-pager | grep -iE 'earlyoom|oom|no space|flatpak' | tail -15")[1])
+c, r = sh("flatpak install -y --system --noninteractive flathub com.discordapp.Discord 2>&1 | tail -15", 1500); diz("Discord pela Loja:", c, r[-1500:])
+diz(sh("flatpak list --columns=ref,size; df -h /; free -m")[1]); foto("03-discord")
+diz("apt:", sh("ls /var/lib/apt/lists | head -3; cd /tmp && curl -sL -o discord.deb 'https://discord.com/api/download?platform=linux&format=deb'; ls -la discord.deb; dpkg-deb -f discord.deb Depends Version; echo | sudo -S -p '' apt-get install -y -q /tmp/discord.deb 2>&1 | tail -15", 300)[1])
+diz("pkexec:", sh("pkaction --verbose --action-id org.freedesktop.policykit.exec | tail -4; ls /etc/polkit-1/rules.d /usr/share/polkit-1/rules.d; cat /usr/share/polkit-1/rules.d/*latpak* | head -30", 60)[1])

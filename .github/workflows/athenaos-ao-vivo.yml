@@ -1,0 +1,93 @@
+name: Athena OS · uso ao vivo pelo pendrive (teste)
+
+# Liga a ISO num pendrive virtual com 3,5 GB de memória (o PC do Renan) e usa a Athena como uma pessoa.
+# athenaos/iso/teste-ao-vivo diz de onde vem a ISO (hf = a que está no Hugging Face; montar = feita aqui, só para o teste)
+# e quais roteiros rodar.
+on:
+  push:
+    branches: [main]
+    paths: ['athenaos/iso/teste-ao-vivo']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: athenaos-ao-vivo
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  usar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar
+        id: p
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/.ghcup
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          echo "semana=$(date +%G%V)" >> "$GITHUB_OUTPUT"
+          echo "origem=$(sed -n 's/^origem=//p' athenaos/iso/teste-ao-vivo)" >> "$GITHUB_OUTPUT"
+          df -h /
+      - name: ISO do Hugging Face
+        if: steps.p.outputs.origem == 'hf'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -q huggingface_hub
+          mkdir -p .vm
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi, hf_hub_download
+          a = HfApi(token=os.environ["HF_TOKEN"]); r = a.whoami()["name"] + "/athenaos-iso"
+          n = [f for f in a.list_repo_files(r) if f.endswith(".iso")][0]
+          p = hf_hub_download(r, n, token=os.environ["HF_TOKEN"], local_dir=".vm"); os.rename(p, ".vm/teste.iso"); print(n)
+          PY
+      - name: Base guardada
+        if: steps.p.outputs.origem == 'montar'
+        uses: actions/cache@v4
+        with:
+          path: .cache-athena/base
+          key: athena-base-${{ hashFiles('athenaos/vm/pacotes.txt', 'athenaos/vm/apps.txt', 'athenaos/vm/modulos.txt') }}-${{ steps.p.outputs.semana }}
+      - name: Folhas dos motions guardadas
+        if: steps.p.outputs.origem == 'montar'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-athena/motions
+          key: athena-motions-${{ hashFiles('athenaos/motions/flipbook.py', 'athenaos/motions/aprovado/**', 'athenaos/tema/molde.py', 'athenaos/tema/icones-fonte/vidro/**') }}
+      - name: Montar a ISO (só para o teste)
+        if: steps.p.outputs.origem == 'montar'
+        run: |
+          sudo docker run --rm --privileged -v "$PWD:/w" debian:trixie bash -c '
+            set -e
+            apt-get update -q
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin \
+              squashfs-tools xorriso mtools grub-pc-bin grub-efi-amd64-bin grub-common >/dev/null
+            ISO=1 /w/athenaos/vm/montar.sh
+            NOME=teste VERSAO=teste /w/athenaos/iso/montar-iso.sh
+          ' 2>&1 | tee montar-iso.log
+          sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
+          grep -a "^TEMPO\|^TAMANHO\|^AVISO\|^ATHENA" montar-iso.log || true
+          sudo rm -rf .vm/raiz .vm/iso
+      - name: Usar a Athena
+        run: |
+          sudo docker run --rm --privileged -v /dev:/dev -v "$PWD:/w" -w /w debian:trixie bash -c '
+            apt-get update -q >/dev/null
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 xorriso cryptsetup-bin util-linux fdisk udev >/dev/null
+            for r in $(sed -n "s/^roteiros=//p" athenaos/iso/teste-ao-vivo); do
+              [ -f athenaos/iso/roteiro-$r.sh ] && bash athenaos/iso/roteiro-$r.sh .vm/teste.iso resultados/$r || athenaos/iso/ao-vivo.sh .vm/teste.iso athenaos/iso/roteiro-$r.py resultados/$r
+            done
+          '
+          sudo chown -R "$(id -u):$(id -g)" resultados
+          cp montar-iso.log resultados/ 2>/dev/null || true
+      - name: Guardar no ramo athenaos-ao-vivo-resultados
+        if: always()
+        run: |
+          mkdir -p resultados && cd resultados
+          git init -q && git checkout -q -b athenaos-ao-vivo-resultados
+          git config user.name "athena-bot" && git config user.email "athena-bot@users.noreply.github.com"
+          echo "${{ github.sha }}" > COMMIT
+          git add -A && git commit -qm "ao vivo ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:athenaos-ao-vivo-resultados
