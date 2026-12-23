@@ -67,7 +67,7 @@ cfg_abrir(){ # página -> abre e guarda a posição da janela em CX CY
   diz "ATHENA_CONFIG_LOG $(grep -v -i 'libEGL\|dri2' /tmp/cfg.log | head -c 1800 | tr '\n' ' ')"
   sleep 2.5
 }
-cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 dinamicas=$(kreadconfig6 --file kwinrc --group Plugins --key athena_areasEnabled) cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/org.kde.gwenview.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
+cfg_ler(){ diz "ATHENA_CONFIG_ESTADO $1 dinamicas=$(kreadconfig6 --file kwinrc --group Plugins --key athena_areasEnabled) cores=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme) destaque=$(kreadconfig6 --file kdeglobals --group General --key AccentColor) selecao=$(kreadconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal) icones=$(kreadconfig6 --file kdeglobals --group Icons --key Theme) modo=$(kreadconfig6 --file athenarc --group Aparencia --key Modo) animados=$(kreadconfig6 --file athenarc --group Doca --key IconesAnimados) galeria=$(grep -s '^Icon=' ~/.local/share/applications/athena-fotos.desktop) canto=$(kreadconfig6 --file kwinrc --group Effect-overview --key BorderActivate) areas=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count 2>/dev/null)"; }
 teste_ram_config(){ # memória das Configurações: com GPU (OpenGL) e desenhando pela CPU (Qt Quick software)
   local modo t0 d pid
   for modo in gl software gl software; do
@@ -120,7 +120,7 @@ cfg_ler depois_reiniciar_shell
 cfg_abrir doca; foto 56-config-depois-de-reiniciar 2
 # volta ao padrão do teste (claro, azul, Fotos padrão, animados, canto ativo)
 kwriteconfig6 --file athenarc --group Aparencia --key Modo claro; kwriteconfig6 --file athenarc --group Aparencia --key Destaque "#3478f6"; athena-tema-auto
-rm -f ~/.local/share/applications/org.kde.gwenview.desktop; kbuildsycoca6 >/dev/null 2>&1
+rm -f ~/.local/share/applications/athena-fotos.desktop; kbuildsycoca6 >/dev/null 2>&1
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca DefinirIconesAnimados b true >/dev/null 2>&1
 busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca RecarregarIcones >/dev/null 2>&1
 kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 7; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure >/dev/null 2>&1
@@ -602,7 +602,7 @@ for x in ("https://autoconfig.kde.org/discover/featured-5.9.json","https://odrs.
     app_log "loja-$tema"; pkill -f plasma-discover; sleep 1
 
     kde_abrir "calc-$tema" kcalc kcalc; foto "172-$tema-calculadora" 1; pkill -x kcalc; sleep 1
-    kde_abrir "fotos-$tema" gwenview gwenview "$HOME/Imagens"; sleep 2; foto "173-$tema-fotos" 1; pkill -x gwenview; sleep 1
+    kde_abrir "fotos-$tema" athena-fotos athena-fotos "$HOME/Imagens"; sleep 2; foto "173-$tema-fotos" 1; pkill -x athena-fotos; sleep 1
     kde_abrir "musica-$tema" elisa elisa; sleep 3; foto "174-$tema-musica" 1; pkill -x elisa; sleep 1
 
     # SOMENTE TESTE: janela com os controles (botões, campos, abas, lista…) e o menu aberto
@@ -1087,7 +1087,7 @@ teste_novas(){ # telas do desenho "O que faltava": Unidades › o que ocupa espa
   toque 9860 960 400 2; tecla 9861 ctrl-home 1; tecla 9862 shift-end 1; tecla 9863 ctrl-c 2
   tecla 9864 down 1; tecla 9865 home 1; tecla 9866 shift-end 1; tecla 9867 ctrl-c 2
   diz "ATHENA_NOVAS copiados_depois_do_link $(busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados Lista 2>&1 | head -c 400)"
-  gwenview /usr/local/share/athena-amostras/foto.jpg >/dev/null 2>&1 & sleep 7; tecla 9868 ctrl-c 2; pkill -x gwenview; sleep 2
+  athena-fotos /usr/local/share/athena-amostras/foto.jpg >/dev/null 2>&1 & sleep 7; tecla 9868 ctrl-c 2; pkill -x athena-fotos; sleep 2
   toque 9869 960 400 2; tecla 9870 ctrl-end 1
   : > /tmp/win.log; tecla 9871 meta_l-v 3; foto 975-copiados 2
   diz "ATHENA_NOVAS copiados janela=$(awk '{print $2}' /tmp/win.log | sort -u | tr '\n' ',') lista=$(busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados Lista 2>&1 | head -c 300)"
@@ -1657,7 +1657,7 @@ diz "ATHENA_GESTOS $(journalctl --user -b --no-pager -o cat 2>/dev/null | grep -
 diz "ATHENA_EFEITOS $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s athena_janelas 2>&1) magiclamp $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s magiclamp 2>&1) scale $(busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s scale 2>&1)"
 # ícones simples + abrir pela doca: o ícone afunda e volta com um quique, e a janela cresce saindo do ícone
 pkill -x kcalc; sleep 1
-ORD0="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
+ORD0="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa athena-fotos org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 LISTA0=""; for id in $ORD0; do for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do [ -f "$d/$id.desktop" ] && { LISTA0="$LISTA0 $id"; break; }; done; done
 set -- $LISTA0; N0=$#; i=0; XC=960
 for id in $LISTA0; do [ "$id" = org.kde.kcalc ] && XC=$(( 960 + (2 * i - (N0 - 1)) * 67 / 2 )); i=$((i + 1)); done
@@ -1711,9 +1711,9 @@ kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFact
 fechar(){ pkill -f -- "^(/usr/bin/)?$1( |\$)"; }     # pelo comando inteiro (o nome do processo corta em 15 letras)
 # fecha a janela ativa como o usuário faria (atalho "Fechar janela" do KWin): com a animação de fechar
 fechar_janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Window Close" >/dev/null 2>&1; }
-for p in athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do fechar "$p"; done
+for p in athena-arquivos falkon elisa athena-fotos haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do fechar "$p"; done
 sleep 3
-ORDEM="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa org.kde.gwenview org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
+ORDEM="athena-arquivos org.kde.falkon firefox-esr firefox org.kde.elisa athena-fotos org.kde.haruna org.kde.merkuro.calendar org.kde.knotes org.kde.marknote org.kde.kcalc org.kde.konsole org.kde.discover org.kde.plasma-systemmonitor athena-configuracoes discord torbrowser athena-downloads athena-lixeira"
 NA_DOCA=""
 for id in $ORDEM; do
   for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
@@ -1760,7 +1760,7 @@ diz "ATHENA_VIDEO_MOTIONS $(journalctl --user -b --no-pager -o cat 2>/dev/null |
 
 # ── muitos apps de uma vez (como no vídeo do Mac): todos os apps + vários Terminais, Arquivos e Calculadoras ──
 pkill -x kcalc; pkill -x konsole; pkill -x athena-arquivos; sleep 2
-LANCA="athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes"
+LANCA="athena-arquivos falkon elisa athena-fotos haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes"
 for i in 1 2 3 4 5 6 7 8 9; do LANCA="$LANCA konsole"; done
 for i in 1 2 3 4 5 6 7; do LANCA="$LANCA athena-arquivos"; done
 for i in 1 2 3 4 5; do LANCA="$LANCA kcalc"; done
@@ -1778,7 +1778,7 @@ janela(){ busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kgloba
 janela Overview; sleep 4; janela Overview; sleep 2
 diz "ATHENA_GRAVAR_FIM muitos"; sleep 3
 foto 43-muitos-apps 2
-for c in athena-arquivos falkon elisa gwenview haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do pkill -x "$c"; done; pkill -f athena-configuracoes
+for c in athena-arquivos falkon elisa athena-fotos haruna merkuro-calendar marknote kcalc konsole plasma-discover plasma-systemmonitor athena-configuracoes; do pkill -x "$c"; done; pkill -f athena-configuracoes
 pkill -f merkuro-calendar; pkill -f plasma-systemmonitor; pkill -f plasma-discover; sleep 4
 diz "ATHENA_RAM depois_muitos_mb $(ram)"
 

@@ -58,7 +58,7 @@ int main(int argc, char *argv[])
 
     if (args.isSet(atualizar)) {
         Biblioteca b;
-        QObject::connect(&b, &Biblioteca::lendoMudou, &app, [&] { if (!b.lendo() && b.pronta()) { b.exportarLembrancas(); app.quit(); } });
+        QObject::connect(&b, &Biblioteca::leuTudo, &app, [&] { b.exportarLembrancas(); app.quit(); });
         QMetaObject::invokeMethod(&b, &Biblioteca::comecar, Qt::QueuedConnection);
         return app.exec();
     }

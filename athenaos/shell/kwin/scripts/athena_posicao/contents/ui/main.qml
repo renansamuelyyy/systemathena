@@ -9,7 +9,7 @@ import org.kde.kwin
 Item {
     readonly property var acima: ({ "athena-configuracoes": 50, "athena-arquivos": 54, "athena-mensagens": 50, "athena-grafico": 50,
                                     "athena-relogio": 50, "athena-gravador": 50, "athena-unidades": 50, "athena-criptografia": 50,
-                                    "athena-mapas": 50 })
+                                    "athena-mapas": 50, "athena-fotos": 50 })
     Connections {
         target: Workspace
         function onWindowAdded(w) {

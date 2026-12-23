@@ -280,7 +280,7 @@ Item {
                     width: parent.width
                     Deslizante { nome: "Tamanho do pincel"; de: .5; ate: 9; neutro: 2.4; valor: t.pincel; mostrado: Math.round(tela.width * t.pincel / 50) + " px"; onMoveu: (v) => t.pincel = v }
                     Text { topPadding: 10; bottomPadding: 14; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.3; text: "O lugar pintado é refeito com um pedaço parecido da própria foto. Funciona melhor em coisas pequenas, com um fundo parecido em volta."; font { family: Tema.fonte; pixelSize: 12 } color: Qt.rgba(242 / 255, 244 / 255, 248 / 255, .72) }
-                    Botaozao { texto: Edicao.nRetoques === 1 ? "Desfazer (1 retoque)" : "Desfazer (" + Edicao.nRetoques + " retoques)"; ativo: Edicao.nRetoques > 0 && Edicao.podeDesfazer; onClicado: Edicao.desfazer() }
+                    Botaozao { texto: "Tirar o último retoque"; ativo: Edicao.nRetoques > 0; onClicado: Edicao.tirarRetoque() }
                 }
                 Column {
                     id: p3

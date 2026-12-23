@@ -1,0 +1,12 @@
+[Unit]
+Description=Lembranças do widget da área de trabalho (Fotos da Athena)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/athena-fotos --atualizar-lembrancas
+Environment=QT_QPA_PLATFORM=offscreen
+# só quando o computador está folgado: não atrapalha quem está usando
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+TimeoutStartSec=20min

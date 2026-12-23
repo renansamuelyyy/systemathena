@@ -101,6 +101,7 @@ Q_SIGNALS:
     void fotoMudou(int id);       // só esta (favorita, editada, nome)
     void lendoMudou();
     void repetidasMudou();
+    void leuTudo();               // acabou de conferir todas as pastas
     void aviso(const QString &texto, bool desfazer);
 
 private:
@@ -114,6 +115,8 @@ private:
     void guardarIndice();
     bool carregarIndice();
     void acharMovidas();
+    void limparMiniaturas();
+    bool m_limpou = false;
     QStringList raizes() const;
     static Foto lerFoto(const QFileInfo &fi);
     static void marcar(Foto &f);

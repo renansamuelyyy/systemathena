@@ -16,7 +16,7 @@ MAPA = {
     "arquivos": ["system-file-manager", "org.kde.dolphin", "athena-arquivos"],
     "navegador": ["internet-web-browser", "web-browser", "org.kde.falkon", "falkon", "org.kde.konqueror"],
     "musica": ["org.kde.elisa", "elisa", "multimedia-audio-player", "audio-player"],
-    "fotos": ["org.kde.gwenview", "gwenview", "image-viewer", "multimedia-photo-viewer"],
+    "fotos": ["athena-fotos", "org.kde.gwenview", "gwenview", "image-viewer", "multimedia-photo-viewer"],
     "videos": ["org.kde.haruna", "haruna", "org.kde.dragonplayer", "multimedia-video-player", "video-player"],
     "calendario": ["office-calendar", "org.kde.merkuro.calendar", "org.kde.kalendar"],
     "notas": ["knotes", "org.kde.knotes", "org.kde.marknote", "marknote", "accessories-text-editor", "org.kde.kwrite"],
@@ -154,7 +154,7 @@ tema_icones("AthenaEscuroGrafite", "Athena (Vidro, escuro, ícones grafite)", "v
 tema_escuro("AthenaPlanoEscuro", "AthenaPlano", "Athena (Plano, escuro)")
 
 # versões alternativas de ícones (Configurações › Doca e área de trabalho › Ícone de cada app), já no molde
-ALTERNATIVOS = {"org.kde.gwenview": [("1-Bolhas", "galeria-v1-bolhas"), ("2-Vitral", "galeria-v4-vitral"), ("3-Íris", "galeria-v2-iris"), ("4-Fotos", "galeria-v3-fotos")]}
+ALTERNATIVOS = {"athena-fotos": [("1-Bolhas", "galeria-v1-bolhas"), ("2-Vitral", "galeria-v4-vitral"), ("3-Íris", "galeria-v2-iris"), ("4-Fotos", "galeria-v3-fotos")]}
 for app, versoes in ALTERNATIVOS.items():
     d = os.path.join(SHARE, "athena/icones-alternativos", app)
     os.makedirs(d, exist_ok=True)

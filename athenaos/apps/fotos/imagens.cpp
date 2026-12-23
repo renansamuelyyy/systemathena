@@ -65,6 +65,15 @@ quint64 impressao(const QImage &img)
     return iguais > 40 ? 0 : h;     // quase lisa (tela branca, céu): não dá para comparar com segurança
 }
 
+quint32 tomDaFoto(const QImage &img)
+{
+    if (img.isNull()) return 0;
+    const QImage p = img.convertToFormat(QImage::Format_RGB32).scaled(32, 32, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    int r = 0, g = 0, b = 0, c = 0;
+    for (int y = 0; y < 32; ++y) { const QRgb *l = reinterpret_cast<const QRgb *>(p.constScanLine(y)); for (int x = 0; x < 32; ++x) { const int R = qRed(l[x]), G = qGreen(l[x]), B = qBlue(l[x]); r += R; g += G; b += B; c += std::max({R, G, B}) - std::min({R, G, B}); } }
+    return quint32(r / 1024) << 24 | quint32(g / 1024) << 16 | quint32(b / 1024) << 8 | quint32(c / 1024);
+}
+
 QVariantList coresDaFoto(const Foto &f)
 {
     const QImage m = miniatura(f.caminho, f.mtime, f.video);

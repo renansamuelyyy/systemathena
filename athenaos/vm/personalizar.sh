@@ -100,6 +100,7 @@ install -D -m 644 "$S/org.athena.programas.policy" "$R/usr/share/polkit-1/action
 install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/athena-abrir-especial.desktop"
 install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-java.desktop"
 { for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
+  for m in $(sed -n 's/^MimeType=//p' "$S/../apps/fotos/athena-fotos.desktop" | tr ';' ' '); do echo "$m=athena-fotos.desktop"; done
   for m in application/pdf application/x-pdf; do echo "$m=org.kde.okular.desktop"; done
   for m in text/plain text/markdown text/x-log application/x-shellscript text/csv application/json application/xml text/xml application/javascript text/javascript text/css text/x-python text/x-python3 application/x-yaml application/yaml application/toml text/x-csrc text/x-chdr text/x-c++src text/x-java application/sql application/x-php application/x-desktop text/x-ini-file application/x-wine-extension-ini application/x-subrip text/vcard message/rfc822; do echo "$m=org.kde.kwrite.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
@@ -107,6 +108,10 @@ install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-jav
   for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
   echo "x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop"
   echo "application/x-java-archive=athena-java.desktop"; echo "application/java-archive=athena-java.desktop"; } >> "$R/etc/xdg/mimeapps.list"
+# lembranças do widget (Fotos): escolhidas uma vez por dia, com o computador folgado; nada fica rodando
+install -D -m 644 "$S/athena-lembrancas.service" "$R/usr/lib/systemd/user/athena-lembrancas.service"
+install -D -m 644 "$S/athena-lembrancas.timer" "$R/usr/lib/systemd/user/athena-lembrancas.timer"
+mkdir -p "$R/usr/lib/systemd/user/timers.target.wants"; ln -sf ../athena-lembrancas.timer "$R/usr/lib/systemd/user/timers.target.wants/athena-lembrancas.timer"
 # o fwupd só sobe quando a Loja pergunta por atualizações de firmware (não fica rodando parado)
 chroot "$R" systemctl disable fwupd-refresh.timer >/dev/null 2>&1 || true
 chroot "$R" update-desktop-database -q /usr/share/applications 2>/dev/null || true

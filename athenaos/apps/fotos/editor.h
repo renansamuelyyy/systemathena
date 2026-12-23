@@ -60,6 +60,7 @@ public:
     Q_INVOKABLE void girar(int quartos);
     Q_INVOKABLE void espelhar();
     Q_INVOKABLE void retoque(const QVariantList &pontos, double raio);      // em coordenadas da foto mostrada (0 a 1)
+    Q_INVOKABLE void tirarRetoque();                 // o último
     Q_INVOKABLE int porTexto(const QString &t);
     Q_INVOKABLE void mudarTexto(int i, const QVariantMap &m, bool fim);
     Q_INVOKABLE void tirarTexto(int i);

@@ -1,0 +1,10 @@
+[Unit]
+Description=Lembranças novas uma vez por dia
+
+[Timer]
+OnStartupSec=6min
+OnCalendar=*-*-* 00:10
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

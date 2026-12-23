@@ -138,6 +138,8 @@ void Editor::retoque(const QVariantList &pontos, double raio)
     mexeu(true);
 }
 
+void Editor::tirarRetoque() { if (m_r.retoques.isEmpty()) return; m_r.retoques.removeLast(); refazerRetoques(); mexeu(true); }
+
 QVariantList Editor::textos() const
 {
     QVariantList r;

@@ -206,11 +206,11 @@ int Biblioteca::por(const Foto &f)
     if (i >= 0) {
         Foto &v = m_fotos[i];
         const bool mesma = v.tamanho == f.tamanho && v.mtime == f.mtime;
-        const quint64 h = v.dhash; const bool tem = v.temHash && mesma;
+        const quint64 h = v.dhash; const quint32 tom = v.tom; const bool tem = v.temHash && mesma;
         const quint8 avulsa = v.marcas & f.marcas & Foto::Avulsa;
         v = f;
         v.marcas = (v.marcas & ~Foto::Avulsa) | avulsa;
-        if (tem) { v.dhash = h; v.temHash = true; }
+        if (tem) { v.dhash = h; v.tom = tom; v.temHash = true; }
         return i;
     }
     m_fotos.push_back(f);
@@ -251,7 +251,7 @@ void Biblioteca::receber(const std::shared_ptr<Leitura> &l, bool fim)
     if (fim) {
         Q_EMIT lendoMudou();
         if (m_deNovo) { m_deNovo = false; ler(); }
-        else if (nova) QTimer::singleShot(3000, this, [this] { exportarLembrancas(); });
+        else { Q_EMIT leuTudo(); QTimer::singleShot(4000, this, [this] { if (!m_lendo) { exportarLembrancas(); limparMiniaturas(); } }); }
     }
 }
 
@@ -315,7 +315,7 @@ void Biblioteca::arquivoMudou(const QString &c)
 
 // ── o índice (cache: se sumir, é refeito) ──────────────────────────────────
 
-static const quint32 INDICE = 0x41464f33;   // "AFO3"
+static const quint32 INDICE = 0x41464f34;   // "AFO4"
 
 void Biblioteca::guardarIndice()
 {
@@ -329,7 +329,7 @@ void Biblioteca::guardarIndice()
     s << INDICE << n;
     for (const Foto &x : m_fotos)
         if (x.viva && !(x.marcas & (Foto::Apagada | Foto::Avulsa)))
-            s << x.caminho << x.tamanho << x.mtime << x.data << qint32(x.w) << qint32(x.h) << x.duracao << x.dhash << x.temHash << x.video << x.marcas;
+            s << x.caminho << x.tamanho << x.mtime << x.data << qint32(x.w) << qint32(x.h) << x.duracao << x.dhash << x.tom << x.temHash << x.video << x.marcas;
     f.commit();
 }
 
@@ -345,7 +345,7 @@ bool Biblioteca::carregarIndice()
     m_fotos.reserve(m_fotos.size() + n);
     for (quint32 i = 0; i < n && s.status() == QDataStream::Ok; ++i) {
         Foto x; qint32 w, h;
-        s >> x.caminho >> x.tamanho >> x.mtime >> x.data >> w >> h >> x.duracao >> x.dhash >> x.temHash >> x.video >> x.marcas;
+        s >> x.caminho >> x.tamanho >> x.mtime >> x.data >> w >> h >> x.duracao >> x.dhash >> x.tom >> x.temHash >> x.video >> x.marcas;
         x.w = w; x.h = h;
         if (s.status() == QDataStream::Ok) por(x);
     }
@@ -947,7 +947,7 @@ QString Biblioteca::titulo(const std::vector<int> &ids, qint64 ini, qint64 fim) 
     const QDate a = QDateTime::fromMSecsSinceEpoch(ini).date(), b = QDateTime::fromMSecsSinceEpoch(fim).date();
     const QString mes = PT.standaloneMonthName(b.month()).toLower();
     const int dias = int(a.daysTo(b)) + 1;
-    if (dias == 1) return a.dayOfWeek() >= 6 ? QStringLiteral("Um %1 de %2").arg(a.dayOfWeek() == 6 ? QStringLiteral("sábado") : QStringLiteral("domingo"), mes) : QStringLiteral("Um dia de %1").arg(mes);
+    if (dias == 1) return cap(PT.standaloneDayName(a.dayOfWeek()).section(QLatin1Char('-'), 0, 0)) + QStringLiteral(", ") + PT.toString(a, QStringLiteral("d 'de' MMMM"));
     if (dias <= 3 && (a.dayOfWeek() >= 5 || b.dayOfWeek() >= 6)) return QStringLiteral("Fim de semana de %1").arg(mes);
     if (dias <= 9) return QStringLiteral("Uma semana de %1").arg(mes);
     return cap(PT.standaloneMonthName(b.month())) + QStringLiteral(" de %1").arg(b.year());
@@ -1075,6 +1075,24 @@ void Biblioteca::exportarLembrancas() const
     for (const QString &a : QDir(p).entryList(QDir::Files)) if (!ficam.contains(a)) QFile::remove(p + QLatin1Char('/') + a);
 }
 
+// as miniaturas guardadas não passam de 300 MB: saem as que não são vistas há mais tempo
+void Biblioteca::limparMiniaturas()
+{
+    if (m_limpou) return;
+    m_limpou = true;
+    auto parar = m_parar;
+    m_fila.start([parar, p = pastaCache() + QStringLiteral("/mini")] {
+        auto l = QDir(p).entryInfoList(QDir::Files, QDir::NoSort);
+        qint64 total = 0;
+        for (const QFileInfo &f : std::as_const(l)) total += f.size();
+        if (total < 300LL * 1000 * 1000) return;
+        std::vector<std::pair<qint64, int>> o;
+        for (int i = 0; i < l.size(); ++i) o.push_back({qMax(l[i].lastRead(), l[i].lastModified()).toSecsSinceEpoch(), i});
+        std::sort(o.begin(), o.end());
+        for (const auto &x : o) { if (*parar || total < 220LL * 1000 * 1000) break; total -= l[x.second].size(); QFile::remove(l[x.second].absoluteFilePath()); }
+    });
+}
+
 // ── repetidas ──────────────────────────────────────────────────────────────
 
 void Biblioteca::procurarRepetidas()
@@ -1087,15 +1105,17 @@ void Biblioteca::procurarRepetidas()
     for (int i : ids(QStringLiteral("biblioteca"), {})) if (!foto(i).temHash) falta->push_back({i, foto(i).caminho, foto(i).mtime, foto(i).video});
     auto parar = m_parar;
     m_fila.start([this, falta, parar] {
-        std::vector<std::pair<int, quint64>> r;
+        struct Feita { int id; quint64 h; quint32 tom; };
+        std::vector<Feita> r;
         QElapsedTimer t; t.start();
         for (size_t k = 0; k < falta->size() && !*parar; ++k) {
             const Item &x = (*falta)[k];
-            r.push_back({x.id, impressao(miniatura(x.c, x.mtime, x.video))});
+            const QImage m = miniatura(x.c, x.mtime, x.video);
+            r.push_back({x.id, impressao(m), tomDaFoto(m)});
             if (t.elapsed() > 250) { t.restart(); const int p = int(k * 100 / falta->size()); QMetaObject::invokeMethod(this, [this, p] { m_procurando = p; Q_EMIT repetidasMudou(); }, Qt::QueuedConnection); }
         }
         QMetaObject::invokeMethod(this, [this, r] {
-            for (const auto &x : r) { m_fotos[x.first].dhash = x.second; m_fotos[x.first].temHash = true; }
+            for (const auto &x : r) { m_fotos[x.id].dhash = x.h; m_fotos[x.id].tom = x.tom; m_fotos[x.id].temHash = true; }
             if (!r.empty()) { m_indiceMudou = true; m_gravar.start(); }
             // iguais: mesma "impressão" (até 2 pontos de 64 diferentes) e mesmo formato; vídeo só se tiver a mesma duração
             const std::vector<int> v = ids(QStringLiteral("biblioteca"), {});
@@ -1114,6 +1134,9 @@ void Biblioteca::procurarRepetidas()
                         if (j == i || foi.contains(j) || g.contains(j)) continue;
                         const Foto &o = foto(j);
                         if (o.video != f.video || qPopulationCount(o.dhash ^ f.dhash) > 2 || std::abs(o.proporcao() / f.proporcao() - 1) > .015) continue;
+                        bool mesmoTom = true;
+                        for (int s = 0; s < 32; s += 8) mesmoTom &= std::abs(int(o.tom >> s & 255) - int(f.tom >> s & 255)) <= 7;
+                        if (!mesmoTom) continue;
                         if (f.video && std::abs(o.duracao - f.duracao) > 700) continue;
                         g << j;
                     }
@@ -1153,7 +1176,9 @@ void Biblioteca::ficarComAMelhor(int grupo)
     QList<int> fora;
     for (int g = 0; g < m_grupos.size(); ++g) {
         if (grupo >= 0 && g != grupo) continue;
-        const auto &l = m_grupos[g];
+        QList<int> l = m_grupos[g];
+        l.removeIf([this](int i) { return !foto(i).viva || (foto(i).marcas & Foto::Apagada); });     // alguma pode ter saído nesse meio tempo
+        if (l.size() < 2) continue;
         bool fav = false;
         for (int k = 1; k < l.size(); ++k) {
             // a que fica herda o lugar das outras: favorita e álbuns

@@ -15,6 +15,7 @@ struct Foto {
     int w = 0, h = 0;        // já na posição certa (com a rotação do EXIF)
     qint32 duracao = 0;      // ms (vídeo)
     quint64 dhash = 0;       // "impressão" da imagem, para achar repetidas
+    quint32 tom = 0;         // cor média e o quanto é colorida (uma cópia em preto e branco não é repetida)
     bool temHash = false;
     bool video = false;
     bool viva = true;        // continua na biblioteca

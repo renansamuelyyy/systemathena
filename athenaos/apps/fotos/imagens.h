@@ -12,6 +12,7 @@
 QImage lerImagem(const QString &caminho, const QSize &cabe = {});
 // miniatura de até 512 px, do cache ou feita agora
 QImage miniatura(const QString &caminho, qint64 mtime, bool video);
+quint32 tomDaFoto(const QImage &img);             // vermelho, verde, azul e colorido médios (um byte cada)
 quint64 impressao(const QImage &img);             // 64 pontos claro/escuro, para comparar fotos
 QVariantList coresDaFoto(const Foto &f);          // [{cor, peso}] as cinco cores principais
 QImage desfocar(const QImage &img, int raio);

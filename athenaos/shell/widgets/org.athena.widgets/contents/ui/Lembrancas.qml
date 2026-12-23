@@ -4,10 +4,29 @@ import QtCore
 import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
 
-// Lembranças (desenho): uma foto da pasta Imagens por dia, com o nome dela; clicar abre a foto.
+// Lembranças (desenho): uma lembrança por dia, escolhida pelo app Fotos (passeios, álbuns, "neste dia" em outros anos);
+// clicar abre a lembrança no app. Enquanto o Fotos ainda não montou nenhuma, uma foto da pasta Imagens por dia.
 Item {
     id: raiz
 
+    // o app Fotos deixa aqui as capas, com nome "ordem~chave~título.jpg"
+    FolderListModel {
+        id: prontas
+        folder: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/athena/fotos/lembrancas"
+        nameFilters: ["*~*~*.jpg"]
+        showDirs: false
+        sortField: FolderListModel.Name
+    }
+    // sem a pasta, o FolderListModel mostra a pasta do programa: só vale o que tem o nome certo
+    readonly property int nProntas: prontas.status === FolderListModel.Ready && String(prontas.folder).endsWith("/lembrancas") ? prontas.count : 0
+    readonly property int qual: {
+        if (nProntas < 1) return -1
+        // "neste dia, em outro ano" vem primeiro; sem ela, uma diferente a cada dia
+        const p = String(prontas.get(0, "fileName")).split("~")
+        return p.length > 2 && p[1].startsWith("dia-") ? 0 : Math.floor(hoje.getTime() / 86400000) % nProntas
+    }
+    readonly property var pronta: qual >= 0 ? String(prontas.get(qual, "fileName")).split("~") : []
+    readonly property string chave: pronta.length > 2 ? decodeURIComponent(pronta[1]) : ""
     FolderListModel {
         id: fotos
         folder: StandardPaths.writableLocation(StandardPaths.PicturesLocation)
@@ -19,8 +38,9 @@ Item {
     Timer { interval: 3600000; running: true; repeat: true; onTriggered: raiz.hoje = new Date() }
     // a mesma foto o dia todo; muda no dia seguinte
     readonly property int escolha: fotos.count > 0 ? (Math.floor(hoje.getTime() / 86400000) % fotos.count) : -1
-    readonly property url foto: escolha >= 0 ? fotos.get(escolha, "fileUrl") : ""
+    readonly property url foto: chave !== "" ? prontas.get(qual, "fileUrl") : escolha >= 0 ? fotos.get(escolha, "fileUrl") : ""
     readonly property string titulo: {
+        if (chave !== "") return pronta.slice(2).join("~").replace(/\.jpg$/, "")
         if (escolha < 0) return "Suas fotos aparecem aqui"
         let n = String(fotos.get(escolha, "fileBaseName") || "")
         n = n.replace(/[_-]+/g, " ").trim()
@@ -62,7 +82,7 @@ Item {
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: Qt.openUrlExternally(raiz.foto.toString() !== "" ? raiz.foto : "file://" + StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace("file://", ""))
+            onClicked: raiz.chave !== "" ? Qt.openUrlExternally("athena-fotos:lembranca/" + encodeURIComponent(raiz.chave)) : Qt.openUrlExternally(raiz.foto.toString() !== "" ? raiz.foto : "file://" + StandardPaths.writableLocation(StandardPaths.PicturesLocation).toString().replace("file://", ""))
         }
     }
 }
