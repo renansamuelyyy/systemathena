@@ -63,6 +63,8 @@ public:
     Q_INVOKABLE bool renomearAlbum(const QString &nome, const QString &novo);
     Q_INVOKABLE void apagarAlbum(const QString &nome);
     Q_INVOKABLE void porPasta(const QUrl &pasta);
+    // janela do sistema para escolher uma pasta (pelo "portal": roda fora do app). "para" volta junto na resposta
+    Q_INVOKABLE void pedirPasta(const QString &titulo, const QString &botao, const QString &para);
     Q_INVOKABLE void tirarPasta(const QString &pasta);
     Q_INVOKABLE void copiar(const QList<int> &ids);
     Q_INVOKABLE void copiarPara(const QList<int> &ids, const QUrl &pasta);
@@ -101,10 +103,15 @@ Q_SIGNALS:
     void fotoMudou(int id);       // só esta (favorita, editada, nome)
     void lendoMudou();
     void repetidasMudou();
+    void pastaEscolhida(const QUrl &pasta, const QString &para);
+    void semPortal(const QString &titulo, const QString &para);
     void leuTudo();               // acabou de conferir todas as pastas
     void aviso(const QString &texto, bool desfazer);
 
+private Q_SLOTS:
+    void respostaDoPortal(uint r, const QVariantMap &m);
 private:
+    QString m_pedidoPara;
     struct Leitura { std::vector<Foto> novas; QSet<QString> vistas; QStringList pastas; bool completa = true; };
     void ler();
     void receber(const std::shared_ptr<Leitura> &l, bool fim);

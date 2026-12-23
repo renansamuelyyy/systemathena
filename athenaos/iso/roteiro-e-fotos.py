@@ -22,6 +22,7 @@ ok(int(sh("find ~/Imagens -type f | wc -l")[1]) == n0 - 1 and int(sh("ls ~/.loca
 arrastar(640, 330 - D0, 380, 425 - D0, foto_no_fim="19-arrastando-para-novo-album"); foto("20-novo-album"); digitar("Viagem"); tecla("ret"); espera(1.5); foto("21-album"); ok("Viagem" in sh("cat ~/.local/share/athena/fotos/dados.json")[1], "arrastar para Novo álbum cria o álbum")
 clique(365, 290 - D0); espera(1.5); clique(640, 300 - D0); espera(1.5); clique(960, 510 - D0); espera(5); foto("22-video-tocando"); diz("memória com vídeo:", pss()); tecla("esc"); espera(1)
 clique(365, 520 - D0); espera(4); foto("23-repetidas"); clique(365, 194 - D0); espera(1)
+clique(365, 580 - D0); espera(1); foto("23b-pastas"); clique(830, 616 - D0); espera(3); foto("23c-escolher-pasta"); diz(janelas()); tecla("esc"); espera(1); clique(1120, 616 - D0); espera(1); foto("23d")
 tecla("ctrl-f"); digitar("serra"); espera(1.5); foto("24-busca"); tecla("esc"); espera(1)
 clique(640, 310 - D0, "right"); espera(1); foto("25-menu"); tecla("esc")
 # papel de parede, mostrar no Arquivos, copiar

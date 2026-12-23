@@ -2,7 +2,9 @@
 #include <QCryptographicHash>
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDBusPendingCall>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusObjectPath>
 #include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
@@ -433,6 +435,26 @@ void Biblioteca::porPasta(const QUrl &u)
     guardarDados();
     Q_EMIT mudou();
     ler();
+}
+void Biblioteca::pedirPasta(const QString &titulo, const QString &botao, const QString &para)
+{
+    static int n = 0;
+    auto bus = QDBusConnection::sessionBus();
+    const QString ficha = QStringLiteral("athenafotos%1").arg(++n);
+    const QString quem = bus.baseService().mid(1).replace(QLatin1Char('.'), QLatin1Char('_'));
+    m_pedidoPara = para;
+    bus.connect(QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop/request/%1/%2").arg(quem, ficha), QStringLiteral("org.freedesktop.portal.Request"),
+                QStringLiteral("Response"), this, SLOT(respostaDoPortal(uint,QVariantMap)));
+    auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"), QStringLiteral("org.freedesktop.portal.FileChooser"), QStringLiteral("OpenFile"));
+    m << QString() << titulo << QVariantMap{{QStringLiteral("handle_token"), ficha}, {QStringLiteral("directory"), true}, {QStringLiteral("modal"), true}, {QStringLiteral("accept_label"), botao},
+                                            {QStringLiteral("current_folder"), QFile::encodeName(QDir::homePath()) + '\0'}};
+    auto *v = new QDBusPendingCallWatcher(bus.asyncCall(m, 20000), this);
+    connect(v, &QDBusPendingCallWatcher::finished, this, [this, v, titulo, para] { if (v->isError()) { qWarning().noquote() << "athena-fotos: portal:" << v->error().message(); Q_EMIT semPortal(titulo, para); } v->deleteLater(); });
+}
+void Biblioteca::respostaDoPortal(uint r, const QVariantMap &m)
+{
+    const QStringList l = m.value(QStringLiteral("uris")).toStringList();
+    if (r == 0 && !l.isEmpty()) Q_EMIT pastaEscolhida(QUrl(l.first()), m_pedidoPara);
 }
 void Biblioteca::tirarPasta(const QString &p) { m_pastasExtras.removeAll(p); guardarDados(); Q_EMIT mudou(); ler(); }
 
