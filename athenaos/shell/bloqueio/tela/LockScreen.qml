@@ -295,9 +295,14 @@ Item {
         if (typeof authenticator === "undefined") return
         // sem senha digitada só vale na Athena ao vivo (conta sem senha); no PC instalado, Enter vazio não faz nada.
         // (confere na hora: a tela de bloqueio pode ter sido aberta antes)
-        if (senha.text.length === 0 && !(Sessao.existe("/etc/athena/ao-vivo") && !Sessao.existe("/etc/athena/ao-vivo-com-senha"))) return
+        if (senha.text.length === 0 && !semSenha()) return
+        if (semSenha() && !root.pediu) { root.pediu = true; authenticator.startAuthenticating(); return }
         authenticator.respond(senha.text)
     }
+    // Athena ao vivo, conta sem senha: a conferência passa direto, então ela só começa quando a pessoa aperta Enter
+    // (começando sozinha, a tela de bloqueio abria e fechava na mesma hora)
+    property bool pediu: false
+    function semSenha() { return Sessao.existe("/etc/athena/ao-vivo") && !Sessao.existe("/etc/athena/ao-vivo-com-senha") }
     Timer {
         id: ociosa
         interval: 10000
@@ -332,10 +337,10 @@ Item {
             root.saindo = true
             sair.start()
         }
-        function onPromptForSecretChanged() { senha.forceActiveFocus() }
+        function onPromptForSecretChanged() { senha.forceActiveFocus(); if (root.pediu && root.semSenha()) authenticator.respond(senha.text) }
     }
     Timer { id: limparErro; interval: 3000; onTriggered: root.erro = "" }
-    Timer { id: recomecar; interval: 3000; onTriggered: authenticator.startAuthenticating() }
+    Timer { id: recomecar; interval: 3000; onTriggered: { root.pediu = false; if (!root.semSenha()) authenticator.startAuthenticating() } }
     Timer { id: sair; interval: 200; onTriggered: Qt.quit() }
 
     // ── relógio (minuto certo, sem ficar acordando à toa)
@@ -370,6 +375,6 @@ Item {
         console.info("athena-bloqueio-tempo: pronta", Math.round(Sessao.agora()))
         relogio.atualizar()
         senha.forceActiveFocus()
-        if (typeof authenticator !== "undefined") authenticator.startAuthenticating()
+        if (typeof authenticator !== "undefined" && !semSenha()) authenticator.startAuthenticating()
     }
 }

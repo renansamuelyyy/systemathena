@@ -100,20 +100,22 @@ Moldura {
         },
         Row {
             visible: !!jan.d && !jan.espaco
-            anchors.verticalCenter: parent.verticalCenter
+            anchors { left: parent.left; right: acoes.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            clip: true
             spacing: 12
             Text { anchors.verticalCenter: parent.verticalCenter; text: jan.d ? jan.d.nome : ""; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
-            Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.d ? jan.d.sub : ""; tamanho: 12.5; cor: Tema.tx2 }
+            Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.d ? jan.d.sub : ""; tamanho: 12.5; cor: Tema.tx2; width: Math.min(implicitWidth, Math.max(0, parent.width - x)); elide: Text.ElideRight; visible: width > 60 }
         },
         Row {
+            id: acoes
             visible: !!jan.d && !jan.espaco
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 8
             Acao { secundario: true; texto: "Abrir no Arquivos"; ativo: !Discos.ocupado; onClicado: Discos.abrir(jan.d.id) }
             Acao { visible: jan.d && jan.d.conectado; secundario: true; texto: "Ejetar"; ativo: !Discos.ocupado; onClicado: Discos.ejetar(jan.d.id) }
             Acao { visible: jan.d && jan.d.conectado; secundario: true; texto: "Formatar…"; ativo: !Discos.ocupado; onClicado: folha.abrir() }
-            Acao { visible: jan.d && !jan.d.conectado; secundario: true; texto: "Partições…"; onClicado: Discos.particoes() }
-            Acao { visible: !!jan.d; secundario: true; texto: "Apagar com segurança…"; ativo: !Discos.ocupado && !Apagamento.trabalhando; onClicado: folhaApagar.abrir(jan.d) }
+            Acao { visible: jan.d && !jan.d.conectado && !jan.d.daAthena; secundario: true; texto: "Partições…"; onClicado: Discos.particoes() }
+            Acao { visible: !!jan.d && !jan.d.daAthena; secundario: true; texto: "Apagar com segurança…"; ativo: !Discos.ocupado && !Apagamento.trabalhando; onClicado: folhaApagar.abrir(jan.d) }
         }
     ]
 
@@ -237,7 +239,8 @@ Moldura {
                 topPadding: 14
                 wrapMode: Text.Wrap
                 tamanho: 12; cor: Tema.tx2
-                text: !jan.d ? "" : jan.d.sistema ? "O disco do sistema não pode ser formatado daqui. Em um pendrive ou HD externo aparecem \"Ejetar\" e \"Formatar…\"."
+                text: !jan.d ? "" : jan.d.daAthena ? "A Athena está rodando deste pendrive agora: ele não pode ser ejetado nem formatado. Desligue antes de tirar."
+                    : jan.d.sistema ? "O disco do sistema não pode ser formatado daqui. Em um pendrive ou HD externo aparecem \"Ejetar\" e \"Formatar…\"."
                     : jan.d.conectado ? "Antes de tirar, toque em Ejetar: assim nada fica pela metade."
                     : "Para mudar as partições deste disco, use \"Partições…\"."
             }

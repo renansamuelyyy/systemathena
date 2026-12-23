@@ -183,6 +183,9 @@ rm -rf "$ISO_DIR"; mkdir -p "$ISO_DIR/live" "$ISO_DIR/boot/grub"
 cp "$R"/boot/vmlinuz-* "$ISO_DIR/live/vmlinuz"
 cp "$R"/boot/initrd.img-* "$ISO_DIR/live/initrd.img"
 # zstd nível 19: menor que o padrão e descompacta rápido (o sistema abre depressa do pendrive)
+# o que veio com a Athena não pode ser desinstalado pelo menu de apps (o que a pessoa instalar depois, pode)
+chroot "$R" dpkg-query -W -f '${Package}\n' | sort -u > "$R/usr/share/athena/pacotes-da-athena.txt"
+ls "$R/usr/share/applications" | grep '\.desktop$' > "$R/usr/share/athena/apps-da-athena.txt"
 mksquashfs "$R" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 19 -b 1M -noappend -no-progress \
   -e boot/vmlinuz-* -e boot/initrd.img-*
 echo "TAMANHO_SQUASHFS $(du -h "$ISO_DIR/live/filesystem.squashfs" | cut -f1)"

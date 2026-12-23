@@ -3,6 +3,14 @@
 # A Athena vem sem a lista de pacotes do Debian (economiza espaço): sem ela o apt não acha o que o programa precisa.
 set -u
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive
+# desinstalar: só o que a pessoa instalou depois; o que faz parte da Athena não sai por aqui
+if [ "${1:-}" = --remover ]; then
+  pk=${2:-}; [[ "$pk" =~ ^[a-z0-9][a-z0-9.+-]+$ ]] && dpkg -s "$pk" >/dev/null 2>&1 || { echo "E: pacote desconhecido"; exit 2; }
+  base=/usr/share/athena/pacotes-da-athena.txt; [ -s "$base" ] || { echo "E: sem a lista da Athena"; exit 2; }
+  saem=$(apt-get -s remove "$pk" 2>/dev/null | awk '/^Remv /{print $2}'); [ -n "$saem" ] || saem=$pk
+  grep -qxFf "$base" <<<"$saem" && { echo "E: este app faz parte da Athena"; exit 5; }
+  apt-get remove -y -q "$pk" 2>&1; exit $?
+fi
 f=$(readlink -f -- "${1:-}"); case "$f" in /*.deb) ;; *) echo "E: não é um .deb"; exit 2 ;; esac
 [ -f "$f" ] && dpkg-deb -f "$f" Package >/dev/null 2>&1 || { echo "E: o arquivo está incompleto ou não é um .deb"; exit 2; }
 novas=$(find /var/lib/apt/lists -maxdepth 1 -name '*_Packages*' -mtime -2 2>/dev/null | head -1)

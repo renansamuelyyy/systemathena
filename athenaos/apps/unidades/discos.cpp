@@ -168,6 +168,7 @@ void Discos::ler()
         const QList<QString> blocos = blocosDoDrive(id, o);
         QString dispositivo, rotulo, formato;
         bool cripto = false, sistema = false;
+        bool daAthena = false;   // o pendrive de onde a Athena está rodando: não ejeta, não formata, não apaga
         double maiorFs = -1;
         QStringList pontos;
         double total = 0, livre = 0;
@@ -188,6 +189,7 @@ void Discos::ler()
             for (const QString &p : montagens(ifs.value(I_FS))) {
                 if (p.startsWith(QLatin1String("/boot"))) continue;
                 if (p == QLatin1String("/")) sistema = true;
+                if (p.startsWith(QLatin1String("/run/live/"))) daAthena = true;
                 pontos.append(p);
                 struct statvfs s{};
                 struct stat st{};
@@ -203,9 +205,10 @@ void Discos::ler()
         const bool removivel = d.value(QStringLiteral("Removable")).toBool() || d.value(QStringLiteral("MediaRemovable")).toBool();
         const int rotacao = d.value(QStringLiteral("RotationRate")).toInt();
         const double tamanho = d.value(QStringLiteral("Size")).toDouble();
-        const bool conectado = !sistema && (bus == QLatin1String("usb") || removivel || d.value(QStringLiteral("Ejectable")).toBool());
+        const bool pelaPorta = !sistema && (bus == QLatin1String("usb") || removivel || d.value(QStringLiteral("Ejectable")).toBool());
+        const bool conectado = pelaPorta && !daAthena;
         QString tipo;
-        if (conectado) tipo = rotacao > 0 ? QStringLiteral("HD externo") : (rotacao == 0 && tamanho >= 120e9 ? QStringLiteral("SSD externo")
+        if (pelaPorta) tipo = rotacao > 0 ? QStringLiteral("HD externo") : (rotacao == 0 && tamanho >= 120e9 ? QStringLiteral("SSD externo")
                               : dispositivo.contains(QLatin1String("mmcblk")) ? QStringLiteral("Cartão de memória") : QStringLiteral("Pendrive"));
         else if (dispositivo.contains(QLatin1String("nvme"))) tipo = QStringLiteral("SSD NVMe");
         else if (rotacao == 0) tipo = QStringLiteral("SSD");
@@ -213,7 +216,7 @@ void Discos::ler()
         else tipo = QStringLiteral("Disco");
         const QString modelo = (d.value(QStringLiteral("Vendor")).toString() + QLatin1Char(' ') + d.value(QStringLiteral("Model")).toString()).simplified();
         QString nome = sistema ? (tipo.startsWith(QLatin1String("SSD")) ? QStringLiteral("SSD do sistema") : tipo == QLatin1String("HD") ? QStringLiteral("HD do sistema") : QStringLiteral("Disco do sistema"))
-                     : conectado ? tipo : (modelo.isEmpty() ? tipo : modelo);
+                     : daAthena ? tipo + QStringLiteral(" da Athena") : conectado ? tipo : (modelo.isEmpty() ? tipo : modelo);
         const QString marca = !rotulo.isEmpty() ? rotulo : (!d.value(QStringLiteral("Vendor")).toString().trimmed().isEmpty() ? d.value(QStringLiteral("Vendor")).toString().trimmed() : modelo);
         const QString sub = (marca.isEmpty() ? QString() : marca + QStringLiteral(" · ")) + tamanhoDeCaixa(tamanho);
 
@@ -238,13 +241,13 @@ void Discos::ler()
         lista.append(QVariantMap{
             {QStringLiteral("id"), id}, {QStringLiteral("nome"), nome}, {QStringLiteral("sub"), sub}, {QStringLiteral("tipo"), tipo},
             {QStringLiteral("formato"), nomeFormato}, {QStringLiteral("rotulo"), rotulo}, {QStringLiteral("sistema"), sistema},
-            {QStringLiteral("conectado"), conectado}, {QStringLiteral("tamanho"), tamanho}, {QStringLiteral("montado"), !pontos.isEmpty()},
+            {QStringLiteral("conectado"), conectado}, {QStringLiteral("daAthena"), daAthena}, {QStringLiteral("tamanho"), tamanho}, {QStringLiteral("montado"), !pontos.isEmpty()},
             {QStringLiteral("total"), total}, {QStringLiteral("livre"), livre}, {QStringLiteral("usado"), total - livre},
             {QStringLiteral("pontos"), pontos}, {QStringLiteral("saude"), saude}, {QStringLiteral("temperatura"), temperatura},
             {QStringLiteral("dispositivo"), dispositivo}, {QStringLiteral("cripto"), cripto},
-            {QStringLiteral("simbolo"), conectado ? (tipo == QLatin1String("Pendrive") ? QStringLiteral("usb") : tipo.startsWith(QLatin1String("Cart")) ? QStringLiteral("cartao") : QStringLiteral("disco"))
+            {QStringLiteral("simbolo"), pelaPorta ? (tipo == QLatin1String("Pendrive") ? QStringLiteral("usb") : tipo.startsWith(QLatin1String("Cart")) ? QStringLiteral("cartao") : QStringLiteral("disco"))
                                                   : (sistema ? QStringLiteral("ssd") : QStringLiteral("disco"))},
-            {QStringLiteral("cor"), conectado ? (tipo == QLatin1String("Pendrive") ? QStringLiteral("#FF9F0A") : QStringLiteral("#0A84FF")) : (sistema ? QStringLiteral("#8E8E93") : QStringLiteral("#636366"))}});
+            {QStringLiteral("cor"), pelaPorta ? (tipo == QLatin1String("Pendrive") ? QStringLiteral("#FF9F0A") : QStringLiteral("#0A84FF")) : (sistema ? QStringLiteral("#8E8E93") : QStringLiteral("#636366"))}});
         if (sistema) calcularPartes(QStringLiteral("/"), total - livre);
     }
     // o disco do sistema primeiro, depois os de dentro, depois os conectados

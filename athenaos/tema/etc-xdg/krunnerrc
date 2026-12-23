@@ -1,0 +1,3 @@
+# a busca mostra as páginas das Configurações da Athena (ações do athena-configuracoes.desktop), não as do KDE
+[Plugins]
+krunner_systemsettingsEnabled=false

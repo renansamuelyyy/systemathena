@@ -6,10 +6,11 @@ def pasta(p, n=None):
 def cel(i, cols=6): return JX + 260 + 126 * (i % cols) + 63, JY + 74 + 142 * (i // cols) + 45
 VAZIO = (1300, 700)
 sh("mkdir -p ~/t1/dentro ~/t2; cd ~/t1; echo um > um.txt; echo dois > dois.txt; echo tres > 'nome com espaço e ç.txt'; touch 'um nome extremamente comprido que não cabe de jeito nenhum em uma linha só do Arquivos da Athena.pdf'; cd ~")
-pasta("~/t1", "01-pasta"); clique(*VAZIO, b="right"); espera(1); foto("02-menu-do-vazio"); tecla("esc")
+pasta("~/t1", "01-pasta"); clique(*VAZIO, b="right"); espera(1); foto("02-menu-do-vazio"); [tecla("down", .15) for _ in range(2)]; tecla("right"); espera(.4); foto("02b-novo-documento"); tecla("esc"); espera(.4); foto("02c-esc-fechou")
+clique(*VAZIO, b="right"); espera(.6); [tecla("down", .15) for _ in range(2)]; tecla("right"); tecla("down"); tecla("ret"); espera(2); foto("02d-documento-criado"); tecla("ctrl-a"); digitar("trabalho.docx"); tecla("ret"); espera(1); ok(existe("~/t1/trabalho.docx"), "Arquivos: documento novo pelo teclado"); sh("rm -f ~/t1/trabalho.docx"); espera(1)
 tecla("ctrl-shift-n"); espera(1); foto("03-pasta-nova"); digitar("minha pasta"); tecla("ret"); espera(1); foto("04-pasta-nomeada"); ok(existe("'/home/athena/t1/minha pasta'"), "pasta nova com nome pelo teclado")
 clique(*cel(2)); tecla("f2"); espera(.5); foto("05-renomeando"); tecla("ctrl-a"); digitar("renomeado.txt"); tecla("ret"); espera(1); diz(sh("ls ~/t1")[1])
-tecla("ctrl-z"); espera(2); diz("depois do desfazer:", sh("ls ~/t1")[1]); foto("06-desfeito")
+tecla("ctrl-z"); espera(2); diz("depois do desfazer:", sh("ls ~/t1")[1]); foto("06-desfeito"); [tecla("ctrl-z") for _ in range(4)]; espera(1); ok(any("t1" in j for j in janelas()), "Arquivos: Ctrl+Z sem nada para desfazer não derruba"); sh("mkdir -p '/home/athena/t1/minha pasta'")
 clique(*VAZIO); tecla("ctrl-a"); espera(.5); foto("07-tudo-escolhido"); tecla("ctrl-c"); pasta("~/t2"); tecla("ctrl-v"); espera(3); foto("08-colado"); ok(sh("ls ~/t2 | wc -l")[1].strip() == sh("ls ~/t1 | wc -l")[1].strip(), "copiar tudo e colar em outra pasta")
 tecla("ctrl-v"); espera(3); foto("09-colar-de-novo-conflito"); diz(janelas()); tecla("esc"); espera(1); diz(sh("ls ~/t2")[1]); foto("10")
 clique(*cel(2)); tecla("delete"); espera(2); foto("11-apagado"); diz("lixeira:", sh("ls ~/.local/share/Trash/files")[1]); tecla("ctrl-z"); espera(2); diz("desfeito:", sh("ls ~/t2; ls ~/.local/share/Trash/files")[1])

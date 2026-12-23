@@ -5,8 +5,9 @@ import Qt.labs.platform as Plataforma
 
 Window {
     id: jan
-    width: 1060
-    height: 700
+    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    width: Math.min(1060, Math.max(minimumWidth, (Screen.width || 4000) - 40))
+    height: Math.min(700, Math.max(minimumHeight, (Screen.height || 4000) - 64))
     minimumWidth: 860
     minimumHeight: 560
     visible: true
@@ -134,7 +135,9 @@ Window {
 
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: Janela.mover(jan)
+                    onPressed: (e) => { px = e.x; py = e.y; indo = false }
+                    onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(jan) } }
+                    property real px: 0; property real py: 0; property bool indo: false
                     onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized()
                 }
                 Text {

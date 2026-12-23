@@ -25,10 +25,20 @@ bonito(){
   echo "${n^}"
 }
 
+# a lista completa do que tem dentro, guardada por arquivo: ler um .tar.xz grande leva segundos, e ela é usada várias vezes
+lista(){
+  local p c d; p=$(realpath "$1"); d="${XDG_CACHE_HOME:-$HOME/.cache}/athena/listas"
+  c="$d/$(stat -c '%n %s %Y' "$p" | sha1sum | cut -c1-24)"
+  if [ ! -s "$c" ]; then
+    mkdir -p "$d"; find "$d" -type f -mtime +2 -delete 2>/dev/null
+    bsdtar -tvf "$p" > "$c.$$" 2>/dev/null; mv -f "$c.$$" "$c" 2>/dev/null
+  fi
+  cat "$c" 2>/dev/null
+}
 listar(){ # lista os caminhos de dentro (um por linha)
   case "${1,,}" in
     *.rar) lsar "$1" 2>/dev/null | tail -n +2 ;;
-    *) bsdtar -tf "$1" 2>/dev/null ;;
+    *) lista "$1" | sed -E 's/^([^ ]+ +){8}//; s/ (->|link to) .*$//' ;;
   esac
 }
 
@@ -42,7 +52,7 @@ tipo(){
     # programa baixado: uma pasta só no topo, com um executável de mesmo nome dentro (firefox/firefox) ou um .desktop
     local topo; topo=$(listar "$f" | sed 's#^\./##' | cut -d/ -f1 | grep -v '^$' | sort -u)
     if [ "$(wc -l <<<"$topo")" = 1 ] && [ -n "$topo" ]; then
-      local exe; exe=$(bsdtar -tvf "$f" 2>/dev/null | awk -v t="$topo" '$1 ~ /^-..x/ {p=$NF; sub("^\\./","",p); n=split(p,a,"/"); if (n==2 && tolower(a[2])==tolower(t)) print p}' | head -1)
+      local exe; exe=$(lista "$f" | awk -v t="$topo" '$1 ~ /^-..x/ {p=$NF; sub("^\\./","",p); n=split(p,a,"/"); if (n==2 && tolower(a[2])==tolower(t)) print p}' | head -1)
       local desk; desk=$(listar "$f" | grep -m1 -E "^(\./)?$topo/[^/]+\.desktop$")
       if [ -n "$exe" ] || [ -n "$desk" ]; then
         echo "TIPO programa"; echo "NOME $(bonito "$topo")"; echo "FORMA tar"; return
@@ -131,6 +141,7 @@ compactar(){
 
 case "${1:-}" in
   tipo) tipo "$2" ;;
+  lista) lista "$2" ;;
   extrair) extrair "$2" "$3" "${4:-}" ;;
   compactar) shift; compactar "$@" ;;
   *) echo "uso: athena-compactados tipo|extrair|compactar ..." >&2; exit 2 ;;

@@ -6,8 +6,9 @@ import QtQuick.Window
 // (amarelo minimiza, verde amplia, vermelho fecha).
 Window {
     id: jan
-    width: 1060
-    height: 700
+    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    width: Math.min(1060, Math.max(minimumWidth, (Screen.width || 4000) - 40))
+    height: Math.min(700, Math.max(minimumHeight, (Screen.height || 4000) - 64))
     minimumWidth: 760
     minimumHeight: 520
     visible: true
@@ -47,7 +48,9 @@ Window {
             MouseArea {   // arrastar pelo alto da lateral move a janela (não há barra de título)
                 anchors { left: parent.left; right: parent.right; top: parent.top }
                 height: 14
-                onPressed: Janela.mover(jan)
+                onPressed: (e) => { px = e.x; py = e.y; indo = false }
+                onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(jan) } }
+                property real px: 0; property real py: 0; property bool indo: false
             }
             Item { id: lateralConteudo; anchors.fill: parent }
         }
@@ -71,7 +74,9 @@ Window {
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha6 }
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: Janela.mover(jan)
+                    onPressed: (e) => { px = e.x; py = e.y; indo = false }
+                    onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(jan) } }
+                    property real px: 0; property real py: 0; property bool indo: false
                     onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized()
                 }
                 Item {

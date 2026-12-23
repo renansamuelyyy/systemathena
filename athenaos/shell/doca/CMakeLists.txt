@@ -13,6 +13,6 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
 # A doca roda dentro do plasmashell (mesmo processo da barra): sem um segundo Qt/QML/GL carregado na memória.
 plasma_install_package(pacote org.athena.doca)
-kcoreaddons_add_plugin(org.athena.doca SOURCES doca.cpp guarda_area.h guarda_usb.h copiados.h INSTALL_NAMESPACE "plasma/applets")
+kcoreaddons_add_plugin(org.athena.doca SOURCES doca.cpp guarda_area.h guarda_usb.h copiados.h ultima_copia.h INSTALL_NAMESPACE "plasma/applets")
 target_link_libraries(org.athena.doca PRIVATE Qt::Gui Qt::Quick Qt::Qml Qt::DBus Plasma::Plasma KF6::ConfigCore KF6::WindowSystem KF6::GuiAddons LayerShellQt::Interface PkgConfig::UDEV)
 install(FILES athena-downloads.desktop athena-lixeira.desktop DESTINATION ${KDE_INSTALL_APPDIR})

@@ -40,7 +40,9 @@ Rectangle {
     MouseArea {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 14
-        onPressed: Janela.mover(Window.window)
+        onPressed: (e) => { px = e.x; py = e.y; indo = false }
+        onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(Window.window) } }
+        property real px: 0; property real py: 0; property bool indo: false
     }
 
     Column {

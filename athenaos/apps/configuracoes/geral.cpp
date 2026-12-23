@@ -297,8 +297,9 @@ QVariantList Geral::appsComAvisos() const
         if (!ids.contains(s->desktopEntryName())) ids.append(s->desktopEntryName());
     for (const QString &id : std::as_const(ids)) {
         const KService::Ptr s = KService::serviceByDesktopName(id);
-        if (!s) continue;
-        r.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("nome"), s->name()}, {QStringLiteral("icone"), s->icon()}});
+        if (!s || id == QLatin1String("org.kde.klipper")) continue;   // a área de transferência aqui é a da Athena
+        static const QHash<QString, QString> nomes{{QStringLiteral("org.kde.drkonqi"), QStringLiteral("Avisos de erro")}, {QStringLiteral("org.kde.spectacle"), QStringLiteral("Captura de tela")}};
+        r.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("nome"), nomes.value(id, s->name())}, {QStringLiteral("icone"), s->icon()}});
     }
     std::sort(r.begin(), r.end(), [](const QVariant &a, const QVariant &b) {
         return QString::localeAwareCompare(a.toMap().value(QStringLiteral("nome")).toString(), b.toMap().value(QStringLiteral("nome")).toString()) < 0;

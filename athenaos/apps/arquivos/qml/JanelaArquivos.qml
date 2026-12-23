@@ -9,8 +9,9 @@ import Athena.Arquivos.Modelo
 // grade de ícones; rodapé de 30 px (caminho e espaço livre).
 Window {
     id: jan
-    width: 1040
-    height: 672
+    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    width: Math.min(1040, Math.max(minimumWidth, (Screen.width || 4000) - 40))
+    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 64))
     minimumWidth: 720
     minimumHeight: 420
     color: "transparent"
@@ -248,6 +249,11 @@ Window {
         if (pasta.lixeira) l = [{ texto: "Esvaziar Lixeira…", icone: "lixeira", apagado: pasta.contagem === 0, acao: () => Sistema.esvaziarLixeira() }]
         else l = [
             { texto: "Nova pasta", icone: "pasta", apagado: !pasta.local, acao: () => Sistema.novaPasta(u) },
+            { texto: "Novo documento", icone: "documento", apagado: !pasta.local, sub: [
+                { texto: "Texto", acao: () => Sistema.novoDocumento(u, "texto") },
+                { texto: "Documento (Word)", acao: () => Sistema.novoDocumento(u, "documento") },
+                { texto: "Planilha (Excel)", acao: () => Sistema.novoDocumento(u, "planilha") },
+                { texto: "Apresentação (PowerPoint)", acao: () => Sistema.novoDocumento(u, "apresentacao") }] },
             { separador: true },
             { texto: "Colar", icone: "colar", apagado: !Sistema.podeColar || !pasta.local, acao: () => Sistema.colar(u) },
             { texto: Sistema.podeDesfazer ? Sistema.textoDesfazer : "Desfazer", icone: "desfazer", apagado: !Sistema.podeDesfazer, acao: () => Sistema.desfazer() },
@@ -445,7 +451,9 @@ Window {
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha }
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: Sistema.moverJanela(jan)
+                    onPressed: (e) => { px = e.x; py = e.y; indo = false }
+                    onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Sistema.moverJanela(jan) } }
+                    property real px: 0; property real py: 0; property bool indo: false
                     onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized()
                 }
 

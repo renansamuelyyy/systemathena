@@ -6,6 +6,7 @@
 #                             "NOME <nome>" e "PRONTO <id do app>"
 #   abrir <arquivo>         → roda só desta vez, solto do Arquivos (fechar o Arquivos ou o Terminal não fecha ele)
 #   desinstalar <id>        → tira a pasta em ~/Programas e o ícone do menu
+#   remover <.desktop>      → desinstala qualquer app do menu, venha de onde vier (Loja, .deb, ~/Programas), e avisa na tela
 # Fica em ~/Programas/<Nome>/ e o ícone em ~/.local/share/applications/athena-programa-<id>.desktop
 set -u
 export LC_ALL=C.UTF-8
@@ -123,8 +124,10 @@ registrar(){
 info(){
   local f=$1 nome forma tam=0 ic=""
   nome=$(campo "$f" NOME); forma=$(campo "$f" FORMA)
+  # o nome já serve para a janela liberar o botão Instalar; tamanho e ícone chegam depois
+  [ "$forma" = deb ] || { echo "NOME $nome"; echo "FORMA $forma"; }
   case "$forma" in
-    tar) tam=$(bsdtar -tvf "$f" 2>/dev/null | awk '{s+=$5} END{print s+0}')
+    tar) tam=$("$C" lista "$f" | awk '{s+=$5} END{print s+0}')
          # ícone: tira só os .png do pacote, rápido
          local t; t=$(mktemp -d); bsdtar -xf "$f" -C "$t" --include='*.png' --include='*.svg' 2>/dev/null; ic=$(icone_de "$t" "$nome")
          [ -n "$ic" ] && { mkdir -p "$CACHE"; cp "$ic" "$CACHE/info-$(slug "$nome").${ic##*.}"; ic="$CACHE/info-$(slug "$nome").${ic##*.}"; }; rm -rf "$t" ;;
@@ -147,7 +150,7 @@ instalar(){
   case "$forma" in
     tar)
       echo "PASSO 1"; local t; t=$(mktemp -d "$PROG/.instalando-XXXXXX"); trap "rm -rf '$t'" EXIT
-      local total feitos=0; total=$(bsdtar -tf "$f" | wc -l); [ "$total" -gt 0 ] || total=1
+      local total feitos=0; total=$("$C" lista "$f" | wc -l); [ "$total" -gt 0 ] || total=1
       bsdtar -xvf "$f" -C "$t" 2>&1 | while read -r _; do feitos=$((feitos+1)); [ $((feitos % 25)) = 0 ] && echo "PCT $(( feitos * 50 / total ))"; done
       echo "PASSO 2"; destino="$PROG/$nome"; rm -rf "$destino"
       mv "$t/$(ls -A "$t" | head -1)" "$destino"; rm -rf "$t"; trap - EXIT; echo "PCT 75"
@@ -162,10 +165,24 @@ instalar(){
       desktop "$id" "$nome" "$e" "$ic" "$destino" ;;
     appimage)
       echo "PASSO 2"; destino="$PROG/$nome"; mkdir -p "$destino"; cp "$f" "$destino/$nome.AppImage"; chmod +x "$destino/$nome.AppImage"; echo "PCT 60"
-      echo "PASSO 3"; local ic=""
-      ( cd "$destino" && "./$nome.AppImage" --appimage-extract '*.png' >/dev/null 2>&1; "./$nome.AppImage" --appimage-extract '*.svg' >/dev/null 2>&1; "./$nome.AppImage" --appimage-extract '*.desktop' >/dev/null 2>&1 ) || true
-      [ -d "$destino/squashfs-root" ] && { ic=$(icone_de "$destino/squashfs-root" "$nome"); [ -n "$ic" ] && cp "$ic" "$destino/icone.${ic##*.}" && ic="$destino/icone.${ic##*.}"; rm -rf "$destino/squashfs-root"; }
-      desktop "$id" "$nome" "$destino/$nome.AppImage" "$ic" "$destino" ;;
+      echo "PASSO 3"; local ic="" dk="" q
+      ( cd "$destino" && for q in '*.desktop' '.DirIcon' '*.png' '*.svg' usr/share/icons usr/share/applications usr/share/pixmaps; do "./$nome.AppImage" --appimage-extract "$q" >/dev/null 2>&1; done ) || true
+      if [ -d "$destino/squashfs-root" ]; then
+        q="$destino/squashfs-root"; dk=$(find "$q" -name '*.desktop' -type f | head -1)
+        local chave=""; [ -n "$dk" ] && chave=$(sed -n 's/^Icon=//p' "$dk" | head -1)
+        [ -n "$chave" ] && ic=$(find "$q" -type f \( -name "$chave.svg" -o -name "$chave.png" \) -printf '%s %p\n' | awk '{p=$0; sub(/^[0-9]+ /,"",p); v=$1; if (p ~ /\.svg$/) v+=1e9; if (p ~ /symbolic|mono/) v=0; print v" "p}' | sort -rn | head -1 | cut -d' ' -f2-)
+        [ -n "$ic" ] || ic=$(icone_de "$q" "$nome")
+        [ -z "$ic" ] && [ -f "$q/.DirIcon" ] && ic="$q/.DirIcon"
+        if [ -n "$ic" ]; then local ext=png; case "$(file -bL --mime-type "$ic")" in *svg*) ext=svg ;; esac; cp -L "$ic" "$destino/icone.$ext" && ic="$destino/icone.$ext"; fi
+      fi
+      desktop "$id" "$nome" "$destino/$nome.AppImage" "$ic" "$destino"
+      if [ -n "$dk" ]; then   # janela (para a doca juntar com o ícone), categorias e os arquivos que ele abre
+        local d2="$APPS/athena-programa-$id.desktop" cl; cl=$(sed -n 's/^StartupWMClass=//p' "$dk" | head -1); [ -n "$cl" ] || cl=$(basename "$dk" .desktop)
+        sed -i "s#^StartupWMClass=.*#StartupWMClass=$cl#" "$d2"
+        for q in MimeType Categories; do local v; v=$(sed -n "s/^$q=//p" "$dk" | head -1); [ -n "$v" ] && { sed -i "/^$q=/d" "$d2"; printf '%s=%s\n' "$q" "$v" >> "$d2"; }; done
+        avisar_menu
+      fi
+      rm -rf "$destino/squashfs-root" ;;
     executavel)
       echo "PASSO 2"; destino="$PROG/$nome"; mkdir -p "$destino"; cp "$f" "$destino/"; chmod +x "$destino/$(basename "$f")"
       echo "PASSO 3"; desktop "$id" "$nome" "$destino/$(basename "$f")" "" "$destino" ;;
@@ -209,13 +226,42 @@ desinstalar(){
   local id=${1%.desktop} d; d="$APPS/$id.desktop"
   [ -f "$d" ] || { echo "ERRO Não achei esse programa."; exit 1; }
   local p; p=$(sed -n 's/^X-Athena-Programa=//p' "$d")
-  case "$p" in "$PROG"/?*) rm -rf "$p" ;; esac
+  case "$p" in "$PROG"/?*)
+    rm -rf "$p"
+    # atalho que o próprio programa criou no menu (alguns AppImage fazem isso ao abrir) sai junto
+    grep -lF "$p/" "$APPS"/*.desktop 2>/dev/null | while read -r q; do rm -f "$q"; done ;;
+  esac
   rm -f "$d"; update-desktop-database "$APPS" >/dev/null 2>&1 || true
   command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
   echo "PRONTO"
 }
 
+remover(){
+  local d; d=$(readlink -f "$1") || true; [ -f "$d" ] || { echo "ERRO Não achei esse app."; exit 1; }
+  local id nome r=1 reg; id=$(basename "$1" .desktop); reg=$(mktemp)
+  nome=$(sed -n '/^\[Desktop Entry\]/,/^\[Desktop Action/{s/^Name\[pt_BR\]=//p}' "$d" | head -1); [ -n "$nome" ] || nome=$(sed -n 's/^Name=//p' "$d" | head -1)
+  avisa(){ notify-send -a "Apps" -i "${3:-org.kde.discover}" "$1" "$2" >/dev/null 2>&1 || true; }
+  case "$1$d" in
+    *athena-programa-*) desinstalar "$id" >"$reg" 2>&1; r=$? ;;
+    */flatpak/*)
+      local app; app=$(sed -n 's/^X-Flatpak=//p' "$d" | head -1); [ -n "$app" ] || app=$id
+      if flatpak info --user "$app" >/dev/null 2>&1; then flatpak uninstall --user -y --noninteractive "$app" >"$reg" 2>&1; r=$?
+      else flatpak uninstall --system -y --noninteractive "$app" >"$reg" 2>&1; r=$?; fi
+      [ $r = 0 ] && ! flatpak info "$app" >/dev/null 2>&1 || r=1 ;;
+    */usr/share/applications/*)
+      local pk; pk=$(dpkg -S "$d" 2>/dev/null | head -1 | cut -d: -f1)
+      [ -n "$pk" ] && { pkexec /usr/libexec/athena/athena-instalar-deb --remover "$pk" >"$reg" 2>&1; r=$?; } ;;
+    */.local/share/applications/*) rm -f "$d"; r=$? ;;
+  esac
+  avisar_menu
+  if [ "$r" = 0 ]; then avisa "$nome foi desinstalado" "Os seus arquivos continuam onde estavam."; echo "PRONTO"
+  elif [ "$r" = 126 ] || [ "$r" = 127 ]; then echo "ERRO A permissão não foi dada."
+  else avisa "Não deu para desinstalar o $nome" "$(grep -m1 -E '^(E:|error:|Erro|ERRO)' "$reg" | sed 's/^[^:]*: *//' | cut -c1-140)" dialog-error; echo "ERRO $(tail -1 "$reg")"; fi
+  rm -f "$reg"; return "$r"
+}
+
 case "${1:-}" in
+  remover) remover "$2" ;;
   info) info "$2" ;;
   loja) loja "$2" ;;
   instalar) instalar "$2" ;;

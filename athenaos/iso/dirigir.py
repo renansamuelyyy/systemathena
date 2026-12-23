@@ -137,7 +137,7 @@ def plugar(img="/tmp/amostras.img"):  # espeta o pendrive de amostras com a Athe
     qmp("device_add", driver="usb-storage", id="amdev", bus="x.0", drive="am", removable=True); espera(6)
 def amostras():  # espeta o pendrive, clica em "Liberar" no aviso e deixa as amostras em ~/A
     plugar(); espera(3); foto("00-aviso-do-pendrive"); clique(1652, 139); espera(6); foto("00-pendrive-liberado")
-    sh("mkdir -p ~/A; p=$(lsblk -rno NAME,LABEL | awk '/PEN/{print $1; exit}'); findmnt /dev/$p >/dev/null || udisksctl mount -b /dev/$p --no-user-interaction; cp -r \"$(findmnt -no TARGET /dev/$p | head -1)\"/Amostras/. ~/A/", 60)
+    diz(sh("mkdir -p ~/A; p=$(lsblk -rno NAME,LABEL | awk '/PEN/{print $1; exit}'); echo | sudo -S -p '' sh -c \"mkdir -p /mnt/am; mount -o uid=1000 /dev/$p /mnt/am\"; cp -r /mnt/am/Amostras/. ~/A/; ls /mnt/am; echo | sudo -S -p '' umount /mnt/am", 60)[1])
     r = sh("ls ~/A | wc -l; lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT | grep -i pen")[1]; diz("amostras:", r); return r.split()[0] not in ("0",)
 def tirar(): qmp("device_del", id="amdev"); espera(2); qmp("blockdev-del", **{"node-name": "am"})
 def existe(p): return sh(f"[ -e {p} ]")[0] == 0

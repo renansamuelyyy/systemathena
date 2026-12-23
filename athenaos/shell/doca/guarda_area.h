@@ -2,6 +2,7 @@
 // Esvaziar a área de transferência (Configurações › Privacidade e segurança): o que foi copiado some sozinho
 // depois do tempo escolhido; senha copiada de um gerenciador de senhas (marcada pelo app) some em 30 segundos.
 // Roda dentro do Plasma (a doca já está lá): nenhum programa novo em segundo plano.
+#include "ultima_copia.h"
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include <KSharedConfig>
@@ -42,13 +43,21 @@ private:
         if (!d || d->formats().isEmpty()) { m_relogio.stop(); return; }
         const bool senha = d->data(QStringLiteral("x-kde-passwordManagerHint")) == "secret";
         if (senha) m_relogio.start(30 * 1000);
+        else if (soArquivos(d)) m_relogio.stop();   // arquivos copiados não são segredo: esperam para ser colados
         else if (m_minutos > 0) m_relogio.start(m_minutos * 60 * 1000);
         else m_relogio.stop();
+    }
+    static bool soArquivos(const QMimeData *d)
+    {
+        const QList<QUrl> us = d->urls();
+        for (const QUrl &u : us) if (!u.isLocalFile()) return false;
+        return !us.isEmpty();
     }
     void esvaziar()
     {
         if (!m_area) return;
         m_esvaziando = true;
+        UltimaCopia::esquecer();
         m_area->clear(QClipboard::Clipboard);
         m_esvaziando = false;
         // e a lista do Klipper (o que ficou guardado para colar de novo)

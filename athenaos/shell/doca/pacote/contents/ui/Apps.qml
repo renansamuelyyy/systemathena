@@ -48,7 +48,7 @@ Window {
                 }
                 let id = String(modelo.data(ix, Qt.UserRole + 3) || "")       // FavoriteIdRole: "org.kde.dolphin.desktop"
                 id = id.replace(/^applications:/, "").replace(/\.desktop$/, "")
-                if (!id || vistos[id] || id === "athena-downloads" || id === "athena-lixeira") continue
+                if (!id || vistos[id] || Plasmoid.repetido(id) || id === "athena-downloads" || id === "athena-lixeira") continue
                 // programas do Windows: o desinstalador que o instalador cria não vira um app no menu
                 const nomeApp = String(modelo.data(ix, Qt.DisplayRole) || "")
                 if (id.indexOf("wine") >= 0 && /uninstal|desinstal|remover /i.test(nomeApp)) continue
@@ -414,18 +414,21 @@ Window {
         z: 50
         property var app: null
         property string pasta: ""
+        property bool confirmar: false
         function abrirEm(a, x, y) {
-            app = a; pasta = Plasmoid.pastaDoPrograma(a.id)
+            confirmar = false; app = a; pasta = Plasmoid.pastaDoPrograma(a.id)
             caixaApp.x = Math.min(x, width - caixaApp.width - 12); caixaApp.y = Math.min(y, height - caixaApp.height - 12)
             visible = true
         }
-        readonly property var itens: !app ? [] : [{ t: "Abrir", f: () => menuApps.iniciar(app) },
+        readonly property var itens: !app ? [] : confirmar ? [{ t: "Desinstalar o " + app.nome + "?", titulo: true },
+                                                  { t: "Desinstalar", perigo: true, f: () => { Plasmoid.desinstalarApp(app.id) } }, { t: "Cancelar", f: () => {} }]
+                                                  : [{ t: "Abrir", f: () => menuApps.iniciar(app) },
                                                   menuApps.naDoca(app.id) ? { t: "Remover da doca", f: () => menuApps.fixar(app.id, false) }
                                                                           : { t: "Manter na doca", f: () => menuApps.fixar(app.id, true) },
                                                   { t: "Pôr na área de trabalho", f: () => { Plasmoid.naAreaDeTrabalho(app.id); menuApps.fechar() } }]
             .concat(Plasmoid.registrado(app.id) ? [{ t: "Tirar dos apps", perigo: true, f: () => Plasmoid.tirarDosApps(app.id) }] : [])
-            .concat(pasta ? [{ t: "Mostrar no Arquivos", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } },
-                             { t: "Desinstalar", perigo: true, f: () => { Plasmoid.desinstalarPrograma(app.id) } }] : [])
+            .concat(pasta ? [{ t: "Mostrar no Arquivos", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } }] : [])
+            .concat(Plasmoid.podeDesinstalar(app.id) ? [{ t: "Desinstalar…", perigo: true, fica: true, f: () => { menuApp.confirmar = true } }] : [])
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menuApp.visible = false }
         Rectangle {
             id: caixaApp
@@ -440,9 +443,9 @@ Window {
                     delegate: Rectangle {
                         required property var modelData
                         width: colApp.width; height: 30; radius: 7
-                        color: mi.containsMouse ? (modelData.perigo ? "#FF3B30" : "#3478F6") : "transparent"
-                        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; color: "white"; font.family: "Inter"; font.pixelSize: 14 }
-                        MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; onClicked: { menuApp.visible = false; modelData.f() } }
+                        color: mi.containsMouse && !modelData.titulo ? (modelData.perigo ? "#FF3B30" : "#3478F6") : "transparent"
+                        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; width: parent.width - 20; elide: Text.ElideRight; color: "white"; font.family: "Inter"; font.pixelSize: 14; font.weight: modelData.titulo ? 600 : 400 }
+                        MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; enabled: !modelData.titulo; onClicked: { if (!modelData.fica) menuApp.visible = false; modelData.f() } }
                     }
                 }
             }

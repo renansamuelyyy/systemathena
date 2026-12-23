@@ -83,6 +83,17 @@ mkdir -p "$R/etc/xdg"
 # PDF, texto e Office com dois cliques
 install -D -m 755 "$S/athena-compactados" "$R/usr/bin/athena-compactados"
 install -D -m 755 "$S/athena-programas" "$R/usr/bin/athena-programas"
+install -D -m 755 "$S/athena-novo" "$R/usr/bin/athena-novo"
+mkdir -p "$R/usr/share/athena/modelos"; install -m 644 "$S"/modelos/* "$R/usr/share/athena/modelos/"
+# LibreOffice: sem a faixa azul de "primeira vez nesta versão" e sem a dica do dia
+if [ -d "$R/usr/lib/libreoffice/share/registry" ]; then cat > "$R/usr/lib/libreoffice/share/registry/athena.xcd" <<'X'
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:data xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:oor="http://openoffice.org/2001/registry"><dependency file="main"/>
+<oor:component-data oor:package="org.openoffice" oor:name="Setup"><node oor:name="Product"><prop oor:name="WhatsNew"><value>false</value></prop></node></oor:component-data>
+<oor:component-data oor:package="org.openoffice.Office" oor:name="Common"><node oor:name="Misc"><prop oor:name="FirstRun"><value>false</value></prop><prop oor:name="ShowTipOfTheDay"><value>false</value></prop></node></oor:component-data>
+</oor:data>
+X
+fi
 install -D -m 755 "$S/athena-loja" "$R/usr/bin/athena-loja"
 install -D -m 755 "$S/athena-instalar-deb" "$R/usr/libexec/athena/athena-instalar-deb"
 install -D -m 644 "$S/org.athena.programas.policy" "$R/usr/share/polkit-1/actions/org.athena.programas.policy"
@@ -179,7 +190,13 @@ chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || tr
 # impressão: o serviço só sobe quando alguém imprime ou abre as impressoras (pelo soquete), não no boot
 chroot "$R" systemctl disable cups.service cups-browsed.service >/dev/null 2>&1 || true
 chroot "$R" systemctl enable cups.socket >/dev/null 2>&1 || true
-# celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento
+# celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento. O D-Bus também não o acorda
+# sozinho: o primeiro clique direito num ícone da área de trabalho chamava o serviço, congelava a área por 25 s esperando
+# a resposta e deixava ele rodando (150 MB)
+for b in "$R"/usr/share/dbus-1/services/org.kde.kdeconnect*.service; do
+  [ -f "$b" ] || continue; mkdir -p "$R/usr/share/athena/inicio-desligado"
+  chroot "$R" dpkg-divert --quiet --local --rename --divert "/usr/share/athena/inicio-desligado/$(basename "$b")" --add "/usr/share/dbus-1/services/$(basename "$b")"
+done
 # atalhos (Meta+Espaço, print, câmera...): o kglobalaccel só lê o arquivo da própria conta (não junta com /etc/xdg),
 # então o arquivo vai para cada conta nova e para a conta da Athena
 for d in "$R/etc/skel/.config" "$H/.config"; do

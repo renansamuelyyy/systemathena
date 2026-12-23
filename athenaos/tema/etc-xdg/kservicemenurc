@@ -1,0 +1,6 @@
+# menu do botão direito nos ícones da área de trabalho: sem o que não se usa aqui e demora para carregar
+# (celular, enviar pela internet e "atividades" do KDE)
+[Show]
+kdeconnectfileitemaction=false
+sharefileitemaction=false
+kactivitymanagerd_fileitem_linking_plugin=false

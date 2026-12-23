@@ -15,11 +15,12 @@ Folha {
     property int passo: 0
     property string appId: ""
     property string erro: ""
+    property bool querInstalar: false      // Enter antes de saber o nome do programa: instala assim que souber
     readonly property string nome: info.nome || decodeURIComponent(String(url)).split("/").pop()
     readonly property bool carregando: info.nome === undefined
 
-    onConfirmado: { if ((estado === "pergunta" || estado === "erro") && !carregando) instalar(); else if (estado === "pronto") { Sistema.abrirCom([], appId); fechar() } }
-    function mostrar(u) { url = u; info = ({}); estado = "pergunta"; pct = 0; passo = 0; erro = ""; abrir(); Sistema.infoPrograma(u) }
+    onConfirmado: { if (estado === "pergunta" && carregando) querInstalar = true; else if ((estado === "pergunta" || estado === "erro") && !carregando) instalar(); else if (estado === "pronto") { Sistema.abrirCom([], appId); fechar() } }
+    function mostrar(u) { url = u; info = ({}); estado = "pergunta"; pct = 0; passo = 0; erro = ""; querInstalar = false; abrir(); Sistema.infoPrograma(u) }
     function andamento(id, p, ps, e, r) {
         if (id !== tarefa) return
         pct = p; if (ps > 0) passo = ps
@@ -33,7 +34,11 @@ Folha {
     }
     Connections {
         target: Sistema
-        function onProgramaInfo(u, i) { if (String(u) === String(f.url)) f.info = i }
+        function onProgramaInfo(u, i) {
+            if (String(u) !== String(f.url)) return
+            f.info = i
+            if (f.querInstalar) { f.querInstalar = false; if (f.estado === "pergunta") f.instalar() }
+        }
     }
 
     // ícone (o do próprio programa, quando há) e título
@@ -72,7 +77,7 @@ Folha {
         Repeater {
             model: [["Arquivo", String(f.info.arquivo || "")],
                     ["Baixado de", (f.info.origem ? f.info.origem : "Não informado") + (f.info.data ? " · " + Qt.formatDateTime(new Date(f.info.data), "dd/MM, hh:mm") : "")],
-                    ["Tamanho instalado", f.carregando ? "Calculando…" : Sistema.tamanhoBonito(Number(f.info.tamanho || 0))]]
+                    ["Tamanho instalado", f.info.tamanho === undefined ? "Calculando…" : Sistema.tamanhoBonito(Number(f.info.tamanho || 0))]]
             delegate: Item {
                 required property var modelData
                 width: parent.width; height: 36

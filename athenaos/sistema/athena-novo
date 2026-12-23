@@ -1,0 +1,18 @@
+#!/bin/bash
+# Cria um documento novo numa pasta, sem escrever por cima de nada: athena-novo <pasta|texto|documento|planilha|apresentacao> <pasta onde criar>
+# Responde com o caminho do arquivo criado (o Arquivos e a área de trabalho usam para deixar o nome pronto para editar).
+set -u
+M=/usr/share/athena/modelos
+case "${1:-}" in
+  pasta) n="Nova pasta"; e="" ;;
+  texto) n="Novo texto"; e=txt ;;
+  documento) n="Novo documento"; e=docx ;;
+  planilha) n="Nova planilha"; e=xlsx ;;
+  apresentacao) n="Nova apresentação"; e=pptx ;;
+  *) exit 2 ;;
+esac
+d=${2:-}; [ -d "$d" ] || exit 2
+[ -w "$d" ] || { echo "ERRO Você não tem permissão para criar arquivos nesta pasta."; exit 1; }
+x=${e:+.$e}; f="$d/$n$x"; i=2; while [ -e "$f" ] || [ -L "$f" ]; do f="$d/$n $i$x"; i=$((i+1)); done
+if [ -z "$e" ]; then mkdir "$f"; elif [ "$e" = txt ]; then : > "$f"; else install -m 644 "$M/$1.$e" "$f"; fi || { echo "ERRO Não deu para criar o arquivo aqui."; exit 1; }
+echo "PRONTO $f"

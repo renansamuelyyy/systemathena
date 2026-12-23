@@ -150,7 +150,7 @@ private:
                       iFs = QStringLiteral("org.freedesktop.UDisks2.Filesystem");
         QMap<QString, QStringList> partes;
         QMap<QString, QString> rotulo, ponto;
-        QSet<QString> montadas;
+        QSet<QString> montadas, daAthena;   // daAthena: o pendrive de onde o sistema está rodando não aparece para ejetar
         for (auto it = objs.cbegin(); it != objs.cend(); ++it) {
             const UdProps &p = it.value();
             if (!p.contains(iBlock) || !p.contains(iFs)) continue;
@@ -166,6 +166,7 @@ private:
             mp.value<QDBusArgument>() >> pontos;
             if (!pontos.isEmpty()) {
                 montadas.insert(obj);
+                for (const QByteArray &m : std::as_const(pontos)) if (m.startsWith("/run/live/")) daAthena.insert(drive);
                 if (ponto.value(drive).isEmpty()) ponto[drive] = QString::fromLocal8Bit(pontos.first()).remove(QChar(0));
             }
         }
@@ -173,7 +174,7 @@ private:
         m_podeDesligar.clear();
         for (auto it = partes.cbegin(); it != partes.cend(); ++it) {
             const QVariantMap d = objs.value(QDBusObjectPath(it.key())).value(iDrive);
-            if (d.isEmpty()) continue;
+            if (d.isEmpty() || daAthena.contains(it.key())) continue;
             const QString bus = d.value(QStringLiteral("ConnectionBus")).toString();
             const bool removivel = d.value(QStringLiteral("Removable")).toBool() || d.value(QStringLiteral("MediaRemovable")).toBool()
                                    || bus == QLatin1String("usb") || bus == QLatin1String("sdio") || bus == QLatin1String("ieee1394");

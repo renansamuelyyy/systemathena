@@ -8,3 +8,119 @@ Icon=athena-configuracoes
 Categories=Settings;System;
 Keywords=ajustes;preferências;tema;papel de parede;tela;som;doca;ícones;
 StartupNotify=true
+Actions=wifi;rede;bluetooth;telas;som;energia;multitarefa;aparencia;papel;doca;apps;notificacoes;busca;contas;compartilhamento;bemestar;mouse;teclado;cores;impressoras;acessibilidade;privacidade;sistema;
+
+[Desktop Action wifi]
+Name=Wi-Fi
+Exec=athena-configuracoes --pagina wifi
+Icon=athena-configuracoes
+
+[Desktop Action rede]
+Name=Rede
+Exec=athena-configuracoes --pagina rede
+Icon=athena-configuracoes
+
+[Desktop Action bluetooth]
+Name=Bluetooth
+Exec=athena-configuracoes --pagina bluetooth
+Icon=athena-configuracoes
+
+[Desktop Action telas]
+Name=Telas
+Exec=athena-configuracoes --pagina telas
+Icon=athena-configuracoes
+
+[Desktop Action som]
+Name=Som
+Exec=athena-configuracoes --pagina som
+Icon=athena-configuracoes
+
+[Desktop Action energia]
+Name=Energia
+Exec=athena-configuracoes --pagina energia
+Icon=athena-configuracoes
+
+[Desktop Action multitarefa]
+Name=Multitarefa
+Exec=athena-configuracoes --pagina multitarefa
+Icon=athena-configuracoes
+
+[Desktop Action aparencia]
+Name=Aparência
+Exec=athena-configuracoes --pagina aparencia
+Icon=athena-configuracoes
+
+[Desktop Action papel]
+Name=Papel de parede
+Exec=athena-configuracoes --pagina papel
+Icon=athena-configuracoes
+
+[Desktop Action doca]
+Name=Doca e área de trabalho
+Exec=athena-configuracoes --pagina doca
+Icon=athena-configuracoes
+
+[Desktop Action apps]
+Name=Apps
+Exec=athena-configuracoes --pagina apps
+Icon=athena-configuracoes
+
+[Desktop Action notificacoes]
+Name=Notificações
+Exec=athena-configuracoes --pagina notificacoes
+Icon=athena-configuracoes
+
+[Desktop Action busca]
+Name=Busca
+Exec=athena-configuracoes --pagina busca
+Icon=athena-configuracoes
+
+[Desktop Action contas]
+Name=Contas online
+Exec=athena-configuracoes --pagina contas
+Icon=athena-configuracoes
+
+[Desktop Action compartilhamento]
+Name=Compartilhamento
+Exec=athena-configuracoes --pagina compartilhamento
+Icon=athena-configuracoes
+
+[Desktop Action bemestar]
+Name=Bem-estar
+Exec=athena-configuracoes --pagina bemestar
+Icon=athena-configuracoes
+
+[Desktop Action mouse]
+Name=Mouse e touchpad
+Exec=athena-configuracoes --pagina mouse
+Icon=athena-configuracoes
+
+[Desktop Action teclado]
+Name=Teclado
+Exec=athena-configuracoes --pagina teclado
+Icon=athena-configuracoes
+
+[Desktop Action cores]
+Name=Cores
+Exec=athena-configuracoes --pagina cores
+Icon=athena-configuracoes
+
+[Desktop Action impressoras]
+Name=Impressoras
+Exec=athena-configuracoes --pagina impressoras
+Icon=athena-configuracoes
+
+[Desktop Action acessibilidade]
+Name=Acessibilidade
+Exec=athena-configuracoes --pagina acessibilidade
+Icon=athena-configuracoes
+
+[Desktop Action privacidade]
+Name=Privacidade e segurança
+Exec=athena-configuracoes --pagina privacidade
+Icon=athena-configuracoes
+
+[Desktop Action sistema]
+Name=Sistema
+Exec=athena-configuracoes --pagina sistema
+Icon=athena-configuracoes

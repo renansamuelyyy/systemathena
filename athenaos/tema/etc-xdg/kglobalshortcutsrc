@@ -8,7 +8,13 @@ _launch=Print\tMeta+Shift+S
 _launch=WebCam
 
 [services][athena-configuracoes.desktop]
-_launch=Launch (1)
+_launch=Meta+I\tLaunch (1)
+
+[services][athena-arquivos.desktop]
+_launch=Meta+E\tMy Computer
+
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc\tMeta+Esc
 
 [services][org.kde.spectacle.desktop]
 _launch=none
@@ -38,3 +44,6 @@ show-on-mouse-pos=none,Meta+V,Mostrar os itens da área de transferência na pos
 
 [services][athena-gravar-tela.desktop]
 _launch=Meta+Shift+R
+
+[kwin]
+Overview=Meta+W\tMeta+Tab,Meta+W,Alternar para visão geral

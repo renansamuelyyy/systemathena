@@ -202,6 +202,9 @@ PlasmoidItem {
             reforma()
             visible = true
         }
+        // a doca é uma janela para o KWin: se algo mandar fechar "todas as janelas", ela volta sozinha
+        onVisibleChanged: if (!visible) voltar.restart()
+        Timer { id: voltar; interval: 400; onTriggered: if (!janela.visible) { Plasmoid.preparar(janela, caixa.height + folga); janela.visible = true; janela.reforma() } }
 
         // sombra do desenho (0 0 0 1px rgba(0,0,0,.10), 0 8px 30px rgba(0,0,0,.12)), só por fora da caixa
         Item {

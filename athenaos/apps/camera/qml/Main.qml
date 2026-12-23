@@ -7,8 +7,9 @@ import QtMultimedia
 // de tirar (branco; gravando vira um quadrado vermelho), Foto | Vídeo, a contagem (desligada, 3 s, 10 s) e espelhar.
 Window {
     id: jan
-    width: 1040
-    height: 672
+    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    width: Math.min(1040, Math.max(minimumWidth, (Screen.width || 4000) - 40))
+    height: Math.min(672, Math.max(minimumHeight, (Screen.height || 4000) - 64))
     minimumWidth: 640
     minimumHeight: 440
     visible: true
@@ -116,7 +117,10 @@ Window {
             anchors { left: parent.left; right: parent.right; top: parent.top }
             height: 52
             gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(0, 0, 0, .45) } GradientStop { position: 1; color: "transparent" } }
-            MouseArea { anchors.fill: parent; onPressed: Janela.mover(jan); onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized() }
+            MouseArea { anchors.fill: parent; property real px: 0; property real py: 0; property bool indo: false
+                onPressed: (e) => { px = e.x; py = e.y; indo = false }
+                onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(jan) } }
+                onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized() }
             Rectangle {
                 visible: jan.temCamera
                 x: 18; anchors.verticalCenter: parent.verticalCenter

@@ -4,6 +4,7 @@
 // segundo plano). Nada vai para o disco, só os fixados (o senhor fixa com a estrela). Senha copiada de um
 // gerenciador (marcada pelo app) aparece escondida e some em 30 segundos, como em Privacidade.
 // O Meta+V (athena-copiados) pede a lista e manda colar pelo D-Bus: org.athena.Doca /org/athena/Copiados.
+#include "ultima_copia.h"
 #include <KSystemClipboard>
 #include <QBuffer>
 #include <QClipboard>
@@ -113,8 +114,11 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Limpar()
     {
         for (int n = m_itens.size() - 1; n >= 0; --n) if (!m_itens[n].fixo) m_itens.removeAt(n);
+        UltimaCopia::esquecer();
         if (m_area) m_area->clear(QClipboard::Clipboard);
     }
+    // o Arquivos avisa antes de esvaziar (o que foi recortado só cola uma vez)
+    Q_SCRIPTABLE void Esquecer() { UltimaCopia::esquecer(); }
 
 private:
     int indice(qint64 id) const
@@ -126,7 +130,16 @@ private:
     {
         if (modo != QClipboard::Clipboard || !m_area) return;
         const QMimeData *d = m_area->mimeData(QClipboard::Clipboard);
-        if (!d || d->formats().isEmpty()) return;
+        if (!d || d->formats().isEmpty()) {   // o app de onde veio a cópia fechou: a cópia continua valendo
+            if (UltimaCopia::tem()) QTimer::singleShot(UltimaCopia::recorte() ? 1500 : 0, this, [this] {
+                const QMimeData *agora = m_area->mimeData(QClipboard::Clipboard);
+                if (agora && !agora->formats().isEmpty()) return;
+                if (QMimeData *v = UltimaCopia::devolver()) { m_devolvendo = true; m_area->setMimeData(v, QClipboard::Clipboard); }
+            });
+            return;
+        }
+        if (m_devolvendo) { m_devolvendo = false; return; }
+        UltimaCopia::guardar(d);
         Item i;
         i.quando = QDateTime::currentMSecsSinceEpoch();
         if (d->data(QStringLiteral("x-kde-passwordManagerHint")) == "secret") {
@@ -248,4 +261,5 @@ private:
     QTimer m_relogio;
     QByteArray m_proprio;
     qint64 m_proximo = 0;
+    bool m_devolvendo = false;
 };

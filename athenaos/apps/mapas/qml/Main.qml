@@ -6,8 +6,9 @@ Moldura {
     id: jan
     title: "Mapas"
     comLateral: false
-    width: 1060
-    height: 700
+    // em tela pequena (ou com escala alta) a janela nasce menor, para não abrir com o topo atrás da barra
+    width: Math.min(1060, Math.max(minimumWidth, (Screen.width || 4000) - 40))
+    height: Math.min(700, Math.max(minimumHeight, (Screen.height || 4000) - 64))
 
     WebEngineProfile {
         id: perfil

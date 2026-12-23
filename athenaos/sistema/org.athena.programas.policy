@@ -2,8 +2,8 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <action id="org.athena.programas.deb">
-    <description>Instalar um programa baixado</description>
-    <message>Digite sua senha para instalar o programa baixado</message>
+    <description>Instalar ou desinstalar um programa baixado</description>
+    <message>Digite sua senha para mudar os programas instalados</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

@@ -62,3 +62,8 @@ usbmuxd libimobiledevice-utils ifuse libmtp-runtime
 network-manager-openvpn network-manager-openconnect network-manager-l2tp wireguard-tools
 fwupd openjdk-21-jre
 pipewire-bin
+# símbolos, letras enfeitadas, matemática e outros alfabetos (sem elas aparecem retângulos no lugar); medidas do Word
+# (Carlito = Calibri, Caladea = Cambria, Liberation = Arial, Times e Courier) e Comic Neue
+fonts-noto-core fonts-noto-cjk fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-comic-neue
+# o básico no Terminal
+curl wget git nano unzip zip htop iputils-ping bash-completion rsync

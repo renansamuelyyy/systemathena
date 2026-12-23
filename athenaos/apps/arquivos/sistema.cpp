@@ -4,6 +4,7 @@
 
 #include <KApplicationTrader>
 #include <KConfigGroup>
+#include <KDesktopFile>
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/AskUserActionInterface>
 #include <KIO/CopyJob>
@@ -29,6 +30,8 @@
 #include <Solid/StorageVolume>
 
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -146,7 +149,7 @@ void Sistema::lerDispositivos()
         if (!drive || !(drive->isRemovable() || drive->isHotpluggable())) continue;
         if (const auto *v = d.as<Solid::StorageVolume>(); v && (v->isIgnored() || v->usage() != Solid::StorageVolume::FileSystem)) continue;
         auto *acesso = d.as<Solid::StorageAccess>();
-        if (!acesso) continue;
+        if (!acesso || acesso->filePath().startsWith(QLatin1String("/run/live/"))) continue;   // o pendrive da própria Athena
         // avisa quando monta/desmonta (uma conexão por aparelho)
         connect(acesso, &Solid::StorageAccess::accessibilityChanged, this, &Sistema::lerDispositivos, Qt::UniqueConnection);
         QString nome = d.description();
@@ -200,9 +203,28 @@ void Sistema::ejetar(const QString &udi)
 
 // ───────────────────────── abrir
 
+static QString ajudante(const QString &nome);
+static QVariantMap linhasParaMapa(const QByteArray &b);
+
 void Sistema::abrir(const QList<QUrl> &urls)
 {
     for (const QUrl &u : urls) {
+        // atalho de um programa extraído (ex.: o Tor): entra no menu de apps e abre por lá, como qualquer app
+        if (u.isLocalFile() && u.path().endsWith(QLatin1String(".desktop")) && podeVirarApp(u) && KDesktopFile(u.toLocalFile()).hasApplicationType()) {
+            auto *p = new QProcess(this);
+            connect(p, &QProcess::finished, this, [this, p] {
+                const QVariantMap m = linhasParaMapa(p->readAllStandardOutput());
+                const QString id = m.value(QStringLiteral("pronto")).toString();
+                if (id.isEmpty()) Q_EMIT erro(m.value(QStringLiteral("erro"), QStringLiteral("Este atalho não abre nenhum programa.")).toString());
+                else {
+                    abrirCom({}, id);
+                    Q_EMIT recado(QStringLiteral("%1 está no menu de apps. Para deixar na doca, arraste até ela.").arg(m.value(QStringLiteral("nome")).toString()));
+                }
+                p->deleteLater();
+            });
+            p->start(ajudante(QStringLiteral("athena-programas")), {QStringLiteral("registrar"), u.toLocalFile()});
+            continue;
+        }
         auto *job = new KIO::OpenUrlJob(u);
         job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
         job->setRunExecutables(false);    // programa baixado não roda com dois cliques: abre como arquivo
@@ -266,7 +288,11 @@ void Sistema::colar(const QUrl &destino)
     if (urls.isEmpty()) return;
     KIO::CopyJob *job = recortado ? KIO::move(urls, destino) : KIO::copy(urls, destino);
     KIO::FileUndoManager::self()->recordCopyJob(preparado(job));
-    if (recortado) QGuiApplication::clipboard()->clear();    // recortado só cola uma vez
+    if (recortado) {                                         // recortado só cola uma vez
+        QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.athena.Doca"), QStringLiteral("/org/athena/Copiados"),
+                                                                          QStringLiteral("org.athena.Copiados"), QStringLiteral("Esquecer")), QDBus::Block, 500);
+        QGuiApplication::clipboard()->clear();
+    }
 }
 
 void Sistema::soltar(const QList<QUrl> &urls, const QUrl &destino, bool copiar)
@@ -414,6 +440,18 @@ void Sistema::novaPasta(const QUrl &dentro)
     connect(job, &KJob::result, this, [this, u](KJob *j) { if (!j->error()) Q_EMIT criado(u); });
 }
 
+void Sistema::novoDocumento(const QUrl &dentro, const QString &tipo)
+{
+    auto *p = new QProcess(this);
+    connect(p, &QProcess::finished, this, [this, p] {
+        const QString l = QString::fromUtf8(p->readAllStandardOutput()).trimmed();
+        if (l.startsWith(QLatin1String("PRONTO "))) Q_EMIT criado(QUrl::fromLocalFile(l.mid(7)));
+        else Q_EMIT erro(l.startsWith(QLatin1String("ERRO ")) ? l.mid(5) : QStringLiteral("Não deu para criar o arquivo aqui."));
+        p->deleteLater();
+    });
+    p->start(ajudante(QStringLiteral("athena-novo")), {tipo, dentro.toLocalFile()});
+}
+
 bool Sistema::renomear(const QUrl &url, const QString &novoNome)
 {
     const QString n = novoNome.trimmed();
@@ -446,7 +484,8 @@ void Sistema::duplicar(const QList<QUrl> &urls)
     }
 }
 
-void Sistema::desfazer() { KIO::FileUndoManager::self()->undo(); }
+// sem nada para desfazer, o undo() do KIO lê uma lista vazia e derruba o programa
+void Sistema::desfazer() { if (podeDesfazer()) KIO::FileUndoManager::self()->undo(); }
 bool Sistema::podeDesfazer() const { return KIO::FileUndoManager::self()->isUndoAvailable(); }
 QString Sistema::textoDesfazer() const { return KIO::FileUndoManager::self()->undoText(); }
 
@@ -573,8 +612,18 @@ void Sistema::analisar(const QUrl &url)
 void Sistema::infoPrograma(const QUrl &url)
 {
     auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, this, [this, p, url] {
-        QVariantMap m = linhasParaMapa(p->readAllStandardOutput());
+    auto saida = std::make_shared<QByteArray>();
+    connect(p, &QProcess::readyReadStandardOutput, this, [this, p, url, saida] {   // nome e tipo primeiro; tamanho e ícone depois
+        saida->append(p->readAllStandardOutput());
+        QVariantMap m = linhasParaMapa(*saida);
+        if (!m.contains(QStringLiteral("forma")) || m.contains(QStringLiteral("tamanho"))) return;
+        m.insert(QStringLiteral("arquivo"), url.fileName());
+        m.insert(QStringLiteral("data"), QFileInfo(url.toLocalFile()).lastModified());
+        Q_EMIT programaInfo(url, m);
+    });
+    connect(p, &QProcess::finished, this, [this, p, url, saida] {
+        saida->append(p->readAllStandardOutput());
+        QVariantMap m = linhasParaMapa(*saida);
         // de onde veio: o navegador anota o endereço no próprio arquivo (atributo user.xdg.origin.url)
         QByteArray origem(2048, 0);
         const ssize_t n = getxattr(QFile::encodeName(url.toLocalFile()).constData(), "user.xdg.origin.url", origem.data(), origem.size());

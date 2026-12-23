@@ -34,7 +34,8 @@ if baixar("https://discord.com/api/download?platform=linux&format=deb", "~/deb/d
 diz(sh("systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/pk.txt -p StandardError=file:/tmp/pk.txt sh -c 'echo | sudo -S apt-get install -y -q gnome-chess'; tail -4 /tmp/pk.txt", 300)[1]); novos("Debian pela Loja"); procurar_no_menu("xadrez", "50-debian-no-menu")
 diz(sh("systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/fl.txt -p StandardError=file:/tmp/fl.txt flatpak install -y --noninteractive flathub org.mozilla.firefox; tail -3 /tmp/fl.txt", 500)[1]); novos("Flathub"); espera(5); procurar_no_menu("fire", "51-flathub-no-menu")
 # 6. desinstalar pelo menu de apps (botão direito no primeiro resultado)
-for t, n in (("kee", "60-desinstalar-appimage"), ("disc", "61-desinstalar-deb"), ("xadrez", "62-desinstalar-debian"), ("fire", "63-desinstalar-flathub")):
-    menu_apps(); digitar(t); espera(1.5); clique(510, 348, b="right"); espera(1); foto(n); tecla("esc"); tecla("esc"); tecla("esc"); espera(1)
+for t, n, x, itens in (("kee", "60-appimage", 510, 5), ("disc", "61-deb", 655, 4), ("xadrez", "62-debian", 510, 4), ("fire", "63-flathub", 510, 4)):
+    menu_apps(); digitar(t); espera(1.5); clique(x, 348, b="right"); espera(1); foto(n + "-a-menu"); clique(x + 50, 348 + 6 + 30 * (itens - 1) + 15); espera(1); foto(n + "-b-confirmar"); clique(x + 50, 348 + 6 + 30 + 15); espera(25); foto(n + "-c-depois"); tecla("esc"); tecla("esc"); tecla("esc"); espera(1); novos("desinstalar " + n)
+    menu_apps(); digitar(t); espera(1.5); foto(n + "-d-sumiu"); tecla("esc"); tecla("esc"); espera(1)
 menu_apps(); foto("70-menu-inteiro"); tecla("right"); espera(1); foto("71-segunda-pagina"); tecla("esc")
 diz(sh("df -m / | tail -1; free -m | tail -2")[1])

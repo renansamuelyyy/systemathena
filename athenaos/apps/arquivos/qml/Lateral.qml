@@ -49,7 +49,9 @@ Rectangle {
     MouseArea {
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: 52
-        onPressed: Sistema.moverJanela(Window.window)
+        onPressed: (e) => { px = e.x; py = e.y; indo = false }
+        onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Sistema.moverJanela(Window.window) } }
+        property real px: 0; property real py: 0; property bool indo: false
         onDoubleClicked: { const w = Window.window; w.visibility === Window.Maximized ? w.showNormal() : w.showMaximized() }
     }
 

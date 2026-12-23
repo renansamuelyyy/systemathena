@@ -12,17 +12,65 @@ Item {
     property var itens: []
     property var subItens: []
     property real subY: 0
+    // teclado: setas andam, Enter escolhe, → entra no submenu, ← volta, Esc fecha
+    property int foco: -1
+    property int focoSub: -1
+    property Item antes: null
 
     function abrir(x, y, lista) {
         itens = lista
         subItens = []
+        foco = -1; focoSub = -1
+        if (!visible) antes = Window.activeFocusItem
         visible = true
+        forceActiveFocus()
         Qt.callLater(() => {
             caixa.x = Math.max(8, Math.min(x + 2, m.width - caixa.width - 8))
             caixa.y = Math.max(8, Math.min(y + 2, m.height - caixa.height - 8))
         })
     }
-    function fechar() { visible = false; subItens = [] }
+    function fechar() {
+        if (!visible) return
+        visible = false; subItens = []; foco = -1; focoSub = -1
+        if (antes) antes.forceActiveFocus()
+        antes = null
+    }
+    function andar(lista, de, passo) {
+        for (let n = 1; n <= lista.length; ++n) {
+            const i = (de < 0 ? (passo > 0 ? n - 1 : lista.length - n) : (de + passo * n + lista.length * 2) % lista.length)
+            if (!lista[i].separador && !lista[i].apagado) return i
+        }
+        return -1
+    }
+    function escolher(it) {
+        if (!it || it.apagado || it.separador || it.sub) return
+        const a = it.acao
+        fechar()
+        if (a) a()
+    }
+    function entrarNoSub() {
+        const it = itens[foco]
+        if (!it || !it.sub || it.apagado) return
+        subY = caixa.y + caixa.alturaDe(foco)
+        subItens = it.sub
+        focoSub = andar(it.sub, -1, 1)
+    }
+    Keys.onPressed: (e) => {
+        const noSub = focoSub >= 0 && subItens.length > 0
+        e.accepted = true
+        if (e.key === Qt.Key_Escape) fechar()
+        else if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
+            const p = e.key === Qt.Key_Down ? 1 : -1
+            if (noSub) focoSub = andar(subItens, focoSub, p)
+            else { subItens = []; foco = andar(itens, foco, p) }
+        } else if (e.key === Qt.Key_Right) { if (!noSub) entrarNoSub() }
+        else if (e.key === Qt.Key_Left) { if (noSub) { focoSub = -1; subItens = [] } }
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
+            if (noSub) escolher(subItens[focoSub])
+            else if (foco >= 0 && itens[foco].sub) entrarNoSub()
+            else if (foco >= 0) escolher(itens[foco])
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -37,6 +85,7 @@ Item {
         property bool principal: true
         width: Math.max(principal ? 220 : 190, col.implicitWidth + 12)
         height: Math.round(col.implicitHeight + 12)
+        function alturaDe(i) { let h = 0; for (let n = 0; n < i; ++n) h += lista[n].separador ? 10.5 : 30; return h }
 
         // sombra 0 18px 50px do desenho, no próprio fundo do menu
         Rectangle {
@@ -66,7 +115,7 @@ Item {
                     height: modelData.separador ? 10.5 : 30
                     implicitWidth: modelData.separador ? 0 : texto.implicitWidth + 35 + (modelData.sub ? 34 : 16)
                     readonly property bool apagado: !!modelData.apagado
-                    readonly property bool aceso: !modelData.separador && !apagado && (ma.containsMouse || (!!modelData.sub && m.subItens === modelData.sub))
+                    readonly property bool aceso: !modelData.separador && !apagado && (ma.containsMouse || (cx.principal ? m.foco : m.focoSub) === index || (!!modelData.sub && m.subItens === modelData.sub))
                     readonly property color cor: aceso ? "#FFFFFF" : Tema.tx
 
                     Rectangle {
@@ -118,19 +167,16 @@ Item {
                         anchors.fill: parent
                         enabled: !it.modelData.separador
                         hoverEnabled: true
-                        onContainsMouseChanged: if (containsMouse && cx.principal) {
+                        onContainsMouseChanged: if (containsMouse && !cx.principal) m.focoSub = -1
+                                                else if (containsMouse) {
+                            m.foco = -1; m.focoSub = -1
                             if (it.modelData.sub && !it.apagado) {
                                 const p = it.mapToItem(m, 0, 0)
                                 m.subY = p.y - 6
                                 m.subItens = it.modelData.sub
                             } else m.subItens = []
                         }
-                        onClicked: {
-                            if (it.apagado || it.modelData.sub) return
-                            const a = it.modelData.acao
-                            m.fechar()
-                            if (a) a()
-                        }
+                        onClicked: m.escolher(it.modelData)
                     }
                 }
             }
@@ -151,5 +197,4 @@ Item {
         target: Tema
         function onPedirMenu(janela, x, y, lista) { if (janela === m.Window.window) m.abrir(x, y, lista) }
     }
-    Keys.onEscapePressed: fechar()
 }

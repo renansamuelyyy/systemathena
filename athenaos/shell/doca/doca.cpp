@@ -343,6 +343,39 @@ public:
         f.desktopGroup().writeEntry("X-Athena-Aberto", true);
         f.sync();
     }
+    // dá para desinstalar? Tudo o que a pessoa instalou (Loja, .deb, ~/Programas); o que veio com a Athena, não
+    Q_INVOKABLE bool podeDesinstalar(const QString &id) const
+    {
+        const QString d = arquivoDoApp(id);
+        if (d.isEmpty() || registrado(id)) return false;
+        if (!pastaDoPrograma(id).isEmpty() || d.contains(QLatin1String("/flatpak/"))) return true;
+        static const QSet<QString> daAthena = [] {
+            QSet<QString> s; QFile f(QStringLiteral("/usr/share/athena/apps-da-athena.txt"));
+            if (f.open(QIODevice::ReadOnly)) for (const QByteArray &l : f.readAll().split('\n')) if (!l.trimmed().isEmpty()) s.insert(QString::fromUtf8(l.trimmed()));
+            return s;
+        }();
+        return d.startsWith(QLatin1String("/usr/share/applications/")) && !daAthena.isEmpty() && !daAthena.contains(QFileInfo(d).fileName());
+    }
+    Q_INVOKABLE void desinstalarApp(const QString &id)
+    {
+        if (podeDesinstalar(id)) QProcess::startDetached(QStringLiteral("athena-programas"), {QStringLiteral("remover"), arquivoDoApp(id)});
+    }
+    // atalho que o próprio programa criou para si (alguns AppImage), quando ele já está no menu: não aparece duas vezes
+    Q_INVOKABLE bool repetido(const QString &id) const
+    {
+        const QString minhas = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/applications/");
+        if (id.startsWith(QLatin1String("athena-programa-"))) return false;
+        const QString d = arquivoDoApp(id);
+        if (!d.startsWith(minhas)) return false;
+        const QString prog = QDir::homePath() + QStringLiteral("/Programas/");
+        const QString ex = KDesktopFile(d).desktopGroup().readEntry("Exec");
+        const int i = ex.indexOf(prog);
+        if (i < 0) return false;
+        const QString pasta = prog + ex.mid(i + prog.size()).section(QLatin1Char('/'), 0, 0);
+        for (const QString &f : QDir(minhas).entryList({QStringLiteral("athena-programa-*.desktop")}, QDir::Files))
+            if (KDesktopFile(minhas + f).desktopGroup().readEntry("X-Athena-Programa") == pasta) return true;
+        return false;
+    }
     Q_INVOKABLE void desinstalarPrograma(const QString &id)
     {
         if (!pastaDoPrograma(id).isEmpty()) QProcess::startDetached(QStringLiteral("athena-programas"), {QStringLiteral("desinstalar"), id});

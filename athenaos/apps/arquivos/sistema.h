@@ -47,6 +47,7 @@ public:
     Q_INVOKABLE void esvaziarLixeira();
     Q_INVOKABLE void restaurar(const QList<QUrl> &urls);
     Q_INVOKABLE void novaPasta(const QUrl &dentro);
+    Q_INVOKABLE void novoDocumento(const QUrl &dentro, const QString &tipo);   // texto | documento | planilha | apresentacao
     Q_INVOKABLE bool renomear(const QUrl &url, const QString &novoNome);
     Q_INVOKABLE void duplicar(const QList<QUrl> &urls);
     Q_INVOKABLE void desfazer();

@@ -28,7 +28,8 @@ Item {
     // cor de destaque escolhida nas Configurações (athenarc); a paleta da área de trabalho vem atenuada (janela inativa)
     property color acento: "#3478F6"
     readonly property string lerDestaque: "kreadconfig6 --file athenarc --group Aparencia --key Destaque --default '#3478f6'"
-    property bool subAberto: false
+    readonly property int doca: 100  // a doca fica por cima da área de trabalho: o menu não vai para trás dela
+    property string qualSub: ""      // submenu aberto: "novo" | "ordem"
 
     // 0 = sem ordem; KDirModel: 0 nome, 1 tamanho, 2 data, 6 tipo
     readonly property int ordem: Plasmoid.configuration.sortMode
@@ -40,6 +41,9 @@ Item {
             if (fonte === m.lerDestaque) {
                 var c = String(dados["stdout"] || "").trim()
                 if (/^#[0-9a-fA-F]{6}$/.test(c)) m.acento = c
+            } else {
+                var r = /^PRONTO (.+)$/m.exec(String(dados["stdout"] || ""))
+                if (r) { chegando.nome = r[1].split("/").pop(); chegando.vezes = 0; chegando.start() }
             }
             disconnectSource(fonte)
         }
@@ -50,13 +54,54 @@ Item {
     function abrir(x, y) {
         executar(lerDestaque)
         if (modelo) modelo.updateActions()
-        subAberto = false
+        qualSub = ""
         caixa.x = Math.max(8, Math.min(x + 8, width - caixa.width - 8))
-        caixa.y = Math.max(8, Math.min(y + 5, height - caixa.height - 8))
+        caixa.y = Math.max(8, Math.min(y + 5, height - caixa.height - m.doca))
+        caixa.pedidoX = x; caixa.pedidoY = y
         visivel = true
         forceActiveFocus()
     }
-    function fechar() { visivel = false; subAberto = false }
+    function fechar() { visivel = false; qualSub = ""; focado = null }
+
+    // pasta ou documento novo: assim que o ícone aparece, vai para onde a pessoa clicou e o nome fica pronto para escrever
+    property real criadoX: 0
+    property real criadoY: 0
+    function criar(tipo) { criadoX = caixa.pedidoX; criadoY = caixa.pedidoY; executar("athena-novo " + tipo + " \"$(xdg-user-dir DESKTOP)\"") }
+    Timer {
+        id: chegando
+        property string nome: ""
+        property int vezes: 0
+        interval: 80; repeat: true
+        function onde() {
+            var g = m.vista ? m.vista.view : null
+            for (var i = 0; g && i < g.count; ++i) { var it = g.itemAtIndex(i); if (it && !it.blank && it.name === nome) return i }
+            return -1
+        }
+        onTriggered: {
+            if (++vezes > 60) { stop(); return }
+            var i = onde(), g = m.vista ? m.vista.view : null
+            if (i < 0) return
+            stop()
+            if (Plasmoid.configuration.sortMode === -1 && g.flow === GridView.FlowTopToBottom && g.effectiveLayoutDirection === Qt.RightToLeft) {
+                var p = m.mapToItem(g, m.criadoX, m.criadoY), porColuna = Math.floor(g.height / g.cellHeight)
+                var para = Math.floor((g.width - p.x) / g.cellWidth) * porColuna + Math.min(porColuna - 1, Math.floor(p.y / g.cellHeight))
+                var la = para >= 0 ? g.itemAtIndex(para) : null
+                if (para >= 0 && para !== i && (!la || la.blank)) m.posicionador.move([i, para])
+            }
+            nomear.start()
+        }
+    }
+    Timer {
+        id: nomear
+        interval: 60
+        onTriggered: {
+            var i = chegando.onde()
+            if (i < 0) return
+            m.vista.view.currentIndex = i
+            m.modelo.clearSelection(); m.modelo.setSelected(m.posicionador.map(i)); m.modelo.updateActions()
+            m.vista.rename()
+        }
+    }
 
     // soltar arquivos na área de trabalho (ou numa pasta dela): faz direto, sem perguntar "mover, copiar ou vincular?".
     // Do mesmo disco, move; de outro disco, copia; app do menu de apps vira um atalho. Com Ctrl ou Shift vale a tecla.
@@ -116,7 +161,24 @@ Item {
             m.abrir(mouse.x, mouse.y)
         }
     }
-    Keys.onEscapePressed: fechar()
+    // teclado: setas andam, → entra no submenu, ← volta, Enter escolhe, Esc fecha
+    property Item focado: null
+    function itensDe(c) { var l = []; for (var i = 0; i < c.children.length; ++i) { var k = c.children[i]; if (k.texto !== undefined && k.visible && !k.apagado) l.push(k) } return l }
+    Keys.onPressed: (e) => {
+        if (!visivel) return
+        e.accepted = true
+        var noSub = qualSub !== "" && focado && focado.parent === subCol
+        if (e.key === Qt.Key_Escape) fechar()
+        else if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
+            var l = itensDe(noSub ? subCol : col), i = l.indexOf(focado), p = e.key === Qt.Key_Down ? 1 : -1
+            focado = l[i < 0 ? (p > 0 ? 0 : l.length - 1) : (i + p + l.length) % l.length]
+            if (!noSub) qualSub = ""
+        } else if (e.key === Qt.Key_Left && noSub) { var volta = qualSub === "novo" ? itemNovo : itemOrdem; qualSub = ""; focado = volta }
+        else if (focado && (e.key === Qt.Key_Right && focado.seta || e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space)) {
+            var abre = focado.seta; focado.acionado()
+            if (abre) Qt.callLater(() => { focado = itensDe(subCol)[0] || null })
+        }
+    }
 
     // clique fora fecha
     MouseArea { anchors.fill: parent; visible: m.visivel; acceptedButtons: Qt.AllButtons; onPressed: m.fechar() }
@@ -173,7 +235,7 @@ Item {
         signal passou()
         width: parent ? parent.width : 0
         height: 30
-        readonly property bool realce: aceso || (ma.containsMouse && !apagado)
+        readonly property bool realce: aceso || m.focado === it || (ma.containsMouse && !apagado)
         readonly property color cor: realce ? "#FFFFFF" : m.tx
         Rectangle {
             id: corpo
@@ -212,7 +274,7 @@ Item {
             id: ma
             anchors.fill: corpo
             hoverEnabled: true
-            onContainsMouseChanged: if (containsMouse) it.passou()
+            onContainsMouseChanged: if (containsMouse) { m.focado = null; it.passou() }
             onClicked: if (!it.apagado) it.acionado()
         }
     }
@@ -225,6 +287,8 @@ Item {
     // ── menu principal
     Item {
         id: caixa
+        property real pedidoX: 0
+        property real pedidoY: 0
         visible: m.visivel
         width: 268
         height: Math.round(col.implicitHeight + 12)
@@ -234,44 +298,46 @@ Item {
             id: col
             x: 6; y: 6
             width: parent.width - 12
-            Item30 { texto: "Nova pasta"; icone: "pasta"; onPassou: m.subAberto = false
-                     onAcionado: { m.fechar(); if (m.modelo) m.modelo.createFolder() } }
+            Item30 { texto: "Nova pasta"; icone: "pasta"; onPassou: m.qualSub = ""
+                     onAcionado: { m.fechar(); m.criar("pasta") } }
+            Item30 { id: itemNovo; texto: "Novo documento"; icone: "documento"; seta: true; aceso: m.qualSub === "novo"
+                     onPassou: m.qualSub = "novo"; onAcionado: m.qualSub = "novo" }
             Divisoria {}
-            Item30 { texto: "Colar"; icone: "colar"; onPassou: m.subAberto = false
+            Item30 { texto: "Colar"; icone: "colar"; onPassou: m.qualSub = ""
                      apagado: !(m.modelo && m.modelo.action("paste") && m.modelo.action("paste").enabled)
                      onAcionado: { m.fechar(); m.modelo.paste() } }
             Divisoria {}
-            Item30 { texto: "Selecionar tudo"; icone: "todos"; onPassou: m.subAberto = false
+            Item30 { texto: "Selecionar tudo"; icone: "todos"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); if (m.posicionador && m.contagem > 0) m.posicionador.setRangeSelected(0, m.contagem - 1) } }
             Divisoria {}
-            Item30 { texto: "Organizar ícones"; icone: "organizar"; onPassou: m.subAberto = false
+            Item30 { texto: "Organizar ícones"; icone: "organizar"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); if (m.posicionador) m.posicionador.reset() } }
-            Item30 { id: itemOrdem; texto: "Organizar por"; icone: "ordenar"; seta: true; aceso: m.subAberto
-                     onPassou: m.subAberto = true; onAcionado: m.subAberto = true }
+            Item30 { id: itemOrdem; texto: "Organizar por"; icone: "ordenar"; seta: true; aceso: m.qualSub === "ordem"
+                     onPassou: m.qualSub = "ordem"; onAcionado: m.qualSub = "ordem" }
             Divisoria {}
-            Item30 { texto: "Mostrar no Arquivos"; icone: "abrir"; onPassou: m.subAberto = false
+            Item30 { texto: "Mostrar no Arquivos"; icone: "abrir"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); Qt.openUrlExternally("desktop:/") } }
-            Item30 { texto: "Abrir no Terminal"; icone: "terminal"; onPassou: m.subAberto = false
+            Item30 { texto: "Abrir no Terminal"; icone: "terminal"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("konsole --workdir \"$(xdg-user-dir DESKTOP)\"") } }
             Divisoria {}
-            Item30 { texto: "Mudar papel de parede…"; icone: "imagem"; onPassou: m.subAberto = false
+            Item30 { texto: "Mudar papel de parede…"; icone: "imagem"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina papel") } }
             Divisoria {}
-            Item30 { texto: "Ícones da área de trabalho…"; icone: "doca"; onPassou: m.subAberto = false
+            Item30 { texto: "Ícones da área de trabalho…"; icone: "doca"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina doca") } }
-            Item30 { texto: "Configurações de tela…"; icone: "mesa"; onPassou: m.subAberto = false
+            Item30 { texto: "Configurações de tela…"; icone: "mesa"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina telas") } }
         }
     }
 
-    // ── submenu "Organizar por" (272 px à direita e 163 px abaixo do topo do menu, como no desenho)
+    // ── submenu "Organizar por" (272 px à direita, na altura do item que abre)
     Item {
         id: sub
-        visible: m.visivel && m.subAberto
-        width: 210
+        visible: m.visivel && m.qualSub !== ""
+        width: m.qualSub === "novo" ? 236 : 210
         height: subCol.implicitHeight + 12
         x: caixa.x + 272 + width > m.width - 8 ? caixa.x - width - 4 : caixa.x + 272
-        y: Math.min(caixa.y + 163, m.height - height - 8)
+        y: Math.min(caixa.y + (m.qualSub === "novo" ? itemNovo.y : itemOrdem.y), m.height - height - m.doca)
         Vidro { anchors.fill: parent }
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Column {
@@ -279,13 +345,18 @@ Item {
             x: 6; y: 6
             width: parent.width - 12
             Repeater {
-                model: [{ t: "Nome", v: 0 }, { t: "Data de modificação", v: 2 }, { t: "Tamanho", v: 1 }, { t: "Tipo", v: 6 }]
+                model: m.qualSub === "novo" ? [{ t: "Texto", c: "texto" }, { t: "Documento (Word)", c: "documento" }, { t: "Planilha (Excel)", c: "planilha" }, { t: "Apresentação (PowerPoint)", c: "apresentacao" }]
+                     : [{ t: "Nome", v: 0 }, { t: "Data de modificação", v: 2 }, { t: "Tamanho", v: 1 }, { t: "Tipo", v: 6 }]
                 delegate: Item30 {
                     required property var modelData
                     texto: modelData.t
-                    icone: m.ordem === modelData.v ? "check" : ""
-                    negrito: m.ordem === modelData.v
-                    onAcionado: { m.fechar(); Plasmoid.configuration.sortMode = modelData.v }
+                    icone: modelData.c ? "" : m.ordem === modelData.v ? "check" : ""
+                    negrito: !modelData.c && m.ordem === modelData.v
+                    onAcionado: {
+                        m.fechar()
+                        if (modelData.c) m.criar(modelData.c)
+                        else Plasmoid.configuration.sortMode = modelData.v
+                    }
                 }
             }
         }
