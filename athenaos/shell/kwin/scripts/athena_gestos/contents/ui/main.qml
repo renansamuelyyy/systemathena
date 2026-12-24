@@ -1,6 +1,6 @@
 // Gestos da Athena no touchpad (os de quatro dedos do KWin continuam valendo):
-//   três dedos para cima   → todas as janelas (Visão geral)
-//   três dedos para baixo  → mostrar a área de trabalho (de novo: volta as janelas)
+//   três dedos para cima   → todas as janelas (fica no efeito athena_visao: as janelas acompanham os dedos)
+//   três dedos para baixo  → mostrar a área de trabalho (de novo: volta as janelas); com a visão geral aberta, fecha ela
 //   pinça com três dedos   → menu de apps
 //   três dedos para os lados já troca de área de trabalho (do próprio KWin)
 import QtQuick
@@ -22,14 +22,9 @@ Item {
     function kwin(nome) { atalhoKWin.arguments = [nome]; atalhoKWin.call() }
 
     SwipeGestureHandler {
-        direction: SwipeGestureHandler.Direction.Up
-        fingerCount: 3
-        onActivated: raiz.kwin("Overview")
-    }
-    SwipeGestureHandler {
         direction: SwipeGestureHandler.Direction.Down
         fingerCount: 3
-        onActivated: raiz.kwin("Show Desktop")
+        onActivated: raiz.kwin(Workspace.isEffectActive("athena_visao") ? "Overview" : "Show Desktop")
     }
     PinchGestureHandler {
         direction: PinchGestureHandler.Direction.Contracting

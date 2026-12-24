@@ -45,7 +45,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 cmake -S "$AQUI/shell/doca" -B "$SAIDA/doca-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/doca-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/doca-build"
-# barra do topo (widget do Plasma em C++/QML)
+# barra do topo (widget do Plasma em C++/QML; a busca usa o KIO, a lista de apps e os atalhos globais)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkf6kio-dev libkf6service-dev libkf6globalaccel-dev >/dev/null
 cmake -S "$AQUI/shell/barra" -B "$SAIDA/barra-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/barra-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/barra-build"
@@ -85,13 +86,18 @@ mkdir -p "$TEMA_RAIZ/usr/libexec/athena"
 gcc -O2 -Wall -o "$TEMA_RAIZ/usr/libexec/athena/athena-sessao" "$AQUI/sistema/sessao/athena-sessao.c" -lsystemd
 gcc -O2 -Wall -o "$TEMA_RAIZ/usr/libexec/athena/athena-fechar-x11" "$AQUI/sistema/sessao/athena-fechar-x11.c" -lsystemd -lxcb
 strip "$TEMA_RAIZ/usr/libexec/athena/athena-sessao" "$TEMA_RAIZ/usr/libexec/athena/athena-fechar-x11"
+# janela de senha: o agente do polkit (C) que abre o athena-dialogo na hora
+gcc -O2 -Wall -o "$TEMA_RAIZ/usr/libexec/athena/athena-agente" "$AQUI/sistema/agente/athena-agente.c" -lsystemd
+strip "$TEMA_RAIZ/usr/libexec/athena/athena-agente"
+# janelas do sistema (abrir, salvar, abrir com, senha, avisos, desligar): apps/dialogos
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libpolkit-agent-1-dev libkf6solid-dev >/dev/null
 # gravar a tela (Meta+Shift+R): a tela vem do KWin pelo PipeWire (KPipeWire grava a imagem), o som pelo pw-record,
 # e as bibliotecas do FFmpeg juntam tudo num MP4 em Vídeos
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkpipewire-dev libavformat-dev libavcodec-dev libavutil-dev libswscale-dev >/dev/null
 cmake -S "$AQUI/sistema/gravartela" -B "$SAIDA/gravartela-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/gravartela-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/gravartela-build"
-for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos; do
+for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"
@@ -148,7 +154,7 @@ marca motions
 
 marca compilado
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
-mkdir -p "$TEMA_RAIZ/etc/xdg" && cp "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
+mkdir -p "$TEMA_RAIZ/etc/xdg" && cp -r "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
 export TEMA_RAIZ
 
 PACOTES=$(grep -v '^#' "$AQUI/vm/pacotes.txt" | tr -s ' \n' ',' | sed 's/^,//;s/,$//')

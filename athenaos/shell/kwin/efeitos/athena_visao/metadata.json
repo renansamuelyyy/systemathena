@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Category": "Window Management",
+        "Description": "Todas as janelas abertas lado a lado, com as áreas de trabalho no alto",
+        "EnabledByDefault": false,
+        "Id": "athena_visao",
+        "License": "GPL",
+        "Name": "Visão geral da Athena"
+    },
+    "X-KDE-Ordering": 70,
+    "X-Plasma-API": "declarativescript"
+}

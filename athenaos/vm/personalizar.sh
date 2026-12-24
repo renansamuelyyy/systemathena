@@ -254,6 +254,9 @@ fi
 chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
 chroot "$R" systemctl --global disable obex.service >/dev/null 2>&1 || true
 
+# ── janelas do sistema da Athena no lugar das do KDE (busca, senha, desligar, app que não responde) ──
+"$(dirname "$0")/janelas.sh" "$R"
+
 # ── sessão sem X11: o Xwayland (40 MB) só liga quando um app X11 abre ──
 SS="$S/sessao"
 # o gerente de sessão do KDE (ksmserver, 42 MB, programa X11) dá lugar ao athena-sessao (1 MB)

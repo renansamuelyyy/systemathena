@@ -19,6 +19,9 @@ athena_janelasEnabled=true
 scaleEnabled=false
 magiclampEnabled=true
 squashEnabled=false
+# visão geral das janelas (Meta+W, três dedos para cima, canto da tela): a da Athena no lugar da do KDE
+athena_visaoEnabled=true
+overviewEnabled=false
 # gestos de três dedos (para cima, para baixo, pinça)
 athena_gestosEnabled=true
 # áreas de trabalho dinâmicas (Configurações › Multitarefa)

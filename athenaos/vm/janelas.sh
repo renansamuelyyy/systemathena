@@ -1,0 +1,35 @@
+#!/bin/bash
+# Janelas do sistema da Athena no lugar das do KDE ($1 = raiz do sistema). As peças do KDE saem do lugar com dpkg-divert,
+# assim uma atualização do Debian não as traz de volta. CAMADA=1 (SOMENTE TESTE): escreve por cima, sem o dpkg.
+set -euo pipefail
+R=$1; S=$(cd "$(dirname "$0")/../sistema" && pwd); L=/usr/lib/x86_64-linux-gnu/libexec; G=/usr/share/athena/inicio-desligado
+tirar(){ # desvia um arquivo do KDE
+  if [ -n "${CAMADA:-}" ]; then mkdir -p "$R$(dirname "$1")"; [ -e "$R$1" ] || mknod "$R$1" c 0 0; return; fi
+  [ -e "$R$1" ] || { echo "AVISO: $1 não existe (nada a desviar)"; return; }
+  mkdir -p "$R$G"; chroot "$R" dpkg-divert --quiet --local --rename --divert "$G/$(echo "$1" | sed 's|^/||; s|/|_|g')" --add "$1"
+  [ -e "$R$1" ] && echo "AVISO: $1 não foi desviado" || true
+}
+por(){ mkdir -p "$(dirname "$R$1")"; [ -c "$R$1" ] && rm "$R$1"; cat > "$R$1"; }
+# busca: a da barra (Alt+Espaço) responde no nome do KRunner
+tirar /usr/bin/krunner
+tirar /usr/share/applications/org.kde.krunner.desktop
+tirar /usr/share/kglobalaccel/org.kde.krunner.desktop
+tirar /usr/share/dbus-1/services/org.kde.krunner.service
+mkdir -p "$R/etc/systemd/user"; ln -sf /dev/null "$R/etc/systemd/user/plasma-krunner.service"
+# desligar, reiniciar e sair
+tirar /usr/share/dbus-1/services/org.kde.LogoutPrompt.service
+por /usr/share/dbus-1/services/org.kde.LogoutPrompt.service <<'X'
+[D-BUS Service]
+Name=org.kde.LogoutPrompt
+Exec=/usr/libexec/athena/athena-dialogo desligar
+X
+# app que parou de responder: o KWin chama por este nome
+tirar $L/kwin_killer_helper
+mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"
+# senha: o agente do polkit
+install -D -m 644 "$S/agente/plasma-polkit-agent.service.d-athena.conf" "$R/etc/systemd/user/plasma-polkit-agent.service.d/athena.conf"
+# abrir e salvar: os apps do sistema também pedem pelo portal (os do Flathub e o Firefox já pedem)
+por /etc/xdg/plasma-workspace/env/athena-portal.sh <<'X'
+# abrir e salvar arquivos pelas janelas da Athena também nos apps do KDE e do GNOME
+export PLASMA_INTEGRATION_USE_PORTAL=1 GTK_USE_PORTAL=1
+X

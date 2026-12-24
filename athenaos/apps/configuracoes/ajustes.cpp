@@ -697,19 +697,21 @@ void Ajustes::avisarKWin()
     auto bus = QDBusConnection::sessionBus();
     bus.asyncCall(QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"), QStringLiteral("org.kde.KWin"), QStringLiteral("reconfigure")));
     auto m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/Effects"), QStringLiteral("org.kde.kwin.Effects"), QStringLiteral("reconfigureEffect"));
-    m << QStringLiteral("overview");
+    m << QStringLiteral("athena_visao");
     bus.asyncCall(m);
     Q_EMIT kwinMudou();
 }
 
 bool Ajustes::cantoAtivo() const
 {
-    return kwinrc()->group(QStringLiteral("Effect-overview")).readEntry("BorderActivate", 7) != 9;   // 7 = canto de cima à esquerda, 9 = nenhum
+    // (quem desligou o canto na visão geral do KDE, BorderActivate=9, continua com ele desligado na da Athena)
+    const bool antes = kwinrc()->group(QStringLiteral("Effect-overview")).readEntry("BorderActivate", 7) != 9;
+    return kwinrc()->group(QStringLiteral("Effect-athena_visao")).readEntry("Canto", antes);
 }
 
 void Ajustes::definirCantoAtivo(bool sim)
 {
-    kwinrc()->group(QStringLiteral("Effect-overview")).writeEntry("BorderActivate", sim ? 7 : 9, KConfig::Persistent | KConfig::Notify);
+    kwinrc()->group(QStringLiteral("Effect-athena_visao")).writeEntry("Canto", sim, KConfig::Persistent | KConfig::Notify);
     avisarKWin();
 }
 
