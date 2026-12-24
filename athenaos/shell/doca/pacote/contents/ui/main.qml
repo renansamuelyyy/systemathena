@@ -232,8 +232,16 @@ PlasmoidItem {
         Timer { id: avisoFim; interval: 350; onTriggered: janela.publicarTodas() }
 
         function reforma() { Plasmoid.forma(janela, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), janela.raio) }
-        onWidthChanged: reforma()
+        onWidthChanged: { reforma(); conferir.restart() }
         onHeightChanged: reforma()
+        // ao trocar o tamanho dos textos ou a resolução, o KWin às vezes devolve a largura antiga e a doca ficava fora do meio
+        readonly property int telaL: Screen.width
+        onTelaLChanged: conferir.restart()
+        Timer {
+            id: conferir; interval: 250
+            onTriggered: if (Screen.width > 0 && janela.width !== Screen.width) { janela.width = Qt.binding(() => Screen.width > 0 ? Screen.width : caixa.width + 2 * janela.lado); if (++janela.acertos < 8) restart() } else janela.acertos = 0
+        }
+        property int acertos: 0
         Component.onCompleted: {
             Plasmoid.preparar(janela, caixa.height + folga)
             reforma()
@@ -496,6 +504,7 @@ PlasmoidItem {
                         function onTocarZoom(id) { if (item.visible && id === raiz.semDesktop(item.appId) && !icone.afundado && !volta.running) icone.pular() }
                     }
                     readonly property bool doTema: Plasmoid.conhecido(item.appId)
+                    readonly property bool comSombra: { raiz.versaoArte; return Plasmoid.comSombra(item.appId) }
                     // a sombra fica numa camada por dentro: o zoom (ScaleAnimator) age no item de fora, sem camada
                     Item {
                         anchors.fill: parent
@@ -505,6 +514,7 @@ PlasmoidItem {
                             source: icone.doTema && item.visible ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
                             sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
                             asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
+                            retainWhileLoading: true   // ...e troca de uma vez, sem piscar
                             smooth: true
                         }
                         Kirigami.Icon {
@@ -516,7 +526,7 @@ PlasmoidItem {
                             roundToIconSize: false
                         }
                         // os ícones do tema já trazem a sombra no desenho (molde); só os de fora ganham esta
-                        layer.enabled: !icone.doTema
+                        layer.enabled: !icone.comSombra
                         layer.effect: MultiEffect {
                             shadowEnabled: true
                             shadowColor: Qt.rgba(15 / 255, 20 / 255, 40 / 255, 0.22)

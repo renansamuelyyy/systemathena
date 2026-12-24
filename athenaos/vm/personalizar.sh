@@ -273,6 +273,12 @@ install -D -m 644 /dev/stdin "$R/etc/systemd/user/plasma-kded6.service.d/athena.
 ExecStart=
 ExecStart=/usr/libexec/athena/athena-kded
 X
+# o serviço de energia procura monitores por X11 ao entrar (biblioteca do brilho de monitor externo) e ligava o Xwayland à toa;
+# sem o endereço do X11 ele acha os monitores pelo barramento deles, como sempre
+install -D -m 644 /dev/stdin "$R/etc/systemd/user/plasma-powerdevil.service.d/athena.conf" <<'X'
+[Service]
+UnsetEnvironment=DISPLAY
+X
 mkdir -p "$R/usr/share/athena/inicio-desligado"
 for m in kcm_fonts_init kcm_style_init; do
   for b in "$R"/usr/lib/*/qt6/plugins/plasma/kcminit/$m.so; do

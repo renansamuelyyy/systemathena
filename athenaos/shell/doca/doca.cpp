@@ -47,8 +47,10 @@
 
 namespace
 {
-QString arquivoDoApp(const QString &id)
+QString arquivoDoApp(const QString &pedido)
 {
+    // os apps fixos chegam do Plasma com o nome do arquivo ("org.kde.kcalc.desktop"), as janelas às vezes só com o id
+    const QString id = pedido.endsWith(QLatin1String(".desktop")) ? pedido.chopped(8) : pedido;
     if (id.isEmpty()) return {};
     const QString direto = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id + QStringLiteral(".desktop"));
     if (!direto.isEmpty()) return direto;
@@ -349,6 +351,16 @@ public:
     }
 
     Q_INVOKABLE bool conhecido(const QString &id) const { return !arquivoDoApp(id).isEmpty(); }
+    // ícone do tema da Athena: a sombra já vem no desenho. Os outros (Loja, programas baixados) ganham a sombra na doca
+    Q_INVOKABLE bool comSombra(const QString &id) const
+    {
+        const QString arq = arquivoDoApp(id);
+        QString nome = arq.isEmpty() ? QString() : KDesktopFile(arq).readIcon();
+        if (nome.isEmpty() || nome.startsWith(QLatin1Char('/'))) return false;
+        for (const char *onde : {"apps", "places"})
+            if (QFile::exists(QStringLiteral("/usr/share/icons/Athena/64x64/%1/%2.png").arg(QLatin1String(onde), nome))) return true;
+        return false;
+    }
 
     // programas baixados instalados pelo Arquivos (athena-programas): pasta deles, desinstalar, mostrar no Arquivos
     Q_INVOKABLE QString pastaDoPrograma(const QString &id) const
