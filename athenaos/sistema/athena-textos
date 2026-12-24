@@ -41,6 +41,8 @@ def gravar(p, ms):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p + ".novo", "wb") as f: f.write(struct.pack("<7I", 0x950412DE, 0, n, o, t, 0, 28) + to + tt + ids + strs)
     os.replace(p + ".novo", p)
+# menus que a tradução do Debian deixou em inglês
+FALTAM = {"&Selection": "&Seleção"}; ONDE = ("kwrite.mo", "kate.mo", "ktexteditor6.mo")
 feitos = set(); mudou = 0
 if os.path.isdir(ORIG):
     for f in sorted(os.listdir(ORIG)):
@@ -55,6 +57,10 @@ if os.path.isdir(ORIG):
                 try: d = troca(c.decode()).encode()
                 except UnicodeDecodeError: pass
             q += d != c; novo.append((a, d))
+        if f in ONDE:
+            tem = {a for a, _ in ms}
+            for a, d in FALTAM.items():
+                if a.encode() not in tem: novo.append((a.encode(), d.encode())); q += 1
         if q: gravar(os.path.join(DEST, f), novo); feitos.add(f); mudou += q
 if os.path.isdir(DEST):                                     # o que saiu do sistema (ou deixou de ter nomes antigos) sai daqui também
     for f in os.listdir(DEST):

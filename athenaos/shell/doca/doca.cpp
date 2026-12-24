@@ -296,7 +296,8 @@ public:
         auto *dbus = new MotionsDBus(this);
         connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
         connect(dbus, &MotionsDBus::iconesAnimados, this, &Doca::pedidoIconesAnimados);
-        connect(dbus, &MotionsDBus::recarregar, this, &Doca::pedidoRecarregar);
+        // relê agora e de novo dali a pouco: ao trocar o tema de ícones, o KDE pode ainda estar com o tema anterior neste instante
+        connect(dbus, &MotionsDBus::recarregar, this, [this] { Q_EMIT pedidoRecarregar(); QTimer::singleShot(1200, this, &Doca::pedidoRecarregar); });
         connect(dbus, &MotionsDBus::recarregar, this, &Doca::lerClassico);
         lerClassico();
         // a lixeira troca de ícone sozinha quando enche ou esvazia

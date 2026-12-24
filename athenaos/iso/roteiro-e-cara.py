@@ -8,6 +8,9 @@ menu_apps(); foto("03-menu"); tecla("esc"); espera(1)
 sh("echo | sudo -S -p '' timedatectl set-ntp false; echo | sudo -S -p '' date -s '2026-12-24 23:59:52'"); espera(14); foto("04-virou")
 ok("virou o dia" in sh("journalctl -b -o cat | grep -a 'o Calendário virou o dia' | tail -1")[1], "o ícone do Calendário vira sozinho à meia-noite")
 sh("echo | sudo -S -p '' timedatectl set-ntp true")
+# a doca volta para o meio depois de trocar a escala da tela
+o = sh("kscreen-doctor -o 2>/dev/null | sed 's/\\x1b\\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'")[1].strip()
+for k, e in enumerate((1.05, 1, 1.25, 1)): sh(f"kscreen-doctor output.{o}.scale.{e}"); espera(5); foto(f"05-escala-{k}-{e}")
 # atalhos que abriam telas do KDE
 for t, n in (("meta_l-q", "atividades"), ("meta_l-g", "grade"), ("meta_l-t", "blocos")): tecla(t); espera(2); foto("10-" + n); tecla("esc"); espera(.8)
 # títulos e menus de Ajuda
@@ -16,8 +19,8 @@ for cmd, n in (("konsole", "terminal"), ("kwrite", "editor"), ("kwrite ~/A/leia.
     if n in ("editor", "calculadora", "pdf"):   # o último menu da barra é o Ajuda
         x = {"editor": 612, "calculadora": 498, "pdf": 660}[n]; clique(x, 15); espera(1.5); foto("21-" + n + "-ajuda"); tecla("esc"); espera(.5)
     fechar_tudo(); espera(1)
-ok("Editor de texto" in sh("gettext() { LANGUAGE=pt_BR TEXTDOMAINDIR=/usr/local/share/locale command gettext \"$@\"; }; ls /usr/local/share/locale/pt_BR/LC_MESSAGES | wc -l; grep -c 'Editor de texto' /usr/local/share/locale/pt_BR/LC_MESSAGES/kwrite.mo && echo Editor de texto")[1], "textos do editor com o nome da Athena")
-r = sh("grep -rl 'Konsole\\|KWrite\\|KCalc\\|Okular' /usr/local/share/locale/pt_BR/LC_MESSAGES | head; /usr/libexec/athena/athena-textos 2>&1 | tail -1; ls /usr/lib/*/qt6/plugins/discover/")[1]; diz(r); ok("kns-backend" not in r, "Loja sem as extensões do Plasma")
+ok(int(sh("grep -c 'Editor de texto' /usr/local/share/locale/pt_BR/LC_MESSAGES/kate.mo")[1] or 0) > 0, "textos do editor com o nome da Athena")
+r = sh("grep -rl 'Konsole\\|KWrite\\|KCalc\\|Okular' /usr/local/share/locale/pt_BR/LC_MESSAGES | head; echo | sudo -S -p '' /usr/libexec/athena/athena-textos 2>&1 | tail -1; ls /usr/lib/*/qt6/plugins/discover/")[1]; diz(r); ok("kns-backend" not in r, "Loja sem as extensões do Plasma")
 sessao("athena-loja || plasma-discover"); espera(25); foto("30-loja"); fechar_tudo(); sh("pkill plasma-discover")
 # a Central abre as Configurações da Athena
 clique(1740, 15); espera(2); foto("40-central"); tecla("esc")
@@ -25,4 +28,4 @@ diz(sh("grep -h PRETTY /etc/os-release; cat /proc/cmdline")[1]); ok("transparent
 # sair da conta funciona sem o ksmserver: pede para fechar e volta para a área
 ok("athena-sessao" in sh("systemctl --user show plasma-ksmserver -p ExecStart; pgrep -a athena-sessao")[1], "a sessão roda no gerente leve")
 tecla("ctrl-alt-delete", 1); espera(3); foto("50-desligar"); tecla("esc"); espera(1.5); foto("51-cancelou")
-sessao("xdg-open ~/A/leia.md"); espera(6); digitar("mudei "); espera(1); sh("busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout >/dev/null 2>&1 &"); espera(5); foto("52-pergunta-se-salva"); diz(janelas()); tecla("esc"); espera(12); foto("53-continua-aqui"); diz(erros("-20min"))
+sessao("xdg-open ~/A/leia.md"); espera(6); digitar("mudei "); espera(1); sessao("busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logout"); espera(6); foto("52-pergunta-se-salva"); diz(janelas()); tecla("esc"); espera(12); foto("53-continua-aqui"); diz(erros("-20min"))

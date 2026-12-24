@@ -513,8 +513,7 @@ PlasmoidItem {
                             visible: icone.doTema
                             source: icone.doTema && item.visible ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
                             sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
-                            asynchronous: true      // ícone refeito (app abrindo) não segura a linha principal
-                            retainWhileLoading: true   // ...e troca de uma vez, sem piscar
+                            asynchronous: false     // na mesma linha do Plasma, como no menu: o leitor de ícones do KDE não aceita duas
                             smooth: true
                         }
                         Kirigami.Icon {
@@ -677,7 +676,7 @@ PlasmoidItem {
                         Image {
                             anchors.centerIn: parent
                             width: Math.round(parent.height * 0.55); height: width
-                            source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId)
+                            source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte
                             sourceSize: Qt.size(width * 2, height * 2)
                             visible: parada.status !== Image.Ready && !mini.pronto
                         }
@@ -738,7 +737,7 @@ PlasmoidItem {
                     width: janela.selo; height: janela.selo
                     x: parent.width - width + Math.round(5 * janela.zoom)
                     y: parent.height - height + Math.round(5 * janela.zoom)
-                    source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId)
+                    source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte
                     sourceSize: Qt.size(width * 2, height * 2)
                     smooth: true
                     layer.enabled: true
