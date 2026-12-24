@@ -76,6 +76,9 @@ public:
         return v;
     }
     int contas = 0;      // quantas operações: "480" sozinho não é uma conta
+    double grau = M_PI / 180;      // 1 = os ângulos já estão em radianos (a Calculadora deixa escolher)
+    enum Motivo { Nenhum, Zero, Dominio };
+    Motivo motivo = Nenhum;        // por que não deu: divisão por zero, raiz de número negativo…
 private:
     void pula() { while (i < s.size() && s[i].isSpace()) ++i; }
     bool come(const QString &t) { pula(); if (QStringView(s).mid(i).startsWith(t)) { i += t.size(); return true; } return false; }
@@ -97,7 +100,7 @@ private:
         double a = potencia();
         for (;;) {
             const QChar c = olha();
-            if (c == QLatin1Char('*') || c == QLatin1Char('/')) { ++i; ++contas; const double b = potencia(); pct = false; a = c == QLatin1Char('*') ? a * b : a / b; }
+            if (c == QLatin1Char('*') || c == QLatin1Char('/')) { ++i; ++contas; const double b = potencia(); pct = false; if (c == QLatin1Char('/') && b == 0 && !erro) motivo = Zero; a = c == QLatin1Char('*') ? a * b : a / b; }
             else if (c == QLatin1Char('(') || c.isLetter()) { const bool resto = QStringView(s).mid(i).startsWith(QLatin1String("mod")); if (resto) { i += 3; ++contas; a = std::fmod(a, potencia()); } else { ++contas; a *= potencia(); } }
             else return a;
             if (erro) return 0;
@@ -116,7 +119,7 @@ private:
         for (;;) {
             const QChar c = olha();
             if (c == QLatin1Char('%')) { ++i; ++contas; a /= 100; pct = true; }
-            else if (c == QLatin1Char('!')) { ++i; ++contas; if (a < 0 || a > 170 || a != std::floor(a)) { erro = true; return 0; } a = std::tgamma(a + 1); a = std::round(a); }
+            else if (c == QLatin1Char('!')) { ++i; ++contas; if (a < 0 || a > 170 || a != std::floor(a)) { if (a <= 170) motivo = Dominio; erro = true; return 0; } a = std::tgamma(a + 1); a = std::round(a); }
             else if (c == QChar(0x00B2)) { ++i; ++contas; a *= a; }
             else if (c == QChar(0x00B3)) { ++i; ++contas; a = a * a * a; }
             else return a;
@@ -126,7 +129,7 @@ private:
     {
         const QChar c = olha();
         if (c == QLatin1Char('(')) { ++i; const double v = soma(); pct = false; if (!come(QStringLiteral(")"))) { if (i < s.size()) erro = true; } return v; }
-        if (c == QChar(0x221A)) { ++i; ++contas; return std::sqrt(atomo()); }
+        if (c == QChar(0x221A)) { ++i; ++contas; const double x = atomo(); if (x < 0) motivo = Dominio; return std::sqrt(x); }
         if (c.isDigit() || c == QLatin1Char('.') || c == QLatin1Char(',')) {
             int j = i; while (j < s.size() && (s[j].isDigit() || s[j] == QLatin1Char('.') || s[j] == QLatin1Char(','))) ++j;
             const auto v = lerNumero(s.mid(i, j - i)); i = j;
@@ -136,15 +139,24 @@ private:
         if (c.isLetter()) {
             int j = i; while (j < s.size() && s[j].isLetter()) ++j;
             const QString n = s.mid(i, j - i); i = j;
-            if (n == QLatin1String("pi")) { ++contas; return M_PI; }
+            if (n == QLatin1String("pi") || n == QStringLiteral("π")) { ++contas; return M_PI; }
             if (n == QLatin1String("e")) { ++contas; return M_E; }
             static const QHash<QString, double (*)(double)> f{
                 {QStringLiteral("raiz"), [](double x) { return std::sqrt(x); }}, {QStringLiteral("sqrt"), [](double x) { return std::sqrt(x); }}, {QStringLiteral("cubica"), [](double x) { return std::cbrt(x); }},
-                {QStringLiteral("sen"), [](double x) { return std::sin(x * M_PI / 180); }}, {QStringLiteral("sin"), [](double x) { return std::sin(x * M_PI / 180); }},
-                {QStringLiteral("cos"), [](double x) { return std::cos(x * M_PI / 180); }}, {QStringLiteral("tan"), [](double x) { return std::tan(x * M_PI / 180); }}, {QStringLiteral("tg"), [](double x) { return std::tan(x * M_PI / 180); }},
+                {QStringLiteral("sen"), [](double x) { return std::sin(x); }}, {QStringLiteral("sin"), [](double x) { return std::sin(x); }},
+                {QStringLiteral("cos"), [](double x) { return std::cos(x); }}, {QStringLiteral("tan"), [](double x) { return std::tan(x); }}, {QStringLiteral("tg"), [](double x) { return std::tan(x); }},
                 {QStringLiteral("log"), [](double x) { return std::log10(x); }}, {QStringLiteral("ln"), [](double x) { return std::log(x); }}, {QStringLiteral("abs"), [](double x) { return std::fabs(x); }}};
             const auto it = f.constFind(n);
-            if (it != f.cend()) { ++contas; const double v = (*it)(depois(atomo())); return std::fabs(v) < 1e-14 ? 0 : v; }
+            if (it != f.cend()) {
+                ++contas;
+                const bool angulo = n[0] == QLatin1Char('s') ? n[1] != QLatin1Char('q') : n == QLatin1String("cos") || n[0] == QLatin1Char('t');
+                // "sen 30²" é o seno de 900; em "sen(30)²" o quadrado é do resultado
+                double x = olha() == QLatin1Char('(') ? atomo() : depois(atomo());
+                if (angulo) x *= grau;
+                if ((n[0] == QLatin1Char('t') && std::fabs(std::cos(x)) < 1e-14) || (n[0] == QLatin1Char('l') && x <= 0) || ((n == QLatin1String("raiz") || n == QLatin1String("sqrt")) && x < 0)) { motivo = Dominio; erro = true; return 0; }
+                const double v = (*it)(x);
+                return std::fabs(v) < 1e-14 && angulo ? 0 : v;
+            }
         }
         erro = true;
         return 0;

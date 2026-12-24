@@ -9,7 +9,7 @@ Shape {
     property real grossura: 1.5
     property color cor: Tema.tx
     readonly property var tracos: ({
-        busca: "M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M13.2 13.2L17 17", desfaz: "M7.5 4.5L4 8l3.5 3.5M4 8h7.5a4 4 0 0 1 0 8H8", refaz: "M12.5 4.5L16 8l-3.5 3.5M16 8H8.5a4 4 0 0 0 0 8H12",
+        apagar: "M7.6 5H15a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2H7.600L3 10zM9.600 8l4 4M13.600 8l-4 4", busca: "M3.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M13.2 13.2L17 17", desfaz: "M7.5 4.5L4 8l3.5 3.5M4 8h7.5a4 4 0 0 1 0 8H8", refaz: "M12.5 4.5L16 8l-3.5 3.5M16 8H8.5a4 4 0 0 0 0 8H12",
         mais: "M10 4.5v11M4.5 10h11", volta: "M12 4.5L6.5 10l5.5 5.5", vai: "M8 4.5l5.5 5.5L8 15.5",
         baixo: "M5 8l5 5 5-5", x: "M5 5l10 10M15 5L5 15", ok: "M4 10.5l4 4 8-9",
         pontos: "", relogio: "M3.2 10a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0M10 6.2V10l2.6 1.7", casa: "M3.5 9.5L10 4l6.5 5.5V16H12v-4H8v4H3.5z",

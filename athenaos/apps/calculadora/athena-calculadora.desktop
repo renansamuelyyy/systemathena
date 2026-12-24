@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Calculadora
+GenericName=Calculadora
+Comment=Contas simples e científicas, com as contas anteriores
+Exec=athena-calculadora
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Keywords=conta;calcular;soma;porcentagem;raiz;seno;científica;matemática;
+StartupNotify=true
+StartupWMClass=athena-calculadora

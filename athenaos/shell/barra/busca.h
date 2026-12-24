@@ -2,7 +2,8 @@
 // Busca da Athena (Alt+Espaço, a lupa da barra e digitar na área de trabalho): apps, páginas das Configurações, arquivos,
 // notas, compromissos, contas, conversões, datas, ações do sistema e internet. Mora na barra (dentro do plasmashell) para abrir
 // na hora. Nada fica rodando nem guardado: a lista de nomes dos arquivos é lida ao abrir e solta 2 minutos depois de fechar.
-#include "contas.h"
+#include "../../apps/comum/contas.h"
+#include "../../apps/comum/contas_feitas.h"
 #include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KIO/ApplicationLauncherJob>
@@ -157,7 +158,12 @@ public Q_SLOTS:
             else if (s) (new KIO::ApplicationLauncherJob(s))->start();
             return true;
         }
-        if (tipo == QLatin1String("resposta")) { QGuiApplication::clipboard()->setText(ch); return true; }
+        if (tipo == QLatin1String("resposta")) {
+            QGuiApplication::clipboard()->setText(ch);
+            // a conta feita aqui também aparece na lista da Calculadora
+            if (const QString c = i.value(QStringLiteral("conta")).toString(); !c.isEmpty()) ContasFeitas::guardar(c, i.value(QStringLiteral("titulo")).toString());
+            return true;
+        }
         if (tipo == QLatin1String("internet")) { (new KIO::OpenUrlJob(QUrl(ch)))->start(); return true; }
         if (tipo == QLatin1String("acao")) return agir(ch);
         return false;
@@ -414,7 +420,7 @@ private:
             if (!r) r = Contas::conversao(t);
             if (!r) if (const auto p = Contas::pedidoDeConversao(t); p && p->dinheiro) { lerTaxas(); r = Contas::cambio(*p, m_taxas, m_diaTaxas); semCotacao = !r; }
             if (!r) r = Contas::conta(t);
-            if (r) { resposta = item("resposta", r.copia, r.titulo, r.tipo == QLatin1String("conta") ? QStringLiteral("Conta") : r.tipo == QLatin1String("conversao") ? QStringLiteral("Conversão") : r.tipo == QLatin1String("hora") ? QStringLiteral("Hora") : QStringLiteral("Data"), QStringLiteral("simbolo:") + r.tipo); resposta[QStringLiteral("sub")] = r.sub; }
+            if (r) { resposta = item("resposta", r.copia, r.titulo, r.tipo == QLatin1String("conta") ? QStringLiteral("Conta") : r.tipo == QLatin1String("conversao") ? QStringLiteral("Conversão") : r.tipo == QLatin1String("hora") ? QStringLiteral("Hora") : QStringLiteral("Data"), QStringLiteral("simbolo:") + r.tipo); resposta[QStringLiteral("sub")] = r.sub; if (r.tipo == QLatin1String("conta") || r.tipo == QLatin1String("conversao")) resposta[QStringLiteral("conta")] = QString(t).remove(QRegularExpression(QStringLiteral("[=?\\s]+$"))).trimmed(); }
             else if (semCotacao) {
                 resposta = item("aviso", QStringLiteral("cotacao"), m_pedindo && !m_semRede ? QStringLiteral("Vendo a cotação de hoje…") : QStringLiteral("Sem internet para ver a cotação"), QStringLiteral("Conversão"), QStringLiteral("simbolo:conversao"));
                 resposta[QStringLiteral("sub")] = QStringLiteral("O valor das moedas vem do Banco Central Europeu, uma vez por dia");

@@ -5,6 +5,8 @@ import QtQuick.Window
 Row {
     id: bj
     property Window janela
+    property bool fixa: false
+    signal ampliou()
     readonly property bool cheia: !!janela && (janela.visibility === Window.Maximized || janela.visibility === Window.FullScreen)
     spacing: 8
     Repeater {
@@ -20,7 +22,7 @@ Row {
                 anchors.fill: parent; anchors.margins: -4
                 hoverEnabled: true
                 onClicked: modelData.acao === "min" ? bj.janela.showMinimized()
-                         : modelData.acao === "max" ? (bj.cheia ? bj.janela.showNormal() : bj.janela.showMaximized())
+                         : modelData.acao === "max" ? (bj.fixa ? bj.ampliou() : bj.cheia ? bj.janela.showNormal() : bj.janela.showMaximized())
                          : bj.janela.close()
             }
         }

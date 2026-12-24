@@ -20,6 +20,10 @@ Window {
     property int alturaCabecalho: 51                    // 0 = sem cabeçalho (o conteúdo vai até o alto; os botões ficam por cima)
     property int alturaBotoes: alturaCabecalho || 51
     property int margemBotoes: 18
+    property bool sempreEscuro: false                   // Calculadora e Terminal: escuros também no tema claro
+    property int cantos: Tema.raioJanela                // a Calculadora tem cantos de 26 no desenho
+    property bool tamanhoFixo: false                    // sem bordas para redimensionar nem tela cheia
+    signal ampliou()                                    // o botão verde numa janela de tamanho fixo
     property bool linhaCabecalho: true
     property int margemCabecalho: 28
     property color corConteudo: Tema.conteudo2
@@ -29,12 +33,12 @@ Window {
     property alias sobre: camadaSobre.data              // por cima de tudo (folhas, janelinhas)
     readonly property alias areaConteudo: area
     readonly property bool maximizada: visibility === Window.Maximized || visibility === Window.FullScreen
-    readonly property int raio: maximizada ? 0 : Tema.raioJanela
+    readonly property int raio: maximizada ? 0 : jan.cantos
 
-    Binding { target: Tema; property: "escuro"; value: Aparencia.escuro }
+    Binding { target: Tema; property: "escuro"; value: jan.sempreEscuro || Aparencia.escuro }
     Binding { target: Tema; property: "destaque"; value: Aparencia.destaque }
 
-    function preparar() { Janela.preparar(jan, Tema.raioJanela, Tema.escuro) }
+    function preparar() { Janela.preparar(jan, jan.cantos, Tema.escuro) }
     onVisibleChanged: if (visible) Qt.callLater(preparar)
     Connections { target: Aparencia; function onMudou() { Qt.callLater(jan.preparar) } }
 
@@ -84,7 +88,7 @@ Window {
                     onPressed: (e) => { px = e.x; py = e.y; indo = false }
                     onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(jan) } }
                     property real px: 0; property real py: 0; property bool indo: false
-                    onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized()
+                    onDoubleClicked: if (jan.tamanhoFixo) jan.ampliou(); else jan.maximizada ? jan.showNormal() : jan.showMaximized()
                 }
                 Item {
                     id: cabConteudo
@@ -100,6 +104,8 @@ Window {
 
         BotoesJanela {
             janela: jan
+            fixa: jan.tamanhoFixo
+            onAmpliou: jan.ampliou()
             anchors { right: parent.right; rightMargin: jan.margemBotoes; top: parent.top; topMargin: Math.floor((jan.alturaBotoes - 13) / 2) }
         }
     }
@@ -200,7 +206,7 @@ Window {
 
     // ─── bordas para redimensionar
     Repeater {
-        model: jan.maximizada ? [] : [
+        model: jan.maximizada || jan.tamanhoFixo ? [] : [
             { b: Qt.LeftEdge, x: 0, y: 12, w: 5, h: -24, c: Qt.SizeHorCursor }, { b: Qt.RightEdge, x: -5, y: 12, w: 5, h: -24, c: Qt.SizeHorCursor },
             { b: Qt.TopEdge, x: 12, y: 0, w: -24, h: 5, c: Qt.SizeVerCursor }, { b: Qt.BottomEdge, x: 12, y: -5, w: -24, h: 5, c: Qt.SizeVerCursor },
             { b: Qt.TopEdge | Qt.LeftEdge, x: 0, y: 0, w: 12, h: 12, c: Qt.SizeFDiagCursor }, { b: Qt.BottomEdge | Qt.RightEdge, x: -12, y: -12, w: 12, h: 12, c: Qt.SizeFDiagCursor },

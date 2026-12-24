@@ -271,7 +271,7 @@ Window {
                 Rectangle {
                     anchors.fill: parent; radius: 14; color: jan.cinza
                     visible: !!lado2.d.grande
-                    Text { anchors { fill: parent; margins: 16 } text: lado2.d.titulo || ""; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.Wrap; fontSizeMode: Text.Fit; minimumPixelSize: 16; font { family: "Inter"; pixelSize: text.length > 14 ? 27 : 40; weight: 600; letterSpacing: -.5 } color: jan.tx }
+                    Text { anchors { fill: parent; margins: 16 } text: lado2.d.titulo || ""; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: /^[\d.,−-]+$/.test(text) ? Text.NoWrap : Text.WordWrap; fontSizeMode: Text.Fit; minimumPixelSize: 14; elide: Text.ElideRight; font { family: "Inter"; pixelSize: text.length > 14 ? 27 : 40; weight: 600; letterSpacing: -.5 } color: jan.tx }
                 }
             }
             Text {
