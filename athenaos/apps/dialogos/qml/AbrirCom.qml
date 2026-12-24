@@ -8,7 +8,7 @@ Caixa {
     minimumWidth: width; maximumWidth: width
     title: "Abrir com"
     readonly property var p: Dialogo.pedido
-    readonly property string mime: p.mime || ""
+    readonly property string mime: (p.mime || "") === "application/octet-stream" ? "" : p.mime || ""      // "não sei o que é" não vira padrão
     readonly property string nome: p.arquivo ? p.arquivo.split("/").pop() : (p.uri || "")
     property var apps: Aplicativos.para(mime, p.apps || [])
     property bool todos: apps.length === 0
@@ -75,7 +75,7 @@ Caixa {
                     color: a.sim ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, Tema.escuro ? .28 : .13) : ma.containsMouse ? Tema.passar : "transparent"
                     Image { visible: !!a.modelData; x: 14; y: 6; width: 60; height: 60; sourceSize: Qt.size(120, 120); source: a.modelData ? "image://icone/" + a.modelData.icone : "" }
                     Rectangle { visible: !a.modelData; x: 18; y: 10; width: 52; height: 52; radius: 14; color: Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .05); Traco { anchors.centerIn: parent; nome: "pontos"; tamanho: 26; cor: Tema.tx62 } }
-                    Texto { y: 68; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(implicitWidth, 84); elide: Text.ElideRight; text: a.modelData ? a.modelData.nome : "Outros"; tamanho: 12.5; peso: 500 }
+                    Texto { y: 68; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(implicitWidth, 98); elide: Text.ElideRight; text: a.modelData ? a.modelData.nome : "Outros"; tamanho: 12.5; peso: 500 }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: { if (a.modelData) { j.at = a.index; teclas.forceActiveFocus() } else { j.todos = true; filtro.forceActiveFocus() } } onDoubleClicked: if (a.modelData) j.abrir() }
                 }
             }

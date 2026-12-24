@@ -13,11 +13,18 @@ if [ ! -e ~/.uso-1 ]; then
   # Fotos: uma foto, as lembranças e os dados do app
   cp "$(find /usr/share/wallpapers -name '*.jpg' -size +200k | head -1)" ~/Imagens/minha-foto.jpg; systemctl --user start athena-lembrancas.service
   mkdir -p ~/.local/share/athena/fotos; echo '{"albuns":[{"nome":"Viagem","fotos":[{"c":"'$HOME'/Imagens/minha-foto.jpg","t":1}]}],"favoritas":[{"c":"'$HOME'/Imagens/minha-foto.jpg","t":1}],"pastas":[],"edicoes":{}}' > ~/.local/share/athena/fotos/dados.json
+  # telas do sistema: etiqueta, app de sempre e nome da área de trabalho
+  echo oi > ~/etiquetado.txt; python3 -c "import os;os.setxattr(os.path.expanduser('~/etiquetado.txt'),'user.xdg.tags',b'Pessoal')"
+  D1=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager current | cut -d'"' -f2); busctl --user call org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager setDesktopName ss "$D1" Casa
+  ok 'pgrep -x athena-agente && ! pgrep -f polkit-kde-auth && [ ! -e /usr/bin/krunner ]' "SSD: agente de senha e busca são os da Athena"
+  ok 'busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects loadedEffects | grep -q athena_visao' "SSD: visão geral da Athena carregada"
   touch ~/.uso-1-fim
 else
   ok 'flatpak list --app --columns=application | grep -q firefox && flatpak list --app --columns=application | grep -q Discord' "SSD, depois de reiniciar: Firefox e Discord continuam"
   ok '[ -e ~/.local/share/applications/athena-programa-meuapp.desktop ]' "SSD, depois de reiniciar: o programa adicionado aos apps continua"
   ok '[ -L "$D/athena-camera-app.desktop" ] && [ -s "$D/nota.txt" ]' "SSD, depois de reiniciar: o atalho e o arquivo continuam na área de trabalho"
+  ok 'python3 -c "import os;assert os.getxattr(os.path.expanduser(\"~/etiquetado.txt\"),\"user.xdg.tags\")==b\"Pessoal\"" && grep -q "Casa" ~/.config/kwinrc' "SSD, depois de reiniciar: a etiqueta e o nome da área de trabalho continuam"
+  ok 'pgrep -x athena-agente && systemctl --user show-environment | grep -q PLASMA_INTEGRATION_USE_PORTAL=1' "SSD, depois de reiniciar: as janelas do sistema são as da Athena"
   athena-fotos >/dev/null 2>&1 & F=$!; sleep 6; ok 'kill -0 $F && grep -q Viagem ~/.local/share/athena/fotos/dados.json && [ -s ~/.cache/athena/fotos/indice ]' "SSD, depois de reiniciar: o Fotos abre com a foto, o álbum e a favorita"; kill $F
   flatpak run org.mozilla.firefox https://example.com >/dev/null 2>&1 & sleep 25; ok '[ $(pgrep -fc firefox) -gt 2 ]' "SSD, depois de reiniciar: o Firefox abre"
   free -m | tail -2 >> $L; sync

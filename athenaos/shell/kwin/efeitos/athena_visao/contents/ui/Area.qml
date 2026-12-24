@@ -12,6 +12,8 @@ Item {
     property int numero: 0
     readonly property real k: visao.k
     readonly property bool atual: visao.area === desktop
+    // o nome que o KWin dá sozinho traz o número de quando ela nasceu; aqui vale a posição dela
+    readonly property string titulo: /^(Área de trabalho|Desktop) \d+$/.test(desktop.name) ? "Área de trabalho " + (numero + 1) : desktop.name
     readonly property real e: larg / Math.max(1, visao.width)
     width: larg; height: larg * 110 / 176 + 30 * k
 
@@ -42,10 +44,10 @@ Item {
         property bool editando: false
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
         width: parent.width; height: 21 * a.k
-        Text { visible: !nome.editando; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: a.desktop.name; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: a.atual ? 600 : 500 } color: "#FFFFFF" }
+        Text { visible: !nome.editando; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: a.titulo; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: a.atual ? 600 : 500 } color: "#FFFFFF" }
         TapHandler { onDoubleTapped: nome.editar() }
-        function editar() { editando = true; campo.text = a.desktop.name; campo.forceActiveFocus(); campo.selectAll() }
-        function pronto() { if (!editando) return; editando = false; const t = campo.text.trim(); if (t) a.desktop.name = t; a.visao.forceActiveFocus() }
+        function editar() { editando = true; campo.text = a.titulo; campo.forceActiveFocus(); campo.selectAll() }
+        function pronto() { if (!editando) return; editando = false; const t = campo.text.trim(); if (t && t !== a.titulo) a.desktop.name = t; a.visao.forceActiveFocus() }
         Rectangle {
             visible: nome.editando; anchors.fill: parent; radius: 7 * a.k; color: Qt.rgba(0, 0, 0, .45); border { width: 1.5; color: a.visao.azul }
             TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; onAccepted: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: { nome.editando = false; a.visao.forceActiveFocus() } }

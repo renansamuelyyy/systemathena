@@ -125,7 +125,11 @@ QVariantMap Senha::quem() const
     QString quer, padrao;
     for (const Fala &f : falas) if (a.startsWith(QLatin1String(f.acao))) { quer = QString::fromUtf8(f.quer); padrao = QString::fromLatin1(f.app); break; }
     if (!s && !padrao.isEmpty()) s = Nomes::servico(padrao);
-    const QString cmd = det.value(QStringLiteral("command_line"), det.value(QStringLiteral("program"))).toString();
+    QString cmd = det.value(QStringLiteral("command_line"), det.value(QStringLiteral("program"))).toString();
+    if (cmd.isEmpty() && a == QLatin1String("org.freedesktop.policykit.exec")) {      // o polkit só manda o comando dentro da frase: `/usr/bin/x …'
+        const int i = msg.indexOf(QLatin1Char('`')), f = msg.lastIndexOf(QLatin1Char('\''));
+        if (i >= 0 && f > i) cmd = msg.mid(i + 1, f - i - 1);
+    }
     QString texto = QStringLiteral("Digite a sua senha para permitir. Ela não sai deste computador");
     QString titulo;
     if (!alvo.isEmpty() && quer.endsWith(QLatin1String(" um app"))) quer = quer.chopped(6) + Nomes::artigo(alvo, false);

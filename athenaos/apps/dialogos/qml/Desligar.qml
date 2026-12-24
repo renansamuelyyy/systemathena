@@ -53,7 +53,7 @@ Item {
                 anchors.fill: parent
                 opacity: raiz.aberta ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                Rectangle { anchors.fill: parent; color: Qt.rgba(14 / 255, 14 / 255, 26 / 255, w.vidro ? .5 : .88) }
+                Rectangle { anchors.fill: parent; color: Qt.rgba(14 / 255, 14 / 255, 26 / 255, w.vidro ? .6 : .88) }
                 MouseArea { anchors.fill: parent; onClicked: raiz.fechar() }
                 Item {
                     id: teclas

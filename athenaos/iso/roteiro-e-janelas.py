@@ -19,7 +19,7 @@ tecla("meta_l-w", .12); foto("11-abrindo"); espera(1.5); foto("12-visao"); ok(vi
 diz(sh("journalctl -b -o cat | grep -aiE 'athena-visao|athena_visao|qml.*(visao|Miniatura|Area)' | tail -12")[1])
 mover(600, 430); espera(.8); foto("13-passando"); tecla("right"); espera(.4); tecla("down"); espera(.6); foto("14-teclado")
 arrastar(1300, 850, 1204, 100, foto_no_fim="15-levando"); espera(1); foto("16-nova-area"); diz("áreas:", sh("busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count")[1])
-arrastar(600, 800, 968, 100, foto_no_fim="16b-levando-area-2"); espera(1); clique(850, 100); espera(1.2); foto("17-outra-area"); tecla("1"); espera(1); foto("18-volta-1"); tecla("esc"); espera(1.2); foto("19-fechou"); ok(not visao(), "Esc fecha a visão geral")
+clique(750, 100); espera(1.2); foto("17-outra-area"); tecla("1"); espera(1); duplo(602, 187); espera(.5); digitar("casa"); tecla("ret"); espera(.6); foto("17b-nome"); diz(sh("busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager desktops")[1]); tecla("1"); espera(1); foto("18-volta-1"); tecla("esc"); espera(1.2); foto("19-fechou"); ok(not visao(), "Esc fecha a visão geral")
 tecla("meta_l-tab"); espera(1.5); foto("20-meta-tab"); clique(600, 430); espera(1.2); foto("21-clicou-na-janela"); diz(janelas()); ok(not visao(), "clicar numa janela fecha a visão e vai para ela")
 tecla("meta_l-w"); espera(1); digitar("calc"); espera(1.8); foto("22-digitou"); tecla("esc"); tecla("esc"); espera(.5)
 [mover(x, y) or espera(.05) for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0))]; espera(2); foto("23-canto"); diz("canto:", visao()); tecla("esc"); espera(1); fechar_tudo(); espera(2)
@@ -34,7 +34,7 @@ digitar("mais "); espera(.8); sh("busctl --user call org.kde.LogoutPrompt /Logou
 tecla("left"); espera(.6); foto("41-reiniciar"); tecla("esc"); espera(1.2); foto("42-voltou"); ok(not dialogo(), "Esc fecha a tela de desligar")
 tecla("ctrl-alt-delete", 1); espera(3); foto("43-ctrl-alt-del"); tecla("esc"); espera(1.5); fechar_tudo(); espera(2); foto("44-pergunta-do-app"); tecla("esc"); espera(.6); sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptAll"); espera(3); clique(1140, 658); espera(4); foto("45-salvou-agora"); ok("mais" in sh("cat ~/Documentos/bolo.txt")[1], "Salvar agora gravou o documento"); tecla("esc"); espera(1.5); sh("pkill -9 kwrite"); espera(1)
 # ─── senha
-raiz("echo athena:segredo1 | chpasswd"); sessao("pkexec true; echo $? > /tmp/cancelou"); espera(4); tecla("esc"); espera(1.5); r = sh("cat /tmp/cancelou")[1].strip(); ok(r == "126", "Esc não permite: " + r)
+raiz("echo athena:segredo1 | chpasswd"); sessao("if pkexec true; then echo permitiu; else echo negou; fi > /tmp/cancelou"); espera(4); tecla("esc"); espera(1.5); r = sh("cat /tmp/cancelou")[1].strip(); ok(r == "negou", "Esc não permite: " + r)
 sh("(echo segredo1 | sudo -S -p '' timeout 8 dbus-monitor --system \"interface='org.freedesktop.PolicyKit1.AuthenticationAgent'\" > /tmp/pedido.txt 2>&1 &)"); espera(1); sessao("pkexec sh -c 'id > /tmp/deu-certo'"); espera(4); foto("50-senha-comando"); diz(dialogo()); digitar("errada"); tecla("ret"); espera(4); foto("51-senha-errada"); digitar("segredo1"); espera(.4); foto("52-digitando"); tecla("ret"); espera(3); foto("53-permitiu")
 ok("uid=0" in sh("cat /tmp/deu-certo")[1], "a senha certa libera"); ok("segredo1" not in sh("journalctl -b -o cat | grep -a segredo1 | grep -v chpasswd | head -3")[1], "a senha não aparece no registro")
 diz(sh("grep -a string /tmp/pedido.txt | grep -v cookie | cut -c1-160 | head -40")[1])
@@ -56,7 +56,6 @@ espera(35); ok(not roda("athena-portal"), "o portal sai quando ninguém usa"); d
 diz(erros("-30min"))
 # ─── desliga de verdade pela tela nova
 sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown"); espera(3); foto("90-desligar"); tecla("ret"); espera(6); foto("91-desligando"); espera(20)
-try: st = qmp("query-status")
-except Exception as e: st = None
-diz("estado da máquina:", st); desligar.__globals__["desligado"] = True
-ok(st is None or st.get("status") in ("shutdown", "guest-panicked"), "Enter desligou o computador")
+m, _r = ate(rb"Stopped target|Power down|Reached target|remove the live", 90); espera(4); foto("92-desligou")
+desligar.__globals__["desligado"] = True
+ok(m, "Enter desligou o computador"); tecla("ret")

@@ -87,7 +87,8 @@ FocusScope {
     }
     readonly property bool vazia: { janelas.count; for (let i = 0; i < janelas.count; ++i) { const j = janelas.itemAt(i); if (j && j.vale) return false } return true }
 
-    // ─── áreas de trabalho
+    // ─── áreas de trabalho (clicar no vão entre elas não fecha nada)
+    Item { x: areas.x - 20; width: areas.width + 40; height: areas.y + areas.height + 10; z: 19; TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds } }
     Row {
         id: areas
         readonly property int n: KWin.Workspace.desktops.length
