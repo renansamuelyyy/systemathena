@@ -1,0 +1,10 @@
+exec(open(os.path.dirname(os.path.realpath(ROT)) + "/m-comum.py").read())
+preparar(); espera(40)
+r = sh("ls -la /tmp/quem-x11-*; pgrep -a Xwayland; cat /tmp/quem-x11-*.txt | cut -c1-230")[1]; diz(r)
+diz(sh("journalctl --user -b -o short-precise | grep -a -i 'xwayland\\|x11\\|kcminit\\|autostart' | head -40")[1])
+M = "busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules"
+diz("módulos no começo:", sh(M)[1]); foto("0-comeco")
+sh("systemctl --user restart plasma-kded6"); espera(6); diz("módulos depois de reiniciar o kded:", sh(M)[1])
+sh("echo a > ~/'Área de trabalho/antes.txt'"); espera(5); foto("1-reiniciado-sem-conserto")
+sh("systemctl --user show-environment | grep -E 'DISPLAY|XAUTH' > /tmp/e; set -a; . /tmp/e; set +a; /usr/libexec/athena/ajustes-novo", 60); espera(3); diz("módulos com o conserto:", sh(M)[1])
+sh("echo a > ~/'Área de trabalho/depois.txt'"); espera(5); foto("2-com-conserto")

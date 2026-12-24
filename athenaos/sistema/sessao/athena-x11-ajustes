@@ -5,5 +5,9 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do /usr/bin/xrdb -q
 for m in /usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/kcm_fonts.so /usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/kcm_style.so; do
   [ -f "$m" ] && kcminit "$m" >/dev/null 2>&1
 done
-# o kded entrou sem X11 (athena-kded): agora ele precisa ver os menus dos apps X11
+# o kded entrou sem X11 (athena-kded): agora ele precisa ver os menus dos apps X11. Os módulos que só entram a pedido (o que
+# avisa a área de trabalho de arquivo novo é um deles) não voltam sozinhos: anota os que estavam ligados e liga de novo.
+antes=$(busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules 2>/dev/null | cut -d' ' -f3- | tr -d '"')
 systemctl --user try-restart plasma-kded6.service
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules >/dev/null 2>&1 && break; sleep .25; done
+for m in $antes desktopnotifier; do busctl --user call org.kde.kded6 /kded org.kde.kded6 loadModule s "$m" >/dev/null 2>&1; done
