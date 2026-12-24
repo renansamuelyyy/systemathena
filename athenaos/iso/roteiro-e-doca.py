@@ -1,6 +1,7 @@
 # a doca: clicar no ícone (fechado, minimizado, atrás, na frente, com várias janelas) e para onde a janela vai ao minimizar.
 # Com a ISO guardada, roda primeiro com a doca que está nela ("antes") e depois com a do repositório ("depois").
 preparar(); amostras()
+diz(sh("tr '\\0' '\\n' < /proc/$(pgrep -x kwin_wayland)/environ | grep FORCE; busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s magiclamp")[1])
 DOCA = "/usr/share/plasma/plasmoids/org.athena.doca/contents/ui/main.qml"
 def est(c): return [w.split("|") for w in janelas() if f"|{c}|" in w]      # [título, classe, lugar, minimizada, ativa]
 def lento(f): sh(f"kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor {f}"); espera(1.5)
@@ -8,8 +9,10 @@ def atalho(n): sh(f"busctl --user call org.kde.kglobalaccel /component/kwin org.
 def minis(): return sh("journalctl -b --no-pager -o cat | grep -a 'athena-doca: miniaturas' | tail -1")[1]
 def n_jan(): return len([1 for w in janelas()])
 def icone(i): return doca(i, 14, n_jan())
-def filmar(t, antes=None):      # minimiza em câmera lenta e fotografa no meio
-    lento(6); atalho("Window Minimize"); espera(.55); foto(t + "-a"); espera(.45); foto(t + "-b"); espera(2.5); lento(1)
+def filmar(t):      # minimiza em câmera lenta e fotografa várias vezes no caminho
+    lento(12); atalho("Window Minimize")
+    for k in range(9): foto(f"{t}-{k}"); espera(.05)
+    espera(2.5); lento(1)
 def rodada(t, valendo):
     marca = ok if valendo else (lambda c, x: diz("(antes) certo:" if c else "(antes) ERRADO:", x))
     fechar_tudo(); mover(960, 500)
@@ -23,6 +26,7 @@ def rodada(t, valendo):
     clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][4] == "true", "clicar no ícone de um app atrás dos outros traz ele para a frente"); foto(t + "4-na-frente")
     filmar(t + "5-tres-janelas"); diz(minis()); marca(est("org.kde.kcalc")[0][3] == "true", "minimizou com outras abertas")
     clique(*icone(8)); espera(1.5); filmar(t + "6-terminal"); diz(minis())
+    sh("pkill -x athena-arquivos"); espera(2); clique(*icone(8)); espera(1.5); filmar(t + "6b-terminal-depois-de-fechar-outra"); diz(minis()); sessao("athena-arquivos"); espera(5)
     # várias janelas do mesmo app
     sessao("kcalc"); espera(4); j = est("org.kde.kcalc"); diz(j); atalho("Window Minimize"); espera(1.5)
     clique(*icone(7)); espera(1.5); a = [w[4] for w in est("org.kde.kcalc")]; marca("true" in a, "duas janelas minimizadas: o ícone traz uma"); foto(t + "7-duas-janelas")
