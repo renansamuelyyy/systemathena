@@ -233,9 +233,13 @@ cat > "$R/etc/sysctl.d/90-athena-memoria.conf" <<'X'
 vm.swappiness = 180
 vm.page-cluster = 0
 vm.watermark_boost_factor = 0
-vm.watermark_scale_factor = 125
+vm.watermark_scale_factor = 60
+vm.min_free_kbytes = 24576
 X
+# (a margem que o núcleo guardava parada passou de 260 MB para uns 110 MB: num PC de 3,5 GB é memória que volta para os apps)
 # o kernel não fica "jogando fora e lendo de novo" o que está em uso quando a memória aperta (MGLRU, 1 s)
+# (páginas de 2 MB só para quem pede: está na linha do núcleo, transparent_hugepage=madvise. Com "always", cada programa
+# aberto arredondava a memória dele para cima; e se fosse ligado aqui, o núcleo subiria de novo o min_free_kbytes)
 printf 'w- /sys/kernel/mm/lru_gen/min_ttl_ms - - - - 1000\n' > "$R/etc/tmpfiles.d/athena-memoria.conf"
 # quando a memória acaba mesmo: fecha só a aba ou o documento mais pesado, em vez de congelar o PC inteiro
 # (nunca a área de trabalho, o kwin ou os apps da Athena)
@@ -249,6 +253,35 @@ fi
 # transferência de arquivos por Bluetooth (obex; sobe sozinha se alguém mandar um arquivo pelo Bluetooth)
 chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
 chroot "$R" systemctl --global disable obex.service >/dev/null 2>&1 || true
+
+# ── sessão sem X11: o Xwayland (40 MB) só liga quando um app X11 abre ──
+SS="$S/sessao"
+# o gerente de sessão do KDE (ksmserver, 42 MB, programa X11) dá lugar ao athena-sessao (1 MB)
+install -D -m 644 /dev/stdin "$R/etc/systemd/user/plasma-ksmserver.service.d/athena.conf" <<'X'
+[Service]
+ExecStart=
+ExecStart=/usr/libexec/athena/athena-sessao
+X
+# ajudantes de ícone de bandeja e de menu dos apps X11 antigos: a Athena não tem bandeja
+chroot "$R" systemctl --global mask plasma-xembedsniproxy.service plasma-gmenudbusmenuproxy.service >/dev/null 2>&1 || true
+# letras e cores dos apps X11: saem do login e entram com o primeiro app X11 (athena-x11-ajustes, chamado pelo Xwayland daqui)
+install -D -m 755 "$SS/Xwayland" "$R/usr/local/bin/Xwayland"
+install -D -m 755 "$SS/athena-x11-ajustes" "$R/usr/libexec/athena/athena-x11-ajustes"
+install -D -m 755 "$SS/athena-kded" "$R/usr/libexec/athena/athena-kded"
+install -D -m 644 /dev/stdin "$R/etc/systemd/user/plasma-kded6.service.d/athena.conf" <<'X'
+[Service]
+ExecStart=
+ExecStart=/usr/libexec/athena/athena-kded
+X
+mkdir -p "$R/usr/share/athena/inicio-desligado"
+for m in kcm_fonts_init kcm_style_init; do
+  for b in "$R"/usr/lib/*/qt6/plugins/plasma/kcminit/$m.so; do
+    [ -f "$b" ] && chroot "$R" dpkg-divert --quiet --local --rename --divert "/usr/share/athena/inicio-desligado/$m.so" --add "${b#"$R"}"
+  done
+  [ -f "$R/usr/share/athena/inicio-desligado/$m.so" ] || echo "AVISO: $m não foi desviado"
+done
+# VPN L2TP/IPsec: o serviço só sobe quando uma VPN dessas é ligada (o NetworkManager chama)
+chroot "$R" systemctl disable strongswan-starter.service >/dev/null 2>&1 || true
 
 # teclado ABNT2
 cat > "$H/.config/kxkbrc" <<'X'

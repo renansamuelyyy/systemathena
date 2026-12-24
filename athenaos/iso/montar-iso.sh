@@ -27,6 +27,8 @@ rm -rf "$R/usr/share/athena/teste-windows" "$R/usr/local/share/athena-amostras"
 for f in "$R"/usr/share/applications/*componentes*.desktop "$R"/usr/bin/athena-teste-componentes; do [ -e "$f" ] && rm -f "$f"; done
 grep -rl "ttyS0" "$R/etc/systemd" 2>/dev/null && { echo "ainda há algo de teste usando a serial"; exit 1; } || true
 
+sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Athena OS $VERSAO\"/" "$R/usr/lib/os-release"
+
 # ── 2. sessão ao vivo: entra direto na Athena (sem senha; quem quiser põe uma depois) ──
 # Sem senha: o desbloqueio da tela e o "sudo" aceitam só Enter (o PAM do Debian permite senha vazia).
 # Nenhuma senha fica escrita na ISO.
@@ -193,7 +195,7 @@ marca squashfs
 
 # ── 6. partida (BIOS antigo e UEFI) pelo GRUB ──
 # linha do núcleo com as proteções da Athena (as mesmas do sistema instalado)
-SEG="init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge"
+SEG="init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise"
 cat > "$ISO_DIR/boot/grub/grub.cfg" <<X
 set default=0
 set timeout=5

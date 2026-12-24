@@ -14,7 +14,10 @@
 #include <QPainter>
 #include <QRegularExpression>
 #include <QPainterPath>
+#include <QCoreApplication>
+#include <QTimer>
 #include <cmath>
+#include <malloc.h>
 #include <memory>
 
 namespace Athena
@@ -81,6 +84,33 @@ static void camada(QImage &alvo, const QRectF &forma, qreal dy, qreal blur, qrea
     p.drawImage(0, 0, cor_img);
 }
 
+// Título da janela sem o nome antigo do programa: "~ : bash — Konsole" vira "~ : bash"; "KCalc" vira "Calculadora"
+static QString titulo(const QString &inteiro)
+{
+    static const QHash<QString, QString> nomes{
+        {QStringLiteral("Konsole"), QStringLiteral("Terminal")}, {QStringLiteral("KWrite"), QStringLiteral("Editor de texto")},
+        {QStringLiteral("Kate"), QStringLiteral("Editor de texto")}, {QStringLiteral("KCalc"), QStringLiteral("Calculadora")},
+        {QStringLiteral("Elisa"), QStringLiteral("Música")}, {QStringLiteral("Haruna"), QStringLiteral("Vídeos")},
+        {QStringLiteral("Marknote"), QStringLiteral("Notas")}, {QStringLiteral("KNotes"), QStringLiteral("Notas")},
+        {QStringLiteral("Merkuro Calendar"), QStringLiteral("Calendário")}, {QStringLiteral("Falkon"), QStringLiteral("Navegador")},
+        {QStringLiteral("Okular"), QStringLiteral("Leitor de PDF")}, {QStringLiteral("Discover"), QStringLiteral("Loja")},
+        {QStringLiteral("Spectacle"), QStringLiteral("Captura de tela")}, {QStringLiteral("Monitor do sistema"), QStringLiteral("Monitor")},
+        {QStringLiteral("System Monitor"), QStringLiteral("Monitor")}, {QStringLiteral("Cliente do KIO"), QStringLiteral("Athena")},
+        {QStringLiteral("Portal"), QStringLiteral("Athena")}, {QStringLiteral("KDialog"), QStringLiteral("Athena")},
+        {QStringLiteral("Dolphin"), QStringLiteral("Arquivos")}, {QStringLiteral("Configurações do sistema"), QStringLiteral("Configurações")},
+        {QStringLiteral("Editor de partições KDE"), QStringLiteral("Unidades")}, {QStringLiteral("KDE Partition Manager"), QStringLiteral("Unidades")}};
+    // "(não está respondendo)", "<2>"… que o próprio sistema põe no fim continuam
+    static const QRegularExpression fim(QStringLiteral("^(.*?)((?: \\([^()]*\\)| <\\d+>)*)$"), QRegularExpression::DotMatchesEverythingOption);
+    const QRegularExpressionMatch m = fim.match(inteiro);
+    const QString t = m.captured(1), resto = m.captured(2);
+    if (nomes.contains(t)) return nomes.value(t) + resto;
+    for (const QString &sep : {QStringLiteral(" \u2014 "), QStringLiteral(" \u2013 "), QStringLiteral(" - ")}) {
+        const int i = t.lastIndexOf(sep);
+        if (i > 0 && nomes.contains(t.mid(i + sep.size()))) return t.left(i) + resto;
+    }
+    return inteiro;
+}
+
 class Botao : public KDecoration3::DecorationButton
 {
     Q_OBJECT
@@ -102,33 +132,6 @@ public:
             return nullptr;
         }
     }
-    // Título da janela sem o nome antigo do programa: "~ : bash — Konsole" vira "~ : bash"; "KCalc" vira "Calculadora"
-    static QString titulo(const QString &inteiro)
-    {
-        static const QHash<QString, QString> nomes{
-            {QStringLiteral("Konsole"), QStringLiteral("Terminal")}, {QStringLiteral("KWrite"), QStringLiteral("Editor de texto")},
-            {QStringLiteral("Kate"), QStringLiteral("Editor de texto")}, {QStringLiteral("KCalc"), QStringLiteral("Calculadora")},
-            {QStringLiteral("Elisa"), QStringLiteral("Música")}, {QStringLiteral("Haruna"), QStringLiteral("Vídeos")},
-            {QStringLiteral("Marknote"), QStringLiteral("Notas")}, {QStringLiteral("KNotes"), QStringLiteral("Notas")},
-            {QStringLiteral("Merkuro Calendar"), QStringLiteral("Calendário")}, {QStringLiteral("Falkon"), QStringLiteral("Navegador")},
-            {QStringLiteral("Okular"), QStringLiteral("Leitor de PDF")}, {QStringLiteral("Discover"), QStringLiteral("Loja")},
-            {QStringLiteral("Spectacle"), QStringLiteral("Captura de tela")}, {QStringLiteral("Monitor do sistema"), QStringLiteral("Monitor")},
-            {QStringLiteral("System Monitor"), QStringLiteral("Monitor")}, {QStringLiteral("Cliente do KIO"), QStringLiteral("Athena")},
-            {QStringLiteral("Portal"), QStringLiteral("Athena")}, {QStringLiteral("KDialog"), QStringLiteral("Athena")},
-            {QStringLiteral("Dolphin"), QStringLiteral("Arquivos")}, {QStringLiteral("Configurações do sistema"), QStringLiteral("Configurações")},
-            {QStringLiteral("Editor de partições KDE"), QStringLiteral("Unidades")}, {QStringLiteral("KDE Partition Manager"), QStringLiteral("Unidades")}};
-        // "(não está respondendo)", "<2>"… que o próprio sistema põe no fim continuam
-        static const QRegularExpression fim(QStringLiteral("^(.*?)((?: \\([^()]*\\)| <\\d+>)*)$"), QRegularExpression::DotMatchesEverythingOption);
-        const QRegularExpressionMatch m = fim.match(inteiro);
-        const QString t = m.captured(1), resto = m.captured(2);
-        if (nomes.contains(t)) return nomes.value(t) + resto;
-        for (const QString &sep : {QStringLiteral(" \u2014 "), QStringLiteral(" \u2013 "), QStringLiteral(" - ")}) {
-            const int i = t.lastIndexOf(sep);
-            if (i > 0 && nomes.contains(t.mid(i + sep.size()))) return t.left(i) + resto;
-        }
-        return inteiro;
-    }
-
     void paint(QPainter *p, const QRectF &) override
     {
         auto dec = decoration();
@@ -182,6 +185,9 @@ public:
 
     bool init() override
     {
+        // esta peça roda dentro do KWin: uma vez, com tudo já aberto, a memória que sobrou da entrada volta para o sistema
+        static const bool umaVez = [] { for (int t : {20, 60}) QTimer::singleShot(t * 1000, qApp, [] { malloc_trim(0); }); return true; }();
+        Q_UNUSED(umaVez)
         auto *w = window();
         m_direita = new KDecoration3::DecorationButtonGroup(KDecoration3::DecorationButtonGroup::Position::Right, this, &Botao::criar);
         m_direita->setSpacing(ESPACO);

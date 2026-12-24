@@ -21,6 +21,7 @@
 #include <QToolButton>
 #include <QTimer>
 #include <cstdio>
+#include <malloc.h>
 
 namespace
 {
@@ -109,7 +110,12 @@ QRect pilulaDaAba(const QStyleOptionTab *t)
 QRectF centrado(const QRect &r, qreal w, qreal h) { return QRectF(r.x() + (r.width() - w) / 2.0, r.y() + (r.height() - h) / 2.0, w, h); }
 }
 
-Estilo::Estilo() : QProxyStyle(QStyleFactory::create(QStringLiteral("Breeze"))) {}
+Estilo::Estilo() : QProxyStyle(QStyleFactory::create(QStringLiteral("Breeze")))
+{
+    // o estilo entra em todo programa de janela do KDE (também nos serviços de fundo): o que serviu só para abrir volta para o sistema
+    static const bool umaVez = [] { if (qApp) QTimer::singleShot(12000, qApp, [] { malloc_trim(0); }); return true; }();
+    Q_UNUSED(umaVez)
+}
 
 QStyle *EstiloPlugin::create(const QString &chave)
 {

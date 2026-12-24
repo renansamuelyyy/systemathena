@@ -162,7 +162,7 @@ Window {
         SequentialAnimation {
             id: saida
             PauseAnimation { duration: 200 }
-            ScriptAction { script: { menuApps.visible = false; Plasmoid.doca_porCima(menuApps.doca, false) } }
+            ScriptAction { script: { menuApps.visible = false; Plasmoid.doca_porCima(menuApps.doca, false); Plasmoid.aliviar() } }
         }
 
         Image {

@@ -79,6 +79,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 sh "$AQUI/sistema/colar/montar.sh" "$SAIDA/colar-build"
 install -D -m 755 "$SAIDA/colar-build/athena-colar" "$TEMA_RAIZ/usr/libexec/athena/athena-colar"
 install -D -m 644 "$AQUI/sistema/colar/athena-colar.desktop" "$TEMA_RAIZ/usr/share/applications/athena-colar.desktop"
+# gerente da sessão leve, sem X11 (no lugar do ksmserver)
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libsystemd-dev libxcb1-dev >/dev/null
+mkdir -p "$TEMA_RAIZ/usr/libexec/athena"
+gcc -O2 -Wall -o "$TEMA_RAIZ/usr/libexec/athena/athena-sessao" "$AQUI/sistema/sessao/athena-sessao.c" -lsystemd
+gcc -O2 -Wall -o "$TEMA_RAIZ/usr/libexec/athena/athena-fechar-x11" "$AQUI/sistema/sessao/athena-fechar-x11.c" -lsystemd -lxcb
+strip "$TEMA_RAIZ/usr/libexec/athena/athena-sessao" "$TEMA_RAIZ/usr/libexec/athena/athena-fechar-x11"
 # gravar a tela (Meta+Shift+R): a tela vem do KWin pelo PipeWire (KPipeWire grava a imagem), o som pelo pw-record,
 # e as bibliotecas do FFmpeg juntam tudo num MP4 em Vídeos
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkpipewire-dev libavformat-dev libavcodec-dev libavutil-dev libswscale-dev >/dev/null

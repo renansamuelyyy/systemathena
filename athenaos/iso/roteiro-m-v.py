@@ -2,6 +2,7 @@ exec(open(os.path.dirname(os.path.realpath(ROT)) + "/m-comum.py").read())
 preparar(); espera(120); foto("parado"); usada("parado"); quem(26, "plasmashell", "kwin_wayland", "kded6")
 diz(root("cat /sys/kernel/mm/transparent_hugepage/enabled /proc/sys/vm/min_free_kbytes; awk '/ (min|low|high) /{a[$1]+=$2} END{for(k in a) print k, a[k]*4/1024 \" MB\"}' /proc/zoneinfo; cat /sys/kernel/debug/dri/0/gem_names /sys/kernel/debug/dri/*/virtio-gpu-host-mm /sys/kernel/debug/dri/*/framebuffer 2>/dev/null | head -40; pgrep -a Xwayland; ls /run/live/rootfs"))
 diz(sh("systemctl --user --failed --no-legend; systemctl --failed --no-legend; journalctl -b -o cat | grep -a 'renderer\\|GL_RENDERER\\|OpenGL' | head")[1])
+diz(sh("cat /tmp/quem-x11.txt; kcminit --list; ls /etc/xdg/autostart ~/.config/autostart /etc/xdg/plasma-workspace/env ~/.config/plasma-workspace 2>&1")[1])
 if os.environ.get("KDED"):
     M = "ktimezoned freespacenotifier statusnotifierwatcher audioshortcutsservice bluedevil desktopnotifier oom-notifier plasma-session-shortcuts keyboard devicenotifications networkmanagement mprisservice appmenu".split()
     def kded(t, fora):

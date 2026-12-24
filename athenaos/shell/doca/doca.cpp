@@ -24,7 +24,9 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QIcon>
+#include <malloc.h>
 #include <QImage>
+#include <QTimer>
 #include <QPainter>
 #include <QtMath>
 #include <QPainterPath>
@@ -316,6 +318,8 @@ public:
             // e o que foi copiado (Meta+V pede a lista e manda colar por aqui)
             bus.registerObject(QStringLiteral("/org/athena/Copiados"), new Copiados(this), QDBusConnection::ExportScriptableSlots);
             new GuardaUsb(this);    // e o aviso "Liberar?" dos aparelhos USB novos
+            // o que serviu só para montar a área de trabalho volta para o sistema (o alocador guardava 40 a 60 MB à toa)
+            for (int s : {15, 40}) QTimer::singleShot(s * 1000, this, [] { malloc_trim(0); });
         }
     }
 
@@ -509,6 +513,8 @@ public:
         g.writeEntry("IconesAnimados", sim, KConfig::Persistent | KConfig::Notify);
         g.sync();
     }
+    // depois de fechar o menu de apps: a memória das páginas dele volta para o sistema
+    Q_INVOKABLE void aliviar() { QTimer::singleShot(3000, this, [] { malloc_trim(0); }); }
     Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Grafite")); }
 
     // janela de camada: presa embaixo, acima das janelas, sem pegar o teclado

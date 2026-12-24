@@ -19,7 +19,7 @@ if [ "$N" -ge 3 ]; then
 fi
 if [ "$N" -ge 4 ]; then
   mkdir -p $C/usr/local/bin $C/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcminit $C/usr/share/athena/inicio-desligado $C/etc/systemd/user/plasma-kded6.service.d
-  install -m 755 "$A/sistema/sessao/Xwayland" $C/usr/local/bin/; install -m 755 "$A/sistema/sessao/athena-x11-ajustes" "$A/sistema/sessao/athena-kded" $C/usr/libexec/athena/
+  sed 's|^systemd-run|{ date; ps -eo pid,ppid,lstart,args --sort=start_time \| tail -45; ss -xpa \| grep X11; } > /tmp/quem-x11.txt 2>\&1 </dev/null\nsystemd-run|' "$A/sistema/sessao/Xwayland" > $C/usr/local/bin/Xwayland; chmod 755 $C/usr/local/bin/Xwayland; cat $C/usr/local/bin/Xwayland; install -m 755 "$A/sistema/sessao/athena-x11-ajustes" "$A/sistema/sessao/athena-kded" $C/usr/libexec/athena/
   printf '[Service]\nExecStart=\nExecStart=/usr/libexec/athena/athena-kded\n' > $C/etc/systemd/user/plasma-kded6.service.d/athena.conf
   # os dois módulos saem do login (na ISO de verdade, com dpkg-divert; aqui, apagados pela camada e copiados do sistema da ISO)
   xorriso -osirrox on -indev "${ISO0:-.vm/teste.iso}" -extract /live/filesystem.squashfs /tmp/f.sq >/dev/null 2>&1
