@@ -40,12 +40,13 @@ Item {
             title: "Desligar"
             flags: Qt.FramelessWindowHint
             readonly property real k: Math.max(.72, Math.min(height / 900, width / 1180))
-            readonly property bool vidro: Dialogo.temVidro()
+            property bool vidro: false          // com o desfoque ligado o fundo é mais claro (perguntado na hora de abrir)
             Component.onCompleted: Dialogo.camada(w, "athena-desligar")
             Connections {
                 target: raiz
-                function onAbertaChanged() { if (raiz.aberta) { w.visible = true; Dialogo.vidroEm(w, 0, 0, w.width, w.height, 0); if (w.principal) { w.requestActivate(); teclas.forceActiveFocus() } } else some.start() }
+                function onAbertaChanged() { if (raiz.aberta) { w.vidro = Dialogo.temVidro(); w.visible = true; olhar.restart(); Dialogo.vidroEm(w, 0, 0, w.width, w.height, 0); if (w.principal) { w.requestActivate(); teclas.forceActiveFocus() } } else some.start() }
             }
+            Timer { id: olhar; interval: 60; onTriggered: w.vidro = Dialogo.temVidro() }
             Timer { id: some; interval: 170; onTriggered: if (!raiz.aberta) w.visible = false }
             Item {
                 id: tudo

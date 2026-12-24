@@ -19,9 +19,8 @@ inline KService::Ptr servico(const QString &id)
 inline QString artigo(const QString &nome, bool maiusculo = true)
 {
     static const QSet<QString> ela{QStringLiteral("Loja"), QStringLiteral("Calculadora"), QStringLiteral("Câmera"), QStringLiteral("Athena"), QStringLiteral("Criptografia"), QStringLiteral("Busca"), QStringLiteral("Lixeira")};
-    const bool a = ela.contains(nome), plural = nome == QLatin1String("Configurações") || nome == QLatin1String("Fotos") || nome == QLatin1String("Mensagens") || nome == QLatin1String("Unidades");
-    if (nome == QLatin1String("Configurações") || nome == QLatin1String("Mensagens") || nome == QLatin1String("Unidades")) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
-    Q_UNUSED(plural)
+    const bool a = ela.contains(nome);
+    if (nome == QStringLiteral("Configurações") || nome == QStringLiteral("Mensagens") || nome == QStringLiteral("Unidades")) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
     return (maiusculo ? (a ? QStringLiteral("A ") : QStringLiteral("O ")) : (a ? QStringLiteral("a ") : QStringLiteral("o "))) + nome;
 }
 inline bool isolado(const KService::Ptr &s) { return s && (s->entryPath().contains(QLatin1String("/flatpak/")) || s->exec().contains(QLatin1String("flatpak run"))); }

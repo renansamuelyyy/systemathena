@@ -34,7 +34,7 @@ Item {
     Behavior on ah { enabled: m.posta; NumberAnimation { duration: m.visao.efeito.tempo; easing.type: Easing.OutCubic } }
 
     readonly property real esc: aw / Math.max(1, nw)
-    readonly property bool acesa: vale && p > .6 && !puxa.active && (passa.hovered || visao.escolhida === m)
+    readonly property bool acesa: vale && p > .6 && !puxa.active && (visao.escolhida ? visao.escolhida === m : passa.hovered)
     visible: vale && (!window.minimized || p > 0)
     opacity: window.minimized ? p : 1
     z: puxa.active || volta.running ? 1000 : window.stackingOrder / 1000
@@ -54,7 +54,8 @@ Item {
         transform: Scale { origin.x: puxa.centroid.pressPosition.x; origin.y: puxa.centroid.pressPosition.y; xScale: corpo.escala; yScale: corpo.escala }
         readonly property real raio: Math.max(8, 22 * m.esc * m.p + 22 * (1 - m.p))
         Rectangle { visible: m.acesa; anchors { fill: parent; margins: -4 } radius: corpo.raio + 4; color: m.visao.azul }
-        KWin.WindowThumbnail { id: foto; anchors.fill: parent; wId: m.window.internalId; visible: false }
+        // numa camada do tamanho da janela: a sombra que vem junto com ela fica de fora do recorte
+        Item { id: foto; anchors.fill: parent; visible: false; layer.enabled: true; layer.smooth: true; KWin.WindowThumbnail { anchors.fill: parent; wId: m.window.internalId } }
         Item { id: molde; anchors.fill: parent; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: corpo.raio } }
         MultiEffect { anchors.fill: parent; source: foto; maskEnabled: true; maskSource: molde; maskThresholdMin: .5; maskSpreadAtMin: 1; autoPaddingEnabled: false }
     }

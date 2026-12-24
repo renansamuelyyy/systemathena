@@ -19,7 +19,7 @@ Window {
     Connections { target: Senha; function onCerta() { Dialogo.responder({ ok: true }) } function onErrada() { senha.text = ""; senha.forceActiveFocus(); treme.restart() } }
     Rectangle { anchors.fill: parent; color: Qt.rgba(12 / 255, 14 / 255, 24 / 255, .32); opacity: 0; NumberAnimation on opacity { to: 1; duration: 160 } MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true } }
     // sombra 0 26px 70px do desenho, em degraus suaves
-    Repeater { model: 28; delegate: Rectangle { required property int index; readonly property real a: index * 2; x: cartao.x - a; y: cartao.y + 22 - a; width: cartao.width + 2 * a; height: cartao.height + 2 * a; radius: 24 + a; color: Qt.rgba(0, 0, 0, .021 * Math.pow(1 - index / 28, 1.6)) } }
+    Repeater { model: 42; delegate: Rectangle { required property int index; readonly property real a: index * 2 - 28; x: cartao.x - a; y: cartao.y + 20 - a; width: cartao.width + 2 * a; height: cartao.height + 2 * a; radius: Math.max(4, 24 + a); color: Qt.rgba(0, 0, 0, .0135 * Math.exp(-Math.pow((a - 12) / 27, 2))) } }
     Rectangle {
         id: cartao
         width: 400; height: col.implicitHeight + 48; radius: 24
@@ -39,6 +39,7 @@ Window {
             }
             Item { width: 1; height: 12 }
             Cab { width: parent.width; titulo: j.q.titulo; texto: j.q.texto }
+            Item { visible: !!j.q.comando; width: 1; height: 10 }
             Rectangle {   // o comando pedido, quando é um programa rodando como administrador
                 visible: !!j.q.comando
                 width: parent.width; height: visible ? cmd.implicitHeight + 18 : 0; radius: 10; color: Tema.escuro ? Qt.rgba(1, 1, 1, .07) : Qt.rgba(0, 0, 0, .045)

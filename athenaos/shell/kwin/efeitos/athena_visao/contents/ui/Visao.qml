@@ -15,7 +15,7 @@ FocusScope {
 
     // ─── fundo: o papel de parede desfocado e escurecido
     KWin.DesktopBackground { id: papel; anchors.fill: parent; outputName: v.tela.name; desktop: v.area; activity: KWin.Workspace.currentActivity }
-    MultiEffect { anchors.fill: papel; source: papel; blurEnabled: true; blur: 1; blurMax: 40; saturation: .15; autoPaddingEnabled: false; opacity: v.p; visible: v.p > 0; scale: 1 + .06 * v.p }
+    MultiEffect { anchors.fill: papel; source: papel; blurEnabled: true; blur: 1; blurMax: 64; saturation: .15; autoPaddingEnabled: false; opacity: v.p; visible: v.p > 0; scale: 1 + .06 * v.p }
     Rectangle { anchors.fill: parent; color: Qt.rgba(14 / 255, 14 / 255, 26 / 255, .38 * v.p) }
     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: v.efeito.fechar() }
 
@@ -115,8 +115,10 @@ FocusScope {
     // ─── arrastar uma janela até uma área
     property var alvo: null
     function sobre(pt) {
-        for (let i = 0; i < rAreas.count; ++i) { const a = rAreas.itemAt(i); const q = a.mapFromItem(v, pt.x, pt.y); if (q.x >= 0 && q.y >= 0 && q.x < a.width && q.y < a.height) return a }
-        const q = nova.mapFromItem(v, pt.x, pt.y); return q.x >= 0 && q.y >= 0 && q.x < nova.width && q.y < nova.height ? nova : null
+        const f = areas.spacing / 2         // o vão entre duas áreas vale para a mais perto
+        const em = (a) => { const q = a.mapFromItem(v, pt.x, pt.y); return q.x >= -f && q.y >= -areas.y && q.x < a.width + f && q.y < a.height + f }
+        for (let i = 0; i < rAreas.count; ++i) if (em(rAreas.itemAt(i))) return rAreas.itemAt(i)
+        return em(nova) ? nova : null
     }
     function soltar(janela, pt) {
         const a = sobre(pt); alvo = null
@@ -139,6 +141,7 @@ FocusScope {
     }
     Keys.onPressed: (e) => {
         e.accepted = true
+        if (efeito.digitado !== "" && e.text.length === 1 && e.text >= " ") { efeito.buscar(e.text); return }
         if (e.key === Qt.Key_Escape) efeito.fechar()
         else if (e.key === Qt.Key_Right || e.key === Qt.Key_Tab && !(e.modifiers & Qt.ShiftModifier)) andar(1, 0)
         else if (e.key === Qt.Key_Left || e.key === Qt.Key_Backtab) andar(-1, 0)

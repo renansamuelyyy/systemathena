@@ -20,7 +20,11 @@ KWin.SceneEffect {
 
     // digitar uma letra com a visão geral aberta leva para a Busca
     KWin.DBusCall { id: busca; service: "org.kde.krunner"; path: "/App"; dbusInterface: "org.kde.krunner.App"; method: "query" }
-    function buscar(texto) { fechar(); busca.arguments = [texto]; busca.call() }
+    // (o texto vai inteiro a cada letra e a visão só fecha quando a pessoa para de digitar: nenhuma letra se perde no caminho)
+    property string digitado: ""
+    function buscar(texto) { digitado += texto; busca.arguments = [digitado]; busca.call(); if (aberta) parou.restart() }
+    Timer { id: parou; interval: 220; onTriggered: raiz.fechar() }
+    onVisibleChanged: if (!visible) digitado = ""
 
     KWin.ShortcutHandler { name: "Overview"; text: "Alternar para visão geral"; sequence: "Meta+W"; onActivated: raiz.alternar() }
     KWin.ScreenEdgeHandler { edge: KWin.ScreenEdgeHandler.TopLeftEdge; mode: KWin.ScreenEdgeHandler.Pointer; enabled: raiz.configuration.Canto !== false; onActivated: raiz.alternar() }

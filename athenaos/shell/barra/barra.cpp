@@ -44,6 +44,9 @@
 #include "uso.h"
 #include <Plasma/Containment>
 #include <Plasma/Corona>
+#include <QDBusContext>
+#include <QDBusServiceWatcher>
+#include <QSet>
 #include <QDir>
 #include <QDateTime>
 #include <QFile>
@@ -53,22 +56,31 @@
 
 // pelo D-Bus da sessão (org.athena.Barra /org/athena/Barra): as Configurações avisam na hora que o papel de parede mudou
 // (o Plasma só grava a configuração alguns segundos depois; sem o aviso a cor do texto da barra mudaria com atraso)
-class BarraDBus : public QObject
+class BarraDBus : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.athena.Barra")
 public:
-    using QObject::QObject;
+    explicit BarraDBus(QObject *p) : QObject(p)
+    {
+        m_vigia.setConnection(QDBusConnection::sessionBus()); m_vigia.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
+        connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); });
+    }
 public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
     // aviso das teclas que o Plasma não mostra (tipo: camera-ligada, camera-desligada, print; texto: o caminho do print)
     Q_SCRIPTABLE void Indicador(const QString &tipo, const QString &texto) { Q_EMIT indicador(tipo, texto); }
     // F8 / Meta+P: escolher tela (abre; se já estiver aberta, passa para a próxima opção)
     Q_SCRIPTABLE void Telas() { Q_EMIT telas(); }
+    // uma janela do sistema (abrir, salvar, senha…) vai aparecer: até ela sumir, a barra continua com o nome do app que a pediu
+    Q_SCRIPTABLE void Dialogo() { if (!calledFromDBus()) return; const QString s = message().service(); m_dialogos.insert(s); m_vigia.addWatchedService(s); Q_EMIT dialogos(true); }
 Q_SIGNALS:
+    void dialogos(bool abertos);
     void papel(const QString &caminho);
     void indicador(const QString &tipo, const QString &texto);
     void telas();
+private:
+    QDBusServiceWatcher m_vigia; QSet<QString> m_dialogos;
 };
 
 // a busca responde no lugar do KRunner (org.kde.krunner): quem já chamava por ele (digitar na área de trabalho, outros apps) abre a da Athena
@@ -110,6 +122,7 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
     // cor de destaque escolhida em Configurações › Aparência
     Q_PROPERTY(QColor acento READ acento NOTIFY acentoMudou)
+    Q_PROPERTY(bool dialogoAberto MEMBER m_dialogo NOTIFY dialogoMudou)
 
 public:
     Barra(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -125,6 +138,7 @@ public:
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
+        connect(dbus, &BarraDBus::dialogos, this, [this](bool a) { if (a != m_dialogo) { m_dialogo = a; Q_EMIT dialogoMudou(); } });
         connect(dbus, &BarraDBus::telas, this, [this] { Q_EMIT pedirTelas(); });
         connect(dbus, &BarraDBus::indicador, this, [this](const QString &t, const QString &x) { Q_EMIT indicadorTexto(t, x); });
         // avisos de som, brilho, touchpad e teclado: o próprio Plasma (org.kde.osdService) avisa; o desenho é o da Athena
@@ -422,6 +436,7 @@ Q_SIGNALS:
     void pedirBusca(const QString &texto);
     void alternarBusca();
     void acentoMudou();
+    void dialogoMudou();
     void modelChanged();
     void currentIndexChanged();
     void buttonGridChanged();
@@ -467,7 +482,7 @@ private:
         if (n != m_acento) { m_acento = n; Q_EMIT acentoMudou(); }
     }
     KConfigWatcher::Ptr m_rc;
-    QColor m_acento{0x34, 0x78, 0xF6};
+    bool m_dialogo = false; QColor m_acento{0x34, 0x78, 0xF6};
     Busca *m_busca = nullptr;
     void ligarAoPapel()
     {

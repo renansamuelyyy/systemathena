@@ -138,6 +138,8 @@ int main(int argc, char *argv[])
     if (doKwin) { static char *so[] = {argv[0], nullptr}; argc = 1; argv = so; }
     QGuiApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
+    // a barra do topo segura o nome do app enquanto esta janela existir
+    { auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("Dialogo")); m.setAutoStartService(false); QDBusConnection::sessionBus().send(m); }
     Dialogo d;
     d.m_modo = doKwin ? QStringLiteral("travou") : app.arguments().value(1);
     if (doKwin) {
