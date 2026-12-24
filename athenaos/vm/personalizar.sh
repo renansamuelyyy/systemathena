@@ -144,6 +144,15 @@ echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-bloqueio ] && /usr/li
 install -D -m 755 "$S/athena-nomes" "$R/usr/libexec/athena/athena-nomes"
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-nomes ] && /usr/libexec/athena/athena-nomes || true"; };' > "$R/etc/apt/apt.conf.d/90athena-nomes"
 chroot "$R" /usr/libexec/athena/athena-nomes
+# os textos de dentro dos apps também ("Bem-vindo ao KWrite" → "Bem-vindo ao Editor de texto")
+install -D -m 755 "$S/athena-textos" "$R/usr/libexec/athena/athena-textos"
+echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-textos ] && /usr/libexec/athena/athena-textos >/dev/null 2>&1 || true"; };' > "$R/etc/apt/apt.conf.d/91athena-textos"
+chroot "$R" /usr/libexec/athena/athena-textos
+# a Loja sem as seções "Extensões do Plasma" e "Extensões de aplicativos" (temas e peças do KDE): sai o buscador delas
+for b in "$R"/usr/lib/*/qt6/plugins/discover/kns-backend.so; do
+  [ -f "$b" ] || continue; mkdir -p "$R/usr/share/athena/inicio-desligado"
+  chroot "$R" dpkg-divert --quiet --local --rename --divert /usr/share/athena/inicio-desligado/kns-backend.so --add "${b#"$R"}"
+done
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"
 cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
@@ -212,7 +221,7 @@ for d in "$R/etc/skel/.config/autostart" "$H/.config/autostart"; do
   [ -f "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" ] && { cp "$R/etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop" "$d/"; printf 'Hidden=true\n' >> "$d/org.kde.kdeconnect.daemon.desktop"; }
 done
 # nome do sistema (a base continua sendo o Debian: ID=debian fica, para os pacotes)
-sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS 1.0 (base Debian 13)"/' "$R/usr/lib/os-release" 2>/dev/null || true
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Athena OS"/' "$R/usr/lib/os-release" 2>/dev/null || true
 # registro do sistema limitado
 mkdir -p "$R/etc/systemd/journald.conf.d"
 printf '[Journal]\nSystemMaxUse=64M\nRuntimeMaxUse=32M\nMaxRetentionSec=7day\nForwardToSyslog=no\n' > "$R/etc/systemd/journald.conf.d/athena.conf"

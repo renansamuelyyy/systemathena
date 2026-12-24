@@ -122,6 +122,9 @@ PlasmoidItem {
     //   fechado → abre;  minimizado ou atrás das outras → vem para a frente;  já na frente → minimiza;
     //   com várias janelas → a última usada e, a cada clique, a próxima.
     // (Para o KDE, um app com várias janelas é um "grupo", e ativar um grupo não faz nada: é preciso escolher uma.)
+    // "~ : bash — Konsole" → "~ : bash"; "KCalc" → o nome do app na Athena (o mesmo que a barra de título faz)
+    readonly property var nomeAntigo: /^(?:(.+?) [—–-] )?(Konsole|KWrite|Kate|KCalc|Elisa|Haruna|Marknote|KNotes|Merkuro Calendar|Falkon|Okular|Discover|Spectacle|Monitor do sistema|Dolphin|Cliente do KIO|Portal|KDialog)$/
+    function semNomeAntigo(t, app) { const m = nomeAntigo.exec(t); return m ? (m[1] || app || t) : t }
     function clicarNoApp(item, i) {
         const m = item.model
         if (m.IsWindow !== true) {
@@ -612,7 +615,8 @@ PlasmoidItem {
                 readonly property string uuid: model.WinIdList && model.WinIdList.length > 0 ? String(model.WinIdList[0]) : ""
                 readonly property rect geo: model.Geometry || Qt.rect(0, 0, 16, 10)
                 readonly property string titulo: {
-                    const t = model.display || "", a = model.AppName || ""
+                    const a = model.AppName || ""
+                    const t = raiz.semNomeAntigo(model.display || "", a)
                     return !a || t.indexOf(a) >= 0 ? t : a + " — " + t
                 }
 

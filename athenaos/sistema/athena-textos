@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+# Textos dos apps com os nomes da Athena: "Bem-vindo ao KWrite" → "Bem-vindo ao Editor de texto", "Configurar Konsole" → "Configurar Terminal".
+# Não mexe nos arquivos dos pacotes: grava uma cópia corrigida das traduções em /usr/local/share/locale, que o KDE lê antes das
+# de /usr/share. Roda na montagem e depois de cada instalação/atualização do apt (junto com o athena-nomes).
+import os, re, struct, sys
+RAIZ = sys.argv[1] if len(sys.argv) > 1 else ""
+ORIG, DEST = RAIZ + "/usr/share/locale/pt_BR/LC_MESSAGES", RAIZ + "/usr/local/share/locale/pt_BR/LC_MESSAGES"
+# nome antigo → (nome novo, é feminino?)
+NOMES = {"Merkuro Calendar": ("Calendário", 0), "Merkuro": ("Calendário", 0), "KWrite": ("Editor de texto", 0), "Konsole": ("Terminal", 0),
+         "KCalc": ("Calculadora", 1), "Elisa": ("Música", 0), "Haruna": ("Vídeos", 0), "Marknote": ("Notas", 0), "Okular": ("Leitor de PDF", 0),
+         "Falkon": ("Navegador", 0), "Discover": ("Loja", 1), "Spectacle": ("Captura de tela", 1), "Dolphin": ("Arquivos", 0),
+         "KDE Plasma": ("Athena OS", 0), "KDE Connect": ("Celular", 0), "Plasma": ("Athena", 1), "KDE": ("Athena", 1)}
+PREP = {"o": "a", "ao": "à", "do": "da", "no": "na", "pelo": "pela", "um": "uma", "este": "esta", "deste": "desta", "neste": "nesta", "seu": "sua", "novo": "nova"}
+PREP.update({k.capitalize(): v.capitalize() for k, v in PREP.items()})
+VOLTA = {v: k for k, v in PREP.items()}
+P = re.compile(r"(?:\b(%s)(\s+(?:\w+\s+)?))?(?<![\w./:@-])(%s)(?![\w@-]|\.\w)" % ("|".join(list(PREP) + list(VOLTA)), "|".join(re.escape(k) for k in sorted(NOMES, key=len, reverse=True))))
+# quem fez continua com o crédito: licenças, autores, doações e versões falam do KDE de verdade
+CREDITO = re.compile(r"\bdoa|\bdoe\b|feito pel|comunidade|licen|copyright|desenvolv|kde\.org|equipe|frameworks|\bversão d|contribu", re.I)
+def troca(t):
+    credito = CREDITO.search(t)
+    def r(m):
+        if credito and m[3] in ("KDE", "Plasma", "KDE Plasma"): return m[0]
+        art, meio, (novo, fem) = m[1], m[2] or "", NOMES[m[3]]
+        if art and not meio.strip():                       # artigo colado no nome: concorda com o nome novo
+            if fem and art in PREP: art = PREP[art]
+            elif not fem and art in VOLTA: art = VOLTA[art]
+        return (art + meio if art else "") + novo
+    return P.sub(r, t)
+def ler(p):
+    b = open(p, "rb").read(); e = "<" if b[:4] == b"\xde\x12\x04\x95" else ">"
+    _, _, n, o, t = struct.unpack(e + "5I", b[:20]); r = []
+    for i in range(n):
+        lo, po = struct.unpack(e + "2I", b[o + 8 * i:o + 8 * i + 8]); lt, pt = struct.unpack(e + "2I", b[t + 8 * i:t + 8 * i + 8])
+        r.append((b[po:po + lo], b[pt:pt + lt]))
+    return r
+def gravar(p, ms):
+    ms = sorted(ms); n = len(ms); o, t = 28, 28 + 8 * n; pos = 28 + 16 * n; ids = strs = b""; to = tt = b""
+    for a, _ in ms: to += struct.pack("<2I", len(a), pos + len(ids)); ids += a + b"\0"
+    pos += len(ids)
+    for _, c in ms: tt += struct.pack("<2I", len(c), pos + len(strs)); strs += c + b"\0"
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".novo", "wb") as f: f.write(struct.pack("<7I", 0x950412DE, 0, n, o, t, 0, 28) + to + tt + ids + strs)
+    os.replace(p + ".novo", p)
+feitos = set(); mudou = 0
+if os.path.isdir(ORIG):
+    for f in sorted(os.listdir(ORIG)):
+        # os textos de licença, autores e de programas que não são do sistema ficam como estão
+        if not f.endswith(".mo") or f.startswith(("libreoffice", "wine", "gimp", "iso_", "xkeyboard", "debconf", "apt")): continue
+        try: ms = ler(os.path.join(ORIG, f))
+        except (OSError, struct.error): continue
+        novo = []; q = 0
+        for a, c in ms:
+            d = c
+            if a:                                           # o primeiro (vazio) é o cabeçalho do arquivo
+                try: d = troca(c.decode()).encode()
+                except UnicodeDecodeError: pass
+            q += d != c; novo.append((a, d))
+        if q: gravar(os.path.join(DEST, f), novo); feitos.add(f); mudou += q
+if os.path.isdir(DEST):                                     # o que saiu do sistema (ou deixou de ter nomes antigos) sai daqui também
+    for f in os.listdir(DEST):
+        if f.endswith(".mo") and f not in feitos: os.remove(os.path.join(DEST, f))
+print(f"athena-textos: {mudou} textos em {len(feitos)} arquivos")

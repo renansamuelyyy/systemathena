@@ -6,7 +6,7 @@ ISO=$(realpath "$1"); ROT=$(realpath "$2"); mkdir -p "$3"; OUT=$(realpath "$3");
 # CAMADA=<pasta>: mudanças postas por cima do sistema da ISO (o live-boot empilha todo .squashfs da pasta /live, em ordem):
 # testa em minutos, sem montar a ISO de novo
 if [ -n "${CAMADA:-}" ]; then
-  command -v mksquashfs >/dev/null || apt-get install -y -q --no-install-recommends squashfs-tools >/dev/null
+  apt-get install -y -q --no-install-recommends squashfs-tools e2fsprogs >/dev/null
   rm -f /tmp/zz-camada.squashfs; mksquashfs "$CAMADA" /tmp/zz-camada.squashfs -comp zstd -noappend -quiet >/dev/null
   # o pendrive do teste vira uma pasta /live com o sistema da ISO + a camada (o live-boot aceita ext4 do mesmo jeito)
   mkdir -p /tmp/med/live; xorriso -osirrox on -indev "$ISO" -extract /live /tmp/med/live >/dev/null 2>&1; mv /tmp/zz-camada.squashfs /tmp/med/live/; ls -la /tmp/med/live; df -h /tmp | tail -1
@@ -18,7 +18,7 @@ VIDEO="-device virtio-vga,xres=1920,yres=1080 -display none"
 # processador desenha tudo (llvmpipe) e cada programa com janela carrega dezenas de MB que no PC do Renan não existem
 if [ -n "${PLACA:-}" ] && [ ! -e /dev/dri/renderD128 ]; then echo "SEM PLACA: medindo com desenho pelo processador" | tee -a "$OUT/relatorio.txt"; PLACA=; fi
 if [ -n "${PLACA:-}" ]; then
-  apt-get install -y -q --no-install-recommends qemu-system-modules-opengl libgl1-mesa-dri libegl1 libegl-mesa0 libgbm1 >/dev/null 2>&1
+  apt-get install -y -q --no-install-recommends qemu-system-modules-opengl libgl1-mesa-dri libegl1 libegl-mesa0 libgbm1 libgles2 libgl1 libopengl0 libglx-mesa0 >/dev/null 2>&1
   VIDEO="-device virtio-vga-gl,xres=1920,yres=1080 -display egl-headless,rendernode=/dev/dri/renderD128"
 fi
 PEN=${PEN:-/tmp/pen.img}; [ -f "$PEN" ] || { truncate -s 24G "$PEN"; dd if="$ISO" of="$PEN" bs=4M conv=notrunc status=none; }

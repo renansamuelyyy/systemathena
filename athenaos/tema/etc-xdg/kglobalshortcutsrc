@@ -41,9 +41,15 @@ _launch=Meta+V
 
 [plasmashell]
 show-on-mouse-pos=none,Meta+V,Mostrar os itens da área de transferência na posição do mouse
+manage activities=none,Meta+Q,Mostrar alternador de atividades
+next activity=none,none,Passar pelas atividades
+previous activity=none,none,Passar pelas atividades (sentido inverso)
+cycle-panels=none,Meta+Alt+P,Mover o foco do teclado entre os painéis
 
 [services][athena-gravar-tela.desktop]
 _launch=Meta+Shift+R
 
 [kwin]
 Overview=Meta+W\tMeta+Tab,Meta+W,Alternar para visão geral
+Edit Tiles=none,Meta+T,Alternar Editor de Blocos
+Grid View=none,Meta+G,Alternar para Visualização em Grade

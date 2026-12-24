@@ -16,3 +16,11 @@ widgetStyle=Breeze
 
 [WM]
 activeFont=Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1
+
+# menus de Ajuda dos apps: sem "Sobre o KDE", "Relatar erro", "Doar" e o manual que abre o site do KDE
+[KDE Action Restrictions]
+action/help_about_kde=false
+action/help_report_bug=false
+action/help_donate=false
+action/help_contents=false
+action/switch_application_language=false

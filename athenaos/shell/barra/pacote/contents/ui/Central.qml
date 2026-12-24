@@ -201,7 +201,7 @@ Window {
                                    : (dispositivos.wiredDeviceAvailable ? "Cabo conectado" : "Sem conexão")
                         icone: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z"
                         onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled)
-                        onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi"; nm.requestScan() } else central.executar("systemsettings kcm_networkmanagement")
+                        onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi"; nm.requestScan() } else { central.executar("athena-configuracoes --pagina wifi"); central.close() }
                     }
                     Conexao {
                         ligado: central.btLigado
@@ -210,7 +210,7 @@ Window {
                         subtitulo: !disponivel ? "Indisponível" : (!central.btLigado ? "Desligado" : (central.btConectado || "Ligado"))
                         traco: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9"
                         onAlternar: if (disponivel) central.alternarBluetooth()
-                        onDetalhes: { central.executar("systemsettings kcm_bluetooth"); central.close() }
+                        onDetalhes: { central.executar("athena-configuracoes --pagina bluetooth"); central.close() }
                     }
                     Conexao {
                         ligado: central.vpn !== null && central.vpn.estado === 2
@@ -218,11 +218,11 @@ Window {
                         subtitulo: central.vpn === null ? "Nenhuma" : (ligado ? central.vpn.nome : "Desligada")
                         icone: "M12 3l7.5 3v5.2c0 4.6-3.1 8.2-7.5 9.8-4.4-1.6-7.5-5.2-7.5-9.8V6z"
                         onAlternar: {
-                            if (central.vpn === null) { central.executar("systemsettings kcm_networkmanagement"); central.close() }
+                            if (central.vpn === null) { central.executar("athena-configuracoes --pagina rede"); central.close() }
                             else if (ligado) nm.deactivateConnection(central.vpn.caminho, central.vpn.disp || "")
                             else nm.activateConnection(central.vpn.caminho, "", "")
                         }
-                        onDetalhes: { central.executar("systemsettings kcm_networkmanagement"); central.close() }
+                        onDetalhes: { central.executar("athena-configuracoes --pagina rede"); central.close() }
                     }
                 }
             }
@@ -248,8 +248,8 @@ Window {
                     subtitulo: telas > 1 ? (telas + " telas") : "Nenhuma tela"
                     icone: "M8.5 21l3.5-4 3.5 4z"
                     traco: "M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"
-                    onAlternar: { central.executar("systemsettings kcm_kscreen"); central.close() }
-                    onDetalhes: { central.executar("systemsettings kcm_kscreen"); central.close() }
+                    onAlternar: { central.executar("athena-configuracoes --pagina telas"); central.close() }
+                    onDetalhes: { central.executar("athena-configuracoes --pagina telas"); central.close() }
                 }
             }
 
@@ -379,7 +379,7 @@ Window {
                     rotulo: central.temBateria ? central.pct + "%" : "Na tomada"
                     traco: central.temBateria ? "M5.5 7h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM21.3 10.5v3" : "M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"
                     icone: central.temBateria ? "M6 9h" + (11 * central.pct / 100).toFixed(1) + "a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 6 9z" : ""
-                    onClicado: { central.executar("systemsettings kcm_powerdevilprofilesconfig"); central.close() }
+                    onClicado: { central.executar("athena-configuracoes --pagina energia"); central.close() }
                 }
             }
         }
@@ -409,7 +409,7 @@ Window {
                 width: parent.width; height: 34
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Configurações de rede…"; color: central.tx; font.family: "Inter"; font.pixelSize: 13
-                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { central.executar("systemsettings kcm_networkmanagement"); central.close() } }
+                    MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: { central.executar("athena-configuracoes --pagina wifi"); central.close() } }
                 }
             }
         }
