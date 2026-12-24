@@ -8,6 +8,7 @@
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include "guarda_area.h"
+#include "calendario_vivo.h"
 #include "copiados.h"
 #include "guarda_usb.h"
 #include <KDesktopFile>
@@ -139,6 +140,11 @@ public:
         // lixeira com alguma coisa dentro: o ícone de lixeira cheia (o tema decide o desenho)
         if ((app.contains(QLatin1String("athena-lixeira")) || arq.endsWith(QLatin1String("/athena-lixeira.desktop"))) && lixeiraCheia())
             nome = QStringLiteral("user-trash-full");
+        // o Calendário mostra o dia de hoje (menos se a pessoa escolheu outro ícone para ele)
+        if (CalendarioVivo::ehCalendario(nome)) {
+            const QPixmap c = CalendarioVivo::icone(alvo);
+            if (!c.isNull()) { if (size) *size = c.size(); return c; }
+        }
         // ícone instalado pela pessoa (ex.: programas do Windows) vem direto do maior PNG dele: nítido no tamanho da Athena
         QIcon icone;
         if (!nome.startsWith(QLatin1Char('/'))) {
@@ -152,6 +158,20 @@ public:
         if (p.size() != alvo) p = p.scaled(alvo, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         if (size) *size = p.size();
         return p;
+    }
+};
+
+// o dia de hoje e o de ontem, só o texto, para o motion do Calendário (a página que vira)
+class DataMotion : public QQuickImageProvider
+{
+public:
+    DataMotion() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &id, QSize *size, const QSize &pedido) override
+    {
+        const int l = pedido.width() > 0 ? pedido.width() : 62;
+        const QImage im = CalendarioVivo::texto(l, QDate::currentDate().addDays(id.startsWith(QLatin1String("ontem")) ? -1 : 0));
+        if (size) *size = im.size();
+        return im;
     }
 };
 
@@ -291,6 +311,7 @@ public:
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots)) {
             bus.registerService(QStringLiteral("org.athena.Doca"));
+            new CalendarioVivo::Virada([this] { Q_EMIT diaMudou(); }, this);   // o ícone do Calendário vira à meia-noite
             new GuardaArea(this);   // uma só (a primeira doca): esvaziar a área de transferência
             // e o que foi copiado (Meta+V pede a lista e manda colar por aqui)
             bus.registerObject(QStringLiteral("/org/athena/Copiados"), new Copiados(this), QDBusConnection::ExportScriptableSlots);
@@ -300,6 +321,7 @@ public:
 
 Q_SIGNALS:
     void classicoMudou();
+    void diaMudou();
     void lixeiraMudou();
     void pedidoMotion(const QString &app);
     void pedidoIconesAnimados(bool sim);
@@ -496,6 +518,7 @@ public:
         if (auto *e = qmlEngine(w); e && !e->imageProvider(QStringLiteral("athena-app"))) {
             e->addImageProvider(QStringLiteral("athena-app"), new IconeApp);
             e->addImageProvider(QStringLiteral("athena-fundo"), new FundoApps);
+            e->addImageProvider(QStringLiteral("athena-data"), new DataMotion);
         }
         auto *c = LayerShellQt::Window::get(w);
         c->setLayer(LayerShellQt::Window::LayerTop);

@@ -13,7 +13,7 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tema"))
-from molde import moldar   # o mesmo molde dos ícones do tema
+from molde import moldar, CORPO   # o mesmo molde dos ícones do tema
 
 CNT = {"arquivos": 413, "navegador": 538, "musica": 547, "fotos": 301, "videos": 496, "calendario": 506, "notas": 618,
        "calculadora": 525, "terminal": 464, "loja": 528, "monitor": 538, "configuracoes": 502, "downloads": 538, "lixeira": 538}
@@ -69,15 +69,20 @@ def gerar(pacote, nossos, saida, tamanhos):
     os.makedirs(saida, exist_ok=True)
     info = {}
     for k, n in CNT.items():
-        atlas = Image.open(f"{pacote}/{k}/atlas.png").convert("RGBA")
+        # Calendário: os quadros sem número (calendario_vivo.py) + uma folha com as partes à vista das páginas de ontem e de hoje;
+        # o tocador escreve os dias de verdade
+        vivo = os.path.exists(f"{pacote}/{k}/branco.png")
+        atlas = Image.open(f"{pacote}/{k}/{'branco' if vivo else 'atlas'}.png").convert("RGBA")
+        masc = Image.open(f"{pacote}/{k}/mascara.png").convert("RGB") if vivo else None
         base = Image.open(f"{pacote}/{k}/icon.png").convert("RGBA")
         nosso = Image.open(f"{nossos}/{k}.png").convert("RGBA")
         esc, ox, oy = encaixe(base, nosso)
         m = margem(k); fp = 96 - 2 * m; st = fp + 4; cols_at = 2048 // st
-        quadros96 = []
+        quadros96 = []; masc96 = []
         for i in range(n):
             x = (i % cols_at) * st + 2; y = (i // cols_at) * st + 2
             q = atlas.crop((x, y, x + fp, y + fp))
+            if masc: masc96.append(masc.crop((x, y, x + fp, y + fp)))
             if k in INTEIRO:
                 quadros96.append(q)
             else:                                   # como o tocador do pacote: ícone + quadro por cima
@@ -97,6 +102,13 @@ def gerar(pacote, nossos, saida, tamanhos):
                 folha.paste(r.convert("RGBa"), ((i % cols) * p, (i // cols) * p))
             folha.convert("RGBA").save(f"{saida}/{k}-{S}.png", optimize=True)
             info[k][f"c{S}"] = cols
+            if masc:
+                fm = Image.new("RGB", (cols * p, lin * p)); b = round(G * CORPO); b += b % 2; o = (G - b) // 2
+                for i, q in enumerate(masc96):
+                    g = q.transform((G, G), Image.Transform.AFFINE, inv, resample=Image.Resampling.BILINEAR).resize((b, b), Image.Resampling.BILINEAR)
+                    t = Image.new("RGB", (G, G)); t.paste(g, (o, o))
+                    fm.paste(t.resize((S, S), Image.Resampling.BOX), ((i % cols) * p, (i // cols) * p))
+                fm.save(f"{saida}/{k}-mascara-{S}.png", optimize=True); info[k]["data"] = True
         print(f"{k}: {n} quadros, encaixe {esc:.2f} px ({ox:+.2f}, {oy:+.2f})", flush=True)
     with open(f"{saida}/quadros.js", "w") as f:
         f.write(".pragma library\n// gerado por flipbook.py: quadros de cada motion e colunas da folha em cada tamanho\n")

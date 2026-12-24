@@ -16,6 +16,7 @@ QSB=""
 for c in "$(command -v qsb || true)" /usr/lib/qt6/bin/qsb /usr/lib/qt6/libexec/qsb; do [ -n "$c" ] && [ -x "$c" ] && { QSB="$c"; break; }; done
 [ -n "$QSB" ] || { echo "qsb não encontrado"; exit 1; }
 "$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/quadro.frag.qsb" "$AQUI/qml/shaders/quadro.frag"
+"$QSB" --glsl "100 es,120,150" --hlsl 50 --msl 12 -o "$MOD/shaders/calendario.frag.qsb" "$AQUI/qml/shaders/calendario.frag"
 printf 'module org.athena.motions\nIconeMotion 1.0 IconeMotion.qml\n' > "$MOD/qmldir"
 # SOMENTE TESTE (velocidade): as folhas só são refeitas quando o motion, o molde ou os ícones mudam
 CACHE=${CACHE:-}

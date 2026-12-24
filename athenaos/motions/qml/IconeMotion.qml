@@ -21,7 +21,10 @@ Item {
     // a folha no tamanho certo (ou a menor maior que ele): 54, 62, 108 ou 124 px
     readonly property int tam: { const p = Math.round(width * Screen.devicePixelRatio); return p <= 54 ? 54 : p <= 62 ? 62 : p <= 108 ? 108 : 124 }
     readonly property bool tocando: passo.running
-    readonly property bool carregada: folha.status === Image.Ready
+    // Calendário: as páginas chegam em branco e os dias de verdade (de quem usa o motion: a doca) são escritos por cima
+    readonly property bool comData: !!dados && dados.data === true
+    property string fonteData: "image://athena-data/"
+    readonly property bool carregada: folha.status === Image.Ready && (!comData || (mascara.status === Image.Ready && hoje.status === Image.Ready && ontem.status === Image.Ready))
     property bool _ativo: false
     property bool _primeiro: false           // o 1º quadro mostra o quadro 0 (o tempo até ele não conta)
 
@@ -46,16 +49,27 @@ Item {
         cache: false
         smooth: true
         onStatusChanged: {
-            if (status === Image.Ready && raiz._ativo && !passo.running) raiz._comecar()
+            if (raiz.carregada && raiz._ativo && !passo.running) raiz._comecar()
             else if (status === Image.Error && raiz._ativo) { console.warn("athena-motion:", raiz.icone, "sem quadros"); raiz._ativo = false; raiz.terminou() }
         }
     }
+
+    onCarregadaChanged: if (carregada && _ativo && !passo.running) _comecar()
+    readonly property bool _pedeData: comData && (_ativo || teste)
+    Image { id: mascara; visible: false; asynchronous: true; cache: false; smooth: true
+        source: raiz._pedeData ? Qt.resolvedUrl("quadros/" + raiz.icone + "-mascara-" + raiz.tam + ".png") : "" }
+    Image { id: hoje; visible: false; cache: false; smooth: true; sourceSize: Qt.size(raiz.tam * 2, raiz.tam * 2); source: raiz._pedeData ? raiz.fonteData + "hoje" : "" }
+    Image { id: ontem; visible: false; cache: false; smooth: true; sourceSize: Qt.size(raiz.tam * 2, raiz.tam * 2); source: raiz._pedeData ? raiz.fonteData + "ontem" : "" }
 
     ShaderEffect {
         id: efeito
         anchors.fill: parent
         visible: raiz.carregada && (raiz._ativo || raiz.teste)
         readonly property variant folha: folha
+        readonly property variant mascara: mascara
+        readonly property variant hoje: hoje
+        readonly property variant ontem: ontem
+        readonly property real corpo: 824 / 1024          // o ícone dentro do quadrado (molde.py): o texto vai no mesmo lugar
         property real pos: raiz.pos
         readonly property real n: raiz.dados ? raiz.dados.n : 1
         readonly property real cols: raiz.dados ? raiz.dados["c" + raiz.tam] : 1
@@ -65,7 +79,7 @@ Item {
         readonly property real ladoY: folha.sourceSize.height > 0 ? raiz.tam / folha.sourceSize.height : 0
         // entra e sai em 90 ms sobre o ícone parado (o desenho do motion aprovado é quase igual ao nosso ícone)
         readonly property real rampa: raiz.teste ? 0 : 0.09 * (raiz.dados ? raiz.dados.fps : 192)
-        fragmentShader: Qt.resolvedUrl("shaders/quadro.frag.qsb")
+        fragmentShader: Qt.resolvedUrl(raiz.comData ? "shaders/calendario.frag.qsb" : "shaders/quadro.frag.qsb")
     }
 
     // um passo por quadro desenhado: tempo real, mas nunca mais que 34 ms de motion por quadro (2 quadros a 60 Hz)

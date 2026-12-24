@@ -79,7 +79,8 @@ Window {
     // páginas: normalmente a lista em sequência. No modo Clássico (sem busca), primeiro os apps com ícone clássico e,
     // arrastando para o lado, numa parte separada, os que ainda não têm (com o ícone normal deles)
     property int versaoClassico: 0
-    Connections { target: Plasmoid; function onClassicoMudou() { menuApps.versaoClassico++ } function onPedidoRecarregar() { menuApps.versaoClassico++ } }
+    property string dia: ""             // muda à meia-noite: o ícone do Calendário mostra o dia
+    Connections { target: Plasmoid; function onClassicoMudou() { menuApps.versaoClassico++ } function onPedidoRecarregar() { menuApps.versaoClassico++ } function onDiaMudou() { menuApps.dia = Qt.formatDate(new Date(), "-ddMM") } }
     readonly property bool separar: Plasmoid.classico && !busca.text.trim()
     readonly property var ordenados: {
         if (!separar || versaoClassico < 0) return filtrados
@@ -295,7 +296,7 @@ Window {
                                     x: pag.x0 + (index % menuApps.colunas) * 150 + 27
                                     y: Math.floor(index / menuApps.colunas) * 162
                                     width: 96; height: 96
-                                    source: "image://athena-app/" + modelData.id
+                                    source: "image://athena-app/" + modelData.id + "#" + menuApps.versaoClassico + menuApps.dia
                                     sourceSize: Qt.size(96 * Screen.devicePixelRatio, 96 * Screen.devicePixelRatio)
                                     smooth: true
                                 }

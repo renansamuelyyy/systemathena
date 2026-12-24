@@ -5,12 +5,25 @@
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlEngine>
+#include <QQuickImageProvider>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QQuickView>
 #include <QThread>
 #include <QTimer>
 #include <cstdio>
+#include "../../shell/doca/calendario_vivo.h"
+
+// o Calendário escreve o dia de verdade: aqui, sempre véspera e dia de Natal, para os quadros não mudarem a cada teste
+struct DataFixa : QQuickImageProvider {
+    DataFixa() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &id, QSize *size, const QSize &pedido) override
+    {
+        const QImage im = CalendarioVivo::texto(pedido.width() > 0 ? pedido.width() : 62, QDate(2026, 12, id.startsWith(QLatin1String("ontem")) ? 24 : 25));
+        if (size) *size = im.size();
+        return im;
+    }
+};
 
 int main(int argc, char **argv)
 {
@@ -25,6 +38,7 @@ int main(int argc, char **argv)
     view.setColor(Qt::black);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     view.resize(tam, tam);
+    view.engine()->addImageProvider(QStringLiteral("athena-data"), new DataFixa);
     view.engine()->addImportPath(pasta + QStringLiteral("/.."));
     const QString qml = QStringLiteral(
         "import QtQuick\nimport \"file://%1\" as M\nItem { width: %2; height: %2\n"

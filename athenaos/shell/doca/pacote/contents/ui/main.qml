@@ -45,6 +45,7 @@ PlasmoidItem {
         function onPedidoIconesAnimados(sim) { Plasmoid.configuration.iconesAnimados = sim; console.warn("athena-doca: ícones animados", sim) }
         function onPedidoRecarregar() { raiz.versaoIcones++; raiz.versaoArte++; console.warn("athena-doca: ícones relidos") }
         function onLixeiraMudou() { raiz.versaoIcones++; raiz.versaoArte++ }
+        function onDiaMudou() { raiz.versaoArte++; console.warn("athena-doca: o Calendário virou o dia") }
     }
 
     // SOMENTE MEDIÇÃO: pausas da linha principal enquanto um motion toca (o motion em si roda na linha de desenho)
