@@ -18,7 +18,7 @@ inline KService::Ptr servico(const QString &id)
 }
 inline QString artigo(const QString &nome, bool maiusculo = true)
 {
-    static const QSet<QString> ela{QStringLiteral("Loja"), QStringLiteral("Calculadora"), QStringLiteral("Câmera"), QStringLiteral("Athena"), QStringLiteral("Criptografia"), QStringLiteral("Steam"), QStringLiteral("Busca"), QStringLiteral("Lixeira")};
+    static const QSet<QString> ela{QStringLiteral("Loja"), QStringLiteral("Calculadora"), QStringLiteral("Câmera"), QStringLiteral("Athena"), QStringLiteral("Criptografia"), QStringLiteral("Busca"), QStringLiteral("Lixeira")};
     const bool a = ela.contains(nome), plural = nome == QLatin1String("Configurações") || nome == QLatin1String("Fotos") || nome == QLatin1String("Mensagens") || nome == QLatin1String("Unidades");
     if (nome == QLatin1String("Configurações") || nome == QLatin1String("Mensagens") || nome == QLatin1String("Unidades")) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
     Q_UNUSED(plural)

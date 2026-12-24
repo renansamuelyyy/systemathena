@@ -57,5 +57,5 @@ diz(erros("-30min"))
 sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown"); espera(3); foto("90-desligar"); tecla("ret"); espera(6); foto("91-desligando"); espera(20)
 try: st = qmp("query-status")
 except Exception as e: st = None
-diz("estado da máquina:", st); globals()["desligado"] = True
+diz("estado da máquina:", st); desligar.__globals__["desligado"] = True
 ok(st is None or st.get("status") in ("shutdown", "guest-panicked"), "Enter desligou o computador")

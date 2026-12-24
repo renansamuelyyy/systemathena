@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QKeyEvent>
 #include <QTimer>
+#include <QSet>
 #include <QUrl>
 #undef signals
 #define POLKIT_AGENT_I_KNOW_API_IS_SUBJECT_TO_CHANGE
@@ -109,12 +110,25 @@ QVariantMap Senha::quem() const
         {"org.freedesktop.accounts.", "mudar uma conta", "athena-configuracoes"}, {"org.opensuse.cupspkhelper.", "mudar uma impressora", "athena-configuracoes"}, {"org.freedesktop.systemd1.", "ligar ou desligar um serviço do sistema", "athena-configuracoes"}, {"org.freedesktop.login1.", "desligar ou suspender o computador", "athena-configuracoes"},
         {"org.kde.kpmcore.", "mudar as partições de um disco", "org.kde.partitionmanager"}, {"org.athena.programas", "instalar ou remover um programa", "athena-arquivos"}, {"org.athena.camera", "ligar ou desligar a câmera", "athena-configuracoes"}, {"org.athena.", "mudar o sistema", "athena-configuracoes"},
     };
+    // o app que vai entrar ou sair, pelo endereço dele no Flathub: "com.valvesoftware.Steam" → "Steam", "com.spotify.Client" → "Spotify"
+    QString alvo = det.value(QStringLiteral("id")).toString();
+    if (alvo.isEmpty() && det.value(QStringLiteral("ref")).toString().startsWith(QLatin1String("app/"))) alvo = det.value(QStringLiteral("ref")).toString().section(QLatin1Char('/'), 1, 1);
+    if (!alvo.isEmpty()) {
+        if (const KService::Ptr a = Nomes::servico(alvo)) alvo = a->name();
+        else {
+            QStringList p = alvo.split(QLatin1Char('.'));
+            static const QSet<QString> gerais{QStringLiteral("client"), QStringLiteral("desktop"), QStringLiteral("app"), QStringLiteral("application"), QStringLiteral("linux"), QStringLiteral("launcher")};
+            while (p.size() > 2 && gerais.contains(p.last().toLower())) p.removeLast();
+            alvo = p.last(); alvo.replace(QLatin1Char('_'), QLatin1Char(' ')); if (!alvo.isEmpty()) alvo[0] = alvo[0].toUpper();
+        }
+    }
     QString quer, padrao;
     for (const Fala &f : falas) if (a.startsWith(QLatin1String(f.acao))) { quer = QString::fromUtf8(f.quer); padrao = QString::fromLatin1(f.app); break; }
     if (!s && !padrao.isEmpty()) s = Nomes::servico(padrao);
     const QString cmd = det.value(QStringLiteral("command_line"), det.value(QStringLiteral("program"))).toString();
     QString texto = QStringLiteral("Digite a sua senha para permitir. Ela não sai deste computador");
     QString titulo;
+    if (!alvo.isEmpty() && quer.endsWith(QLatin1String(" um app"))) quer = quer.chopped(6) + Nomes::artigo(alvo, false);
     if (!quer.isEmpty()) titulo = (s ? Nomes::artigo(s->name()) : QStringLiteral("O sistema")) + QStringLiteral(" quer ") + quer;
     else {
         titulo = (s ? Nomes::artigo(s->name()) : QStringLiteral("Um programa")) + QStringLiteral(" quer mexer no sistema");

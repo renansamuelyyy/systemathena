@@ -17,7 +17,7 @@ Caixa {
         width: parent.width
         Row {
             width: parent.width; spacing: 16
-            Image { width: 54; height: 54; sourceSize: Qt.size(108, 108); source: "image://icone/" + (j.app.icone || "application-x-executable") }
+            Item { width: 54; height: 54; Image { x: -4; y: -4; width: 62; height: 62; sourceSize: Qt.size(124, 124); source: "image://icone/" + (j.app.icone || "application-x-executable") } }
             Cab { width: parent.width - 70; titulo: j.quem + " parou de responder"; texto: j.ela ? "Ela pode voltar sozinha. Se fechar agora, o que não foi salvo nela se perde" : "Ele pode voltar sozinho. Se fechar agora, o que não foi salvo nele se perde" }
         }
         Item { width: 1; height: 20 }

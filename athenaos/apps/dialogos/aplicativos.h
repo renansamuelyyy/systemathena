@@ -2,6 +2,8 @@
 // "Abrir com": os apps que abrem um tipo de arquivo, todos os outros (busca) e a escolha de usar sempre o mesmo.
 #include "nomes.h"
 #include <KApplicationTrader>
+#include <KConfig>
+#include <KConfigGroup>
 #include <QMimeDatabase>
 #include <QObject>
 #include <QProcess>
@@ -40,6 +42,8 @@ public:
         const QString s = m.preferredSuffix();
         return s.isEmpty() ? (m.comment().isEmpty() ? mime : m.comment()) : QStringLiteral("arquivos .%1").arg(s);
     }
+    // a pessoa já escolheu um app para este tipo?
+    Q_INVOKABLE bool jaEscolhido(const QString &mime) const { return KConfig(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/mimeapps.list"), KConfig::SimpleConfig).group(QStringLiteral("Default Applications")).hasKey(mime); }
     Q_INVOKABLE void usarSempre(const QString &mime, const QString &id) const { if (const KService::Ptr s = Nomes::servico(id)) KApplicationTrader::setPreferredService(mime, s); }
     Q_INVOKABLE void acharNaLoja(const QString &mime) const { QProcess::startDetached(QStringLiteral("plasma-discover"), mime.isEmpty() ? QStringList() : QStringList{QStringLiteral("--mime"), mime}); }
     Q_INVOKABLE QVariantMap app(const QString &id) const { return Nomes::mapa(Nomes::servico(id)); }

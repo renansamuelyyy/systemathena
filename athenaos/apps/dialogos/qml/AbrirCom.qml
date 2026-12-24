@@ -14,13 +14,13 @@ Caixa {
     property bool todos: apps.length === 0
     property var lista: todos ? (filtro.text ? tudo.filter((a) => a.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").indexOf(filtro.text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) >= 0) : tudo) : apps.slice(0, apps.length > 8 ? 7 : 8)
     property var tudo: []
-    onTodosChanged: if (todos && !tudo.length) tudo = Aplicativos.todos()
+    onTodosChanged: { if (todos && !tudo.length) tudo = Aplicativos.todos(); if (todos) sempre = false }     // procurando outro app: só vira o de sempre se a pessoa marcar
     property int at: 0
     property bool sempre: false
     readonly property var app: lista[at] || null
     onListaChanged: at = 0
     onCancelar: todos && apps.length ? (todos = false) : Dialogo.responder({ ok: false })
-    Component.onCompleted: { if (todos) tudo = Aplicativos.todos(); const u = apps.findIndex((a) => a.id === (p.ultimo || "").replace(/\.desktop$/, "")); if (u >= 0) at = u; sempre = apps.length > 1 && !p.semSempre && !p.jaTem; teclas.forceActiveFocus() }
+    Component.onCompleted: { if (todos) tudo = Aplicativos.todos(); const u = apps.findIndex((a) => a.id === (p.ultimo || "").replace(/\.desktop$/, "")); if (u >= 0) at = u; sempre = apps.length > 1 && !Aplicativos.jaEscolhido(mime); teclas.forceActiveFocus() }
     function abrir() { if (!app) return; if (sempre && mime && marca.visible) Aplicativos.usarSempre(mime, app.id); Dialogo.responder({ ok: true, app: app.id }) }
 
     Item {
@@ -73,7 +73,7 @@ Caixa {
                 Rectangle {
                     width: 88; height: 95; radius: 14
                     color: a.sim ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, Tema.escuro ? .28 : .13) : ma.containsMouse ? Tema.passar : "transparent"
-                    Image { visible: !!a.modelData; x: 18; y: 10; width: 52; height: 52; sourceSize: Qt.size(104, 104); source: a.modelData ? "image://icone/" + a.modelData.icone : "" }
+                    Image { visible: !!a.modelData; x: 14; y: 6; width: 60; height: 60; sourceSize: Qt.size(120, 120); source: a.modelData ? "image://icone/" + a.modelData.icone : "" }
                     Rectangle { visible: !a.modelData; x: 18; y: 10; width: 52; height: 52; radius: 14; color: Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .05); Traco { anchors.centerIn: parent; nome: "pontos"; tamanho: 26; cor: Tema.tx62 } }
                     Texto { y: 68; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(implicitWidth, 84); elide: Text.ElideRight; text: a.modelData ? a.modelData.nome : "Outros"; tamanho: 12.5; peso: 500 }
                     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: { if (a.modelData) { j.at = a.index; teclas.forceActiveFocus() } else { j.todos = true; filtro.forceActiveFocus() } } onDoubleClicked: if (a.modelData) j.abrir() }

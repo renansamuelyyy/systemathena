@@ -348,7 +348,7 @@ Window {
                 required property string modelData
                 width: Math.min(tc.implicitWidth, 240) + 28; height: 34; radius: 14
                 color: mch.containsMouse ? Qt.rgba(18 / 255, 20 / 255, 30 / 255, .68) : Qt.rgba(18 / 255, 20 / 255, 30 / 255, .5)
-                Text { id: tc; x: 14; width: Math.min(implicitWidth, 240); height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: parent.modelData; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: 13; weight: 500 } color: "#fff" }
+                Text { id: tc; x: 14; renderType: Text.QtRendering; width: Math.min(implicitWidth, 240); height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: parent.modelData; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: 13; weight: 500 } color: "#fff" }
                 MouseArea { id: mch; anchors.fill: parent; hoverEnabled: true; onClicked: { campo.text = parent.modelData; campo.cursorPosition = campo.length; campo.forceActiveFocus() } }
             }
         }

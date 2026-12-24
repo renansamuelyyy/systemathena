@@ -34,7 +34,7 @@ Window {
             x: 24; y: 24; width: 352
             Item {
                 width: 90; height: 68
-                Image { y: 5; width: 54; height: 54; sourceSize: Qt.size(108, 108); source: "image://icone/" + j.q.icone }
+                Image { x: -4; y: 1; width: 62; height: 62; sourceSize: Qt.size(124, 124); source: "image://icone/" + j.q.icone }
                 Rectangle { x: 39; y: 27; width: 40; height: 40; radius: 20; color: Tema.escuro ? "#24262F" : "#FCFCFE"; Rectangle { anchors.centerIn: parent; width: 34; height: 34; radius: 17; color: Tema.escuro ? "#233558" : "#EAF1FF"; Traco { anchors.centerIn: parent; nome: "cadeado"; tamanho: 17; grossura: 1.7; cor: Tema.escuro ? "#8DB6FF" : "#2A6AE8" } } }
             }
             Item { width: 1; height: 12 }

@@ -283,7 +283,7 @@ Item {
         anchors { left: lat.right; right: parent.right; bottom: parent.bottom }
         height: 68
         Rectangle { width: parent.width; height: 1; color: Tema.linha6 }
-        Image { id: figApp; visible: s.icone !== ""; x: 20; width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(52, 52); source: s.icone ? "image://icone/" + s.icone : "" }
+        Image { id: figApp; visible: s.icone !== ""; x: 18; width: 30; height: 30; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(60, 60); source: s.icone ? "image://icone/" + s.icone : "" }
         Text {
             anchors { left: parent.left; leftMargin: s.icone ? 56 : 20; right: extras.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
             text: s.mostrarSelecao && pasta.selecionados > 1 ? pasta.selecionados + " itens escolhidos" : s.frase
