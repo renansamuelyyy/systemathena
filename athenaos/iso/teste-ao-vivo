@@ -1,4 +1,4 @@
-origem=montar
-roteiros=e-janelas m-placa e-cara e-teclas e-doca e-area guardar ssd
-camada=0
-rodada=46
+origem=guardada
+roteiros=e-janelas
+camada=1
+rodada=47
