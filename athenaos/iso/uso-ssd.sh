@@ -5,6 +5,7 @@ sleep 25; D=$(xdg-user-dir DESKTOP)   # depois do login: na 1ª vez as pastas da
 if [ ! -e ~/.uso-1 ]; then
   touch ~/.uso-1
   ok '[ ! -e /etc/polkit-1/rules.d/49-athena-ao-vivo.rules ] && [ ! -e /etc/athena/ao-vivo ]' "SSD: a permissão sem senha do pendrive não veio junto"
+  ok 'grep -q "init_on_free=1.*transparent_hugepage=madvise" /proc/cmdline' "SSD: o núcleo ligou com as proteções e o ajuste de memória"
   timeout 300 flatpak install -y --noninteractive flathub org.mozilla.firefox com.discordapp.Discord >> ~/uso-ssd-flatpak.txt 2>&1
   ok 'flatpak list --app --columns=application | grep -q firefox && flatpak list --app --columns=application | grep -q Discord' "SSD: Firefox e Discord instalados pela Loja, na conta com senha"
   mkdir -p ~/Downloads/meuapp; printf '#!/bin/sh\nexec kcalc\n' > ~/Downloads/meuapp/meuapp; chmod +x ~/Downloads/meuapp/meuapp

@@ -1,8 +1,9 @@
 #!/bin/sh
 # Primeiro app X11 aberto: espera o Xwayland atender e passa os ajustes de letra, cor e ponteiro do sistema para os apps X11.
-# O KDE fazia isso no login, com os módulos kcm_fonts_init e kcm_style_init, e por isso o Xwayland ficava sempre ligado.
+# O KDE fazia isso no login, com os módulos de fontes e de estilo, e por isso o Xwayland ficava sempre ligado.
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do /usr/bin/xrdb -query >/dev/null 2>&1 && break; sleep .15; done
-D=/usr/share/athena/inicio-desligado
-for m in kcm_fonts_init kcm_style_init; do [ -f "$D/$m.so" ] && kcminit "$D/$m.so" >/dev/null 2>&1; done
-# o kded entrou sem X11 (ver o athena.conf dele): agora ele precisa ver os menus dos apps X11
+for m in /usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/kcm_fonts.so /usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/kcm_style.so; do
+  [ -f "$m" ] && kcminit "$m" >/dev/null 2>&1
+done
+# o kded entrou sem X11 (athena-kded): agora ele precisa ver os menus dos apps X11
 systemctl --user try-restart plasma-kded6.service

@@ -229,7 +229,7 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
   if [ -n "${USO_SSD:-}" ]; then
     cat /tmp/m/home/renan/uso-ssd.txt | tee -a "$OUT/relatorio.txt"; tail -5 /tmp/m/home/renan/uso-ssd-flatpak.txt >> "$OUT/relatorio.txt"
-    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 7 ] || falha "o roteiro no SSD não foi até o fim"
+    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 8 ] || falha "o roteiro no SSD não foi até o fim"
   fi
   umount /tmp/m; cryptsetup close teste-raiz; }
 losetup -d "$L"

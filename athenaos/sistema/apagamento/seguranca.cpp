@@ -171,13 +171,13 @@ public Q_SLOTS:
         }
         if (chave == QLatin1String("limparDesligar")) {
             // o serviço do fim do desligamento e a memória zerada ao ser devolvida (vale no próximo início)
-            const QString g = ler(GRUB);
-            QString novo = g;
-            if (sim && !g.contains(QLatin1String("init_on_free=1"))) novo.replace(QLatin1String("page_alloc.shuffle=1"), QLatin1String("init_on_free=1 page_alloc.shuffle=1"));
-            if (!sim) novo.replace(QLatin1String("init_on_free=1 "), QString());
-            if (novo != g && !g.isEmpty()) {
-                escrever(GRUB, novo.toUtf8());
-                rodar(QStringLiteral("update-grub"), {}, 120000);
+            // no SSD quem liga a Athena é o rEFInd, que lê o /boot/refind_linux.conf (e não a configuração do GRUB)
+            for (const QString &arq : {QString(GRUB), QStringLiteral("/boot/refind_linux.conf")}) {
+                const QString g = ler(arq);
+                QString novo = g;
+                if (sim && !g.contains(QLatin1String("init_on_free=1"))) novo.replace(QLatin1String("page_alloc.shuffle=1"), QLatin1String("init_on_free=1 page_alloc.shuffle=1"));
+                if (!sim) novo.replace(QLatin1String("init_on_free=1 "), QString());
+                if (novo != g && !g.isEmpty()) escrever(arq, novo.toUtf8());
             }
             return ok(rodar(QStringLiteral("systemctl"), {sim ? QStringLiteral("enable") : QStringLiteral("disable"), QStringLiteral("athena-limpar-ao-desligar.service")}));
         }

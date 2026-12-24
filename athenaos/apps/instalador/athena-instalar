@@ -315,7 +315,9 @@ X
     else
         printf 'timeout 5\nuse_graphics_for linux,windows\nscanfor internal\ndont_scan_dirs ESP:/EFI/BOOT,ESP:/EFI/athena\ndefault_selection vmlinuz\n' > "$ALVO/boot/efi/EFI/athena/refind.conf"
     fi
-    printf '"Athena OS"  "root=UUID=%s ro quiet splash"\n' "$uraiz" > "$ALVO/boot/refind_linux.conf"
+    # a linha do núcleo com as proteções e o ajuste de memória da Athena (o rEFInd não lê a configuração do GRUB)
+    local prot; prot=$(sed -n 's/^GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX \(.*\)"$/\1/p' "$ALVO/etc/default/grub.d/90-athena-seguranca.cfg" 2>/dev/null)
+    printf '"Athena OS"  "root=UUID=%s ro quiet splash%s"\n' "$uraiz" "${prot:+ $prot}" > "$ALVO/boot/refind_linux.conf"
     if [ "$MODO" = inteiro ]; then   # alguns PCs só procuram no caminho padrão
         mkdir -p "$ALVO/boot/efi/EFI/BOOT"
         cp "$ALVO/boot/efi/EFI/athena/refind_x64.efi" "$ALVO/boot/efi/EFI/BOOT/BOOTX64.EFI"

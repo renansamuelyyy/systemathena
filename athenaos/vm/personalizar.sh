@@ -276,9 +276,9 @@ X
 mkdir -p "$R/usr/share/athena/inicio-desligado"
 for m in kcm_fonts_init kcm_style_init; do
   for b in "$R"/usr/lib/*/qt6/plugins/plasma/kcminit/$m.so; do
-    [ -f "$b" ] && chroot "$R" dpkg-divert --quiet --local --rename --divert "/usr/share/athena/inicio-desligado/$m.so" --add "${b#"$R"}"
+    [ -e "$b" ] && chroot "$R" dpkg-divert --quiet --local --rename --divert "/usr/share/athena/inicio-desligado/$m.so" --add "${b#"$R"}"
   done
-  [ -f "$R/usr/share/athena/inicio-desligado/$m.so" ] || echo "AVISO: $m não foi desviado"
+  ls "$R"/usr/lib/*/qt6/plugins/plasma/kcminit/ 2>/dev/null | grep -q "^$m.so$" && echo "AVISO: $m não foi desviado"
 done
 # VPN L2TP/IPsec: o serviço só sobe quando uma VPN dessas é ligada (o NetworkManager chama)
 chroot "$R" systemctl disable strongswan-starter.service >/dev/null 2>&1 || true
