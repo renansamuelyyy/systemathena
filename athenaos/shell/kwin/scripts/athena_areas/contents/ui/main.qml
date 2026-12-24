@@ -14,7 +14,7 @@ Item {
     function ajustar() {
         const ds = Workspace.desktops
         if (ds.length === 0) return
-        if (ocupada(ds[ds.length - 1])) { Workspace.createDesktop(ds.length, ""); return }
+        if (ocupada(ds[ds.length - 1])) { Workspace.createDesktop(ds.length, ""); espera.restart(); return }
         for (let i = ds.length - 2; i >= 0; --i) {
             if (!ocupada(ds[i]) && ds[i] !== Workspace.currentDesktop) { Workspace.removeDesktop(ds[i]); espera.restart(); return }
         }

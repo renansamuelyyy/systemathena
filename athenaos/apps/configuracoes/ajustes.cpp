@@ -763,7 +763,7 @@ void Ajustes::definirAreas(int n)
     }
     for (int i = ids.size(); i < n; ++i) {
         auto c = QDBusMessage::createMethodCall(svc, obj, itf, QStringLiteral("createDesktop"));
-        c << uint(i) << QStringLiteral("Área %1").arg(i + 1);
+        c << uint(i) << QStringLiteral("Área de trabalho %1").arg(i + 1);
         bus.call(c, QDBus::Block, 1000);
     }
     for (int i = ids.size() - 1; i >= n; --i) {
@@ -876,6 +876,7 @@ bool Ajustes::dinamicas() const
 void Ajustes::definirDinamicas(bool sim)
 {
     kwinrc()->group(QStringLiteral("Plugins")).writeEntry("athena_areasEnabled", sim, KConfig::Persistent | KConfig::Notify);
+    kwinrc()->group(QStringLiteral("Effect-athena_visao")).writeEntry("Dinamicas", sim, KConfig::Persistent | KConfig::Notify);     // o "Nova área" da visão geral
     avisarKWin();
 }
 

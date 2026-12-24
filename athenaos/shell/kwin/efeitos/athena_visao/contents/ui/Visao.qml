@@ -99,24 +99,26 @@ FocusScope {
         Repeater { id: rAreas; model: KWin.Workspace.desktops; delegate: Area { required property var modelData; required property int index; desktop: modelData; visao: v; larg: areas.larg; todas: tudo; numero: index } }
         Item {
             id: nova
+            // já está numa área nova e vazia: não há o que criar
+            readonly property bool serve: !(v.dinamicas && v.vazia && KWin.Workspace.desktops.indexOf(v.area) === KWin.Workspace.desktops.length - 1)
+            opacity: serve ? 1 : .45
             width: areas.larg; height: areas.larg * 110 / 176 + 30 * v.k
             Rectangle {
                 width: parent.width; height: areas.larg * 110 / 176; radius: 14 * v.k
                 color: Qt.rgba(1, 1, 1, v.alvo === nova ? .3 : mn.hovered ? .22 : .14); border { width: 1; color: Qt.rgba(1, 1, 1, .25) }
                 Rectangle { anchors.centerIn: parent; width: 24 * v.k; height: 2.2 * v.k; radius: height; color: "#FFFFFF" }
                 Rectangle { anchors.centerIn: parent; width: 2.2 * v.k; height: 24 * v.k; radius: width; color: "#FFFFFF" }
-                HoverHandler { id: mn; cursorShape: Qt.PointingHandCursor }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { console.log("athena-visao: clicou em nova"); v.novaArea() } }
+                HoverHandler { id: mn; enabled: nova.serve; cursorShape: Qt.PointingHandCursor }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; enabled: nova.serve; onTapped: KWin.Workspace.currentDesktop = v.novaArea() }
             }
             Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 21 * v.k; height: 21 * v.k; verticalAlignment: Text.AlignVCenter; text: "Nova área"; font { family: "Inter"; pixelSize: Math.round(13 * v.k); weight: 500 } color: "#FFFFFF" }
         }
     }
-    property double nasceu: 0
-    function novaArea() {
-        const t = Date.now()
-        if (t - nasceu < 350) console.log("athena-visao: segunda área no mesmo gesto, ignorada"); else { nasceu = t; KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "") }
-        return KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1]
-    }
+    // com as áreas dinâmicas a última está sempre vazia: a "nova" é ela (criar outra deixaria duas vazias)
+    readonly property bool dinamicas: efeito.configuration ? efeito.configuration.Dinamicas !== false : false
+    function ocupada(d) { for (const w of KWin.Workspace.stackingOrder) if (w.normalWindow && !w.skipTaskbar && !w.onAllDesktops && w.desktops.indexOf(d) >= 0) return true; return false }
+    function ultima() { return KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1] }
+    function novaArea() { if (!dinamicas || ocupada(ultima())) KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, ""); return ultima() }
 
     // ─── arrastar uma janela até uma área
     property var alvo: null
@@ -127,7 +129,7 @@ FocusScope {
         return em(nova) ? nova : null
     }
     function soltar(janela, pt) {
-        const a = sobre(pt); alvo = null; console.log("athena-visao: soltou", janela ? janela.caption : janela, a === nova ? "na nova" : a ? "em " + a.titulo : "fora")
+        const a = sobre(pt); alvo = null;
         if (a === nova) { janela.desktops = [novaArea()]; return true }
         if (a) { if (janela.desktops.indexOf(a.desktop) >= 0 && janela.desktops.length === 1) return false; janela.desktops = [a.desktop]; return true }
         const g = v.tela.geometry, onde = Qt.point(g.x + pt.x, g.y + pt.y)

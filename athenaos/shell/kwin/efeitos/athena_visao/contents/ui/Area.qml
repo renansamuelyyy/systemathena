@@ -13,7 +13,7 @@ Item {
     readonly property real k: visao.k
     readonly property bool atual: visao.area === desktop
     // o nome que o KWin dá sozinho traz o número de quando ela nasceu; aqui vale a posição dela
-    readonly property string titulo: /^(Área de trabalho|Desktop) \d+$/.test(desktop.name) ? "Área de trabalho " + (numero + 1) : desktop.name
+    readonly property string titulo: /^(Área|Área de trabalho|Desktop) \d+$/.test(desktop.name) ? "Área de trabalho " + (numero + 1) : desktop.name
     readonly property real e: larg / Math.max(1, visao.width)
     width: larg; height: larg * 110 / 176 + 30 * k
 
@@ -48,11 +48,13 @@ Item {
         Text { visible: !nome.editando; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: a.titulo; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: a.atual ? 600 : 500 } color: "#FFFFFF" }
         // um clique no nome só troca de área (na atual não fecha a visão, senão nunca daria para chegar ao segundo clique)
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; enabled: !nome.editando; onTapped: if (!a.atual) KWin.Workspace.currentDesktop = a.desktop; onDoubleTapped: nome.editar() }
+        // (sem tirar o foco do campo, a visão devolveria o teclado para ele, já escondido)
+        function sair() { editando = false; campo.focus = false; a.visao.forceActiveFocus() }
         function editar() { editando = true; campo.text = a.titulo; campo.forceActiveFocus(); campo.selectAll() }
-        function pronto() { if (!editando) return; editando = false; const t = campo.text.trim(); if (t && t !== a.titulo) a.desktop.name = t; a.visao.forceActiveFocus() }
+        function pronto() { if (!editando) return; const t = campo.text.trim(); sair(); if (t && t !== a.titulo) a.desktop.name = t }
         Rectangle {
             visible: nome.editando; anchors.fill: parent; radius: 7 * a.k; color: Qt.rgba(0, 0, 0, .45); border { width: 1.5; color: a.visao.azul }
-            TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; Keys.onReturnPressed: nome.pronto(); Keys.onEnterPressed: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: { nome.editando = false; a.visao.forceActiveFocus() } }
+            TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; Keys.onReturnPressed: nome.pronto(); Keys.onEnterPressed: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: nome.sair() }
         }
     }
     // tirar a área (as janelas dela passam para a vizinha)

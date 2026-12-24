@@ -3,5 +3,6 @@
     <kcfgfile name=""/>
     <group name="">
         <entry name="Canto" type="Bool"><label>Abrir levando o ponteiro ao canto de cima à esquerda</label><default>true</default></entry>
+        <entry name="Dinamicas" type="Bool"><label>Sempre existe uma área vazia no fim (script athena_areas ligado)</label><default>true</default></entry>
     </group>
 </kcfg>
