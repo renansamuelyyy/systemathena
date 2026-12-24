@@ -10,5 +10,5 @@ def pilha(unidade, prog, args="", s=60):
     r = root(f"cd /tmp; f=$(ls {n}*.zst {n}*.gz 2>/dev/null | head -1); heaptrack_print -f $f --print-leaks 1 --print-peaks 0 --print-allocators 0 --print-temporary 0 -n 60 -s 6 > {n}.txt 2>/dev/null; tail -8 {n}.txt; wc -c {n}.txt", 600); diz(r)
     diz(root(f"grep -v '^$' /tmp/{n}.txt | cut -c1-230 | head -900", 120))
     sh(f"rm ~/.config/systemd/user/{unidade}.service.d/h.conf; systemctl --user daemon-reload")
-pilha("plasma-kded6", "/usr/bin/kded6", "", 20); pilha("plasma-polkit-agent", "/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1", "", 12)
-pilha("plasma-plasmashell", "/usr/bin/plasmashell", "--no-respawn", 100)
+sh("systemctl --user set-environment MALLOC_ARENA_MAX=2")
+pilha("plasma-plasmashell", "/usr/bin/plasmashell", "--no-respawn", 90)

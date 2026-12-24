@@ -1,0 +1,4 @@
+#!/bin/sh
+# O KWin liga o Xwayland quando o primeiro app X11 abre: nessa hora entram os ajustes de letra e cor (ver o xrdb daqui)
+systemd-run --user --collect --quiet --no-block /usr/libexec/athena/athena-x11-ajustes >/dev/null 2>&1 </dev/null
+exec /usr/bin/Xwayland "$@"

@@ -17,4 +17,7 @@ if [ "$N" -ge 3 ]; then
   mkdir -p $C/etc/systemd/user/session.slice.d $C/etc/systemd/user.conf.d
   printf '[Manager]\nDefaultEnvironment=MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_TOP_PAD_=65536\n' > $C/etc/systemd/user.conf.d/91-athena-memoria.conf
 fi
+if [ "$N" -ge 4 ]; then
+  mkdir -p $C/usr/local/bin; install -m 755 "$A/sistema/sessao/xrdb" "$A/sistema/sessao/Xwayland" $C/usr/local/bin/; install -m 755 "$A/sistema/sessao/athena-x11-ajustes" $C/usr/libexec/athena/
+fi
 chown -R 0:0 $C
