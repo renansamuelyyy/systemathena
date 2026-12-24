@@ -13,6 +13,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickImageProvider>
+#include "calendario_vivo.h"
 #include "memoria.h"
 
 class Aparencia : public QObject
@@ -69,6 +70,10 @@ public:
     QPixmap requestPixmap(const QString &id, QSize *size, const QSize &pedido) override
     {
         const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(128, 128);
+        if (CalendarioVivo::ehCalendario(id)) {        // o Calendário mostra o dia de hoje em todo lugar
+            const QPixmap c = CalendarioVivo::icone(alvo);
+            if (!c.isNull()) { if (size) *size = c.size(); return c; }
+        }
         QIcon i = QIcon::fromTheme(id);
         if (i.isNull() && id.startsWith(QLatin1Char('/'))) i = QIcon(id);
         if (i.isNull()) i = QIcon::fromTheme(QStringLiteral("application-x-executable"));

@@ -10,6 +10,7 @@
 #include <QImageReader>
 #include <QPainter>
 #include <QQmlApplicationEngine>
+#include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
 #include "../comum/delegado.h"
 #include <QQmlContext>
@@ -41,6 +42,10 @@ public:
                 return p;
             }
             return requestPixmap(QStringLiteral("application-x-ms-dos-executable"), size, pedido);
+        }
+        if (CalendarioVivo::ehCalendario(id)) {        // o Calendário mostra o dia de hoje em todo lugar
+            const QPixmap c = CalendarioVivo::icone(alvo);
+            if (!c.isNull()) { if (size) *size = c.size(); return c; }
         }
         QIcon i = QIcon::fromTheme(id);
         if (i.isNull()) i = QIcon::fromTheme(QStringLiteral("unknown"));

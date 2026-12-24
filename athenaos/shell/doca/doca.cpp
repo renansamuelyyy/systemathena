@@ -8,7 +8,7 @@
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include "guarda_area.h"
-#include "calendario_vivo.h"
+#include "../../apps/comum/calendario_vivo.h"
 #include "copiados.h"
 #include "guarda_usb.h"
 #include <KDesktopFile>
@@ -316,7 +316,9 @@ public:
         auto bus = QDBusConnection::sessionBus();
         if (bus.registerObject(QStringLiteral("/org/athena/Doca"), dbus, QDBusConnection::ExportScriptableSlots)) {
             bus.registerService(QStringLiteral("org.athena.Doca"));
-            new CalendarioVivo::Virada([this] { Q_EMIT diaMudou(); }, this);   // o ícone do Calendário vira à meia-noite
+            new CalendarioVivo::Virada([this] { Q_EMIT diaMudou(); gravarCalendario(); }, this);   // o ícone do Calendário vira à meia-noite
+            QTimer::singleShot(4000, this, &Doca::gravarCalendario);
+            connect(dbus, &MotionsDBus::recarregar, this, [this] { QTimer::singleShot(1300, this, &Doca::gravarCalendario); });
             new GuardaArea(this);   // uma só (a primeira doca): esvaziar a área de transferência
             // e o que foi copiado (Meta+V pede a lista e manda colar por aqui)
             bus.registerObject(QStringLiteral("/org/athena/Copiados"), new Copiados(this), QDBusConnection::ExportScriptableSlots);
@@ -324,6 +326,15 @@ public:
             // o que serviu só para montar a área de trabalho volta para o sistema (o alocador guardava 40 a 60 MB à toa)
             for (int s : {15, 40}) QTimer::singleShot(s * 1000, this, [] { malloc_trim(0); });
         }
+    }
+
+    // o ícone com o dia de hoje num arquivo, para quem não consegue pedir a imagem daqui (a visão geral roda dentro do KWin)
+    void gravarCalendario()
+    {
+        const QString p = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/athena");
+        QDir().mkpath(p);
+        const QPixmap c = CalendarioVivo::icone(QSize(96, 96));
+        if (c.isNull()) QFile::remove(p + QStringLiteral("/calendario.png")); else c.save(p + QStringLiteral("/calendario.png"));
     }
 
 Q_SIGNALS:

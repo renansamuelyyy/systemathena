@@ -25,6 +25,7 @@ clique(750, 100); espera(1.2); foto("17-outra-area"); tecla("1"); espera(1); dup
 tecla("meta_l-tab"); espera(1.5); foto("20-meta-tab"); clique(600, 430); espera(1.2); foto("21-clicou-na-janela"); diz(janelas()); ok(not visao(), "clicar numa janela fecha a visão e vai para ela")
 tecla("meta_l-w"); espera(1); digitar("calc"); espera(1.8); foto("22-digitou"); tecla("esc"); tecla("esc"); espera(.5)
 [mover(x, y) or espera(.05) for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0))]; espera(2); foto("23-canto"); diz("canto:", visao()); tecla("esc"); espera(1); fechar_tudo(); espera(2)
+sessao("merkuro-calendar"); espera(12); tecla("meta_l-w"); espera(1.5); foto("24-visao-com-o-calendario"); tecla("esc"); espera(1); ok(existe("~/.cache/athena/calendario.png"), "o ícone do Calendário com o dia de hoje está pronto para a visão geral"); fechar_tudo(); espera(2)
 # ─── abrir e salvar num app do KDE, com etiqueta
 sh("mkdir -p ~/Documentos; printf 'Ingredientes\\n' > ~/Documentos/receita.txt; for i in 1 2 3; do cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; done; ls ~/Imagens | head")
 sessao("kwrite ~/Documentos/receita.txt"); espera(7); tecla("ctrl-o"); espera(4); foto("30-abrir"); diz(dialogo(), janelas()); ok("athena-dialogo abrir" in dialogo(), "Ctrl+O abre a janela da Athena"); tecla("esc"); espera(1)

@@ -12,7 +12,7 @@
 #include <QThread>
 #include <QTimer>
 #include <cstdio>
-#include "../../shell/doca/calendario_vivo.h"
+#include "../../apps/comum/calendario_vivo.h"
 
 // o Calendário escreve o dia de verdade: aqui, sempre véspera e dia de Natal, para os quadros não mudarem a cada teste
 struct DataFixa : QQuickImageProvider {

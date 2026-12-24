@@ -6,6 +6,7 @@
 #include <QCommandLineParser>
 #include <QFont>
 #include <QQmlApplicationEngine>
+#include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
 #include <QQmlContext>
 #include <QIcon>
@@ -27,6 +28,10 @@ public:
     QPixmap requestPixmap(const QString &id, QSize *size, const QSize &pedido) override
     {
         const QSize alvo = pedido.isValid() && !pedido.isEmpty() ? pedido : QSize(128, 128);
+        if (CalendarioVivo::ehCalendario(id)) {        // o Calendário mostra o dia de hoje em todo lugar
+            const QPixmap c = CalendarioVivo::icone(alvo);
+            if (!c.isNull()) { if (size) *size = c.size(); return c; }
+        }
         QIcon i = QIcon::fromTheme(id);
         if (i.isNull()) i = QIcon::fromTheme(QStringLiteral("application-x-executable"));
         QPixmap p = i.pixmap(alvo, 1.0);

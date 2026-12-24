@@ -207,8 +207,11 @@ Window {
 
                     Kirigami.Icon {
                         id: icone
+                        readonly property bool calendario: !cartao.model.image && /^(office-calendar|org\.kde\.(merkuro\.calendar|kalendar))$/.test(cartao.model.iconName || cartao.model.applicationIconName || "")
                         width: 36; height: 36
-                        source: cartao.model.image || cartao.model.iconName || cartao.model.applicationIconName || "preferences-desktop-notification"
+                        source: calendario ? "" : cartao.model.image || cartao.model.iconName || cartao.model.applicationIconName || "preferences-desktop-notification"
+                        // o Calendário com o dia de hoje, como na doca
+                        Image { anchors.fill: parent; visible: icone.calendario; sourceSize: Qt.size(72, 72); cache: false; source: icone.calendario ? "image://athena-app/office-calendar" : "" }
                     }
                     Column {
                         id: texto
