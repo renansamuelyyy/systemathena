@@ -49,7 +49,7 @@ sessao("konsole"); espera(5); janela("konsole", 400, 200, 900, 560); p = roda("k
 sh(f"kill -CONT {p}"); espera(4); foto("61-voltou-a-responder"); ok(not dialogo(), "o aviso some quando o app volta"); sh("pkill konsole"); espera(1)
 sessao("konsole"); espera(5); janela("konsole", 400, 200, 900, 560); p = roda("konsole"); sh(f"kill -STOP {p}"); clique(400 + 900 - 24, 214); espera(9); tecla("tab"); espera(.3); foto("62-travou-2"); tecla("spc"); espera(4); foto("63-fechou"); ok(not roda("konsole"), "Fechar mesmo assim fecha o app")
 # ─── abrir com, já existe e andamento
-sh("mkdir -p ~/T/a ~/T/b; head -c 400 /dev/urandom > ~/T/a/coisa.zzz; cp ~/Documentos/receita.txt ~/T/a/x.txt; echo outro > ~/T/b/x.txt; head -c 900000000 /dev/urandom > ~/T/a/grande.bin")
+sh("mkdir -p ~/T/a ~/T/b; (printf '\\0\\1\\2'; head -c 400 /dev/urandom) > ~/T/a/coisa.zzz; cp ~/Documentos/receita.txt ~/T/a/x.txt; echo outro > ~/T/b/x.txt; head -c 900000000 /dev/urandom > ~/T/a/grande.bin")
 sessao("athena-arquivos ~/T/a"); espera(5); janela("rquivos", 440, 200, 1040, 672); foto("70-pasta"); tecla("right"); tecla("ret"); espera(3); foto("71-abrir-com"); diz(dialogo()); ok("abrircom" in dialogo(), "arquivo sem app pergunta com a janela da Athena"); digitar("edi"); espera(1); foto("71b-procurando"); tecla("esc"); tecla("esc"); tecla("esc"); espera(.6)
 sessao("athena-arquivos ~/T/a"); espera(3); tecla("ctrl-a"); tecla("ctrl-c"); espera(.5); sessao("athena-arquivos ~/T/b"); espera(3); tecla("ctrl-v"); espera(1.2); foto("72-copiando"); espera(2); foto("73-ja-existe"); diz(dialogo()); tecla("ret"); espera(6); foto("74-copiou"); diz(sh("ls -la ~/T/b")[1])
 ok(existe("~/T/b/x\\ 2.txt") or "x 2.txt" in sh("ls ~/T/b")[1], "Guardar os dois criou x 2.txt")
