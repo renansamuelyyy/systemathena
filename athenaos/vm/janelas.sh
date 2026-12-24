@@ -23,10 +23,14 @@ por /usr/share/dbus-1/services/org.kde.LogoutPrompt.service <<'X'
 Name=org.kde.LogoutPrompt
 Exec=/usr/libexec/athena/athena-dialogo desligar
 X
-# aviso de som e brilho: quem desenha é a barra (Indicador.qml); o do KDE, no meio da tela, fica vazio (o Plasma 6 lê este arquivo, não o do tema)
-OSD=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/osd/Osd.qml
-tirar $OSD
-por $OSD < "$S/teclas/Osd.qml"
+# entrada: sem a tela de carregamento do KDE (o systemd da sessão a abria mesmo com "Engine=none" no ksplashrc)
+tirar /usr/bin/ksplashqml
+ln -sf /dev/null "$R/etc/systemd/user/plasma-ksplash.service"
+# aviso de som e brilho: quem desenha é a barra (Indicador.qml); o do KDE, no meio da tela, fica vazio. O Plasma 6 lê o do
+# pacote da "shell" (não o do tema), e esse pacote é a cópia que o athena-bloqueio faz em /usr/local a cada atualização
+install -D -m 644 "$S/teclas/Osd.qml" "$R/usr/share/athena/bloqueio/Osd.qml"
+if [ -n "${CAMADA:-}" ]; then install -D -m 644 "$S/teclas/Osd.qml" "$R/usr/local/share/plasma/shells/org.kde.plasma.desktop/contents/osd/Osd.qml"
+else chroot "$R" /usr/libexec/athena/athena-bloqueio; fi
 # app que parou de responder: o KWin chama por este nome
 tirar $L/kwin_killer_helper
 mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"

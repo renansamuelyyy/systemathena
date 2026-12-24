@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tela de bloqueio da Athena (desenho 09). No Plasma 6 a tela de bloqueio mora no pacote da "shell"
 # (org.kde.plasma.desktop/contents/lockscreen). Este script copia esse pacote para /usr/local/share (vale mais que
-# o de /usr/share pela regra do XDG) trocando só a pasta lockscreen pela da Athena. Roda de novo depois de cada
+# o de /usr/share pela regra do XDG) trocando a pasta lockscreen pela da Athena e esvaziando o aviso de som do KDE. Roda de novo depois de cada
 # instalação/atualização do apt. Se a tela da Athena não carregar, o próprio kscreenlocker usa a tela de reserva
 # dele (dá para desbloquear sempre).
 set -u
@@ -14,6 +14,8 @@ rm -rf "$DEST.novo"; cp -a "$ORIG" "$DEST.novo"
 rm -rf "$DEST.novo/contents/lockscreen"; cp -a "$TELA" "$DEST.novo/contents/lockscreen"
 # o config.xml da tela do Plasma (opções do papel de parede da tela) continua valendo
 [ -f "$ORIG/contents/lockscreen/config.xml" ] && cp "$ORIG/contents/lockscreen/config.xml" "$DEST.novo/contents/lockscreen/"
+# aviso de som e brilho do KDE: vazio (o da Athena é o da barra)
+[ -f /usr/share/athena/bloqueio/Osd.qml ] && cp /usr/share/athena/bloqueio/Osd.qml "$DEST.novo/contents/osd/Osd.qml"
 rm -rf "$DEST"; mv "$DEST.novo" "$DEST"
 echo "athena-bloqueio: tela de bloqueio instalada"
 exit 0

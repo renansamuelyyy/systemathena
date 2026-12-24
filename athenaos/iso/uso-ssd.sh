@@ -18,6 +18,7 @@ if [ ! -e ~/.uso-1 ]; then
   D1=$(busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager current | cut -d'"' -f2); busctl --user call org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager setDesktopName ss "$D1" Casa
   ok 'pgrep -x athena-agente && ! pgrep -f polkit-kde-auth && [ ! -e /usr/bin/krunner ]' "SSD: agente de senha e busca são os da Athena"
   ok 'busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects loadedEffects | grep -q athena_visao' "SSD: visão geral da Athena carregada"
+  ok '[ ! -e /usr/bin/ksplashqml ] && ! journalctl --user -b -o cat | grep -qi "ksplashqml"' "SSD: a entrada não mostra a tela de carregamento do KDE"
   touch ~/.uso-1-fim
 else
   ok 'flatpak list --app --columns=application | grep -q firefox && flatpak list --app --columns=application | grep -q Discord' "SSD, depois de reiniciar: Firefox e Discord continuam"

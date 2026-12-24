@@ -26,6 +26,7 @@ class Instalador : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(QVariantList discos READ discos NOTIFY discosMudaram)
+    Q_PROPERTY(QString versao READ versao CONSTANT)
     Q_PROPERTY(bool procurando READ procurando NOTIFY discosMudaram)
     Q_PROPERTY(int passo READ passo NOTIFY andamento)
     Q_PROPERTY(int pct READ pct NOTIFY andamento)
@@ -75,6 +76,8 @@ public:
     }
     void demoAndamento(int passo, int pct) { m_passo = passo; m_pct = pct; m_instalando = passo < 6; m_terminou = passo >= 6; m_inicio = QDateTime::currentMSecsSinceEpoch() - 240000; Q_EMIT andamento(); }
 
+    // a versão de verdade desta ISO (o /etc/os-release diz "Athena OS 1.3")
+    QString versao() const { return QSysInfo::prettyProductName().remove(QStringLiteral("Athena OS")).trimmed(); }
     Q_INVOKABLE void procurarDiscos()
     {
         if (m_demo || m_procurando) return;

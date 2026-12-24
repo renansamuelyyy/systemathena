@@ -104,7 +104,7 @@ Moldura {
             Column {
                 anchors.verticalCenter: parent.verticalCenter; spacing: 1
                 Text { text: "Instalar a Athena OS"; font { family: Tema.fonte; pixelSize: 14; weight: 650 } color: Tema.tx }
-                Texto { text: "Versão 1.0"; tamanho: 11.5; cor: Tema.tx3 }
+                Texto { visible: Instalador.versao !== ""; text: "Versão " + Instalador.versao; tamanho: 11.5; cor: Tema.tx3 }
             }
         }
         Column {
