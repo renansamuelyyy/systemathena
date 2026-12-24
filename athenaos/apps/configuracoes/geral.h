@@ -50,7 +50,7 @@ public:
     Q_INVOKABLE void definirInicioAutomatico(const QString &id, bool ligado);
 
     // Busca (KRunner): os módulos de busca instalados
-    Q_INVOKABLE QVariantList modulosDeBusca() const;                   // [{id, nome, descricao, ligado}]
+    Q_INVOKABLE void esquecerBuscas();
 
     // Notificações: apps que já mandaram aviso
     Q_INVOKABLE QVariantList appsComAvisos() const;                    // [{id, nome, icone}]

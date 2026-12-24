@@ -270,21 +270,8 @@ void Geral::definirInicioAutomatico(const QString &id, bool ligado)
     Q_EMIT mudou();
 }
 
-QVariantList Geral::modulosDeBusca() const
-{
-    QVariantList r;
-    const auto c = abrir(QStringLiteral("krunnerrc"));
-    const KConfigGroup g = c->group(QStringLiteral("Plugins"));
-    for (const KPluginMetaData &m : KPluginMetaData::findPlugins(QStringLiteral("kf6/krunner"))) {
-        const bool ligado = g.readEntry(m.pluginId() + QStringLiteral("Enabled"), m.isEnabledByDefault());
-        r.append(QVariantMap{{QStringLiteral("id"), m.pluginId()}, {QStringLiteral("nome"), m.name()}, {QStringLiteral("descricao"), m.description()},
-                             {QStringLiteral("icone"), m.iconName()}, {QStringLiteral("ligado"), ligado}});
-    }
-    std::sort(r.begin(), r.end(), [](const QVariant &a, const QVariant &b) {
-        return QString::localeAwareCompare(a.toMap().value(QStringLiteral("nome")).toString(), b.toMap().value(QStringLiteral("nome")).toString()) < 0;
-    });
-    return r;
-}
+// desligar "Lembrar as buscas" também apaga as que já estavam guardadas
+void Geral::esquecerBuscas() { QFile::remove(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena/buscas")); }
 
 QVariantList Geral::appsComAvisos() const
 {

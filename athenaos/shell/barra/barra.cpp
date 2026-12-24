@@ -7,6 +7,8 @@
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
 #include <KConfigGroup>
+#include <KConfigWatcher>
+#include <KGlobalAccel>
 #include <KPluginFactory>
 #include <KSharedConfig>
 #include <KWindowEffects>
@@ -33,6 +35,7 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#include "busca.h"
 #include "gravacao.h"
 #include "removiveis.h"
 #include "teclado.h"
@@ -67,6 +70,25 @@ Q_SIGNALS:
     void telas();
 };
 
+// a busca responde no lugar do KRunner (org.kde.krunner): quem já chamava por ele (digitar na área de trabalho, outros apps) abre a da Athena
+class BuscaDBus : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.krunner.App")
+public:
+    using QObject::QObject;
+public Q_SLOTS:
+    Q_SCRIPTABLE void display() { Q_EMIT abrir(QString()); }
+    Q_SCRIPTABLE void toggleDisplay() { Q_EMIT alternar(); }
+    Q_SCRIPTABLE void displaySingleRunner(const QString &) { Q_EMIT abrir(QString()); }
+    Q_SCRIPTABLE void displayWithClipboardContents() { Q_EMIT abrir(QGuiApplication::clipboard()->text(QClipboard::Selection).simplified().left(200)); }
+    Q_SCRIPTABLE void query(const QString &t) { Q_EMIT abrir(t); }
+    Q_SCRIPTABLE void querySingleRunner(const QString &, const QString &t) { Q_EMIT abrir(t); }
+Q_SIGNALS:
+    void abrir(const QString &texto);
+    void alternar();
+};
+
 class Barra : public Plasma::Applet
 {
     Q_OBJECT
@@ -85,6 +107,8 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(QObject *gravacao READ gravacao CONSTANT)
     // o papel de parede é escuro atrás da barra: no tema claro, texto e ícones ficam brancos (como no macOS)
     Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
+    // cor de destaque escolhida em Configurações › Aparência
+    Q_PROPERTY(QColor acento READ acento NOTIFY acentoMudou)
 
 public:
     Barra(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -109,6 +133,28 @@ public:
                                               QStringLiteral("osdText"), this, SLOT(osdTexto(QString, QString)));
         if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/athena/Barra"), dbus, QDBusConnection::ExportScriptableSlots))
             QDBusConnection::sessionBus().registerService(QStringLiteral("org.athena.Barra"));
+        // Busca (Alt+Espaço): uma só, na primeira barra
+        auto *b = new BuscaDBus(this);
+        connect(b, &BuscaDBus::abrir, this, &Barra::pedirBusca);
+        connect(b, &BuscaDBus::alternar, this, &Barra::alternarBusca);
+        if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/App"), b, QDBusConnection::ExportScriptableSlots)) {
+            QDBusConnection::sessionBus().registerService(QStringLiteral("org.kde.krunner"));
+            auto *atalho = new QAction(QStringLiteral("Buscar"), this);
+            atalho->setObjectName(QStringLiteral("athena-busca"));
+            const QList<QKeySequence> teclas{QKeySequence(Qt::ALT | Qt::Key_Space), QKeySequence(Qt::ALT | Qt::Key_F2), QKeySequence(Qt::Key_Search)};
+            KGlobalAccel::self()->setGlobalShortcut(atalho, teclas);
+            // conta que já usou o KRunner: as teclas ainda eram dele no primeiro login. Uma vez só, passa para a busca
+            // (depois vale o que a pessoa escolher nas Configurações, inclusive nenhuma)
+            KConfigGroup g(KSharedConfig::openConfig(QStringLiteral("athenarc")), QStringLiteral("Busca"));
+            if (!g.readEntry("atalhoPosto", false)) {
+                KGlobalAccel::self()->setShortcut(atalho, teclas, KGlobalAccel::NoAutoloading);
+                g.writeEntry("atalhoPosto", true); g.sync();
+            }
+            connect(atalho, &QAction::triggered, this, &Barra::alternarBusca);
+        }
+        lerAcento();
+        m_rc = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
+        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); });
         QTimer::singleShot(0, this, &Barra::ligarAoPapel);
         QTimer::singleShot(3000, this, &Barra::ligarAoPapel);   // as áreas de trabalho podem chegar depois da barra
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
@@ -122,6 +168,9 @@ public:
     QObject *teclado() const { return m_tecl; }
     QObject *gravacao() const { return m_grav; }
     bool topoEscuro() const { return m_topoEscuro; }
+    QColor acento() const { return m_acento; }
+    // o motor da busca: criado quando ela é aberta pela primeira vez
+    Q_INVOKABLE QObject *motorDaBusca() { if (!m_busca) m_busca = new Busca(this); return m_busca; }
 
     Q_INVOKABLE void trigger(QQuickItem *ctx, int idx)
     {
@@ -314,6 +363,41 @@ public:
         c->setScope(QStringLiteral("athena-telas"));
     }
 
+    Q_INVOKABLE void alternarLuzNoturna()
+    {
+        KSharedConfig::Ptr k = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
+        k->reparseConfiguration();
+        luzNoturna(!k->group(QStringLiteral("NightColor")).readEntry("Active", false));
+    }
+
+    // busca: tela inteira, por cima de tudo, com o teclado
+    Q_INVOKABLE void prepararBusca(QQuickWindow *w)
+    {
+        if (!w) return;
+        if (w->screen()) w->resize(w->screen()->size());
+        auto *c = LayerShellQt::Window::get(w);
+        c->setLayer(LayerShellQt::Window::LayerOverlay);
+        c->setAnchors(LayerShellQt::Window::Anchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorBottom | LayerShellQt::Window::AnchorLeft | LayerShellQt::Window::AnchorRight));
+        c->setExclusiveZone(-1);
+        c->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityExclusive);
+        c->setScope(QStringLiteral("athena-busca"));
+    }
+    // vidro só na caixa e nas sugestões (x e largura de cada uma, dentro da fileira)
+    Q_INVOKABLE void formaBusca(QQuickWindow *w, const QRectF &caixa, qreal raio, const QRectF &fileira, qreal raio2, const QVariantList &larguras)
+    {
+        if (!w) return;
+        QPainterPath p;
+        p.addRoundedRect(caixa, raio, raio);
+        QRegion r(p.toFillPolygon().toPolygon());
+        for (int i = 0; i + 1 < larguras.size(); i += 2) {
+            QPainterPath q;
+            q.addRoundedRect(QRectF(fileira.x() + larguras[i].toReal(), fileira.y(), larguras[i + 1].toReal(), fileira.height()), raio2, raio2);
+            r += QRegion(q.toFillPolygon().toPolygon());
+        }
+        KWindowEffects::enableBlurBehind(w, true, r);
+        KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.6, r);
+    }
+
     Q_INVOKABLE void luzNoturna(bool ligar)
     {
         KSharedConfig::Ptr k = KSharedConfig::openConfig(QStringLiteral("kwinrc"));
@@ -333,6 +417,9 @@ Q_SIGNALS:
     void indicadorNivel(const QString &icone, int valor, int maximo, const QString &texto);
     void indicadorTexto(const QString &icone, const QString &texto);
     void pedirTelas();
+    void pedirBusca(const QString &texto);
+    void alternarBusca();
+    void acentoMudou();
     void modelChanged();
     void currentIndexChanged();
     void buttonGridChanged();
@@ -369,6 +456,17 @@ protected:
     }
 
 private:
+    void lerAcento()
+    {
+        KSharedConfig::Ptr a = KSharedConfig::openConfig(QStringLiteral("athenarc"));
+        a->reparseConfiguration();
+        const QColor c(a->group(QStringLiteral("Aparencia")).readEntry("Destaque", QStringLiteral("#3478F6")));
+        const QColor n = c.isValid() ? c : QColor(0x34, 0x78, 0xF6);
+        if (n != m_acento) { m_acento = n; Q_EMIT acentoMudou(); }
+    }
+    KConfigWatcher::Ptr m_rc;
+    QColor m_acento{0x34, 0x78, 0xF6};
+    Busca *m_busca = nullptr;
     void ligarAoPapel()
     {
         if (!containment() || !containment()->corona()) return;

@@ -67,7 +67,7 @@ PlasmoidItem {
     readonly property var remov: Plasmoid.removiveis
     readonly property var tecl: Plasmoid.teclado
 
-    readonly property color acento: "#3478F6"   // acento do desenho (vai virar opção nas Configurações)
+    readonly property color acento: Plasmoid.acento   // cor de destaque (Configurações › Aparência)
 
     fullRepresentation: Item {
         id: cheio
@@ -125,6 +125,30 @@ PlasmoidItem {
                 carregaIndicador.active = true
             }
             function onPedirTelas() { if (!carregaTelas.active) carregaTelas.active = true }
+        }
+
+        // Busca (Alt+Espaço, a lupa e digitar na área de trabalho): fica montada (sem janela) logo depois do login, para
+        // abrir na hora e não perder as primeiras letras de quem já sai digitando
+        Loader {
+            id: carregaBusca
+            asynchronous: true
+            active: false
+            property var pendente: null
+            function montar() { if (!active) { setSource("Busca.qml", { motor: Plasmoid.motorDaBusca() }); active = true } }
+            function abrir(t) {
+                if (item) { if (!item.visible) item.abrir(t || ""); else if (t) item.juntar(t); return }
+                pendente = t || ""
+                asynchronous = false
+                montar()
+            }
+            onLoaded: { item.esc = Qt.binding(() => raiz.esc); item.acento = Qt.binding(() => raiz.acento); if (pendente !== null) { item.abrir(pendente); pendente = null } }
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Busca não carregou")
+        }
+        Timer { interval: 7000; running: true; onTriggered: carregaBusca.montar() }
+        Connections {
+            target: Plasmoid
+            function onPedirBusca(texto) { carregaBusca.abrir(texto) }
+            function onAlternarBusca() { if (carregaBusca.item && carregaBusca.item.visible) carregaBusca.item.fechar(); else carregaBusca.abrir("") }
         }
 
         // painel da câmera e do microfone em uso (carregado na primeira vez)
@@ -482,7 +506,7 @@ PlasmoidItem {
                     }
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -7
-                        onClicked: rodar.connectSource("busctl --user call org.kde.krunner /App org.kde.krunner.App display")
+                        onClicked: carregaBusca.abrir("")
                     }
                 }
                 // ejetar: só com pendrive, HD ou cartão conectado
