@@ -27,10 +27,16 @@ tecla("meta_l-w"); espera(1); digitar("calc"); espera(1.8); foto("22-digitou"); 
 [mover(x, y) or espera(.05) for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0))]; espera(2); foto("23-canto"); diz("canto:", visao()); tecla("esc"); espera(1); fechar_tudo(); espera(2)
 # áreas fixas (a outra escolha de Configurações › Multitarefa): cada clique em Nova área cria mais uma, e nenhuma some
 def quantas(): return int(sh("busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count")[1].split()[-1])
-sessao("athena-configuracoes multitarefa"); espera(5); foto("25-multitarefa"); fechar_tudo(); espera(1)
-sh("for g in 'Plugins athena_areasEnabled' 'Effect-athena_visao Dinamicas'; do set -- $g; kwriteconfig6 --file kwinrc --group $1 --key $2 false; done; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure"); espera(2); n0 = quantas()
+def ajuste(x, y, nome): sessao("athena-configuracoes multitarefa"); espera(6); clique(x, y); espera(1.5); foto(nome); fechar_tudo(); espera(1.5)
+def canto():
+    for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0)): mover(x, y); espera(.05)
+    espera(1.5); v = visao()
+    if v: tecla("esc"); espera(1)
+    mover(900, 600); return v
+ajuste(764, 760, "25-fixas"); n0 = quantas()
 tecla("meta_l-w"); espera(1.5); clique(960 + 119 * n0, 100); espera(1.5); foto("26-fixas-nova"); n1 = quantas(); clique(960 + 119 * n1, 100); espera(1.5); n2 = quantas(); foto("26b-fixas-mais-uma"); ok((n1, n2) == (n0 + 1, n0 + 2), f"áreas fixas: Nova área cria uma por clique: {n0} {n1} {n2}"); tecla("1"); espera(1); tecla("esc"); espera(1.5); ok(quantas() == n2, "áreas fixas: as vazias ficam")
-sh("for g in 'Plugins athena_areasEnabled' 'Effect-athena_visao Dinamicas'; do set -- $g; kwriteconfig6 --file kwinrc --group $1 --key $2 true; done; busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure"); espera(1); sessao("athena-relogio"); espera(5); fechar_tudo(); espera(3); ok(quantas() == 2, f"áreas dinâmicas de novo: as vazias somem: {quantas()}")
+ajuste(764, 707, "27-dinamicas"); espera(2); ok(quantas() == 2, f"áreas dinâmicas de novo: as vazias somem: {quantas()}")
+ajuste(1415, 273, "28-sem-canto"); ok(not canto(), "canto ativo desligado nas Configurações: o canto não abre a visão geral"); ajuste(1415, 273, "28b-com-canto"); ok(canto(), "canto ativo ligado de novo: o canto abre a visão geral")
 sessao("merkuro-calendar"); espera(12); tecla("meta_l-w"); espera(1.5); foto("24-visao-com-o-calendario"); tecla("esc"); espera(1); ok(existe("~/.cache/athena/calendario.png"), "o ícone do Calendário com o dia de hoje está pronto para a visão geral"); fechar_tudo(); espera(2)
 # ─── abrir e salvar num app do KDE, com etiqueta
 sh("mkdir -p ~/Documentos; printf 'Ingredientes\\n' > ~/Documentos/receita.txt; for i in 1 2 3; do cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; done; ls ~/Imagens | head")
