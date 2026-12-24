@@ -6,6 +6,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusReply>
+#include <QJsonDocument>
 #include <QObject>
 #include <QProcess>
 #include <QTimer>
@@ -23,12 +24,22 @@ public:
         auto s = QDBusConnection::sessionBus();
         return s.registerObject(QStringLiteral("/LogoutPrompt"), this, QDBusConnection::ExportScriptableSlots) && s.registerService(QStringLiteral("org.kde.LogoutPrompt"));
     }
+    // ao fechar solta o nome na hora: se pedirem a tela de novo logo em seguida, outra abre sem esperar esta terminar de sair
+    Q_INVOKABLE void soltar() { QDBusConnection::sessionBus().unregisterService(QStringLiteral("org.kde.LogoutPrompt")); }
     QString qual() const { return m_qual; }
     bool podeSuspender() const
     {
         const QDBusReply<QString> r = QDBusConnection::systemBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("CanSuspend")), QDBus::Block, 1500);
         return r.isValid() && (r.value() == QLatin1String("yes") || r.value() == QLatin1String("challenge"));
     }
+    // quem sabe das janelas abertas é a barra (org.athena.Barra); se ela não responder, a tela funciona igual, só sem o aviso
+    Q_INVOKABLE void vigiar()
+    {
+        auto s = QDBusConnection::sessionBus();
+        s.connect(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("SemSalvar"), this, SLOT(chegou(QString)));
+        chamar(QStringLiteral("VigiarSemSalvar"), {});
+    }
+    Q_INVOKABLE void ativar(const QString &chave) { chamar(QStringLiteral("AtivarJanela"), {chave}); }
     Q_INVOKABLE void fazer(const QString &o)
     {
         if (o == QLatin1String("suspender")) QDBusConnection::systemBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("Suspend")) << true, QDBus::NoBlock);
@@ -43,10 +54,14 @@ public Q_SLOTS:
     Q_SCRIPTABLE void promptShutDown() { pedir(QStringLiteral("desligar")); }
     Q_SCRIPTABLE void promptReboot() { pedir(QStringLiteral("reiniciar")); }
     Q_SCRIPTABLE void promptLogout() { pedir(QStringLiteral("sair")); }
+private Q_SLOTS:
+    void chegou(const QString &lista) { Q_EMIT semSalvar(QJsonDocument::fromJson(lista.toUtf8()).toVariant().toList()); }
 Q_SIGNALS:
+    void semSalvar(const QVariantList &lista);
     void mudou();
     void abrir();
 private:
+    static void chamar(const QString &m, const QVariantList &a) { auto c = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), m); c.setArguments(a); c.setAutoStartService(false); QDBusConnection::sessionBus().call(c, QDBus::NoBlock); }
     void pedir(const QString &q)
     {
         if (QDBusConnection::sessionBus().interface()->isServiceRegistered(QStringLiteral("org.kde.Shutdown"))) { QCoreApplication::exit(0); return; }   // já está desligando

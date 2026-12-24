@@ -37,20 +37,22 @@ Item {
     Item { id: molde; width: tampo.width; height: tampo.height; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: 14 * a.k } }
     Rectangle { visible: !a.atual; anchors.fill: tampo; radius: 14 * a.k; color: "transparent"; border { width: 1; color: Qt.rgba(1, 1, 1, passa.hovered ? .7 : .25) } }
     HoverHandler { id: passa; cursorShape: Qt.PointingHandCursor }
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; enabled: !nome.editando; onTapped: { if (a.atual) a.visao.efeito.fechar(); else KWin.Workspace.currentDesktop = a.desktop } }
+    TapHandler { parent: tampo; gesturePolicy: TapHandler.ReleaseWithinBounds; enabled: !nome.editando; onTapped: { if (a.atual) a.visao.efeito.fechar(); else KWin.Workspace.currentDesktop = a.desktop } }
 
     Item {
         id: nome
         property bool editando: false
+        Keys.onPressed: (e) => { if (editando) e.accepted = true }       // o que o campo não usar não vira atalho da visão
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
         width: parent.width; height: 21 * a.k
         Text { visible: !nome.editando; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: a.titulo; textFormat: Text.PlainText; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: a.atual ? 600 : 500 } color: "#FFFFFF" }
-        TapHandler { onDoubleTapped: nome.editar() }
+        // um clique no nome só troca de área (na atual não fecha a visão, senão nunca daria para chegar ao segundo clique)
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; enabled: !nome.editando; onTapped: if (!a.atual) KWin.Workspace.currentDesktop = a.desktop; onDoubleTapped: nome.editar() }
         function editar() { editando = true; campo.text = a.titulo; campo.forceActiveFocus(); campo.selectAll() }
         function pronto() { if (!editando) return; editando = false; const t = campo.text.trim(); if (t && t !== a.titulo) a.desktop.name = t; a.visao.forceActiveFocus() }
         Rectangle {
             visible: nome.editando; anchors.fill: parent; radius: 7 * a.k; color: Qt.rgba(0, 0, 0, .45); border { width: 1.5; color: a.visao.azul }
-            TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; onAccepted: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: { nome.editando = false; a.visao.forceActiveFocus() } }
+            TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; Keys.onReturnPressed: nome.pronto(); Keys.onEnterPressed: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: { nome.editando = false; a.visao.forceActiveFocus() } }
         }
     }
     // tirar a área (as janelas dela passam para a vizinha)

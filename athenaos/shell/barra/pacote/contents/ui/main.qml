@@ -42,6 +42,10 @@ PlasmoidItem {
         return n ? n : "Athena"
     }
 
+    // documentos sem salvar, para a tela de desligar
+    Loader { id: janelasAbertas; active: Plasmoid.vigiarJanelas; source: "Janelas.qml"; onLoaded: item.achadas.connect((l) => Plasmoid.semSalvar(JSON.stringify(l))) }
+    Connections { target: Plasmoid; function onAtivarJanela(chave) { if (janelasAbertas.item) janelasAbertas.item.ativar(chave) } }
+
     AppMenuPrivate.AppMenuModel {
         id: menuApp
         containmentStatus: Plasmoid.containment.status

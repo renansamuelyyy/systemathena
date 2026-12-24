@@ -106,12 +106,17 @@ FocusScope {
                 Rectangle { anchors.centerIn: parent; width: 24 * v.k; height: 2.2 * v.k; radius: height; color: "#FFFFFF" }
                 Rectangle { anchors.centerIn: parent; width: 2.2 * v.k; height: 24 * v.k; radius: width; color: "#FFFFFF" }
                 HoverHandler { id: mn; cursorShape: Qt.PointingHandCursor }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: v.novaArea() }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { console.log("athena-visao: clicou em nova"); v.novaArea() } }
             }
             Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 21 * v.k; height: 21 * v.k; verticalAlignment: Text.AlignVCenter; text: "Nova área"; font { family: "Inter"; pixelSize: Math.round(13 * v.k); weight: 500 } color: "#FFFFFF" }
         }
     }
-    function novaArea() { KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, ""); return KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1] }
+    property double nasceu: 0
+    function novaArea() {
+        const t = Date.now()
+        if (t - nasceu < 350) console.log("athena-visao: segunda área no mesmo gesto, ignorada"); else { nasceu = t; KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "") }
+        return KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1]
+    }
 
     // ─── arrastar uma janela até uma área
     property var alvo: null
@@ -122,7 +127,7 @@ FocusScope {
         return em(nova) ? nova : null
     }
     function soltar(janela, pt) {
-        const a = sobre(pt); alvo = null
+        const a = sobre(pt); alvo = null; console.log("athena-visao: soltou", janela ? janela.caption : janela, a === nova ? "na nova" : a ? "em " + a.titulo : "fora")
         if (a === nova) { janela.desktops = [novaArea()]; return true }
         if (a) { if (janela.desktops.indexOf(a.desktop) >= 0 && janela.desktops.length === 1) return false; janela.desktops = [a.desktop]; return true }
         const g = v.tela.geometry, onde = Qt.point(g.x + pt.x, g.y + pt.y)

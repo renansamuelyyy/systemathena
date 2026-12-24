@@ -41,7 +41,8 @@ Caixa {
     }
     readonly property string tipo: Escolher.oQue(filtros.length ? [filtros[filtro]] : [{ padroes: ["*." + (partir(p.nome || "")[1] || "bin")] }], false, false).tipo
     Component.onCompleted: {
-        pasta = Escolher.inicial(p.pasta || Dialogo.lembrado("Salvar", "pasta " + tipo, ""), tipo)
+        // (a pasta pessoal como sugestão quase sempre é só "de onde o app abriu": vale a última usada ou Documentos)
+        pasta = Escolher.inicial(p.pasta && p.pasta !== Escolher.casa() ? p.pasta : Dialogo.lembrado("Salvar", "pasta " + tipo, ""), tipo)
         const n = p.nome || "", pt = partir(n)
         if (filtros.length && pt[1]) for (let i = 0; i < filtros.length; ++i) { const k = (filtro + i) % filtros.length; if (Escolher.terminacoes(filtros[k]).indexOf(pt[1]) >= 0) { filtro = k; break } }
         finalDado = pt[1]

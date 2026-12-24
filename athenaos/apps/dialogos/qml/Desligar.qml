@@ -13,17 +13,18 @@ Item {
     property bool salvando: false
 
     Connections { target: Saida; function onAbrir() { raiz.mostrar(Saida.qual === "tudo" ? "desligar" : Saida.qual) } }
-    function mostrar(q) { at = Math.max(0, acoes.findIndex((a) => a.id === q)); faltam = 30; aberta = true }
-    function fechar() { aberta = false; sairDepois.start() }
+    function mostrar(q) { at = Math.max(0, acoes.findIndex((a) => a.id === q)); faltam = 30; salvando = false; desiste.stop(); sairDepois.stop(); aberta = true }
+    function fechar() { if (!aberta) return; aberta = false; Saida.soltar(); sairDepois.start() }
     function fazer(i) { if (!aberta) return; conta.stop(); at = i; aberta = false; Saida.fazer(acoes[i].id) }
     Timer { id: sairDepois; interval: 220; onTriggered: Qt.exit(0) }
     Timer { id: conta; interval: 1000; repeat: true; running: raiz.aberta; onTriggered: { raiz.faltam--; if (raiz.faltam <= 0) raiz.fazer(raiz.at) } }
 
-    // documentos com mudanças: pergunta ao sistema quais janelas estão abertas
-    Loader { id: janelas; active: raiz.aberta || raiz.salvando; asynchronous: true; source: "Janelas.qml"; onLoaded: item.achadas.connect((l) => { raiz.semSalvar = l; if (raiz.salvando && !l.some((x) => x.chave === raiz.esperando)) raiz.voltar() }) }
+    // documentos com mudanças sem salvar (quem olha as janelas é a barra)
+    onAbertaChanged: if (aberta) Saida.vigiar()
+    Connections { target: Saida; function onSemSalvar(l) { raiz.semSalvar = l; if (raiz.salvando && !l.some((x) => x.chave === raiz.esperando)) raiz.voltar() } }
     property string esperando: ""
-    function salvarAgora() { const d = semSalvar[0]; esperando = d.chave; salvando = true; aberta = false; janelas.item.ativar(d); mandar.start(); desiste.restart() }
-    function voltar() { salvando = false; desiste.stop(); mostrar(acoes[at].id) }
+    function salvarAgora() { const d = semSalvar[0]; esperando = d.chave; salvando = true; aberta = false; Saida.ativar(d.chave); mandar.start(); desiste.restart() }
+    function voltar() { mostrar(acoes[at].id) }
     Timer { id: mandar; interval: 350; onTriggered: Saida.mandarSalvar() }
     Timer { id: desiste; interval: 90000; onTriggered: Qt.exit(0) }          // a pessoa preferiu continuar trabalhando
 
@@ -113,7 +114,7 @@ Item {
                         width: 38 + 12 + 14 + textos.width + 24 + salvar.width + 14; height: 62; radius: 20
                         color: Qt.rgba(18 / 255, 18 / 255, 30 / 255, .5)
                         MouseArea { anchors.fill: parent }
-                        Image { x: 12; width: 38; height: 38; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(76 * w.k, 76 * w.k); source: raiz.semSalvar.length ? "image://icone/" + (raiz.semSalvar[0].icone || "text-x-generic") : "" }
+                        Image { x: 12; width: 38; height: 38; anchors.verticalCenter: parent.verticalCenter; sourceSize: Qt.size(76 * w.k, 76 * w.k); source: raiz.semSalvar.length ? "image://icone/" + (Aplicativos.app(raiz.semSalvar[0].app).icone || "text-x-generic") : "" }
                         Column {
                             id: textos
                             x: 64; anchors.verticalCenter: parent.verticalCenter

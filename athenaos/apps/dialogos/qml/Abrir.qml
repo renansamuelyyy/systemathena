@@ -32,5 +32,5 @@ Caixa {
         onCancelado: j.cancelar()
     }
     function todas() { const r = {}; for (const e of (p.escolhas || [])) r[e.id] = sel.respostas[e.id] !== undefined ? sel.respostas[e.id] : (e.inicial || (e.opcoes.length ? e.opcoes[0].id : "false")); return r }
-    Component.onCompleted: sel.comecar(Escolher.inicial(p.pasta || Dialogo.lembrado("Abrir", "pasta " + oQue.tipo, ""), oQue.tipo), "")
+    Component.onCompleted: sel.comecar(Escolher.inicial(p.pasta && p.pasta !== Escolher.casa() ? p.pasta : Dialogo.lembrado("Abrir", "pasta " + oQue.tipo, ""), oQue.tipo), "")
 }

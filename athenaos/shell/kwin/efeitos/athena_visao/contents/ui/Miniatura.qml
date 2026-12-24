@@ -37,9 +37,9 @@ Item {
     readonly property bool acesa: vale && p > .6 && !puxa.active && (visao.escolhida ? visao.escolhida === m : passa.hovered)
     visible: vale && (!window.minimized || p > 0)
     opacity: window.minimized ? p : 1
-    z: puxa.active || volta.running ? 1000 : window.stackingOrder / 1000
-    x: nx + (ax - nx) * p + (puxa.active || volta.running ? dx : 0)
-    y: ny + (ay - ny) * p + (puxa.active || volta.running ? dy : 0)
+    z: puxa.active || volta.running || largando ? 1000 : window.stackingOrder / 1000
+    x: nx + (ax - nx) * p + (puxa.active || volta.running || largando ? dx : 0)
+    y: ny + (ay - ny) * p + (puxa.active || volta.running || largando ? dy : 0)
     width: nw + (aw - nw) * p
     height: nh + (ah - nh) * p
 
@@ -77,13 +77,17 @@ Item {
     HoverHandler { id: passa; onHoveredChanged: if (hovered) m.visao.escolhida = null }
     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; acceptedButtons: Qt.LeftButton; onTapped: m.visao.ativar(m) }
     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; acceptedButtons: Qt.MiddleButton; onTapped: m.window.closeWindow() }
+    // soltar mexe na lista de janelas e pode apagar esta miniatura: só depois que o arrasto terminou de verdade
+    property bool largando: false
+    property point onde
+    function largar() { if (!m.visao.soltar(m.window, onde)) volta.start(); largando = false }
     property real dx: 0
     property real dy: 0
     DragHandler {
         id: puxa
         target: null
         enabled: m.p === 1
-        onActiveChanged: if (active) volta.stop(); else if (!m.visao.soltar(m.window, m.visao.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y))) volta.start()
+        onActiveChanged: if (active) volta.stop(); else if (!m.largando) { m.largando = true; m.onde = m.visao.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y); Qt.callLater(m.largar) }
         onActiveTranslationChanged: { m.dx = activeTranslation.x; m.dy = activeTranslation.y; m.visao.alvo = m.visao.sobre(m.visao.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y)) }
     }
     ParallelAnimation { id: volta; NumberAnimation { target: m; property: "dx"; to: 0; duration: 200; easing.type: Easing.OutCubic } NumberAnimation { target: m; property: "dy"; to: 0; duration: 200; easing.type: Easing.OutCubic } }

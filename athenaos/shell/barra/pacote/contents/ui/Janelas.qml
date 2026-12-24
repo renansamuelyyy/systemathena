@@ -1,7 +1,8 @@
 import QtQuick
 import org.kde.taskmanager as TaskManager
 
-// Janelas abertas com mudanças sem salvar: os apps marcam o título com "*" ou "●"
+// Janelas abertas com mudanças sem salvar (a tela de desligar pergunta por elas): os apps marcam o título com "*" ou "●".
+// Fica aqui porque a barra já tem a lista de janelas carregada; só existe enquanto a tela de desligar estiver aberta.
 Item {
     id: j
     signal achadas(var lista)
@@ -11,11 +12,11 @@ Item {
             const t = rep.objectAt(i)
             if (!t || !t.janela) continue
             const m = /^\s*[*●•]\s*(.+?)(?:\s+[—–-]\s+[^—–-]+)?$/.exec(t.titulo) || /^(.+?)\s*[*●•](?:\s+[—–-]\s+.*)?$/.exec(t.titulo)
-            if (m) r.push({ nome: m[1].split("/").pop().replace(/\.(txt|md|odt|docx?)$/i, ""), icone: Aplicativos.app(t.app).icone || "text-x-generic", chave: t.wid, linha: i })
+            if (m) r.push({ nome: m[1].split("/").pop().replace(/\.(txt|md|odt|docx?)$/i, ""), app: t.app, chave: t.wid, linha: i })
         }
         achadas(r)
     }
-    function ativar(d) { const k = rep.model; for (let i = 0; i < rep.count; ++i) if (rep.objectAt(i).wid === d.chave) { k.requestActivate(k.makeModelIndex(i)); return } }
+    function ativar(chave) { const k = rep.model; for (let i = 0; i < rep.count; ++i) if (rep.objectAt(i).wid === chave) { k.requestActivate(k.makeModelIndex(i)); return } }
     Timer { id: jaja; interval: 60; onTriggered: j.ver() }
     Instantiator {
         id: rep

@@ -64,7 +64,7 @@ public:
     explicit BarraDBus(QObject *p) : QObject(p)
     {
         m_vigia.setConnection(QDBusConnection::sessionBus()); m_vigia.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
-        connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); });
+        connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); if (m_olham.remove(s)) Q_EMIT olhar(!m_olham.isEmpty()); });
     }
 public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
@@ -74,13 +74,19 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Telas() { Q_EMIT telas(); }
     // uma janela do sistema (abrir, salvar, senha…) vai aparecer: até ela sumir, a barra continua com o nome do app que a pediu
     Q_SCRIPTABLE void Dialogo() { if (!calledFromDBus()) return; const QString s = message().service(); m_dialogos.insert(s); m_vigia.addWatchedService(s); Q_EMIT dialogos(true); }
+    // a tela de desligar quer saber que documentos têm mudanças sem salvar (a resposta vem pelo sinal SemSalvar, e de novo a cada mudança)
+    Q_SCRIPTABLE void VigiarSemSalvar() { if (!calledFromDBus()) return; const QString s = message().service(); m_olham.insert(s); m_vigia.addWatchedService(s); Q_EMIT olhar(true); }
+    Q_SCRIPTABLE void AtivarJanela(const QString &chave) { Q_EMIT ativar(chave); }
 Q_SIGNALS:
+    Q_SCRIPTABLE void SemSalvar(const QString &lista);
+    void olhar(bool sim);
+    void ativar(const QString &chave);
     void dialogos(bool abertos);
     void papel(const QString &caminho);
     void indicador(const QString &tipo, const QString &texto);
     void telas();
 private:
-    QDBusServiceWatcher m_vigia; QSet<QString> m_dialogos;
+    QDBusServiceWatcher m_vigia; QSet<QString> m_dialogos, m_olham;
 };
 
 // a busca responde no lugar do KRunner (org.kde.krunner): quem já chamava por ele (digitar na área de trabalho, outros apps) abre a da Athena
@@ -123,6 +129,7 @@ class Barra : public Plasma::Applet
     // cor de destaque escolhida em Configurações › Aparência
     Q_PROPERTY(QColor acento READ acento NOTIFY acentoMudou)
     Q_PROPERTY(bool dialogoAberto MEMBER m_dialogo NOTIFY dialogoMudou)
+    Q_PROPERTY(bool vigiarJanelas MEMBER m_olhar NOTIFY olharMudou)
 
 public:
     Barra(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
@@ -139,6 +146,9 @@ public:
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
         connect(dbus, &BarraDBus::dialogos, this, [this](bool a) { if (a != m_dialogo) { m_dialogo = a; Q_EMIT dialogoMudou(); } });
+        connect(dbus, &BarraDBus::olhar, this, [this](bool a) { if (a != m_olhar) { m_olhar = a; Q_EMIT olharMudou(); } });
+        connect(dbus, &BarraDBus::ativar, this, &Barra::ativarJanela);
+        connect(this, &Barra::semSalvar, dbus, &BarraDBus::SemSalvar);
         connect(dbus, &BarraDBus::telas, this, [this] { Q_EMIT pedirTelas(); });
         connect(dbus, &BarraDBus::indicador, this, [this](const QString &t, const QString &x) { Q_EMIT indicadorTexto(t, x); });
         // avisos de som, brilho, touchpad e teclado: o próprio Plasma (org.kde.osdService) avisa; o desenho é o da Athena
@@ -146,7 +156,7 @@ public:
                                               QStringLiteral("osdProgress"), this, SLOT(osdProgresso(QString, int, int, QString)));
         QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/org/kde/osdService"), QStringLiteral("org.kde.osdService"),
                                               QStringLiteral("osdText"), this, SLOT(osdTexto(QString, QString)));
-        if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/athena/Barra"), dbus, QDBusConnection::ExportScriptableSlots))
+        if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/org/athena/Barra"), dbus, QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableSignals))
             QDBusConnection::sessionBus().registerService(QStringLiteral("org.athena.Barra"));
         // Busca (Alt+Espaço): uma só, na primeira barra
         auto *b = new BuscaDBus(this);
@@ -437,6 +447,9 @@ Q_SIGNALS:
     void alternarBusca();
     void acentoMudou();
     void dialogoMudou();
+    void olharMudou();
+    void ativarJanela(const QString &chave);
+    void semSalvar(const QString &lista);
     void modelChanged();
     void currentIndexChanged();
     void buttonGridChanged();
@@ -482,7 +495,7 @@ private:
         if (n != m_acento) { m_acento = n; Q_EMIT acentoMudou(); }
     }
     KConfigWatcher::Ptr m_rc;
-    bool m_dialogo = false; QColor m_acento{0x34, 0x78, 0xF6};
+    bool m_dialogo = false, m_olhar = false; QColor m_acento{0x34, 0x78, 0xF6};
     Busca *m_busca = nullptr;
     void ligarAoPapel()
     {
