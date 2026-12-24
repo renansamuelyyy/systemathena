@@ -51,7 +51,9 @@ Item {
         // (sem tirar o foco do campo, a visão devolveria o teclado para ele, já escondido)
         function sair() { editando = false; campo.focus = false; a.visao.forceActiveFocus() }
         function editar() { editando = true; campo.text = a.titulo; campo.forceActiveFocus(); campo.selectAll() }
-        function pronto() { if (!editando) return; const t = campo.text.trim(); sair(); if (t && t !== a.titulo) a.desktop.name = t }
+        function pronto() { if (!editando) return; const t = campo.text.trim(); sair(); if (t && t !== a.titulo) { grava.arguments = [a.desktop.id, t]; grava.call() } }
+        // pelo D-Bus porque só assim o KWin guarda o nome no kwinrc (mudar direto valia só até desligar)
+        KWin.DBusCall { id: grava; service: "org.kde.KWin"; path: "/VirtualDesktopManager"; dbusInterface: "org.kde.KWin.VirtualDesktopManager"; method: "setDesktopName" }
         Rectangle {
             visible: nome.editando; anchors.fill: parent; radius: 7 * a.k; color: Qt.rgba(0, 0, 0, .45); border { width: 1.5; color: a.visao.azul }
             TextInput { id: campo; anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignHCenter; clip: true; maximumLength: 40; font { family: "Inter"; pixelSize: Math.round(13 * a.k); weight: 600 } color: "#FFFFFF"; selectionColor: a.visao.azul; Keys.onReturnPressed: nome.pronto(); Keys.onEnterPressed: nome.pronto(); onActiveFocusChanged: if (!activeFocus) nome.pronto(); Keys.onEscapePressed: nome.sair() }
