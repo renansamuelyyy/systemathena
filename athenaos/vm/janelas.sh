@@ -23,6 +23,10 @@ por /usr/share/dbus-1/services/org.kde.LogoutPrompt.service <<'X'
 Name=org.kde.LogoutPrompt
 Exec=/usr/libexec/athena/athena-dialogo desligar
 X
+# aviso de som e brilho: quem desenha é a barra (Indicador.qml); o do KDE, no meio da tela, fica vazio (o Plasma 6 lê este arquivo, não o do tema)
+OSD=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/osd/Osd.qml
+tirar $OSD
+por $OSD < "$S/teclas/Osd.qml"
 # app que parou de responder: o KWin chama por este nome
 tirar $L/kwin_killer_helper
 mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"

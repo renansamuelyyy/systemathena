@@ -11,6 +11,8 @@ ef = sh("busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects l
 ok("PLASMA_INTEGRATION_USE_PORTAL=1" in sh("systemctl --user show-environment")[1], "apps pedem arquivos pelo portal")
 # ─── busca
 tecla("alt-spc"); espera(1.2); foto("01-busca"); digitar("25"); tecla("shift-5"); digitar(" de 480"); espera(1.2); foto("02-busca-conta"); tecla("esc"); espera(.6); tecla("alt-spc"); espera(.6); digitar("fotos"); espera(1); foto("03-busca-app"); tecla("esc"); tecla("esc"); espera(.6)
+# ─── som: um aviso só, o da Athena
+sh("busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService volumeChanged i 40"); espera(.5); foto("04-som"); espera(2)
 # ─── visão geral
 sessao("athena-fotos"); espera(5); sessao("athena-configuracoes"); espera(5); sessao("athena-arquivos"); espera(4); sessao("athena-grafico"); espera(4)
 janela("fotos", 60, 60, 1160, 760); janela("config", 760, 110, 1060, 700); janela("rquivos", 120, 330, 1000, 560); janela("grafico", 880, 300, 980, 610); foto("10-janelas"); diz(janelas())
