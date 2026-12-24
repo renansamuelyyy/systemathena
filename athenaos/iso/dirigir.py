@@ -149,4 +149,7 @@ try: exec(compile(open(ROT).read(), ROT, "exec"), dict(globals()))  # as variáv
 except Exception as e:
     import traceback; diz("FALHA o roteiro parou:", traceback.format_exc()[-900:]); falhas += 1
 if not desligado: diz("quedas e erros:\n" + erros("-3h"))
+if not desligado:   # a doca tem que estar com todos os ícones desenhados, seja qual for o roteiro
+    v = sh("journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20")[1].strip()
+    if v: diz("FALHA doca com ícone sem desenho:\n" + v); falhas += 1
 diz("fim:", falhas, "falha(s)")

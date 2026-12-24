@@ -37,6 +37,9 @@ PlasmoidItem {
     // (o lançador vira a janela aberta), e um app aberto pelo menu pode ainda nem ter ícone. Então cada motion
     // toca numa peça própria por cima da doca, seguindo a posição do ícone do app.
     property var emMotion: ({})      // app → quando começou
+    // os desenhos dos ícones só podem ser pedidos depois que a janela da doca registrou quem os entrega. Com os apps fixos já
+    // guardados, a fila nascia antes disso e a doca ficava vazia
+    property bool comImagens: false
     property int versaoArte: 0       // muda quando a arte de algum ícone foi trocada (Configurações)
     property int versaoIcones: 0     // muda quando um ícone da doca é criado ou refeito
     Connections {
@@ -244,6 +247,7 @@ PlasmoidItem {
         property int acertos: 0
         Component.onCompleted: {
             Plasmoid.preparar(janela, caixa.height + folga)
+            raiz.comImagens = true
             reforma()
             visible = true
         }
@@ -511,7 +515,8 @@ PlasmoidItem {
                         Image {
                             anchors.fill: parent
                             visible: icone.doTema
-                            source: icone.doTema && item.visible ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
+                            source: raiz.comImagens && icone.doTema && item.visible ? "image://athena-app/" + item.appId + "#" + raiz.versaoArte : ""
+                            onStatusChanged: if (status === Image.Error) console.warn("athena-doca: ícone sem desenho " + item.appId)
                             sourceSize: Qt.size(janela.ic * Screen.devicePixelRatio, janela.ic * Screen.devicePixelRatio)
                             asynchronous: false     // na mesma linha do Plasma, como no menu: o leitor de ícones do KDE não aceita duas
                             smooth: true
@@ -676,7 +681,7 @@ PlasmoidItem {
                         Image {
                             anchors.centerIn: parent
                             width: Math.round(parent.height * 0.55); height: width
-                            source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte
+                            source: raiz.comImagens ? "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte : ""
                             sourceSize: Qt.size(width * 2, height * 2)
                             visible: parada.status !== Image.Ready && !mini.pronto
                         }
@@ -737,7 +742,7 @@ PlasmoidItem {
                     width: janela.selo; height: janela.selo
                     x: parent.width - width + Math.round(5 * janela.zoom)
                     y: parent.height - height + Math.round(5 * janela.zoom)
-                    source: "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte
+                    source: raiz.comImagens ? "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte : ""
                     sourceSize: Qt.size(width * 2, height * 2)
                     smooth: true
                     layer.enabled: true

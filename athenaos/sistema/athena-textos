@@ -42,7 +42,9 @@ def gravar(p, ms):
     with open(p + ".novo", "wb") as f: f.write(struct.pack("<7I", 0x950412DE, 0, n, o, t, 0, 28) + to + tt + ids + strs)
     os.replace(p + ".novo", p)
 # menus que a tradução do Debian deixou em inglês
-FALTAM = {"&Selection": "&Seleção"}; ONDE = ("kwrite.mo", "kate.mo", "ktexteditor6.mo")
+FALTAM = {"Selection": "Seleção", "Capitalization": "Maiúsculas e minúsculas", "Find Variants": "Variações da busca"}; ONDE = ("ktexteditor6.mo",)
+# erros de digitação da tradução, em textos que aparecem no dia a dia
+ERROS = {"nas não foi salvo": "mas não foi salvo", ">Deseja salvar as mudanças ou descartá-las": "Deseja salvar as mudanças ou descartá-las"}
 feitos = set(); mudou = 0
 if os.path.isdir(ORIG):
     for f in sorted(os.listdir(ORIG)):
@@ -54,7 +56,10 @@ if os.path.isdir(ORIG):
         for a, c in ms:
             d = c
             if a:                                           # o primeiro (vazio) é o cabeçalho do arquivo
-                try: d = troca(c.decode()).encode()
+                try:
+                    d = troca(c.decode())
+                    for x, y in ERROS.items(): d = d.replace(x, y)
+                    d = d.encode()
                 except UnicodeDecodeError: pass
             q += d != c; novo.append((a, d))
         if f in ONDE:
