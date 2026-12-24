@@ -8,7 +8,7 @@ x, y = doca(3); clique(x, y); espera(6); foto("02-aberto-pela-doca"); j = janela
 if not any("|athena-fotos|" in w for w in j): sessao("athena-fotos"); espera(5)
 diz("lugar:", janelas()); mover(1500, 900 - D0); espera(3); foto("03-biblioteca")
 def pss(): return sh("for p in $(pgrep -x athena-fotos); do awk '/^Pss:/{print int($2/1024)}' /proc/$p/smaps_rollup; done")[1]
-diz(sh("athena-relogio >/dev/null 2>&1 & sleep 5; awk '/^Pss:/{print \"só para comparar, o Relógio (MB):\", int($2/1024)}' /proc/$(pgrep -x athena-relogio)/smaps_rollup; pkill -x athena-relogio")[1]); diz("memória do app (MB):", pss(), "sistema:", int(sh("free -m | awk '/^Mem/{print $3}'")[1]) - antes)
+diz(sh("(athena-relogio >/dev/null 2>&1 &); sleep 5; awk '/^Pss:/{print \"só para comparar, o Relógio (MB):\", int($2/1024)}' /proc/$(pgrep -x athena-relogio)/smaps_rollup; pkill -x athena-relogio")[1]); diz("memória do app (MB):", pss(), "sistema:", int(sh("free -m | awk '/^Mem/{print $3}'")[1]) - antes)
 for k in range(12): qmp("input-send-event", events=[{"type": "btn", "data": {"button": "wheel-down", "down": True}}, {"type": "btn", "data": {"button": "wheel-down", "down": False}}]); espera(.05)
 espera(1); foto("04-rolando"); tecla("home"); espera(1)
 clique(640, 310 - D0); espera(1.5); foto("05-foto-aberta"); tecla("i"); espera(1.2); foto("06-informacoes"); tecla("i")
