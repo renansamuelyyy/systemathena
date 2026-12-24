@@ -18,6 +18,15 @@ if [ "$N" -ge 3 ]; then
   printf '[Manager]\nDefaultEnvironment=MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_TOP_PAD_=65536\n' > $C/etc/systemd/user.conf.d/91-athena-memoria.conf
 fi
 if [ "$N" -ge 4 ]; then
-  mkdir -p $C/usr/local/bin; install -m 755 "$A/sistema/sessao/xrdb" "$A/sistema/sessao/Xwayland" $C/usr/local/bin/; install -m 755 "$A/sistema/sessao/athena-x11-ajustes" $C/usr/libexec/athena/
+  mkdir -p $C/usr/local/bin $C/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcminit $C/usr/share/athena/inicio-desligado $C/etc/systemd/user/plasma-kded6.service.d
+  install -m 755 "$A/sistema/sessao/Xwayland" $C/usr/local/bin/; install -m 755 "$A/sistema/sessao/athena-x11-ajustes" "$A/sistema/sessao/athena-kded" $C/usr/libexec/athena/
+  printf '[Service]\nExecStart=\nExecStart=/usr/libexec/athena/athena-kded\n' > $C/etc/systemd/user/plasma-kded6.service.d/athena.conf
+  # os dois módulos saem do login (na ISO de verdade, com dpkg-divert; aqui, apagados pela camada e copiados do sistema da ISO)
+  xorriso -osirrox on -indev "${ISO0:-.vm/teste.iso}" -extract /live/filesystem.squashfs /tmp/f.sq >/dev/null 2>&1
+  apt-get install -y -q --no-install-recommends squashfs-tools >/dev/null
+  for m in kcm_fonts_init kcm_style_init; do
+    unsquashfs -q -n -f -d /tmp/sq /tmp/f.sq usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcminit/$m.so >/dev/null 2>&1; cp /tmp/sq/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcminit/$m.so $C/usr/share/athena/inicio-desligado/
+    mknod $C/usr/lib/x86_64-linux-gnu/qt6/plugins/plasma/kcminit/$m.so c 0 0
+  done; rm -f /tmp/f.sq; ls -la $C/usr/share/athena/inicio-desligado
 fi
 chown -R 0:0 $C

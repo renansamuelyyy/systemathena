@@ -1,6 +1,0 @@
-#!/bin/sh
-# O login do KDE usa o xrdb para passar tamanho e cores das letras aos apps X11, e isso ligava o Xwayland (40 MB) sem nenhum
-# app X11 aberto. Aqui o xrdb só fala com o Xwayland se ele já estiver ligado; quando um app X11 abre, o athena-x11-ajustes
-# passa os ajustes.
-pgrep -x -U "$(id -u)" Xwayland >/dev/null 2>&1 || exit 0
-exec /usr/bin/xrdb "$@"

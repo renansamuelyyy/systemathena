@@ -16,5 +16,5 @@ foto("com-tres-apps"); usada("com três apps"); fechar_tudo(); espera(15); usada
 if os.environ.get("X11"):   # os apps X11 continuam funcionando, com as letras no tamanho certo?
     diz(sh("pgrep -a Xwayland; echo DISPLAY=$DISPLAY; systemctl --user show-environment | grep -i 'display\\|^path\\|xauth'")[1])
     diz(root("apt-get update -q >/dev/null 2>&1; apt-get install -y -q --no-install-recommends x11-apps 2>&1 | tail -1", 200))
-    sessao("xclock"); espera(5); foto("x11"); diz(sh("pgrep -a Xwayland; systemctl --user show-environment | grep -E 'DISPLAY|XAUTH' > /tmp/e; set -a; . /tmp/e; set +a; xrdb -query | head -5")[1]); usada("com um app X11"); quem(5)
+    sessao("xclock"); espera(5); espera(4); foto("x11"); diz(sh("systemctl --user is-active plasma-kded6; tr '\\0' '\\n' < /proc/$(pgrep -x kded6)/environ | grep ^DISPLAY")[1]); diz(sh("pgrep -a Xwayland; systemctl --user show-environment | grep -E 'DISPLAY|XAUTH' > /tmp/e; set -a; . /tmp/e; set +a; xrdb -query | head -9")[1]); usada("com um app X11"); quem(5)
     r = sh("t=$(date +%s); timeout 60 busctl --user --timeout=60 call org.kde.ksmserver /KSMServer org.kde.KSMServerInterface closeSession; echo $(($(date +%s)-t)) s; pgrep xclock", 80); diz("fechar a sessão com app X11 aberto:", r)
