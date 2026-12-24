@@ -118,6 +118,33 @@ PlasmoidItem {
         onLoaded: item.alternar()
     }
 
+    // clique no ícone de um app:
+    //   fechado → abre;  minimizado ou atrás das outras → vem para a frente;  já na frente → minimiza;
+    //   com várias janelas → a última usada e, a cada clique, a próxima.
+    // (Para o KDE, um app com várias janelas é um "grupo", e ativar um grupo não faz nada: é preciso escolher uma.)
+    function clicarNoApp(item, i) {
+        const m = item.model
+        if (m.IsWindow !== true) {
+            tarefas.requestActivate(i)                          // o app abre na hora...
+            if (!item.aberto) raiz.pedirMotion(item.appId)      // ...e o motion toca junto
+            return
+        }
+        if (m.IsGroupParent !== true) {
+            if (m.IsActive === true && m.IsMinimized !== true) tarefas.requestToggleMinimized(i)
+            else tarefas.requestActivate(i)
+            return
+        }
+        const n = m.ChildCount || 0, P = TaskManager.AbstractTasksModel
+        let ativa = -1, ultima = 0, quando = -1
+        for (let k = 0; k < n; ++k) {
+            const j = tarefas.makeModelIndex(item.index, k)
+            if (tarefas.data(j, P.IsActive) === true && tarefas.data(j, P.IsMinimized) !== true) ativa = k
+            const t = Number(tarefas.data(j, P.LastActivated)) || 0
+            if (t > quando) { quando = t; ultima = k }
+        }
+        tarefas.requestActivate(tarefas.makeModelIndex(item.index, ativa >= 0 ? (ativa + 1) % n : ultima))
+    }
+
     // fixa um app na doca, no lugar em que foi solto (-1 = no fim)
     function fixarEm(id, posicao) {
         const u = "applications:" + id + ".desktop"
@@ -194,6 +221,12 @@ PlasmoidItem {
         width: Screen.width > 0 ? Screen.width : caixa.width + 2 * lado
         height: topo + caixa.height + folga
 
+        // diz ao KWin onde está a miniatura de cada janela: na hora e de novo quando as animações da doca assentam
+        function avisarKWin() { if (!avisoJa.running) avisoJa.start(); avisoFim.restart() }
+        function publicarTodas() { for (let i = 0; i < janelasRep.count; ++i) { const it = janelasRep.itemAt(i); if (it) it.publicar() } }
+        Timer { id: avisoJa; interval: 30; onTriggered: janela.publicarTodas() }
+        Timer { id: avisoFim; interval: 350; onTriggered: janela.publicarTodas() }
+
         function reforma() { Plasmoid.forma(janela, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), janela.raio) }
         onWidthChanged: reforma()
         onHeightChanged: reforma()
@@ -236,8 +269,8 @@ PlasmoidItem {
             id: caixa
             x: Math.round((janela.width - width) / 2)
             y: janela.topo
-            onXChanged: Qt.callLater(janela.reforma)
-            onWidthChanged: Qt.callLater(janela.reforma)
+            onXChanged: { Qt.callLater(janela.reforma); janela.avisarKWin() }
+            onWidthChanged: { Qt.callLater(janela.reforma); janela.avisarKWin() }
             width: linha.width + 2 * janela.padH
             height: janela.ic + 2 * janela.padV
             radius: janela.raio
@@ -361,6 +394,7 @@ PlasmoidItem {
                             for (let i = 0; i < count; ++i) { const it = itemAt(i); if (it && it.ehJanela) ++n }
                             visiveis = n
                             anotador.restart()
+                            janela.avisarKWin()
                         }
                         // posição de cada miniatura no registro (o teste passa o mouse nelas), depois que a fila assenta
                         property Timer anotador: Timer {
@@ -434,16 +468,6 @@ PlasmoidItem {
                 visible: raiz.ehDoFim(appId) === noFim
                          && (!Plasmoid.classico || aberto || raiz.semDesktop(appId) === "athena-lixeira"
                              || (raiz.versaoIcones >= 0 && Plasmoid.temClassico(raiz.semDesktop(appId))))
-
-                // posição do ícone na tela: o KWin anima o minimizar até aqui
-                function publicar() {
-                    if (typeof tarefas === "undefined" || !tarefas || index < 0 || !visible) return   // o ícone já saiu da doca
-                    const p = icone.mapToItem(null, 0, 0)
-                    tarefas.requestPublishDelegateGeometry(tarefas.makeModelIndex(index),
-                        Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.ic, janela.ic), item)
-                }
-                onXChanged: if (aberto) Qt.callLater(publicar)
-                onAbertoChanged: if (aberto) Qt.callLater(publicar)
 
                 Item {
                     id: icone
@@ -532,12 +556,13 @@ PlasmoidItem {
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     property bool arrastando: false
+                    property bool arrastou: false
                     property real x0: 0
                     onContainsMouseChanged: { dica.ativo = false; if (containsMouse) dica.restart(); else dica.stop() }
-                    onPressed: (m) => { x0 = m.x; arrastando = false }
+                    onPressed: (m) => { x0 = m.x; arrastando = arrastou = false }
                     onPositionChanged: (m) => {
                         if (item.noFim || !pressed || !(pressedButtons & Qt.LeftButton)) return
-                        if (!arrastando && Math.abs(m.x - x0) > 6) arrastando = true
+                        if (!arrastando && Math.abs(m.x - x0) > 6) arrastando = arrastou = true
                         if (!arrastando) return
                         // arrastar para os lados reordena a doca: vai para o lugar do ícone visível mais perto
                         const px = item.mapToItem(fila, m.x, 0).x
@@ -552,13 +577,12 @@ PlasmoidItem {
                     }
                     onReleased: { if (arrastando) { arrastando = false; tarefas.syncLaunchers() } }
                     onClicked: (m) => {
-                        if (arrastando) return
+                        if (arrastou) return
                         const i = tarefas.makeModelIndex(item.index)
                         if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
                         else if (m.button === Qt.RightButton) menu.abrir(item)
                         else {
-                            tarefas.requestActivate(i)          // o app abre na hora...
-                            if (!item.aberto) raiz.pedirMotion(item.appId)   // ...e o motion toca junto
+                            raiz.clicarNoApp(item, i)
                             if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
                         }
                     }
@@ -733,14 +757,17 @@ PlasmoidItem {
                 }
                 Timer { id: dicaJanela; property bool ativo: false; interval: 250; onTriggered: ativo = true }
 
-                // a janela minimiza para cá (o KWin anima até a miniatura)
+                // a janela minimiza para cá (o KWin anima até a miniatura). Quem chama é a doca (avisarKWin), sempre que
+                // algo muda de lugar: a caixa cresce e encolhe pelo meio, e aí a miniatura anda sem o "x" dela mudar
                 function publicar() {
                     if (index < 0 || !ehJanela) return
                     const p = mini.mapToItem(null, 0, 0)
                     janelasModel.requestPublishDelegateGeometry(janelasModel.makeModelIndex(index),
                         Qt.rect(Screen.virtualX + (Screen.width - janela.width) / 2 + p.x, Screen.virtualY + Screen.height - janela.height + p.y, janela.miniL, janela.miniA), mini)
                 }
-                onXChanged: Qt.callLater(publicar)
+                onXChanged: janela.avisarKWin()
+                onWidthChanged: janela.avisarKWin()
+                onIndexChanged: janela.avisarKWin()
 
                 MouseArea {
                     id: toque

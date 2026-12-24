@@ -1,0 +1,42 @@
+# a doca: clicar no ícone (fechado, minimizado, atrás, na frente, com várias janelas) e para onde a janela vai ao minimizar.
+# Com a ISO guardada, roda primeiro com a doca que está nela ("antes") e depois com a do repositório ("depois").
+preparar(); amostras()
+DOCA = "/usr/share/plasma/plasmoids/org.athena.doca/contents/ui/main.qml"
+def est(c): return [w.split("|") for w in janelas() if f"|{c}|" in w]      # [título, classe, lugar, minimizada, ativa]
+def lento(f): sh(f"kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor {f}"); espera(1.5)
+def atalho(n): sh(f"busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s '{n}'")
+def minis(): return sh("journalctl -b --no-pager -o cat | grep -a 'athena-doca: miniaturas' | tail -1")[1]
+def n_jan(): return len([1 for w in janelas()])
+def icone(i): return doca(i, 14, n_jan())
+def filmar(t, antes=None):      # minimiza em câmera lenta e fotografa no meio
+    lento(6); atalho("Window Minimize"); espera(.55); foto(t + "-a"); espera(.45); foto(t + "-b"); espera(2.5); lento(1)
+def rodada(t, valendo):
+    marca = ok if valendo else (lambda c, x: diz("(antes) certo:" if c else "(antes) ERRADO:", x))
+    fechar_tudo(); mover(960, 500)
+    x, y = icone(7); clique(x, y); espera(4); marca(len(est("org.kde.kcalc")) == 1, "clicar no ícone de um app fechado abre")
+    filmar(t + "1-uma-janela"); diz(minis()); j = est("org.kde.kcalc"); diz(j); marca(j and j[0][3] == "true", "minimizou")
+    mover(960, 500); clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][3] == "false" and j[0][4] == "true", "clicar no ícone de um app minimizado traz a janela de volta"); foto(t + "2-voltou")
+    clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][3] == "true", "clicar no ícone do app que está na frente minimiza"); foto(t + "3-minimizou-pelo-icone")
+    clique(*icone(7)); espera(1.5)
+    # outras janelas abertas: a doca cresce e as miniaturas andam
+    sessao("konsole"); espera(4); sessao("athena-arquivos"); espera(5); mover(960, 500)
+    clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][4] == "true", "clicar no ícone de um app atrás dos outros traz ele para a frente"); foto(t + "4-na-frente")
+    filmar(t + "5-tres-janelas"); diz(minis()); marca(est("org.kde.kcalc")[0][3] == "true", "minimizou com outras abertas")
+    clique(*icone(8)); espera(1.5); filmar(t + "6-terminal"); diz(minis())
+    # várias janelas do mesmo app
+    sessao("kcalc"); espera(4); j = est("org.kde.kcalc"); diz(j); atalho("Window Minimize"); espera(1.5)
+    clique(*icone(7)); espera(1.5); a = [w[4] for w in est("org.kde.kcalc")]; marca("true" in a, "duas janelas minimizadas: o ícone traz uma"); foto(t + "7-duas-janelas")
+    clique(*icone(7)); espera(1.5); b = [w[4] for w in est("org.kde.kcalc")]; diz(a, b); marca("true" in b and a != b, "e o clique seguinte traz a outra")
+    # arrastar para mudar a ordem não conta como clique
+    if valendo:
+        antes = [w[3:] for w in est("org.kde.konsole")]; x, y = icone(8); arrastar(x, y, x + 134, y); foto(t + "8-reordenado"); marca([w[3:] for w in est("org.kde.konsole")] == antes, "arrastar um ícone só muda a ordem"); x, y = icone(10); arrastar(x, y, x - 134, y)
+    # passar o mouse na miniatura (ela cresce), minimizar por ela
+    m = re.findall(r"(\d+):\S*kcalc", minis())
+    if m: clique(int(m[0]), 1040); espera(2); foto(t + "9-pela-miniatura"); diz(est("org.kde.kcalc"))
+    fechar_tudo(); espera(2); foto(t + "10-tudo-fechado")
+nova = sh(f"cmp -s ~/A/.doca-main.qml {DOCA}")[0] == 0
+if not nova:
+    rodada("antes-", False)
+    diz(sh(f"echo | sudo -S -p '' cp ~/A/.doca-main.qml {DOCA}; rm -rf ~/.cache/plasmashell/qmlcache ~/.cache/qmlcache; systemctl --user restart plasma-plasmashell")[1]); espera(12); ok(sh("pgrep -x plasmashell")[0] == 0, "a doca nova entrou")
+rodada("depois-", True)
+diz(erros())
