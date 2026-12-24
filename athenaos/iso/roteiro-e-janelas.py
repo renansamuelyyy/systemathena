@@ -27,7 +27,7 @@ tecla("meta_l-w"); espera(1); digitar("calc"); espera(1.8); foto("22-digitou"); 
 [mover(x, y) or espera(.05) for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0))]; espera(2); foto("23-canto"); diz("canto:", visao()); tecla("esc"); espera(1); fechar_tudo(); espera(2)
 # áreas fixas (a outra escolha de Configurações › Multitarefa): cada clique em Nova área cria mais uma, e nenhuma some
 def quantas(): return int(sh("busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count")[1].split()[-1])
-def ajuste(x, y, nome): sessao("athena-configuracoes multitarefa"); espera(6); clique(x, y); espera(1.5); foto(nome); fechar_tudo(); espera(1.5)
+def ajuste(x, y, nome): sessao("athena-configuracoes multitarefa"); espera(6); clique(x, y); espera(1.5); foto(nome); tecla("alt-f4"); espera(2)   # (Alt+F4: o número do script do KWin muda quando as Configurações ligam ou desligam um)
 def canto():
     for x, y in ((300, 300), (150, 150), (60, 60), (20, 20), (4, 4), (1, 1), (0, 0), (1, 0), (0, 0), (0, 1), (0, 0), (1, 1), (0, 0)): mover(x, y); espera(.05)
     espera(1.5); v = visao()
