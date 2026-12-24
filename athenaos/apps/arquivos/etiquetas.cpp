@@ -20,7 +20,21 @@ QString cor(const QString &e)
     if (e == QLatin1String("Importante")) return QStringLiteral("#FF3B30");
     if (e == QLatin1String("Trabalho")) return QStringLiteral("#007AFF");
     if (e == QLatin1String("Pessoal")) return QStringLiteral("#34C759");
+    if (e == QLatin1String("Laranja")) return QStringLiteral("#FF9500");
+    if (e == QLatin1String("Amarela")) return QStringLiteral("#FFCC00");
+    if (e == QLatin1String("Roxa")) return QStringLiteral("#AF52DE");
     return QStringLiteral("#8E8E93");
+}
+// na ordem do desenho: vermelha, laranja, amarela, verde, azul, roxa e cinza
+QStringList todas()
+{
+    return {QStringLiteral("Importante"), QStringLiteral("Laranja"), QStringLiteral("Amarela"), QStringLiteral("Pessoal"), QStringLiteral("Trabalho"), QStringLiteral("Roxa"), QStringLiteral("Cinza")};
+}
+QStringList coresTodas()
+{
+    QStringList r;
+    for (const QString &e : todas()) r << cor(e);
+    return r;
 }
 
 QStringList doArquivo(const QString &caminho)

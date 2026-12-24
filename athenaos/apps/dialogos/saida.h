@@ -1,0 +1,56 @@
+#pragma once
+// Tela de desligar: responde no lugar da do KDE (org.kde.LogoutPrompt). Quem fecha os apps e desliga é o mesmo de sempre
+// (org.kde.Shutdown, que pergunta antes de fechar o que não foi salvo).
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
+#include <QObject>
+#include <QProcess>
+#include <QTimer>
+
+class Saida : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.LogoutPrompt")
+    Q_PROPERTY(QString qual READ qual NOTIFY mudou)            // o que veio pedido: tudo | desligar | reiniciar | sair
+    Q_PROPERTY(bool podeSuspender READ podeSuspender CONSTANT)
+public:
+    explicit Saida(QObject *p = nullptr) : QObject(p) {}
+    bool registrar()
+    {
+        auto s = QDBusConnection::sessionBus();
+        return s.registerObject(QStringLiteral("/LogoutPrompt"), this, QDBusConnection::ExportScriptableSlots) && s.registerService(QStringLiteral("org.kde.LogoutPrompt"));
+    }
+    QString qual() const { return m_qual; }
+    bool podeSuspender() const
+    {
+        const QDBusReply<QString> r = QDBusConnection::systemBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("CanSuspend")), QDBus::Block, 1500);
+        return r.isValid() && (r.value() == QLatin1String("yes") || r.value() == QLatin1String("challenge"));
+    }
+    Q_INVOKABLE void fazer(const QString &o)
+    {
+        if (o == QLatin1String("suspender")) QDBusConnection::systemBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("Suspend")) << true, QDBus::NoBlock);
+        else QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"),
+                 o == QLatin1String("desligar") ? QStringLiteral("logoutAndShutdown") : o == QLatin1String("reiniciar") ? QStringLiteral("logoutAndReboot") : QStringLiteral("logout")), QDBus::NoBlock);
+        QTimer::singleShot(150, qApp, [] { QCoreApplication::exit(0); });
+    }
+    // Ctrl+S no app da frente (o mesmo caminho do Meta+V), para o "Salvar agora"
+    Q_INVOKABLE void mandarSalvar() { QProcess::startDetached(QStringLiteral("/usr/libexec/athena/athena-colar"), {QStringLiteral("250"), QStringLiteral("s")}); }
+public Q_SLOTS:
+    Q_SCRIPTABLE void promptAll() { pedir(QStringLiteral("tudo")); }
+    Q_SCRIPTABLE void promptShutDown() { pedir(QStringLiteral("desligar")); }
+    Q_SCRIPTABLE void promptReboot() { pedir(QStringLiteral("reiniciar")); }
+    Q_SCRIPTABLE void promptLogout() { pedir(QStringLiteral("sair")); }
+Q_SIGNALS:
+    void mudou();
+    void abrir();
+private:
+    void pedir(const QString &q)
+    {
+        if (QDBusConnection::sessionBus().interface()->isServiceRegistered(QStringLiteral("org.kde.Shutdown"))) { QCoreApplication::exit(0); return; }   // já está desligando
+        m_qual = q; Q_EMIT mudou(); Q_EMIT abrir();
+    }
+    QString m_qual;
+};

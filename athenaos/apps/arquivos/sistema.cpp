@@ -8,14 +8,15 @@
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/AskUserActionInterface>
 #include <KIO/CopyJob>
-#include <KIO/DeleteOrTrashJob>
+#include <KIO/DeleteJob>
+#include <KIO/EmptyTrashJob>
 #include <KIO/FileUndoManager>
 #include <KIO/JobTracker>
 #include <KIO/JobUiDelegateFactory>
 #include <KIO/MkdirJob>
 #include <KIO/OpenUrlJob>
 #include <KIO/RestoreJob>
-#include <KIO/WidgetsAskUserActionHandler>
+#include "../comum/delegado.h"
 #include <KDirNotify>
 #include <KJobTrackerInterface>
 #include <KPropertiesDialog>
@@ -77,6 +78,7 @@ Solid::Device discoDe(const Solid::Device &d)
 Sistema::Sistema(QObject *pai) : QObject(pai)
 {
     lerTema();
+    Delegado::instalar();           // já existe, apagar de vez, abrir com: as janelas da Athena
     m_globais = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("kdeglobals")));
     connect(m_globais.data(), &KConfigWatcher::configChanged, this, [this] { lerTema(); });
     m_athena = KConfigWatcher::create(athenarc());
@@ -368,6 +370,7 @@ void Sistema::apagarDeVez(const QStringList &caminhos, const QList<QUrl> &avisar
         }
         if (!avisar.isEmpty()) org::kde::KDirNotify::emitFilesRemoved(avisar);
         if (codigo != 0) Q_EMIT erro(QStringLiteral("Alguns itens não puderam ser apagados de verdade."));
+        Q_EMIT apagou();
     });
     p->start();
 }
@@ -382,32 +385,26 @@ void Sistema::apagar(const QList<QUrl> &urls)
         if (c.isEmpty()) { todos = false; break; }
         caminhos << c;
     }
-    if (!todos) {
-        auto *job = new KIO::DeleteOrTrashJob(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, this);
-        job->start();
-        return;
-    }
-    // a mesma pergunta do KIO ("apagar de vez?"); só a forma de apagar muda
-    auto *pergunta = new KIO::WidgetsAskUserActionHandler(this);
+    // a mesma pergunta dos dois jeitos ("Apagar de vez?"); só a forma de apagar muda
+    auto *pergunta = new Delegado::Perguntas(this);
     connect(pergunta, &KIO::AskUserActionInterface::askUserDeleteResult, this,
-            [this, pergunta, caminhos](bool pode, const QList<QUrl> &itens) {
+            [this, pergunta, caminhos, todos](bool pode, const QList<QUrl> &itens) {
                 pergunta->deleteLater();
-                if (pode) apagarDeVez(caminhos, itens, false);
+                if (!pode) { Q_EMIT apagou(); return; }
+                if (todos) { apagarDeVez(caminhos, itens, false); return; }
+                connect(preparado(KIO::del(itens)), &KJob::result, this, [this] { Q_EMIT apagou(); });
             });
     pergunta->askUserDelete(urls, KIO::AskUserActionInterface::Delete, KIO::AskUserActionInterface::DefaultConfirmation, nullptr);
 }
 
 void Sistema::esvaziarLixeira()
 {
-    if (!apagarDeVerdade()) {
-        auto *job = new KIO::DeleteOrTrashJob({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, this);
-        job->start();
-        return;
-    }
-    auto *pergunta = new KIO::WidgetsAskUserActionHandler(this);
+    auto *pergunta = new Delegado::Perguntas(this);
     connect(pergunta, &KIO::AskUserActionInterface::askUserDeleteResult, this, [this, pergunta](bool pode) {
         pergunta->deleteLater();
-        if (pode) apagarDeVez({}, {}, true);
+        if (!pode) return;
+        if (apagarDeVerdade()) apagarDeVez({}, {}, true);
+        else preparado(KIO::emptyTrash());
     });
     pergunta->askUserDelete({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, nullptr);
 }

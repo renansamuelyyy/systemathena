@@ -11,6 +11,7 @@
 #include <QPainter>
 #include <QQmlApplicationEngine>
 #include "../comum/memoria.h"
+#include "../comum/delegado.h"
 #include <QQmlContext>
 #include <QQuickAsyncImageProvider>
 #include <QQuickImageProvider>
@@ -175,6 +176,8 @@ int main(int argc, char *argv[])
     args.addOption(servico);
     QCommandLineOption especial(QStringLiteral("especial"), QStringLiteral("Arquivo compactado ou programa baixado: abre a pasta dele e já mostra o que fazer."));
     args.addOption(especial);
+    QCommandLineOption apagar(QStringLiteral("apagar"), QStringLiteral("Pergunta e apaga de vez os itens (Shift+Delete na área de trabalho)."));
+    args.addOption(apagar);
     args.addPositionalArgument(QStringLiteral("enderecos"), QStringLiteral("Pastas ou arquivos para abrir."), QStringLiteral("[endereço…]"));
     args.process(app);
 
@@ -182,6 +185,17 @@ int main(int argc, char *argv[])
     for (const QString &a : args.positionalArguments()) {
         QUrl u = QUrl::fromUserInput(a, QDir::currentPath(), QUrl::AssumeLocalFile);
         uris.append(u.toString());
+    }
+
+    if (args.isSet(apagar)) {           // sem janela: pergunta, apaga e sai
+        app.setQuitOnLastWindowClosed(false);
+        Sistema sistema;
+        QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
+        QObject::connect(&sistema, &Sistema::erro, &app, [](const QString &t) { Delegado::Delegada::mostrar(QStringLiteral("Não deu certo"), t); });
+        QList<QUrl> l; for (const QString &u : std::as_const(uris)) l.append(QUrl(u));
+        if (l.isEmpty()) return 0;
+        QTimer::singleShot(0, &sistema, [&sistema, l] { sistema.apagar(l); });
+        return app.exec();
     }
 
     auto bus = QDBusConnection::sessionBus();

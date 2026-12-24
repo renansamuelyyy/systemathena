@@ -1,0 +1,52 @@
+import QtQuick
+import QtQuick.Window
+
+// Janela solta do sistema (cartão dos desenhos): sem barra de título, cantos de 24 px, vidro atrás e sombra do KWin.
+// Arrasta por qualquer parte vazia; Esc cancela.
+Window {
+    id: j
+    property int raio: 24
+    property int folga: 24
+    property bool vidro: true
+    property color fundo: vidro ? (Tema.escuro ? Qt.rgba(36 / 255, 38 / 255, 47 / 255, .94) : Qt.rgba(252 / 255, 252 / 255, 254 / 255, .95)) : Tema.conteudo
+    default property alias conteudo: dentro.data
+    readonly property alias corpo: dentro
+    property var presa: null               // outra janela nossa a que esta pertence (senão, a do app que pediu)
+    signal cancelar()
+    property real altura: 0                 // maior que zero: a janela tem o tamanho do conteúdo e não muda pelas bordas
+    visible: false
+    color: "transparent"
+    flags: Qt.Dialog | Qt.FramelessWindowHint
+    modality: Qt.WindowModal
+    title: "Athena"
+
+    Binding { target: Tema; property: "escuro"; value: Aparencia.escuro }
+    Binding { target: Tema; property: "destaque"; value: Aparencia.destaque }
+    function preparar() { Janela.preparar(j, j.raio, Tema.escuro); if (j.vidro) Dialogo.vestir(j, j.raio) }
+    onVisibleChanged: if (visible) Qt.callLater(preparar)
+    onWidthChanged: Qt.callLater(preparar)
+    onHeightChanged: Qt.callLater(preparar)
+    Connections { target: Aparencia; function onMudou() { Qt.callLater(j.preparar) } }
+    transientParent: presa
+    // o conteúdo é arrumado antes de a janela aparecer: assim ela já nasce do tamanho certo, no meio
+    function arrumar(i) { for (let k = 0; k < i.children.length; ++k) arrumar(i.children[k]); if (i.forceLayout) i.forceLayout() }
+    function medir() { if (altura <= 0) return; const a = Math.round(altura); if (a === height && a === minimumHeight) return; minimumHeight = 0; maximumHeight = 16777215; height = a; minimumHeight = a; maximumHeight = a }
+    onAlturaChanged: if (visible) medir()
+    Component.onCompleted: { if (!presa) Dialogo.prender(j); arrumar(dentro); arrumar(dentro); medir(); visible = true }
+    onClosing: (e) => { e.accepted = false; j.cancelar() }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: j.raio
+        color: j.fundo
+        MouseArea {
+            anchors.fill: parent
+            property real px: 0; property real py: 0; property bool indo: false
+            onPressed: (e) => { px = e.x; py = e.y; indo = false }
+            onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(j) } }
+        }
+        Item { id: dentro; anchors { fill: parent; margins: j.folga } }
+        Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .05) } }
+    }
+    Shortcut { sequences: ["Esc"]; onActivated: j.cancelar() }
+}

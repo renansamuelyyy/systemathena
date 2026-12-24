@@ -1,6 +1,6 @@
 [General]
-count=2
-rules=athena-emoji,athena-copiados
+count=3
+rules=athena-emoji,athena-copiados,athena-dialogo
 
 [athena-emoji]
 Description=Emoji (Meta+.) junto do ponteiro, por cima de tudo, fora da doca e do Alt+Tab
@@ -25,6 +25,17 @@ placement=5
 placementrule=2
 above=true
 aboverule=2
+skiptaskbar=true
+skiptaskbarrule=2
+skipswitcher=true
+skipswitcherrule=2
+skippager=true
+skippagerrule=2
+
+[athena-dialogo]
+Description=Janelas do sistema (abrir, salvar, abrir com, avisos): fora da doca e do Alt+Tab
+wmclass=athena-dialogo
+wmclassmatch=1
 skiptaskbar=true
 skiptaskbarrule=2
 skipswitcher=true

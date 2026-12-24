@@ -1,4 +1,5 @@
 /* athena-colar: aperta Ctrl+V no app que está na frente (para o Meta+V e o Meta+. colarem onde o cursor estava).
+ * Com "s" no segundo argumento aperta Ctrl+S (o "Salvar agora" da tela de desligar).
  * Usa o protocolo org_kde_kwin_fake_input do KWin, que só atende programas autorizados pelo próprio .desktop
  * (X-KDE-Wayland-Interfaces=org_kde_kwin_fake_input). Não lê nada: só manda as duas teclas. */
 #include <stdio.h>
@@ -23,6 +24,7 @@ static const struct wl_registry_listener ouvir = { global, global_remove };
 int main(int argc, char **argv)
 {
     int atraso_ms = argc > 1 ? atoi(argv[1]) : 120;
+    const int tecla = argc > 2 && argv[2][0] == 's' ? KEY_S : KEY_V;
     alarm(3);                                          /* nunca fica preso: em 3 s sai de qualquer jeito */   /* tempo para o app de trás voltar a ter o foco */
     struct wl_display *tela = wl_display_connect(NULL);
     if (!tela) { fprintf(stderr, "athena-colar: sem Wayland\n"); return 1; }
@@ -34,13 +36,13 @@ int main(int argc, char **argv)
     wl_display_roundtrip(tela);
     usleep(atraso_ms * 1000);
     org_kde_kwin_fake_input_keyboard_key(fi, KEY_LEFTCTRL, 1);
-    org_kde_kwin_fake_input_keyboard_key(fi, KEY_V, 1);
+    org_kde_kwin_fake_input_keyboard_key(fi, tecla, 1);
     wl_display_roundtrip(tela);
     usleep(20000);
-    org_kde_kwin_fake_input_keyboard_key(fi, KEY_V, 0);
+    org_kde_kwin_fake_input_keyboard_key(fi, tecla, 0);
     org_kde_kwin_fake_input_keyboard_key(fi, KEY_LEFTCTRL, 0);
     wl_display_roundtrip(tela);
     wl_display_disconnect(tela);
-    fprintf(stderr, "athena-colar: Ctrl+V enviado\n");
+    fprintf(stderr, "athena-colar: Ctrl+%c enviado\n", tecla == KEY_S ? 'S' : 'V');
     return 0;
 }

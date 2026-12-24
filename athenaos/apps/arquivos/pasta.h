@@ -4,6 +4,7 @@
 
 #include <QAbstractListModel>
 #include <QCollator>
+#include <QRegularExpression>
 #include <QSet>
 #include <QTimer>
 #include <QUrl>
@@ -28,6 +29,8 @@ class Pasta : public QAbstractListModel
     Q_PROPERTY(int atual READ atual WRITE setAtual NOTIFY atualMudou)        // item com o foco do teclado
     Q_PROPERTY(QString erro READ erro NOTIFY erroMudou)
     Q_PROPERTY(QString espacoLivre READ espacoLivre NOTIFY espacoMudou)
+    Q_PROPERTY(QStringList aceita READ aceita WRITE setAceita NOTIFY aceitaMudou)   // "*.jpg", "image/*"… vazio = tudo
+    Q_PROPERTY(bool soPastas MEMBER m_soPastas NOTIFY aceitaMudou)
 
 public:
     enum Papel {
@@ -60,6 +63,8 @@ public:
     void setAtual(int i);
     QString erro() const { return m_erro; }
     QString espacoLivre() const { return m_espaco; }
+    QStringList aceita() const { return m_aceita; }
+    void setAceita(const QStringList &a);
 
     // modo: 0 só este, 1 liga/desliga (Ctrl), 2 faixa desde o último (Shift), 3 acrescenta sem tirar
     Q_INVOKABLE void selecionar(int i, int modo = 0);
@@ -87,6 +92,7 @@ Q_SIGNALS:
     void atualMudou();
     void erroMudou();
     void espacoMudou();
+    void aceitaMudou();
     void listado();                 // a listagem terminou (para escolher o item a destacar)
 
 private:
@@ -108,6 +114,9 @@ private:
     int m_atual = -1;
     QString m_erro;
     QString m_espaco;
+    QStringList m_aceita, m_mimes;
+    QList<QRegularExpression> m_globs;
+    bool m_soPastas = false;
     QCollator m_collator;
     QTimer m_adiar;
     QFutureWatcher<QList<QUrl>> m_busca;

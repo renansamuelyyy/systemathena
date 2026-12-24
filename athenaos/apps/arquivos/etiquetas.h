@@ -10,6 +10,8 @@ namespace Etiquetas
 {
 QStringList nomes();                          // as etiquetas da lateral, na ordem
 QString cor(const QString &etiqueta);
+QStringList todas();                          // as sete cores da janela de Salvar (as três da lateral e mais quatro)
+QStringList coresTodas();
 QStringList doArquivo(const QString &caminho);
 QStringList coresDe(const QString &caminho);
 bool definir(const QString &caminho, const QStringList &etiquetas);

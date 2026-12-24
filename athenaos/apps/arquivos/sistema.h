@@ -98,6 +98,7 @@ Q_SIGNALS:
     // tarefa: estado rodando | pronto | erro | senha | senha_errada; resultado = pasta/arquivo/app criado; passo (instalar)
     void tarefa(int id, const QString &tipo, const QString &titulo, int pct, int passo, const QString &estado, const QString &resultado);
     void erro(const QString &texto);
+    void apagou();                                  // o apagar terminou (ou a pessoa desistiu)
     void recado(const QString &texto);
 
 private:

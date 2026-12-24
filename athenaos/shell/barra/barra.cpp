@@ -35,6 +35,7 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QTimer>
+#include "../../apps/comum/delegado.h"
 #include "busca.h"
 #include "gravacao.h"
 #include "removiveis.h"
@@ -152,6 +153,7 @@ public:
             }
             connect(atalho, &QAction::triggered, this, &Barra::alternarBusca);
         }
+        Delegado::instalar();           // já existe, abrir com, deu erro: na área de trabalho também são as janelas da Athena
         lerAcento();
         m_rc = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
         connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); });

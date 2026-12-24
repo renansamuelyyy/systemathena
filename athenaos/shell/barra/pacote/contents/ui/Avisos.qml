@@ -46,7 +46,7 @@ Window {
         limit: 4
         showExpired: false
         showDismissed: false
-        showJobs: false
+        showJobs: true          // copiar, mover, apagar e baixar de qualquer app: o andamento aparece aqui, não numa janela do KDE
         showAddedDuringInhibition: false
         groupMode: NotificationManager.Notifications.GroupDisabled
         sortMode: NotificationManager.Notifications.SortByDate
@@ -87,15 +87,16 @@ Window {
                 required property int index
                 required property var model
                 width: 348
-                height: conteudo.height + 24
+                height: (trabalho ? andamento.height : conteudo.height) + 24
+                readonly property bool trabalho: model.type === NotificationManager.Notifications.JobType
                 // app desligado ou pausado no Mensagens: o aviso vai só para o histórico, sem aparecer na tela
                 readonly property bool calado: Registro.calado(Registro.classificar({
                     "app": model.applicationName || "", "entrada": model.desktopEntry || "", "rc": model.notifyRcName || "",
                     "origem": model.originName || "", "titulo": model.summary || "", "texto": model.body || "" }).chave)
-                visible: !calado
-                Component.onCompleted: if (calado) Qt.callLater(() => modelo.expire(modelo.index(cartao.index, 0)))
+                visible: !calado || trabalho
+                Component.onCompleted: if (calado && !trabalho) Qt.callLater(() => modelo.expire(modelo.index(cartao.index, 0)))
 
-                readonly property int tempo: model.urgency === NotificationManager.Notifications.CriticalUrgency ? 0
+                readonly property int tempo: trabalho ? (model.jobState === NotificationManager.Notifications.JobStateStopped ? (model.jobError ? 9000 : 5000) : 0) : model.urgency === NotificationManager.Notifications.CriticalUrgency ? 0
                                              : (model.timeout > 0 ? Math.max(model.timeout, 4000) : 6000)
                 Timer {
                     running: cartao.tempo > 0 && !area.containsMouse
@@ -120,12 +121,85 @@ Window {
                     hoverEnabled: true
                     onClicked: {
                         const ix = modelo.index(cartao.index, 0)
+                        if (cartao.trabalho) { if (andamento.pronto) { if (!andamento.falhou && andamento.destino) Qt.openUrlExternally(andamento.destino); modelo.expire(ix) } return }
                         if (cartao.model.hasDefaultAction) modelo.invokeDefaultAction(ix, NotificationManager.Notifications.Close)
                         else modelo.expire(ix)
                     }
                 }
 
+                // cópia, mudança de lugar, download… (cartão de andamento dos desenhos): o que é, quanto falta, pausar e cancelar
                 Item {
+                    id: andamento
+                    visible: cartao.trabalho
+                    x: 14; y: 12
+                    width: parent.width - 28
+                    height: pronto ? Math.max(28, linhas.height) : linhas.height + 15
+                    readonly property var d: cartao.trabalho ? cartao.model.jobDetails : null
+                    readonly property bool pronto: cartao.trabalho && cartao.model.jobState === NotificationManager.Notifications.JobStateStopped
+                    readonly property bool parado: cartao.trabalho && cartao.model.jobState === NotificationManager.Notifications.JobStateSuspended
+                    readonly property bool falhou: pronto && !!cartao.model.jobError
+                    readonly property string verbo: { const t = String(cartao.model.summary || "").toLowerCase(); return /copi|cópia/.test(t) ? "Copi" : /mov/.test(t) ? "Mov" : /apag|exclu|elimin|remov/.test(t) ? "Apag" : /baix|transfer|download/.test(t) ? "Baix" : "" }
+                    readonly property url destino: d ? d.effectiveDestUrl : ""
+                    readonly property string arquivo: { const u = d ? String(d.descriptionUrl || "") : ""; const n = decodeURIComponent(u.split("/").pop() || ""); return n || (d && d.descriptionValue1 ? String(d.descriptionValue1).split("/").pop() : "") }
+                    readonly property int total: d ? Number(d.totalFiles) : 0
+                    readonly property string oQue: total > 1 ? total + " arquivos" : arquivo
+                    function tamanho(b) { const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (b >= 1000 && i < 4) { b /= 1000; i++ } return (i > 1 && b < 100 ? b.toFixed(1).replace(".", ",").replace(",0", "") : Math.round(b)) + " " + u[i] }
+                    function falta(s) { return s < 5 ? "quase pronto" : s < 60 ? "faltam " + Math.ceil(s / 5) * 5 + " s" : s < 3600 ? "faltam " + Math.ceil(s / 60) + " min" : "faltam " + Math.ceil(s / 3600) + " h" }
+                    Rectangle {
+                        width: 28; height: 28; radius: andamento.pronto ? 14 : 7
+                        color: andamento.falhou ? "#FF3B30" : andamento.pronto ? "#34C759" : Plasmoid.acento
+                        Traco { anchors.centerIn: parent; tamanho: 17; grossura: andamento.pronto ? 2.2 : 1.7; cor: "#FFFFFF"; nome: andamento.falhou ? "x" : andamento.pronto ? "ok" : andamento.verbo === "Apag" ? "lixo" : andamento.verbo === "Baix" ? "baixar" : "copiar" }
+                    }
+                    Column {
+                        id: linhas
+                        x: 38; width: parent.width - 38 - botoes.width - (botoes.width ? 10 : 0)
+                        spacing: 1
+                        Text {
+                            width: parent.width; elide: Text.ElideMiddle
+                            text: andamento.falhou ? (andamento.verbo ? "Não deu para " + andamento.verbo.toLowerCase() + (andamento.verbo === "Mov" ? "er" : "ar") : "Não deu certo") : andamento.pronto ? (andamento.verbo ? andamento.verbo + (andamento.verbo === "Mov" ? "ido" : "ado") : "Pronto") + (andamento.oQue ? (andamento.total > 1 ? "s " + andamento.oQue : ": " + andamento.oQue).replace(/^s (\d+)/, ": $1") : "")
+                                  : andamento.verbo ? andamento.verbo + (andamento.verbo === "Mov" ? "endo " : "ando ") + andamento.oQue : (cartao.model.summary || "Trabalhando")
+                            color: avisos.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600
+                        }
+                        Text {
+                            width: parent.width; elide: Text.ElideRight; maximumLineCount: andamento.falhou ? 3 : 1; wrapMode: andamento.falhou ? Text.Wrap : Text.NoWrap
+                            visible: text !== ""
+                            text: {
+                                const d = andamento.d; if (!d) return ""
+                                if (andamento.falhou) return cartao.model.body || d.text || ""
+                                if (andamento.pronto) { const p = decodeURIComponent(String(andamento.destino).replace(/\/+$/, "").split("/").pop() || ""); return p ? "Em " + p : "" }
+                                const l = [], f = Number(d.processedBytes), t = Number(d.totalBytes), v = Number(d.speed)
+                                if (andamento.parado) return "Parado" + (t > 0 ? " em " + andamento.tamanho(f) + " de " + andamento.tamanho(t) : "")
+                                if (t > 0) l.push(andamento.tamanho(f) + " de " + andamento.tamanho(t)); else if (andamento.total > 1) l.push(Number(d.processedFiles) + " de " + andamento.total)
+                                if (v > 0 && t > f) l.push(andamento.falta((t - f) / v))
+                                return l.join(", ")
+                            }
+                            color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting
+                        }
+                    }
+                    Row {
+                        id: botoes
+                        anchors.right: parent.right; y: 2
+                        spacing: 6
+                        Repeater {
+                            model: !cartao.trabalho || andamento.pronto ? [] : (cartao.model.suspendable ? ["pausa"] : []).concat(cartao.model.killable ? ["x"] : [])
+                            delegate: Rectangle {
+                                required property string modelData
+                                width: 24; height: 24; radius: 12; color: avisos.botao
+                                Traco { anchors.centerIn: parent; tamanho: 13; grossura: 2; cor: avisos.tx; nome: parent.modelData === "pausa" && andamento.parado ? "play" : parent.modelData }
+                                MouseArea { anchors { fill: parent; margins: -3 } onClicked: { const ix = modelo.index(cartao.index, 0); if (parent.modelData === "x") modelo.killJob(ix); else if (andamento.parado) modelo.resumeJob(ix); else modelo.suspendJob(ix) } }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        visible: !andamento.pronto
+                        anchors.bottom: parent.bottom
+                        width: parent.width; height: 5; radius: 3; color: avisos.botao
+                        Rectangle { width: parent.width * Math.max(.03, Math.min(1, (cartao.model.percentage || 0) / 100)); height: 5; radius: 3; color: andamento.parado ? avisos.tx2 : Plasmoid.acento; Behavior on width { NumberAnimation { duration: 160 } } }
+                    }
+                }
+
+                Item {
+                    visible: !cartao.trabalho
                     id: conteudo
                     x: 12; y: 12
                     width: parent.width - 24
@@ -199,7 +273,7 @@ Window {
                 // fechar (aparece ao passar o mouse)
                 Rectangle {
                     x: -6; y: -6; width: 20; height: 20; radius: 10
-                    visible: area.containsMouse || fechar.containsMouse
+                    visible: (area.containsMouse || fechar.containsMouse) && (!cartao.trabalho || andamento.pronto)
                     color: avisos.esc ? "#3A3D48" : "#FFFFFF"
                     border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
                     Text { anchors.centerIn: parent; text: "×"; color: avisos.tx; font.pixelSize: 14; font.weight: 600 }

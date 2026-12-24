@@ -31,6 +31,9 @@ perl -0pi -e 's/(if\s*\(mouse\.buttons\s*&\s*Qt\.RightButton\)\s*\{\s*clearPress
 # (Plasma mais novo: no fundo da área de trabalho o clique direito "cai" para o menu do plugin do Plasma; abre o nosso antes disso)
 grep -q "menuAthena.item.abrir" "$V" || perl -0pi -e 's/(if\s*\(mouse\.buttons\s*&\s*Qt\.RightButton\)\s*\{\s*clearPressState\(\);\s*)(\/\/ If it.s the desktop, fall through)/$1if (dir.usedByContainment \&\& menuAthena.item) { var pm = listener.mapToItem(menuAthena.item, mouse.x, mouse.y); menuAthena.item.abrir(pm.x, pm.y); mouse.accepted = true; return; }\n                    $2/' "$V"
 perl -0pi -e 's/\}\s*\z/\n    Loader {\n        id: menuAthena\n        active: dir.usedByContainment\n        parent: root\n        anchors.fill: parent\n        z: 100000\n        sourceComponent: MenuAthena { modelo: dir; posicionador: positioner; contagem: gridView.count; papel: root.wallpaper ? root.wallpaper : null; vista: main; aplicativos: root.appletsLayout; camadaPastas: root.folderViewLayer }\n    }\n    Loader {\n        id: avisosBloqueio\n        active: dir.usedByContainment\n        source: "AvisosBloqueio.qml"\n    }\n}\n/' "$V"
+# Shift+Delete: pergunta na janela da Athena
+perl -0pi -e 's/(onDeleteFile: \{\s*)dir\.deleteSelected\(\);/$1if (menuAthena.item) menuAthena.item.apagar(); else dir.deleteSelected();/' "$V"
+grep -q "menuAthena.item.apagar" "$V" || echo "athena-area: AVISO Shift+Delete com a pergunta do Plasma" >&2
 # soltar arquivos: sem perguntar (MenuAthena.direto decide mover, copiar ou atalho)
 perl -0pi -e 's/dir\.drop\(target, event, dropItemAt\(dropPos\)/dir.drop(target, menuAthena.item ? menuAthena.item.direto(event, dropItemAt(dropPos)) : event, dropItemAt(dropPos)/' "$V"
 # a grade tem colunas de 96 px contadas da direita; o resto da largura (menos de uma coluna) fica de fora, na esquerda:

@@ -32,7 +32,12 @@ PlasmoidItem {
         filterByScreen: false
         groupMode: TaskManager.TasksModel.GroupDisabled
     }
+    // com uma janela do sistema aberta (abrir, salvar, já existe), a barra continua com o nome do app que a pediu
+    readonly property bool dialogoNaFrente: { const i = tarefas.activeTask; return !!i && i.valid && String(tarefas.data(i, TaskManager.AbstractTasksModel.AppId) || "").startsWith("athena-dialogo") }
+    property string nomeAntes: "Athena"
+    onNomeAppChanged: if (!dialogoNaFrente) nomeAntes = nomeApp
     readonly property string nomeApp: {
+        if (dialogoNaFrente) return nomeAntes
         const i = tarefas.activeTask
         const n = i && i.valid ? tarefas.data(i, TaskManager.AbstractTasksModel.AppName) : ""
         return n ? n : "Athena"

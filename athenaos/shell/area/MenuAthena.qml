@@ -63,6 +63,13 @@ Item {
     }
     function fechar() { visivel = false; qualSub = ""; focado = null }
 
+    // Shift+Delete: a pergunta e o apagar de vez são os do Arquivos (vale o "apagar de verdade" das Configurações)
+    function apagar() {
+        var l = []
+        for (var i = 0; m.modelo && i < m.modelo.rowCount(); ++i) if (m.modelo.isSelected(i)) l.push("'" + String(m.modelo.data(m.modelo.index(i, 0), Qt.UserRole + 6)).replace(/'/g, "%27") + "'")
+        if (l.length) executar("athena-arquivos --apagar -- " + l.join(" "))
+    }
+
     // pasta ou documento novo: assim que o ícone aparece, vai para onde a pessoa clicou e o nome fica pronto para escrever
     property real criadoX: 0
     property real criadoY: 0

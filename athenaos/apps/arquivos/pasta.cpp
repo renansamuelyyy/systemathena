@@ -204,8 +204,33 @@ void Pasta::setAtual(int i)
     Q_EMIT atualMudou();
 }
 
+void Pasta::setAceita(const QStringList &a)
+{
+    if (a == m_aceita) return;
+    m_aceita = a; m_mimes.clear(); m_globs.clear();
+    if (!a.contains(QLatin1String("*")) && !a.contains(QLatin1String("*.*")))
+        for (const QString &p : a) {
+            if (p.contains(QLatin1Char('/'))) m_mimes << p;
+            else m_globs << QRegularExpression(QRegularExpression::wildcardToRegularExpression(p), QRegularExpression::CaseInsensitiveOption);
+        }
+    Q_EMIT aceitaMudou();
+    remontar();
+}
+
 bool Pasta::passa(const KFileItem &i) const
 {
+    if (!i.isDir()) {
+        if (m_soPastas) return false;
+        if (!m_mimes.isEmpty() || !m_globs.isEmpty()) {
+            bool ok = false;
+            for (const QRegularExpression &g : m_globs) if (g.match(i.name()).hasMatch()) { ok = true; break; }
+            if (!ok && !m_mimes.isEmpty()) {
+                const QMimeType t = i.currentMimeType();
+                for (const QString &m : m_mimes) if (m.endsWith(QLatin1String("/*")) ? t.name().startsWith(QStringView(m).chopped(1)) : t.inherits(m)) { ok = true; break; }
+            }
+            if (!ok) return false;
+        }
+    }
     if (!m_ocultos && i.isHidden()) return false;
     if (!m_filtro.isEmpty() && !i.text().contains(m_filtro, Qt::CaseInsensitive)) return false;
     return true;
