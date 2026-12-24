@@ -25,10 +25,12 @@ if len(sys.argv) > 2:
         for l in linhas:
             if l[6].split(" ")[0].split("/")[-1] != nome: continue
             g = collections.Counter(); n = "?"
+            huge = 0
             for x in le("/proc/%s/smaps" % l[5]).splitlines():
+                if x.startswith("AnonHugePages:"): huge += int(x.split()[1]) / 1024
                 h = re.match(r"^[0-9a-f]+-[0-9a-f]+ (\S+) \S+ \S+ \d+\s*(.*)", x)
                 if h:
                     n = h[2] or "[anônima]"; tam = 0
                     if h[1].startswith("rwxp") or "x" in h[1] and not h[2]: n = "[jit]"
-                elif x.startswith(("Pss_Anon:", "Pss_Shmem:")): g[re.sub(r"[0-9a-f]{8,}|\d+$", "", n)] += int(x.split()[1]) / 1024
-            print("--", nome, l[5]); [print("   %6.1f %s" % (b, a[:110])) for a, b in g.most_common(14)]
+                elif x.startswith("Anonymous:"): g[re.sub(r"[0-9a-f]{8,}|\d+$", "", n)] += int(x.split()[1]) / 1024
+            print("--", nome, l[5], "páginas de 2 MB: %d MB" % huge); [print("   %6.1f %s" % (b, a[:110])) for a, b in g.most_common(14)]
