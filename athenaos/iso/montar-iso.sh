@@ -37,17 +37,7 @@ chroot "$R" passwd -d athena >/dev/null
 mkdir -p "$R/etc/athena"; echo "Athena ao vivo (pendrive)" > "$R/etc/athena/ao-vivo"
 # ao vivo, quem está sentado no PC instala sem senha (a conta ao vivo não tem senha)
 mkdir -p "$R/etc/polkit-1/rules.d"
-cat > "$R/etc/polkit-1/rules.d/49-athena-ao-vivo.rules" <<'X'
-// sem senha na conta, a janela de senha da Loja não tem o que conferir: os pacotes do Debian também instalam direto,
-// até a pessoa escolher uma senha (em "Guardar no pendrive" ou nas Configurações)
-function semSenha() { try { polkit.spawn(["/usr/bin/test", "-e", "/etc/athena/ao-vivo-com-senha"]); return false } catch (e) { return true } }
-polkit.addRule(function(action, subject) {
-    if (action.id == "org.freedesktop.packagekit.package-install" && subject.local && subject.active && semSenha()) return polkit.Result.YES;
-});
-polkit.addRule(function(action, subject) {
-    if ((action.id == "org.athena.instalar" || action.id == "org.athena.programas.deb") && subject.local && subject.active) return polkit.Result.YES;
-});
-X
+install -m 644 "$AQUI/iso/ao-vivo.rules" "$R/etc/polkit-1/rules.d/49-athena-ao-vivo.rules"
 # ao vivo a conta não tem senha: a tela não bloqueia sozinha (por tempo parado nem ao acordar). Se bloquear (Meta+L),
 # a tela de bloqueio entra com Enter (LockScreen.qml confere /etc/athena/ao-vivo)
 mkdir -p "$R/home/athena/.config"

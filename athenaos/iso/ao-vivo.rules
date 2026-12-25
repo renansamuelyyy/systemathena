@@ -1,0 +1,9 @@
+// sem senha na conta, a janela de senha da Loja não tem o que conferir: os pacotes do Debian instalam, atualizam e saem direto,
+// até a pessoa escolher uma senha (em "Guardar no pendrive" ou nas Configurações)
+function semSenha() { try { polkit.spawn(["/usr/bin/test", "-e", "/etc/athena/ao-vivo-com-senha"]); return false } catch (e) { return true } }
+polkit.addRule(function(action, subject) {
+    if (["package-install", "package-remove", "system-update", "system-sources-refresh"].indexOf(action.id.replace("org.freedesktop.packagekit.", "")) >= 0 && subject.local && subject.active && semSenha()) return polkit.Result.YES;
+});
+polkit.addRule(function(action, subject) {
+    if ((action.id == "org.athena.instalar" || action.id == "org.athena.programas.deb") && subject.local && subject.active) return polkit.Result.YES;
+});

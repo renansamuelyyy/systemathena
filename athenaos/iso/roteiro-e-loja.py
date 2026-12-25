@@ -20,10 +20,10 @@ ok(any("athena-loja" in j for j in janelas()), "a Loja abre")
 espera(8); foto("03-inicio-com-numeros"); mover(1100, 700); [ev({"type": "btn", "data": {"button": "wheel-down", "down": d}}) for _ in range(12) for d in (True, False)]; espera(1); foto("04-inicio-embaixo")
 for y, n in ((197, "05-jogos"), (229, "06-criar"), (261, "07-trabalho"), (293, "08-musica"), (325, "09-ferramentas"), (395, "10-instalados")): clique(380, y); espera(1.6); foto(n)
 # procurar e instalar pelo teclado e pelo mouse
-clique(380, 165); espera(.8); clique(760, 124); digitar("pinta"); espera(1.2); foto("11-busca"); tecla("ret"); espera(7); foto("12-pagina-do-pinta"); t0 = time.time()
-clique(*IN); espera(5); ok(acordado(), "baixando: o computador não dorme sozinho"); esperar_app("com.github.PintaProject.Pinta", "Pinta", "13-pinta"); espera(3); foto("14-pinta-pronto"); ok(not acordado(), "terminou: o computador volta a poder dormir"); diz(sh("flatpak list --columns=ref,size; df -m / | tail -1")[1])
-clique(*IN); espera(12); foto("15-pinta-aberto"); ok(any("inta" in j for j in janelas()), "o app instalado abre pelo botão Abrir"); diz(janelas()); sh("flatpak kill com.github.PintaProject.Pinta"); espera(1)
-procurar_no_menu("pinta", "16-pinta-no-menu")
+clique(380, 165); espera(.8); clique(760, 124); digitar("supertux"); espera(1.2); foto("11-busca"); tecla("ret"); espera(7); foto("12-pagina-do-supertux"); t0 = time.time()
+clique(*IN); espera(5); ok(acordado(), "baixando: o computador não dorme sozinho"); esperar_app("org.supertuxproject.SuperTux", "SuperTux", "13-supertux"); espera(3); foto("14-supertux-pronto"); ok(not acordado(), "terminou: o computador volta a poder dormir"); diz(sh("flatpak list --columns=ref,size; df -m / | tail -1")[1])
+clique(*IN); espera(12); foto("15-supertux-aberto"); ok(any("supertux" in j.lower() for j in janelas()), "o app instalado abre pelo botão Abrir"); diz(janelas()); sh("flatpak kill org.supertuxproject.SuperTux"); espera(1)
+procurar_no_menu("supertux", "16-supertux-no-menu")
 # foto grande e o resto da página
 loja("org.stellarium.Stellarium", 8); foto("17-stellarium"); clique(700, 480 + F); espera(3); foto("18-foto-grande"); tecla("right"); espera(2); foto("19-foto-seguinte"); tecla("esc"); espera(.6)
 # Firefox: baixa bastante; dá para cancelar no meio e fechar a janela sem parar
@@ -37,7 +37,7 @@ ok(sh("dpkg -s xboard 2>/dev/null | grep -c 'install ok installed'")[1].strip() 
 # atualizações
 clique(380, 427); espera(5); foto("30-atualizacoes"); t = time.time(); [(espera(10), acorda()) for _ in range(6)]; foto("31-atualizacoes-um-minuto"); diz(sh("journalctl --user -b --no-pager | grep -iE 'athena-loja|loja:' | tail -15; systemctl status packagekit --no-pager | head -8")[1]); clique(380, 395); espera(2); foto("32-instalados-cheio")
 # tirar: pela página, com as contas dele
-loja("com.github.PintaProject.Pinta", 5); foto("33-pinta-instalado"); clique(*TI); espera(1.5); foto("34-tirar"); tecla("ret"); esperar_app("com.github.PintaProject.Pinta", "Pinta", "35-tirando", 120, True); espera(2); foto("36-pinta-saiu"); diz(sh("flatpak list --columns=ref,size; ls ~/.var/app; df -m / | tail -1")[1])
+loja("org.supertuxproject.SuperTux", 5); foto("33-supertux-instalado"); clique(*TI); espera(1.5); foto("34-tirar"); tecla("ret"); esperar_app("org.supertuxproject.SuperTux", "SuperTux", "35-tirando", 120, True); espera(2); foto("36-supertux-saiu"); diz(sh("flatpak list --columns=ref,size; ls ~/.var/app; df -m / | tail -1")[1])
 clique(380, 395); espera(2); foto("37-instalados-depois")
 # links: botão "Instalar" do site do Flathub e arquivo .flatpakref
 sh("pkill -x athena-loja"); sessao("xdg-open appstream://org.kde.krita"); espera(7); foto("38-link-appstream"); ok(any("athena-loja" in j for j in janelas()), "o link appstream abre a Loja")
