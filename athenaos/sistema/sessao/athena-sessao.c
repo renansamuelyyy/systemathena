@@ -34,11 +34,21 @@ static int fechou(sd_event_source *s, const siginfo_t *si, void *d)
     return 0;
 }
 
+/* o cofre dos logins dos apps só grava 5 s depois de mudar: aqui ele fecha (e grava) antes de a sessão sair. Se não está aberto, não o liga */
+static void gravar_cofre(sd_bus *b)
+{
+    sd_bus_message *m = NULL;
+    if (sd_bus_message_new_method_call(b, &m, "org.kde.kwalletd6", "/modules/kwalletd6", "org.kde.KWallet", "closeAllWallets") >= 0) {
+        sd_bus_message_set_auto_start(m, 0); sd_bus_message_set_expect_reply(m, 0); sd_bus_send(b, m, NULL); sd_bus_flush(b);
+    }
+    sd_bus_message_unref(m);
+}
+
 static int fechar(sd_bus_message *m, void *d, sd_bus_error *e)
 {
     (void)e;
     if (espera) return sd_bus_reply_method_errorf(m, SD_BUS_ERROR_FAILED, "já está saindo");
-    saindo = 1;
+    saindo = 1; gravar_cofre(sd_bus_message_get_bus(m));
     if (system("pgrep -x -U \"$(id -u)\" Xwayland >/dev/null 2>&1") != 0) return sd_bus_reply_method_return(m, "b", 1);
     const pid_t p = fork();
     if (p == 0) {

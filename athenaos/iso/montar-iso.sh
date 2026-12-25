@@ -175,6 +175,7 @@ chroot "$R" env LC_ALL=C.UTF-8 appstreamcli refresh-cache --force >/dev/null 2>&
 [ "$(stat -c %s "$R/usr/share/athena/loja/catalogo.db" 2>/dev/null || echo 0)" -gt 5000000 ] || { echo "o catálogo da Loja não foi feito"; exit 1; }
 find "$R/var/lib/swcatalog/icons" -type d -name 48x48 -prune -exec rm -r {} + 2>/dev/null || true
 marca catalogo-da-loja
+echo "ATUALIZACOES_PENDENTES $(chroot "$R" apt-get -s dist-upgrade 2>/dev/null | grep -c ^Inst)"
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
 for d in dev sys proc; do umount -l "$R/$d"; done

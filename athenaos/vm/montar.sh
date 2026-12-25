@@ -181,9 +181,9 @@ for l in $LIBS; do case ",$PACOTES," in *,"$l",*) ;; *) PACOTES="$PACOTES,$l" ;;
 
 marca tema
 # Sistema base (Debian + Plasma + apps): SOMENTE TESTE (velocidade) — fica guardado entre os testes enquanto a
-# lista de pacotes não muda (e é refeito toda semana, para pegar as atualizações do Debian). O que é da Athena
+# lista de pacotes não muda (e é refeito a cada dia, para a ISO já nascer com as correções do Debian). O que é da Athena
 # (tema, doca, barra, apps, ajustes) entra sempre de novo por cima, no personalizar.sh.
-CHAVE=$(printf '%s\n' "$PACOTES" | cat - "$AQUI/vm/pacotes.txt" | sha256sum | cut -c1-16)-$(date +%G%V)
+CHAVE=$(printf '%s\n' "$PACOTES" | cat - "$AQUI/vm/pacotes.txt" | sha256sum | cut -c1-16)-$(date +%Y%m%d)
 BASE="$CACHE/base/base-$CHAVE.tar.zst"
 mkdir -p "$CACHE/base" "$SAIDA/raiz"
 if [ -f "$BASE" ]; then
@@ -200,7 +200,10 @@ else
     --aptopt='APT::Install-Suggests "false"' \
     --include="$PACOTES" \
     --customize-hook='chroot "$1" apt-get clean' \
-    trixie "$SAIDA/raiz" http://deb.debian.org/debian
+    trixie "$SAIDA/raiz" \
+    "deb http://deb.debian.org/debian trixie main contrib non-free-firmware" \
+    "deb http://deb.debian.org/debian trixie-updates main contrib non-free-firmware" \
+    "deb http://security.debian.org/debian-security trixie-security main contrib non-free-firmware"
   rm -f "$CACHE"/base/base-*.tar.zst
   tar --zstd -cpf "$BASE" -C "$SAIDA/raiz" --numeric-owner --xattrs --xattrs-include='*' .
 fi

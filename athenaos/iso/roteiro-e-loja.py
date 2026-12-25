@@ -43,6 +43,21 @@ clique(380, 395); espera(2); foto("37-instalados-depois")
 sh("pkill -x athena-loja"); sessao("xdg-open appstream://org.kde.krita"); espera(7); foto("38-link-appstream"); ok(any("athena-loja" in j for j in janelas()), "o link appstream abre a Loja")
 sessao("xdg-open flatpak+https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref"); espera(4); foto("39-link-do-site"); sh("curl -sL -o ~/Downloads/vlc.flatpakref https://dl.flathub.org/repo/appstream/org.videolan.VLC.flatpakref"); sessao("xdg-open ~/Downloads/vlc.flatpakref"); espera(4); foto("40-arquivo-flatpakref")
 loja("--mime application/x-blender", 4); foto("41-quem-abre")
+# atualizar o sistema: volta dois pacotes para a versão antiga do Debian e pede a atualização pela Loja
+sh("echo | sudo -S -p '' apt-get update -q >/dev/null 2>&1", 200)
+import base64; sh("echo %s | base64 -d > /tmp/pa.sh" % base64.b64encode(open("/w/athenaos/iso/pacotes-antigos.sh", "rb").read()).decode())
+velhos = sh("bash /tmp/pa.sh", 240)[1].strip().splitlines()[-1:]; velhos = velhos[0].split() if velhos else []
+diz("pacotes para voltar:", velhos)
+if velhos:
+    diz(sh("echo | sudo -S -p '' env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --allow-downgrades " + " ".join(v + "/trixie" for v in velhos) + " 2>&1 | tail -3", 200)[1])
+    conta = lambda: sh("apt-get -s dist-upgrade 2>/dev/null | grep ^Inst")[1]; antes = conta(); diz("esperando:", antes); sh("pkill -x athena-loja"); loja("--atualizacoes", 6); clique(1540, 176); espera(3); foto("41b-procurando")
+    for _ in range(9): espera(10); acorda()
+    foto("41c-sistema-tem-novidade"); clique(1567, 273); espera(6); foto("41d-atualizando"); pede = sh("pgrep -af athena-dialogo")[1]; diz("pedido de senha:", pede[:200])
+    if "senha" in pede: tecla("ret", 3)
+    for _ in range(40):
+        espera(6); acorda()
+        if not any(v + " " in conta() for v in velhos): break
+    espera(4); foto("41e-atualizado"); depois = conta(); diz("sobrou:", depois); ok(antes and not any(v + " " in depois for v in velhos), "a Loja atualiza o sistema")
 # escuro
 sh("busctl --user call org.athena.Tema /org/athena/Tema org.athena.Tema Mudar s escuro 2>/dev/null || plasma-apply-colorscheme AthenaEscuro"); espera(4); loja("org.kde.krita", 5); foto("42-escuro-pagina"); clique(380, 165); espera(2); foto("43-escuro-inicio"); clique(380, 197); espera(2); foto("44-escuro-jogos"); sh("busctl --user call org.athena.Tema /org/athena/Tema org.athena.Tema Mudar s claro 2>/dev/null || plasma-apply-colorscheme AthenaClaro"); espera(3)
 # sem internet
