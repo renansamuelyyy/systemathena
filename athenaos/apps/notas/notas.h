@@ -81,8 +81,9 @@ public:
     Q_INVOKABLE QString caminhoDoAnexo(const QString &nome);     // para tocar ou abrir por fora (das trancadas, uma cópia na memória)
     Q_INVOKABLE bool ehFoto(const QUrl &u) const;
     Q_INVOKABLE void abrirAnexo(const QString &nome);
+    Q_INVOKABLE void copiarNota(const QString &markdown, const QString &texto);   // texto para qualquer app, e a nota inteira para colar em outra
     Q_INVOKABLE void copiar(const QString &texto) const;
-    Q_INVOKABLE QVariantMap areaDeTransferencia() const;         // { foto: bool, arquivos: [...], texto: "" }
+    Q_INVOKABLE QVariantMap areaDeTransferencia();         // { foto: bool, arquivos: [...], texto: "" }
     Q_INVOKABLE bool exportarPdf(const QUrl &para);
     Q_INVOKABLE bool exportarMarkdown(const QUrl &para);
     Q_INVOKABLE void enviarAoCelular(const QString &texto);
@@ -114,6 +115,7 @@ private:
     bool gravar(const QString &caminho, const QByteArray &dado, qint64 quando = 0);
     QByteArray fechar(const QString &markdown, const QString &titulo, const QHash<QString, QByteArray> &anexos, bool fixada) const;
     bool abrirFechada(const QByteArray &arquivo, QString *markdown, QHash<QString, QByteArray> *anexos) const;
+    QString trazerAnexos(QString markdown, const QJsonObject &de);
     static QStringList anexosDe(const QString &markdown);
     void sumirCom(const QString &caminho) const;
     void comChave(const QString &senha, const QByteArray &sal, std::function<void(QByteArray)> depois);

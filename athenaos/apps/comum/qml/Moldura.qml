@@ -139,21 +139,28 @@ Window {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Rectangle {
             id: caixaMenu
-            width: Math.max(180, coluna.implicitWidth + 12)
-            height: coluna.implicitHeight + 12
+            property real ancora: 0
+            property real maior: 168            // o item mais largo dá a largura de todos
+            x: Math.max(8, Math.min(ancora, jan.width - width - 8))
+            width: maior + 12
+            height: Math.min(coluna.implicitHeight + 12, jan.height - 16)
             radius: 12
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
+            Flickable {
+            anchors { fill: parent; margins: 6 }
+            contentHeight: coluna.implicitHeight; clip: contentHeight > height; interactive: clip; boundsBehavior: Flickable.StopAtBounds
             Column {
                 id: coluna
-                x: 6; y: 6
                 Repeater {
                     model: camadaMenu.opcoes
                     delegate: Rectangle {
                         required property var modelData
                         required property int index
                         readonly property bool separador: modelData === "-"
-                        width: Math.max(168, txt.implicitWidth + 44)
+                        readonly property real quer: separador ? 0 : txt.implicitWidth + 44
+                        onQuerChanged: if (quer > caixaMenu.maior) caixaMenu.maior = quer
+                        width: caixaMenu.maior
                         height: separador ? 9 : 30
                         radius: 7
                         readonly property bool acesa: !separador && (maOp.containsMouse || camadaMenu.marcada === index)
@@ -184,20 +191,23 @@ Window {
                     }
                 }
             }
+            }
         }
         Connections {
             target: Tema
             function onPedirMenu(origem, opcoes, atual, escolhido) {
+                caixaMenu.maior = 168
+                camadaMenu.opcoes = []
                 camadaMenu.opcoes = opcoes
                 camadaMenu.atual = atual
                 camadaMenu.escolhido = escolhido
                 const p = origem.mapToItem(corpo, 0, 0)
                 // altura contada pelas opções: a caixa só se ajusta depois
-                const alt = opcoes.reduce((s, o) => s + (o === "-" ? 9 : 30), 12)
+                const alt = Math.min(jan.height - 16, opcoes.reduce((s, o) => s + (o === "-" ? 9 : 30), 12))
                 let y = atual >= 0 ? p.y + origem.height / 2 - 6 - 15 - atual * 30 : p.y + origem.height + 4
                 if (atual < 0 && y + alt > jan.height - 8 && p.y - alt - 6 > 8) y = p.y - alt - 6      // sem lugar embaixo: abre para cima
                 y = Math.max(8, Math.min(y, jan.height - alt - 8))
-                caixaMenu.x = Math.max(8, Math.min(p.x, jan.width - caixaMenu.width - 8))
+                caixaMenu.ancora = p.x
                 caixaMenu.y = y
                 camadaMenu.visible = true
             }

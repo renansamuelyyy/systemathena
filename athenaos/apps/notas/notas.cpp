@@ -81,7 +81,7 @@ NotaInfo Notas::resumir(const QString &markdown, NotaInfo n)
         if (anexo.match(s).hasMatch()) continue;
         if (s.startsWith(QLatin1Char('|'))) { if (s.contains(QLatin1String("---"))) continue; s.replace(QLatin1Char('|'), QLatin1Char(' ')); s = s.simplified(); }
         const bool enfeite = l.trimmed().startsWith(QLatin1Char('|')) || s.startsWith(QLatin1String("##")), ehTarefa = tarefa.match(s).hasMatch(); if (ehTarefa) ++n.tarefas;
-        const bool cab = s.startsWith(QLatin1String("# "));
+        const bool cab = s == QLatin1String("#") || s.startsWith(QLatin1String("# ")); if (s == QLatin1String("#")) s.clear();
         s.remove(tarefa); s.remove(marca); s.replace(link, QStringLiteral("\\1")); s.remove(sinais); s.replace(escapes, QStringLiteral("\\1")); s.replace(QStringLiteral("<br>"), QStringLiteral(" "));
         s = s.trimmed();
         if (!titulo && (cab || linhas.isEmpty())) { titulo = true; n.titulo = s; if (cab || !s.isEmpty()) continue; }
@@ -502,8 +502,27 @@ void Notas::importar()
 
 // ─── compartilhar
 void Notas::copiar(const QString &t) const { QGuiApplication::clipboard()->setText(t); }
-QVariantMap Notas::areaDeTransferencia() const
+// na área de transferência, os anexos vão junto (de uma nota trancada, eles não existem no disco)
+static const QString tipoNota = QStringLiteral("application/x-athena-nota");
+void Notas::copiarNota(const QString &md, const QString &texto)
 {
+    QJsonObject a; for (const QString &n : anexosDe(md)) { QMutexLocker l(&m_trava); if (m_anexos.contains(n)) a[n] = QString::fromLatin1(m_anexos.value(n).toBase64()); }
+    auto *m = new QMimeData; m->setText(texto); m->setData(tipoNota, QJsonDocument(QJsonObject{{QStringLiteral("texto"), md}, {QStringLiteral("anexos"), a}}).toJson(QJsonDocument::Compact)); QGuiApplication::clipboard()->setMimeData(m);
+}
+QString Notas::trazerAnexos(QString md, const QJsonObject &de)
+{
+    // cada nota fica com a cópia dela: tirar de uma não tira da outra
+    for (const QString &a : anexosDe(md)) {
+        QByteArray d = QByteArray::fromBase64(de.value(a).toString().toLatin1()); if (d.isEmpty()) { QFile f(pastaAnexos() + QLatin1Char('/') + a); if (f.open(QIODevice::ReadOnly)) d = f.readAll(); }
+        const QString b = QUuid::createUuid().toString(QUuid::Id128).left(8) + QLatin1Char('-') + a.section(QLatin1Char('-'), 1);
+        if (m_abertaTrancada) { QMutexLocker l(&m_trava); m_anexos.insert(b, d); } else gravar(pastaAnexos() + QLatin1Char('/') + b, d);
+        md.replace(QStringLiteral(".anexos/") + QString::fromLatin1(QUrl::toPercentEncoding(a)), QStringLiteral(".anexos/") + QString::fromLatin1(QUrl::toPercentEncoding(b)));
+    }
+    return md;
+}
+QVariantMap Notas::areaDeTransferencia()
+{
+    if (const QMimeData *n = QGuiApplication::clipboard()->mimeData(); n && n->hasFormat(tipoNota)) { const QJsonObject o = QJsonDocument::fromJson(n->data(tipoNota)).object(); return {{QStringLiteral("nota"), trazerAnexos(o.value(QStringLiteral("texto")).toString(), o.value(QStringLiteral("anexos")).toObject())}}; }
     const QMimeData *m = QGuiApplication::clipboard()->mimeData(); QVariantList fotos; if (!m) return {};
     for (const QUrl &u : m->urls()) if (ehFoto(u)) fotos << u;
     return {{QStringLiteral("foto"), fotos.isEmpty() && m->hasImage() && !m->hasText()}, {QStringLiteral("arquivos"), fotos}, {QStringLiteral("texto"), m->text()}};

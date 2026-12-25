@@ -37,11 +37,12 @@ Item {
     function letra(q) { if (!podeEditar) return; doc.letra(q, ed.selectionStart, ed.selectionEnd); ed.forceActiveFocus(); verEstado() }
     function desfazer() { ed.undo() }
     function refazer() { ed.redo() }
-    function copiar() { ed.copy() }
-    function recortar() { ed.cut() }
+    function copiar() { if (ed.selectionEnd <= ed.selectionStart) return false; const t = doc.trecho(ed.selectionStart, ed.selectionEnd); Notas.copiarNota(t.md, t.texto); return true }
+    function recortar() { if (copiar()) ed.remove(ed.selectionStart, ed.selectionEnd) }
     function colar() {
         const a = Notas.areaDeTransferencia()
-        if (a.foto) { const f = Notas.guardarFotoColada(); if (f) doc.porAnexo(f, "Foto", ed.selectionStart, ed.selectionEnd) }
+        if (a.nota) doc.colarNota(a.nota, ed.selectionStart, ed.selectionEnd)
+        else if (a.foto) { const f = Notas.guardarFotoColada(); if (f) doc.porAnexo(f, "Foto", ed.selectionStart, ed.selectionEnd) }
         else if (a.arquivos && a.arquivos.length) porFotos(a.arquivos)
         else if (a.texto) doc.colarTexto(a.texto, ed.selectionStart, ed.selectionEnd)
         ed.forceActiveFocus()
@@ -104,11 +105,13 @@ Item {
             onCursorPositionChanged: n.verEstado()
             onSelectedTextChanged: n.verEstado()
             Accessible.name: "Texto da nota"
-            Keys.onShortcutOverride: (e) => { if (e.modifiers & Qt.ControlModifier && [Qt.Key_B, Qt.Key_I, Qt.Key_V].includes(e.key)) e.accepted = true }
+            Keys.onShortcutOverride: (e) => { if (e.modifiers & Qt.ControlModifier && [Qt.Key_B, Qt.Key_I, Qt.Key_V, Qt.Key_C, Qt.Key_X].includes(e.key)) e.accepted = true }
             Keys.onPressed: (e) => {
                 const c = e.modifiers & Qt.ControlModifier, s = e.modifiers & Qt.ShiftModifier
                 e.accepted = true
                 if (c && e.key === Qt.Key_V) n.colar()
+                else if (c && !s && e.key === Qt.Key_C) n.copiar()
+                else if (c && !s && e.key === Qt.Key_X) n.recortar()
                 else if (c && e.key === Qt.Key_B) n.letra("negrito")
                 else if (c && e.key === Qt.Key_I) n.letra("italico")
                 else if (c && s && e.key === Qt.Key_X) n.letra("riscado")
@@ -132,7 +135,7 @@ Item {
                     ed.forceActiveFocus(); toque.x = m.x; toque.y = m.y; const tem = ed.selectedText !== "", l = doc.linkEm(p), e = doc.estado(p, p)
                     const op = [], faz = [], por = (t, f) => { op.push(t); faz.push(f) }
                     if (l) { por("Abrir o link", () => Qt.openUrlExternally(l)); por("Copiar o link", () => Notas.copiar(l)); por("-", null) }
-                    if (tem) { por("Recortar", () => ed.cut()); por("Copiar", () => ed.copy()) }
+                    if (tem) { por("Recortar", () => n.recortar()); por("Copiar", () => n.copiar()) }
                     por("Colar", () => n.colar()); por("Selecionar tudo", () => ed.selectAll())
                     if (e.tabela) { por("-", null); por("Pôr uma linha", () => doc.mexerTabela("linha", p)); por("Pôr uma coluna", () => doc.mexerTabela("coluna", p)); por("Tirar esta linha", () => doc.mexerTabela("tirarLinha", p)); por("Tirar esta coluna", () => doc.mexerTabela("tirarColuna", p)); por("Tirar a tabela", () => doc.mexerTabela("tirarTabela", p)) }
                     Tema.pedirMenu(toque, op, -1, (i) => faz[i]())

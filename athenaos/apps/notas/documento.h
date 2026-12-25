@@ -55,6 +55,8 @@ public:
     Q_INVOKABLE void tirarAnexo(int bloco);
     Q_INVOKABLE void porTabela(int linhas, int colunas, int de, int ate);
     Q_INVOKABLE void mexerTabela(const QString &como, int pos);         // linha, coluna, tirarLinha, tirarColuna, tirarTabela
+    Q_INVOKABLE QVariantMap trecho(int de, int ate) const;               // o selecionado: {md, texto}
+    Q_INVOKABLE void colarNota(const QString &markdown, int de, int ate);  // o que foi copiado de uma nota, com tarefas, listas, tabelas e fotos
     Q_INVOKABLE void colarTexto(const QString &texto, int de, int ate);
     Q_INVOKABLE QString linkEm(int pos) const;
     Q_INVOKABLE QString textoPuro() const;
@@ -72,9 +74,11 @@ Q_SIGNALS:
 private:
     QTextDocument *doc() const { return m_alvo ? m_alvo->textDocument() : nullptr; }
     static QTextBlockFormat formato(int tipo);
+    static QString markdownDe(const QTextDocument *d);
+    static QString textoDe(const QTextDocument *d);
     static int tipoDe(const QTextBlock &b) { return b.blockFormat().intProperty(TipoDaLinha); }
     static QTextTable *tabelaEm(QTextDocument *d, int pos);
-    void montar(QTextCursor &c, const QStringList &linhas, bool primeira);
+    void montar(QTextCursor &c, const QStringList &linhas, bool primeira, bool vazia = false);
     void inserirAnexo(QTextCursor &c, const QString &arquivo, const QString &legenda);
     static void inserirLinha(QTextCursor &c, const QString &texto);
     static QString linhaMarkdown(const QTextBlock &b);

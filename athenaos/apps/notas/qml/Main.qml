@@ -89,7 +89,7 @@ Moldura {
                 nome: modelData; traco: "pasta"; cor: jan.dourado; tem2: true; atual: Notas.vista === "pasta:" + modelData
                 onClicado: { if (nota.podeSair()) Notas.vista = "pasta:" + modelData }
                 onMenu: Tema.pedirMenu(pa, ["Mudar o nome…", "Apagar a pasta"], -1, (i) => { if (i === 0) nomePasta.abrir(modelData); else Notas.apagarPasta(modelData) })
-                DropArea { anchors.fill: parent; keys: ["nota"]; onDropped: (d) => Notas.mover(d.source.idNota, pa.modelData); Rectangle { anchors.fill: parent; radius: 8; visible: parent.containsDrag; color: Qt.rgba(1, .83, .23, .35) } }
+                aceita: "nota"; onSoltaram: (o) => { nota.salvarJa(); Notas.mover(o.idNota, modelData) }
             }
         }
         NavItem { nome: "Nova pasta"; traco: "mais"; cor: jan.dourado; onClicado: nomePasta.abrir("") }

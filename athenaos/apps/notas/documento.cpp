@@ -5,6 +5,7 @@
 #include <QSyntaxHighlighter>
 #include <QTextBlock>
 #include <QTextLayout>
+#include <QTextDocumentFragment>
 #include <QTextTable>
 
 // ─── a aparência das linhas (letra do título, tarefa feita riscada, links): não entra no "desfazer" nem no arquivo
@@ -142,11 +143,11 @@ void Documento::tabelaBonita(QTextTable *t)
     for (int i = 0; i < t->rows(); ++i) for (int j = 0; j < t->columns(); ++j) { QTextCursor k = t->cellAt(i, j).firstCursorPosition(); k.setBlockFormat(b); }
 }
 
-void Documento::montar(QTextCursor &c, const QStringList &linhas, bool primeira)
+void Documento::montar(QTextCursor &c, const QStringList &linhas, bool primeira, bool vazia)
 {
     static const QRegularExpression cab(QStringLiteral("^(#{1,6})\\s+(.*)$")), tarefa(QStringLiteral("^\\s*[-*+]\\s+\\[([ xX])\\]\\s?(.*)$")), ponto(QStringLiteral("^\\s*[-*+]\\s+(.*)$")), numero(QStringLiteral("^\\s*\\d{1,3}[.)]\\s+(.*)$")),
         foto(QStringLiteral("^!\\[(.*?)\\]\\((?:\\.\\./)*\\.anexos/([^)]+)\\)$")), voz(QStringLiteral("^\\[(.*?)\\]\\((?:\\.\\./)*\\.anexos/([^)]+)\\)$"));
-    bool nova = primeira, titulo = primeira;       // "nova": o cursor já está numa linha vazia para usar
+    bool nova = primeira || vazia, titulo = primeira;       // "nova": o cursor já está numa linha vazia para usar
     const auto linha = [&](int tipo) { if (nova) { c.setBlockFormat(formato(tipo)); c.setBlockCharFormat({}); nova = false; } else c.insertBlock(formato(tipo), {}); c.setCharFormat({}); };
     if (titulo && !linhas.isEmpty() && !linhas.first().startsWith(QLatin1String("# "))) { linha(Titulo); titulo = false; }
     for (qsizetype i = 0; i < linhas.size(); ++i) {
@@ -214,9 +215,10 @@ QString Documento::linhaMarkdown(const QTextBlock &b)
     }
     return r;
 }
-QString Documento::markdown() const
+QString Documento::markdown() const { return markdownDe(doc()); }
+QString Documento::markdownDe(const QTextDocument *d)
 {
-    const QTextDocument *d = doc(); if (!d) return {};
+    if (!d) return {};
     QStringList s; int antes = -1, n = 0;
     const auto por = [&](const QString &l, int tipo) {
         const bool lista = tipo >= Ponto && tipo <= Feita, colada = lista && (antes == tipo || (tipo >= Tarefa && antes >= Tarefa && antes <= Feita));
@@ -255,9 +257,10 @@ QString Documento::markdown() const
     return s.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 QString Documento::titulo() const { return doc() ? doc()->firstBlock().text().simplified() : QString(); }
-QString Documento::textoPuro() const
+QString Documento::textoPuro() const { return textoDe(doc()); }
+QString Documento::textoDe(const QTextDocument *d)
 {
-    const QTextDocument *d = doc(); if (!d) return {};
+    if (!d) return {};
     QStringList l; int n = 0;
     for (QTextBlock b = d->begin(); b.isValid(); b = b.next()) {
         const int t = tipoDe(b); if (t == Anexo) continue;
@@ -419,6 +422,29 @@ void Documento::mexerTabela(const QString &como, int pos)
     else t->removeRows(0, t->rows());
     e.endEditBlock();
 }
+QVariantMap Documento::trecho(int de, int ate) const
+{
+    QTextDocument *d = doc(); if (!d || ate <= de) return {};
+    QTextCursor c(d); c.setPosition(de); const QTextBlock b0 = c.block(); c.setPosition(ate, QTextCursor::KeepAnchor);
+    QTextDocument x; QTextCursor k(&x); k.insertFragment(c.selection());
+    // a primeira linha leva o tipo dela só se foi pega desde o começo; pedaço de uma linha é só texto
+    const bool pedaco = b0 == d->findBlock(ate) && !(de == b0.position() && ate == b0.position() + b0.length() - 1);
+    { QTextCursor p(x.firstBlock()); if (!p.currentTable()) p.setBlockFormat(de == b0.position() && !pedaco ? b0.blockFormat() : formato(Paragrafo)); }
+    const QString md = markdownDe(&x); QString t = textoDe(&x);
+    return {{QStringLiteral("md"), md.trimmed()}, {QStringLiteral("texto"), t}};
+}
+void Documento::colarNota(const QString &md, int de, int ate)
+{
+    QTextDocument *d = doc(); if (!d) return;
+    const QStringList l = md.split(QLatin1Char('\n'));
+    static const QRegularExpression bloco(QStringLiteral("^(#{1,6} |[-*+] |\\d{1,3}[.)] |\\||!\\[|\\[[^\\]]*\\]\\(\\.anexos/)"));
+    QTextCursor c(d); c.setPosition(de); c.beginEditBlock();
+    if (ate > de) { c.setPosition(ate, QTextCursor::KeepAnchor); c.removeSelectedText(); }
+    if (l.size() == 1 && !bloco.match(l.first()).hasMatch()) inserirLinha(c, l.first());
+    else if (c.currentTable()) { QTextDocument x; QTextCursor k(&x); Documento y; y.montar(k, l, false, true); c.insertText(textoDe(&x).replace(QLatin1Char('\n'), QChar::LineSeparator)); }
+    else { const bool vazia = c.block().text().isEmpty() && tipoDe(c.block()) != Titulo; if (!vazia && !c.atBlockEnd() && !c.atBlockStart()) { c.insertBlock(formato(Paragrafo), {}); c.movePosition(QTextCursor::PreviousBlock); c.movePosition(QTextCursor::EndOfBlock); } montar(c, l, false, vazia); }
+    c.endEditBlock(); Q_EMIT irPara(c.position());
+}
 void Documento::colarTexto(const QString &texto, int de, int ate)
 {
     QTextDocument *d = doc(); if (!d) return;
@@ -519,20 +545,20 @@ QString Documento::html(const QString &md, bool semTitulo)
     };
     for (auto it = d.rootFrame()->begin(); !it.atEnd(); ++it) {
         if (auto *tb = qobject_cast<QTextTable *>(it.currentFrame())) {
-            h += QStringLiteral("<table width='100%' border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse; border-color:#C9CBD2; margin:8px 0'>");
-            for (int i = 0; i < tb->rows(); ++i) { h += QStringLiteral("<tr>"); for (int j = 0; j < tb->columns(); ++j) { QStringList p; const auto ce = tb->cellAt(i, j); for (auto k = ce.begin(); !k.atEnd(); ++k) p << linha(k.currentBlock()); h += QStringLiteral("<td>") + p.join(QStringLiteral("<br>")) + QStringLiteral("</td>"); } h += QStringLiteral("</tr>"); }
+            h += QStringLiteral("<table width='100%' border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse; border-style:solid; border-width:1px; border-color:#B9BCC6; margin-top:8px; margin-bottom:12px'>");
+            for (int i = 0; i < tb->rows(); ++i) { h += QStringLiteral("<tr>"); for (int j = 0; j < tb->columns(); ++j) { QStringList p; const auto ce = tb->cellAt(i, j); for (auto k = ce.begin(); !k.atEnd(); ++k) p << linha(k.currentBlock()); h += QStringLiteral("<td style='border-style:solid; border-width:1px; border-color:#B9BCC6'>") + p.join(QStringLiteral("<br>")) + QStringLiteral("</td>"); } h += QStringLiteral("</tr>"); }
             h += QStringLiteral("</table>"); continue;
         }
         const QTextBlock b = it.currentBlock(); const int tp = tipoDe(b); const QString s = linha(b); n = tp == Numero ? n + 1 : 0;
         switch (tp) {
-        case Titulo: if (!semTitulo && !s.isEmpty()) h += QStringLiteral("<p style='font-size:22pt; font-weight:700; margin:0 0 10pt'>") + s + QStringLiteral("</p>"); break;
-        case Subtitulo: h += QStringLiteral("<p style='font-size:15pt; font-weight:700; margin:12pt 0 5pt'>") + s + QStringLiteral("</p>"); break;
-        case Ponto: h += QStringLiteral("<p style='margin:0 0 4pt 14pt; text-indent:-10pt'>•&nbsp;&nbsp;") + s + QStringLiteral("</p>"); break;
-        case Numero: h += QStringLiteral("<p style='margin:0 0 4pt 18pt; text-indent:-14pt'>%1.&nbsp;").arg(n) + s + QStringLiteral("</p>"); break;
-        case Tarefa: h += QStringLiteral("<p style='margin:0 0 5pt'>☐&nbsp;&nbsp;") + s + QStringLiteral("</p>"); break;
-        case Feita: h += QStringLiteral("<p style='margin:0 0 5pt; color:#777A82'>☑&nbsp;&nbsp;<s>") + s + QStringLiteral("</s></p>"); break;
-        case Anexo: for (auto f = b.begin(); !f.atEnd(); ++f) { const auto cf = f.fragment().charFormat(); if (!cf.hasProperty(Arquivo)) continue; if (cf.toImageFormat().height() > 100) h += QStringLiteral("<p style='margin:8pt 0'><img src='%1'></p>").arg(cf.stringProperty(Arquivo).toHtmlEscaped()); else h += QStringLiteral("<p style='margin:6pt 0; color:#777A82'>🎙 %1</p>").arg(cf.stringProperty(Legenda).toHtmlEscaped()); } break;
-        default: h += QStringLiteral("<p style='margin:0 0 8pt'>") + (s.isEmpty() ? QStringLiteral("&nbsp;") : s) + QStringLiteral("</p>");
+        case Titulo: if (!semTitulo && !s.isEmpty()) h += QStringLiteral("<p style='font-size:22pt; font-weight:700; margin-top:0; margin-bottom:14px'>") + s + QStringLiteral("</p>"); break;
+        case Subtitulo: h += QStringLiteral("<p style='font-size:15pt; font-weight:700; margin-top:16px; margin-bottom:7px'>") + s + QStringLiteral("</p>"); break;
+        case Ponto: h += QStringLiteral("<p style='margin-top:0; margin-bottom:5px; margin-left:24px; text-indent:-21px'>•&nbsp;&nbsp;") + s + QStringLiteral("</p>"); break;
+        case Numero: h += QStringLiteral("<p style='margin-top:0; margin-bottom:5px; margin-left:24px; text-indent:-15px'>%1.&nbsp;").arg(n) + s + QStringLiteral("</p>"); break;
+        case Tarefa: h += QStringLiteral("<p style='margin-top:0; margin-bottom:7px'>☐&nbsp;&nbsp;") + s + QStringLiteral("</p>"); break;
+        case Feita: h += QStringLiteral("<p style='margin-top:0; margin-bottom:7px; color:#777A82'>☑&nbsp;&nbsp;<s>") + s + QStringLiteral("</s></p>"); break;
+        case Anexo: for (auto f = b.begin(); !f.atEnd(); ++f) { const auto cf = f.fragment().charFormat(); if (!cf.hasProperty(Arquivo)) continue; if (cf.toImageFormat().height() > 100) h += QStringLiteral("<p style='margin-top:11px; margin-bottom:11px'><img src='%1'></p>").arg(cf.stringProperty(Arquivo).toHtmlEscaped()); else h += QStringLiteral("<p style='margin-top:8px; margin-bottom:8px; color:#777A82'>♪ %1</p>").arg(cf.stringProperty(Legenda).toHtmlEscaped()); } break;
+        default: h += QStringLiteral("<p style='margin-top:0; margin-bottom:11px'>") + (s.isEmpty() ? QStringLiteral("&nbsp;") : s) + QStringLiteral("</p>");
         }
     }
     return h + QStringLiteral("</body></html>");
