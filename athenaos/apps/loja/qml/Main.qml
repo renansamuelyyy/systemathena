@@ -139,7 +139,7 @@ Moldura {
             onLoaded: if (jan.voltarPara > 0) { const y = jan.voltarPara, v = item.vista || item; Qt.callLater(() => { v.contentY = Math.min(y, Math.max(0, v.contentHeight - v.height)) }); jan.voltarPara = -1 }
         }
         // trocar de app ou de seção com a mesma página aberta: monta de novo, do alto
-        Connections { target: jan; function onPaginaChanged() { pag.active = false; pag.active = true } }
+        Connections { target: jan; function onPaginaChanged() { if (!campo.activeFocus) busca.visivel = false; pag.active = false; pag.active = true } }
     }
     property string procurado: ""
     Component { id: pInicio; PaginaInicio { jan: eu } }
