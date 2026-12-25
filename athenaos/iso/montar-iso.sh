@@ -167,6 +167,8 @@ C="$R/var/lib/flatpak/repo/config"; if grep -q '^min-free-space-size=' "$C"; the
 grep -A8 '^\[core\]' "$R/var/lib/flatpak/repo/config"
 marca bases-da-loja
 # Loja: o catálogo final, agora com os apps do Debian (nomes, ícones de 64) e a lista do que é de fábrica
+chroot "$R" flatpak update --appstream -y 2>&1 | tail -3 || true      # aqui já há /proc: na montagem do sistema este comando falha calado
+ls -L "$R/var/lib/flatpak/appstream/flathub/x86_64/active/" 2>&1 | head -5 || true
 chroot "$R" env LC_ALL=C.UTF-8 appstreamcli refresh-cache --force >/dev/null 2>&1 || echo "AVISO: appstreamcli refresh-cache falhou"
 { ls "$R/var/lib/swcatalog/yaml"; for i in "$R"/var/lib/swcatalog/icons/*/*; do echo "$i $(ls "$i" | wc -l)"; done; } 2>&1 | cut -c1-160 || true
 "$AQUI/loja/catalogo.sh" "$R"

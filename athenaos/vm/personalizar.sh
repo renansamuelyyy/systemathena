@@ -317,7 +317,7 @@ ls -laL "$R/var/lib/flatpak/appstream/flathub/x86_64/active/" 2>&1 | head -8 || 
 # Loja: os mais baixados e as notas já no sistema, e o catálogo pronto para abrir na hora, mesmo sem internet
 # (o montar-iso faz o catálogo de novo no fim, com os apps do Debian; os dois se renovam sozinhos depois, com a Loja aberta)
 python3 "$S/../loja/baixar-listas.py" "$R/usr/share/athena/loja" || echo "AVISO: listas da Loja não baixadas"
-"$S/../loja/catalogo.sh" "$R"
+"$S/../loja/catalogo.sh" "$R" || true
 # Cofre forte: o chip de segurança (TPM) é do grupo tss; a impressão do código de recuperação não fica guardada no spool
 chroot "$R" usermod -aG tss athena 2>/dev/null || true
 if [ -f "$R/etc/cups/cupsd.conf" ]; then
