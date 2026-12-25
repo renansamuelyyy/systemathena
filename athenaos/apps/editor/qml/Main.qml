@@ -201,7 +201,7 @@ Moldura {
             largura: 400
             function abrir(l, f) { lista = l; depois = f; aberta = true; forceActiveFocus() }
             function seguir() { const falta = lista.filter((x) => x.mudado); if (!falta.length) { aberta = false; depois(); return } jan.guardar(falta[0], (ok) => { if (ok) Qt.callLater(perguntar.seguir); else perguntar.aberta = false }) }
-            onFora: aberta = false; Keys.onEscapePressed: aberta = false; Keys.onReturnPressed: seguir()
+            onFora: aberta = false; Keys.onEscapePressed: aberta = false;
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: perguntar.lista.length === 1 ? "Salvar as mudanças em “" + perguntar.lista[0].nome + "”?" : "Salvar as mudanças em " + perguntar.lista.length + " textos?" }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: perguntar.lista.length > 1 ? perguntar.lista.map((x) => x.nome).join(", ") : "Se não salvar, o que você escreveu se perde" }
             Item { width: 1; height: 2 }

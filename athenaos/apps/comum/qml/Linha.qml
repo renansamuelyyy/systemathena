@@ -12,7 +12,7 @@ Item {
     width: parent ? parent.width : 0
     height: 40
 
-    Rectangle { anchors.fill: parent; color: Tema.passar; visible: l.clicavel && ma.containsMouse }
+    Realce { visible: l.clicavel && ma.containsMouse }
     Text {
         anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
         width: Math.min(implicitWidth, parent.width - 28 - dir.width - (v.visible ? v.implicitWidth + 16 : 0))

@@ -164,7 +164,7 @@ Moldura {
 
     sobre: [
         Folha {
-            id: det; largura: 460; property string qual; property var f: ({}); property var guarda: ({}); onFora: aberta = false; Keys.onEscapePressed: aberta = false; Keys.onReturnPressed: aberta = false
+            id: det; largura: 460; property string qual; property var f: ({}); property var guarda: ({}); onFora: aberta = false; Keys.onEscapePressed: aberta = false
             function abrir(i) { qual = i; f = Monitor.detalhes(i); aberta = true; forceActiveFocus() }
             Connections { target: Monitor; enabled: det.aberta; function onMediu() { const n = Monitor.detalhes(det.qual); if (n.nome) det.f = n; else det.aberta = false } }
             Row { spacing: 12; height: 40; IconeApp { icone: det.f.icone || ""; lado: 40 } Column { anchors.verticalCenter: parent.verticalCenter; spacing: 1; Texto { text: det.f.nome || ""; tamanho: 16; peso: 700 } Texto { text: det.f.sub || ""; tamanho: 12.5; cor: Tema.tx62 } } }

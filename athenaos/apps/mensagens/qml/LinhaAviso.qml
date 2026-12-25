@@ -8,7 +8,7 @@ Item {
     width: parent ? parent.width : 0
     height: Math.max(64, col.implicitHeight + 24)
 
-    Rectangle { anchors.fill: parent; color: Tema.passar; visible: ma.containsMouse }
+    Realce { visible: ma.containsMouse }
     Rectangle {
         visible: !l.dados.lido
         x: 8; y: 30; width: 8; height: 8; radius: 4

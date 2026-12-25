@@ -18,7 +18,15 @@ Item {
     width: parent ? parent.width : 0
     height: altura
 
-    Rectangle { anchors.fill: parent; color: Tema.passar; visible: l.clicavel && ma.containsMouse; radius: 0 }
+    // ao passar o mouse: o fundo segue o canto do cartão na primeira e na última linha, por dentro do contorno
+    readonly property real canto: parent && parent.parent && parent.parent.radius > 0 && Math.abs(parent.parent.width - width) < 1 ? parent.parent.radius - 1 : 0
+    Rectangle {
+        readonly property bool alto: l.canto > 0 && l.y < 1
+        readonly property bool baixo: l.canto > 0 && l.parent && l.y + l.height > l.parent.height - 1
+        anchors { fill: parent; leftMargin: l.canto > 0 ? 1 : 0; rightMargin: l.canto > 0 ? 1 : 0; topMargin: alto ? 1 : 0; bottomMargin: baixo ? 1 : 0 }
+        color: Tema.passar; visible: l.clicavel && ma.containsMouse
+        topLeftRadius: alto ? l.canto : 0; topRightRadius: topLeftRadius; bottomLeftRadius: baixo ? l.canto : 0; bottomRightRadius: bottomLeftRadius
+    }
 
     Rectangle {
         id: quad

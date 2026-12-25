@@ -118,7 +118,7 @@ Moldura {
                         required property int index
                         width: parent.width
                         height: 14 + 48 + 2 + 16 + 14
-                        Rectangle { anchors.fill: parent; color: Tema.passar; visible: maAl.containsMouse }
+                        Realce { visible: maAl.containsMouse }
                         MouseArea { id: maAl; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: folhaAlarme.abrir(modelData) }
                         Column {
                             anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
@@ -364,6 +364,12 @@ Moldura {
                 dias = a ? (a.dias || []).slice() : []
                 aberta = true
             }
+            function salvar() {
+                const a = { h: fh.valor, m: fm.valor, nome: nomeAlarme.texto.trim(), dias: dias, ligado: true }
+                if (editando) a.id = editando.id
+                Relogio.salvarAlarme(a)
+                aberta = false
+            }
             onFora: aberta = false
             largura: 400
             Text { text: folhaAlarme.editando ? "Editar alarme" : "Novo alarme"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
@@ -374,7 +380,7 @@ Moldura {
                 Text { text: ":"; anchors.verticalCenter: parent.verticalCenter; font { family: Tema.fonte; pixelSize: 48; weight: 300 } color: Tema.tx3 }
                 Roda { id: fm; maximo: 59 }
             }
-            Campo { id: nomeAlarme; width: parent.width; dica: "Nome (ex.: Faculdade)" }
+            Campo { id: nomeAlarme; width: parent.width; dica: "Nome (ex.: Faculdade)"; onConfirmado: folhaAlarme.salvar() }
             Texto { text: "Repetir"; tamanho: 12.5; cor: Tema.tx2 }
             Row {
                 spacing: 8
@@ -415,12 +421,7 @@ Moldura {
                     Acao { secundario: true; texto: "Cancelar"; onClicado: folhaAlarme.aberta = false }
                     Acao {
                         texto: "Salvar"
-                        onClicado: {
-                            const a = { h: fh.valor, m: fm.valor, nome: nomeAlarme.texto.trim(), dias: folhaAlarme.dias, ligado: true }
-                            if (folhaAlarme.editando) a.id = folhaAlarme.editando.id
-                            Relogio.salvarAlarme(a)
-                            folhaAlarme.aberta = false
-                        }
+                        onClicado: folhaAlarme.salvar()
                     }
                 }
             }

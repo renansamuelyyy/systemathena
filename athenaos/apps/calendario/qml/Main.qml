@@ -213,7 +213,7 @@ Moldura {
             Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: folhaArquivo.aberta = false } Acao { texto: "Pôr no calendário"; onClicado: folhaArquivo.ir(folhaArquivo.para || Agenda.novoCalendario(folhaArquivo.info.nome, Datas.cores[Agenda.calendarios.length % 8])) } }
         },
         Folha {
-            id: apagarCal
+            id: apagarCal; enter: false
             property var c: ({})
             function perguntar(x) { c = x; aberta = true }
             onFora: aberta = false

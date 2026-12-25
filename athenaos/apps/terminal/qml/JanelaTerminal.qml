@@ -124,7 +124,7 @@ Moldura {
 
     sobre: [
         Folha {
-            id: perguntar; largura: 390; property var l: []; property var depois: null; onFora: aberta = false; Keys.onEscapePressed: { aberta = false; if (jan.tela) jan.tela.forceActiveFocus() } Keys.onReturnPressed: { aberta = false; depois() }
+            id: perguntar; largura: 390; property var l: []; property var depois: null; onFora: aberta = false; Keys.onEscapePressed: { aberta = false; if (jan.tela) jan.tela.forceActiveFocus() }
             function abrir(o, f) { l = o.map((t) => t.rodando); depois = f; aberta = true; forceActiveFocus() }
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: perguntar.l.length === 1 ? perguntar.l[0] + " ainda está rodando" : perguntar.l.length + " programas ainda estão rodando" }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: "Se fechar agora, " + (perguntar.l.length === 1 ? "ele para" : "eles param") + " no meio" }

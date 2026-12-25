@@ -229,7 +229,7 @@ Moldura {
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: irPag.aberta = false } Acao { implicitHeight: 30; texto: "Ir"; onClicado: irPag.ir() } }
         },
         Folha {
-            id: perguntar; largura: 410; onFora: aberta = false; Keys.onEscapePressed: aberta = false; Keys.onReturnPressed: { aberta = false; jan.salvar(jan.sair) }
+            id: perguntar; largura: 410; onFora: aberta = false; Keys.onEscapePressed: aberta = false;
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: "Salvar as mudanças em “" + jan.doc.nome + "”?" }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: jan.doc.assinado ? "Este PDF tem assinatura digital. Salvar aqui pode fazer ela deixar de valer; para não correr o risco, salve uma cópia" : "Se não salvar, as marcas e o que você escreveu se perdem" }
             Item { width: 1; height: 2 }

@@ -74,7 +74,7 @@ Item {
                         required property var modelData
                         required property int index
                         width: parent.width; height: 46
-                        Rectangle { anchors.fill: parent; color: Tema.passar; visible: maL.containsMouse && li.modelData.pasta }
+                        Realce { visible: maL.containsMouse && li.modelData.pasta }
                         Rectangle {
                             id: qd
                             x: 14; anchors.verticalCenter: parent.verticalCenter
