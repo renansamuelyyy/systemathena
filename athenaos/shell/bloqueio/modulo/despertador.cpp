@@ -99,6 +99,9 @@ void Despertador::conferir()
     }
     if (ficam.size() != adiados.size()) gd.writeEntry("Lista", QString::fromUtf8(QJsonDocument(ficam).toJson(QJsonDocument::Compact)), KConfig::Notify);
 
+    // compromissos do Calendário
+    if (const qint64 q = m_agenda.conferir(agoraMs); q > 0) seguinte = std::min(seguinte, q);
+
     m_conferido = agoraMs;
     if (mudou || (fim > 0 && fim <= agoraMs) || ficam.size() != adiados.size()) m_cfg->sync();
     m_timer.start(int(std::clamp<qint64>(seguinte - QDateTime::currentMSecsSinceEpoch(), 50, 30 * 1000)));

@@ -13,6 +13,8 @@ Item {
     property alias wrapMode: txt.wrapMode
     property alias horizontalAlignment: txt.horizontalAlignment
     property alias recursos: txt.font.features
+    property alias sublinhado: txt.font.underline
+    property real espaco: 0             // entre as letras, em px do desenho
     readonly property bool fracionado: Math.round(tamanho) !== tamanho
     readonly property real fator: fracionado ? .5 : 1
     property real leftPadding: 0
@@ -29,8 +31,8 @@ Item {
         width: t.width > 0 ? (t.width - t.leftPadding) / t.fator : undefined
         scale: t.fator
         transformOrigin: Item.TopLeft
-        renderType: t.fracionado ? Text.QtRendering : Text.NativeRendering
-        font { family: Tema.fonte; pixelSize: Math.round(t.tamanho / t.fator); weight: t.peso }
+        renderType: t.fracionado || t.peso === 500 ? Text.QtRendering : Text.NativeRendering       // o peso 500 sai grosso demais no desenho nativo
+        font { family: Tema.fonte; pixelSize: Math.round(t.tamanho / t.fator); weight: t.peso; letterSpacing: t.espaco / t.fator }
         color: t.cor
         lineHeightMode: t.alturaLinha > 0 ? Text.FixedHeight : Text.ProportionalHeight
         lineHeight: t.alturaLinha > 0 ? t.alturaLinha / t.fator : 1

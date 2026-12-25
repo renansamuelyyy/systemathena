@@ -15,7 +15,9 @@ Window {
     FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
     readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
 
-    visible: lista.count > 0
+    // só aparece depois de virar painel: um aviso que chega junto com o login (um compromisso atrasado) abria como janela solta no meio da tela
+    property bool pronta: false
+    visible: pronta && lista.count > 0
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
     transientParent: null
@@ -30,7 +32,7 @@ Window {
     width: mE + 348 + 12
     height: Math.max(1, coluna.height + 38 + 80)
 
-    Component.onCompleted: Plasmoid.prepararAvisos(avisos)
+    Component.onCompleted: { Plasmoid.prepararAvisos(avisos); pronta = true }
 
     // Não perturbe (o mesmo ajuste da Central): só avisos críticos aparecem
     NotificationManager.Settings { id: ajustes; live: true }
@@ -97,7 +99,7 @@ Window {
                 Component.onCompleted: if (calado && !trabalho) Qt.callLater(() => modelo.expire(modelo.index(cartao.index, 0)))
 
                 readonly property int tempo: trabalho ? (model.jobState === NotificationManager.Notifications.JobStateStopped ? (model.jobError ? 9000 : 5000) : 0) : model.urgency === NotificationManager.Notifications.CriticalUrgency ? 0
-                                             : (model.timeout > 0 ? Math.max(model.timeout, 4000) : 6000)
+                                             : (model.timeout === 0 ? 0 : model.timeout > 0 ? Math.max(model.timeout, 4000) : 6000)
                 Timer {
                     running: cartao.tempo > 0 && !area.containsMouse
                     interval: cartao.tempo

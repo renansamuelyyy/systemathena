@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Calendário
+GenericName=Calendário
+Comment=Compromissos, aniversários e feriados, com aviso na hora
+Exec=athena-calendario %u
+Icon=office-calendar
+Categories=Office;Calendar;
+Keywords=agenda;evento;compromisso;aniversário;feriado;lembrete;mês;semana;data;
+MimeType=text/calendar;application/ics;x-scheme-handler/webcal;
+StartupNotify=true
+StartupWMClass=athena-calendario
+Actions=novo;
+
+[Desktop Action novo]
+Name=Novo evento
+Exec=athena-calendario --novo

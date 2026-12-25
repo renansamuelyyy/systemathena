@@ -148,6 +148,7 @@ Window {
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
             Flickable {
+            id: rolaMenu
             anchors { fill: parent; margins: 6 }
             contentHeight: coluna.implicitHeight; clip: contentHeight > height; interactive: clip; boundsBehavior: Flickable.StopAtBounds
             Column {
@@ -210,6 +211,7 @@ Window {
                 caixaMenu.ancora = p.x
                 caixaMenu.y = y
                 camadaMenu.visible = true
+                rolaMenu.contentY = Math.max(0, Math.min(alt < jan.height - 16 ? 0 : opcoes.length * 30 + 12 - alt, atual * 30 - alt / 2 + 15))
             }
         }
     }

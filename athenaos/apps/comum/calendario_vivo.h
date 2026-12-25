@@ -19,7 +19,7 @@
 namespace CalendarioVivo
 {
 constexpr double CORPO = 824.0 / 1024.0;      // o corpo do ícone dentro do quadrado (molde.py)
-inline bool ehCalendario(const QString &icone) { return icone == QLatin1String("org.kde.merkuro.calendar") || icone == QLatin1String("office-calendar") || icone == QLatin1String("org.kde.kalendar"); }
+inline bool ehCalendario(const QString &icone) { return icone == QLatin1String("org.kde.merkuro.calendar") || icone == QLatin1String("office-calendar") || icone == QLatin1String("org.kde.kalendar") || icone == QLatin1String("athena-calendario"); }
 inline QString tres(const QString &s) { QString t = s.toUpper(); t.remove(QLatin1Char('.')); return t.left(3); }
 
 inline void linha(QPainter &p, const QString &t, int peso, double tam, double espaco, double x, double base, const QBrush &cor, bool centro = true)

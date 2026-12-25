@@ -13,6 +13,9 @@
 #include <KService>
 #include <KServiceAction>
 #include <KSharedConfig>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -154,7 +157,7 @@ public Q_SLOTS:
             const bool nota = tipo == QLatin1String("nota");
             const KService::Ptr s = KService::serviceByDesktopName(i.value(QStringLiteral("app")).toString());
             if (!QStandardPaths::findExecutable(nota ? QStringLiteral("athena-notas") : QStringLiteral("athena-calendario")).isEmpty())
-                QProcess::startDetached(nota ? QStringLiteral("athena-notas") : QStringLiteral("athena-calendario"), {QStringLiteral("--mostrar"), ch});
+                QProcess::startDetached(nota ? QStringLiteral("athena-notas") : QStringLiteral("athena-calendario"), nota ? QStringList{QStringLiteral("--mostrar"), ch} : QStringList{QStringLiteral("--mostrar"), ch.section(QLatin1Char('\x1f'), 0, 0), QStringLiteral("--quando"), ch.section(QLatin1Char('\x1f'), 1)});
             else if (nota) abrirArquivo(ch);
             else if (s) (new KIO::ApplicationLauncherJob(s))->start();
             return true;
@@ -309,28 +312,19 @@ private:
             m_notas.append({f.absoluteFilePath(), titulo, Contas::semAcento(titulo + QLatin1Char('\n') + r.texto.left(20000)), r.trecho});
         }
     }
-    struct Evento { QString id, titulo, compara; QDateTime quando; bool diaTodo; };
-    void lerAgenda()      // os compromissos do Calendário da Athena (arquivos .ics, um por compromisso ou um só com todos)
+    struct Evento { QString id, titulo, compara; QDateTime quando; bool diaTodo = false, passou = false; };
+    void lerAgenda()      // o índice que o Calendário da Athena deixa pronto: de cada compromisso, a próxima vez (ou a última, se já passou)
     {
         m_agenda.clear();
         if (!vale("notas")) return;
-        const QString p = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena/calendario");
-        for (const QFileInfo &f : QDir(p).entryInfoList({QStringLiteral("*.ics")}, QDir::Files)) {
-            QFile a(f.absoluteFilePath()); if (!a.open(QIODevice::ReadOnly) || f.size() > 8 * 1024 * 1024) continue;
-            QString t = QString::fromUtf8(a.readAll()); t.remove(QLatin1Char('\r')); t.replace(QStringLiteral("\n "), QString());
-            Evento e; bool dentro = false;
-            for (const QString &l : t.split(QLatin1Char('\n'))) {
-                if (l == QLatin1String("BEGIN:VEVENT")) { e = {}; dentro = true; }
-                else if (l == QLatin1String("END:VEVENT")) { dentro = false; if (!e.titulo.isEmpty() && e.quando.isValid()) { e.compara = Contas::semAcento(e.titulo); m_agenda.append(e); } }
-                else if (dentro && l.startsWith(QLatin1String("SUMMARY"))) e.titulo = l.section(QLatin1Char(':'), 1).replace(QLatin1String("\\,"), QLatin1String(",")).replace(QLatin1String("\\n"), QLatin1String(" "));
-                else if (dentro && l.startsWith(QLatin1String("UID:"))) e.id = l.mid(4);
-                else if (dentro && l.startsWith(QLatin1String("DTSTART"))) {
-                    const QString v = l.section(QLatin1Char(':'), 1);
-                    e.diaTodo = v.size() == 8;
-                    e.quando = e.diaTodo ? QDate::fromString(v, QStringLiteral("yyyyMMdd")).startOfDay() : QDateTime::fromString(v.left(15), QStringLiteral("yyyyMMddTHHmmss"));
-                    if (v.endsWith(QLatin1Char('Z'))) { e.quando.setTimeZone(QTimeZone::utc()); e.quando = e.quando.toLocalTime(); }
-                }
-            }
+        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/athena/agenda.json")); if (!f.open(QIODevice::ReadOnly)) return;
+        const qint64 agora = QDateTime::currentMSecsSinceEpoch(); QHash<QString, qsizetype> ja;
+        for (const auto &x : QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("eventos")).toArray()) {
+            const QJsonObject o = x.toObject(); const QString uid = o.value(QLatin1String("uid")).toString(); const qint64 ini = qint64(o.value(QLatin1String("ini")).toDouble()), fim = qint64(o.value(QLatin1String("fim")).toDouble());
+            Evento e; e.id = uid + QLatin1Char('\x1f') + QString::number(qint64(o.value(QLatin1String("rid")).toDouble())); e.titulo = o.value(QLatin1String("titulo")).toString(); e.quando = QDateTime::fromMSecsSinceEpoch(ini); e.diaTodo = o.value(QLatin1String("diaTodo")).toBool();
+            e.compara = Contas::semAcento(e.titulo + QLatin1Char(' ') + o.value(QLatin1String("onde")).toString()); e.passou = fim + (e.diaTodo ? 86400000 : 0) < agora;
+            if (const auto v = ja.constFind(uid); v != ja.cend()) { if (m_agenda[*v].passou && (!e.passou || e.quando > m_agenda[*v].quando)) m_agenda[*v] = e; continue; }
+            ja.insert(uid, m_agenda.size()); m_agenda.append(e);
         }
     }
 
