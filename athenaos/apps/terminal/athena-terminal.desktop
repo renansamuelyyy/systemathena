@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+GenericName=Terminal
+Comment=Converse com a Athena por comandos
+Exec=athena-terminal
+Icon=org.kde.konsole
+Categories=System;TerminalEmulator;
+Keywords=comando;console;shell;bash;linha de comando;prompt;
+StartupNotify=true
+StartupWMClass=athena-terminal
+X-TerminalArgExec=-e
+Actions=nova;
+
+[Desktop Action nova]
+Name=Nova janela
+Exec=athena-terminal --nova-janela
