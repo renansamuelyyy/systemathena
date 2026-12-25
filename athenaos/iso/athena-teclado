@@ -1,0 +1,20 @@
+#!/bin/sh
+# O teclado certo na tela de destrancar o disco. Essa tela aparece antes do sistema abrir e o Debian não leva para lá o desenho do
+# teclado: ela usava sempre o americano, e uma senha com ç, /, ?, ; ou acento, criada no teclado brasileiro, não destrancava.
+# Vão junto: o layout escolhido (/etc/default/keyboard), os desenhos do xkb e as regras dos acentos (´ + e = é).
+PREREQ="plymouth"
+prereqs() { echo "$PREREQ"; }
+case "$1" in prereqs) prereqs; exit 0 ;; esac
+. /usr/share/initramfs-tools/hook-functions
+[ -f /etc/default/keyboard ] || exit 0
+mkdir -p "$DESTDIR/etc/default" "$DESTDIR/usr/share/X11/xkb" "$DESTDIR/usr/share/X11/locale/en_US.UTF-8" "$DESTDIR/usr/share/X11/locale/pt_BR.UTF-8"
+cp /etc/default/keyboard "$DESTDIR/etc/default/keyboard"
+# o plymouth lê um ou outro, conforme a versão
+cp /etc/default/keyboard "$DESTDIR/etc/vconsole.conf"
+for d in rules keycodes types compat symbols; do cp -rL "/usr/share/X11/xkb/$d" "$DESTDIR/usr/share/X11/xkb/"; done
+for f in locale.alias locale.dir compose.dir; do [ -f "/usr/share/X11/locale/$f" ] && cp -L "/usr/share/X11/locale/$f" "$DESTDIR/usr/share/X11/locale/"; done
+for l in en_US.UTF-8 pt_BR.UTF-8; do [ -f "/usr/share/X11/locale/$l/Compose" ] && cp -L "/usr/share/X11/locale/$l/Compose" "$DESTDIR/usr/share/X11/locale/$l/"; done
+# sem idioma definido, a tela não junta os acentos
+S="$DESTDIR/scripts/init-premount/plymouth"
+[ -f "$S" ] && sed -i 's#^\([[:space:]]*\)/usr/sbin/plymouthd#\1LC_ALL=pt_BR.UTF-8 /usr/sbin/plymouthd#' "$S"
+exit 0
