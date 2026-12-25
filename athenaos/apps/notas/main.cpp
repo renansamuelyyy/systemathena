@@ -40,12 +40,11 @@ int main(int argc, char *argv[])
         const QStringList pedido = args.isSet(mostrar) ? QStringList{QStringLiteral("mostrar"), args.value(mostrar)} : args.isSet(nova) ? QStringList{QStringLiteral("nova")} : QStringList();
         if (!unica.primeira(pedido)) return 0;
     }
-    QQmlApplicationEngine engine;
-    Aparencia aparencia;
+    Aparencia aparencia; Janela janela; Notas notas; Voz voz;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
     prepararApp(app, engine, QStringLiteral("Athena.Notas"), &aparencia, QStringLiteral("athena-notas"), QStringLiteral("Notas"));
     qmlRegisterType<Documento>("Athena.Notas.Pecas", 1, 0, "Documento");
     qmlRegisterType<Folheto>("Athena.Notas.Pecas", 1, 0, "Folheto");
-    Janela janela; Notas notas; Voz voz;
     engine.addImageProvider(QStringLiteral("nota"), new FotosDaNota(&notas));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Notas"), &notas);

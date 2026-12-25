@@ -4,6 +4,7 @@
 // na hora. Nada fica rodando nem guardado: a lista de nomes dos arquivos é lida ao abrir e solta 2 minutos depois de fechar.
 #include "../../apps/comum/contas.h"
 #include "../../apps/comum/contas_feitas.h"
+#include "../../apps/comum/resumo_nota.h"
 #include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KIO/ApplicationLauncherJob>
@@ -290,22 +291,22 @@ private:
         m_notas.clear();
         if (!vale("notas")) return;
         const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-        for (const QString &p : {base + QStringLiteral("/athena/notas"), base + QStringLiteral("/KDE/marknote"), base + QStringLiteral("/marknote"), QDir::homePath() + QStringLiteral("/Notes")}) lerNotasDe(p, 0);
+        if (QFileInfo::exists(base + QStringLiteral("/athena/notas"))) { lerNotasDe(base + QStringLiteral("/athena/notas"), 0); return; }     // as antigas já foram trazidas para lá
+        for (const QString &p : {base + QStringLiteral("/KDE/marknote"), base + QStringLiteral("/marknote"), QDir::homePath() + QStringLiteral("/Notes")}) lerNotasDe(p, 0);
     }
     void lerNotasDe(const QString &p, int fundo)
     {
         if (fundo > 3 || m_notas.size() > 3000) return;
         for (const QFileInfo &f : QDir(p).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Time)) {
             if (f.isDir()) { lerNotasDe(f.absoluteFilePath(), fundo + 1); continue; }
+            if (f.suffix() == QLatin1String("trancada")) {      // só o nome dela aparece; o texto está cifrado
+                QFile a(f.absoluteFilePath()); if (!a.open(QIODevice::ReadOnly)) continue; const QString n = QJsonDocument::fromJson(a.readAll()).object().value(QLatin1String("titulo")).toString();
+                m_notas.append({f.absoluteFilePath(), n.isEmpty() ? QStringLiteral("Nota trancada") : n, Contas::semAcento(n), QStringLiteral("Nota trancada")}); continue;
+            }
             if (f.suffix() != QLatin1String("md") || f.size() > 512 * 1024) continue;
             QFile a(f.absoluteFilePath()); if (!a.open(QIODevice::ReadOnly)) continue;
-            QString t = QString::fromUtf8(a.readAll());
-            if (t.startsWith(QLatin1String("---\n"))) { const int fim = t.indexOf(QLatin1String("\n---"), 4); if (fim > 0) t = t.mid(fim + 4); }
-            t = t.trimmed();
-            QString titulo = f.completeBaseName();
-            static const QRegularExpression cab(QStringLiteral("^#+\\s+(.+)$"), QRegularExpression::MultilineOption);
-            if (const auto m = cab.match(t.left(300)); m.hasMatch() && m.capturedStart() == 0) { titulo = m.captured(1).trimmed(); t = t.mid(m.capturedEnd()).trimmed(); }
-            m_notas.append({f.absoluteFilePath(), titulo, Contas::semAcento(titulo + QLatin1Char('\n') + t.left(20000)), t.left(400)});
+            const ResumoNota r = resumirNota(QString::fromUtf8(a.readAll())); const QString titulo = r.titulo.isEmpty() ? f.completeBaseName() : r.titulo;
+            m_notas.append({f.absoluteFilePath(), titulo, Contas::semAcento(titulo + QLatin1Char('\n') + r.texto.left(20000)), r.trecho});
         }
     }
     struct Evento { QString id, titulo, compara; QDateTime quando; bool diaTodo; };

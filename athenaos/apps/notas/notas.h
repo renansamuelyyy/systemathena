@@ -10,6 +10,7 @@
 #include <QSet>
 #include <QTimer>
 #include <functional>
+#include "../comum/resumo_nota.h"
 #include <QVariantList>
 
 struct NotaInfo {

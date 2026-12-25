@@ -18,14 +18,12 @@ int main(int argc, char *argv[])
         return 0;
     }
     QGuiApplication app(argc, argv);
-    QQmlApplicationEngine engine;
-    Aparencia aparencia;
+    Aparencia aparencia; Janela janela; Calculo calculo;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
     prepararApp(app, engine, QStringLiteral("Athena.Calculadora"), &aparencia, QStringLiteral("athena-calculadora"), QStringLiteral("Calculadora"));
     QCommandLineParser args;
     args.addHelpOption();
     args.process(app);
-    Janela janela;
-    Calculo calculo;
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Calculo"), &calculo);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
