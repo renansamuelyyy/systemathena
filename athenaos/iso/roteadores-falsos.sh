@@ -22,5 +22,8 @@ internet) C=$(cat /tmp/ar.cabo); $E sysctl -qw net.ipv4.ip_forward=1; $E nft add
 sem-internet) $E sysctl -qw net.ipv4.ip_forward=0; $E nft delete table ip n; echo "roteador sem internet";;
 mais-redes) set -- $(cat /tmp/ar.placas); rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;
 desligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
+religar) # desligar o Wi-Fi do computador (rfkill) cala todos os rádios do núcleo, inclusive os dos roteadores: aqui eles voltam
+  set -- $(cat /tmp/ar.placas); for n in 1 2 3; do [ -f /run/ar$n.pid ] && kill $(cat /run/ar$n.pid); done; sleep 1; for i in $1 $2 $3; do $E ip addr flush dev $i; done
+  rot $1 1 "Casa da Luisa" senha-da-casa; rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;
 ligar-roteador) set -- $(cat /tmp/ar.placas); $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" senha-da-casa;;
 esac
