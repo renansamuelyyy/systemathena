@@ -12,6 +12,6 @@ for p, t in ((100, False), (76, False), (50, False), (21, False), (20, False), (
 carga(76); clique(item("central"), 15); espera(2.5); foto("03-central"); tecla("esc"); espera(.8)
 clique(item("bateria"), 15); espera(7); foto("04-clique-abre-energia"); ok(any("onfigura" in j for j in janelas()), "clicar na bateria abre a página Energia"); fechar_tudo()
 carga(9, s=6); foto("05-aviso-de-bateria-fraca"); espera(3); foto("05b-aviso"); carga(76, True, 5); foto("06-voltou-para-a-tomada")
-carga(64); sh("loginctl lock-session || busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock"); espera(6); acorda(); espera(1.5); foto("07-bloqueio-64"); carga(15); espera(2); acorda(); foto("08-bloqueio-15"); carga(40, True); espera(2); acorda(); foto("09-bloqueio-tomada")
+carga(64); tecla("meta_l-l"); espera(6); acorda(); espera(1.5); foto("07-bloqueio-64"); carga(15); espera(2); acorda(); foto("08-bloqueio-15"); carga(40, True); espera(2); acorda(); foto("09-bloqueio-tomada")
 tecla("ret"); espera(1); tecla("ret"); espera(4); foto("10-destrancou"); ok(sh("busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive")[1].endswith("false"), "destranca normalmente")
 diz(sh("journalctl --user -b --no-pager -o cat | grep -aE 'org.athena.*(rror|Unable|undefined)' | sort | uniq -c | head")[1])

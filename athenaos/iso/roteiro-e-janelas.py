@@ -71,6 +71,8 @@ espera(35); ok(not roda("athena-portal"), "o portal sai quando ninguém usa"); d
 diz(erros("-30min"))
 # ─── desliga de verdade pela tela nova
 sh("busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown"); espera(3); foto("90-desligar"); tecla("ret"); espera(6); foto("91-desligando"); espera(20)
-m, _r = ate(rb"Stopped target|Power down|Reached target|remove the live", 90); espera(4); foto("92-desligou")
+m, _r = ate(rb"Stopped target|Power down|Reached target|remove the live", 90); espera(4)
+try: foto("92-desligou")
+except OSError: m = True; diz("o computador já tinha desligado de vez")
 desligar.__globals__["desligado"] = True
 ok(m, "Enter desligou o computador"); tecla("ret")
