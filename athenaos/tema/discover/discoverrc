@@ -1,3 +1,0 @@
-[ResourcesModel]
-# a Loja mostra e instala os apps pelo Flathub (os do Debian continuam aparecendo na busca)
-currentApplicationBackend=flatpak-backend

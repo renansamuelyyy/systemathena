@@ -144,10 +144,10 @@ Column {
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
         Linha {
-            visible: Geral.existePrograma("plasma-discover")
+            visible: Geral.existePrograma("athena-loja")
             titulo: "Procurar atualizações…"
             ultima: true
-            clicavel: true; onClicado: Geral.abrirPrograma("plasma-discover", ["--mode", "update"])
+            clicavel: true; onClicado: Geral.abrirPrograma("athena-loja", ["--atualizacoes"])
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
     }

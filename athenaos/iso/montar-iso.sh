@@ -166,6 +166,12 @@ chroot "$R" flatpak list --system --runtime --columns=ref,size | sed 's/^/ATHENA
 chroot "$R" ostree config --repo=/var/lib/flatpak/repo set core.min-free-space-size 80MB 2>/dev/null || sed -i '/^\[core\]/a min-free-space-size=80MB' "$R/var/lib/flatpak/repo/config"
 grep -A8 '^\[core\]' "$R/var/lib/flatpak/repo/config"
 marca bases-da-loja
+# Loja: o catálogo final, agora com os apps do Debian (nomes, ícones de 64) e a lista do que é de fábrica
+chroot "$R" env LC_ALL=C.UTF-8 appstreamcli refresh-cache --force >/dev/null 2>&1 || echo "AVISO: appstreamcli refresh-cache falhou"
+ls -la "$R/var/lib/swcatalog/" "$R/var/lib/swcatalog/yaml" "$R/var/lib/swcatalog/icons" 2>&1 | head -20; du -shL "$R/var/lib/swcatalog/icons" 2>/dev/null
+"$AQUI/loja/catalogo.sh" "$R"
+find "$R/var/lib/swcatalog/icons" -type d -name 48x48 -prune -exec rm -r {} + 2>/dev/null || true
+marca catalogo-da-loja
 chroot "$R" apt-get clean
 rm -rf "$R"/var/lib/apt/lists/*
 for d in dev sys proc; do umount -l "$R/$d"; done

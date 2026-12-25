@@ -99,7 +99,9 @@ cmake --build "$SAIDA/gravartela-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/gravartela-build"
 # Notas, Calendário, Música, Editor, Leitor de PDF, Monitor, Terminal e Calculadora
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkf6calendarcore-dev libmpv-dev libtag-dev libkf6syntaxhighlighting-dev libkf6sonnet-dev libpoppler-qt6-dev libvterm-dev file >/dev/null
-for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos calculadora notas calendario musica editor leitor monitor terminal; do
+# Loja
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libflatpak-dev libpackagekitqt6-dev libyaml-dev zlib1g-dev >/dev/null
+for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos calculadora notas calendario musica editor leitor monitor terminal loja; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"
@@ -120,11 +122,6 @@ cmake -S "$AQUI/tema/estilo" -B "$SAIDA/estilo-build" -DCMAKE_INSTALL_PREFIX=/us
 cmake --build "$SAIDA/estilo-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/estilo-build"
 find "$TEMA_RAIZ" -name "libathena.so" -path "*styles*" | grep -q . || { echo "estilo Athena não instalado"; exit 1; }
-
-# Loja (Discover): os apps vêm do Flathub por padrão (com o PackageKit como fonte principal, a página Início
-# não acha nenhum app na primeira abertura e mostra "Não foi possível carregar"; com o Flathub abre completa)
-install -D -m 644 "$AQUI/tema/discover/discoverrc" "$TEMA_RAIZ/etc/xdg/discoverrc"
-marca discover
 
 # Terminal: o prompt do desenho
 install -D -m 644 "$AQUI/tema/terminal/prompt.sh" "$TEMA_RAIZ/etc/athena/prompt.sh"

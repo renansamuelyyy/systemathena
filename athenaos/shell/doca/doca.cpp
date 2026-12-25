@@ -353,7 +353,7 @@ public:
     {
         static const char *ordem[] = {"athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "athena-musica", "athena-fotos",
                                       "org.kde.haruna", "athena-calendario", "athena-notas", "athena-calculadora", "athena-terminal",
-                                      "org.kde.discover", "athena-monitor", "athena-configuracoes", "discord", "torbrowser",
+                                      "athena-loja", "athena-monitor", "athena-configuracoes", "discord", "torbrowser",
                                       "athena-downloads", "athena-lixeira"};
         QStringList r;
         for (const char *id : ordem) {
@@ -366,7 +366,7 @@ public:
     Q_INVOKABLE QStringList atualizar(const QStringList &l) const
     {
         static const QHash<QString, QString> novos{{QStringLiteral("org.kde.elisa"), QStringLiteral("athena-musica")}, {QStringLiteral("org.kde.merkuro.calendar"), QStringLiteral("athena-calendario")}, {QStringLiteral("org.kde.knotes"), QStringLiteral("athena-notas")}, {QStringLiteral("org.kde.marknote"), QStringLiteral("athena-notas")},
-            {QStringLiteral("org.kde.kcalc"), QStringLiteral("athena-calculadora")}, {QStringLiteral("org.kde.konsole"), QStringLiteral("athena-terminal")}, {QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-monitor")}, {QStringLiteral("org.kde.kwrite"), QStringLiteral("athena-editor")}, {QStringLiteral("org.kde.okular"), QStringLiteral("athena-leitor")}};
+            {QStringLiteral("org.kde.kcalc"), QStringLiteral("athena-calculadora")}, {QStringLiteral("org.kde.konsole"), QStringLiteral("athena-terminal")}, {QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-monitor")}, {QStringLiteral("org.kde.kwrite"), QStringLiteral("athena-editor")}, {QStringLiteral("org.kde.okular"), QStringLiteral("athena-leitor")}, {QStringLiteral("org.kde.discover"), QStringLiteral("athena-loja")}};
         QStringList r;
         for (const QString &x : l) {
             QString id = x; id.remove(QStringLiteral("applications:")); if (id.endsWith(QLatin1String(".desktop"))) id.chop(8);

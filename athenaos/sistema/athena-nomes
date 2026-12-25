@@ -1,5 +1,5 @@
 #!/bin/sh
-# Nomes da Athena para os apps (como no desenho): "Loja" em vez de "Discover", "Vídeos" em vez de "Haruna"...
+# Nomes da Athena para os apps (como no desenho): "Vídeos" em vez de "Haruna", "Navegador" em vez de "Falkon"...
 # Usa a regra normal do XDG: um .desktop em /usr/local/share/applications vale mais que o de /usr/share/applications.
 # Roda de novo depois de cada instalação/atualização do apt (gancho em /etc/apt/apt.conf.d/), para nunca ficar desatualizado.
 set -u
@@ -20,7 +20,6 @@ while IFS='|' read -r id nome; do
   fi
 done <<'LISTA'
 systemsettings|Configurações avançadas
-org.kde.discover|Loja
 org.kde.haruna|Vídeos
 org.kde.falkon|Navegador
 firefox-esr|Firefox
@@ -28,8 +27,7 @@ libreoffice-writer|Documentos
 libreoffice-calc|Planilhas
 libreoffice-impress|Apresentações
 LISTA
-# a Loja abre pelo athena-loja (na Athena ao vivo, avisa quanto cabe e oferece guardar no pendrive)
-[ -x /usr/bin/athena-loja ] && [ -f "$DEST/org.kde.discover.desktop" ] && sed -i 's/^Exec=plasma-discover/Exec=athena-loja/' "$DEST/org.kde.discover.desktop"
+rm -f "$DEST/org.kde.discover.desktop"
 # peças internas que não são apps para o dia a dia: continuam instaladas, mas fora do menu de apps
 # (o print é pela tecla, partições pelo Unidades, as Configurações da Athena cobrem as do KDE)
 for id in systemsettings kdesystemsettings org.kde.kdeconnect.app org.kde.kdeconnect.nonplasma org.kde.kdeconnect-settings \

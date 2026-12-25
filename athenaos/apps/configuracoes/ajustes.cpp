@@ -51,7 +51,7 @@ const QStringList APPS_DA_DOCA = {
     QStringLiteral("athena-arquivos"), QStringLiteral("org.kde.falkon"), QStringLiteral("athena-musica"),
     QStringLiteral("athena-fotos"), QStringLiteral("org.kde.haruna"), QStringLiteral("athena-calendario"),
     QStringLiteral("athena-notas"), QStringLiteral("athena-calculadora"), QStringLiteral("athena-terminal"),
-    QStringLiteral("org.kde.discover"), QStringLiteral("athena-monitor"), QStringLiteral("athena-configuracoes")};
+    QStringLiteral("athena-loja"), QStringLiteral("athena-monitor"), QStringLiteral("athena-configuracoes")};
 
 KSharedConfig::Ptr athenarc() { return KSharedConfig::openConfig(QStringLiteral("athenarc")); }
 KSharedConfig::Ptr kwinrc() { return KSharedConfig::openConfig(QStringLiteral("kwinrc")); }

@@ -45,6 +45,6 @@ public:
     // a pessoa já escolheu um app para este tipo?
     Q_INVOKABLE bool jaEscolhido(const QString &mime) const { return KConfig(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/mimeapps.list"), KConfig::SimpleConfig).group(QStringLiteral("Default Applications")).hasKey(mime); }
     Q_INVOKABLE void usarSempre(const QString &mime, const QString &id) const { if (const KService::Ptr s = Nomes::servico(id)) KApplicationTrader::setPreferredService(mime, s); }
-    Q_INVOKABLE void acharNaLoja(const QString &mime) const { QProcess::startDetached(QStringLiteral("plasma-discover"), mime.isEmpty() ? QStringList() : QStringList{QStringLiteral("--mime"), mime}); }
+    Q_INVOKABLE void acharNaLoja(const QString &mime) const { QProcess::startDetached(QStringLiteral("athena-loja"), mime.isEmpty() ? QStringList() : QStringList{QStringLiteral("--mime"), mime}); }
     Q_INVOKABLE QVariantMap app(const QString &id) const { return Nomes::mapa(Nomes::servico(id)); }
 };

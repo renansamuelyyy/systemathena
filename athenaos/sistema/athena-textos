@@ -8,7 +8,7 @@ ORIG, DEST = RAIZ + "/usr/share/locale/pt_BR/LC_MESSAGES", RAIZ + "/usr/local/sh
 # nome antigo → (nome novo, é feminino?)
 NOMES = {"Merkuro Calendar": ("Calendário", 0), "Merkuro": ("Calendário", 0), "KWrite": ("Editor de texto", 0), "Konsole": ("Terminal", 0),
          "KCalc": ("Calculadora", 1), "Elisa": ("Música", 0), "Haruna": ("Vídeos", 0), "Marknote": ("Notas", 0), "Okular": ("Leitor de PDF", 0),
-         "Falkon": ("Navegador", 0), "Discover": ("Loja", 1), "Spectacle": ("Captura de tela", 1), "Dolphin": ("Arquivos", 0),
+         "Falkon": ("Navegador", 0), "Spectacle": ("Captura de tela", 1), "Dolphin": ("Arquivos", 0),
          "KDE Plasma": ("Athena OS", 0), "KDE Connect": ("Celular", 0), "Plasma": ("Athena", 1), "KDE": ("Athena", 1)}
 PREP = {"o": "a", "ao": "à", "do": "da", "no": "na", "pelo": "pela", "um": "uma", "este": "esta", "deste": "desta", "neste": "nesta", "seu": "sua", "novo": "nova"}
 PREP.update({k.capitalize(): v.capitalize() for k, v in PREP.items()})

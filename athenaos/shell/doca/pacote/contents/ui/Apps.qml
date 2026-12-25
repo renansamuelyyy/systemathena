@@ -31,7 +31,7 @@ Window {
         Component.onCompleted: menuApps.recarregar()
     }
     readonly property var ordemAthena: ["athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "athena-musica", "athena-fotos",
-        "org.kde.haruna", "athena-calendario", "athena-notas", "athena-calculadora", "athena-terminal", "org.kde.discover",
+        "org.kde.haruna", "athena-calendario", "athena-notas", "athena-calculadora", "athena-terminal", "athena-loja",
         "athena-monitor", "athena-editor", "athena-leitor", "athena-configuracoes", "discord", "torbrowser"]
     property var lista: []
     function semAcento(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }

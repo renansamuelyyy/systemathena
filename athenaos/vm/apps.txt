@@ -1,4 +1,3 @@
 # apps da doca que ainda vêm do Debian (os outros são da Athena, em apps/)
 falkon
 haruna
-plasma-discover

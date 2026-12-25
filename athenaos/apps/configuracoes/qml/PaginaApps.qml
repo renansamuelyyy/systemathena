@@ -66,9 +66,9 @@ Column {
 
     Item { width: 1; height: 14 }
     Botao {
-        visible: Geral.existePrograma("plasma-discover")
+        visible: Geral.existePrograma("athena-loja")
         texto: "Instalar e remover apps…"
-        onClicado: Geral.abrirPrograma("plasma-discover", [])
+        onClicado: Geral.abrirPrograma("athena-loja", [])
     }
     Item { width: 1; height: 22 }
 }

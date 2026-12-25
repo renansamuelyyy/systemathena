@@ -25,7 +25,7 @@ MAPA = {
     "leitor": ["org.kde.okular", "okular", "athena-leitor"],
     "calculadora": ["accessories-calculator", "org.kde.kcalc", "kcalc", "athena-calculadora"],
     "terminal": ["utilities-terminal", "org.kde.konsole", "konsole", "terminal", "athena-terminal"],
-    "loja": ["plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
+    "loja": ["athena-loja", "plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
     "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard", "athena-monitor"],
     "configuracoes": ["athena-configuracoes", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "downloads": ["athena-downloads"],
@@ -34,7 +34,7 @@ MAPA = {
     "lixeira-cheia": ["user-trash-full", "trashcan_full"],
 }
 LIXEIRAS = {"lixeira", "lixeira-cheia"}   # vêm de icones-fonte/classicos, em qualquer estilo
-TERCEIROS = {"firefox": ["firefox", "firefox-esr"], "discord": ["discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
+TERCEIROS = {"firefox": ["firefox", "firefox-esr", "org.mozilla.firefox"], "discord": ["discord", "com.discordapp.Discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
 LUGARES = {"lixeira", "lixeira-cheia"}
 
 # pastas e arquivos (desenho do app Arquivos): os mesmos no Vidro e no Plano

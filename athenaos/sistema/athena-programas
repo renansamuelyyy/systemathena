@@ -242,7 +242,7 @@ remover(){
   local d; d=$(readlink -f "$1") || true; [ -f "$d" ] || { echo "ERRO Não achei esse app."; exit 1; }
   local id nome r=1 reg; id=$(basename "$1" .desktop); reg=$(mktemp)
   nome=$(sed -n '/^\[Desktop Entry\]/,/^\[Desktop Action/{s/^Name\[pt_BR\]=//p}' "$d" | head -1); [ -n "$nome" ] || nome=$(sed -n 's/^Name=//p' "$d" | head -1)
-  avisa(){ notify-send -a "Apps" -i "${3:-org.kde.discover}" "$1" "$2" >/dev/null 2>&1 || true; }
+  avisa(){ [ -n "${ATHENA_QUIETO:-}" ] || notify-send -a "Apps" -i "${3:-athena-loja}" "$1" "$2" >/dev/null 2>&1 || true; }
   case "$1$d" in
     *athena-programa-*) desinstalar "$id" >"$reg" 2>&1; r=$? ;;
     */flatpak/*)

@@ -21,7 +21,7 @@ Column {
     Cartao {
         Repeater {
             model: [
-                { id: "apps", nome: "Apps", sub: "Abrir qualquer app pelo nome", icone: "org.kde.discover" },
+                { id: "apps", nome: "Apps", sub: "Abrir qualquer app pelo nome", icone: "athena-loja" },
                 { id: "arquivos", nome: "Arquivos e pastas", sub: "O que está na sua pasta pessoal. Cofres e pendrives ficam de fora", icone: "folder" },
                 { id: "notas", nome: "Notas e compromissos", sub: "O que você escreveu no Notas e marcou no Calendário", icone: "org.kde.marknote" },
                 { id: "contas", nome: "Contas, conversões e datas", sub: "25% de 480, 12 dólares em reais, que dia cai 13 de março", icone: "org.kde.kcalc" },

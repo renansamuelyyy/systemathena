@@ -748,7 +748,7 @@ void Sistema::adicionarAosApps(const QUrl &url)
 
 void Sistema::abrirNaLoja(const QString &appId)
 {
-    QProcess::startDetached(QStringLiteral("plasma-discover"), {QStringLiteral("appstream://") + appId});
+    QProcess::startDetached(QStringLiteral("athena-loja"), {QStringLiteral("appstream://") + appId});
 }
 
 void Sistema::cancelar(int id)

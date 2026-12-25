@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Loja
+Name[pt_BR]=Loja
+GenericName=Instalar apps e jogos
+Comment=Instalar, atualizar e tirar apps
+Exec=athena-loja %U
+Icon=athena-loja
+Terminal=false
+Categories=System;PackageManager;
+Keywords=instalar;baixar;app;jogo;atualizar;loja;store;flathub;
+MimeType=x-scheme-handler/appstream;x-scheme-handler/flatpak+https;application/vnd.flatpak.ref;
+StartupWMClass=athena-loja
+Actions=atualizacoes;instalados;
+
+[Desktop Action atualizacoes]
+Name=Atualizações
+Exec=athena-loja --atualizacoes
+
+[Desktop Action instalados]
+Name=Instalados
+Exec=athena-loja --instalados

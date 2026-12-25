@@ -94,7 +94,6 @@ if [ -d "$R/usr/lib/libreoffice/share/registry" ]; then cat > "$R/usr/lib/libreo
 </oor:data>
 X
 fi
-install -D -m 755 "$S/athena-loja" "$R/usr/bin/athena-loja"
 install -D -m 755 "$S/athena-instalar-deb" "$R/usr/libexec/athena/athena-instalar-deb"
 install -D -m 644 "$S/org.athena.programas.policy" "$R/usr/share/polkit-1/actions/org.athena.programas.policy"
 install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/athena-abrir-especial.desktop"
@@ -106,7 +105,7 @@ install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-jav
   for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet; do echo "$m=libreoffice-calc.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
-  echo "x-scheme-handler/appstream=org.kde.discover.urlhandler.desktop"
+  for m in x-scheme-handler/appstream x-scheme-handler/flatpak+https application/vnd.flatpak.ref; do echo "$m=athena-loja.desktop"; done
   echo "application/x-java-archive=athena-java.desktop"; echo "application/java-archive=athena-java.desktop"; } >> "$R/etc/xdg/mimeapps.list"
 # lembranças do widget (Fotos): escolhidas uma vez por dia, com o computador folgado; nada fica rodando
 install -D -m 644 "$S/athena-lembrancas.service" "$R/usr/lib/systemd/user/athena-lembrancas.service"
@@ -147,11 +146,6 @@ chroot "$R" /usr/libexec/athena/athena-nomes
 install -D -m 755 "$S/athena-textos" "$R/usr/libexec/athena/athena-textos"
 echo 'DPkg::Post-Invoke { "[ -x /usr/libexec/athena/athena-textos ] && /usr/libexec/athena/athena-textos >/dev/null 2>&1 || true"; };' > "$R/etc/apt/apt.conf.d/91athena-textos"
 chroot "$R" /usr/libexec/athena/athena-textos
-# a Loja sem as seções "Extensões do Plasma" e "Extensões de aplicativos" (temas e peças do KDE): sai o buscador delas
-for b in "$R"/usr/lib/*/qt6/plugins/discover/kns-backend.so; do
-  [ -f "$b" ] || continue; mkdir -p "$R/usr/share/athena/inicio-desligado"
-  chroot "$R" dpkg-divert --quiet --local --rename --divert /usr/share/athena/inicio-desligado/kns-backend.so --add "${b#"$R"}"
-done
 mkdir -p "$H/.config/autostart" "$H/.config/environment.d"
 cp "$S/athena-medir.desktop" "$H/.config/autostart/"
 # o KWin escreve no registro quando uma janela aparece (só para medir)
@@ -319,22 +313,10 @@ else
 fi
 # a Loja: os dados do Flathub (nomes, ícones, páginas dos apps) já vêm baixados, para a página de um app abrir na primeira vez
 chroot "$R" flatpak update --appstream -y >/dev/null 2>&1 && echo "Flathub: dados da Loja baixados" || echo "AVISO: dados do Flathub não baixados"
-# Loja: índice dos apps do Debian (AppStream) já montado; sem ele o Discover monta o índice na primeira abertura
-# e nessa vez não acha nenhum app para a página Início
-chroot "$R" env LANG=pt_BR.UTF-8 LC_ALL=pt_BR.UTF-8 LANGUAGE=pt_BR:pt appstreamcli refresh-cache --force >/dev/null 2>&1 && ls "$R/var/cache/swcatalog/cache" | tr "\n" " " && echo "Loja: índice AppStream pronto ($(du -sh "$R/var/cache/swcatalog" 2>/dev/null | cut -f1))" || echo "AVISO: appstreamcli refresh-cache falhou"
-# Loja: notas (ODRS) e destaques já no sistema, para a página Início abrir completa já na primeira vez
-# (sem isso o Discover baixa os dois enquanto monta a página e mostra "Não foi possível carregar")
-baixar(){ python3 -c 'import sys,urllib.request; open(sys.argv[2],"wb").write(urllib.request.urlopen(sys.argv[1],timeout=90).read())' "$1" "$2"; }
-D=$(mktemp -d)
-if baixar https://odrs.gnome.org/1.0/reviews/api/ratings "$D/ratings" && baixar https://autoconfig.kde.org/discover/featured-5.9.json "$D/featured-5.9.json"; then
-  for c in "$R/etc/skel/.cache/discover" "$H/.cache/discover"; do
-    install -D -m 644 "$D/ratings" "$c/ratings/ratings"; install -m 644 "$D/featured-5.9.json" "$c/featured-5.9.json"
-  done
-  echo "Loja: notas e destaques guardados ($(stat -c %s "$D/ratings") bytes)"
-else
-  echo "AVISO: não baixou as notas/destaques da Loja"
-fi
-rm -rf "$D"
+# Loja: os mais baixados e as notas já no sistema, e o catálogo pronto para abrir na hora, mesmo sem internet
+# (o montar-iso faz o catálogo de novo no fim, com os apps do Debian; os dois se renovam sozinhos depois, com a Loja aberta)
+python3 "$S/../loja/baixar-listas.py" "$R/usr/share/athena/loja" || echo "AVISO: listas da Loja não baixadas"
+"$S/../loja/catalogo.sh" "$R"
 # Cofre forte: o chip de segurança (TPM) é do grupo tss; a impressão do código de recuperação não fica guardada no spool
 chroot "$R" usermod -aG tss athena 2>/dev/null || true
 if [ -f "$R/etc/cups/cupsd.conf" ]; then

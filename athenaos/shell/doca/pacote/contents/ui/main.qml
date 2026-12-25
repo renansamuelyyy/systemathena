@@ -28,7 +28,7 @@ PlasmoidItem {
         "org.kde.dolphin": "arquivos", "athena-arquivos": "arquivos", "athena-terminal": "terminal", "systemsettings": "configuracoes", "athena-configuracoes": "configuracoes",
         "athena-downloads": "downloads", "athena-musica": "musica", "athena-fotos": "fotos",
         "org.kde.haruna": "videos", "athena-calendario": "calendario", "athena-notas": "notas", "athena-calculadora": "calculadora",
-        "org.kde.discover": "loja", "athena-monitor": "monitor", "org.kde.falkon": "navegador"
+        "athena-loja": "loja", "athena-monitor": "monitor", "org.kde.falkon": "navegador"
     })
     readonly property var escuros: ["fotos", "navegador", "calendario", "notas", "configuracoes"]
     property bool animacoes: true
