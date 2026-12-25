@@ -19,7 +19,7 @@ for cmd, n in (("athena-terminal", "terminal"), ("athena-editor", "editor"), ("a
     if n in ("editor", "calculadora", "pdf"):   # o último menu da barra é o Ajuda
         x = {"editor": 612, "calculadora": 498, "pdf": 660}[n]; clique(x, 15); espera(1.5); foto("21-" + n + "-ajuda"); tecla("esc"); espera(.5)
     fechar_tudo(); espera(1)
-ok("athena-editor" in sh("xdg-mime query default text/plain")[1], "texto abre no Editor da Athena")
+sh("echo oi > ~/Documentos/recado.txt"); sessao("xdg-open ~/Documentos/recado.txt"); espera(6); foto("22-texto"); ok(any("athena-editor" in j for j in janelas()), "texto abre no Editor da Athena"); fechar_tudo()
 r = sh("grep -rl 'Konsole\\|KWrite\\|KCalc\\|Okular' /usr/local/share/locale/pt_BR/LC_MESSAGES | head; echo | sudo -S -p '' /usr/libexec/athena/athena-textos 2>&1 | tail -1; ls /usr/lib/*/qt6/plugins/discover/")[1]; diz(r); ok("kns-backend" not in r, "Loja sem as extensões do Plasma")
 sessao("athena-loja"); espera(25); foto("30-loja"); fechar_tudo(); sh("pkill athena-loja")
 # a Central abre as Configurações da Athena

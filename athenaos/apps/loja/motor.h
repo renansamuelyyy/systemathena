@@ -68,7 +68,8 @@ Q_SIGNALS:
     void andou(); void mudou(); void atualizacoesMudaram(); void discoMudou(); void catalogoAndou();
     void olhou(const QString &id, const QVariantMap &o); void dadosDe(const QString &id, double bytes); void terminou(const QString &id, const QString &nome, const QString &tipo, bool deuCerto, const QString &erro); void vazia(); void aviso(const QString &t);
 private:
-    void rever(); void medirDisco(); void proximo(); void rodarFlatpak(std::shared_ptr<Trabalho> t); void rodarDebian(std::shared_ptr<Trabalho> t); void rodarPrograma(std::shared_ptr<Trabalho> t); void fim(std::shared_ptr<Trabalho> t, const QString &erro); void juntarAtualizacoes(); void entrar(std::shared_ptr<Trabalho> t); void ligarPacotes(); void baixarListas();
+    void rever(); void medirDisco(); void proximo(); void acordado(bool sim); void rodarFlatpak(std::shared_ptr<Trabalho> t); void rodarDebian(std::shared_ptr<Trabalho> t); void rodarPrograma(std::shared_ptr<Trabalho> t); void fim(std::shared_ptr<Trabalho> t, const QString &erro); void juntarAtualizacoes(); void entrar(std::shared_ptr<Trabalho> t); void ligarPacotes(); void baixarListas();
+    uint m_acordado = 0; bool m_acordar = false, m_pedindo = false;
     std::shared_ptr<Trabalho> achar(const QString &id) const;
     Catalogo *m_cat; QList<std::shared_ptr<Trabalho>> m_fila; QHash<QString, Instalado> m_inst; QHash<QString, QString> m_erros; QHash<QString, QVariantMap> m_olhados; QSet<QString> m_deFabrica;
     QThreadPool m_um, m_vista; QFileSystemWatcher m_vigia; QTimer m_espera, m_disco; QVariantList m_atualizacoes, m_attFlatpak, m_attSistema; QStringList m_pacotesNovos; QString m_erroProcura, m_onde; QDateTime m_procurouEm; Pacotes *m_pk = nullptr; QThread m_linhaPk; std::shared_ptr<Trabalho> m_doPk;

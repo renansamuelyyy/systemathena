@@ -25,3 +25,5 @@ ca-certificates
 systemd-zram-generator
 # teclas: pactl (nome da saída de som no aviso) e wl-copy (copiar o print)
 pulseaudio-utils wl-clipboard pkexec
+# cofre dos logins dos apps: a criptografia que o Spotify, o VS Code e o Bitwarden pedem (sem ela eles não conseguiam guardar)
+libqca-qt6-plugins

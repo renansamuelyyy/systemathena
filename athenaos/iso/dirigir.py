@@ -116,6 +116,11 @@ def q(t):
 def copiar_texto(t):  # põe um texto na área de transferência
     sh(f"busctl --user call org.athena.Doca /org/athena/Copiados org.athena.Copiados ColocarTexto s {q(t)}"); espera(.6)
 def colar(t): copiar_texto(t); tecla("ctrl-v"); espera(.5)
+KW = "busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet"
+def cofre(grava=None):  # guarda (ou lê) um login no cofre que o Chrome, o Brave e o Spotify usam; devolve o que está lá
+    if grava: sh(f"H=$({KW} open sxs kdewallet 0 teste | cut -d' ' -f2); {KW} createFolder iss $H Teste teste; {KW} writePassword issss $H Teste login {grava} teste; {KW} sync is $H teste")
+    return sh(f"H=$({KW} open sxs kdewallet 0 teste | cut -d' ' -f2); {KW} readPassword isss $H Teste login teste")[1]
+def acorda(): mover(900, 60); mover(960, 62); espera(.4)
 def janelas():  # título | classe | x,y,larg,alt | minimizada | maximizada de cada janela aberta
     m = f"J{int(time.time()*1000)}"
     js = "workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='plasmashell'&&j.caption==''))console.warn('%s|'+j.caption+'|'+j.resourceClass+'|'+Math.round(j.x)+','+Math.round(j.y)+','+Math.round(j.width)+','+Math.round(j.height)+'|'+j.minimized+'|'+j.active)})" % m

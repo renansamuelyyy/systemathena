@@ -1,0 +1,9 @@
+#!/bin/sh
+# Cofre onde os apps (Chrome, Brave, Spotify, VS Code...) guardam os logins. O serviço do KDE, na primeira vez, abria um
+# assistente perguntando "Blowfish ou GPG?" e uma senha nova. Aqui a conta já nasce com o cofre pronto, só dela (0600), sem
+# perguntas. Quem já tem um cofre fica com o seu, do jeito que está.
+d=${XDG_DATA_HOME:-$HOME/.local/share}/kwalletd
+if ! ls "$d"/*.kwl >/dev/null 2>&1; then
+  umask 077; mkdir -p "$d" && cp /usr/share/athena/carteira/kdewallet.salt "$d/kdewallet.salt" && cp /usr/share/athena/carteira/kdewallet.kwl "$d/kdewallet.kwl"
+fi
+exec /usr/bin/kwalletd6 "$@"

@@ -6,3 +6,4 @@ flatpak --version; flatpak remote-add --system --if-not-exists flathub https://d
 ls -la /var/lib/flatpak/appstream/flathub/ /var/lib/flatpak/appstream/flathub/*/; ls -laL /var/lib/flatpak/appstream/flathub/x86_64/active/ | head; ls /var/lib/flatpak/appstream/flathub/x86_64/active/icons/*/ | head -4
 apt-get update -q | grep -i icon; appstreamcli refresh-cache --force; ls /var/lib/swcatalog /var/lib/swcatalog/yaml; for i in /var/lib/swcatalog/icons/*/*; do echo "$i $(ls "$i" | wc -l)"; ls "$i" | head -2; done
 cd /w/athenaos/apps/loja/indice; g++ -std=c++20 -O1 -fPIC main.cpp -o /tmp/ind $(pkg-config --cflags --libs Qt6Core Qt6Sql yaml-0.1 zlib) && LC_ALL=C.UTF-8 /tmp/ind --textos /w/athenaos/loja/textos.txt --saida /tmp/c.db
+bash /w/athenaos/sistema/carteira/conferir.sh

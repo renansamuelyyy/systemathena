@@ -1,6 +1,8 @@
 #include "motor.h"
 #include "catalogo.h"
 #include "pacotes.h"
+#include <QDBusPendingReply>
+#include <QDBusPendingCallWatcher>
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -23,6 +25,7 @@
 #include <flatpak.h>
 #define signals Q_SIGNALS
 #include <sys/statvfs.h>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 static const QString CASA_FP = u"/var/lib/flatpak"_s;
@@ -120,7 +123,15 @@ void Motor::cancelar(const QString &id)
     const auto t = achar(id); if (!t || t->cancelado) return; t->cancelado = true; if (t != m_fila.first()) { m_fila.removeOne(t); if (t->parar) g_object_unref(t->parar); t->parar = nullptr; ++m_mudancas; Q_EMIT mudou(); return; }
     g_cancellable_cancel(t->parar); if (t == m_doPk && m_pk) { Pacotes *p = m_pk; QMetaObject::invokeMethod(p, [p] { p->parar(); }); } ++m_pulso; Q_EMIT andou();
 }
-void Motor::proximo() { if (m_fila.isEmpty()) { Q_EMIT vazia(); return; } const auto t = m_fila.first(); t->estado = t->tipo == "tirar"_L1 ? u"tirando"_s : u"preparando"_s; ++m_pulso; Q_EMIT andou(); if (t->debian && t->tipo == "tirar"_L1) rodarPrograma(t); else if (t->debian || t->tipo == "sistema"_L1) rodarDebian(t); else rodarFlatpak(t); }
+void Motor::acordado(bool sim)      // enquanto instala, o computador não dorme sozinho (a tela apaga, e fechar a tampa continua valendo)
+{
+    static const auto chama = [](const QString &m) { return QDBusMessage::createMethodCall(u"org.freedesktop.PowerManagement"_s, u"/org/freedesktop/PowerManagement/Inhibit"_s, u"org.freedesktop.PowerManagement.Inhibit"_s, m); };
+    const auto solta = [](uint c) { auto m = chama(u"UnInhibit"_s); m << c; QDBusConnection::sessionBus().call(m, QDBus::NoBlock); };
+    m_acordar = sim; if (!sim) { if (m_acordado) solta(std::exchange(m_acordado, 0)); return; } if (m_acordado || m_pedindo) return; m_pedindo = true;
+    auto m = chama(u"Inhibit"_s); m << u"Loja"_s << u"Instalando apps"_s; auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m, 5000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, solta] { w->deleteLater(); m_pedindo = false; const QDBusPendingReply<uint> r = *w; if (r.isError()) return; if (m_acordar) m_acordado = r.value(); else solta(r.value()); });
+}
+void Motor::proximo() { acordado(!m_fila.isEmpty()); if (m_fila.isEmpty()) { Q_EMIT vazia(); return; } const auto t = m_fila.first(); t->estado = t->tipo == "tirar"_L1 ? u"tirando"_s : u"preparando"_s; ++m_pulso; Q_EMIT andou(); if (t->debian && t->tipo == "tirar"_L1) rodarPrograma(t); else if (t->debian || t->tipo == "sistema"_L1) rodarDebian(t); else rodarFlatpak(t); }
 void Motor::fim(std::shared_ptr<Trabalho> t, const QString &erro)
 {
     if (m_saindo) return; m_fila.removeOne(t); if (t->parar) { g_object_unref(t->parar); t->parar = nullptr; } const bool parou = t->cancelado || erro == "parou"_L1; if (!erro.isEmpty() && !parou) m_erros.insert(t->id, erro);
@@ -248,7 +259,7 @@ void Motor::procurarAtualizacoes(bool agora)
 }
 void Motor::juntarAtualizacoes()
 {
-    m_atualizacoes = m_attSistema + m_attFlatpak; if (!m_procurando) { m_procurouAgora = true; if (m_erroProcura.isEmpty()) { m_procurouEm = QDateTime::currentDateTime(); m_guardadas = int(m_atualizacoes.size()); QSettings s(conf(), QSettings::IniFormat); s.setValue("Atualizacoes"_L1, m_guardadas); s.setValue("Procurou"_L1, m_procurouEm); } } Q_EMIT atualizacoesMudaram();
+    m_atualizacoes = m_attSistema + m_attFlatpak; if (!m_procurando) { m_procurouAgora = true; if (m_erroProcura.isEmpty()) { m_procurouEm = QDateTime::currentDateTime(); m_guardadas = int(m_atualizacoes.size()); QSettings s(conf(), QSettings::IniFormat); s.setValue("Atualizacoes"_L1, m_guardadas); s.setValue("Procurou"_L1, m_procurouEm.toString(Qt::ISODate)); } } Q_EMIT atualizacoesMudaram();
 }
 void Motor::atualizar(const QString &id) { for (const QVariant &v : std::as_const(m_atualizacoes)) { const QVariantMap m = v.toMap(); if (m[u"id"_s] != id) continue; auto t = std::make_shared<Trabalho>(); t->id = id; t->nome = m[u"nome"_s].toString(); t->icone = m[u"icone"_s].toString(); t->tipo = id == "sistema"_L1 ? u"sistema"_s : u"atualizar"_s; t->debian = id == "sistema"_L1; t->refs = m[u"refs"_s].toStringList(); entrar(t); return; } }
 void Motor::atualizarTudo() { const QVariantList l = m_atualizacoes; for (const QVariant &v : l) atualizar(v.toMap()[u"id"_s].toString()); }
@@ -256,7 +267,7 @@ void Motor::atualizarTudo() { const QVariantList l = m_atualizacoes; for (const 
 // ── catálogo novo ──
 void Motor::renovarCatalogo(bool agora)
 {
-    if (m_catalogoAndando || !ligado()) return; QSettings s(conf(), QSettings::IniFormat); const QDateTime u = s.value("Catalogo"_L1).toDateTime(); if (!agora && m_cat->pronto() && u.isValid() && u.secsTo(QDateTime::currentDateTime()) < 20 * 3600) return; m_catalogoAndando = true; Q_EMIT catalogoAndou(); baixarListas();
+    if (m_catalogoAndando || !ligado()) return; QSettings s(conf(), QSettings::IniFormat); const QDateTime u = QDateTime::fromString(s.value("Catalogo"_L1).toString(), Qt::ISODate); if (!agora && m_cat->pronto() && u.isValid() && u.secsTo(QDateTime::currentDateTime()) < 20 * 3600) return; m_catalogoAndando = true; Q_EMIT catalogoAndou(); baixarListas();
 }
 void Motor::baixarListas()      // mais baixados e notas (uma vez por semana), depois o catálogo e o índice
 {
@@ -265,7 +276,7 @@ void Motor::baixarListas()      // mais baixados e notas (uma vez por semana), d
         rede->deleteLater(); m_vista.start([this] {
             Contexto cx; Erro e; G<FlatpakInstallation> in(flatpak_installation_new_system(nullptr, &e)); gboolean trocou = FALSE; const bool ok = in.p && flatpak_installation_update_appstream_full_sync(in, "flathub", nullptr, nullptr, nullptr, &trocou, nullptr, &e); if (!ok && e.e) qWarning("loja: catálogo: %s", e.e->message);
             const QString noDisco = QDir(QFileInfo(CASA_FP + u"/appstream/flathub/x86_64/active"_s).canonicalFilePath()).dirName(); QMetaObject::invokeMethod(this, [this, ok, noDisco] {
-                if (m_saindo) return; auto acaba = [this, ok] { m_catalogoAndando = false; if (ok) { QSettings s(conf(), QSettings::IniFormat); s.setValue("Catalogo"_L1, QDateTime::currentDateTime()); } Q_EMIT catalogoAndou(); };
+                if (m_saindo) return; auto acaba = [this, ok] { m_catalogoAndando = false; if (ok) { QSettings s(conf(), QSettings::IniFormat); s.setValue("Catalogo"_L1, QDateTime::currentDateTime().toString(Qt::ISODate)); } Q_EMIT catalogoAndou(); };
                 const bool listas = QFileInfo(cache() + u"/populares.json"_s).lastModified() > QFileInfo(Catalogo::daPessoa()).lastModified(); if ((noDisco.isEmpty() || noDisco == m_cat->edicaoDoFlathub()) && m_cat->pronto() && !listas) return acaba();
                 auto *p = new QProcess(this); p->setStandardOutputFile(QProcess::nullDevice()); p->setProcessChannelMode(QProcess::ForwardedErrorChannel); connect(p, &QProcess::finished, this, [this, p, acaba](int c) { p->deleteLater(); if (c == 0) { m_cat->abrir(); ++m_mudancas; Q_EMIT mudou(); } acaba(); });
                 QStringList a{u"-n"_s, u"10"_s, u"athena-loja-indice"_s, u"--saida"_s, Catalogo::daPessoa()}; for (const char *n : {"populares", "notas"}) if (const QString c = cache() + u"/%1.json"_s.arg(QLatin1String(n)); QFile::exists(c)) a << u"--%1"_s.arg(QLatin1String(n)) << c; p->start(u"nice"_s, a); }, Qt::QueuedConnection);

@@ -36,6 +36,15 @@ tirar $L/kwin_killer_helper
 mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"
 # senha: o agente do polkit
 install -D -m 644 "$S/agente/plasma-polkit-agent.service.d-athena.conf" "$R/etc/systemd/user/plasma-polkit-agent.service.d/athena.conf"
+# cofre dos logins dos apps: nasce pronto, sem o assistente do KDE
+install -D -m 755 "$S/carteira/athena-carteira" "$R/usr/libexec/athena/athena-carteira"
+install -D -m 644 -t "$R/usr/share/athena/carteira" "$S/carteira/kdewallet.kwl" "$S/carteira/kdewallet.salt"
+for n in 5 6; do
+  tirar /usr/share/dbus-1/services/org.kde.kwalletd$n.service
+  printf '[D-BUS Service]\nName=org.kde.kwalletd%s\nExec=/usr/libexec/athena/athena-carteira\n' $n | por /usr/share/dbus-1/services/org.kde.kwalletd$n.service
+done
+[ ! -e "$R/usr/share/dbus-1/services/org.freedesktop.secrets.service" ] || tirar /usr/share/dbus-1/services/org.freedesktop.secrets.service
+printf '[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/usr/libexec/athena/athena-carteira\n' | por /usr/share/dbus-1/services/org.freedesktop.secrets.service
 # abrir e salvar: os apps do sistema também pedem pelo portal (os do Flathub e o Firefox já pedem)
 por /etc/xdg/plasma-workspace/env/athena-portal.sh <<'X'
 # abrir e salvar arquivos pelas janelas da Athena também nos apps do KDE e do GNOME

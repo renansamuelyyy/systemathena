@@ -1,6 +1,7 @@
 // Índice da Loja: lê o catálogo do Flathub (XML) e o do Debian (YAML), junta os textos em português da Athena, os mais
 // baixados e as notas, e grava tudo num arquivo pequeno (SQLite) que a Loja abre na hora, sem carregar o catálogo na memória.
 // Roda ao montar o sistema e, com a Loja aberta, quando o catálogo muda. Programa à parte: a memória que ele usa volta no fim.
+#include <array>
 #include <QCoreApplication>
 #include <QCommandLineParser>
 #include <QDateTime>
@@ -187,10 +188,12 @@ int main(int argc, char **argv)
             "CREATE VIRTUAL TABLE busca USING fts5(nome, palavras, resumo, descricao, content='', tokenize='unicode61 remove_diacritics 2', prefix='2 3')"}) if (!q.exec(QLatin1String(s))) { qCritical() << s << q.lastError().text(); return 1; }
         db.transaction(); QSqlQuery i(db), b(db), m(db); i.prepare(QStringLiteral("INSERT INTO app VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")); b.prepare(QStringLiteral("INSERT INTO busca(rowid,nome,palavras,resumo,descricao) VALUES(?,?,?,?,?)")); m.prepare(QStringLiteral("INSERT INTO tipo VALUES(?,?)"));
         QSet<QString> ids, nomes; auto chave = [](QString s) { s = s.toLower(); if (s.endsWith(QLatin1String(".desktop"))) s.chop(8); return s; };
+        // o mesmo app tem votos em nomes diferentes (org.mozilla.Firefox e org.mozilla.firefox, com e sem .desktop): somam
+        QHash<QString, std::array<int, 5>> votosDe; for (auto x = notas.begin(); x != notas.end(); ++x) { auto &v = votosDe[chave(x.key())]; const QJsonObject o = x.value().toObject(); for (int e = 1; e <= 5; ++e) v[size_t(e - 1)] += o.value(QStringLiteral("star%1").arg(e)).toInt(); }
         auto grava = [&](Ficha &f) {
             const Texto t = textos.value(f.id); if (!t.nome.isEmpty()) f.nome = t.nome; if (!t.resumo.isEmpty()) { f.resumo = t.resumo; } while (f.resumo.endsWith(QLatin1Char('.')) && !f.resumo.endsWith(QLatin1String(".."))) f.resumo.chop(1);
             auto [secao, sub] = lugar(f); int fora = f.debian || f.adulto || f.cats.contains(QStringLiteral("Adult")) ? 1 : 0; if (t.marcas == QLatin1String("fora")) fora = 1; else if (t.marcas.contains(QLatin1Char(':'))) { secao = t.marcas.section(QLatin1Char(':'), 0, 0); sub = t.marcas.section(QLatin1Char(':'), 1); }
-            const QJsonObject n = notas.value(f.id + QStringLiteral(".desktop")).toObject().isEmpty() ? notas.value(f.id).toObject() : notas.value(f.id + QStringLiteral(".desktop")).toObject(); double soma = 0; int votos = 0; for (int e = 1; e <= 5; ++e) { const int v = n.value(QStringLiteral("star%1").arg(e)).toInt(); soma += v * e; votos += v; }
+            const std::array<int, 5> n = votosDe.value(chave(f.id)); double soma = 0; int votos = 0; for (int e = 1; e <= 5; ++e) { const int v = n[size_t(e - 1)]; soma += v * e; votos += v; }
             const int id = ++total; int k = 0; auto por = [&](const QVariant &v) { i.bindValue(k++, v); };
             por(id); por(f.id); por(int(f.debian)); por(f.nome); por(f.resumo); por(int(f.ingles)); por(f.descricao); por(f.autor); por(int(livre(f.licenca))); por(f.licenca); por(secao); por(sub); por(f.icone); por(QString::fromUtf8(QJsonDocument(f.telas).toJson(QJsonDocument::Compact))); por(f.versao); por(f.data > 1 ? f.data : 0); por(f.novidades); por(f.sitio); por(f.doar); por(f.pt); por(f.dinheiro); por(f.desktop); por(f.ref); por(f.base); por(pop.value(f.id).toInt()); por(votos ? soma / votos : 0.); por(votos); por(fora); por(int(f.verificado));
             if (!i.exec()) qWarning() << f.id << i.lastError().text();

@@ -24,7 +24,7 @@ Moldura {
         { id: "org.gottcode.FocusWriter", foto: "poste", olho: "Para escrever à noite", texto: "Uma folha em branco e mais nada na tela. O texto fica guardado enquanto o senhor escreve." },
         { id: "net.supertuxkart.SuperTuxKart", foto: "montanhas", olho: "Para jogar com a família", texto: "Corrida de kart com o pinguim e os amigos dele, na mesma tela ou pela internet." },
         { id: "app.organicmaps.desktop", foto: "arco", olho: "Para viajar sem sinal", texto: "Mapas do mundo todo no seu computador, com rotas e trilhas que funcionam sem internet." }]
-    readonly property var leves: ["com.github.PintaProject.Pinta", "org.shotcut.Shotcut", "org.gottcode.FocusWriter", "org.supertuxproject.SuperTux", "org.audacious_media_player.Audacious", "org.atheme.audacious", "org.geany.Geany", "com.abisource.AbiWord", "org.qbittorrent.qBittorrent", "com.github.jeromerobert.pdfarranger", "org.keepassxc.KeePassXC", "com.rafaelmardojai.Blanket", "com.github.johnfactotum.Foliate", "org.kde.kpat", "org.tuxpaint.Tuxpaint", "org.claws_mail.Claws-Mail", "io.mpv.Mpv", "org.gnome.Chess"]
+    readonly property var leves: ["org.supertuxproject.SuperTux", "org.localsend.localsend_app", "org.gottcode.FocusWriter", "org.videolan.VLC", "org.keepassxc.KeePassXC", "com.github.jeromerobert.pdfarranger", "org.atheme.audacious", "org.kde.kpat", "org.geany.Geany", "com.abisource.AbiWord", "org.qbittorrent.qBittorrent", "net.ankiweb.Anki", "org.gimp.GIMP", "org.gnome.Mines", "org.kiwix.desktop", "net.supertuxkart.SuperTuxKart", "org.gnome.Chess", "com.rafaelmardojai.Blanket"]
     readonly property var jogosLeves: ["org.kde.kpat", "org.openttd.OpenTTD", "com.github.k4zmu2a.spacecadetpinball", "org.gnome.Mines", "org.gnome.Chess"]
     readonly property var estudo: ["org.onlyoffice.desktopeditors", "net.ankiweb.Anki", "org.geogebra.GeoGebra", "com.github.jeromerobert.pdfarranger"]
     readonly property var doDia: { Catalogo.versao; const n = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000), l = destaques; for (let i = 0; i < l.length; ++i) { const d = l[(n + i) % l.length]; if (Catalogo.linha(d.id).id) return d } return ({}) }
@@ -44,7 +44,7 @@ Moldura {
     function tirar(id, nome) { folha.perguntar(id, nome) }
     function ampliar(l, i) { telas.abrir(l, i) }
     function pedido(p) {
-        if (!p.length) return; if (p[0] === "app") ir("app:" + p[1]); else if (p[0] === "pagina") daLateral(p[1]); else if (p[0] === "tipo") ir("tipo:" + p[1]); else if (p[0] === "busca") { busca.texto = p[1]; procurado = p[1] }
+        if (!p.length) return; if (p[0] === "app") ir("app:" + p[1]); else if (p[0] === "pagina") daLateral(p[1]); else if (p[0] === "tipo") ir("tipo:" + p[1]); else if (p[0] === "busca") { busca.texto = p[1]; procurado = p[1]; busca.focar() }
     }
     Connections { target: Unica; function onPediu(p) { jan.pedido(p); Unica.trazer(jan) } }
     Connections { target: Motor; function onAviso(t) { aviso.mostrar(t) } function onTerminou(id, nome, tipo, certo, erro) { if (certo) aviso.mostrar(tipo === "instalar" ? nome + " está pronto" : tipo === "tirar" ? nome + " foi tirado" : nome + " atualizado", tipo === "instalar" ? "Abrir" : ""); if (certo && tipo === "instalar") aviso.app = id } }
@@ -139,7 +139,7 @@ Moldura {
             onLoaded: if (jan.voltarPara > 0) { const y = jan.voltarPara, v = item.vista || item; Qt.callLater(() => { v.contentY = Math.min(y, Math.max(0, v.contentHeight - v.height)) }); jan.voltarPara = -1 }
         }
         // trocar de app ou de seção com a mesma página aberta: monta de novo, do alto
-        Connections { target: jan; function onPaginaChanged() { if (!campo.activeFocus) busca.visivel = false; pag.active = false; pag.active = true } }
+        Connections { target: jan; function onPaginaChanged() { if (jan.raiz === "app") campo.focus = false; if (!campo.activeFocus) busca.visivel = false; pag.active = false; pag.active = true } }
     }
     property string procurado: ""
     Component { id: pInicio; PaginaInicio { jan: eu } }
