@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Editor
+GenericName=Editor de texto
+Comment=Escreva e mude arquivos de texto
+Exec=athena-editor %F
+Icon=org.kde.kwrite
+Categories=Utility;TextEditor;
+Keywords=texto;bloco de notas;notepad;txt;código;escrever;arquivo;
+StartupNotify=true
+StartupWMClass=athena-editor
+MimeType=text/plain;text/markdown;text/x-log;text/csv;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-python;text/x-python3;text/x-java;text/x-makefile;text/x-cmake;text/x-qml;text/x-lua;text/x-go;text/rust;text/css;text/javascript;application/javascript;application/x-javascript;application/json;application/xml;text/xml;application/x-yaml;application/yaml;application/toml;application/x-shellscript;application/sql;application/x-php;application/x-perl;application/x-ruby;application/x-desktop;text/x-patch;text/x-diff;application/x-subrip;text/x-readme;text/x-tex;application/x-zerosize;
+Actions=nova;
+
+[Desktop Action nova]
+Name=Novo texto
+Exec=athena-editor --nova

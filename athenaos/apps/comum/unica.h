@@ -34,7 +34,7 @@ public:
         KWindowSystem::activateWindow(w);
     }
 public Q_SLOTS:
-    Q_SCRIPTABLE void Abrir(const QStringList &pedido, const QString &senha) { m_senha = senha; Q_EMIT pediu(pedido); }
+    Q_SCRIPTABLE void Abrir(const QStringList &pedido, const QString &senha) { m_senha = senha; QMetaObject::invokeMethod(this, [this, pedido] { Q_EMIT pediu(pedido); }, Qt::QueuedConnection); }        // responde já: abrir um arquivo grande não prende quem pediu
 Q_SIGNALS:
     void pediu(const QStringList &pedido);
 private:

@@ -21,7 +21,7 @@ Rectangle {
     Keys.onSpacePressed: clicado()
     Rectangle { visible: b.activeFocus; anchors { fill: parent; margins: -2 } radius: 11; color: "transparent"; border { width: 2; color: Tema.destaque } }
     Traco { anchors.centerIn: parent; nome: b.traco; tamanho: b.tamanho; cor: b.cor }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado(); onContainsMouseChanged: containsMouse && b.dica ? espera.restart() : (espera.stop(), balao.visible = false) }
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onPressed: { espera.stop(); balao.visible = false } onClicked: b.clicado(); onContainsMouseChanged: containsMouse && b.dica ? espera.restart() : (espera.stop(), balao.visible = false) }
     Timer { id: espera; interval: 600; onTriggered: balao.visible = true }
     Rectangle {
         id: balao
