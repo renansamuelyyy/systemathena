@@ -1,4 +1,6 @@
 #!/bin/bash
+exec bash /w/athenaos/loja/conferir-atualizar.sh
+#!/bin/bash
 # confere num Debian limpo como ficam o catálogo do Flathub e o do Debian, e faz o índice da Loja com eles (só teste)
 set -uo pipefail; export DEBIAN_FRONTEND=noninteractive
 apt-get update -q >/dev/null; apt-get install -y -q --no-install-recommends ca-certificates flatpak appstream apt-config-icons g++ pkg-config qt6-base-dev libyaml-dev zlib1g-dev libqt6sql6-sqlite >/dev/null 2>&1
