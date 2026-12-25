@@ -4,8 +4,8 @@
 # fica só com o Wi-Fi, como um notebook.      roteadores-falsos.sh preparar | internet | sem-internet | mais-redes | desligar-roteador
 E="ip netns exec ar"
 rot(){ # interface, número, nome, senha
-  { echo "network={ ssid=\"$3\""; echo " mode=2"; echo " frequency=2412"; if [ -n "$4" ]; then printf ' key_mgmt=WPA-PSK\n proto=RSN\n pairwise=CCMP\n psk="%s"\n' "$4"; else echo " key_mgmt=NONE"; fi; echo "}"; } > /tmp/ar$2.conf
-  $E ip addr add 10.99.$2.1/24 dev $1; $E ip link set $1 up; $E wpa_supplicant -B -i $1 -c /tmp/ar$2.conf -P /run/ar$2.pid -f /tmp/ar$2.log && echo "roteador $3 em $1"
+  { echo "network={"; echo " ssid=\"$3\""; echo " mode=2"; echo " frequency=2412"; if [ -n "$4" ]; then printf ' key_mgmt=WPA-PSK\n proto=RSN\n pairwise=CCMP\n psk="%s"\n' "$4"; else echo " key_mgmt=NONE"; fi; echo "}"; } > /tmp/ar$2.conf
+  $E ip addr add 10.99.$2.1/24 dev $1; $E ip link set $1 up; $E wpa_supplicant -B -i $1 -c /tmp/ar$2.conf -P /run/ar$2.pid -f /tmp/ar$2.log && echo "roteador $3 em $1" || tail -5 /tmp/ar$2.log
 }
 case $1 in
 preparar)

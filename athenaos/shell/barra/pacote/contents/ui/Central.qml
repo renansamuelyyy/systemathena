@@ -53,6 +53,7 @@ Window {
         x = posX - width
         y = transientParent ? transientParent.height : 30
         pagina = pag || ""
+        diretoNaLista = pagina !== ""
         if (pagina === "wifi") nm.requestScan()
         atualizarVpn()
         forma()
@@ -133,6 +134,7 @@ Window {
     readonly property int pct: energia.data["Battery"] ? (energia.data["Battery"]["Percent"] || 0) : 0
 
     readonly property var rede: Plasmoid.rede
+    property bool diretoNaLista: false     // aberta pelo símbolo da rede: Esc fecha, em vez de ir para a grade
     property string pagina: ""     // "" = grade; "wifi" = lista de redes
     property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
     onVisibleChanged: {
@@ -178,7 +180,7 @@ Window {
         }
 
         focus: true
-        Keys.onEscapePressed: central.pagina ? central.pagina = "" : central.close()
+        Keys.onEscapePressed: central.pagina && !central.diretoNaLista ? central.pagina = "" : central.close()
 
         // ── grade principal ──
         Item {
@@ -199,7 +201,7 @@ Window {
                         ligado: dispositivos.wirelessDeviceAvailable ? conexoes.wirelessEnabled : central.rede.estado === "cabo"
                         titulo: dispositivos.wirelessDeviceAvailable || central.rede.temWifi ? "Wi-Fi" : "Rede"
                         subtitulo: dispositivos.wirelessDeviceAvailable
-                                   ? (!conexoes.wirelessEnabled ? "Desligado" : (wifiStatus.wifiSSID || "Não conectado"))
+                                   ? (central.rede.estado === "aviao" ? "Modo avião" : !conexoes.wirelessEnabled ? "Desligado" : (wifiStatus.wifiSSID || "Não conectado"))
                                    : (central.rede.estado === "cabo" ? "Cabo conectado" : central.rede.estado === "aviao" ? "Modo avião" : "Sem conexão")
                         simbolo: central.rede.estado === "aviao" ? ["aviao"] : dispositivos.wirelessDeviceAvailable ? ["wifi1", "wifi2", "wifi3"] : ["cabo"]
                         onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled); else detalhes()

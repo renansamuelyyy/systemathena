@@ -22,7 +22,7 @@ L = lambda n: foto(n)
 diz(estado()); diz(sh("journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1")[1])
 aguarda("cabo", "ligado no cabo"); L("01-cabo"); lista(); L("02-clique-sem-wifi"); tecla("esc"); espera(.6)
 r = rf("preparar", 300)
-if "SEM hwsim" in r or "endereços prontos" not in r: ok(False, "não deu para simular o Wi-Fi"); raise SystemExit
+if "SEM hwsim" in r or "endereços prontos" not in r or "roteador Casa" not in r: ok(False, "não deu para simular o Wi-Fi"); raise SystemExit
 espera(6); L("03-cabo-com-wifi"); rf("tirar-cabo"); aguarda("procurando", "sem o cabo, Wi-Fi ligado e sem rede"); L("04-procurando")
 lista(); espera(6); L("05-lista"); ok(item("rede") > 0, "o símbolo da rede está na barra")
 # senha errada
