@@ -15,5 +15,5 @@ int main(int c, char **v) { QCoreApplication a(c, v); Pacotes p; bool foi = fals
   QObject::connect(&p, &Pacotes::acabou, [&](const QString &e) { qInfo() << "ACABOU" << e; QTimer::singleShot(500, &p, [&] { p.procurar(); }); });
   p.procurar(); QTimer::singleShot(180000, &a, [&] { qInfo() << "TEMPO"; a.exit(1); }); return a.exec(); }
 C
-/usr/lib/qt6/libexec/moc pacotes.h -o moc.cpp $(pkg-config --cflags-only-I packagekitqt6 Qt6Core); g++ -std=c++20 -fPIC main.cpp -include pacotes.h moc.cpp -o t $(pkg-config --cflags --libs packagekitqt6 Qt6Core Qt6DBus) 2>&1 | grep -E "error" | head
-useradd -m -G sudo p; echo "== como a pessoa"; su p -c /tmp/p/t; echo "== como root"; ./t; apt-get -s dist-upgrade | grep ^Inst
+/usr/lib/qt6/libexec/moc pacotes.h -o moc.cpp -I/usr/include/packagekitqt6/PackageKit $(pkg-config --cflags-only-I packagekitqt6 Qt6Core); g++ -std=c++20 -fPIC main.cpp -include pacotes.h moc.cpp -o t -I/usr/include/packagekitqt6/PackageKit $(pkg-config --cflags --libs packagekitqt6 Qt6Core Qt6DBus) 2>&1 | grep -E "error" | head
+useradd -m -G sudo p; echo "== como a pessoa"; su p -c /tmp/p/t; echo "== a pessoa, com a permissão dada"; echo 'polkit.addRule(function(a, s) { if (a.id.indexOf("org.freedesktop.packagekit.") == 0) return polkit.Result.YES; });' > /etc/polkit-1/rules.d/00-t.rules; sleep 2; su p -c /tmp/p/t; echo "== como root"; ./t; apt-get -s dist-upgrade | grep ^Inst
