@@ -91,14 +91,16 @@ Column {
     Titulo { text: "Este computador" }
     Cartao {
         Repeater {
-            model: [["Nome", pag.sobre.nome], ["Processador", pag.sobre.processador], ["Memória", pag.sobre.memoria],
-                    ["Placa de vídeo", pag.sobre.video], ["Disco", pag.sobre.disco], ["Núcleo (kernel)", pag.sobre.kernel]]
+            id: fatos
+            model: [["Nome", pag.sobre.nome], ["Processador", pag.sobre.processador], ["Memória", pag.sobre.memoria]]
+                .concat((pag.sobre.placas || ["—"]).map((p, i, l) => ["Placa de vídeo" + (l.length > 1 ? " " + (i + 1) : ""), p]))
+                .concat([["Disco", pag.sobre.disco], ["Núcleo (kernel)", pag.sobre.kernel]])
             delegate: Linha {
                 required property var modelData
                 required property int index
                 titulo: modelData[0]
                 altura: 40
-                ultima: index === 5
+                ultima: index === fatos.count - 1
                 Texto { text: modelData[1] || "—"; tamanho: 12.5; cor: Tema.tx2 }
             }
         }

@@ -1,7 +1,7 @@
 # atalhos de teclado e janelas
 preparar()
 def T(k, n, s=1.6): tecla(k); espera(s); foto(n); diz(n, k, "→", janelas())
-sessao("athena-arquivos"); espera(4); sessao("kcalc"); espera(3); sessao("konsole"); espera(4); foto("00-tres-janelas"); diz(janelas())
+sessao("athena-arquivos"); espera(4); sessao("athena-calculadora"); espera(3); sessao("athena-terminal"); espera(4); foto("00-tres-janelas"); diz(janelas())
 T("alt-tab", "01-alt-tab")
 qmp("input-send-event", events=[{"type": "key", "data": {"down": True, "key": {"type": "qcode", "data": "alt"}}}]); tecla("tab"); espera(1); foto("02-alt-tab-segurando"); tecla("tab"); espera(.5); foto("03-alt-tab-duas"); qmp("input-send-event", events=[{"type": "key", "data": {"down": False, "key": {"type": "qcode", "data": "alt"}}}]); espera(1)
 for k, n in (("meta_l-left", "10-meta-esquerda"), ("meta_l-right", "11-meta-direita"), ("meta_l-up", "12-meta-cima"), ("meta_l-down", "13-meta-baixo"), ("meta_l-pgup", "14-meta-pgup"), ("meta_l-pgdn", "15-meta-pgdn"), ("f11", "16-f11"), ("f11", "17-f11-volta"),
@@ -12,7 +12,7 @@ for k, n in (("meta_l-left", "10-meta-esquerda"), ("meta_l-right", "11-meta-dire
     T(k, n)
 espera(2); tecla("ret"); espera(3); foto("67-destrancado"); fechar_tudo()
 # janelas com o mouse: maximizar com dois cliques na barra, encaixar nas beiradas, sacudir, redimensionar, minimizar e voltar pela doca
-sessao("kcalc"); espera(3); sessao("athena-arquivos"); espera(4); janela("rquivos", 440, 200, 1040, 672)
+sessao("athena-calculadora"); espera(3); sessao("athena-arquivos"); espera(4); janela("rquivos", 440, 200, 1040, 672)
 duplo(960, 212); espera(1); foto("70-dois-cliques-na-barra"); diz(janelas()); duplo(960, 45); espera(1); foto("71-volta"); janela("rquivos", 440, 200, 1040, 672)
 arrastar(1000, 212, 3, 500, foto_no_fim="72-encaixando-esquerda"); foto("73-encaixado"); diz(janelas()); arrastar(400, 45, 1000, 300); foto("74-solto"); diz(janelas())
 janela("rquivos", 440, 200, 1040, 672); arrastar(1000, 212, 1917, 500); foto("75-direita"); diz(janelas()); arrastar(1500, 45, 900, 2, foto_no_fim="76-no-topo"); foto("77-topo"); diz(janelas())

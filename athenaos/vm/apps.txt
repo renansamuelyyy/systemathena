@@ -1,10 +1,4 @@
-# apps da doca, na ordem do desenho (cada um só entra se existir no Debian)
+# apps da doca que ainda vêm do Debian (os outros são da Athena, em apps/)
 falkon
-elisa
 haruna
-merkuro
-knotes
-marknote
-kcalc
 plasma-discover
-plasma-systemmonitor

@@ -48,10 +48,10 @@ const QColor AZUL_DO_SISTEMA(52, 120, 246);   // o destaque das cores AthenaClar
 
 // apps da doca, na ordem do desenho (os que não estiverem instalados ficam de fora)
 const QStringList APPS_DA_DOCA = {
-    QStringLiteral("athena-arquivos"), QStringLiteral("org.kde.falkon"), QStringLiteral("org.kde.elisa"),
-    QStringLiteral("athena-fotos"), QStringLiteral("org.kde.haruna"), QStringLiteral("org.kde.merkuro.calendar"),
-    QStringLiteral("org.kde.marknote"), QStringLiteral("org.kde.kcalc"), QStringLiteral("org.kde.konsole"),
-    QStringLiteral("org.kde.discover"), QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-configuracoes")};
+    QStringLiteral("athena-arquivos"), QStringLiteral("org.kde.falkon"), QStringLiteral("athena-musica"),
+    QStringLiteral("athena-fotos"), QStringLiteral("org.kde.haruna"), QStringLiteral("athena-calendario"),
+    QStringLiteral("athena-notas"), QStringLiteral("athena-calculadora"), QStringLiteral("athena-terminal"),
+    QStringLiteral("org.kde.discover"), QStringLiteral("athena-monitor"), QStringLiteral("athena-configuracoes")};
 
 KSharedConfig::Ptr athenarc() { return KSharedConfig::openConfig(QStringLiteral("athenarc")); }
 KSharedConfig::Ptr kwinrc() { return KSharedConfig::openConfig(QStringLiteral("kwinrc")); }

@@ -327,7 +327,7 @@ Item {
             Item30 { texto: "Mostrar no Arquivos"; icone: "abrir"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); Qt.openUrlExternally("desktop:/") } }
             Item30 { texto: "Abrir no Terminal"; icone: "terminal"; onPassou: m.qualSub = ""
-                     onAcionado: { m.fechar(); m.executar("konsole --workdir \"$(xdg-user-dir DESKTOP)\"") } }
+                     onAcionado: { m.fechar(); m.executar("athena-terminal --workdir \"$(xdg-user-dir DESKTOP)\"") } }
             Divisoria {}
             Item30 { texto: "Mudar papel de parede…"; icone: "imagem"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("athena-configuracoes --pagina papel") } }

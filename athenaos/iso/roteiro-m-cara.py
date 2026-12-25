@@ -16,14 +16,14 @@ ap("kwalletmanager5 || kwalletmanager; kwallet-query -l kdewallet", "20-carteira
 ap("notify-send -a Teste -i dialog-information 'Aviso' 'Texto do aviso'", "21-aviso", 2)
 sh("head -c 1500M /dev/zero > /tmp/g"); ap("kioclient copy /tmp/g ~/g", "22-copiando", 1.2); espera(5); sh("rm -f ~/g /tmp/g")
 # menus dos apps: Ajuda e Configurações de cada um
-for i, (cmd, n) in enumerate((("konsole", "terminal"), ("kwrite", "editor"), ("kcalc", "calculadora"), ("elisa", "musica"), ("haruna", "videos"), ("marknote", "notas"), ("okular ~/A/documento.pdf || okular", "pdf"), ("falkon", "navegador"), ("merkuro-calendar", "calendario"), ("plasma-systemmonitor", "monitor"))):
+for i, (cmd, n) in enumerate((("athena-terminal", "terminal"), ("athena-editor", "editor"), ("athena-calculadora", "calculadora"), ("athena-musica", "musica"), ("haruna", "videos"), ("athena-notas", "notas"), ("athena-leitor ~/A/documento.pdf", "pdf"), ("falkon", "navegador"), ("athena-calendario", "calendario"), ("athena-monitor", "monitor"))):
     ap(cmd, f"3{i}-{n}", 11 if n in ("navegador", "calendario", "monitor") else 6); tecla("alt-f3"); espera(1); tecla("esc")
     if n in ("terminal", "editor", "calculadora", "pdf"): tecla("f1"); espera(3); foto(f"3{i}-{n}-f1"); tecla("ctrl-shift-comma"); espera(4); foto(f"3{i}-{n}-ajustes"); tecla("esc")
-    fechar_tudo(); sh("pkill -x falkon; pkill -x elisa; pkill -x haruna; pkill okular; pkill kwrite")
+    fechar_tudo(); sh("pkill -x falkon; pkill -x athena-musica; pkill -x haruna; pkill athena-leitor; pkill athena-editor")
 ap("athena-loja || plasma-discover", "40-loja", 25); clique(980, 480); espera(8); foto("41-loja-app"); fechar_tudo(); sh("pkill plasma-discover")
 ap("spectacle", "42-print"); fechar_tudo(); ap("systemsettings", "43-config-kde", 9); fechar_tudo(); ap("kinfocenter", "44"); fechar_tudo(); ap("bluedevil-wizard", "45-bluetooth"); fechar_tudo()
 ap("kcolorchooser; kcharselect", "46"); fechar_tudo(); ap("lp ~/A/foto.jpg; kde-add-printer --add-printer", "47-impressora", 8); fechar_tudo()
 # travou
-sessao("kcalc"); espera(5); sh("pkill -SEGV kcalc"); espera(8); foto("50-travou"); diz(janelas()); fechar_tudo()
-sh("kill -STOP $(pgrep -x konsole)"); sessao("konsole"); espera(4); sh("kill -STOP $(pgrep -x konsole)"); tecla("alt-f4"); espera(9); foto("51-nao-responde"); sh("kill -CONT $(pgrep -x konsole)"); fechar_tudo()
+sessao("athena-calculadora"); espera(5); sh("pkill -SEGV -f athena-calculadora"); espera(8); foto("50-travou"); diz(janelas()); fechar_tudo()
+sh("kill -STOP $(pgrep -x athena-terminal)"); sessao("athena-terminal"); espera(4); sh("kill -STOP $(pgrep -x athena-terminal)"); tecla("alt-f4"); espera(9); foto("51-nao-responde"); sh("kill -CONT $(pgrep -x athena-terminal)"); fechar_tudo()
 diz(sh("ls /usr/share/plasma/look-and-feel /usr/share/plasma/plasmoids /usr/share/icons /usr/share/sounds /usr/share/color-schemes /usr/share/wallpapers; ls /usr/share/icons/default; cat /usr/share/icons/default/index.theme ~/.config/kcminputrc ~/.config/kdedefaults/*; ls /etc/xdg/autostart; dpkg -l | awk '/^ii/{print $2}' | tr '\\n' ' '")[1])

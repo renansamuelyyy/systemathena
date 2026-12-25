@@ -214,7 +214,7 @@ ligar(){ # $1 = 1|2
   digitar "$SENHA"; monitor "sendkey ret"
   sleep 20; foto "1$v-f-entrando"
   sleep 70; foto "1$v-g-area-de-trabalho"
-  [ -n "${USO_SSD:-}" ] && { sleep $([ "$v" = 1 ] && echo 150 || echo 30); foto "1$v-h-depois-de-usar"; }
+  [ -n "${USO_SSD:-}" ] && { sleep $([ "$v" = 1 ] && echo 240 || echo 100); foto "1$v-h-depois-de-usar"; }
   monitor "system_powerdown"; sleep 40; monitor "quit"; sleep 2; kill $q 2>/dev/null; wait $q 2>/dev/null
 }
 ligar 1
@@ -229,7 +229,7 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
   if [ -n "${USO_SSD:-}" ]; then
     cat /tmp/m/home/renan/uso-ssd.txt | tee -a "$OUT/relatorio.txt"; tail -5 /tmp/m/home/renan/uso-ssd-flatpak.txt >> "$OUT/relatorio.txt"
-    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 13 ] || falha "o roteiro no SSD não foi até o fim"
+    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 30 ] || falha "o roteiro no SSD não foi até o fim"
   fi
   umount /tmp/m; cryptsetup close teste-raiz; }
 losetup -d "$L"

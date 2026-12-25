@@ -351,13 +351,27 @@ public:
     // ordem do desenho; entram só os apps instalados (nada de ícone que não abre)
     QStringList padrao() const
     {
-        static const char *ordem[] = {"athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "athena-fotos",
-                                      "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole",
-                                      "org.kde.discover", "org.kde.plasma-systemmonitor", "athena-configuracoes", "discord", "torbrowser",
+        static const char *ordem[] = {"athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "athena-musica", "athena-fotos",
+                                      "org.kde.haruna", "athena-calendario", "athena-notas", "athena-calculadora", "athena-terminal",
+                                      "org.kde.discover", "athena-monitor", "athena-configuracoes", "discord", "torbrowser",
                                       "athena-downloads", "athena-lixeira"};
         QStringList r;
         for (const char *id : ordem) {
             if (!arquivoDoApp(QString::fromLatin1(id)).isEmpty()) r << QStringLiteral("applications:%1.desktop").arg(QString::fromLatin1(id));
+        }
+        return r;
+    }
+
+    // doca guardada de antes (pendrive com persistência, atualização): os apps do KDE que viraram apps da Athena seguem no mesmo lugar
+    Q_INVOKABLE QStringList atualizar(const QStringList &l) const
+    {
+        static const QHash<QString, QString> novos{{QStringLiteral("org.kde.elisa"), QStringLiteral("athena-musica")}, {QStringLiteral("org.kde.merkuro.calendar"), QStringLiteral("athena-calendario")}, {QStringLiteral("org.kde.knotes"), QStringLiteral("athena-notas")}, {QStringLiteral("org.kde.marknote"), QStringLiteral("athena-notas")},
+            {QStringLiteral("org.kde.kcalc"), QStringLiteral("athena-calculadora")}, {QStringLiteral("org.kde.konsole"), QStringLiteral("athena-terminal")}, {QStringLiteral("org.kde.plasma-systemmonitor"), QStringLiteral("athena-monitor")}, {QStringLiteral("org.kde.kwrite"), QStringLiteral("athena-editor")}, {QStringLiteral("org.kde.okular"), QStringLiteral("athena-leitor")}};
+        QStringList r;
+        for (const QString &x : l) {
+            QString id = x; id.remove(QStringLiteral("applications:")); if (id.endsWith(QLatin1String(".desktop"))) id.chop(8);
+            const QString n = novos.value(id), u = !n.isEmpty() && arquivoDoApp(id).isEmpty() && !arquivoDoApp(n).isEmpty() ? QStringLiteral("applications:%1.desktop").arg(n) : x;
+            if (!r.contains(u)) r << u;
         }
         return r;
     }

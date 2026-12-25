@@ -97,7 +97,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 cmake -S "$AQUI/sistema/gravartela" -B "$SAIDA/gravartela-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/gravartela-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/gravartela-build"
-for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos; do
+# Notas, Calendário, Música, Editor, Leitor de PDF, Monitor, Terminal e Calculadora
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkf6calendarcore-dev libmpv-dev libtag-dev libkf6syntaxhighlighting-dev libkf6sonnet-dev libpoppler-qt6-dev libvterm-dev file >/dev/null
+for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos calculadora notas calendario musica editor leitor monitor terminal; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"
@@ -124,11 +126,8 @@ find "$TEMA_RAIZ" -name "libathena.so" -path "*styles*" | grep -q . || { echo "e
 install -D -m 644 "$AQUI/tema/discover/discoverrc" "$TEMA_RAIZ/etc/xdg/discoverrc"
 marca discover
 
-# Terminal (Konsole): cores claro/escuro, perfis e barra de abas como no desenho
-install -d "$TEMA_RAIZ/usr/share/konsole" "$TEMA_RAIZ/etc/xdg"
-install -m 644 "$AQUI/tema/konsole/"*.colorscheme "$AQUI/tema/konsole/"*.profile "$TEMA_RAIZ/usr/share/konsole/"
-install -m 644 "$AQUI/tema/konsole/konsolerc" "$TEMA_RAIZ/etc/xdg/konsolerc"
-install -D -m 644 "$AQUI/tema/konsole/prompt.sh" "$TEMA_RAIZ/etc/athena/prompt.sh"
+# Terminal: o prompt do desenho
+install -D -m 644 "$AQUI/tema/terminal/prompt.sh" "$TEMA_RAIZ/etc/athena/prompt.sh"
 
 # SOMENTE TESTE: janela com os controles do Qt, para comparar com o desenho "Componentes" (fora da ISO)
 [ "${ISO:-0}" = 1 ] || {
@@ -167,8 +166,7 @@ BQ=$(apt-cache --names-only search 'bluezqt' | awk '{print $1}' | grep -E '^qml6
 echo "módulo QML do bluetooth: ${BQ:-nenhum}"
 [ -n "$BQ" ] && PACOTES="$PACOTES,$BQ"
 
-# apps da doca (os do desenho): entra cada um que existir no Debian. Agenda e Notas usam o Akonadi do KDE;
-# o banco dele fica no SQLite (sem servidor de banco rodando) e ele só liga quando um desses apps abre.
+# apps que ainda vêm do Debian: entra cada um que existir
 for app in $(grep -v '^#' "$AQUI/vm/apps.txt"); do
   if apt-cache show "$app" >/dev/null 2>&1; then PACOTES="$PACOTES,$app"; echo "app da doca: $app"; else echo "app da doca ausente no Debian: $app"; fi
 done
@@ -179,7 +177,10 @@ done
 # programas do Windows (.exe) pelo Wine. O Wine do Debian 13 ainda roda os programas de 32 bits (a maioria dos
 # instaladores) com as bibliotecas de 32 bits do próprio Debian: por isso entra também a arquitetura i386.
 PACOTES="$PACOTES,wine,wine64,wine32:i386"
-case ",$PACOTES," in *,merkuro,*|*,knotes,*) apt-cache show akonadi-backend-sqlite >/dev/null 2>&1 && PACOTES="$PACOTES,akonadi-backend-sqlite" ;; esac
+# as bibliotecas que os programas da Athena usam de verdade: lidas dos próprios programas (nenhum fica sem abrir por falta de uma)
+LIBS=$(find "$TEMA_RAIZ/usr" -type f \( -perm -u+x -o -name '*.so*' \) -exec file {} + | grep 'ELF 64' | cut -d: -f1 | xargs -r ldd 2>/dev/null | awk '/=> \//{print $3}' | sort -u | while read -r l; do r=$(readlink -f "$l"); dpkg -S "$r" 2>/dev/null || dpkg -S "${r#/usr}" 2>/dev/null; done | cut -d: -f1 | sort -u | tr '\n' ' ')
+echo "BIBLIOTECAS dos programas da Athena: $LIBS"
+for l in $LIBS; do case ",$PACOTES," in *,"$l",*) ;; *) PACOTES="$PACOTES,$l" ;; esac; done
 
 marca tema
 # Sistema base (Debian + Plasma + apps): SOMENTE TESTE (velocidade) — fica guardado entre os testes enquanto a

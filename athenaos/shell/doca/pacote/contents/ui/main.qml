@@ -25,10 +25,10 @@ PlasmoidItem {
 
     // motions dos ícones (peças animadas ao vivo): app → motion
     readonly property var motions: ({
-        "org.kde.dolphin": "arquivos", "athena-arquivos": "arquivos", "org.kde.konsole": "terminal", "systemsettings": "configuracoes", "athena-configuracoes": "configuracoes",
-        "athena-downloads": "downloads", "org.kde.elisa": "musica", "athena-fotos": "fotos",
-        "org.kde.haruna": "videos", "org.kde.merkuro.calendar": "calendario", "org.kde.knotes": "notas", "org.kde.marknote": "notas", "org.kde.kcalc": "calculadora",
-        "org.kde.discover": "loja", "org.kde.plasma-systemmonitor": "monitor", "org.kde.falkon": "navegador"
+        "org.kde.dolphin": "arquivos", "athena-arquivos": "arquivos", "athena-terminal": "terminal", "systemsettings": "configuracoes", "athena-configuracoes": "configuracoes",
+        "athena-downloads": "downloads", "athena-musica": "musica", "athena-fotos": "fotos",
+        "org.kde.haruna": "videos", "athena-calendario": "calendario", "athena-notas": "notas", "athena-calculadora": "calculadora",
+        "org.kde.discover": "loja", "athena-monitor": "monitor", "org.kde.falkon": "navegador"
     })
     readonly property var escuros: ["fotos", "navegador", "calendario", "notas", "configuracoes"]
     property bool animacoes: true
@@ -180,7 +180,7 @@ PlasmoidItem {
         filterByScreen: false
         filterByActivity: false
         filterHidden: false     // (no Wayland, "escondida" = minimizada: ela continua na doca)
-        launcherList: Plasmoid.configuration.lancadores.length > 0 ? Plasmoid.configuration.lancadores : Plasmoid.padrao
+        launcherList: Plasmoid.configuration.lancadores.length > 0 ? Plasmoid.atualizar(Plasmoid.configuration.lancadores) : Plasmoid.padrao
         // fixar, tirar ou reordenar fica salvo
         onLauncherListChanged: if (launcherList.join() !== Plasmoid.padrao.join() || Plasmoid.configuration.lancadores.length > 0)
                                    Plasmoid.configuration.lancadores = launcherList

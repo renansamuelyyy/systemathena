@@ -2,7 +2,7 @@
 preparar(); amostras(); foto("00-area")
 D = int(sh("date +%d")[1]); diz("hoje:", D)
 # o motion do Calendário com a data de hoje
-clique(*doca(5)); [foto(f"01-motion-{k}") or espera(.12) for k in range(10)]; espera(6); foto("02-calendario"); fechar_tudo(); sh("pkill merkuro"); espera(2)
+clique(*doca(5)); [foto(f"01-motion-{k}") or espera(.12) for k in range(10)]; espera(6); foto("02-calendario"); fechar_tudo(); sh("pkill -f athena-calendario"); espera(2)
 menu_apps(); foto("03-menu"); tecla("esc"); espera(1)
 # virar a meia-noite: o ícone muda sozinho
 sh("echo | sudo -S -p '' timedatectl set-ntp false; echo | sudo -S -p '' date -s '2026-12-24 23:59:52'"); espera(14); foto("04-virou")
@@ -14,7 +14,7 @@ for k, e in enumerate((1.05, 1, 1.25, 1)): sh(f"kscreen-doctor output.{o}.scale.
 # atalhos que abriam telas do KDE
 for t, n in (("meta_l-q", "atividades"), ("meta_l-g", "grade"), ("meta_l-t", "blocos")): tecla(t); espera(2); foto("10-" + n); tecla("esc"); espera(.8)
 # títulos e menus de Ajuda
-for cmd, n in (("konsole", "terminal"), ("kwrite", "editor"), ("kwrite ~/A/leia.md", "editor-arquivo"), ("kcalc", "calculadora"), ("elisa", "musica"), ("okular ~/A/documento.pdf", "pdf"), ("plasma-systemmonitor", "monitor")):
+for cmd, n in (("athena-terminal", "terminal"), ("athena-editor", "editor"), ("athena-editor ~/A/leia.md", "editor-arquivo"), ("athena-calculadora", "calculadora"), ("athena-musica", "musica"), ("athena-leitor ~/A/documento.pdf", "pdf"), ("athena-monitor", "monitor")):
     sessao(cmd); espera(7); foto("20-" + n); diz(n, janelas())
     if n in ("editor", "calculadora", "pdf"):   # o último menu da barra é o Ajuda
         x = {"editor": 612, "calculadora": 498, "pdf": 660}[n]; clique(x, 15); espera(1.5); foto("21-" + n + "-ajuda"); tecla("esc"); espera(.5)

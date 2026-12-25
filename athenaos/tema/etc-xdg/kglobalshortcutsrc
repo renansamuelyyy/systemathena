@@ -13,7 +13,13 @@ _launch=Meta+I\tLaunch (1)
 [services][athena-arquivos.desktop]
 _launch=Meta+E\tMy Computer
 
-[services][org.kde.plasma-systemmonitor.desktop]
+[services][athena-terminal.desktop]
+_launch=Ctrl+Alt+T
+
+[services][athena-calculadora.desktop]
+_launch=Calculator
+
+[services][athena-monitor.desktop]
 _launch=Ctrl+Shift+Esc\tMeta+Esc
 
 [services][org.kde.spectacle.desktop]

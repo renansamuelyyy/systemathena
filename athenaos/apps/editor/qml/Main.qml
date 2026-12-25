@@ -27,7 +27,7 @@ Moldura {
     function caminhoDe(u) { return decodeURIComponent(String(u).replace(/^file:\/\//, "")) }
     function guardar(x, depois) { if (x.guardar()) { if (depois) depois(!x.mudado) } else guardarComo(x, depois) }
     function guardarComo(x, depois) {
-        AbrirSalvar.salvar({ titulo: "Salvar", nome: x.nomeSugerido(), filtros: tipos, filtro: x.caminho === "" ? 0 : 2, em: x.caminho ? x.caminho.replace(/\/[^/]*$/, "") : "documentos" }, (u) => { x.guardar(caminhoDe(u)); if (depois) depois(!x.mudado) })
+        AbrirSalvar.salvar({ titulo: "Salvar", nome: x.nomeSugerido(), filtros: tipos, filtro: x.caminho === "" || /\.txt$/i.test(x.caminho) ? 0 : /\.md$/i.test(x.caminho) ? 1 : 2, em: x.caminho ? x.caminho.replace(/\/[^/]*$/, "") : "documentos" }, (u) => { x.guardar(caminhoDe(u)); if (depois) depois(!x.mudado) })
     }
     function abrirArquivo() { AbrirSalvar.abrir({ titulo: "Abrir", varios: true, filtros: [["Qualquer arquivo", ["*"]], ["Texto", ["*.txt", "*.md", "*.csv", "*.log"]]], em: t && t.caminho ? t.caminho.replace(/\/[^/]*$/, "") : "documentos" }, (l) => Editor.abrir(l.map((u) => caminhoDe(u)))) }
     function tirarAba(i) { Editor.fechar(i); if (Editor.quantas === 0) Editor.nova() }

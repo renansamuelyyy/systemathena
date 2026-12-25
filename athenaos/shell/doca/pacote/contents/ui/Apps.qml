@@ -30,9 +30,9 @@ Window {
         onCountChanged: menuApps.recarregar()
         Component.onCompleted: menuApps.recarregar()
     }
-    readonly property var ordemAthena: ["athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "org.kde.elisa", "athena-fotos",
-        "org.kde.haruna", "org.kde.merkuro.calendar", "org.kde.knotes", "org.kde.marknote", "org.kde.kcalc", "org.kde.konsole", "org.kde.discover",
-        "org.kde.plasma-systemmonitor", "athena-configuracoes", "discord", "torbrowser"]
+    readonly property var ordemAthena: ["athena-arquivos", "org.kde.falkon", "firefox-esr", "firefox", "athena-musica", "athena-fotos",
+        "org.kde.haruna", "athena-calendario", "athena-notas", "athena-calculadora", "athena-terminal", "org.kde.discover",
+        "athena-monitor", "athena-editor", "athena-leitor", "athena-configuracoes", "discord", "torbrowser"]
     property var lista: []
     function semAcento(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase() }
     // a raiz do menu do KDE vem em categorias (Sistema, Utilitários...): junta os apps de todas, sem repetir

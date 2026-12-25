@@ -31,7 +31,7 @@ gocryptfs
 fuse3
 # Mapas (Google Maps pelo mesmo motor do navegador)
 qml6-module-qtwebengine
-# Terminal: fonte do desenho
+# Terminal e Editor: a letra do desenho
 fonts-jetbrains-mono
 # Loja (Discover) com os apps do Flathub
 flatpak plasma-discover-backend-flatpak appstream
@@ -50,8 +50,8 @@ pci.ids
 libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
 # o "portal" do KDE (apps da Loja e o navegador pedem por ele: salvar, abrir arquivo, abrir link) e o xdg-open
 xdg-desktop-portal-kde xdg-utils
-# PDF, texto e Office (Word, Excel, PowerPoint) com dois cliques
-okular kwrite libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br
+# Office (Word, Excel, PowerPoint) com dois cliques; PDF e texto abrem no Leitor e no Editor da Athena
+libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br
 # memória: fecha só a aba mais pesada quando a RAM acaba, em vez de congelar
 earlyoom
 # o que faltava no dia a dia (varredura de 21/12): emoji colorido, corretor pt-BR, fone Bluetooth tocando,
@@ -65,6 +65,8 @@ pipewire-bin
 # símbolos, letras enfeitadas, matemática e outros alfabetos (sem elas aparecem retângulos no lugar); medidas do Word
 # (Carlito = Calibri, Caladea = Cambria, Liberation = Arial, Times e Courier) e Comic Neue
 fonts-noto-core fonts-noto-cjk fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-comic-neue
+# Editor de texto: corretor de português (o dicionário é o hunspell-pt-br) e cores para código
+sonnet6-plugins libkf6syntaxhighlighting-data
 # o básico no Terminal
 curl wget git nano unzip zip htop iputils-ping bash-completion rsync
 # fotos .webp (figurinhas do WhatsApp, imagens da internet), .tiff, .avif, .heic no Fotos, no Arquivos e na área de trabalho

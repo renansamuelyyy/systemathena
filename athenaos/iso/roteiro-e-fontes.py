@@ -13,7 +13,7 @@ def prova(n):
     sessao("falkon ~/A/simbolos.html"); espera(12); janela("alkon", 60, 60, 1500, 940); espera(2); foto(n + "-navegador"); sh("pkill falkon")
     sessao("athena-arquivos ~/A"); espera(5); janela("rquivos", 440, 110, 1040, 672); foto(n + "-arquivos"); sh("pkill -f athena-arquivos")
     sessao("xdg-open ~/A/simbolos.txt"); espera(8); foto(n + "-editor"); fechar_tudo()
-    sessao("konsole -e bash -c 'cat ~/A/simbolos.txt; sleep 60'"); espera(6); janela("konsole", 100, 60, 1500, 940); foto(n + "-terminal"); fechar_tudo()
+    sessao("athena-terminal -e bash -c 'cat ~/A/simbolos.txt; sleep 60'"); espera(6); janela("athena-terminal", 100, 60, 1500, 940); foto(n + "-terminal"); fechar_tudo()
     sh(f"notify-send 'Mensagem de ꧁༺ Renan ༻꧂ ★' '𝓞𝓲 日本 ツ (◕ᴗ◕✿) 🫠 ⏻ ⚔'"); espera(2); foto(n + "-aviso")
 prova("1-antes")
 for pac in ("fonts-noto-core fonts-noto-cjk fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-comic-neue", "fonts-noto-extra", "fonts-symbola", "fonts-unifont"):

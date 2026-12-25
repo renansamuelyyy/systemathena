@@ -12,7 +12,7 @@ if os.environ.get("KDED"):
     for m in M: kded("só " + m, [x for x in M if x != m])
     sh("rm ~/.config/kded6rc; systemctl --user restart plasma-kded6")
 # e com uso: abre e fecha apps, volta ao que era?
-for a in ("athena-arquivos", "athena-configuracoes", "konsole"): sessao(a); espera(6)
+for a in ("athena-arquivos", "athena-configuracoes", "athena-terminal"): sessao(a); espera(6)
 foto("com-tres-apps"); usada("com três apps"); fechar_tudo(); espera(15); usada("depois de fechar"); quem(6)
 if os.environ.get("X11"):   # os apps X11 continuam funcionando, com as letras no tamanho certo?
     diz(sh("pgrep -a Xwayland; echo DISPLAY=$DISPLAY; systemctl --user show-environment | grep -i 'display\\|^path\\|xauth'")[1])

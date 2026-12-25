@@ -16,27 +16,27 @@ def filmar(t):      # minimiza em câmera lenta e fotografa várias vezes no cam
 def rodada(t, valendo):
     marca = ok if valendo else (lambda c, x: diz("(antes) certo:" if c else "(antes) ERRADO:", x))
     fechar_tudo(); mover(960, 500)
-    x, y = icone(7); clique(x, y); espera(4); marca(len(est("org.kde.kcalc")) == 1, "clicar no ícone de um app fechado abre")
-    filmar(t + "1-uma-janela"); diz(minis()); j = est("org.kde.kcalc"); diz(j); marca(j and j[0][3] == "true", "minimizou")
-    mover(960, 500); clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][3] == "false" and j[0][4] == "true", "clicar no ícone de um app minimizado traz a janela de volta"); foto(t + "2-voltou")
-    clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][3] == "true", "clicar no ícone do app que está na frente minimiza"); foto(t + "3-minimizou-pelo-icone")
+    x, y = icone(7); clique(x, y); espera(4); marca(len(est("athena-calculadora")) == 1, "clicar no ícone de um app fechado abre")
+    filmar(t + "1-uma-janela"); diz(minis()); j = est("athena-calculadora"); diz(j); marca(j and j[0][3] == "true", "minimizou")
+    mover(960, 500); clique(*icone(7)); espera(1.5); j = est("athena-calculadora"); marca(j and j[0][3] == "false" and j[0][4] == "true", "clicar no ícone de um app minimizado traz a janela de volta"); foto(t + "2-voltou")
+    clique(*icone(7)); espera(1.5); j = est("athena-calculadora"); marca(j and j[0][3] == "true", "clicar no ícone do app que está na frente minimiza"); foto(t + "3-minimizou-pelo-icone")
     clique(*icone(7)); espera(1.5)
     # outras janelas abertas: a doca cresce e as miniaturas andam
-    sessao("konsole"); espera(4); sessao("athena-arquivos"); espera(5); mover(960, 500)
-    clique(*icone(7)); espera(1.5); j = est("org.kde.kcalc"); marca(j and j[0][4] == "true", "clicar no ícone de um app atrás dos outros traz ele para a frente"); foto(t + "4-na-frente")
-    filmar(t + "5-tres-janelas"); diz(minis()); marca(est("org.kde.kcalc")[0][3] == "true", "minimizou com outras abertas")
+    sessao("athena-terminal"); espera(4); sessao("athena-arquivos"); espera(5); mover(960, 500)
+    clique(*icone(7)); espera(1.5); j = est("athena-calculadora"); marca(j and j[0][4] == "true", "clicar no ícone de um app atrás dos outros traz ele para a frente"); foto(t + "4-na-frente")
+    filmar(t + "5-tres-janelas"); diz(minis()); marca(est("athena-calculadora")[0][3] == "true", "minimizou com outras abertas")
     clique(*icone(8)); espera(1.5); filmar(t + "6-terminal"); diz(minis())
     sh("pkill -x athena-arquivos"); espera(2); clique(*icone(8)); espera(1.5); filmar(t + "6b-terminal-depois-de-fechar-outra"); diz(minis()); sessao("athena-arquivos"); espera(5)
     # várias janelas do mesmo app
-    sessao("kcalc"); espera(4); j = est("org.kde.kcalc"); diz(j); atalho("Window Minimize"); espera(1.5)
-    clique(*icone(7)); espera(1.5); a = [w[4] for w in est("org.kde.kcalc")]; marca("true" in a, "duas janelas minimizadas: o ícone traz uma"); foto(t + "7-duas-janelas")
-    clique(*icone(7)); espera(1.5); b = [w[4] for w in est("org.kde.kcalc")]; diz(a, b); marca("true" in b and a != b, "e o clique seguinte traz a outra")
+    sessao("athena-terminal"); espera(4); j = est("athena-terminal"); diz(j); atalho("Window Minimize"); espera(1.5)
+    clique(*icone(8)); espera(1.5); a = [w[4] for w in est("athena-terminal")]; marca("true" in a, "duas janelas minimizadas: o ícone traz uma"); foto(t + "7-duas-janelas")
+    clique(*icone(8)); espera(1.5); b = [w[4] for w in est("athena-terminal")]; diz(a, b); marca("true" in b and a != b, "e o clique seguinte traz a outra")
     # arrastar para mudar a ordem não conta como clique
     if valendo:
-        antes = [w[3:] for w in est("org.kde.konsole")]; x, y = icone(8); arrastar(x, y, x + 134, y); foto(t + "8-reordenado"); marca([w[3:] for w in est("org.kde.konsole")] == antes, "arrastar um ícone só muda a ordem"); x, y = icone(10); arrastar(x, y, x - 134, y)
+        antes = [w[3:] for w in est("athena-terminal")]; x, y = icone(8); arrastar(x, y, x + 134, y); foto(t + "8-reordenado"); marca([w[3:] for w in est("athena-terminal")] == antes, "arrastar um ícone só muda a ordem"); x, y = icone(10); arrastar(x, y, x - 134, y)
     # passar o mouse na miniatura (ela cresce), minimizar por ela
-    m = re.findall(r"(\d+):\S*kcalc", minis())
-    if m: clique(int(m[0]), 1040); espera(2); foto(t + "9-pela-miniatura"); diz(est("org.kde.kcalc"))
+    m = re.findall(r"(\d+):\S*athena-calculadora", minis())
+    if m: clique(int(m[0]), 1040); espera(2); foto(t + "9-pela-miniatura"); diz(est("athena-calculadora"))
     fechar_tudo(); espera(2); foto(t + "10-tudo-fechado")
 nova = sh(f"cmp -s ~/A/.doca-main.qml {DOCA}")[0] == 0
 if not nova:

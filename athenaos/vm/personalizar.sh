@@ -101,8 +101,8 @@ install -D -m 644 "$S/athena-abrir-especial.desktop" "$R/usr/share/applications/
 install -D -m 644 "$S/athena-java.desktop" "$R/usr/share/applications/athena-java.desktop"
 { for m in $(sed -n 's/^MimeType=//p' "$S/athena-abrir-especial.desktop" | tr ';' ' '); do echo "$m=athena-abrir-especial.desktop"; done
   for m in $(sed -n 's/^MimeType=//p' "$S/../apps/fotos/athena-fotos.desktop" | tr ';' ' '); do echo "$m=athena-fotos.desktop"; done
-  for m in application/pdf application/x-pdf; do echo "$m=org.kde.okular.desktop"; done
-  for m in text/plain text/markdown text/x-log application/x-shellscript text/csv application/json application/xml text/xml application/javascript text/javascript text/css text/x-python text/x-python3 application/x-yaml application/yaml application/toml text/x-csrc text/x-chdr text/x-c++src text/x-java application/sql application/x-php application/x-desktop text/x-ini-file application/x-wine-extension-ini application/x-subrip text/vcard message/rfc822; do echo "$m=org.kde.kwrite.desktop"; done
+  # PDF, texto, música e calendário abrem nos apps da Athena (cada .desktop diz o que ele abre)
+  for a in leitor editor musica calendario; do for m in $(sed -n 's/^MimeType=//p' "$S/../apps/$a/athena-$a.desktop" | tr ';' ' '); do echo "$m=athena-$a.desktop"; done; done
   for m in application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf application/vnd.oasis.opendocument.text; do echo "$m=libreoffice-writer.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet; do echo "$m=libreoffice-calc.desktop"; done
   for m in application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint application/vnd.oasis.opendocument.presentation; do echo "$m=libreoffice-impress.desktop"; done
@@ -305,11 +305,8 @@ for b in "$R/etc/skel/.bashrc" "$H/.bashrc"; do
   [ -f "$b" ] || cp "$R/etc/skel/.bashrc" "$b" 2>/dev/null || continue
   grep -q athena/prompt.sh "$b" || printf '\n[ -f /etc/athena/prompt.sh ] && . /etc/athena/prompt.sh\n' >> "$b"
 done
-# Terminal: Ctrl+V cola (Ctrl+Shift+V continua valendo). O arquivo só traz os atalhos: a versão 0 faz o Terminal juntar
-# estes atalhos ao menu dele, em vez de trocar o menu
-for c in "$R/etc/skel/.local/share/kxmlgui5/konsole" "$H/.local/share/kxmlgui5/konsole"; do
-  install -D -m 644 "$(dirname "$0")/../tema/konsole/sessionui.rc" "$c/sessionui.rc"
-done
+# quem procura "o terminal do sistema" (programas do Debian, scripts) acha o da Athena
+ln -sfn /usr/bin/athena-terminal "$R/usr/bin/x-terminal-emulator"
 # Loja: Flathub ligado (o arquivo do repositório traz a chave de assinatura; sem ele a Loja só mostra o Debian)
 mkdir -p "$R/etc/flatpak/remotes.d"
 FH=https://dl.flathub.org/repo/flathub.flatpakrepo

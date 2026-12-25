@@ -1,6 +1,7 @@
 #include "geral.h"
 
 #include "../comum/ao_ligar.h"
+#include "../comum/placas.h"
 #include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KDesktopFile>
@@ -287,23 +288,8 @@ QVariantMap Geral::sobre() const
     const QStorageInfo d(QDir::rootPath());
     r[QStringLiteral("disco")] = QStringLiteral("%1 livres de %2").arg(br.formattedDataSize(d.bytesAvailable(), 0, QLocale::DataSizeSIFormat),
                                                                        br.formattedDataSize(d.bytesTotal(), 0, QLocale::DataSizeSIFormat));
-    // placa de vídeo (nome do driver + aparelho do PCI)
-    QString video;
-    QDirIterator it(QStringLiteral("/sys/class/drm"), {QStringLiteral("card?")}, QDir::Dirs | QDir::System);
-    while (it.hasNext() && video.isEmpty()) {
-        const QString base = it.next() + QStringLiteral("/device/");
-        const QString ue = lerArquivo(base + QStringLiteral("uevent"));
-        const auto drv = QRegularExpression(QStringLiteral("^DRIVER=(.+)$"), QRegularExpression::MultilineOption).match(ue);
-        if (drv.hasMatch()) {
-            const QString d = drv.captured(1).trimmed();
-            const QString nome = d == QLatin1String("i915") || d == QLatin1String("xe") ? QStringLiteral("Intel")
-                               : d == QLatin1String("amdgpu") || d == QLatin1String("radeon") ? QStringLiteral("AMD")
-                               : d == QLatin1String("nvidia") || d == QLatin1String("nouveau") ? QStringLiteral("NVIDIA")
-                               : d.contains(QLatin1String("virtio")) || d.contains(QLatin1String("bochs")) || d.contains(QLatin1String("qxl")) ? QStringLiteral("Placa virtual")
-                               : d;
-            video = nome + QStringLiteral(" (") + d + QLatin1Char(')');
-        }
-    }
-    r[QStringLiteral("video")] = video.isEmpty() ? QStringLiteral("—") : video;
+    // todas as placas de vídeo, com o modelo
+    const QStringList placas = placasDeVideo();
+    r[QStringLiteral("placas")] = placas.isEmpty() ? QStringList{QStringLiteral("—")} : placas;
     return r;
 }

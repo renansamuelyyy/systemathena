@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE gui SYSTEM "kpartgui.dtd">
-<gui name="session" version="0">
- <ActionProperties scheme="Default">
-  <Action name="edit_paste" shortcut="Ctrl+V; Ctrl+Shift+V"/>
- </ActionProperties>
-</gui>
