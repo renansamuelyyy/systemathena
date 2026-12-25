@@ -39,6 +39,8 @@ public:
     };
     Q_ENUM(Papel)
 
+    // o KIO ainda avisa "limpou" enquanto é destruído, e aí a lista já não existe: era isso que derrubava a janela ao fechar
+    ~Pasta() override { m_lister.disconnect(this); m_lister.stop(); }
     explicit Pasta(QObject *pai = nullptr);
 
     int rowCount(const QModelIndex &pai = QModelIndex()) const override;

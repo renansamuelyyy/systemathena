@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Dialogs
 
 // Sistema: sobre este computador, data e hora (automática e fuso), idioma e atualizações.
 Column {
@@ -73,12 +72,7 @@ Column {
             }
         }
     }
-    FileDialog {
-        id: escolherFoto
-        title: "Escolha uma foto para a sua conta"
-        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
-        onAccepted: Tema.fotoParaAjustar = selectedFile
-    }
+    QtObject { id: escolherFoto; function open() { AbrirSalvar.abrir({ titulo: "Escolha uma foto para a sua conta", em: "fotos", filtros: [["Fotos", ["*.jpg", "*.jpeg", "*.png", "*.webp"]]] }, (l) => { Tema.fotoParaAjustar = l[0] }) } }
     Item { width: 1; height: 14 }
     Cartao {
         preenchimento: 20

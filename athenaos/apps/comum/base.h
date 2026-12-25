@@ -14,6 +14,8 @@
 #include <QQmlContext>
 #include <QQuickImageProvider>
 #include "calendario_vivo.h"
+#include "abrir_salvar.h"
+#include "janela.h"
 #include "memoria.h"
 
 class Aparencia : public QObject
@@ -110,6 +112,23 @@ private:
     QString m_modulo;   // "Athena/Mensagens"
 };
 
+// sombra das barras que flutuam sobre o conteúdo (0 12px 34px rgba(0,0,0,.2)): image://sombra/barra, para um BorderImage
+class SombraDeBarra : public QQuickImageProvider
+{
+public:
+    SombraDeBarra() : QQuickImageProvider(QQuickImageProvider::Image) {}
+    QImage requestImage(const QString &, QSize *size, const QSize &) override
+    {
+        const int L = 40, T = 28, B = 52, lado = 40, W = lado + 2 * L, H = lado + T + B, dy = 12; std::vector<float> a(size_t(W) * H, 0.f);
+        QImage f(W, H, QImage::Format_Grayscale8); f.fill(0); { QPainter p(&f); p.setRenderHint(QPainter::Antialiasing); p.setPen(Qt::NoPen); p.setBrush(Qt::white); p.drawRoundedRect(QRectF(L, T + dy, lado, lado), 18, 18); }
+        for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[size_t(y) * W + x] = f.constScanLine(y)[x] / 255.f * .2f;
+        desfocarAlfa(a, W, H, 9);
+        QImage s(W, H, QImage::Format_ARGB32_Premultiplied); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) reinterpret_cast<QRgb *>(s.scanLine(y))[x] = qRgba(0, 0, 0, int(a[size_t(y) * W + x] * 255));
+        if (size) *size = s.size();
+        return s;
+    }
+};
+
 // o que todo app faz ao abrir: fonte do desenho, provedores de imagem, tema
 inline void prepararApp(QGuiApplication &app, QQmlApplicationEngine &engine, const QString &modulo, Aparencia *aparencia,
                         const QString &id, const QString &nome)
@@ -123,6 +142,8 @@ inline void prepararApp(QGuiApplication &app, QQmlApplicationEngine &engine, con
     app.setFont(f);
     engine.addImageProvider(QStringLiteral("icone"), new IconeDoTema);
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado(QString(modulo).replace(QLatin1Char('.'), QLatin1Char('/'))));
+    engine.addImageProvider(QStringLiteral("sombra"), new SombraDeBarra);
     engine.rootContext()->setContextProperty(QStringLiteral("Aparencia"), aparencia);
+    engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     aliviarMemoria(app);
 }

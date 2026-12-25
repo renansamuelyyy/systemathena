@@ -5,7 +5,7 @@ set(ATHENA_CONFIG ${CMAKE_CURRENT_LIST_DIR}/../configuracoes)
 
 # athena_app(<alvo> <URI do módulo> <arquivos C++…>)
 function(athena_app alvo uri)
-    qt_add_executable(${alvo} ${ARGN} ${ATHENA_COMUM}/base.h ${ATHENA_CONFIG}/janela.cpp ${ATHENA_CONFIG}/janela.h)
+    qt_add_executable(${alvo} ${ARGN} ${ATHENA_COMUM}/base.h ${ATHENA_COMUM}/abrir_salvar.h ${ATHENA_CONFIG}/janela.cpp ${ATHENA_CONFIG}/janela.h)
     target_include_directories(${alvo} PRIVATE ${ATHENA_COMUM} ${ATHENA_CONFIG})
     # QML: os do app e os comuns, todos na raiz do módulo (assim todos enxergam o mesmo singleton Tema)
     file(GLOB qml_app RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/qml/*.qml)

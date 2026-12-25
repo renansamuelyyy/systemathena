@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Notas
+GenericName=Notas
+Comment=Anote com tarefas, fotos, desenhos e voz
+Exec=athena-notas
+Icon=org.kde.knotes
+Categories=Office;Utility;
+Keywords=nota;anotação;lista;tarefa;lembrete;bloco;rascunho;caderno;
+StartupNotify=true
+StartupWMClass=athena-notas
+Actions=nova;
+
+[Desktop Action nova]
+Name=Nova nota
+Exec=athena-notas --nova

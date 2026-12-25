@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 
 // Grade com os apps da doca; tocar num app abre, logo abaixo, as versões do ícone dele.
 Column {
@@ -132,10 +131,5 @@ Column {
         }
     }
 
-    FileDialog {
-        id: foto
-        title: "Escolha uma imagem para o ícone"
-        nameFilters: ["Imagens (*.png *.jpg *.jpeg *.webp *.svg)"]
-        onAccepted: if (raiz.appAberto) Ajustes.iconeDeImagem(raiz.appAberto.id, selectedFile)
-    }
+    QtObject { id: foto; function open() { AbrirSalvar.abrir({ titulo: "Escolha uma imagem para o ícone", em: "fotos", filtros: [["Imagens", ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.svg"]]] }, (l) => { if (raiz.appAberto) Ajustes.iconeDeImagem(raiz.appAberto.id, l[0]) }) } }
 }

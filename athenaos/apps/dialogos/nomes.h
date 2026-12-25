@@ -18,9 +18,10 @@ inline KService::Ptr servico(const QString &id)
 }
 inline QString artigo(const QString &nome, bool maiusculo = true)
 {
-    static const QSet<QString> ela{QStringLiteral("Loja"), QStringLiteral("Calculadora"), QStringLiteral("Câmera"), QStringLiteral("Athena"), QStringLiteral("Criptografia"), QStringLiteral("Busca"), QStringLiteral("Lixeira")};
+    static const QSet<QString> ela{QStringLiteral("Loja"), QStringLiteral("Calculadora"), QStringLiteral("Câmera"), QStringLiteral("Athena"), QStringLiteral("Criptografia"), QStringLiteral("Busca"), QStringLiteral("Lixeira"), QStringLiteral("Música")};
+    static const QSet<QString> varios{QStringLiteral("Configurações"), QStringLiteral("Mensagens"), QStringLiteral("Unidades"), QStringLiteral("Notas"), QStringLiteral("Fotos"), QStringLiteral("Arquivos"), QStringLiteral("Mapas"), QStringLiteral("Vídeos"), QStringLiteral("Emojis"), QStringLiteral("Copiados")};
     const bool a = ela.contains(nome);
-    if (nome == QStringLiteral("Configurações") || nome == QStringLiteral("Mensagens") || nome == QStringLiteral("Unidades")) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
+    if (varios.contains(nome)) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
     return (maiusculo ? (a ? QStringLiteral("A ") : QStringLiteral("O ")) : (a ? QStringLiteral("a ") : QStringLiteral("o "))) + nome;
 }
 inline bool isolado(const KService::Ptr &s) { return s && (s->entryPath().contains(QLatin1String("/flatpak/")) || s->exec().contains(QLatin1String("flatpak run"))); }

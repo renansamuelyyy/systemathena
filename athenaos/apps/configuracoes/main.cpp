@@ -15,6 +15,7 @@
 #include <QQuickImageProvider>
 #include <QQuickWindow>
 
+#include "../comum/abrir_salvar.h"
 #include "ajustes.h"
 #include "energia.h"
 #include "geral.h"
@@ -100,6 +101,7 @@ int main(int argc, char *argv[])
     Geral geral;
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
+    engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);
     engine.rootContext()->setContextProperty(QStringLiteral("fotoInicial"),
         args.isSet(ajustarFoto) ? QUrl::fromLocalFile(QFileInfo(args.value(ajustarFoto)).absoluteFilePath()) : QUrl());

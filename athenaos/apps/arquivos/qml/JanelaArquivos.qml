@@ -211,7 +211,7 @@ Window {
             l.push({ texto: "Abrir", icone: "abrir", acao: () => jan.abrirIndice(i) })
             if (!it.ehPasta && !varios && pasta.local && ehCompactado(it.nome)) {
                 l.push({ texto: "Extrair aqui", icone: "extrair", acao: () => jan.extrairAqui(it.url) })
-                l.push({ texto: "Extrair para…", icone: "extrairpara", acao: () => { escolherPasta.arquivo = it.url; escolherPasta.open() } })
+                l.push({ texto: "Extrair para…", icone: "extrairpara", acao: () => AbrirSalvar.abrir({ titulo: "Extrair para", botao: "Extrair aqui", pasta: true, em: String(pasta.url) }, (l) => jan.comecar(Sistema.extrair(it.url, l[0], "", false), { arquivo: it.url, destino: String(l[0]), dentro: false })) })
             }
             if (!it.ehPasta && !varios && pasta.local && ehPrograma(it))
                 l.push({ texto: "Instalar…", icone: "instalar", acao: () => jan.abrirPrograma(it.url) })
@@ -740,14 +740,6 @@ Window {
         }
         FolhaPrograma { id: folhaPrograma; janela: jan }
         MenuFlutuante { id: menu }
-    }
-    Plataforma.FolderDialog {
-        id: escolherPasta
-        property url arquivo
-        title: "Extrair para"
-        acceptLabel: "Extrair aqui"
-        folder: pasta.url
-        onAccepted: jan.comecar(Sistema.extrair(arquivo, folder, "", false), { arquivo: arquivo, destino: String(folder), dentro: false })
     }
 
     readonly property var vista: jan.modo === "grade" ? grade : lista

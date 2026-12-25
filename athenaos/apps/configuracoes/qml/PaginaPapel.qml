@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Dialogs
 
 // Papel de parede — medidas do desenho (Config, página Papel de parede)
 Column {
@@ -243,16 +242,6 @@ Column {
         }
     }
 
-    FileDialog {
-        id: seletorVideo
-        title: "Escolha um vídeo para o papel de parede animado"
-        nameFilters: ["Vídeos (*.mp4 *.webm *.mkv *.mov)"]
-        onAccepted: Ajustes.adicionarVideo(selectedFile)
-    }
-    FileDialog {
-        id: seletor
-        title: "Escolha uma foto para o papel de parede"
-        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
-        onAccepted: Ajustes.adicionarPapel(selectedFile)
-    }
+    QtObject { id: seletorVideo; function open() { AbrirSalvar.abrir({ titulo: "Escolha um vídeo para o papel de parede animado", em: "videos", filtros: [["Vídeos", ["*.mp4", "*.webm", "*.mkv", "*.mov"]]] }, (l) => Ajustes.adicionarVideo(l[0])) } }
+    QtObject { id: seletor; function open() { AbrirSalvar.abrir({ titulo: "Escolha uma foto para o papel de parede", em: "fotos", filtros: [["Fotos", ["*.jpg", "*.jpeg", "*.png", "*.webp"]]] }, (l) => Ajustes.adicionarPapel(l[0])) } }
 }

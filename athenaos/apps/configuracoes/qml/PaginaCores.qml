@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 
 // Cores: qualquer cor de destaque (além das oito de Aparência) e filtros de cor para daltonismo.
 Column {
@@ -7,13 +6,6 @@ Column {
     width: parent ? parent.width : 0
     property var info: null
     readonly property int v: Geral.versao
-
-    ColorDialog {
-        id: escolher
-        title: "Cor de destaque"
-        selectedColor: Ajustes.destaque
-        onAccepted: Ajustes.definirDestaque(selectedColor)
-    }
 
     // filtro: 0 desligado, 1 vermelho, 2 verde, 3 azul (modos do KWin: protanopia, deuteranopia, tritanopia)
     readonly property int filtro: v >= 0 && Geral.ler("kwinrc", ["Plugins"], "colorblindnesscorrectionEnabled", false)
@@ -38,7 +30,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Item { width: 4; height: 1 }
-            Acao { texto: "Escolher outra…"; onClicado: escolher.open() }
+            Acao { texto: "Escolher outra…"; onClicado: Tema.escolhendoCor = true }
         }
         Linha {
             titulo: "Voltar ao azul do sistema"

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import QtQuick.Effects
 
 // Instalador da Athena OS — desenho "Athena OS · Instalador" (pranchas 1 a 10, claro e escuro).
@@ -863,13 +862,13 @@ Moldura {
         }
     }
 
-    FileDialog {
+    QtObject {
         id: escolherFoto
-        title: "Escolha uma foto para a sua conta"
-        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
-        onAccepted: {
-            const u = Instalador.prepararFoto(selectedFile)
-            if (u.toString()) jan.foto = u; else recado.mostrar("Essa imagem não abre")
+        function open() {
+            AbrirSalvar.abrir({ titulo: "Escolha uma foto para a sua conta", filtros: [["Fotos", ["*.jpg", "*.jpeg", "*.png", "*.webp"]]] }, (l) => {
+                const u = Instalador.prepararFoto(l[0])
+                if (u.toString()) jan.foto = u; else recado.mostrar("Essa imagem não abre")
+            })
         }
     }
 

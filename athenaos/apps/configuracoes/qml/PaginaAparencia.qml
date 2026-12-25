@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Dialogs
 
 // Aparência — medidas do desenho (Config, página Aparência)
 Column {
@@ -211,10 +210,5 @@ Column {
         }
     }
 
-    FileDialog {
-        id: seletor
-        title: "Escolha uma foto para o papel de parede"
-        nameFilters: ["Imagens (*.jpg *.jpeg *.png *.webp)"]
-        onAccepted: Ajustes.adicionarPapel(selectedFile)
-    }
+    QtObject { id: seletor; function open() { AbrirSalvar.abrir({ titulo: "Escolha uma foto para o papel de parede", em: "fotos", filtros: [["Fotos", ["*.jpg", "*.jpeg", "*.png", "*.webp"]]] }, (l) => Ajustes.adicionarPapel(l[0])) } }
 }

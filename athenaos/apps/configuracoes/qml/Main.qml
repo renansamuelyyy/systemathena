@@ -292,6 +292,7 @@ Window {
 
     // ─── "Ajustar a foto" (Sistema › foto da conta), por cima da janela toda
     FolhaFoto {}
+    FolhaCor {}
 
     // ─── bordas para redimensionar (a janela não tem moldura do sistema)
     Repeater {

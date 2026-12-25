@@ -13,6 +13,7 @@
 #include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
 #include "../comum/delegado.h"
+#include "../comum/abrir_salvar.h"
 #include <QQmlContext>
 #include <QQuickAsyncImageProvider>
 #include <QQuickImageProvider>
@@ -221,6 +222,7 @@ int main(int argc, char *argv[])
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado);
     engine.addImageProvider(QStringLiteral("miniatura"), new Miniaturas);
     engine.rootContext()->setContextProperty(QStringLiteral("Sistema"), &sistema);
+    engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     qmlRegisterType<Pasta>("Athena.Arquivos.Modelo", 1, 0, "Pasta");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Athena.Arquivos", "Aplicativo");
