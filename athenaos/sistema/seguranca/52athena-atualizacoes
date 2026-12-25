@@ -9,3 +9,5 @@ Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Automatic-Reboot "false";
 Unattended-Upgrade::OnlyOnACPower "false";
 Unattended-Upgrade::SyslogEnable "false";
+// ao atualizar, um arquivo de configuração mudado aqui fica como está, sem perguntar
+DPkg::Options { "--force-confdef"; "--force-confold"; };

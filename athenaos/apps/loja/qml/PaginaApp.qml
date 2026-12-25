@@ -13,6 +13,7 @@ Flickable {
     property bool tudo: false
     contentHeight: c.height + 44; clip: true; boundsBehavior: Flickable.StopAtBounds
     Connections { target: Motor; function onOlhou(id, x) { if (id === p.app) { p.o = x; p.olhando = false } } function onTerminou(id) { if (id === p.app) Motor.olhar(id) } }
+    readonly property bool rede: Motor.ligado; onRedeChanged: if (rede && p.o.erro) { p.olhando = true; Motor.olhar(app) }      // a internet voltou: confere de novo
     Component.onCompleted: Motor.olhar(app)
     readonly property real ocupa: e.ocupa || o.doApp || 0
     readonly property real extra: e.instalado ? 0 : Math.max(0, (o.ocupa || 0) - (o.doApp || 0))
@@ -94,6 +95,7 @@ Flickable {
                     required property int index
                     readonly property real razao: modelData[2] && modelData[3] ? modelData[2] / modelData[3] : im.implicitWidth > 0 ? im.implicitWidth / im.implicitHeight : 1.6
                     width: Math.round(Math.max(130, Math.min(560, 246 * razao))); height: 246; radius: 18; color: Tema.escuro ? "#262830" : "#EEF0F4"; clip: false
+                    Connections { target: p; function onRedeChanged() { if (p.rede && im.status === Image.Error) { im.source = ""; im.source = Qt.binding(() => q.modelData[0]) } } }
                     Image { id: im; anchors.fill: parent; source: q.modelData[0]; asynchronous: true; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true; sourceSize.height: 492; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 180 } } }
                     Traco { visible: im.status !== Image.Ready; anchors.centerIn: parent; nome: "foto"; tamanho: 26; cor: Tema.tx3 }
                     Rectangle { anchors { fill: parent; margins: -8 } radius: 26; color: "transparent"; border { width: 8; color: Tema.conteudo } }      // cantos redondos sem camada na memória

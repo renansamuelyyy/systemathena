@@ -27,8 +27,8 @@ procurar_no_menu("supertux", "16-supertux-no-menu")
 # foto grande e o resto da página
 loja("org.stellarium.Stellarium", 8); foto("17-stellarium"); clique(700, 480 + F); espera(3); foto("18-foto-grande"); tecla("right"); espera(2); foto("19-foto-seguinte"); tecla("esc"); espera(.6)
 # Firefox: baixa bastante; dá para cancelar no meio e fechar a janela sem parar
-loja("org.mozilla.firefox", 7); foto("20-firefox"); clique(*IN); espera(6); foto("21-firefox-baixando"); clique(*CA); espera(6); foto("22-firefox-cancelado"); ok(not tem("org.mozilla.firefox"), "cancelar no meio: não instalou")
-clique(*IN); espera(5); tecla("ctrl-w"); espera(2); foto("23-janela-fechada"); ok("athena-loja" in sh("pgrep -l -x athena-loja")[1], "fechar a janela não para o que está baixando"); esperar_app("org.mozilla.firefox", "Firefox com a janela fechada", "24-firefox"); espera(3); foto("25-aviso-firefox-pronto"); espera(6); ok(sh("pgrep -x athena-loja")[0] != 0, "terminou e saiu da memória")
+loja("org.mozilla.firefox", 7); foto("20-firefox"); clique(*IN); espera(1.6); foto("21-firefox-baixando"); clique(*CA); espera(6); foto("22-firefox-cancelado"); ok(not tem("org.mozilla.firefox"), "cancelar no meio: não instalou")
+clique(*IN); espera(1.2); tecla("ctrl-w"); espera(2); foto("23-janela-fechada"); ok("athena-loja" in sh("pgrep -l -x athena-loja")[1], "fechar a janela não para o que está baixando"); esperar_app("org.mozilla.firefox", "Firefox com a janela fechada", "24-firefox"); espera(3); foto("25-aviso-firefox-pronto"); espera(6); ok(sh("pgrep -x athena-loja")[0] != 0, "terminou e saiu da memória")
 # app do Debian (pacote do sistema)
 loja("--procurar xboard", 6); foto("26-debian-busca"); tecla("ret"); espera(3); foto("27-debian-pagina"); clique(*IN); espera(12); foto("28-debian-senha-ou-andando"); pede = sh("pgrep -af athena-dialogo")[1]; diz("pedido de senha:", pede[:200]); t = time.time()
 if "senha" in pede: tecla("ret", 3); foto("28b-debian-depois-da-senha")

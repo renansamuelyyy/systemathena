@@ -25,6 +25,7 @@
 #include <flatpak.h>
 #define signals Q_SIGNALS
 #include <sys/statvfs.h>
+#include <atomic>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -39,6 +40,7 @@ struct Contexto { GMainContext *c = g_main_context_new(); Contexto() { g_main_co
 template<class T> struct G { T *p = nullptr; G(T *q = nullptr) : p(q) {} ~G() { if (p) g_object_unref(p); } G(const G &) = delete; operator T *() const { return p; } };
 struct Erro { GError *e = nullptr; ~Erro() { g_clear_error(&e); } GError **operator&() { g_clear_error(&e); return &e; } explicit operator bool() const { return e; } };
 }
+static std::atomic<bool> temInternet{true};      // o último estado da rede, para as linhas que baixam
 static QString emPortugues(const GError *e)      // o que deu errado, do jeito que dá para resolver
 {
     if (!e) return u"Não deu certo desta vez. Tente de novo"_s;
@@ -46,8 +48,9 @@ static QString emPortugues(const GError *e)      // o que deu errado, do jeito q
     if (g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_OUT_OF_SPACE) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_NO_SPACE)) return u"Não coube no disco. Libere espaço e tente de novo"_s;
     if (g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_PERMISSION_DENIED) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED) || g_error_matches(e, G_DBUS_ERROR, G_DBUS_ERROR_ACCESS_DENIED) || g_error_matches(e, G_DBUS_ERROR, G_DBUS_ERROR_AUTH_FAILED)) return u"A permissão não foi dada"_s;
     const QString m = QString::fromUtf8(e->message); if (m.contains("not allowed"_L1, Qt::CaseInsensitive) || m.contains("Not authorized"_L1, Qt::CaseInsensitive)) return u"A permissão não foi dada"_s;
-    if (g_error_matches(e, G_IO_ERROR, G_IO_ERROR_HOST_NOT_FOUND) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_HOST_UNREACHABLE) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_NETWORK_UNREACHABLE) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_CONNECTION_REFUSED) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_CONNECTION_CLOSED) || e->domain == G_RESOLVER_ERROR || m.contains("resolve host"_L1, Qt::CaseInsensitive) || m.contains("Could not connect"_L1, Qt::CaseInsensitive) || m.contains("Timeout"_L1, Qt::CaseInsensitive)) return u"A internet caiu no meio. Tente de novo"_s;
-    if (g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_REF_NOT_FOUND) || g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_RUNTIME_NOT_FOUND)) return u"Este app saiu do Flathub"_s;
+    if (g_error_matches(e, G_IO_ERROR, G_IO_ERROR_HOST_NOT_FOUND) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_HOST_UNREACHABLE) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_NETWORK_UNREACHABLE) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_TIMED_OUT) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_CONNECTION_REFUSED) || g_error_matches(e, G_IO_ERROR, G_IO_ERROR_CONNECTION_CLOSED) || e->domain == G_RESOLVER_ERROR || m.contains("resolve host"_L1, Qt::CaseInsensitive) || m.contains("Could not connect"_L1, Qt::CaseInsensitive) || m.contains("Timeout"_L1, Qt::CaseInsensitive)) return temInternet ? u"A internet caiu no meio. Tente de novo"_s : u"Sem internet agora"_s;
+    // sem rede o flatpak também diz "não encontrei": só é verdade que o app falta quando há internet
+    if (g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_REF_NOT_FOUND) || g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_RUNTIME_NOT_FOUND)) return temInternet ? u"O Flathub não está oferecendo este app agora"_s : u"Sem internet agora"_s;
     if (g_error_matches(e, FLATPAK_ERROR, FLATPAK_ERROR_NEED_NEW_FLATPAK)) return u"Este app pede uma versão mais nova do sistema"_s;
     return u"Não deu certo desta vez ("_s + m.left(160) + u")"_s;
 }
@@ -58,7 +61,8 @@ Motor::Motor(Catalogo *c, QObject *pai) : QObject(pai), m_cat(c)
     { QFile f(u"/usr/share/athena/loja/de-fabrica.txt"_s); if (f.open(QIODevice::ReadOnly)) for (const QByteArray &l : f.readAll().split('\n')) if (!l.isEmpty()) m_deFabrica.insert(QString::fromUtf8(l)); }
     { QFile f(u"/proc/mounts"_s); bool guarda = false; if (f.open(QIODevice::ReadOnly)) guarda = f.readAll().contains(" /run/live/persistence"); const bool vivo = QFile::exists(u"/etc/athena/ao-vivo"_s); m_aoVivo = vivo && !guarda; m_onde = m_aoVivo ? u"nesta sessão"_s : vivo ? u"no pendrive"_s : u"no SSD"_s; if (!vivo) { bool ssd = true; for (const QString &d : QDir(u"/sys/block"_s).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) if (!d.startsWith("loop"_L1) && !d.startsWith("zram"_L1) && !d.startsWith("sr"_L1) && !d.startsWith("dm-"_L1)) { QFile r(u"/sys/block/%1/queue/rotational"_s.arg(d)), m(u"/sys/block/%1/removable"_s.arg(d)); if (m.open(QIODevice::ReadOnly) && m.readAll().trimmed() == "1") continue; if (r.open(QIODevice::ReadOnly)) { ssd = r.readAll().trimmed() == "0"; break; } } if (!ssd) m_onde = u"no disco"_s; } }
     QSettings s(conf(), QSettings::IniFormat); m_guardadas = s.value("Atualizacoes"_L1, 0).toInt(); m_procurouEm = s.value("Procurou"_L1).toDateTime();
-    QNetworkInformation::loadDefaultBackend(); if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, &Motor::discoMudou);
+    QNetworkInformation::loadDefaultBackend(); if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, [this] { temInternet = ligado(); Q_EMIT discoMudou(); });
+    temInternet = ligado();
     m_espera.setSingleShot(true); m_espera.setInterval(350); connect(&m_espera, &QTimer::timeout, this, &Motor::rever);
     for (const QString &p : {CASA_FP + u"/.changed"_s, QDir::homePath() + u"/.local/share/flatpak/.changed"_s, u"/usr/share/applications"_s, QDir::homePath() + u"/.local/share/applications"_s}) if (QFileInfo::exists(p)) m_vigia.addPath(p);
     connect(&m_vigia, &QFileSystemWatcher::directoryChanged, &m_espera, qOverload<>(&QTimer::start)); connect(&m_vigia, &QFileSystemWatcher::fileChanged, this, [this](const QString &p) { m_espera.start(); QTimer::singleShot(500, this, [this, p] { if (!m_vigia.files().contains(p) && QFile::exists(p)) m_vigia.addPath(p); }); });
