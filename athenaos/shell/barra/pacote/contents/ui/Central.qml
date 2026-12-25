@@ -54,7 +54,6 @@ Window {
         y = transientParent ? transientParent.height : 30
         pagina = pag || ""
         diretoNaLista = pagina !== ""
-        if (pagina === "wifi") nm.requestScan()
         atualizarVpn()
         forma()
         visible = true
@@ -205,7 +204,7 @@ Window {
                                    : (central.rede.estado === "cabo" ? "Cabo conectado" : central.rede.estado === "aviao" ? "Modo avião" : "Sem conexão")
                         simbolo: central.rede.estado === "aviao" ? ["aviao"] : dispositivos.wirelessDeviceAvailable ? ["wifi1", "wifi2", "wifi3"] : ["cabo"]
                         onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled); else detalhes()
-                        onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi"; nm.requestScan() } else { central.executar("athena-configuracoes --pagina wifi"); central.close() }
+                        onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi" } else { central.executar("athena-configuracoes --pagina wifi"); central.close() }
                     }
                     Conexao {
                         ligado: central.btLigado
@@ -389,6 +388,16 @@ Window {
         }
 
         // ── lista de redes Wi-Fi ──
+        // com a lista na tela, procura de novo a cada 10 s (antes procurava uma vez só: rede que demorava a responder não aparecia)
+        Timer {
+            id: procura
+            property bool agora: true          // a primeira busca leva alguns segundos: até lá não diz que não achou nada
+            property int vezes: 0
+            interval: 10000; repeat: true; triggeredOnStart: true
+            running: central.visible && central.pagina === "wifi" && conexoes.wirelessEnabled
+            onRunningChanged: { vezes = 0; agora = true }
+            onTriggered: { agora = ++vezes < 3; nm.requestScan() }
+        }
         Column {
             id: listaWifi
             x: 12; y: 12; width: 324
@@ -432,7 +441,7 @@ Window {
             Text {
                 visible: listaRedes.visiveis === 0
                 width: parent.width; height: 40; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: !conexoes.wirelessEnabled ? "Wi-Fi desligado" : nm.scanning ? "Procurando redes…" : "Nenhuma rede encontrada"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
+                text: !conexoes.wirelessEnabled ? "Wi-Fi desligado" : nm.scanning || procura.agora ? "Procurando redes…" : "Nenhuma rede encontrada"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
             }
             Item {
                 width: parent.width; height: 34
@@ -611,7 +620,7 @@ Window {
             onClicked: {
                 if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
                 else if (rd.salva) nm.activateConnection(rd.model.ConnectionPath, rd.model.DevicePath, rd.model.SpecificPath)
-                else if (rd.protegida) { rd.pedindoSenha = true; senha.forceActiveFocus() }
+                else if (rd.protegida) { if (!rd.pedindoSenha) { rd.pedindoSenha = true; senha.text = "" } senha.forceActiveFocus() }
                 else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath)
             }
         }
@@ -625,8 +634,16 @@ Window {
                 echoMode: TextInput.Password
                 color: central.tx; font.family: "Inter"; font.pixelSize: 13
                 Text { visible: !senha.text; text: "Senha"; color: central.tx2; font: senha.font }
-                Keys.onReturnPressed: { nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, senha.text); senha.text = ""; rd.pedindoSenha = false }
-                Keys.onEscapePressed: { senha.text = ""; rd.pedindoSenha = false }
+                Text { id: curta; visible: false; anchors.right: parent.right; text: "Muito curta"; color: "#FF3B30"; font { family: "Inter"; pixelSize: 12; weight: 500 } }
+                function fechar() { senha.text = ""; curta.visible = false; rd.pedindoSenha = false; caixa.forceActiveFocus() }    // (sem devolver o foco, o Esc seguinte não fechava a Central)
+                function conectar() {
+                    if (senha.text.length < (rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8)) { curta.visible = true; return }
+                    nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, senha.text); fechar()
+                }
+                onTextEdited: curta.visible = false
+                Keys.onReturnPressed: conectar()
+                Keys.onEnterPressed: conectar()
+                Keys.onEscapePressed: fechar()
             }
         }
     }
