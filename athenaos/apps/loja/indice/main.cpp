@@ -198,7 +198,8 @@ int main(int argc, char **argv)
             for (const QString &x : std::as_const(f.tipos)) { m.bindValue(0, x); m.bindValue(1, id); m.exec(); }
             ids.insert(chave(f.id)); nomes.insert(f.nome.toLower()); if (!f.nomeOriginal.isEmpty()) nomes.insert(f.nomeOriginal.toLower());
         };
-        const QString fl = a.value(QStringLiteral("flathub")); if (QFile::exists(fl)) { Descompactado d(fl); QXmlStreamReader x(&d); if (x.readNextStartElement()) while (x.readNextStartElement()) { if (x.name() != QLatin1String("component")) { x.skipCurrentElement(); continue; } Ficha f; if (componenteXml(x, f) && !ids.contains(chave(f.id))) grava(f); } if (x.hasError()) { qCritical() << "Flathub:" << x.errorString() << x.lineNumber(); return 1; } }
+        QString fl = a.value(QStringLiteral("flathub")); if (!QFile::exists(fl) && fl.endsWith(QLatin1String(".gz")) && QFile::exists(fl.chopped(3))) fl.chop(3);      // o flatpak pode guardar só o arquivo aberto
+        fprintf(stderr, "Flathub: %s (%lld bytes)\n", qPrintable(QFileInfo(fl).canonicalFilePath()), QFileInfo(fl).size()); if (QFile::exists(fl)) { Descompactado d(fl); QXmlStreamReader x(&d); if (x.readNextStartElement()) while (x.readNextStartElement()) { if (x.name() != QLatin1String("component")) { x.skipCurrentElement(); continue; } Ficha f; if (componenteXml(x, f) && !ids.contains(chave(f.id))) grava(f); } if (x.hasError()) { qCritical() << "Flathub:" << x.errorString() << x.lineNumber(); return 1; } }
         QStringList yml; for (const QString &p : a.value(QStringLiteral("debian")).split(QLatin1Char(':'), Qt::SkipEmptyParts)) { if (QFileInfo(p).isFile()) { yml << p; continue; } const QStringList l = QDir(p).entryList({QStringLiteral("*.yml.gz"), QStringLiteral("*Components-amd64.yml")}, QDir::Files); for (const QString &n : l) yml << p + QLatin1Char('/') + n; if (!yml.isEmpty()) break; }
         // sem a lista do Debian no disco (o sistema recém-instalado ainda não procurou atualizações): valem os do catálogo que veio com ele
         const QString veio = base + QStringLiteral("catalogo.db"); if (yml.isEmpty() && QFile::exists(veio) && QFileInfo(veio) != QFileInfo(saida)) {
@@ -210,11 +211,11 @@ int main(int argc, char **argv)
             if (!fim) qWarning() << "Debian:" << c << p.problem; yaml_parser_delete(&p); gzclose(g);
         }
         q.prepare(QStringLiteral("INSERT INTO meta VALUES(?,?)")); auto meta = [&](const char *k, const QVariant &v) { q.bindValue(0, QLatin1String(k)); q.bindValue(1, v); q.exec(); };
-        meta("versao", 1); meta("flathub", QFileInfo(fl).lastModified().toSecsSinceEpoch()); meta("feito", QDateTime::currentSecsSinceEpoch()); meta("apps", total - deb); meta("debian", deb);
+        meta("versao", 1); meta("flathub", QFileInfo(QFileInfo(fl).canonicalFilePath()).dir().dirName()); meta("feito", QDateTime::currentSecsSinceEpoch()); meta("apps", total - deb); meta("debian", deb);
         for (const char *s : {"CREATE UNIQUE INDEX app_id ON app(id)", "CREATE INDEX app_lista ON app(fora, secao, sub, pop DESC)", "CREATE INDEX app_pop ON app(fora, pop DESC)", "CREATE INDEX app_desktop ON app(desktop)", "CREATE INDEX tipo_mime ON tipo(mime)", "INSERT INTO busca(busca) VALUES('optimize')"}) if (!q.exec(QLatin1String(s))) qWarning() << s << q.lastError().text();
         if (!db.commit()) { qCritical() << db.lastError().text(); return 1; } q.exec(QStringLiteral("VACUUM")); db.close();
     }
     QSqlDatabase::removeDatabase(QSqlDatabase::defaultConnection);
-    if (total < 100) { qCritical("catálogo vazio: %d", total); QFile::remove(tmp); return 1; }
+    if (total - deb < 100) { qCritical("catálogo do Flathub vazio (%d)", total - deb); QFile::remove(tmp); return 1; }
     QFile::remove(saida); if (!QFile::rename(tmp, saida)) return 1; printf("%d apps do Flathub e %d do Debian em %s (%lld KB)\n", total - deb, deb, qPrintable(saida), QFileInfo(saida).size() / 1024); return 0;
 }

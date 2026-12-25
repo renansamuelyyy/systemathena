@@ -264,9 +264,9 @@ void Motor::baixarListas()      // mais baixados e notas (uma vez por semana), d
     auto indice = [this, rede] {
         rede->deleteLater(); m_vista.start([this] {
             Contexto cx; Erro e; G<FlatpakInstallation> in(flatpak_installation_new_system(nullptr, &e)); gboolean trocou = FALSE; const bool ok = in.p && flatpak_installation_update_appstream_full_sync(in, "flathub", nullptr, nullptr, nullptr, &trocou, nullptr, &e); if (!ok && e.e) qWarning("loja: catálogo: %s", e.e->message);
-            const qint64 noDisco = QFileInfo(CASA_FP + u"/appstream/flathub/x86_64/active/appstream.xml.gz"_s).lastModified().toSecsSinceEpoch(); QMetaObject::invokeMethod(this, [this, ok, noDisco] {
+            const QString noDisco = QDir(QFileInfo(CASA_FP + u"/appstream/flathub/x86_64/active"_s).canonicalFilePath()).dirName(); QMetaObject::invokeMethod(this, [this, ok, noDisco] {
                 if (m_saindo) return; auto acaba = [this, ok] { m_catalogoAndando = false; if (ok) { QSettings s(conf(), QSettings::IniFormat); s.setValue("Catalogo"_L1, QDateTime::currentDateTime()); } Q_EMIT catalogoAndou(); };
-                const bool listas = QFileInfo(cache() + u"/populares.json"_s).lastModified() > QFileInfo(Catalogo::daPessoa()).lastModified(); if (noDisco <= m_cat->dataDoFlathub() && m_cat->pronto() && !listas) return acaba();
+                const bool listas = QFileInfo(cache() + u"/populares.json"_s).lastModified() > QFileInfo(Catalogo::daPessoa()).lastModified(); if ((noDisco.isEmpty() || noDisco == m_cat->edicaoDoFlathub()) && m_cat->pronto() && !listas) return acaba();
                 auto *p = new QProcess(this); p->setStandardOutputFile(QProcess::nullDevice()); p->setProcessChannelMode(QProcess::ForwardedErrorChannel); connect(p, &QProcess::finished, this, [this, p, acaba](int c) { p->deleteLater(); if (c == 0) { m_cat->abrir(); ++m_mudancas; Q_EMIT mudou(); } acaba(); });
                 QStringList a{u"-n"_s, u"10"_s, u"athena-loja-indice"_s, u"--saida"_s, Catalogo::daPessoa()}; for (const char *n : {"populares", "notas"}) if (const QString c = cache() + u"/%1.json"_s.arg(QLatin1String(n)); QFile::exists(c)) a << u"--%1"_s.arg(QLatin1String(n)) << c; p->start(u"nice"_s, a); }, Qt::QueuedConnection);
         });

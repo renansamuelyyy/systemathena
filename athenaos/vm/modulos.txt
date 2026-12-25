@@ -34,7 +34,7 @@ qml6-module-qtwebengine
 # Terminal e Editor: a letra do desenho
 fonts-jetbrains-mono
 # Loja da Athena: apps do Flathub (flatpak) e do Debian (PackageKit; o appstream traz a lista e os ícones deles)
-flatpak packagekit appstream
+flatpak packagekit appstream apt-config-icons
 # Cofre forte: dm-crypt (cryptsetup), fechar programas ao trancar (fuser), chip de segurança (TPM), chaves FIDO2 (YubiKey…), Argon2id
 cryptsetup-bin e2fsprogs psmisc tpm2-tools tpm-udev fido2-tools libargon2-1 cups-client
 # Segurança: firewall, DNS protegido (DNS sobre TLS), correções de segurança automáticas

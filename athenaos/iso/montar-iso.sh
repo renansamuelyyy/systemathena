@@ -163,13 +163,14 @@ for b in $BASES; do chroot "$R" flatpak install --system -y --noninteractive fla
 chroot "$R" flatpak list --system --runtime --columns=ref,size | sed 's/^/ATHENA_BASE /'
 [ "$(chroot "$R" flatpak list --system --runtime --columns=ref | grep -c 'Platform/')" -ge "$(wc -w <<<"$BASES")" ] || { echo "faltou pacote de base da Loja"; exit 1; }
 # a Loja exigia 500 MB livres sobrando; ao vivo, na memória, 80 MB bastam
-chroot "$R" ostree config --repo=/var/lib/flatpak/repo set core.min-free-space-size 80MB 2>/dev/null || sed -i '/^\[core\]/a min-free-space-size=80MB' "$R/var/lib/flatpak/repo/config"
+C="$R/var/lib/flatpak/repo/config"; if grep -q '^min-free-space-size=' "$C"; then sed -i 's/^min-free-space-size=.*/min-free-space-size=80MB/' "$C"; else sed -i '/^\[core\]/a min-free-space-size=80MB' "$C"; fi
 grep -A8 '^\[core\]' "$R/var/lib/flatpak/repo/config"
 marca bases-da-loja
 # Loja: o catálogo final, agora com os apps do Debian (nomes, ícones de 64) e a lista do que é de fábrica
 chroot "$R" env LC_ALL=C.UTF-8 appstreamcli refresh-cache --force >/dev/null 2>&1 || echo "AVISO: appstreamcli refresh-cache falhou"
-ls -la "$R/var/lib/swcatalog/" "$R/var/lib/swcatalog/yaml" "$R/var/lib/swcatalog/icons" 2>&1 | head -20; du -shL "$R/var/lib/swcatalog/icons" 2>/dev/null
+{ ls "$R/var/lib/swcatalog/yaml"; for i in "$R"/var/lib/swcatalog/icons/*/*; do echo "$i $(ls "$i" | wc -l)"; done; } 2>&1 | cut -c1-160 || true
 "$AQUI/loja/catalogo.sh" "$R"
+[ "$(stat -c %s "$R/usr/share/athena/loja/catalogo.db" 2>/dev/null || echo 0)" -gt 5000000 ] || { echo "o catálogo da Loja não foi feito"; exit 1; }
 find "$R/var/lib/swcatalog/icons" -type d -name 48x48 -prune -exec rm -r {} + 2>/dev/null || true
 marca catalogo-da-loja
 chroot "$R" apt-get clean

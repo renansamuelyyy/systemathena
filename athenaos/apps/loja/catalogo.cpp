@@ -25,10 +25,10 @@ void Catalogo::abrir()
     for (Um &u : l) { if (!QFile::exists(u.c)) continue; const QString n = u"olhar%1"_s.arg(++vez); { auto db = QSqlDatabase::addDatabase(u"QSQLITE"_s, n); db.setDatabaseName(u.c); db.setConnectOptions(u"QSQLITE_OPEN_READONLY"_s); if (db.open()) { QSqlQuery q(db); q.exec(u"SELECT chave, valor FROM meta"_s); while (q.next()) { if (q.value(0) == "feito"_L1) u.feito = q.value(1).toLongLong(); else if (q.value(0) == "versao"_L1) u.versao = q.value(1).toInt(); } } } QSqlDatabase::removeDatabase(n); }
     const Um *m = nullptr; for (const Um &u : l) if (u.versao == 1 && (!m || u.feito > m->feito)) m = &u;
     const QString velha = m_db.connectionName(); m_db = QSqlDatabase(); if (!velha.isEmpty()) QSqlDatabase::removeDatabase(velha);
-    m_pronto = false; m_total = 0;
+    m_pronto = false; m_total = 0; m_flathub.clear();
     if (m) {
         m_db = QSqlDatabase::addDatabase(u"QSQLITE"_s, u"catalogo%1"_s.arg(++vez)); m_db.setDatabaseName(m->c); m_db.setConnectOptions(u"QSQLITE_OPEN_READONLY"_s); m_pronto = m_db.open();
-        QSqlQuery q(m_db); q.exec(u"PRAGMA cache_size=-1500"_s); q.exec(u"SELECT chave, valor FROM meta"_s); while (q.next()) { if (q.value(0) == "apps"_L1) m_total = q.value(1).toInt(); else if (q.value(0) == "flathub"_L1) m_flathub = q.value(1).toLongLong(); }
+        QSqlQuery q(m_db); q.exec(u"PRAGMA cache_size=-1500"_s); q.exec(u"SELECT chave, valor FROM meta"_s); while (q.next()) { if (q.value(0) == "apps"_L1) m_total = q.value(1).toInt(); else if (q.value(0) == "flathub"_L1) m_flathub = q.value(1).toString(); }
     }
     ++m_versao; Q_EMIT mudou();
 }

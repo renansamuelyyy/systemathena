@@ -312,7 +312,8 @@ else
   echo "AVISO: não baixou o flathub.flatpakrepo ($(command -v curl python3 | tr '\n' ' '))"; rm -f "$R/etc/flatpak/remotes.d/flathub.flatpakrepo"
 fi
 # a Loja: os dados do Flathub (nomes, ícones, páginas dos apps) já vêm baixados, para a página de um app abrir na primeira vez
-chroot "$R" flatpak update --appstream -y >/dev/null 2>&1 && echo "Flathub: dados da Loja baixados" || echo "AVISO: dados do Flathub não baixados"
+chroot "$R" flatpak update --appstream -y 2>&1 | tail -3 || echo "AVISO: dados do Flathub não baixados"
+ls -laL "$R/var/lib/flatpak/appstream/flathub/x86_64/active/" 2>&1 | head -8 || true
 # Loja: os mais baixados e as notas já no sistema, e o catálogo pronto para abrir na hora, mesmo sem internet
 # (o montar-iso faz o catálogo de novo no fim, com os apps do Debian; os dois se renovam sozinhos depois, com a Loja aberta)
 python3 "$S/../loja/baixar-listas.py" "$R/usr/share/athena/loja" || echo "AVISO: listas da Loja não baixadas"

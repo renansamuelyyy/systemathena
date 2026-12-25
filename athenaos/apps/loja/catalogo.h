@@ -15,7 +15,7 @@ public:
     bool pronto() const { return m_pronto; } int versao() const { return m_versao; } int total() const { return m_total; }
     void abrir();                                       // abre o mais novo: o que veio no sistema ou o feito depois
     static QString doSistema(); static QString daPessoa();
-    qint64 dataDoFlathub() const { return m_flathub; }
+    QString edicaoDoFlathub() const { return m_flathub; }
 
     Q_INVOKABLE QVariantMap ficha(const QString &id) const;           // tudo
     Q_INVOKABLE QVariantMap linha(const QString &id) const;           // o que uma linha da lista mostra
@@ -30,5 +30,5 @@ Q_SIGNALS:
     void mudou();
 private:
     QVariantMap linhaDe(const class QSqlQuery &q) const; QString icone(const QString &nome, bool debian) const;
-    QSqlDatabase m_db; bool m_pronto = false; int m_versao = 0, m_total = 0; qint64 m_flathub = 0;
+    QSqlDatabase m_db; bool m_pronto = false; int m_versao = 0, m_total = 0; QString m_flathub;
 };

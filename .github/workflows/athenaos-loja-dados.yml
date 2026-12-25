@@ -26,3 +26,9 @@ jobs:
           echo "${{ github.sha }}" > COMMIT
           git add -A && git commit -qm "dados da Loja"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:athenaos-loja-dados
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm --privileged -v "$PWD:/w" debian:trixie bash /w/athenaos/loja/conferir.sh
