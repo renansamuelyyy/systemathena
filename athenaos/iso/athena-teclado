@@ -14,6 +14,8 @@ cp /etc/default/keyboard "$DESTDIR/etc/vconsole.conf"
 for d in rules keycodes types compat symbols; do cp -rL "/usr/share/X11/xkb/$d" "$DESTDIR/usr/share/X11/xkb/"; done
 for f in locale.alias locale.dir compose.dir; do [ -f "/usr/share/X11/locale/$f" ] && cp -L "/usr/share/X11/locale/$f" "$DESTDIR/usr/share/X11/locale/"; done
 for l in en_US.UTF-8 pt_BR.UTF-8; do [ -f "/usr/share/X11/locale/$l/Compose" ] && cp -L "/usr/share/X11/locale/$l/Compose" "$DESTDIR/usr/share/X11/locale/$l/"; done
+# as teclas chegam por /dev/input/event*: no Debian o evdev é um módulo e não ia para o arranque (sem ele o layout é lido, mas não usado)
+force_load evdev
 # sem idioma definido, a tela não junta os acentos
 S="$DESTDIR/scripts/init-premount/plymouth"
 [ -f "$S" ] && sed -i 's#^\([[:space:]]*\)/usr/sbin/plymouthd#\1LC_ALL=pt_BR.UTF-8 /usr/sbin/plymouthd#' "$S"
