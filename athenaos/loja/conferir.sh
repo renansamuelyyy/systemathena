@@ -1,2 +1,2 @@
 #!/bin/bash
-exec bash /w/athenaos/loja/conferir-pacotes.sh
+exec bash /w/athenaos/loja/conferir-teclado.sh
