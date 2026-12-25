@@ -62,7 +62,11 @@ Motor::Motor(Catalogo *c, QObject *pai) : QObject(pai), m_cat(c)
     { QFile f(u"/usr/share/athena/loja/de-fabrica.txt"_s); if (f.open(QIODevice::ReadOnly)) for (const QByteArray &l : f.readAll().split('\n')) if (!l.isEmpty()) m_deFabrica.insert(QString::fromUtf8(l)); }
     { QFile f(u"/proc/mounts"_s); bool guarda = false; if (f.open(QIODevice::ReadOnly)) guarda = f.readAll().contains(" /run/live/persistence"); const bool vivo = QFile::exists(u"/etc/athena/ao-vivo"_s); m_aoVivo = vivo && !guarda; m_onde = m_aoVivo ? u"nesta sessão"_s : vivo ? u"no pendrive"_s : u"no SSD"_s; if (!vivo) { bool ssd = true; for (const QString &d : QDir(u"/sys/block"_s).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) if (!d.startsWith("loop"_L1) && !d.startsWith("zram"_L1) && !d.startsWith("sr"_L1) && !d.startsWith("dm-"_L1)) { QFile r(u"/sys/block/%1/queue/rotational"_s.arg(d)), m(u"/sys/block/%1/removable"_s.arg(d)); if (m.open(QIODevice::ReadOnly) && m.readAll().trimmed() == "1") continue; if (r.open(QIODevice::ReadOnly)) { ssd = r.readAll().trimmed() == "0"; break; } } if (!ssd) m_onde = u"no disco"_s; } }
     QSettings s(conf(), QSettings::IniFormat); m_guardadas = s.value("Atualizacoes"_L1, 0).toInt(); m_procurouEm = s.value("Procurou"_L1).toDateTime();
-    QNetworkInformation::loadDefaultBackend(); if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, [this] { temInternet = ligado(); Q_EMIT discoMudou(); });
+    QNetworkInformation::loadDefaultBackend(); if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, [this] {
+        temInternet = ligado(); Q_EMIT discoMudou(); if (!temInternet) return;
+        const QString sem = u"Sem internet agora"_s; if (m_erros.removeIf([&](auto i) { return i.value() == sem; })) { ++m_mudancas; Q_EMIT mudou(); }      // voltou: o recado antigo já não é verdade
+        if (m_erroProcura == sem) { m_erroProcura.clear(); procurarAtualizacoes(true); }
+    });
     temInternet = ligado();
     m_espera.setSingleShot(true); m_espera.setInterval(350); connect(&m_espera, &QTimer::timeout, this, &Motor::rever);
     for (const QString &p : {CASA_FP + u"/.changed"_s, QDir::homePath() + u"/.local/share/flatpak/.changed"_s, u"/usr/share/applications"_s, QDir::homePath() + u"/.local/share/applications"_s}) if (QFileInfo::exists(p)) m_vigia.addPath(p);
