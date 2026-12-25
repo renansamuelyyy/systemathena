@@ -17,14 +17,14 @@ print("debian", len(baixa("https://deb.debian.org/debian/dists/trixie/main/dep11
 baixa("https://dl.flathub.org/repo/flathub.flatpakrepo", "flathub.flatpakrepo"); baixa("https://dl.flathub.org/repo/appstream/org.stellarium.Stellarium.flatpakref", "stellarium.flatpakref")
 pop = []
 for n in range(1, 21):
-    b = baixa(f"https://flathub.org/api/v2/popular/last-month?page={n}&per_page=250&locale=pt-BR")
+    b = baixa(f"https://flathub.org/api/v2/collection/popular?page={n}&per_page=250&locale=pt-BR")
     if not b: break
     j = json.loads(b)
     if n == 1: open(f"{D}/popular-1.json", "wb").write(b); print("popular:", {k: (v if not isinstance(v, list) else len(v)) for k, v in j.items()})
     h = j.get("hits", []); pop += [(a.get("app_id") or a.get("id"), a.get("installs_last_month")) for a in h]
     if len(h) < 250 or n >= j.get("totalPages", 99): break
 json.dump(pop, open(f"{D}/popular.json", "w")); print("populares", len(pop), pop[:5])
-for n in ("trending/last-two-weeks", "recently-updated", "recently-added", "stats", "collection/category/Game", "app-picks/apps-of-the-week/2026-12-24", "app-picks/app-of-the-day/2026-12-24", "stats/org.stellarium.Stellarium", "summary/org.stellarium.Stellarium", "appstream/org.stellarium.Stellarium?locale=pt-BR"):
+for n in ("collection/trending?per_page=60", "collection/recently-updated?per_page=30", "collection/recently-added?per_page=30", "collection/verified?per_page=5", "stats", "collection/category/Game", "app-picks/apps-of-the-week/2026-12-24", "app-picks/app-of-the-day/2026-12-24", "stats/org.stellarium.Stellarium", "summary/org.stellarium.Stellarium", "appstream/org.stellarium.Stellarium?locale=pt-BR"):
     b = baixa(f"https://flathub.org/api/v2/{n}", "api/" + re.sub(r"[^\w.-]", "_", n) + ".json"); print(n, len(b), b[:160])
 ids = [a for a, _ in pop[:600]]
 def um(a):
