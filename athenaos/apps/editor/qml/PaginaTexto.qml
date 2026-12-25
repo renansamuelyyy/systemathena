@@ -63,7 +63,6 @@ Item {
         contentWidth: ed.width; contentHeight: ed.height
         onContentYChanged: Qt.callLater(pg.pintar)
         onHeightChanged: { Qt.callLater(pg.pintar); if (ed.activeFocus) pg.ver(ed.cursorRectangle) }
-        function rodar(dy, dx) { contentY = Math.max(0, Math.min(Math.max(0, contentHeight - height), contentY - dy)); if (contentWidth > width) contentX = Math.max(0, Math.min(contentWidth - width, contentX - dx)) }
 
         Rectangle { visible: pg.texto.codigo && ed.activeFocus && ed.selectionStart === ed.selectionEnd; x: rolo.contentX; y: ed.cursorRectangle.y - 1; width: rolo.width; height: ed.cursorRectangle.height + 2; color: Tema.escuro ? Qt.rgba(1, 1, 1, .035) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .03) }
         Repeater {
@@ -106,6 +105,6 @@ Item {
         }
     }
     readonly property real sobe: 0
-    WheelHandler { acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; onWheel: (e) => { if (e.modifiers & Qt.ControlModifier) { Editor.tamanho += e.angleDelta.y > 0 ? 1 : -1; return } const px = e.pixelDelta.y || e.pixelDelta.x; const v = px ? e.pixelDelta : Qt.point(e.angleDelta.x * .8, e.angleDelta.y * .8); rolo.rodar(e.modifiers & Qt.ShiftModifier ? 0 : v.y, e.modifiers & Qt.ShiftModifier ? v.y : v.x) } }
+    Rodinha { alvo: rolo; onComCtrl: (n) => Editor.tamanho += n }
     Rolagem { alvo: rolo; topo: 6; fundo: 6 }
 }

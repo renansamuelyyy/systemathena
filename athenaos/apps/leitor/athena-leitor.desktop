@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Leitor
+GenericName=Leitor de PDF
+Comment=Leia, marque, preencha e assine PDFs
+Exec=athena-leitor %F
+Icon=org.kde.okular
+Categories=Office;Viewer;
+Keywords=pdf;documento;ler;boleto;contrato;assinar;formulário;livro;marcar;
+StartupNotify=true
+StartupWMClass=athena-leitor
+MimeType=application/pdf;application/x-pdf;
