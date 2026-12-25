@@ -1,0 +1,46 @@
+name: Athena OS · publicar a ISO
+
+# Manda para o Hugging Face (privado) a ISO que já foi montada, ligada em BIOS e UEFI e testada.
+# athenaos/iso/publicar diz a versão e o commit em que ela foi montada.
+on:
+  push:
+    branches: [main]
+    paths: ['athenaos/iso/publicar']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: athenaos-iso
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          echo "v=$(sed -n 's/^versao=//p' athenaos/iso/publicar)" >> "$GITHUB_OUTPUT"
+          echo "c=$(sed -n 's/^commit=//p' athenaos/iso/publicar)" >> "$GITHUB_OUTPUT"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .vm/AthenaOS-${{ steps.p.outputs.v }}.iso
+            .vm/AthenaOS-${{ steps.p.outputs.v }}.iso.sha256
+          key: athenaos-iso-pronta-${{ steps.p.outputs.v }}-${{ steps.p.outputs.c }}
+          fail-on-cache-miss: true
+      - name: Mandar para o Hugging Face (privado)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -o pipefail
+          (cd .vm && sha256sum -c "AthenaOS-${{ steps.p.outputs.v }}.iso.sha256")
+          pip install -q huggingface_hub
+          python3 athenaos/iso/enviar-hf.py ".vm/AthenaOS-${{ steps.p.outputs.v }}.iso" ".vm/AthenaOS-${{ steps.p.outputs.v }}.iso.sha256"

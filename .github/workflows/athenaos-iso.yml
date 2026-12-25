@@ -1,8 +1,9 @@
 name: Athena OS · ISO
 
 # Monta a ISO da Athena OS (pendrive ao vivo), liga numa máquina virtual (BIOS e UEFI) para conferir que abre,
-# e manda para o repositório privado do Renan no Hugging Face. Roda quando o arquivo athenaos/iso/pedido muda
-# (ou à mão, pela aba Actions).
+# e guarda a ISO pronta. Roda quando o arquivo athenaos/iso/pedido muda (ou à mão, pela aba Actions).
+# Só vai para o repositório privado do Renan no Hugging Face (athenaos-publicar.yml) quando athenaos/iso/publicar muda:
+# assim os testes de uso rodam ao mesmo tempo que a montagem, e só sai a ISO que passou.
 on:
   push:
     branches: [main]
@@ -11,6 +12,9 @@ on:
 
 permissions:
   contents: write
+
+env:
+  V: '1.4'
 
 concurrency:
   group: athenaos-iso
@@ -59,10 +63,10 @@ jobs:
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q mmdebstrap e2fsprogs ca-certificates libcap2-bin \
               squashfs-tools xorriso mtools grub-pc-bin grub-efi-amd64-bin grub-common >/dev/null
             ISO=1 /w/athenaos/vm/montar.sh
-            NOME=AthenaOS-1.3 VERSAO=1.3 /w/athenaos/iso/montar-iso.sh
+            NOME=AthenaOS-${{ env.V }} VERSAO=${{ env.V }} /w/athenaos/iso/montar-iso.sh
           ' 2>&1 | tee montar-iso.log
           sudo chown -R "$(id -u):$(id -g)" .vm .cache-athena
-          grep -a "^TEMPO\|^TAMANHO\|AthenaOS-1.3.iso\|^AVISO" montar-iso.log || true
+          grep -a "^TEMPO\|^TAMANHO\|AthenaOS-${{ env.V }}.iso\|^AVISO" montar-iso.log || true
           ls -l .vm/*.iso
 
       - name: Ligar a ISO numa máquina virtual (BIOS e UEFI)
@@ -70,17 +74,18 @@ jobs:
           sudo docker run --rm --device /dev/kvm -v "$PWD:/w" -w /w debian:trixie bash -c '
             apt-get update -q >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends qemu-system-x86 ovmf python3 >/dev/null
-            OUT=resultados-iso athenaos/iso/testar-iso.sh .vm/AthenaOS-1.3.iso
+            OUT=resultados-iso athenaos/iso/testar-iso.sh .vm/AthenaOS-${{ env.V }}.iso
           '
           sudo chown -R "$(id -u):$(id -g)" resultados-iso
-          cp montar-iso.log .vm/AthenaOS-1.3.iso.sha256 resultados-iso/
+          cp montar-iso.log .vm/AthenaOS-${{ env.V }}.iso.sha256 resultados-iso/
 
-      - name: Mandar para o Hugging Face (privado)
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          pip install -q huggingface_hub
-          python3 athenaos/iso/enviar-hf.py .vm/AthenaOS-1.3.iso .vm/AthenaOS-1.3.iso.sha256 | tee -a resultados-iso/envio.log
+      - name: Guardar a ISO pronta
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .vm/AthenaOS-${{ env.V }}.iso
+            .vm/AthenaOS-${{ env.V }}.iso.sha256
+          key: athenaos-iso-pronta-${{ env.V }}-${{ github.sha }}
 
       - name: Guardar os prints no ramo athenaos-iso-resultados
         if: always()
