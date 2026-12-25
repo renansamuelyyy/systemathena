@@ -1,0 +1,743 @@
+# Textos da Loja da Athena, escritos em português para os apps mais procurados.
+# id | nome (vazio = o do autor) | resumo | palavras que a pessoa digita | marcas
+# marcas: fora = não aparece nas listas (só na busca), porque mexe em outro sistema ou repete o que a Athena já faz
+org.mozilla.firefox||Navegador que protege os seus dados|navegador internet web browser mozilla|
+org.vinegarhq.Sober||Jogar Roblox no computador|roblox|
+com.google.Chrome||O navegador do Google|navegador internet web browser|
+com.discordapp.Discord||Conversa por voz, vídeo e texto|conversa chat bate-papo call|
+com.brave.Browser||Navegador que bloqueia anúncios|navegador internet web browser sem anúncio|
+com.usebottles.bottles|Bottles|Abre muitos programas e jogos do Windows|windows exe wine programa do windows garrafas|
+io.github.kolunmi.Bazaar||Outra loja de apps do Flathub|loja|fora
+com.spotify.Client||Músicas e podcasts|música podcast streaming|
+org.videolan.VLC||Abre quase todo tipo de vídeo e música|vídeo filme música player tocador|
+com.heroicgameslauncher.hgl|Heroic|Os seus jogos da Epic, da GOG e da Amazon|epic games gog jogos loja fortnite|
+com.valvesoftware.Steam||Loja e biblioteca de jogos de computador|jogos loja valve cs counter-strike|
+org.telegram.desktop|Telegram|Conversa rápida, com arquivos grandes|mensagem conversa chat|
+com.obsproject.Studio||Grava a tela e transmite ao vivo|gravar tela live stream transmissão youtube twitch|
+com.github.tchx84.Flatseal||Muda o que cada app pode ver e usar|permissões privacidade|
+org.kicad.KiCad||Desenha placas e circuitos eletrônicos|eletrônica circuito placa pcb|
+org.localsend.localsend_app||Manda arquivos para o celular pela rede de casa|celular airdrop compartilhar enviar transferir android iphone|
+it.mijorus.gearlever||Organiza programas AppImage|appimage|fora
+org.onlyoffice.desktopeditors|ONLYOFFICE|Textos, planilhas e apresentações, com a cara do Office|word excel powerpoint office docx xlsx pptx planilha texto apresentação|
+com.mattjakeman.ExtensionManager||Extensões da área de trabalho GNOME|gnome|fora
+org.prismlauncher.PrismLauncher||Várias versões do Minecraft, com mods|minecraft mod java|
+org.libreoffice.LibreOffice||Textos, planilhas, apresentações e mais|word excel powerpoint office odt ods planilha texto apresentação|
+org.ppsspp.PPSSPP||Jogos de PSP|psp playstation portátil emulador|
+org.qbittorrent.qBittorrent||Baixa arquivos por torrent, sem anúncio|torrent utorrent baixar magnet|
+md.obsidian.Obsidian||Notas ligadas umas às outras|notas anotações markdown notion|
+net.davidotek.pupgui2|ProtonUp-Qt|Instala versões do Proton para os jogos|proton wine ge jogos steam|
+org.gimp.GIMP|GIMP|Edita fotos e imagens, com camadas|photoshop foto imagem editar camadas gimp|
+org.libretro.RetroArch||Um lugar só para jogos de videogames antigos|emulador retro super nintendo mega drive|
+net.lutris.Lutris|Lutris|Junta jogos de todas as lojas|jogos windows wine epic gog|
+com.visualstudio.code|Visual Studio Code|Editor de código da Microsoft|programar código vscode python javascript|
+io.github.phase1geo.minder|Minder|Mapas mentais|mapa mental ideias|
+io.gitlab.librewolf-community||Firefox com mais privacidade|navegador internet web privacidade|
+io.missioncenter.MissionCenter|Mission Center|Uso do processador, da memória e do disco|gerenciador de tarefas monitor cpu|
+org.DolphinEmu.dolphin-emu|Dolphin|Jogos de GameCube e de Wii|gamecube wii nintendo emulador|
+com.vysp3r.ProtonPlus||Instala versões do Proton e do Wine|proton wine jogos|
+app.zen_browser.zen|Zen|Navegador calmo, com as abas na lateral|navegador internet web browser|
+com.protonvpn.www|Proton VPN|VPN com plano de graça|vpn privacidade|
+org.chromium.Chromium|Chromium|O navegador aberto que deu origem ao Chrome|navegador internet web browser|
+com.github.Matoking.protontricks||Consertos para jogos do Proton|proton jogos windows|
+com.stremio.Stremio||Junta filmes e séries de vários serviços|filme série streaming tv|
+com.bambulab.BambuStudio||Prepara peças para impressoras Bambu Lab|impressora 3d fatiador|
+io.freetubeapp.FreeTube||YouTube sem conta e sem anúncio|youtube vídeo|
+org.kde.kdenlive|Kdenlive|Monta vídeos em várias faixas|editor de vídeo premiere cortar vídeo montar edição|
+com.ktechpit.whatsie||WhatsApp numa janela própria|whatsapp zap mensagem|
+net.kuribo64.melonDS||Jogos de Nintendo DS|nintendo ds emulador|
+org.fedoraproject.MediaWriter||Grava o Fedora num pendrive|pendrive iso|
+com.rustdesk.RustDesk||Vê e controla outro computador de longe|acesso remoto anydesk teamviewer suporte|
+com.epicgames.launcher||A loja de jogos da Epic|epic jogos fortnite|
+dev.vencord.Vesktop||Discord com temas e mais leve|discord conversa chat|
+app.xemu.xemu||Jogos do primeiro Xbox|xbox emulador|
+org.kde.krita|Krita|Pintura e desenho com pincéis de verdade|desenhar pintar mangá mesa digitalizadora photoshop ilustração|
+org.freecad.FreeCAD||Desenha peças em 3D com medidas|cad autocad solidworks peça engenharia 3d|
+com.moonlight_stream.Moonlight||Joga pela rede no PC que tem a placa boa|streaming jogos nvidia sunshine|
+org.torproject.torbrowser-launcher|Tor Browser|Navega sem deixar rastro|navegador anônimo privacidade tor|
+io.github.peazip.PeaZip||Abre e cria arquivos compactados|zip rar 7z winrar compactar|
+org.mozilla.thunderbird|Thunderbird|E-mail, agenda e contatos|email e-mail outlook gmail agenda|
+org.keepassxc.KeePassXC||Guarda as suas senhas num cofre|senha cofre gerenciador de senhas|
+org.fcitx.Fcitx5||Digitar em japonês, chinês e coreano|teclado japonês chinês coreano|
+com.github.wwmm.easyeffects||Equalizador e efeitos para o som do PC|equalizador som grave microfone|
+org.gnome.baobab|Uso do disco|Mostra o que ocupa espaço no disco|espaço disco cheio|
+com.microsoft.Edge||O navegador da Microsoft|navegador internet web browser|
+org.blender.Blender||Modela e anima em 3D|3d modelagem animação render|
+org.vinegarhq.Vinegar||Cria jogos no Roblox Studio|roblox studio|
+com.orcaslicer.OrcaSlicer||Prepara peças para a impressora 3D|impressora 3d fatiador|
+com.github.unrud.VideoDownloader|Video Downloader|Baixa vídeos de sites|baixar vídeo youtube download|
+org.scummvm.ScummVM|ScummVM|Aventuras clássicas de apontar e clicar|jogo antigo aventura monkey island|
+io.github.shiiion.primehack||Metroid Prime com mouse e teclado|metroid gamecube wii emulador|
+com.rtosta.zapzap||WhatsApp numa janela própria, com avisos|whatsapp zap mensagem conversa|
+org.gnome.Loupe|Visualizador de imagens|Vê fotos, simples e rápido|foto imagem ver|
+com.supermodel3.Supermodel||Fliperamas Sega dos anos 90|fliperama arcade sega emulador|
+org.winehq.Wine||Abre programas do Windows|windows exe|fora
+fr.handbrake.ghb||Converte vídeos e deixa menores|converter vídeo mp4 diminuir comprimir|
+org.signal.Signal|Signal|Conversa privada, por quem leva isso a sério|mensagem conversa chat privacidade|
+org.gnome.Calculator|Calculadora do GNOME|Contas simples, científicas e de dinheiro|calculadora conta|
+io.mrarm.mcpelauncher||Minecraft Bedrock, com a conta do celular|minecraft bedrock celular|
+org.gnome.Snapshot|Câmera do GNOME|Tira fotos e grava pela webcam|câmera webcam foto|
+org.jellyfin.JellyfinDesktop|Jellyfin|Os filmes do seu servidor Jellyfin|filme série servidor streaming|
+org.audacityteam.Audacity||Grava e corta áudio|áudio gravar cortar som voz podcast editar música|
+com.github.PintaProject.Pinta||Desenho simples, no estilo do Paint|paint desenhar pintar|
+org.gnome.Showtime|Vídeos do GNOME|Assiste sem distração|vídeo filme player|
+us.zoom.Zoom||Reuniões por vídeo|reunião videochamada aula|
+net.nokyan.Resources|Resources|Mostra quanto cada app usa do computador|monitor processador memória gerenciador de tarefas|
+org.gnome.Papers|Papers|Lê PDFs e outros documentos|pdf ler|
+io.gitlab.adhami3310.Impression|Impression|Grava uma ISO num pendrive|pendrive iso gravar bootável rufus|
+app.ryujinx.Ryujinx|Ryujinx|Jogos de Nintendo Switch|nintendo switch emulador|
+org.mozilla.thunderbird_esr||Thunderbird na versão que muda menos|email e-mail|
+org.inkscape.Inkscape|Inkscape|Desenho vetorial: logos, cartazes e ícones|corel illustrator vetor logo svg cartaz|
+net.pcsx2.PCSX2||Jogos de PlayStation 2|ps2 playstation emulador|
+dev.lizardbyte.app.Sunshine||Transmite os jogos deste PC para outra tela|streaming jogos moonlight|
+io.github.linx_systems.ClamUI||Procura vírus nos arquivos|antivírus vírus|
+de.haeckerfelix.Shortwave|Shortwave|Rádios do mundo inteiro pela internet|rádio música|
+com.fightcade.Fightcade||Fliperama de luta contra gente de verdade|luta fliperama street fighter kof arcade|
+io.github.streetpea.Chiaki4deck||Joga no seu PlayStation pelo computador|ps4 ps5 playstation remote play|
+io.github.flattool.Warehouse||Cuida dos apps e dados do Flatpak|flatpak|fora
+com.vscodium.codium||VS Code sem o envio de dados para a Microsoft|programar código vscode|
+com.mojang.Minecraft|Minecraft|O jogo de blocos, com a sua conta|minecraft blocos construir|
+com.github.jeromerobert.pdfarranger|PDF Arranger|Junta, separa e vira páginas de PDF|pdf juntar separar unir cortar página|
+io.github.ilya_zlobintsev.LACT||Ajusta a placa de vídeo|placa de vídeo gpu amd overclock|
+ru.linux_gaming.PortProton||Abre jogos do Windows com poucos cliques|windows jogos proton wine|
+io.github.Faugus.faugus-launcher||Abre jogos do Windows, sem enrolação|windows jogos proton|
+io.github.jeffshee.Hidamari||Vídeo como papel de parede|papel de parede vídeo animado|fora
+io.github.ungoogled_software.ungoogled_chromium|Ungoogled Chromium|Chromium sem os serviços do Google|navegador internet web|
+com.wps.Office|WPS Office|Textos, planilhas e apresentações|word excel powerpoint office|
+tv.kodi.Kodi||Transforma o PC em central de filmes para a TV|filme série tv media center|
+com.modrinth.ModrinthApp|Modrinth|Minecraft com mods, já arrumado|minecraft mod|
+com.dec05eba.gpu_screen_recorder|GPU Screen Recorder|Grava a tela sem pesar no jogo|gravar tela jogo gameplay|
+org.nickvision.tubeconverter|Parabolic|Baixa vídeos e músicas de sites|baixar vídeo música youtube mp3 download|
+org.remmina.Remmina||Entra em computadores Windows de longe|acesso remoto rdp vnc|
+org.gnome.TextEditor|Editor do GNOME|Edita textos simples|bloco de notas texto|
+org.gnome.Boxes|Boxes|Outro sistema dentro de uma janela|máquina virtual windows virtualbox|
+org.kde.okular|Okular|Lê e anota PDFs e livros|pdf ler anotar|
+org.jdownloader.JDownloader|JDownloader|Baixa muitos arquivos de uma vez|baixar download mega mediafire|
+org.shotcut.Shotcut||Corta e junta vídeos|editor de vídeo cortar juntar montar edição premiere capcut|
+com.vivaldi.Vivaldi||Navegador para quem gosta de ajustar tudo|navegador internet web browser|
+rocks.shy.VacuumTube||O YouTube da televisão, no PC|youtube tv vídeo|
+com.logseq.Logseq||Notas em tópicos, ligadas entre si|notas anotações diário|
+org.gnome.Weather|Clima|Previsão do tempo|tempo previsão chuva clima|
+com.opera.opera-gx|Opera GX|Navegador com cara de jogo|navegador internet web browser gamer|
+com.github.IsmaelMartinez.teams_for_linux|Teams for Linux|Microsoft Teams numa janela própria|teams reunião trabalho aula|
+org.gnome.clocks|Relógios|Alarmes, cronômetro e relógio mundial|relógio alarme cronômetro|
+app.rufin.rufin|Rufin|Toca as suas músicas e as da internet|música tocador|
+com.github.johnfactotum.Foliate|Foliate|Lê livros digitais com conforto|ebook epub livro ler kindle|
+io.github.alainm23.planify||Lista de tarefas, com projetos e datas|tarefas lista to-do todoist|
+com.anydesk.Anydesk|AnyDesk|Vê e controla outro computador de longe|acesso remoto suporte teamviewer|
+org.openrgb.OpenRGB||Controla as luzes do teclado, do mouse e do gabinete|rgb luz teclado mouse gamer|
+com.prusa3d.PrusaSlicer||Prepara peças para a impressora 3D|impressora 3d fatiador|
+org.gnome.Maps|Mapas do GNOME|Mapas e rotas|mapa rota|
+com.jeffser.Alpaca|Alpaca|Conversa com IA que roda no seu PC|ia inteligência artificial chatgpt ollama|
+com.opera.Opera||Navegador com VPN e bloqueio de anúncio|navegador internet web browser|
+com.overwolf.curseforge||Mods para Minecraft e outros jogos|mod minecraft|
+org.gnome.Calendar|Calendário do GNOME|Compromissos e aniversários|agenda calendário|
+org.kde.isoimagewriter|ISO Image Writer|Grava uma ISO num pendrive|pendrive iso gravar bootável rufus|
+net.retrodeck.retrodeck||Vários videogames antigos num app só|emulador retro jogos antigos|
+ai.lmstudio.lm-studio||Baixa e roda modelos de IA no seu PC|ia inteligência artificial chatgpt|
+org.deskflow.deskflow||Um teclado e mouse para dois computadores|teclado mouse compartilhar synergy|
+org.gnome.NetworkDisplays|Tela via rede|Manda a tela para a TV|tv espelhar miracast tela|
+be.alexandervanhee.gradia|Gradia|Enfeita e anota capturas de tela|print captura anotar|
+org.gnome.SimpleScan|Scanner|Digitaliza documentos e fotos|scanner escanear digitalizar|
+org.gnome.font-viewer|Fontes|Mostra e instala fontes|fonte letra|
+io.mpv.Mpv||Vídeo direto ao ponto, quase sem botões|vídeo filme player|
+net.waterfox.waterfox||Navegador rápido, com base no Firefox|navegador internet web|
+org.flameshot.Flameshot||Tira print e já desenha em cima|print captura de tela anotar seta|
+net.ankiweb.Anki||Cartões para decorar qualquer matéria|estudar cartões memória idioma concurso flashcard|
+me.proton.Mail|Proton Mail|E-mail que ninguém mais lê|email e-mail privacidade|
+io.github.aandrew_me.ytdn||Baixa vídeos e músicas de sites|baixar vídeo música youtube mp3 download|
+com.calibre_ebook.calibre|calibre|Organiza e converte livros digitais|ebook epub livro kindle converter|
+org.gnome.Decibels|Decibels|Ouve um arquivo de som|áudio som ouvir|
+org.gnome.Characters|Caracteres|Emojis, setas e símbolos para copiar|emoji símbolo|
+com.github.xournalpp.xournalpp|Xournal++|Escreve à mão e anota em PDF|escrever à mão caneta pdf assinar anotar|
+com.makemkv.MakeMKV||Passa DVD e Blu-ray para arquivo|dvd bluray converter|
+space.bigrat.mocktail||Jogar Roblox no computador|roblox|
+org.freedownloadmanager.Manager||Baixa arquivos mais rápido e continua depois|baixar download torrent acelerar|
+org.kde.haruna|Vídeos (Haruna)|O app de vídeos que vem na Athena|vídeo filme player|
+com.google.AndroidStudio||Cria apps de Android|programar android app celular|
+ai.opencode.opencode||Ajudante de IA para programar|programar ia código|
+io.dbeaver.DBeaverCommunity|DBeaver|Vê e edita bancos de dados|banco de dados sql mysql postgres|
+io.github.thetumultuousunicornofdarkness.cpu-x|CPU-X|Mostra as peças do computador por dentro|cpu-z processador placa memória informações|
+eu.betterbird.Betterbird||Thunderbird com consertos a mais|email e-mail|
+org.filezillaproject.Filezilla||Manda arquivos para servidores|ftp site servidor hospedagem|
+org.azahar_emu.Azahar||Jogos de Nintendo 3DS|nintendo 3ds emulador citra|
+cc.arduino.IDE2|Arduino|Programa placas Arduino|arduino eletrônica programar|
+org.gnome.DejaDup|Déjà Dup|Cópia de segurança automática|backup cópia de segurança|
+org.gnome.Contacts|Contatos|Agenda de contatos|contatos telefone|
+com.belmoussaoui.Authenticator|Autenticador|Códigos de duas etapas|2fa código autenticador segurança|
+io.github.giantpinkrobots.bootqt||Grava uma ISO num pendrive|pendrive iso bootável|
+io.podman_desktop.PodmanDesktop||Cuida de contêineres Podman e Docker|docker contêiner programar|
+com.ktechpit.ultimate-media-downloader||Baixa vídeos de mais de mil sites|baixar vídeo youtube download|
+dev.zed.Zed||Editor de código muito rápido|programar código|
+org.strawberrymusicplayer.strawberry|Strawberry|Toca e organiza a sua coleção de músicas|música tocador coleção|
+org.duckstation.DuckStation||Jogos do primeiro PlayStation|ps1 psx playstation emulador|
+org.godotengine.Godot|Godot|Cria jogos em 2D e 3D|criar jogo engine unity|
+ai.jan.Jan||Conversa com IA sem internet|ia inteligência artificial chatgpt|
+org.virt_manager.virt-manager|Máquinas virtuais|Outros sistemas dentro da Athena|máquina virtual windows virtualbox|
+xyz.xclicker.xclicker||Clica sozinho quantas vezes quiser|clique automático autoclicker|
+org.gnome.FileRoller|File Roller|Abre e cria arquivos compactados|zip rar compactar|
+com.nextcloud.desktopclient.nextcloud|Nextcloud|Sincroniza com a sua nuvem Nextcloud|nuvem drive sincronizar|
+org.quadrahq.Quadra||Mundos do Roblox para jogar e construir|roblox|
+com.warlordsoftwares.youtube-downloader-4ktube|4KTUBE|Baixa vídeos e listas do YouTube|baixar vídeo youtube download|
+com.valvesoftware.SteamLink||Joga aqui o que está na Steam de outro PC|steam streaming jogos|
+net.mkiol.SpeechNote||Escreve o que você fala e lê em voz alta, sem internet|ditado voz transcrever ler em voz alta|
+org.gnome.Connections|Conexões|Usa outro computador pela rede|acesso remoto rdp vnc|
+net.rpcs3.RPCS3||Jogos de PlayStation 3|ps3 playstation emulador|
+me.proton.Pass|Proton Pass|Guarda senhas com criptografia|senha cofre gerenciador de senhas|
+com.bitwarden.desktop|Bitwarden|As suas senhas em todos os aparelhos|senha cofre gerenciador de senhas|
+com.github.k4zmu2a.spacecadetpinball|Space Cadet Pinball|O pinball do Windows XP|pinball windows|
+org.kde.gwenview|Gwenview|Vê e ajusta fotos|foto imagem ver|
+tv.plex.PlexDesktop|Plex|Os filmes do seu servidor Plex|filme série servidor streaming|
+com.surfshark.Surfshark||VPN paga da Surfshark|vpn privacidade|
+net.mullvad.MullvadBrowser||Navegador que dificulta o rastreio|navegador internet web privacidade|
+io.github.seadve.Kooha|Kooha|Grava a tela com dois cliques|gravar tela|
+com.xnview.XnViewMP|XnView MP|Organiza, converte e renomeia muitas fotos|foto imagem converter organizar|
+com.slack.Slack||Conversa de trabalho por canais|trabalho equipe conversa|
+org.kde.filelight|Filelight|Mostra em anéis o que ocupa o disco|espaço disco cheio|
+org.upscayl.Upscayl||Aumenta fotos pequenas com IA|aumentar foto resolução ia melhorar|
+net.supertuxkart.SuperTuxKart|SuperTuxKart|Corrida de kart com o pinguim e os amigos dele|corrida kart mario kart|
+com.github.Rosalie241.RMG||Jogos de Nintendo 64|n64 nintendo emulador|
+org.gnome.World.PikaBackup|Pika Backup|Cópia de segurança simples|backup cópia de segurança|
+org.kde.kate|Kate|Editor de texto para quem programa|texto código programar notepad++|
+net.cozic.joplin_desktop|Joplin|Notas e tarefas que sincronizam|notas anotações evernote|
+org.jellyfin.JellyfinServer||Faz deste PC um servidor de filmes|filme servidor|
+one.ablaze.floorp||Navegador japonês, bem ajustável|navegador internet web|
+io.github.celluloid_player.Celluloid|Celluloid|Assiste vídeos, simples|vídeo filme player|
+page.tesk.Refine||Ajustes da área de trabalho GNOME|gnome|fora
+io.github.unknownskl.greenlight||Joga Xbox pela nuvem ou pela rede de casa|xbox xcloud game pass nuvem|
+org.flycast.Flycast||Jogos de Dreamcast|dreamcast sega emulador|
+io.github.benjamimgois.goverlay||Mostra os quadros por segundo no jogo|fps mangohud jogos|
+no.mifi.losslesscut||Corta vídeos num instante, sem perder qualidade|cortar vídeo|
+com.ktechpit.red||YouTube sem anúncio, com modo TV|youtube vídeo|
+org.darktable.Darktable|darktable|Revela fotos RAW de câmera|foto raw lightroom revelar|
+sh.ppy.osu|osu!|Jogo de ritmo com o mouse|ritmo música|
+dev.eden_emu.eden||Jogos de Nintendo Switch|nintendo switch emulador|
+com.transmissionbt.Transmission|Transmission|Baixa por torrent, bem simples|torrent utorrent baixar|
+org.waywallen.waywallen||Papéis de parede animados|papel de parede|fora
+io.github.diegopvlk.Cine|Cine|Assiste vídeos, simples e bonito|vídeo filme player|
+ru.yandex.Browser||O navegador da Yandex|navegador internet web|
+im.riot.Riot|Element|Conversa em grupo pela rede Matrix|matrix conversa chat|
+org.raspberrypi.rpi-imager||Prepara o cartão do Raspberry Pi|raspberry cartão|
+com.play0ad.zeroad|0 A.D.|Estratégia com impérios antigos|estratégia age of empires|
+ch.tlaun.TL||Minecraft com conta ou sem|minecraft launcher|
+org.kde.kcalc|KCalc|Calculadora científica|calculadora conta|
+com.geeks3d.furmark||Testa a placa de vídeo no limite|placa de vídeo teste benchmark|
+com.getpostman.Postman||Testa APIs|api programar|
+com.adobe.Reader||Leitor de PDF da Adobe, versão antiga|pdf|
+io.github.amit9838.mousam|Mousam|Previsão do tempo com gráficos|tempo previsão clima chuva|
+org.gnome.gitlab.somas.Apostrophe|Apostrophe|Escreve em Markdown sem distração|escrever markdown|
+com.rafaelmardojai.Blanket|Blanket|Som de chuva, café e fogueira para se concentrar|som ambiente chuva dormir relaxar|
+org.kde.kolourpaint|KolourPaint|Desenho simples, como o Paint antigo|paint desenhar|
+org.luanti.luanti||Mundos de blocos, livre e leve|minecraft minetest blocos|
+com.naps2.Naps2||Digitaliza papéis direto para PDF|scanner escanear digitalizar pdf|
+info.cemu.Cemu|Cemu|Jogos de Wii U|wii u nintendo emulador|
+org.mozilla.vpn||VPN paga da Mozilla|vpn privacidade|
+io.github.pwr_solaar.solaar||Bateria e ajustes de mouse e teclado Logitech|logitech mouse teclado|
+me.timschneeberger.jdsp4linux|JamesDSP|Equalizador e efeitos para o som|equalizador som grave|
+com.github.qarmin.czkawka|Czkawka|Acha arquivos repetidos e fotos parecidas|duplicado repetido limpar espaço|
+org.bleachbit.BleachBit||Limpa arquivos que sobraram|limpar limpeza espaço ccleaner|
+org.openshot.OpenShot|OpenShot|Editor de vídeo fácil de aprender|editor de vídeo cortar montar edição|
+io.mgba.mGBA||Jogos de Game Boy Advance|gba game boy pokemon emulador|
+org.zotero.Zotero||Guarda fontes e faz as citações do trabalho|abnt citação tcc bibliografia referência|
+org.geogebra.GeoGebra|GeoGebra|Geometria e gráficos de funções|matemática gráfico geometria função|
+com.viber.Viber||Mensagens e ligações|mensagem conversa ligação|
+com.parsecgaming.parsec||Joga de longe com os amigos|streaming jogos remoto|
+org.cryptomator.Cryptomator||Tranca pastas que vão para a nuvem|criptografia nuvem pasta|
+com.github.maoschanz.drawing|Drawing|Corta, risca e escreve em imagens|desenhar imagem recortar paint|
+io.github.tobagin.karere|Karere|WhatsApp numa janela própria|whatsapp zap mensagem|
+org.kde.gcompris|GCompris|Mais de cem atividades para crianças|criança infantil educativo aprender|
+io.github.wiiznokes.fan-control||Controla as ventoinhas|ventoinha cooler temperatura|
+org.kde.kpat|KPatience|Paciência de vários tipos|paciência cartas baralho solitaire|
+org.turbowarp.TurboWarp||Scratch mais rápido, para criar jogos|scratch programar criança|
+com.jetbrains.PyCharm-Community|PyCharm|Programa em Python|programar python código|
+org.freac.freac||Converte músicas e copia CDs|converter música mp3 cd|
+com.github.dail8859.NotepadNext|Notepad Next|Parecido com o Notepad++|notepad++ texto código|
+hu.irl.cameractrls||Ajusta a webcam|webcam câmera|
+com.vixalien.sticky|Sticky Notes|Bilhetes coloridos na tela|post-it lembrete nota|
+dev.fredol.open-tv|Fred TV|Canais de TV pela internet (IPTV)|tv iptv canais|
+io.gitlab.theevilskeleton.Upscaler|Upscaler|Aumenta imagens pequenas|aumentar foto resolução|
+org.kde.digikam|digiKam|Organiza milhares de fotos|foto organizar álbum|
+org.gnome.Evolution|Evolution|E-mail e agenda de escritório|email e-mail outlook agenda|
+org.gnome.gitlab.YaLTeR.VideoTrimmer|Video Trimmer|Corta um pedaço do vídeo|cortar vídeo|
+org.x.Warpinator|Warpinator|Manda arquivos entre computadores da casa|enviar transferir rede|
+io.bassi.Amberol|Amberol|Toca músicas, e só|música tocador|
+com.bilingify.readest|Readest|Lê livros com tradução ao lado|ebook epub livro ler|
+org.musicbrainz.Picard|MusicBrainz Picard|Arruma nome, capa e artista das músicas|música tag nome capa|
+com.github.taiko2k.tauonmb|Tauon|Toca a sua coleção de músicas|música tocador|
+org.kde.ark|Ark|Abre e cria arquivos compactados|zip rar compactar|
+org.gnome.Solanum|Solanum|Trabalha um tempo, descansa outro|pomodoro foco estudar tempo|
+org.mixxx.Mixxx|Mixxx|Mesa de DJ|dj mixar música|
+io.gitlab.news_flash.NewsFlash|Newsflash|Notícias dos sites que você segue|rss notícias feed|
+com.collaboraoffice.Office||Textos, planilhas e apresentações|word excel powerpoint office|
+org.gnome.Aisleriot|Paciência|Mais de oitenta jogos de paciência|paciência cartas baralho solitaire|
+io.github.heathcliff26.turbo-clicker||Clica sozinho|clique automático autoclicker|
+org.mamedev.MAME||Fliperamas antigos|fliperama arcade emulador|
+xyz.z3ntu.razergenie||Ajusta aparelhos Razer|razer mouse teclado|
+org.qgis.qgis|QGIS|Faz mapas e analisa terrenos|mapa gis terreno geografia|
+io.gdevelop.ide||Cria jogos sem programar|criar jogo programar|
+org.ardour.Ardour||Estúdio de gravação completo|gravar música estúdio daw|
+com.snes9x.Snes9x||Jogos de Super Nintendo|snes super nintendo emulador|
+org.gnome.Brasero|Brasero|Grava CDs e DVDs|cd dvd gravar nero|
+com.google.EarthPro||O planeta em 3D|mapa satélite terra|
+org.pulseaudio.pavucontrol|Controle de volume|Volume de cada app e aparelho|volume som|fora
+com.unity.UnityHub||Cria jogos com o Unity|criar jogo engine|
+org.gnome.Mahjongg|Mahjongg|Junta as peças iguais|mahjong peças|
+com.github.zocker_160.SyncThingy||Sincroniza pastas entre aparelhos|sincronizar pasta|
+com.github.flxzt.rnote|Rnote|Caderno para escrever à mão|escrever à mão caneta caderno|
+info.smplayer.SMPlayer||Vídeos, lembrando onde parou|vídeo filme player legenda|
+jp.nonbili.noutube||YouTube e YouTube Music juntos|youtube música vídeo|
+org.gnome.Epiphany|Web|Navegador simples do GNOME|navegador internet web|
+org.kde.minuet|Minuet|Treina o ouvido para música|música aprender ouvido|
+ch.openboard.OpenBoard|OpenBoard|Quadro branco para dar aula|aula professor quadro lousa|
+org.gnome.SoundRecorder|Gravador de som|Grava a voz|gravar voz som|
+com.ultimaker.cura|Cura|Prepara peças para a impressora 3D|impressora 3d fatiador|
+fm.reaper.Reaper||Estúdio de som para gravar e mixar|gravar música estúdio daw|
+de.haeckerfelix.Fragments|Fragments|Baixa por torrent, do jeito mais simples|torrent baixar|
+chat.simplex.simplex||Conversa sem número nem conta|mensagem conversa privacidade|
+io.lmms.LMMS||Cria batidas e músicas|criar música beat fl studio|
+org.musescore.MuseScore|MuseScore|Escreve partituras|partitura música nota|
+org.stellarium.Stellarium|Stellarium|O céu da sua cidade, na hora que você quiser|céu estrela planeta astronomia|
+org.supertuxproject.SuperTux|SuperTux|Plataforma com um pinguim|mario plataforma pinguim|
+org.gottcode.FocusWriter|FocusWriter|Escreve sem distração|escrever livro texto foco|
+org.gottcode.NovProg|NovProg|Conta as palavras do seu romance|escrever livro|
+org.kde.kstars|KStars|O céu e os planetas, para estudar|céu estrela astronomia|
+org.kiwix.desktop|Kiwix|A Wikipédia inteira, sem internet|wikipédia offline enciclopédia|
+org.tuxpaint.Tuxpaint|Tux Paint|Desenho para crianças|criança desenhar pintar infantil|
+org.wesnoth.Wesnoth|Battle for Wesnoth|Estratégia por turnos em terras de fantasia|estratégia turno rpg|
+org.openttd.OpenTTD|OpenTTD|Monta uma empresa de trens e ônibus|trem transporte cidade simulador|
+io.openrct2.OpenRCT2||O RollerCoaster Tycoon, melhorado|parque montanha-russa rollercoaster|
+net.sourceforge.ExtremeTuxRacer||Desce a neve de barriga com o Tux|corrida neve pinguim|
+org.freeciv.gtk4|Freeciv|Constrói uma civilização|civilization estratégia turno|
+org.xonotic.Xonotic||Tiro rápido em arenas|tiro fps quake|
+org.sauerbraten.Sauerbraten||Tiro em primeira pessoa, leve|tiro fps|
+net.redeclipse.RedEclipse||Tiro com parkour|tiro fps|
+org.gnome.Chess|Xadrez|Xadrez contra o computador|xadrez chess|
+org.gnome.Sudoku|Sudoku|Sudoku em vários níveis|sudoku números|
+org.gnome.Mines|Campo minado|O campo minado de sempre|campo minado minas|
+org.gnome.Quadrapassel|Quadrapassel|Encaixa as peças que caem|tetris blocos|
+org.gnome.TwentyFortyEight|2048|Junta números iguais até 2048|2048 números|
+org.gnome.Crosswords|Palavras cruzadas|Palavras cruzadas para jogar e criar|palavras cruzadas|
+org.kde.kmines|KMines|Campo minado|campo minado minas|
+org.kde.ksudoku|KSudoku|Sudoku de vários tamanhos|sudoku números|
+org.kde.kblocks|KBlocks|Encaixa as peças que caem|tetris blocos|
+org.kde.knights|Knights|Xadrez contra o computador ou pela internet|xadrez chess|
+org.kde.kmahjongg|KMahjongg|Junta as peças iguais|mahjong peças|
+org.kde.kbruch|KBruch|Treina frações|matemática fração escola|
+org.kde.kalzium|Kalzium|Tabela periódica interativa|química tabela periódica elemento|
+org.kde.marble|Marble|Globo terrestre para explorar|globo mapa geografia|
+org.kde.kgeography|KGeography|Aprende países, estados e capitais|geografia mapa capitais|
+org.kde.ktouch|KTouch|Aprende a digitar com todos os dedos|digitação teclado aprender|
+org.kde.kturtle|KTurtle|Aprende a programar com uma tartaruga|programar criança|
+org.kde.kid3|Kid3|Arruma os dados das músicas|música tag nome capa|
+edu.mit.Scratch|Scratch|Cria jogos e histórias com blocos|programar criança escola|
+org.speedcrunch.SpeedCrunch||Calculadora pelo teclado|calculadora conta|
+io.github.Qalculate|Qalculate!|Calculadora que entende unidades e moedas|calculadora conta converter moeda|
+org.gnucash.GnuCash|GnuCash|As contas da casa e do negócio|dinheiro finanças contas orçamento|
+fr.free.Homebank|HomeBank|Controla o dinheiro da casa|dinheiro finanças contas orçamento|
+org.kde.skrooge|Skrooge|Organiza as finanças da casa|dinheiro finanças contas orçamento|
+com.github.finefindus.eyedropper|Eyedropper|Pega a cor de qualquer ponto da tela|cor conta-gotas hex|
+nl.hjdskes.gcolor3||Escolhe e guarda cores|cor hex|
+com.boxy_svg.BoxySVG|Boxy SVG|Desenha ícones e SVG|vetor svg ícone|
+com.rawtherapee.RawTherapee|RawTherapee|Revela fotos RAW|foto raw lightroom|
+net.scribus.Scribus|Scribus|Revistas, folhetos e cartazes para imprimir|indesign publisher revista folheto|
+org.synfig.SynfigStudio|Synfig|Animação em 2D|animação desenho|
+com.github.libresprite.LibreSprite|LibreSprite|Desenha pixel art e sprites|pixel art aseprite jogo|
+org.pencil2d.Pencil2D|Pencil2D|Animação desenhada à mão|animação desenho|
+org.olivevideoeditor.Olive||Editor de vídeo ainda em construção|editor de vídeo|
+org.pitivi.Pitivi|Pitivi|Editor de vídeo simples|editor de vídeo cortar montar|
+org.avidemux.Avidemux||Corta e converte vídeos|cortar vídeo converter|
+org.bunkus.mkvtoolnix-gui|MKVToolNix|Junta vídeo, áudio e legenda num arquivo|mkv legenda juntar|
+org.gabmus.hydrapaper||Um papel de parede para cada monitor|papel de parede|fora
+org.tenacityaudio.Tenacity|Tenacity|Grava e corta áudio, sem envio de dados|áudio gravar cortar voz|
+org.hydrogenmusic.Hydrogen|Hydrogen|Bateria eletrônica|bateria batida música|
+com.bitwig.BitwigStudio||Estúdio para criar música|criar música daw|
+org.rncbc.qtractor||Estúdio com várias faixas|gravar música estúdio|
+studio.kx.carla||Junta instrumentos e efeitos de som|plugin vst música|
+com.github.neithern.g4music|Gapless|Toca músicas com capa grande|música tocador|
+org.clementine_player.Clementine|Clementine|Toca e organiza músicas|música tocador coleção|
+io.github.quodlibet.QuodLibet|Quod Libet|Para coleções grandes de música|música tocador coleção|
+org.gnome.Rhythmbox3|Rhythmbox|Músicas, rádios e podcasts|música rádio podcast tocador|
+org.gnome.Lollypop|Lollypop|Toca a sua coleção de músicas|música tocador|
+org.gnome.Podcasts|Podcasts|Segue e ouve podcasts|podcast|
+org.kde.kasts|Kasts|Segue e ouve podcasts|podcast|
+com.github.geigi.cozy|Cozy|Ouve audiolivros|audiolivro audiobook livro|
+io.github.nokse22.high-tide||Músicas do Tidal|tidal música streaming|
+com.mastermindzh.tidal-hifi|Tidal Hi-Fi|Músicas do Tidal|tidal música streaming|
+dev.aunetx.deezer|Deezer|Músicas do Deezer|deezer música streaming|
+app.ytmdesktop.ytmdesktop|YouTube Music|YouTube Music numa janela própria|youtube música streaming|
+org.nicotine_plus.Nicotine|Nicotine+|Troca de músicas pela rede Soulseek|música baixar soulseek|
+page.codeberg.elly_code.jorts|Jorts|Bilhetes coloridos na tela|post-it lembrete nota|
+org.gnome.Notes|Notas do GNOME|Notas simples|notas anotações|
+com.toolstack.Folio|Folio|Cadernos de notas em Markdown|notas anotações|
+org.standardnotes.standardnotes|Standard Notes|Notas com criptografia|notas anotações privacidade|
+com.notesnook.Notesnook||Notas com criptografia|notas anotações privacidade|
+com.super_productivity.SuperProductivity|Super Productivity|Tarefas com contagem de tempo|tarefas foco tempo|
+com.todoist.Todoist||As suas tarefas do Todoist|tarefas lista|
+org.gnome.Todo||Lista de tarefas|tarefas lista|
+org.ferdium.Ferdium|Ferdium|WhatsApp, Telegram e outros juntos|whatsapp telegram mensagem juntos|
+org.jitsi.jitsi-meet|Jitsi Meet|Reuniões por vídeo sem conta|reunião videochamada|
+org.gnome.Fractal|Fractal|Conversa pela rede Matrix|matrix conversa chat|
+org.claws_mail.Claws-Mail|Claws Mail|E-mail leve, para PC antigo|email e-mail leve|
+org.gnome.Geary|Geary|E-mail em forma de conversa|email e-mail|
+org.sabnzbd.sabnzbd||Baixa da Usenet|baixar usenet|
+org.deluge_torrent.deluge|Deluge|Baixa por torrent|torrent baixar|
+io.github.martchus.syncthingtray|Syncthing|Sincroniza pastas entre aparelhos|sincronizar pasta celular|
+com.dropbox.Client|Dropbox|A pasta do Dropbox no seu PC|nuvem dropbox drive|
+io.github.vikdevelop.SaveDesktop||Guarda e restaura a aparência da área de trabalho|tema|fora
+org.gnome.meld|Meld|Compara dois arquivos ou pastas|comparar diferença programar|
+org.gnome.Builder|Builder|Programa apps do GNOME|programar|
+org.vim.Vim||Editor de texto pelo teclado|programar texto|
+io.neovim.nvim|Neovim|Editor de texto pelo teclado|programar texto vim|
+org.gnu.emacs|Emacs|Editor que faz de tudo|programar texto|
+org.geany.Geany|Geany|Editor de código pequeno e rápido|programar código leve|
+org.codeblocks.codeblocks|Code::Blocks|Programa em C e C++|programar c c++|
+org.eclipse.Java||Programa em Java|programar java|
+org.apache.netbeans||Programa em Java e PHP|programar java php|
+com.jetbrains.IntelliJ-IDEA-Community|IntelliJ IDEA|Programa em Java e Kotlin|programar java kotlin|
+org.thonny.Thonny|Thonny|Python para quem está começando|programar python aprender|
+org.gnome.gitg|gitg|Vê o histórico de projetos Git|git programar|
+com.axosoft.GitKraken|GitKraken|Projetos Git num desenho|git programar|
+com.github.marhkb.Pods||Cuida de contêineres|podman contêiner|
+org.sqlitebrowser.sqlitebrowser|DB Browser for SQLite|Abre bancos de dados SQLite|banco de dados sqlite|
+org.wireshark.Wireshark|Wireshark|Mostra o que passa pela rede|rede pacote análise|
+org.gnome.NautilusPreviewer||Complemento do GNOME||fora
+org.gnome.Extensions||Extensões da área de trabalho GNOME|gnome|fora
+io.github.realmazharhussain.GdmSettings||Ajustes da tela de entrada do GNOME|gnome|fora
+dev.edfloreshz.CosmicTweaks||Ajustes da área de trabalho COSMIC|cosmic|fora
+io.github.flattool.Ignition||Apps que abrem ao ligar (a Athena já tem no Monitor)|iniciar|fora
+org.dupot.easyflatpak||Outra loja de apps do Flathub|loja|fora
+io.github.giantpinkrobots.flatsweep||Limpa sobras de apps removidos|limpar|fora
+com.ranfdev.DistroShelf||Outros Linux dentro de contêineres|distrobox contêiner|fora
+org.kde.konsole||Terminal do KDE (a Athena já tem o dela)|terminal|fora
+org.kde.dolphin||Arquivos do KDE (a Athena já tem o dela)|arquivos|fora
+org.kde.kwi||Outro terminal|terminal|fora
+org.gnome.Firmware||Atualiza peças do computador|firmware|
+org.gnome.Logs||Registros do sistema|registro log|fora
+org.cosmic_utils.enroll||Cadastra impressões digitais no COSMIC|digital|fora
+re.fossplant.vmlinux-to-elf||Ferramenta para estudar o núcleo do Linux||fora
+com.github.ztefn.haguichi||Rede entre amigos pelo Hamachi|hamachi vpn jogos|
+org.gnome.Tetravex|Tetravex|Encaixa quadrados pelos números|quebra-cabeça|
+org.gnome.Nibbles|Nibbles|O jogo da cobrinha|cobrinha snake|
+org.gnome.Robots|Robots|Foge dos robôs|robô|
+org.gnome.Taquin|Taquin|Desliza as peças até arrumar a figura|quebra-cabeça|
+org.gnome.Hitori|Hitori|Quebra-cabeça de números|números|
+org.gnome.five-or-more|Cinco ou mais|Alinha bolas da mesma cor|bolas alinhar|
+org.gnome.Four-in-a-row||Quatro em linha|lig 4|
+org.frozen_bubble.frozen-bubble||Estoura bolhas da mesma cor|bolha bubble|
+org.hedgewars.Hedgewars|Hedgewars|Batalha de ouriços, no estilo do Worms|worms batalha|
+org.megaglest.MegaGlest|MegaGlest|Estratégia entre magia e tecnologia|estratégia|
+info.beyondallreason.bar||Estratégia em tempo real com exércitos enormes|estratégia total annihilation|
+net.veloren.airshipper|Veloren|Aventura num mundo de blocos|rpg mundo aberto blocos|
+com.github.Anuken.Mindustry||Defende a base com fábricas|torre fábrica estratégia|
+com.shatteredpixel.shatteredpixeldungeon|Shattered Pixel Dungeon|Explora masmorras que mudam sempre|rpg masmorra roguelike|
+org.flightgear.FlightGear|FlightGear|Simulador de voo|avião voo simulador|
+org.speed_dreams.SpeedDreams|Speed Dreams|Corrida de carros|corrida carro|
+net.sourceforge.torcs||Corrida de carros, leve|corrida carro|
+org.armagetronad.ArmagetronAdvanced|Armagetron Advanced|As motos de luz do Tron|tron moto|
+com.viewizard.AstroMenace|AstroMenace|Tiro espacial|nave espaço tiro|
+net.wz2100.wz2100|Warzone 2100|Estratégia depois do fim do mundo|estratégia|
+org.openmw.OpenMW|OpenMW|Morrowind, com o jogo original|morrowind rpg|
+com.corsixth.corsixth|CorsixTH|O Theme Hospital, com o jogo original|hospital simulador|
+io.sourceforge.pysolfc.PySolFC|PySolFC|Mais de mil jogos de paciência|paciência cartas|
+org.sugarlabs.Maze|Labirinto|Labirintos para crianças|criança labirinto|
+com.github.tenderowl.frog|Frog|Tira o texto de uma imagem|ocr texto imagem copiar|
+com.github.huluti.Curtail|Curtail|Diminui o tamanho das imagens|comprimir foto imagem diminuir|
+io.gitlab.adhami3310.Converter|Switcheroo|Converte imagens de um tipo para outro|converter imagem jpg png|
+org.nickvision.tagger|Tagger|Arruma os dados das músicas|música tag|
+io.github.nate_xyz.Paleta|Paleta|Tira as cores de uma imagem|cor paleta|
+com.github.ADBeveridge.Raider|File Shredder|Apaga arquivos sem volta|apagar triturar segurança|
+org.gnome.gitlab.YaLTeR.Identity|Identity|Compara duas imagens ou vídeos|comparar imagem vídeo|
+io.github.mpobaschnig.Vaults|Vaults|Pastas trancadas com senha|cofre pasta senha|
+org.gnome.seahorse.Application|Senhas e chaves|Guarda chaves e senhas|chave gpg senha|
+dev.geopjr.Collision|Collision|Confere se um arquivo veio inteiro|hash md5 sha conferir|
+dev.geopjr.Tuba|Tuba|Mastodon numa janela própria|mastodon rede social|
+io.github.sigmasd.stimulator|Stimulator|Não deixa a tela apagar|tela acesa|
+org.gnome.gitlab.cheywood.Buffer|Buffer|Um papel em branco para rascunhos|rascunho texto|
+com.github.hugolabe.Wike|Wike|Lê a Wikipédia com conforto|wikipédia enciclopédia|
+app.drey.Dialect|Dialect|Traduz textos|traduzir tradutor idioma inglês|
+app.drey.Warp|Warp|Manda arquivos com um código|enviar transferir arquivo|
+app.drey.EarTag|Ear Tag|Arruma os dados das músicas|música tag|
+app.drey.KeyRack|Key Rack|Mostra as senhas guardadas pelos apps|senha|
+org.gnome.gitlab.bazylevnik0.Convolution|Convolution|Efeitos em imagens|foto efeito|
+re.sonny.Junction|Junction|Escolhe com que app abrir cada link|abrir com navegador|
+re.sonny.Tangram|Tangram|Junta sites que ficam sempre abertos|site aba whatsapp|
+re.sonny.Workbench|Workbench|Aprende a fazer apps|programar|
+org.gnome.design.IconLibrary|Icon Library|Ícones para os seus projetos|ícone|
+net.codelogistics.webapps|Web Apps|Transforma um site em app|site app|
+io.github.dvlv.boxbuddyrs|BoxBuddy|Outros Linux dentro de contêineres|distrobox|fora
+com.github.debauchee.barrier||Um teclado e mouse para dois computadores|teclado mouse compartilhar|
+org.gaphor.Gaphor|Gaphor|Diagramas de projeto|diagrama uml|
+com.jgraph.drawio.desktop|draw.io|Diagramas e fluxogramas|diagrama fluxograma organograma|
+net.xmind.XMind|Xmind|Mapas mentais|mapa mental|
+org.freeplane.App|Freeplane|Mapas mentais completos|mapa mental|
+org.kde.labplot|LabPlot|Gráficos e análise de dados|gráfico dados estatística|
+org.octave.Octave|GNU Octave|Cálculos no estilo do MATLAB|matlab matemática cálculo|
+org.scilab.Scilab|Scilab|Cálculos para engenharia|matlab engenharia cálculo|
+io.github.wxmaxima_developers.wxMaxima|wxMaxima|Resolve equações e integrais|matemática equação cálculo|
+org.jaspstats.JASP|JASP|Estatística com poucos cliques|estatística spss|
+org.jamovi.jamovi|jamovi|Estatística com poucos cliques|estatística spss|
+org.texstudio.TeXstudio|TeXstudio|Escreve trabalhos em LaTeX|latex tcc artigo|
+org.kde.kile|Kile|Escreve trabalhos em LaTeX|latex tcc artigo|
+org.lyx.LyX|LyX|LaTeX sem decorar comandos|latex tcc artigo|
+org.jabref.jabref|JabRef|Organiza referências|referência bibliografia tcc|
+com.github.reds.LogisimEvolution|Logisim-evolution|Monta circuitos lógicos|circuito lógica digital|
+org.librecad.librecad|LibreCAD|Desenho técnico em 2D|cad autocad planta desenho técnico|
+org.openscad.OpenSCAD|OpenSCAD|Peças em 3D escritas em código|cad 3d peça|
+com.sweethome3d.Sweethome3d|Sweet Home 3D|Desenha a planta e mobília a casa|planta casa móveis arquitetura decoração|
+ch.theologeek.Manuskript||Planeja e escreve livros|escrever livro|
+com.vscodium.codium-insiders||Versão de testes do VSCodium|programar|fora
+io.github.nroduit.Weasis|Weasis|Abre exames médicos em DICOM|exame raio-x dicom médico|
+org.xiphos.Xiphos|Xiphos|Estuda a Bíblia|bíblia religião|
+net.lugsole.bible_gui|Bíblia|Lê a Bíblia|bíblia religião|
+net.sourceforge.Klavaro|Klavaro|Aprende a digitar com todos os dedos|digitação teclado aprender|
+org.gnome.World.Secrets|Secrets|Senhas no formato do KeePass|senha cofre|
+com.github.joseexposito.touche|Touché|Gestos no touchpad (a Athena já tem os dela)|gestos touchpad|fora
+# ── segunda leva ──
+app.fluxer.Fluxer||Conversa em servidores, parecido com o Discord|conversa chat discord|
+dev.deedles.Trayscale||Controla a rede do Tailscale|vpn rede tailscale|
+io.github.db_mobile.resonance||Testa serviços da web|api programar|
+io.gitlab.liferooter.TextPieces|Text Pieces|Transforma e limpa textos|texto programar|
+io.gitlab.secu_design.usb-imager||Grava vários pendrives de uma vez|pendrive iso|
+io.github.wivrn.wivrn||Jogos de realidade virtual em óculos sem fio|vr realidade virtual quest|
+org.desktop_plus.desktop-plus|Desktop Plus|Projetos do GitHub sem linha de comando|git github programar|
+com.system76.Popsicle||Grava vários pendrives de uma vez|pendrive iso bootável|
+ch.threema.threema-desktop||Mensagens privadas do Threema|mensagem conversa|
+io.github.catpieleaf.Stud||Joga e cria no Roblox|roblox|
+org.fkoehler.KTailctl||Controla a rede do Tailscale|vpn rede tailscale|
+me.proton.Lumo||Conversa com IA que não guarda o que você diz|ia inteligência artificial chatgpt|
+io.github.radiolamp.mangojuice||Mostra os quadros por segundo no jogo|fps mangohud jogos|
+io.github.maniacx.BudsLink||Bateria e ajustes de fones Bluetooth|fone bluetooth airpods|
+com.poweriso.PowerISO||Abre e grava imagens de disco|iso cd dvd|
+com.keepsolid.VpnUnlimited||VPN paga|vpn privacidade|
+com.freerdp.FreeRDP||Entra em computadores Windows de longe|acesso remoto rdp|
+org.angryip.ipscan||Mostra os aparelhos ligados na sua rede|rede ip wi-fi|
+io.github.fastrizwaan.WineZGUI||Abre programas do Windows|windows exe wine|
+app.polychromatic.controller||Luzes dos aparelhos Razer|razer rgb luz|
+dev.goats.xivlauncher||Abre o Final Fantasy XIV|final fantasy mmo|
+com.onepassword.OnePassword|1Password|As senhas da sua conta 1Password|senha cofre gerenciador de senhas|
+net.epson.epsonscan2||Digitaliza com aparelhos Epson|scanner epson impressora|
+me.proton.Authenticator|Proton Authenticator|Códigos de duas etapas|2fa código autenticador|
+com.yubico.yubioath||Códigos guardados na chave YubiKey|2fa yubikey|
+io.github.chidiwilliams.Buzz||Transforma áudio em texto, sem internet|transcrever áudio legenda voz|
+io.github.jonmagon.kdiskmark||Mede a velocidade do disco|disco ssd velocidade teste|
+org.freedesktop.Piper|Piper|Ajusta botões e velocidade do mouse|mouse gamer dpi botão|
+net.blockbench.Blockbench||Modelos 3D de blocos, bons para Minecraft|3d minecraft modelo|
+net.code_industry.MasterPDFEditor|Master PDF Editor|Edita o texto de PDFs|pdf editar|
+app.twintaillauncher.ttl||Abre jogos no estilo de Genshin Impact|genshin honkai jogos|
+io.github.antimicrox.antimicrox||Usa o controle como mouse e teclado|controle joystick teclado mouse|
+com.adamcake.Bolt||Abre o RuneScape|runescape mmo|
+com.github.mtkennerly.ludusavi||Guarda cópias dos jogos salvos|backup save jogos|
+io.itch.itch||Jogos independentes do itch.io|jogos indie loja|
+io.github.alper_han.crossmacro||Repete cliques e teclas|macro automação clique|
+org.srb2.SRB2||Sonic em 3D feito por fãs|sonic plataforma|
+org.learningequality.Kolibri|Kolibri|Aulas para estudar sem internet|escola estudar aula|
+com.google.ChromeDev||Chrome de testes|navegador|fora
+moe.launcher.an-anime-game-launcher||Abre um jogo de anime famoso|genshin|
+io.github.hmlendea.geforcenow-electron|GeForce NOW|Joga pela nuvem da NVIDIA|geforce now nuvem jogos streaming|
+org.polymc.PolyMC||Várias versões do Minecraft|minecraft|
+com.markopejic.downloader||Baixa vídeos e músicas de sites|baixar vídeo música youtube|
+org.atheme.audacious|Audacious|Toca músicas e gasta pouco|música tocador leve winamp|
+org.equicord.equibop||Discord com extras|discord conversa|
+com.warlordsoftwares.wallpaper-app-4kwall||Papéis de parede em 4K|papel de parede|fora
+app.xmcl.voxelum|X Minecraft Launcher|Minecraft com mods, já arrumado|minecraft mod|
+com.jetbrains.PyCharm-Professional|PyCharm Pro|Programa em Python (pago)|programar python|
+com.usebruno.Bruno||Testa APIs|api programar|
+io.ente.auth|Ente Auth|Códigos de duas etapas, com cópia segura|2fa código autenticador|
+io.github.fastrizwaan.WineCharm||Abre programas do Windows|windows exe wine|
+com.lunarclient.LunarClient||Minecraft pronto para competir|minecraft pvp|
+io.github.prateekmedia.appimagepool||Baixa programas AppImage|appimage|fora
+io.github.CyberTimon.RapidRAW||Revela fotos RAW usando a placa de vídeo|foto raw lightroom|
+com.playonlinux.PlayOnLinux4||Abre programas do Windows|windows exe wine|
+io.moonfin.moonfin||Os filmes do seu servidor de mídia|filme servidor jellyfin|
+com.tomjwatson.Emote||Janelinha de emojis (a Athena já tem a dela)|emoji|fora
+org.cutwire.Drift||Edita vídeos sem complicação|editor de vídeo cortar|
+io.github.totoshko88.RustConn||Organiza acessos a outros computadores|acesso remoto ssh rdp|
+io.github.arunsivaramanneo.GPUViewer||Mostra o que a placa de vídeo sabe fazer|placa de vídeo gpu|
+nl.euro_office.desktopeditors|Euro-Office|Textos, planilhas, apresentações e PDFs|word excel powerpoint office|
+com.getmailspring.Mailspring|Mailspring|E-mail bonito, para várias contas|email e-mail gmail outlook|
+io.github.edewin.corex||Temperatura e uso das peças|temperatura monitor|
+org.cubocore.CoreKeyboard||Teclado na tela|teclado virtual|fora
+com.indomitusgroup.indipdf||Edita PDFs|pdf editar|
+org.fooyin.fooyin||Toca a sua coleção, do seu jeito|música tocador foobar|
+org.opencpn.OpenCPN||Cartas náuticas para navegar de barco|barco mar navegação|
+com.sublimehq.SublimeText|Sublime Text|Editor de código leve|programar código texto|
+io.github.Geocld.XStreamingDesktop||Joga Xbox pela nuvem ou pela rede de casa|xbox xcloud|
+org.jeffvli.feishin||Músicas do seu servidor|música servidor jellyfin|
+at.vintagestory.VintageStory||Sobrevivência num mundo selvagem|sobrevivência minecraft|
+network.loki.Session|Session|Mensagens sem número de telefone|mensagem conversa privacidade|
+com.abdownloadmanager.abdownloadmanager|AB Download Manager|Baixa arquivos mais rápido|baixar download acelerar idm|
+io.github.tuner_labs.tuner||Rádios do mundo inteiro|rádio música|
+com.pokemmo.PokeMMO|PokeMMO|Pokémon com muita gente junto|pokemon mmo rpg|
+com.warlordsoftwares.media-downloader||Baixa vídeos do YouTube|baixar vídeo youtube|
+io.github.debasish_patra_1987.linuxthemestore||Temas para outras áreas de trabalho|tema|fora
+me.kozec.syncthingtk||Sincroniza pastas entre aparelhos|sincronizar pasta|
+io.github.bhack.mini-eq||Equalizador pequeno|equalizador som|
+de.mediathekview.MediathekView||Programas da TV pública alemã|tv alemanha|
+com.tencent.WeChat||Mensagens do WeChat|mensagem conversa china|
+page.codeberg.impromptux.ytdl-gui||Baixa vídeos e músicas de sites|baixar vídeo youtube|
+com.steamgriddb.SGDBoop||Troca as capas dos jogos na Steam|steam capa|
+io.github.OpenToonz|OpenToonz|Animação em 2D quadro a quadro|animação desenho|
+com.nuclearplayer.Nuclear|Nuclear|Acha e toca músicas da internet|música streaming|
+net.newpipe.NewPipe|NewPipe|YouTube leve, vindo do Android|youtube vídeo|
+net.blip.Blip||Manda arquivos para pessoas e aparelhos|enviar transferir arquivo|
+com.mikrotik.WinBox||Configura roteadores MikroTik|roteador rede|
+net.nymtech.NymVPN||VPN sem registro|vpn privacidade|
+com.jetbrains.IntelliJ-IDEA-Ultimate|IntelliJ IDEA Ultimate|Programa em Java e Kotlin (pago)|programar java|
+app.grayjay.Grayjay||YouTube, Twitch e outros juntos|youtube twitch vídeo|
+org.pgadmin.pgadmin4|pgAdmin 4|Cuida de bancos PostgreSQL|banco de dados postgres sql|
+net.agalwood.Motrix|Motrix|Baixa arquivos, torrents e links|baixar download torrent|
+io.github.gopher64.gopher64||Jogos de Nintendo 64, até pela rede|n64 nintendo emulador|
+com.github.vkohaupt.vokoscreenNG|vokoscreenNG|Grava a tela com som|gravar tela|
+com.github.marktext.marktext|MarkText|Escreve em Markdown vendo o resultado|markdown escrever|
+com.github.hluk.copyq|CopyQ|Guarda tudo o que você copia (a Athena já tem o dela)|copiar colar histórico|fora
+com.github.iwalton3.jellyfin-mpv-shim||Recebe vídeos do Jellyfin|jellyfin|
+tv.plex.PlexHTPC||Plex para usar na televisão|filme tv plex|
+de.bund.ausweisapp.ausweisapp2||Identidade alemã pela internet|alemanha|
+com.github.dynobo.normcap|NormCap|Copia o texto de qualquer canto da tela|ocr texto imagem copiar|
+io.github.zarestia_dev.rclone-manager||Junta várias nuvens num lugar|nuvem google drive onedrive|
+io.github.giantpinkrobots.varia|Varia|Baixa arquivos, vídeos e torrents|baixar download torrent|
+io.github.mpc_qt.mpc-qt|Media Player Classic Qute|O Media Player Classic de sempre|vídeo filme player|
+com.notion.app.desktop.notion|Notion|Notas, projetos e documentos do Notion|notas projeto organização|
+org.freefilesync.FreeFileSync|FreeFileSync|Compara e copia pastas|backup sincronizar pasta|
+com.stremio.Service||Complemento do Stremio||fora
+com.tutanota.Tutanota|Tuta|E-mail e agenda com criptografia|email e-mail privacidade|
+us.materialio.Materialious||YouTube com mais privacidade|youtube vídeo|
+io.github.bitpainter75.ferrumpix||Edita fotos com camadas|foto imagem editar photoshop|
+com.orama_interactive.Pixelorama|Pixelorama|Pixel art e animação|pixel art desenho jogo|
+com.thincast.client||Entra em computadores Windows de longe|acesso remoto rdp|
+org.pvermeer.WebAppHub||Transforma sites em apps|site app|
+dev.diegovsky.Riff|Riff|Spotify leve, para contas Premium|spotify música leve|
+org.zdoom.UZDoom||Doom e jogos parecidos|doom tiro fps|
+org.rncbc.qpwgraph||Liga entradas e saídas de som|som pipewire|
+space.gaiasky.GaiaSky||Viaja pelo universo em 3D|espaço estrela planeta astronomia|
+sh.cider.Cider||Apple Music numa janela própria|apple music música|
+net.opentabletdriver.OpenTabletDriver||Ajusta mesas digitalizadoras|mesa digitalizadora caneta|
+net.shadps4.shadPS4||Jogos de PlayStation 4, ainda no começo|ps4 playstation emulador|
+io.github.mhogomchungu.media-downloader||Baixa vídeos e imagens de sites|baixar vídeo youtube|
+org.triliumnotes.Trilium|Trilium Notes|Notas em árvore, para quem anota muito|notas anotações|
+io.github.astralvixen.geforce-infinity||GeForce NOW com extras|geforce now nuvem jogos|
+io.gitlab.metadatacleaner.metadatacleaner|Limpador de metadados|Tira local e data escondidos nas fotos|foto privacidade localização|
+io.github.berarma.Oversteer||Ajusta volantes de corrida|volante corrida logitech|
+io.github.JakubMelka.Pdf4qt||Edita e organiza PDFs|pdf editar|
+com.dosbox_x.DOSBox-X||Jogos e programas de MS-DOS|dos jogo antigo|
+io.github.Soundux||Toca sons e memes numa chamada|som meme discord|
+me.iepure.devtoolbox||Pequenas ferramentas para quem programa|programar|
+com.atlauncher.ATLauncher||Minecraft com pacotes de mods|minecraft mod|
+io.github.lullabyX.sone||Músicas do Tidal|tidal música streaming|
+io.github.dosbox-staging||Jogos de MS-DOS, com imagem melhor|dos jogo antigo|
+net.openra.OpenRA||Command & Conquer refeito|estratégia red alert|
+community.pathofbuilding.PathOfBuilding||Planeja personagens do Path of Exile|path of exile|
+com.core447.StreamController||Usa o Stream Deck da Elgato|stream deck elgato|
+com.rcloneui.RcloneUI||Junta várias nuvens num lugar|nuvem google drive onedrive|
+best.ellie.StartupConfiguration||Apps que abrem ao ligar (a Athena já tem no Monitor)|iniciar|fora
+io.github.shundhammer.qdirstat|QDirStat|Mostra o que ocupa espaço no disco|espaço disco cheio|
+io.github.zaedus.spider||Transforma sites em apps|site app|
+com.warlordsoftwares.formatlab||Converte vídeo, som e imagem|converter vídeo música imagem|
+io.github.DenysMb.Kontainer||Outros Linux dentro de contêineres|distrobox|fora
+eu.nokun.MirrorHall||Usa outro computador como segunda tela|segunda tela monitor|
+org.cloudcompare.CloudCompare||Mede e compara objetos em 3D|3d nuvem de pontos|
+com.teamspeak.TeamSpeak|TeamSpeak|Conversa por voz para jogar|voz jogos conversa|
+com.plexamp.Plexamp||Músicas do seu servidor Plex|música plex|
+net.audiorelay.AudioRelay||Manda o som para outro aparelho|som celular rede|
+ch.protonmail.protonmail-bridge||Usa o Proton Mail no Thunderbird|email proton|
+com.odnoyko.valot||Conta o tempo de cada trabalho|tempo trabalho horas|
+net.blix.BlueMail|BlueMail|E-mail para muitas contas|email e-mail gmail|
+cc.arduino.arduinoide|Arduino IDE 1|Programa placas Arduino, versão antiga|arduino eletrônica|
+org.ghidra_sre.Ghidra||Estuda programas por dentro|engenharia reversa segurança|
+org.ecosia.Browser|Ecosia|Navegador que planta árvores|navegador internet web|
+org.soundconverter.SoundConverter|SoundConverter|Converte músicas de um tipo para outro|converter música mp3|
+it.mijorus.smile||Janelinha de emojis (a Athena já tem a dela)|emoji|fora
+com.yacreader.YACReader|YACReader|Lê quadrinhos e mangás|quadrinho mangá hq cbr|
+com.qq.QQ||Mensagens do QQ|mensagem china|
+com.github.rafostar.Clapper|Clapper|Assiste vídeos com conforto|vídeo filme player|
+io.github.IshuSinghSE.aurynk||Mostra a tela do Android no PC|android celular espelhar|
+com.github.sdv43.whaler||Cuida de contêineres Docker|docker contêiner programar|
+org.altlinux.Tailor||Grava uma ISO num pendrive|pendrive iso|
+com.ktechpit.torrhunt||Procura torrents|torrent|
+com.steamgriddb.steam-rom-manager||Põe jogos de emulador na Steam|steam emulador|
+com.fastmail.Fastmail||E-mail do Fastmail|email e-mail|
+io.github.davidoc26.wallpaper_selector||Baixa papéis de parede|papel de parede|fora
+io.github.falldaemon.engplayer||TV pela internet (IPTV)|tv iptv canais|
+io.github.xyproto.zsnes||Jogos de Super Nintendo|snes super nintendo emulador|
+io.github.tntwise.REAL-Video-Enhancer||Melhora e suaviza vídeos com IA|melhorar vídeo ia resolução|
+page.codeberg.M23Snezhok.Vinyl||Toca músicas, bem bonito|música tocador|
+ca.littlesvr.asunder||Passa CDs de música para arquivo|cd música mp3|
+io.github.zingytomato.netpeek||Mostra os aparelhos da sua rede|rede ip wi-fi|
+net.mediaarea.MediaInfo||Dados técnicos de um vídeo ou música|vídeo informação codec|
+moe.sable.client||Conversa pela rede Matrix|matrix conversa|
+io.github.moooossee.Moose||Conversa com IA|ia inteligência artificial chatgpt|
+uk.org.greenend.chiark.sgtatham.putty|PuTTY|Entra em servidores por SSH|ssh servidor terminal|
+com.actualbudget.actual|Actual Budget|Orçamento da casa por envelopes|dinheiro finanças orçamento|
+dev.ibrahimcetin.reins||Conversa com IA que roda no seu PC|ia inteligência artificial ollama|
+me.amankhanna.opendeck||Usa o Stream Deck|stream deck|
+io.github.limo_app.limo||Organiza mods de jogos|mod jogos|
+io.github.word_sys.word-sys-pdf-editor||Muda o texto de PDFs|pdf editar|
+cn.wps.wps_365||WPS para empresas|office|
+io.github.ebonjaeger.bluejay||Aparelhos Bluetooth (a Athena já tem nas Configurações)|bluetooth|fora
+io.github.idescriptor.iDescriptor||Arquivos e dados do iPhone e do iPad|iphone ipad celular apple|
+org.sugarlabs.Paint||Pintura para crianças|criança desenhar pintar|
+com.synology.SynologyDrive||A nuvem do seu Synology|nuvem synology|
+io.github.spacingbat3.webcord|WebCord|Discord com mais privacidade|discord conversa|
+org.nmap.Zenmap|Zenmap|Examina a rede com o Nmap|rede segurança nmap|
+sa.sy.bluerecorder|Blue Recorder|Grava a tela, simples|gravar tela|
+com.hamrick.VueScan||Digitaliza com milhares de scanners|scanner escanear|
+com.sidevesh.Luminance||Brilho dos monitores|brilho monitor|
+dev.ares.ares||Muitos videogames antigos num emulador|emulador retro|
+com.ktechpit.orion||Torrent que já toca o vídeo|torrent vídeo|
+org.garudalinux.firedragon||Navegador com base no Firefox|navegador internet web|
+io.github.congard.qnvsm||Uso da placa NVIDIA|nvidia placa de vídeo|
+com.leinardi.Cautes||Testa processador e memória no limite|teste processador temperatura|
+com.ktechpit.formatfactory||Converte vídeo, som e imagem|converter vídeo música imagem|
+re.sonny.Eloquent|Eloquent|Corrige textos, sem internet|corretor gramática português|
+org.feichtmeier.Musicpod|MusicPod|Músicas, podcasts e rádio|música podcast rádio|
+com.zettlr.Zettlr|Zettlr|Escreve artigos em Markdown|escrever markdown tcc|
+com.ktechpit.pixelfx||Filtros e ajustes de foto|foto filtro editar|
+moe.launcher.the-honkers-railway-launcher||Abre um jogo de anime famoso|honkai|
+com.termius.Termius||Entra em servidores por SSH|ssh servidor terminal|
+com.xnview.XnConvert|XnConvert|Converte muitas imagens de uma vez|converter imagem foto jpg png|
+com.adobe.Flash-Player-Projector||Abre jogos e animações em Flash|flash jogo antigo swf|
+org.mediaharbor.MediaHarbor||Baixa e toca músicas em alta qualidade|música baixar|
+com.abisource.AbiWord|AbiWord|Editor de textos leve|word texto leve|
+dev.ters.LocalTranslate||Traduz sem internet|traduzir tradutor idioma|
+im.fluffychat.Fluffychat|FluffyChat|Conversa fofa pela rede Matrix|matrix conversa|
+com.teamspeak.TeamSpeak3|TeamSpeak 3|Conversa por voz para jogar|voz jogos|
+org.linux_hardware.hw-probe||Testa as peças do computador|peças computador teste|
+org.wezfurlong.wezterm||Terminal para quem programa|terminal|
+so.libdb.dissent||Discord bem leve|discord conversa leve|
+com.visualstudio.code-oss||Editor de código|programar código vscode|
+io.github.mrvladus.List|Errands|Lista de tarefas|tarefas lista|
+io.ente.photos|Ente Photos|Guarda fotos na nuvem com criptografia|foto nuvem google fotos|
+org.tigervnc.vncviewer|TigerVNC|Vê a tela de outro computador|acesso remoto vnc|
+com.kgurgul.cpuinfo||Mostra as peças do computador|processador informações|
+com.notepadqq.Notepadqq|Notepadqq|Parecido com o Notepad++|notepad++ texto código|
+com.mattermost.Desktop||Conversa de trabalho por canais|trabalho equipe conversa|
+app.opencomic.OpenComic||Lê quadrinhos e mangás|quadrinho mangá hq|
+io.github.TeamWheelWizard.WheelWizard||Mods de Mario Kart Wii|mario kart wii|
+net.werwolv.ImHex||Vê os bytes de um arquivo|hexadecimal programar|
+com.gitlab.azymohliad.Qwertone||Transforma o teclado em piano|piano teclado música|
+org.zaproxy.ZAP||Procura falhas em sites|segurança site teste|
+com.interversehq.qView|qView|Vê imagens, sem botões|foto imagem ver|
+org.nomacs.ImageLounge|nomacs|Vê e compara imagens|foto imagem ver|
+com.jetbrains.CLion|CLion|Programa em C e C++|programar c c++|
+app.tsumiru.Tsumiru||Lê mangás e quadrinhos|mangá quadrinho|
+io.appflowy.AppFlowy|AppFlowy|Notas e projetos, no estilo do Notion|notas notion projeto|
+io.github.sepehr_rs.Sudoku||Sudoku caprichado|sudoku números|
+io.gpt4all.gpt4all|GPT4All|Conversa com IA sem internet|ia inteligência artificial chatgpt|
+net.puddletag.puddletag||Arruma os dados de muitas músicas|música tag|
+dev.bsnes.bsnes||Jogos de Super Nintendo|snes super nintendo emulador|
+com.vba_m.visualboyadvance-m||Jogos de Game Boy e GBA|gba game boy pokemon emulador|
+io.github.yairm210.unciv|Unciv|Civilization V refeito, leve|civilization estratégia turno|
+com.thebrokenrail.MCPIReborn||Minecraft pequeno e leve|minecraft blocos leve|
+org.getmonero.Monero||Carteira de Monero|cripto moeda|
+org.desmume.DeSmuME||Jogos de Nintendo DS|nintendo ds emulador|
+com.dosbox.DOSBox||Jogos e programas de MS-DOS|dos jogo antigo|
+# ── Brasil ──
+br.gov.fazenda.receita.irpf2026|Imposto de Renda 2026|O programa da Receita para declarar o imposto|imposto de renda irpf receita federal declaração leão|
+br.gov.fazenda.receita.irpf2025|Imposto de Renda 2025|O programa da Receita para a declaração de 2025|imposto de renda irpf receita federal declaração|
+br.gov.fazenda.receita.irpf2024|Imposto de Renda 2024|O programa da Receita para a declaração de 2024|imposto de renda irpf receita federal declaração|
+br.gov.fazenda.receita.irpf2023|Imposto de Renda 2023|O programa da Receita para a declaração de 2023|imposto de renda irpf receita federal declaração|
+br.gov.fazenda.receita.irpf2022|Imposto de Renda 2022|O programa da Receita para a declaração de 2022|imposto de renda irpf receita federal declaração|
+br.gov.fazenda.receita.gcap2026|Ganhos de Capital 2026|Imposto na venda de casa, carro e outros bens|imposto receita federal gcap venda imóvel|
+br.gov.fazenda.receita.gcap2025|Ganhos de Capital 2025|Imposto na venda de bens em 2025|imposto receita federal gcap|
+br.gov.fazenda.receita.gcap2024|Ganhos de Capital 2024|Imposto na venda de bens em 2024|imposto receita federal gcap|
+br.eng.silas.qpdftools|QPDF Tools|Junta, divide, vira e diminui PDFs|pdf juntar dividir comprimir diminuir|
+br.app.pw3270.terminal|pw3270|Terminal de mainframe IBM|3270 banco terminal|
