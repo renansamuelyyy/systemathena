@@ -1,0 +1,3 @@
+# ISO que já passou nos testes e pode ir para o Hugging Face (quem manda é .github/workflows/athenaos-publicar.yml)
+versao=1.4
+commit=5556c79ceb07b584bcd210586bc5d101af86d054
