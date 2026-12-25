@@ -54,9 +54,11 @@ PlasmoidItem {
         Component.onCompleted: Plasmoid.model = menuApp
     }
 
-    P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery"] }
+    P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }
     readonly property bool temBateria: energia.data["Battery"] ? energia.data["Battery"]["Has Battery"] === true : false
     readonly property int pct: energia.data["Battery"] ? (energia.data["Battery"]["Percent"] || 0) : 0
+
+    readonly property bool naTomada: energia.data["AC Adapter"] ? energia.data["AC Adapter"]["Plugged in"] === true : false
 
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
 
@@ -186,11 +188,17 @@ PlasmoidItem {
             id: carregaCentral
             active: false
             source: "Central.qml"
+            property string pagina: ""        // "" ou "wifi" (a lista de redes)
+            function alternar(pag) {
+                if (!active) { pagina = pag; active = true; return }       // ao carregar, já abre
+                if (!item) return
+                if (item.visible) item.close(); else if (Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela, pag)
+            }
             onLoaded: {
                 item.transientParent = cheio.Window.window
                 item.esc = Qt.binding(() => raiz.esc)
                 item.acento = Qt.binding(() => raiz.acento)
-                item.abrir(cheio.larguraJanela)
+                item.abrir(cheio.larguraJanela, pagina)
             }
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Central não carregou")
         }
@@ -337,11 +345,12 @@ PlasmoidItem {
                 id: direita
                 x: Math.round(parent.width - 16 - width)
                 height: 30
-                spacing: 17
+                spacing: 18
                 // posição de cada item no registro (o teste clica neles)
                 function anotar() {
                     const c = (it) => it.visible ? Math.round(it.mapToItem(null, it.width / 2, 0).x) : -1
                     console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado) + " gravar=" + c(pontoGravar)
+                                + " rede=" + c(itemRede) + " busca=" + c(itemBusca) + " central=" + c(itemCentral) + " bateria=" + c(itemBateria)
                                 + " topoEscuro=" + Plasmoid.topoEscuro)
                 }
                 onWidthChanged: Qt.callLater(anotar)
@@ -393,23 +402,14 @@ PlasmoidItem {
                         }
                     }
                 }
-                // ícones do desenho (viewBox 24, encaixados como o SVG faz: escala uniforme e centralizado)
+                // os símbolos são desenhados no tamanho em que aparecem (Simbolos.js), sem encolher: bordas nítidas
                 Item {
+                    id: itemBateria
                     visible: raiz.temBateria
-                    width: 22; height: 15
-                    anchors.verticalCenter: parent.verticalCenter
-                    Accessible.name: "Bateria " + raiz.pct + "%"
-                    Shape {
-                        x: 3.5; width: 24; height: 24
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 0.625; yScale: 0.625 }
-                        ShapePath { strokeColor: Qt.alpha(raiz.tx, 0.55); strokeWidth: 1.3; fillColor: "transparent"
-                            PathRectangle { x: 1.5; y: 6; width: 19; height: 12; radius: 3.5 } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathRectangle { x: 3.3; y: 7.8; width: Math.max(1.5, 15.1 * raiz.pct / 100); height: 8.4; radius: 2 } }
-                        ShapePath { strokeColor: Qt.alpha(raiz.tx, 0.55); strokeWidth: 1.5; capStyle: ShapePath.RoundCap; fillColor: "transparent"
-                            startX: 22.2; startY: 10.2; PathLine { x: 22.2; y: 13.8 } }
-                    }
+                    width: 26; height: 30
+                    Accessible.name: "Bateria " + raiz.pct + "%" + (raiz.naTomada ? ", na tomada" : "")
+                    SimboloBateria { y: 9; cor: raiz.tx; claro: raiz.claroNaBarra; pct: raiz.pct; naTomada: raiz.naTomada }
+                    MouseArea { anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; onClicked: rodar.connectSource("athena-configuracoes --pagina energia") }
                 }
                 // temperatura: processador em cima, placa de vídeo embaixo (some se a máquina não tem sensor)
                 Item {
@@ -419,25 +419,13 @@ PlasmoidItem {
                     readonly property bool dois: cpu >= 0 && gpu >= 0
                     function cor(g) { return g >= 95 ? "#FF453A" : g >= 85 ? "#FF9F0A" : raiz.tx }
                     visible: cpu >= 0 || gpu >= 0
-                    width: termo.width + 2 + numeros.width; height: 30
+                    width: termo.width + 3 + Math.ceil(numeros.width); height: 30
                     Accessible.name: "Temperatura: processador " + cpu + " graus" + (gpu >= 0 ? ", placa de vídeo " + gpu + " graus" : "")
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "temp" }
-                    Shape {
-                        id: termo
-                        width: 15; height: 15
-                        anchors.verticalCenter: parent.verticalCenter
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.5; fillColor: "transparent"
-                            PathSvg { path: "M10.3 4.8a1.7 1.7 0 0 1 3.4 0v9.4a3.6 3.6 0 1 1-3.4 0z" } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathAngleArc { centerX: 12; centerY: 17.2; radiusX: 1.9; radiusY: 1.9; startAngle: 0; sweepAngle: 360 } }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.5; capStyle: ShapePath.RoundCap; fillColor: "transparent"
-                            startX: 12; startY: 9.5; PathLine { x: 12; y: 16.5 } }
-                    }
+                    Simbolo { id: termo; y: 7; width: 8; height: 15; cor: raiz.tx; partes: [["termometro", 1]] }
                     Column {
                         id: numeros
-                        x: termo.width + 2 - 4      // o desenho junta os números ao termômetro (margin-left -2 com gap 4)
+                        x: termo.width + 3
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
                             visible: itemTemp.cpu >= 0
@@ -487,106 +475,68 @@ PlasmoidItem {
                         }
                     }
                 }
+                // a rede como ela está; clicar abre a lista de redes (ou a Central, em computador sem Wi-Fi)
                 Item {
-                    width: 15; height: 15
-                    anchors.verticalCenter: parent.verticalCenter
-                    Accessible.name: "Wi-Fi"
-                    Shape {
-                        width: 24; height: 24
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathSvg { path: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z" } }
-                    }
+                    id: itemRede
+                    width: 17; height: 30
+                    Accessible.name: simboloRede.descricao
+                    SimboloRede { id: simboloRede; y: 9; cor: raiz.tx }
+                    MouseArea { anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7
+                                onClicked: {
+                                    // no modo avião a lista não existe: abre a página onde ele se desliga
+                                    if (simboloRede.estado === "aviao") rodar.connectSource("athena-configuracoes --pagina wifi")
+                                    else carregaCentral.alternar(Plasmoid.rede && Plasmoid.rede.temWifi ? "wifi" : "")
+                                } }
                 }
                 Item {
-                    width: 14; height: 14
-                    anchors.verticalCenter: parent.verticalCenter
+                    id: itemBusca
+                    width: 13; height: 30
                     Accessible.name: "Buscar"
-                    Shape {
-                        width: 24; height: 24
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 14 / 24; yScale: 14 / 24 }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.8; fillColor: "transparent"
-                            PathAngleArc { centerX: 10.5; centerY: 10.5; radiusX: 6.3; radiusY: 6.3; startAngle: 0; sweepAngle: 360 } }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 2; capStyle: ShapePath.RoundCap; fillColor: "transparent"
-                            startX: 15.3; startY: 15.3; PathLine { x: 20; y: 20 } }
-                    }
-                    MouseArea {
-                        anchors.fill: parent; anchors.margins: -7
-                        onClicked: carregaBusca.abrir("")
-                    }
+                    Simbolo { y: 9; width: 13; height: 13; cor: raiz.tx; partes: [["lupa", 1]] }
+                    MouseArea { anchors.fill: parent; anchors.leftMargin: -8; anchors.rightMargin: -8; onClicked: carregaBusca.abrir("") }
                 }
                 // ejetar: só com pendrive, HD ou cartão conectado
                 Item {
                     id: itemEjetar
                     visible: !!raiz.remov && raiz.remov.lista.length > 0
-                    width: 14; height: 30
+                    width: 13; height: 30
                     Accessible.name: "Ejetar"
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "ejetar" }
-                    Shape {
-                        width: 24; height: 24
-                        y: 8
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 14 / 24; yScale: 14 / 24 }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathSvg { path: "M12 5.5l6.5 7.5h-13z" } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathRectangle { x: 5.5; y: 15.8; width: 13; height: 2.2; radius: 1 } }
-                    }
+                    Simbolo { y: 9; width: 13; height: 12; cor: raiz.tx; partes: [["ejetar", 1]] }
                     MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: cheio.alternarPainel("ejetar", itemEjetar) }
                 }
                 // layout do teclado (BR, US…): some quando há um só
                 Item {
                     id: itemTeclado
                     visible: !!raiz.tecl && raiz.tecl.lista.length > 1
-                    width: 19; height: 30
+                    width: 21; height: 30
                     Accessible.name: "Teclado: " + (raiz.tecl ? raiz.tecl.sigla : "")
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "teclado" }
                     Rectangle {
-                        width: 19; height: 14; radius: 3
+                        width: 21; height: 14; radius: 3.5
                         anchors.verticalCenter: parent.verticalCenter
                         color: raiz.tx
                         Text {
                             anchors.centerIn: parent
                             text: raiz.tecl ? raiz.tecl.sigla : ""
                             color: raiz.claroNaBarra ? "#2A2C35" : "#E9E8EE"
-                            font { family: "Inter"; pointSize: 7.5 * raiz.kPt; weight: 750; letterSpacing: 0.1 }
+                            font { family: "Inter"; pointSize: 8.5 * raiz.kPt; weight: 700; letterSpacing: 0.1 }
                             renderType: Text.QtRendering
                         }
                     }
                     MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: cheio.alternarPainel("teclado", itemTeclado) }
                 }
                 Item {
-                    width: 15; height: 15
-                    anchors.verticalCenter: parent.verticalCenter
+                    id: itemCentral
+                    width: 15; height: 30
                     Accessible.name: "Central"
-                    MouseArea {
-                        anchors.fill: parent; anchors.margins: -7
-                        onClicked: {
-                            if (!carregaCentral.active) { carregaCentral.active = true; return }   // ao carregar, já abre
-                            const c = carregaCentral.item
-                            if (!c) return
-                            if (c.visible) c.close(); else if (Date.now() - c.fechadaEm > 300) c.abrir(cheio.larguraJanela)
-                        }
-                    }
-                    Shape {
-                        width: 24; height: 24
-                        preferredRendererType: Shape.CurveRenderer
-                        transform: Scale { xScale: 15 / 24; yScale: 15 / 24 }
-                        ShapePath { strokeColor: raiz.tx; strokeWidth: 1.6; fillColor: "transparent"
-                            PathRectangle { x: 2; y: 4; width: 20; height: 7; radius: 3.5 } }
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx
-                            PathAngleArc { centerX: 6; centerY: 7.5; radiusX: 2; radiusY: 2; startAngle: 0; sweepAngle: 360 } }
-                        // a pílula de baixo com o furo de verdade (o papel de parede aparece pelo furo)
-                        ShapePath { strokeColor: "transparent"; fillColor: raiz.tx; fillRule: ShapePath.OddEvenFill
-                            PathSvg { path: "M5.5 13h13a3.5 3.5 0 0 1 0 7h-13a3.5 3.5 0 0 1 0-7zM18 14.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z" } }
-                    }
+                    Simbolo { y: 9; width: 15; height: 13; cor: raiz.tx; partes: [["central", 1]] }
+                    MouseArea { anchors.fill: parent; anchors.leftMargin: -8; anchors.rightMargin: -8; onClicked: carregaCentral.alternar("") }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: raiz.dias[raiz.agora.getDay()] + " " + raiz.agora.getDate() + " de " + raiz.meses[raiz.agora.getMonth()]
-                          + " " + Qt.formatTime(raiz.agora, "hh:mm")
+                          + "\u2002" + Qt.formatTime(raiz.agora, "hh:mm")
                     color: raiz.tx
                     font.family: "Inter"; font.pixelSize: 13; font.weight: 500
                     font.features: { "tnum": 1, "cv11": 1 }

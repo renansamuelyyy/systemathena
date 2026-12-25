@@ -38,6 +38,7 @@
 #include "../../apps/comum/delegado.h"
 #include "busca.h"
 #include "gravacao.h"
+#include "rede.h"
 #include "removiveis.h"
 #include "teclado.h"
 #include "temperatura.h"
@@ -122,6 +123,8 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(QObject *temperatura READ temperatura CONSTANT)
     Q_PROPERTY(QObject *removiveis READ removiveis CONSTANT)
     Q_PROPERTY(QObject *teclado READ teclado CONSTANT)
+    // Wi-Fi, cabo, desligado, sem internet: o símbolo da rede
+    Q_PROPERTY(QObject *rede READ rede CONSTANT)
     // gravar a tela (Meta+Shift+R): o ponto vermelho com o tempo e o menu dele
     Q_PROPERTY(QObject *gravacao READ gravacao CONSTANT)
     // o papel de parede é escuro atrás da barra: no tema claro, texto e ícones ficam brancos (como no macOS)
@@ -142,6 +145,7 @@ public:
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);
         m_grav = new GravacaoTela(this);
+        m_rede = new Rede(this);
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
         connect(dbus, &BarraDBus::papel, this, [this](const QString &c) { m_papelAvisado = c; medirTopo(); });
@@ -178,9 +182,13 @@ public:
             connect(atalho, &QAction::triggered, this, &Barra::alternarBusca);
         }
         Delegado::instalar();           // já existe, abrir com, deu erro: na área de trabalho também são as janelas da Athena
-        lerAcento();
+        lerAcento(); lerAviao();
+        connect(m_rede, &Rede::aviaoAcabou, this, [] {
+            KConfigGroup g(KSharedConfig::openConfig(QStringLiteral("athenarc")), QStringLiteral("Rede"));
+            g.writeEntry("Aviao", false, KConfig::Persistent | KConfig::Notify); g.sync();
+        });
         m_rc = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
-        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); });
+        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); else if (g.name() == QLatin1String("Rede")) lerAviao(); });
         QTimer::singleShot(0, this, &Barra::ligarAoPapel);
         QTimer::singleShot(3000, this, &Barra::ligarAoPapel);   // as áreas de trabalho podem chegar depois da barra
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
@@ -193,6 +201,7 @@ public:
     QObject *removiveis() const { return m_remov; }
     QObject *teclado() const { return m_tecl; }
     QObject *gravacao() const { return m_grav; }
+    QObject *rede() const { return m_rede; }
     bool topoEscuro() const { return m_topoEscuro; }
     QColor acento() const { return m_acento; }
     // o motor da busca: criado quando ela é aberta pela primeira vez
@@ -486,6 +495,12 @@ protected:
     }
 
 private:
+    void lerAviao()
+    {
+        KSharedConfig::Ptr a = KSharedConfig::openConfig(QStringLiteral("athenarc"));
+        a->reparseConfiguration();
+        m_rede->definirAviao(a->group(QStringLiteral("Rede")).readEntry("Aviao", false));
+    }
     void lerAcento()
     {
         KSharedConfig::Ptr a = KSharedConfig::openConfig(QStringLiteral("athenarc"));
@@ -615,6 +630,7 @@ private:
     Removiveis *m_remov = nullptr;
     Teclado *m_tecl = nullptr;
     GravacaoTela *m_grav = nullptr;
+    Rede *m_rede = nullptr;
     QPointer<Plasma::Corona> m_corona;
     bool m_topoEscuro = false;
     QString m_ultimoPapel;

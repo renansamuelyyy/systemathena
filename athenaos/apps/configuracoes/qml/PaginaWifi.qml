@@ -24,7 +24,8 @@ Column {
 
     readonly property bool temWifi: aparelhos.wirelessDeviceAvailable
     readonly property bool ligado: ligadas.wirelessEnabled && ligadas.wirelessHwEnabled
-    readonly property bool aviao: PlasmaNM.Configuration.airplaneModeEnabled
+    // o modo avião fica no athenarc: a barra mostra o avião e desmarca sozinha se o Wi-Fi for ligado por outro lugar
+    readonly property bool aviao: Geral.versao >= 0 && !ligado && Geral.ler("athenarc", ["Rede"], "Aviao", false)
 
     // procura redes a cada 10 s enquanto a página está aberta
     Timer { interval: 10000; repeat: true; triggeredOnStart: true; running: pag.visible && pag.ligado; onTriggered: nm.requestScan() }
@@ -63,7 +64,13 @@ Column {
             ultima: true
             Chave {
                 ligada: pag.aviao
-                onAlternada: (l) => { nm.enableAirplaneMode(l); PlasmaNM.Configuration.airplaneModeEnabled = l }
+                onAlternada: (l) => {
+                    nm.enableAirplaneMode(l)
+                    // (o KDE só religa o Wi-Fi se ele tiver sido desligado nesta mesma janela)
+                    if (!l) nm.enableWireless(true)
+                    PlasmaNM.Configuration.airplaneModeEnabled = l
+                    Geral.gravar("athenarc", ["Rede"], "Aviao", l)
+                }
             }
         }
     }

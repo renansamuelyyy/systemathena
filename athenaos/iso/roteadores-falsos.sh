@@ -1,0 +1,26 @@
+#!/bin/bash
+# SOMENTE TESTE, dentro da máquina virtual: três roteadores Wi-Fi de mentira (o rádio é simulado pelo núcleo, mac80211_hwsim;
+# procurar, senha, endereço e internet são de verdade). A placa de rede do teste vai para o lado dos roteadores: o computador
+# fica só com o Wi-Fi, como um notebook.      roteadores-falsos.sh preparar | internet | sem-internet | mais-redes | desligar-roteador
+E="ip netns exec ar"
+rot(){ # interface, número, nome, senha
+  { echo "network={ ssid=\"$3\""; echo " mode=2"; echo " frequency=2412"; if [ -n "$4" ]; then printf ' key_mgmt=WPA-PSK\n proto=RSN\n pairwise=CCMP\n psk="%s"\n' "$4"; else echo " key_mgmt=NONE"; fi; echo "}"; } > /tmp/ar$2.conf
+  $E ip addr add 10.99.$2.1/24 dev $1; $E ip link set $1 up; $E wpa_supplicant -B -i $1 -c /tmp/ar$2.conf -P /run/ar$2.pid -f /tmp/ar$2.log && echo "roteador $3 em $1"
+}
+case $1 in
+preparar)
+  command -v nft >/dev/null && command -v dnsmasq >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends nftables dnsmasq-base 2>&1 | tail -1
+  modprobe mac80211_hwsim radios=4 || { echo "SEM hwsim"; exit 1; }
+  sleep 3; ip netns add ar; $E ip link set lo up
+  set -- $(for w in /sys/class/net/*/phy80211; do basename $(dirname $w); done | sort); echo "placas: $*"; shift; echo "$*" > /tmp/ar.placas
+  for w in $*; do p=$(cat /sys/class/net/$w/phy80211/name); nmcli dev set $w managed no; ip link set $w down; iw phy $p set netns name ar; done
+  C=$(for d in /sys/class/net/*/device; do n=$(basename $(dirname $d)); [ -e /sys/class/net/$n/phy80211 ] || echo $n; done | head -1); echo "cabo: $C"; echo $C > /tmp/ar.cabo
+  rot $1 1 "Casa da Luisa" senha-da-casa
+  (cd /; $E dnsmasq --conf-file=/dev/null --port=0 --user=root --dhcp-authoritative --dhcp-leasefile=/tmp/ar.leases --pid-file=/run/ar-dhcp.pid --dhcp-range=10.99.1.50,10.99.1.90,1h --dhcp-range=10.99.2.50,10.99.2.90,1h --dhcp-range=10.99.3.50,10.99.3.90,1h --dhcp-option=6,10.0.2.3) && echo "endereços prontos";;
+tirar-cabo) C=$(cat /tmp/ar.cabo); nmcli dev disconnect $C >/dev/null; ip link set $C netns ar; $E ip addr add 10.0.2.15/24 dev $C; $E ip link set $C up; $E ip route add default via 10.0.2.2; echo "cabo fora";;
+internet) C=$(cat /tmp/ar.cabo); $E sysctl -qw net.ipv4.ip_forward=1; $E nft add table ip n; $E nft add chain ip n p '{ type nat hook postrouting priority 100; }'; $E nft add rule ip n p oifname "$C" masquerade; echo "internet no roteador";;
+sem-internet) $E sysctl -qw net.ipv4.ip_forward=0; $E nft delete table ip n; echo "roteador sem internet";;
+mais-redes) set -- $(cat /tmp/ar.placas); rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;
+desligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
+ligar-roteador) set -- $(cat /tmp/ar.placas); $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" senha-da-casa;;
+esac

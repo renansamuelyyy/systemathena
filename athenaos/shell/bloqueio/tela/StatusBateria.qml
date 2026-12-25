@@ -10,7 +10,7 @@ Item {
     Rectangle {
         x: 2.6; y: 2.6; height: 7.8; radius: 1.8
         width: Math.max(2, 18.8 * Math.min(100, Math.max(0, bateria.percent)) / 100)
-        color: bateria.percent <= 10 && !bateria.pluggedIn ? "#FF6B5E" : "white"
+        color: bateria.percent <= 20 && !bateria.pluggedIn ? "#FF6B5E" : "white"
     }
     Image { source: "icones/raio.png"; width: 27; height: 13; visible: bateria.pluggedIn }
 }

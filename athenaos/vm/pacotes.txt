@@ -17,6 +17,9 @@ kio-extras
 pipewire wireplumber pipewire-pulse network-manager
 # Wi-Fi: o NetworkManager só recomenda o wpasupplicant (sem ele as redes nem aparecem); região e diagnóstico
 wpasupplicant wireless-regdb iw
+# de tempos em tempos o sistema confere se a internet responde (servidor do Debian): Wi-Fi conectado mas sem internet aparece com "!"
+# na barra, e a rede de hotel ou de café que pede cadastro é reconhecida
+network-manager-config-connectivity-debian
 # fontes do design
 fonts-inter fonts-dejavu-core
 # certificados (HTTPS: previsão do tempo, navegador, atualizações)

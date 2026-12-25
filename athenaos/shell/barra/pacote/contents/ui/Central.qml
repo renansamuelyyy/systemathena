@@ -49,10 +49,11 @@ Window {
     readonly property color enche: esc ? "#F2F4F8" : "#FFFFFF"
     readonly property color iconeDesl: esc ? "#1C1F26" : "#6E7280"
 
-    function abrir(posX) {
+    function abrir(posX, pag) {
         x = posX - width
         y = transientParent ? transientParent.height : 30
-        pagina = ""
+        pagina = pag || ""
+        if (pagina === "wifi") nm.requestScan()
         atualizarVpn()
         forma()
         visible = true
@@ -131,6 +132,7 @@ Window {
     readonly property bool temBateria: energia.data["Battery"] ? energia.data["Battery"]["Has Battery"] === true : false
     readonly property int pct: energia.data["Battery"] ? (energia.data["Battery"]["Percent"] || 0) : 0
 
+    readonly property var rede: Plasmoid.rede
     property string pagina: ""     // "" = grade; "wifi" = lista de redes
     property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
     onVisibleChanged: {
@@ -194,13 +196,13 @@ Window {
                     x: 12; y: 14; width: parent.width - 24; height: parent.height - 28
                     spacing: (height - 3 * 32) / 2
                     Conexao {
-                        ligado: dispositivos.wirelessDeviceAvailable ? conexoes.wirelessEnabled : true
-                        titulo: dispositivos.wirelessDeviceAvailable ? "Wi-Fi" : "Rede"
+                        ligado: dispositivos.wirelessDeviceAvailable ? conexoes.wirelessEnabled : central.rede.estado === "cabo"
+                        titulo: dispositivos.wirelessDeviceAvailable || central.rede.temWifi ? "Wi-Fi" : "Rede"
                         subtitulo: dispositivos.wirelessDeviceAvailable
                                    ? (!conexoes.wirelessEnabled ? "Desligado" : (wifiStatus.wifiSSID || "Não conectado"))
-                                   : (dispositivos.wiredDeviceAvailable ? "Cabo conectado" : "Sem conexão")
-                        icone: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z"
-                        onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled)
+                                   : (central.rede.estado === "cabo" ? "Cabo conectado" : central.rede.estado === "aviao" ? "Modo avião" : "Sem conexão")
+                        simbolo: central.rede.estado === "aviao" ? ["aviao"] : dispositivos.wirelessDeviceAvailable ? ["wifi1", "wifi2", "wifi3"] : ["cabo"]
+                        onAlternar: if (dispositivos.wirelessDeviceAvailable) nm.enableWireless(!conexoes.wirelessEnabled); else detalhes()
                         onDetalhes: if (dispositivos.wirelessDeviceAvailable) { central.pagina = "wifi"; nm.requestScan() } else { central.executar("athena-configuracoes --pagina wifi"); central.close() }
                     }
                     Conexao {
@@ -396,14 +398,39 @@ Window {
                 Text { x: 28; anchors.verticalCenter: parent.verticalCenter; text: "Wi-Fi"; color: central.tx; font.family: "Inter"; font.pixelSize: 15; font.weight: 650 }
                 Interruptor { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; ligado: conexoes.wirelessEnabled; onAlternar: nm.enableWireless(!conexoes.wirelessEnabled) }
             }
-            Repeater {
-                model: conexoes.wirelessEnabled ? redes : null
-                delegate: Rede {}
+            // muitas redes por perto: a lista rola depois da oitava (antes passava do fim da tela)
+            Flickable {
+                id: rolagem
+                width: parent.width; height: Math.min(colunaRedes.height, 8 * 38 + 7 * 4 + 19)
+                visible: listaRedes.visiveis > 0
+                contentHeight: colunaRedes.height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: colunaRedes
+                    width: parent.width; spacing: 4
+                    Repeater {
+                        id: listaRedes
+                        property int visiveis: 0       // o modelo traz também o cabo e as VPNs: aqui só o Wi-Fi
+                        function contar() { let n = 0; for (let i = 0; i < count; ++i) if (itemAt(i) && itemAt(i).model.Type === PlasmaNM.Enums.Wireless) ++n; visiveis = n }
+                        onItemAdded: Qt.callLater(contar)
+                        onItemRemoved: Qt.callLater(contar)
+                        onCountChanged: Qt.callLater(contar)
+                        model: conexoes.wirelessEnabled ? redes : null
+                        delegate: Rede {}
+                    }
+                }
+                Rectangle {
+                    visible: rolagem.contentHeight > rolagem.height + 1
+                    x: rolagem.width - 3; width: 3; radius: 1.5
+                    y: rolagem.contentY + rolagem.visibleArea.yPosition * rolagem.height; height: rolagem.visibleArea.heightRatio * rolagem.height
+                    color: central.tx2; opacity: rolagem.moving ? 0.9 : 0.45
+                }
             }
             Text {
-                visible: conexoes.wirelessEnabled && redes.count === 0
+                visible: listaRedes.visiveis === 0
                 width: parent.width; height: 40; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: nm.scanning ? "Procurando redes…" : "Nenhuma rede encontrada"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
+                text: !conexoes.wirelessEnabled ? "Wi-Fi desligado" : nm.scanning ? "Procurando redes…" : "Nenhuma rede encontrada"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
             }
             Item {
                 width: parent.width; height: 34
@@ -446,6 +473,7 @@ Window {
         property string subtitulo
         property string icone: ""
         property string traco: ""
+        property var simbolo: []       // ou um símbolo da barra (nomes das partes)
         signal alternar()
         signal detalhes()
         width: parent ? parent.width : 140
@@ -455,7 +483,8 @@ Window {
             id: bola
             width: 32; height: 32; radius: 16
             color: cx.ligado ? central.acento : central.desl
-            Icone { anchors.centerIn: parent; icone: cx.icone; traco: cx.traco; espessura: 2; cor: cx.ligado ? "white" : central.tx }
+            Icone { anchors.centerIn: parent; visible: cx.simbolo.length === 0; icone: cx.icone; traco: cx.traco; espessura: 2; cor: cx.ligado ? "white" : central.tx }
+            Simbolo { visible: cx.simbolo.length > 0; x: 7.5; y: 10; width: 17; height: 12; cor: cx.ligado ? "white" : central.tx; partes: cx.simbolo.map(n => [n, 1]) }
             MouseArea { anchors.fill: parent; onClicked: cx.alternar() }
         }
         Column {
@@ -553,13 +582,15 @@ Window {
         readonly property bool salva: !!model.Uuid
         readonly property bool protegida: model.SecurityType > 0
         property bool pedindoSenha: false
+        visible: model.Type === PlasmaNM.Enums.Wireless
         width: 324
         height: pedindoSenha ? 76 : 38
         Rectangle { anchors.fill: parent; radius: 10; color: area.containsMouse ? central.desl : "transparent" }
-        Icone {
-            x: 10; y: 11
-            icone: "M12 19.5l3-3.6a4.4 4.4 0 0 0-6 0zM4.5 10.6a11 11 0 0 1 15 0l-2.1 2.5a7.8 7.8 0 0 0-10.8 0zM1.5 7a15.6 15.6 0 0 1 21 0l-2 2.4a12.5 12.5 0 0 0-17 0z"
-            opacity: 0.35 + 0.65 * Math.min(1, (rd.model.Signal || 0) / 70)
+        Simbolo {
+            readonly property int barras: (rd.model.Signal || 0) <= 25 ? 1 : (rd.model.Signal || 0) <= 60 ? 2 : 3
+            x: 10; y: 13; width: 17; height: 12
+            cor: central.tx
+            partes: [1, 2, 3].map(i => ["wifi" + i, i <= barras ? 1 : 0.3])
         }
         Text {
             x: 36; y: 10; width: 210; elide: Text.ElideRight
@@ -568,9 +599,10 @@ Window {
         }
         Text {
             anchors.right: parent.right; anchors.rightMargin: 10; y: 11
-            text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 ? "Conectando…" : (rd.protegida ? "🔒" : ""))
+            text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 ? "Conectando…" : "")
             color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt; font.hintingPreference: Font.PreferNoHinting
         }
+        Traco { visible: rd.protegida && !rd.conectada && rd.model.ConnectionState !== 1; x: parent.width - 26; y: 11; nome: "cadeado"; tamanho: 16; cor: central.tx2 }
         MouseArea {
             id: area
             anchors.fill: parent; hoverEnabled: true
