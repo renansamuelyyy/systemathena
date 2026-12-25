@@ -5,11 +5,13 @@
 #include <QGuiApplication>
 #include <QTimer>
 #include <malloc.h>
+#include "vigia.h"
 
 inline const int athenaReservasDeMemoria = mallopt(M_ARENA_MAX, 2);
 
 inline void aliviarMemoria(QGuiApplication &app)
 {
+    vigiar(app);
     QTimer::singleShot(4000, [] { malloc_trim(0); });
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app, [](Qt::ApplicationState e) {
         if (e != Qt::ApplicationActive) malloc_trim(0);

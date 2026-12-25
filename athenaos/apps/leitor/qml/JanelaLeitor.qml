@@ -58,7 +58,7 @@ Moldura {
             Plataforma.MenuItem { text: "Refazer"; shortcut: "Ctrl+Shift+Z"; enabled: jan.doc.podeRefazer && !vista.temSolto; onTriggered: jan.doc.refazer() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Copiar"; enabled: jan.doc.temSelecao; onTriggered: jan.doc.copiar() }
-            Plataforma.MenuItem { text: "Selecionar tudo"; enabled: jan.aberto; onTriggered: jan.doc.tudo() }
+            Plataforma.MenuItem { text: "Selecionar tudo"; shortcut: "Ctrl+A"; enabled: jan.aberto; onTriggered: jan.doc.tudo() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Procurar…"; shortcut: "Ctrl+F"; enabled: jan.aberto; onTriggered: busca.focar() }
         }

@@ -19,9 +19,9 @@ for cmd, n in (("athena-terminal", "terminal"), ("athena-editor", "editor"), ("a
     if n in ("editor", "calculadora", "pdf"):   # o último menu da barra é o Ajuda
         x = {"editor": 612, "calculadora": 498, "pdf": 660}[n]; clique(x, 15); espera(1.5); foto("21-" + n + "-ajuda"); tecla("esc"); espera(.5)
     fechar_tudo(); espera(1)
-ok(int(sh("grep -c 'Editor de texto' /usr/local/share/locale/pt_BR/LC_MESSAGES/kate.mo")[1] or 0) > 0, "textos do editor com o nome da Athena")
+ok("athena-editor" in sh("xdg-mime query default text/plain")[1], "texto abre no Editor da Athena")
 r = sh("grep -rl 'Konsole\\|KWrite\\|KCalc\\|Okular' /usr/local/share/locale/pt_BR/LC_MESSAGES | head; echo | sudo -S -p '' /usr/libexec/athena/athena-textos 2>&1 | tail -1; ls /usr/lib/*/qt6/plugins/discover/")[1]; diz(r); ok("kns-backend" not in r, "Loja sem as extensões do Plasma")
-sessao("athena-loja || plasma-discover"); espera(25); foto("30-loja"); fechar_tudo(); sh("pkill plasma-discover")
+sessao("athena-loja"); espera(25); foto("30-loja"); fechar_tudo(); sh("pkill athena-loja")
 # a Central abre as Configurações da Athena
 clique(1740, 15); espera(2); foto("40-central"); tecla("esc")
 diz(sh("grep -h PRETTY /etc/os-release; cat /proc/cmdline")[1]); ok("transparent_hugepage=madvise" in sh("cat /proc/cmdline")[1], "páginas de 2 MB só para quem pede")

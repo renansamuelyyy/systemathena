@@ -20,7 +20,7 @@ for i, (cmd, n) in enumerate((("athena-terminal", "terminal"), ("athena-editor",
     ap(cmd, f"3{i}-{n}", 11 if n in ("navegador", "calendario", "monitor") else 6); tecla("alt-f3"); espera(1); tecla("esc")
     if n in ("terminal", "editor", "calculadora", "pdf"): tecla("f1"); espera(3); foto(f"3{i}-{n}-f1"); tecla("ctrl-shift-comma"); espera(4); foto(f"3{i}-{n}-ajustes"); tecla("esc")
     fechar_tudo(); sh("pkill -x falkon; pkill -x athena-musica; pkill -x haruna; pkill athena-leitor; pkill athena-editor")
-ap("athena-loja || plasma-discover", "40-loja", 25); clique(980, 480); espera(8); foto("41-loja-app"); fechar_tudo(); sh("pkill plasma-discover")
+ap("athena-loja", "40-loja", 25); clique(980, 480); espera(8); foto("41-loja-app"); fechar_tudo(); sh("pkill athena-loja")
 ap("spectacle", "42-print"); fechar_tudo(); ap("systemsettings", "43-config-kde", 9); fechar_tudo(); ap("kinfocenter", "44"); fechar_tudo(); ap("bluedevil-wizard", "45-bluetooth"); fechar_tudo()
 ap("kcolorchooser; kcharselect", "46"); fechar_tudo(); ap("lp ~/A/foto.jpg; kde-add-printer --add-printer", "47-impressora", 8); fechar_tudo()
 # travou

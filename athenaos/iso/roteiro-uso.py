@@ -74,5 +74,5 @@ r = sh("busctl --user --json=short call org.athena.Doca /org/athena/Copiados org
 diz("copiado:", r[:300]); ok("vazio" not in r[:140].replace('\\"', ""), "Terminal: o texto escolhido vai para a área de transferência")
 sh("pkill athena-terminal")
 # ── 5. Loja
-sessao("athena-loja appstream://org.mozilla.firefox || plasma-discover appstream://org.mozilla.firefox"); espera(9); foto("59-aviso-da-loja"); espera(26); janela("discover", 100, 80, 1320, 860); espera(3); foto("60-loja-firefox")
+sessao("athena-loja appstream://org.mozilla.firefox || athena-loja appstream://org.mozilla.firefox"); espera(9); foto("59-aviso-da-loja"); espera(26); janela("athena-loja", 100, 80, 1320, 860); espera(3); foto("60-loja-firefox")
 exec(open(os.path.join(os.path.dirname(ROT), "roteiro-loja.py")).read())
