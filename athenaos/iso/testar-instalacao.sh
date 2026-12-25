@@ -9,7 +9,7 @@ set -uo pipefail
 ISO=$(realpath "$1"); MODO=$2; OUT=${OUT:-resultados-instalacao}/$MODO
 mkdir -p "$OUT" /tmp/m; OUT=$(realpath "$OUT")
 DISCO=/tmp/disco-$MODO.img
-SENHA=senha-do-disco-2026
+SENHA=praça/do-disco?2026       # ç, / e ? ficam noutro lugar no teclado americano: a tela de destrancar tem que usar o brasileiro
 SENHA_CONTA=conta-2026
 CODIGO=4K7Q-M2XD-9TBW-PH3R-C8VN-J6FA-2ZEY-TQ5L
 diz(){ echo "== $*" | tee -a "$OUT/relatorio.txt"; }
@@ -18,7 +18,7 @@ falha(){ echo "FALHA $*" | tee -a "$OUT/relatorio.txt"; FALHAS=$((${FALHAS:-0} +
 
 # ── guardar no pendrive: a ISO gravada num "pendrive" USB de 16 GB, guardar, ligar de novo e conferir ──
 if [ "$MODO" = pendrive ]; then
-  PEN=/tmp/pendrive.img; SENHA_PEN=pen-senha-2026
+  PEN=/tmp/pendrive.img; SENHA_PEN=pen/praça-2026
   rm -f "$PEN"; truncate -s 16G "$PEN"; dd if="$ISO" of="$PEN" bs=4M conv=notrunc status=none
   mkdir -p /tmp/iso-pen && xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz /tmp/iso-pen/vmlinuz -extract /live/initrd.img /tmp/iso-pen/initrd.img >/dev/null 2>&1
   cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars-pen.fd
@@ -27,7 +27,7 @@ if [ "$MODO" = pendrive ]; then
   MON=/tmp/mon-pen; SER=/tmp/ser-pen
   monitor(){ printf '%s\n' "$1" | python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(sys.stdin.buffer.read()); time.sleep(.6)' "$MON" >/dev/null 2>&1; }
   foto(){ monitor "screendump $OUT/$1.png -f png"; }
-  digitar(){ local t=$1 i c; for ((i = 0; i < ${#t}; i++)); do c=${t:i:1}; case "$c" in -) c=minus ;; esac; monitor "sendkey $c"; done; }
+  digitar(){ local LC_ALL=C.UTF-8 t=$1 i c; for ((i = 0; i < ${#t}; i++)); do c=${t:i:1}; case "$c" in -) c=minus ;; /) c=ro ;; "?") c=shift-ro ;; ç) c=semicolon ;; esac; monitor "sendkey $c"; done; }
   # 1ª partida: ao vivo, sem guardar; cria o espaço trancado
   rm -f "$SER" "$MON"
   qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "${FW[@]}" -kernel /tmp/iso-pen/vmlinuz -initrd /tmp/iso-pen/initrd.img \
@@ -120,10 +120,10 @@ else DEV=(-drive if=virtio,format=raw,file="$DISCO",discard=unmap); fi
 MON=/tmp/mon-$MODO; SER=/tmp/ser-$MODO
 monitor(){ printf '%s\n' "$1" | python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(sys.stdin.buffer.read()); time.sleep(.6)' "$MON" >/dev/null 2>&1; }
 foto(){ monitor "screendump $OUT/$1.png -f png"; echo "print: $1"; }
-digitar(){ # letras minúsculas, números e "-" (o teclado do PC é ABNT2: essas teclas ficam no mesmo lugar)
-  local t=$1 i c
+digitar(){ # as teclas de um teclado ABNT2: ç, / e ? ficam noutro lugar no americano
+  local LC_ALL=C.UTF-8 t=$1 i c
   for ((i = 0; i < ${#t}; i++)); do
-    c=${t:i:1}; case "$c" in -) c=minus ;; ' ') c=spc ;; esac
+    c=${t:i:1}; case "$c" in -) c=minus ;; ' ') c=spc ;; /) c=ro ;; '?') c=shift-ro ;; ç) c=semicolon ;; esac
     monitor "sendkey $c"
   done
 }

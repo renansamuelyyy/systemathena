@@ -244,7 +244,8 @@ instalar() {
     fi
     local lay var
     if [ "$TECLADO" = us-intl ]; then lay="us,br"; var="intl,"; else lay="br,us"; var=",intl"; fi
-    sed -i "s/^XKBLAYOUT=.*/XKBLAYOUT=\"${lay%%,*}\"/; s/^XKBVARIANT=.*/XKBVARIANT=\"${var%%,*}\"/" "$ALVO/etc/default/keyboard" 2>/dev/null
+    # (o arquivo não vem com o Debian: antes era só um "sed" nele, que não fazia nada, e a tela de destrancar ficava no teclado americano)
+    printf 'XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT="%s"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' "${lay%%,*}" "${var%%,*}" > "$ALVO/etc/default/keyboard"
     echo "$COMPUTADOR" > "$ALVO/etc/hostname"
     printf '127.0.0.1\tlocalhost\n127.0.1.1\t%s\n::1\tlocalhost ip6-localhost ip6-loopback\n' "$COMPUTADOR" > "$ALVO/etc/hosts"
     # entrar: depois de destrancar o disco, a área de trabalho abre sozinha (ou pede a senha da conta no terminal 1)

@@ -51,7 +51,8 @@ def arrastar(x0, y0, x1, y1, meio=None, foto_no_fim=None):
     botao("left", False); time.sleep(1.5)
 def tecla(t, s=.3):
     k = [{"type": "qcode", "data": x} for x in t.split("-")]; qmp("send-key", keys=k); time.sleep(s)
-MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus", "_": "shift-minus", "=": "equal", "+": "shift-equal"}
+MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus", "_": "shift-minus", "=": "equal", "+": "shift-equal",
+        "/": "ro", "?": "shift-ro", ";": "slash", ":": "shift-slash", "ç": "semicolon"}   # (teclado ABNT2)
 def digitar(t):
     for c in t: tecla(MAPA.get(c, c if not c.isupper() else "shift-" + c.lower()), .05)
 # ── serial ──
@@ -78,7 +79,7 @@ def sh(cmd, limite=60):
     return int(m[1]), re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.decode(errors="replace")).replace("\r", "").strip()
 SENHA = os.environ.get("SENHA_PEN", "")
 if SENHA:   # pendrive que guarda: a tela de destrancar pede a senha
-    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); tecla("ret"); s.sendall(SENHA.encode() + b"\r"); espera(20); foto("00-destrancado")
+    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); espera(1); foto("00-digitada"); tecla("ret"); espera(20); foto("00-destrancado")
 for _ in range(40):
     mandar("")
     m, _r = ate(rb"login: |\$ ", 15)

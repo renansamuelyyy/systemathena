@@ -30,7 +30,7 @@ LINHA=$(awk '/linux \/live/{sub(/.*vmlinuz /,""); print; exit}' /tmp/grub.cfg)
 echo "núcleo: $LINHA" | tee -a "$OUT/relatorio.txt"
 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-3584}" -machine q35 \
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/vars.fd \
-  -kernel /tmp/vmlinuz -initrd /tmp/initrd.img -append "$LINHA console=tty0 console=ttyS0,115200n8 ${EXTRA:-}" \
+  -kernel /tmp/vmlinuz -initrd /tmp/initrd.img -append "$LINHA console=tty0 console=ttyS0,115200n8 plymouth.ignore-serial-consoles ${EXTRA:-}" \
   -device qemu-xhci,id=x -drive if=none,id=pen,format=raw,file="$PEN" -device usb-storage,bus=x.0,drive=pen,removable=on \
   -device usb-tablet,bus=x.0 -device usb-kbd,bus=x.0 $VIDEO -nic user,model=virtio-net-pci ${QEMU_EXTRA:-} \
   -qmp unix:/tmp/qmp,server,nowait -monitor unix:/tmp/mon,server,nowait -chardev socket,id=s0,path=/tmp/ser,server=on,wait=off -serial chardev:s0 &

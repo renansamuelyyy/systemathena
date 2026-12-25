@@ -6,7 +6,7 @@ def carga(pct, tomada=False, s=3):   # muda a carga pelo lado de fora (bytes liv
 def lida(): return sh("cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\\n' ' '")[1]
 def item(n):
     l = sh("journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1")[1]; m = re.search(n + r"=(-?\d+)", l); return int(m[1]) if m else -1
-carga(76); preparar(); diz(lida()); ok(item("bateria") > 0, f"a bateria aparece na barra (x={item('bateria')})"); foto("01-na-barra")
+carga(76); preparar(); ok("1 received" in sh("ping -c1 -W3 10.0.2.2")[1], "o ping funciona no Terminal"); diz(sh("ls /usr/share/alsa/ucm2 | wc -l; espeak-ng --version 2>/dev/null; sysctl net.ipv4.ping_group_range; ls /usr/share/qt6/translations 2>/dev/null | grep -c pt_BR")[1]); diz(lida()); ok(item("bateria") > 0, f"a bateria aparece na barra (x={item('bateria')})"); foto("01-na-barra")
 for p, t in ((100, False), (76, False), (50, False), (21, False), (20, False), (12, False), (12, True), (60, True), (100, True)):
     carga(p, t); r = lida(); diz(p, "na tomada" if t else "na bateria", "→", r); ok(f"{p}%" in r, f"o sistema lê {p}%"); foto(f"02-{p}-{'tomada' if t else 'bateria'}")
 carga(76); clique(item("central"), 15); espera(2.5); foto("03-central"); tecla("esc"); espera(.8)

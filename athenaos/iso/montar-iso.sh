@@ -73,6 +73,7 @@ echo "refind refind/install_to_esp boolean false" | chroot "$R" debconf-set-sele
 PC_REAL="live-boot live-boot-initramfs-tools
   firmware-linux-free firmware-misc-nonfree firmware-amd-graphics firmware-realtek firmware-iwlwifi
   firmware-atheros firmware-brcm80211 firmware-intel-sound firmware-sof-signed firmware-mediatek
+  firmware-intel-graphics firmware-intel-misc firmware-cirrus firmware-ath9k-htc firmware-carl9170 firmware-zd1211 firmware-libertas firmware-ti-connectivity
   amd64-microcode intel-microcode mesa-vulkan-drivers mesa-va-drivers intel-media-va-driver i965-va-driver
   cryptsetup cryptsetup-initramfs refind efibootmgr gdisk dosfstools ntfs-3g squashfs-tools parted plymouth plymouth-label"
 INSTALAR=""
@@ -110,6 +111,9 @@ done
 exit 0
 X
 chmod 755 "$R/etc/initramfs-tools/hooks/athena-fontes"
+# e o teclado: sem isto a tela de destrancar usa o americano, e uma senha com ç, /, ? ou acento não destranca
+printf 'XKBMODEL="pc105"\nXKBLAYOUT="br"\nXKBVARIANT=""\nXKBOPTIONS=""\nBACKSPACE="guess"\n' > "$R/etc/default/keyboard"
+install -m 755 "$AQUI/iso/athena-teclado" "$R/etc/initramfs-tools/hooks/athena-teclado"
 # no pendrive, a tela de destrancar fala do pendrive (o que foi guardado nele)
 if [ -f "$R/usr/share/plymouth/themes/athena/athena.script.modelo" ]; then
   sed -e "s|@TRANCADO@|Pendrive trancado · o que você guardou|" -e "s|@DICA@|Digite a senha do pendrive para ligar a Athena|" \

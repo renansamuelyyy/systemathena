@@ -71,3 +71,6 @@ sonnet6-plugins libkf6syntaxhighlighting-data
 curl wget git nano unzip zip htop iputils-ping bash-completion rsync
 # fotos .webp (figurinhas do WhatsApp, imagens da internet), .tiff, .avif, .heic no Fotos, no Arquivos e na área de trabalho
 libheif-plugin-libde265 qt6-image-formats-plugins kimageformat6-plugins
+# o que o Debian só recomenda e fazia falta (varredura de 25/12): ping sem senha e outros padrões do núcleo, a voz do leitor de tela e os
+# textos do Qt em português
+linux-sysctl-defaults speech-dispatcher-espeak-ng qt6-translations-l10n
