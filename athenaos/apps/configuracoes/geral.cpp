@@ -1,5 +1,6 @@
 #include "geral.h"
 
+#include "../comum/ao_ligar.h"
 #include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KDesktopFile>
@@ -49,7 +50,6 @@ QVariant noTipo(const QVariant &valor, const QVariant &modelo)
     if (v.convert(modelo.metaType())) return v;
     return valor;
 }
-QString autostartLocal() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/autostart/"); }
 }
 
 Geral::Geral(QObject *pai) : QObject(pai) {}
@@ -227,45 +227,12 @@ void Geral::definirPadrao(const QStringList &mimes, const QString &app)
 
 QVariantList Geral::inicioAutomatico() const
 {
-    // o que está em /etc/xdg/autostart (do sistema) e em ~/.config/autostart (da pessoa); a cópia da pessoa manda
-    QMap<QString, QString> arquivos;
-    for (const QString &base : QStandardPaths::locateAll(QStandardPaths::GenericConfigLocation, QStringLiteral("autostart"), QStandardPaths::LocateDirectory)) {
-        QDirIterator it(base, {QStringLiteral("*.desktop")}, QDir::Files);
-        while (it.hasNext()) {
-            const QString p = it.next();
-            const QString id = QFileInfo(p).fileName();
-            if (!arquivos.contains(id) || p.startsWith(autostartLocal())) arquivos.insert(id, p);
-        }
-    }
-    QVariantList r;
-    for (auto it = arquivos.cbegin(); it != arquivos.cend(); ++it) {
-        KDesktopFile d(it.value());
-        const KConfigGroup g = d.desktopGroup();
-        // só os apps que a pessoa reconhece (os serviços internos do KDE ficam de fora)
-        if (g.readEntry("NoDisplay", false) && !it.value().startsWith(autostartLocal())) continue;
-        if (g.hasKey("OnlyShowIn") && !g.readXdgListEntry("OnlyShowIn").contains(QStringLiteral("KDE"))) continue;
-        if (g.readEntry("X-KDE-autostart-phase", QString()) == QLatin1String("0")) continue;
-        const QString exec = g.readEntry("Exec", QString());
-        if (exec.contains(QLatin1String("plasma")) || exec.contains(QLatin1String("kded")) || exec.contains(QLatin1String("polkit"))
-            || exec.contains(QLatin1String("xdg-user-dirs")) || exec.contains(QLatin1String("athena"))) continue;
-        const bool ligado = !g.readEntry("Hidden", false) && g.readEntry("X-KDE-Autostart-enabled", true) && g.readEntry("X-GNOME-Autostart-enabled", true);
-        r.append(QVariantMap{{QStringLiteral("id"), it.key()}, {QStringLiteral("nome"), d.readName()}, {QStringLiteral("icone"), d.readIcon()}, {QStringLiteral("ligado"), ligado}});
-    }
-    return r;
+    return AoLigar::lista();
 }
 
 void Geral::definirInicioAutomatico(const QString &id, bool ligado)
 {
-    const QString local = autostartLocal() + id;
-    if (!QFile::exists(local)) {
-        const QString sistema = QStandardPaths::locate(QStandardPaths::GenericConfigLocation, QStringLiteral("autostart/") + id);
-        QDir().mkpath(autostartLocal());
-        if (!sistema.isEmpty()) QFile::copy(sistema, local);
-    }
-    KDesktopFile d(local);
-    KConfigGroup g = d.desktopGroup();
-    g.writeEntry("Hidden", !ligado);
-    g.sync();
+    AoLigar::definir(id, ligado);
     ++m_versao;
     Q_EMIT mudou();
 }

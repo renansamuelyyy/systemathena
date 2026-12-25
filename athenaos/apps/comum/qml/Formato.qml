@@ -13,6 +13,7 @@ QtObject {
         while (v >= 1000 && i < u.length - 1) { v /= 1024; i++ }
         return (i === 0 ? Math.round(v) : decimal(v, v >= 100 || i === 1 ? 0 : 1)) + " " + u[i]
     }
+    function memoria(v) { const m = Number(v) / 1048576; return m >= 1000 ? decimal(m / 1024, 1) + " GB" : m >= 1 || m <= 0 ? Math.round(Math.max(0, m)) + " MB" : Math.round(m * 1024) + " KB" }      // sem casas nos MB
     function taxa(v) { return bytes(v) + "/s" }
     function por(v) { return Math.round(v) + "%" }
     function milhar(v) { return Number(Math.round(v)).toLocaleString(Qt.locale("pt_BR"), "f", 0) }   // sem ",00" (o QML põe duas casas)

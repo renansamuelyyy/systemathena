@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Editor
-GenericName=Editor de texto
+Name=Editor de texto
+GenericName=Bloco de notas
 Comment=Escreva e mude arquivos de texto
 Exec=athena-editor %F
 Icon=org.kde.kwrite

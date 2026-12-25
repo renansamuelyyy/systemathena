@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+GenericName=Monitor de apps
+Comment=Veja o que está usando a memória e feche o que travou
+Exec=athena-monitor
+Icon=org.kde.plasma-systemmonitor
+Categories=System;Monitor;
+Keywords=memória;ram;processador;cpu;travou;fechar;gerenciador;tarefas;processos;lento;iniciar;
+StartupNotify=true
+StartupWMClass=athena-monitor
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+Actions=tudo;ligar;
+
+[Desktop Action tudo]
+Name=Tudo que está rodando
+Exec=athena-monitor --tudo
+
+[Desktop Action ligar]
+Name=Abre ao ligar
+Exec=athena-monitor --ao-ligar

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Leitor
-GenericName=Leitor de PDF
+Name=Leitor de PDF
+GenericName=PDF
 Comment=Leia, marque, preencha e assine PDFs
 Exec=athena-leitor %F
 Icon=org.kde.okular
