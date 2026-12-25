@@ -1,0 +1,28 @@
+name: Athena OS · dados da Loja (Flathub e Debian)
+# Baixa o catálogo público do Flathub e do Debian, os mais baixados e as notas, para fazer e testar a Loja da Athena.
+on:
+  push:
+    branches: [main]
+    paths: ['athenaos/loja/dados-pedido']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: athenaos-loja-dados
+  cancel-in-progress: true
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar
+        run: python3 athenaos/loja/baixar-dados.py dados
+      - name: Guardar no ramo athenaos-loja-dados
+        run: |
+          cd dados
+          git init -q && git checkout -q -b athenaos-loja-dados
+          git config user.name "athena-bot" && git config user.email "athena-bot@users.noreply.github.com"
+          echo "${{ github.sha }}" > COMMIT
+          git add -A && git commit -qm "dados da Loja"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:athenaos-loja-dados
