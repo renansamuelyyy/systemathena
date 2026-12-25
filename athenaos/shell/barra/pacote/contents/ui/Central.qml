@@ -634,7 +634,7 @@ Window {
                 echoMode: TextInput.Password
                 color: central.tx; font.family: "Inter"; font.pixelSize: 13
                 Text { visible: !senha.text; text: "Senha"; color: central.tx2; font: senha.font }
-                Text { id: curta; visible: false; anchors.right: parent.right; text: "Muito curta"; color: "#FF3B30"; font { family: "Inter"; pixelSize: 12; weight: 500 } }
+                Text { id: curta; visible: false; anchors.right: parent.right; text: "Muito curta"; color: central.esc ? "#FF7A6E" : "#B81E15"; font { family: "Inter"; pixelSize: 12; weight: 500 } }
                 function fechar() { senha.text = ""; curta.visible = false; rd.pedindoSenha = false; caixa.forceActiveFocus() }    // (sem devolver o foco, o Esc seguinte não fechava a Central)
                 function conectar() {
                     if (senha.text.length < (rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8)) { curta.visible = true; return }
