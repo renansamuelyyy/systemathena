@@ -41,6 +41,14 @@ Window {
         return (ate && !isNaN(ate.getTime()) && Date.now() < ate.getTime()) || ajustes.notificationsInhibitedByApplication
     }
     Binding { target: NotificationManager.Server; property: "inhibited"; value: avisos.naoPerturbe; restoreMode: Binding.RestoreBinding }
+    // há quanto tempo o aviso chegou (os lembretes ficam na tela até a pessoa ver)
+    property double agora: Date.now()
+    Timer { interval: 20000; running: avisos.visible; repeat: true; triggeredOnStart: true; onTriggered: avisos.agora = Date.now() }
+    function haQuanto(m) {
+        const d = m.updated && !isNaN(m.updated.getTime()) ? m.updated : m.created
+        const min = d ? Math.floor((agora - d.getTime()) / 60000) : 0
+        return min < 1 ? "agora" : min < 60 ? "há " + min + " min" : "há " + Math.floor(min / 60) + " h"
+    }
     Timer { interval: 60000; running: true; repeat: true; onTriggered: ajustes.load() }   // o "até" do Não perturbe vence sozinho
 
     NotificationManager.Notifications {
@@ -222,13 +230,14 @@ Window {
                         Item {
                             width: parent.width; height: 15
                             Text {
-                                width: parent.width - 50; elide: Text.ElideRight
+                                width: parent.width - quando.implicitWidth - 10; elide: Text.ElideRight
                                 text: cartao.model.applicationName || ""
                                 color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 500
                             }
                             Text {
+                                id: quando
                                 anchors.right: parent.right
-                                text: "agora"
+                                text: avisos.haQuanto(cartao.model)
                                 color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting
                             }
                         }

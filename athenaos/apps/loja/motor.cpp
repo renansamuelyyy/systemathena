@@ -12,6 +12,7 @@
 #include <QFileInfo>
 #include <QNetworkAccessManager>
 #include <QNetworkInformation>
+#include <QNetworkInterface>
 #include <QNetworkReply>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -69,7 +70,13 @@ Motor::Motor(Catalogo *c, QObject *pai) : QObject(pai), m_cat(c)
     connect(&m_disco, &QTimer::timeout, this, &Motor::medirDisco); m_disco.start(20000); medirDisco(); rever();
 }
 Motor::~Motor() { m_saindo = true; for (const auto &t : std::as_const(m_fila)) if (t->parar) g_cancellable_cancel(t->parar); m_linhaPk.quit(); m_um.waitForDone(8000); m_vista.waitForDone(2000); if (!m_linhaPk.wait(1500)) m_linhaPk.terminate(); }
-bool Motor::ligado() const { auto *n = QNetworkInformation::instance(); return !n || n->reachability() == QNetworkInformation::Reachability::Unknown || n->reachability() >= QNetworkInformation::Reachability::Site; }
+static bool temRede()      // alguma placa ligada e com endereço
+{
+    for (const QNetworkInterface &i : QNetworkInterface::allInterfaces()) if (const auto f = i.flags(); f.testFlag(QNetworkInterface::IsUp) && f.testFlag(QNetworkInterface::IsRunning) && !f.testFlag(QNetworkInterface::IsLoopBack)) for (const QNetworkAddressEntry &e : i.addressEntries()) if (!e.ip().isLinkLocal()) return true;
+    return false;
+}
+// no modo avião o NetworkManager está "dormindo" e o Qt responde "não sei": aí quem diz são as placas
+bool Motor::ligado() const { auto *n = QNetworkInformation::instance(); if (!n || n->reachability() == QNetworkInformation::Reachability::Unknown) return temRede(); return n->reachability() >= QNetworkInformation::Reachability::Site; }
 void Motor::medirDisco() { double c = 0; const double l = livreEm(QFile::exists(CASA_FP) ? CASA_FP : u"/"_s, &c); if (qAbs(l - m_livre) > 4e6 || c != m_cabe) { m_livre = l; m_cabe = c; Q_EMIT discoMudou(); } }
 
 // ── o que está instalado ──
@@ -210,6 +217,7 @@ void Motor::rodarFlatpak(std::shared_ptr<Trabalho> t)
 void Motor::olhar(const QString &id)
 {
     if (m_olhados.contains(id)) { Q_EMIT olhou(id, m_olhados[id]); return; } const QVariantMap c = m_cat->linha(id); if (c.isEmpty() || c[u"debian"_s].toBool()) { Q_EMIT olhou(id, {{u"permissoes"_s, QVariantList{QVariantMap{{u"tipo"_s, u"cuidado"_s}, {u"simbolo"_s, u"pasta"_s}, {u"titulo"_s, u"Vê e muda os seus arquivos"_s}, {u"sub"_s, u"Vem do Debian: roda solto, como uma parte do sistema"_s}}}}}); return; }
+    temInternet = ligado();
     const QString ref = c[u"ref"_s].toString();
     m_vista.start([this, id, ref] {
         Contexto cx; Erro e; QVariantMap o; G<FlatpakInstallation> in(flatpak_installation_new_system(nullptr, &e));
