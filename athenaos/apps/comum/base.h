@@ -112,18 +112,20 @@ private:
     QString m_modulo;   // "Athena/Mensagens"
 };
 
-// sombra das barras que flutuam sobre o conteúdo (0 12px 34px rgba(0,0,0,.2)): image://sombra/barra, para um BorderImage
+// sombras do desenho prontas em nove pedaços (Sombra.qml): image://sombra/<cantos>-<desce>-<borrão>-<força %>-<cor>; "barra" = a das barras que flutuam
 class SombraDeBarra : public QQuickImageProvider
 {
 public:
     SombraDeBarra() : QQuickImageProvider(QQuickImageProvider::Image) {}
-    QImage requestImage(const QString &, QSize *size, const QSize &) override
+    QImage requestImage(const QString &id, QSize *size, const QSize &) override
     {
-        const int L = 40, T = 28, B = 52, lado = 40, W = lado + 2 * L, H = lado + T + B, dy = 12; std::vector<float> a(size_t(W) * H, 0.f);
-        QImage f(W, H, QImage::Format_Grayscale8); f.fill(0); { QPainter p(&f); p.setRenderHint(QPainter::Antialiasing); p.setPen(Qt::NoPen); p.setBrush(Qt::white); p.drawRoundedRect(QRectF(L, T + dy, lado, lado), 18, 18); }
-        for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[size_t(y) * W + x] = f.constScanLine(y)[x] / 255.f * .2f;
-        desfocarAlfa(a, W, H, 9);
-        QImage s(W, H, QImage::Format_ARGB32_Premultiplied); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) reinterpret_cast<QRgb *>(s.scanLine(y))[x] = qRgba(0, 0, 0, int(a[size_t(y) * W + x] * 255));
+        const bool barra = id == QLatin1String("barra"); const QStringList v = id.split(QLatin1Char('-'));
+        const int raio = barra ? 18 : v.value(0).toInt(), dy = barra ? 12 : v.value(1).toInt(), bor = barra ? 34 : qMax(1, v.value(2).toInt()); const float forca = barra ? .2f : v.value(3).toInt() / 100.f; const QColor cor = v.size() > 4 ? QColor(QLatin1Char('#') + v[4]) : QColor(Qt::black);
+        const int L = barra ? 40 : bor, T = barra ? 28 : qMax(0, bor - dy), B = barra ? 52 : bor + dy, lado = barra ? 40 : 2 * raio + 4, W = lado + 2 * L, H = lado + T + B; std::vector<float> a(size_t(W) * H, 0.f);
+        QImage f(W, H, QImage::Format_Grayscale8); f.fill(0); { QPainter p(&f); p.setRenderHint(QPainter::Antialiasing); p.setPen(Qt::NoPen); p.setBrush(Qt::white); p.drawRoundedRect(QRectF(L, T + dy, lado, lado), raio, raio); }
+        for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) a[size_t(y) * W + x] = f.constScanLine(y)[x] / 255.f * forca;
+        desfocarAlfa(a, W, H, qMax(1, qRound(bor * .27)));
+        QImage s(W, H, QImage::Format_ARGB32_Premultiplied); for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) { const float k = a[size_t(y) * W + x]; reinterpret_cast<QRgb *>(s.scanLine(y))[x] = qRgba(int(cor.red() * k), int(cor.green() * k), int(cor.blue() * k), int(k * 255)); }
         if (size) *size = s.size();
         return s;
     }

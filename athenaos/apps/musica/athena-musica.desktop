@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Música
+GenericName=Tocador de música
+Comment=Suas músicas, álbuns e listas
+Exec=athena-musica %F
+Icon=org.kde.elisa
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=música;tocador;áudio;som;mp3;álbum;artista;playlist;lista;canção;
+MimeType=audio/mpeg;audio/mp3;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/x-opus+ogg;audio/opus;audio/vorbis;audio/mp4;audio/x-m4a;audio/m4a;audio/aac;audio/wav;audio/x-wav;audio/vnd.wave;audio/x-ms-wma;audio/x-aiff;audio/aiff;audio/x-ape;audio/x-musepack;audio/x-wavpack;audio/x-matroska;audio/x-mpegurl;audio/mpegurl;application/vnd.apple.mpegurl;
+StartupNotify=true
+StartupWMClass=athena-musica
+Actions=tocar;proxima;anterior;
+
+[Desktop Action tocar]
+Name=Tocar ou pausar
+Exec=athena-musica --comando tocar
+
+[Desktop Action proxima]
+Name=Próxima música
+Exec=athena-musica --comando proxima
+
+[Desktop Action anterior]
+Name=Música anterior
+Exec=athena-musica --comando anterior

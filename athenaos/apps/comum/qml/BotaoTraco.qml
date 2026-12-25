@@ -5,6 +5,7 @@ Rectangle {
     id: b
     property string traco
     property string dica
+    property bool dicaAcima: false
     property color cor: Tema.tx
     property color fundo: "transparent"
     property bool ligado: false
@@ -25,7 +26,7 @@ Rectangle {
     Rectangle {
         id: balao
         visible: false; z: 500
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 5 }
+        anchors.horizontalCenter: parent.horizontalCenter; y: b.dicaAcima ? -height - 6 : parent.height + 5
         width: td.implicitWidth + 16; height: 24; radius: 7; color: Tema.escuro ? "#3A3D49" : "#2B2E38"
         Texto { id: td; anchors.centerIn: parent; text: b.dica; tamanho: 12; cor: "#FFFFFF" }
     }

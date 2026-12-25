@@ -5,6 +5,7 @@ Rectangle {
     id: b
     property alias texto: campo.text
     property string dica: "Buscar"
+    readonly property alias digitando: campo.activeFocus
     signal confirmado()
     signal desceu()
     function focar() { campo.forceActiveFocus(); campo.selectAll() }

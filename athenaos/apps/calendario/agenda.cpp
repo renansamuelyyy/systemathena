@@ -240,7 +240,7 @@ QVariantMap Agenda::aSeguir() const
     QString t; const qint64 s = agora.secsTo(m.ini);
     if (m.diaTodo) t = dia + q(", o dia inteiro") + (d > 1 ? q(". ") + n(d, "dia", "dias") : QString());
     else if (s <= 0) t = q("Acontecendo agora, até ") + as(m.fim.time());
-    else t = dia + QLatin1Char(' ') + as(m.ini.time()) + (m.onde.isEmpty() ? QString() : q(", ") + m.onde.section(QLatin1Char('\n'), 0, 0).left(60)) + q(". ") + (s < 3600 ? n((s + 59) / 60, "minuto", "minutos") : s < 86400 ? n(qRound64(s / 3600.), "hora", "horas") : n(d, "dia", "dias"));
+    else t = dia + QLatin1Char(' ') + as(m.ini.time()) + (m.onde.isEmpty() ? QString() : q(", ") + m.onde.section(QLatin1Char('\n'), 0, 0).left(60)) + q(". ") + (s <= 3540 ? n((s + 59) / 60, "minuto", "minutos") : s < 86400 ? n(qRound64(s / 3600.), "hora", "horas") : n(d, "dia", "dias"));
     QVariantMap r = mapa(m); r[q("texto")] = t; return r;
 }
 
