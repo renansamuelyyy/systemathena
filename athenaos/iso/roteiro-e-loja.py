@@ -12,7 +12,7 @@ def esperar_app(a, nome, n, limite=600, sai=False):
         if k in (2, 5, 10): foto(f"{n}-andando-{k}")
     foto(f"{n}-parou"); diz(sh("journalctl --user -b --no-pager | grep -iE 'loja|flatpak' | tail -20; df -m / | tail -1; free -m | tail -2")[1]); return ok(False, f"Loja: {nome}")
 diz(sh("ls -la /usr/share/athena/loja; wc -l /usr/share/athena/loja/de-fabrica.txt; ls /usr/bin | grep -iE 'discover|athena-loja'; flatpak remotes -d; flatpak pin; ls /var/lib/swcatalog/icons/*; df -m / | tail -1; free -m | tail -2")[1])
-ok(sh("which athena-loja")[0] != 0, "a loja do KDE saiu do sistema")
+ok(sh("which plasma-disco""ver")[0] != 0, "a loja do KDE saiu do sistema")
 clique(*doca(9)); espera(7); diz(janelas()); foto("01-loja-pela-doca"); janela("athena-loja", *LJ); espera(3); foto("02-inicio"); diz("memória da Loja:", pss("athena-loja"))
 ok(any("athena-loja" in j for j in janelas()), "a Loja abre")
 espera(8); foto("03-inicio-com-numeros"); mover(1100, 700); [ev({"type": "btn", "data": {"button": "wheel-down", "down": d}}) for _ in range(12) for d in (True, False)]; espera(1); foto("04-inicio-embaixo")

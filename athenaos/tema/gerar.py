@@ -26,6 +26,7 @@ MAPA = {
     "calculadora": ["accessories-calculator", "org.kde.kcalc", "kcalc", "athena-calculadora"],
     "terminal": ["utilities-terminal", "org.kde.konsole", "konsole", "terminal", "athena-terminal"],
     "loja": ["athena-loja", "plasmadiscover", "org.kde.discover", "system-software-install", "software-store"],
+    "instalar": ["athena-instalador"],
     "monitor": ["utilities-system-monitor", "org.kde.plasma-systemmonitor", "ksysguard", "athena-monitor"],
     "configuracoes": ["athena-configuracoes", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "downloads": ["athena-downloads"],

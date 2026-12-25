@@ -3,6 +3,6 @@ Type=Application
 Name=Instalar a Athena OS
 Comment=Instala a Athena no SSD ou HD deste computador
 Exec=athena-instalador
-Icon=system-software-install
+Icon=athena-instalador
 Categories=System;
 StartupWMClass=athena-instalador

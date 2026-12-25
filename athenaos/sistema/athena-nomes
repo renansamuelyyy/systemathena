@@ -36,7 +36,7 @@ for id in systemsettings kdesystemsettings org.kde.kdeconnect.app org.kde.kdecon
   o=$ORIG/$id.desktop; d=$DEST/$id.desktop
   [ -f "$o" ] || { rm -f "$d"; continue; }
   [ -f "$d" ] || cp "$o" "$d"
-  grep -q '^NoDisplay=true' "$d" || { awk '{ print } $0 == "[Desktop Entry]" && !feito { print "NoDisplay=true"; feito = 1 }' "$d" > "$d.novo" && mv "$d.novo" "$d"; }
+  grep -q '^NoDisplay=true' "$d" || { awk '/^NoDisplay=/ { next } { print } $0 == "[Desktop Entry]" && !feito { print "NoDisplay=true"; feito = 1 }' "$d" > "$d.novo" && mv "$d.novo" "$d"; }
 done
 command -v update-desktop-database >/dev/null && update-desktop-database -q "$DEST" 2>/dev/null
 exit 0
