@@ -63,9 +63,9 @@ for i, f in enumerate(wifi):
 risco = linha([(2.6, -.2), (14.4, 12.2)], 1.8)
 D["wifiDesligado"] = svg(unary_union(wifi).difference(linha([(1.6, -1.25), (15.4, 13.25)], 4.4)))
 D["wifiRisco"] = svg(risco)
-aviso = unary_union([linha([(14.6, 5.4), (14.6, 8.6)], 1.9), bola(14.6, 11.3, 1.1)])
+aviso = unary_union([linha([(15, 4.6), (15, 7.8)], 2), bola(15, 11, 1.1)])
 for i, f in enumerate(wifi):                 # as faixas terminam retas antes do aviso
-    D[f"wifiSem{i + 1}"] = svg(cantos(f.difference(box(12.2, -1, 20, 14)), .45))
+    D[f"wifiSem{i + 1}"] = svg(cantos(f.difference(box(12.4, -1, 20, 14)), .45))
 D["wifiAviso"] = svg(aviso)
 
 # ── cabo: 16 × 12, uma caixa ligada a duas ──
@@ -73,7 +73,7 @@ cabo = unary_union([redondo(5, 0, 6, 4.6, 1.3), redondo(0, 7.4, 6, 4.6, 1.3), re
                     box(7.3, 4, 8.7, 6.7), box(2.3, 5.3, 13.7, 6.7), box(2.3, 5.3, 3.7, 8), box(12.3, 5.3, 13.7, 8)])
 D["cabo"] = svg(cabo)
 D["caboDesligado"] = svg(cabo.difference(linha([(1.2, -1.2), (14.8, 13.2)], 4.4)))
-D["caboSem"] = svg(cabo.difference(box(12.2, 3.6, 20, 14)).union(box(0, 0, 0, 0)))
+D["caboSem"] = svg(cabo.difference(box(12.4, 3.6, 20, 14)).union(box(0, 0, 0, 0)))
 D["caboRisco"] = svg(linha([(2.1, -.2), (13.9, 12.2)], 1.8))
 
 # ── modo avião: 15 × 14 ──

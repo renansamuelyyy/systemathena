@@ -9,7 +9,7 @@ rot(){ # interface, número, nome, senha
 }
 case $1 in
 preparar)
-  command -v nft >/dev/null && command -v dnsmasq >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends nftables dnsmasq-base 2>&1 | tail -1
+  command -v nft >/dev/null && command -v dnsmasq >/dev/null || { apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends nftables dnsmasq-base 2>&1 | tail -1; }
   modprobe mac80211_hwsim radios=4 || { echo "SEM hwsim"; exit 1; }
   sleep 3; ip netns add ar; $E ip link set lo up
   set -- $(for w in /sys/class/net/*/phy80211; do basename $(dirname $w); done | sort); echo "placas: $*"; shift; echo "$*" > /tmp/ar.placas
