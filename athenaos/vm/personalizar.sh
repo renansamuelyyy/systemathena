@@ -205,7 +205,8 @@ if [ -f "$R/usr/lib/systemd/system/avahi-daemon.socket" ]; then
   mkdir -p "$R/etc/systemd/system/sockets.target.wants"
   ln -sf /usr/lib/systemd/system/avahi-daemon.socket "$R/etc/systemd/system/sockets.target.wants/avahi-daemon.socket"
   ln -sf /usr/lib/systemd/system/avahi-daemon.service "$R/etc/systemd/system/dbus-org.freedesktop.Avahi.service"
-  sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' "$R/etc/avahi/avahi-daemon.conf"
+  # (não dá para desligar tudo com disable-publishing: é pelo avahi que a impressora USB nova aparece, só para dentro)
+  sed -i 's/^#\?publish-addresses=.*/publish-addresses=no/; s/^#\?publish-hinfo=.*/publish-hinfo=no/; s/^#\?publish-workstation=.*/publish-workstation=no/; s/^#\?publish-domain=.*/publish-domain=no/' "$R/etc/avahi/avahi-daemon.conf"
 fi
 # celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento. O D-Bus também não o acorda
 # sozinho: o primeiro clique direito num ícone da área de trabalho chamava o serviço, congelava a área por 25 s esperando

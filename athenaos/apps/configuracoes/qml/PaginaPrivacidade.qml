@@ -172,8 +172,8 @@ Column {
             titulo: "Câmera"
             sub: pag.lista(pag.uso.camera) || "Nenhum app usou ainda"
             icone: "seg-camera"; corIcone: "#34C759"
-            clicavel: Ajustes.kcmExiste("kcm_flatpak")
-            onClicado: Ajustes.abrirKcm("kcm_flatpak")
+            clicavel: true
+            onClicado: Tema.irPara("permissoes")
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
         Linha {
@@ -181,8 +181,8 @@ Column {
             sub: pag.lista(pag.uso.microfone) || "Nenhum app usou ainda"
             icone: "mic"; corIcone: "#FF9500"
             ultima: true
-            clicavel: Ajustes.kcmExiste("kcm_flatpak")
-            onClicado: Ajustes.abrirKcm("kcm_flatpak")
+            clicavel: true
+            onClicado: Tema.irPara("permissoes")
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
     }
@@ -196,12 +196,12 @@ Column {
             Chave { ligada: !!pag.lerSeg("WindowsIsolado", true); onAlternada: (l) => Geral.gravar("athenarc", ["Seguranca"], "WindowsIsolado", l) }
         }
         Linha {
-            titulo: "Permissões dos apps da Loja…"
+            titulo: "Permissões dos apps"
             sub: "O que cada app pode usar: pastas, câmera, microfone, rede"
             icone: "seg-caixa"; corIcone: "#5E5CE6"
             ultima: true
             clicavel: true
-            onClicado: Ajustes.abrirKcm("kcm_flatpak")
+            onClicado: Tema.irPara("permissoes")
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
     }
@@ -273,12 +273,15 @@ Column {
     Titulo { text: "Conta" }
     Cartao {
         Linha {
-            titulo: "Mudar minha senha…"
-            sub: "A senha de entrar, desbloquear e instalar apps"
+            id: linhaSenha
+            property bool tem: Conta.temSenha()
+            property bool feita: false
+            titulo: tem ? "Mudar a senha…" : "Criar uma senha…"
+            sub: feita ? "Senha mudada" : "A senha de entrar, desbloquear e instalar apps"
             icone: "cadeado"; corIcone: "#8E8E93"
             ultima: true
             clicavel: true
-            onClicado: Ajustes.abrirKcm("kcm_users")
+            onClicado: { feita = false; Tema.abrirFolha("FolhaSenha.qml", { pronto: () => { linhaSenha.feita = true; linhaSenha.tem = true } }) }
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
     }

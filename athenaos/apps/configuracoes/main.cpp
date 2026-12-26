@@ -17,12 +17,14 @@
 
 #include "../comum/abrir_salvar.h"
 #include "ajustes.h"
+#include "conta.h"
 #include "energia.h"
 #include "atalhos.h"
 #include "formatos.h"
 #include "geral.h"
 #include "impressoras.h"
 #include "janela.h"
+#include "permissoes.h"
 #include "rede.h"
 #include "semfio.h"
 
@@ -113,6 +115,10 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("SemFio"), &semFio);
     Impressoras impressoras;
     engine.rootContext()->setContextProperty(QStringLiteral("Impressoras"), &impressoras);
+    Permissoes permissoes;
+    engine.rootContext()->setContextProperty(QStringLiteral("Permissoes"), &permissoes);
+    Conta conta;
+    engine.rootContext()->setContextProperty(QStringLiteral("Conta"), &conta);
     Geral geral;
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);

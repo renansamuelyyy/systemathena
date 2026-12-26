@@ -260,6 +260,7 @@ Window {
         property real px: 0             // onde termina o botão que abriu, e o meio dele
         property real py: 0
 
+        Shortcut { sequence: "Escape"; enabled: camadaMenu.visible; onActivated: camadaMenu.visible = false }
         MouseArea { anchors.fill: parent; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Rectangle {
             id: caixaMenu

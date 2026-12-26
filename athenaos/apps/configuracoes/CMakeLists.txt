@@ -16,7 +16,7 @@ find_package(Cups REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h atalhos.cpp atalhos.h formatos.cpp formatos.h rede.cpp rede.h semfio.cpp semfio.h impressoras.cpp impressoras.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
+qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h atalhos.cpp atalhos.h formatos.cpp formatos.h rede.cpp rede.h semfio.cpp semfio.h impressoras.cpp impressoras.h permissoes.cpp permissoes.h conta.cpp conta.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema

@@ -141,6 +141,13 @@ public Q_SLOTS:
     QString Ajustar(const QString &chave, const QString &valor)
     {
         m_parado.start();
+        // a pessoa criou uma senha na Athena do pendrive (com o passwd): a tela de bloqueio e a Loja passam a pedi-la.
+        // Não precisa de autorização: só vale ao vivo, só num sentido, e só se a conta tiver mesmo senha
+        if (chave == QLatin1String("senhaAoVivo")) {
+            if (!QFile::exists(QStringLiteral("/etc/athena/ao-vivo"))) return QString();
+            for (const QString &l : ler(QStringLiteral("/etc/shadow")).split(QLatin1Char('\n'))) if (l.startsWith(QLatin1String("athena:$"))) return escrever(QStringLiteral("/etc/athena/ao-vivo-com-senha"), QByteArray()) ? QString() : QStringLiteral("erro: não gravou");
+            return QStringLiteral("erro: sem senha");
+        }
         if (!autorizado()) return QStringLiteral("erro: sem autorização");
         const bool sim = valor == QLatin1String("sim");
         if (chave == QLatin1String("firewall")) {
