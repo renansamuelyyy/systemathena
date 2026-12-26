@@ -9,8 +9,12 @@ Item {
     property string icone: ""          // quadradinho colorido à esquerda (opcional)
     property color corIcone: "#8E8E93"
     property string iconeApp: ""        // ícone de app do tema (no lugar do quadradinho)
+    property int tamIcone: iconeApp ? 28 : 24   // 34: impressoras, aparelhos, redes
+    property int recuo: 0               // linhas de dentro de um item aberto (45: alinhadas com o nome dele)
+    property bool realcada: false       // fundo azulado (a linha que está sendo mudada ou a escolhida)
     property bool ultima: false
     property bool clicavel: false
+    property int espaco: 6
     property int altura: sub ? Math.round(textos.implicitHeight + 28) : 46
     default property alias direita: dir.data
     signal clicado()
@@ -28,26 +32,27 @@ Item {
         topLeftRadius: alto ? l.canto : 0; topRightRadius: topLeftRadius; bottomLeftRadius: baixo ? l.canto : 0; bottomRightRadius: bottomLeftRadius
     }
 
+    Rectangle { visible: l.realcada; anchors { fill: parent; margins: 1 } color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, Tema.escuro ? .14 : .06) }
     Rectangle {
         id: quad
         visible: l.icone !== ""
-        anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-        width: 24; height: 24; radius: 6
+        anchors { left: parent.left; leftMargin: 16 + l.recuo; verticalCenter: parent.verticalCenter }
+        width: l.tamIcone; height: l.tamIcone; radius: Math.round(l.tamIcone / 4)
         color: l.corIcone
-        Simbolo { anchors.centerIn: parent; nome: l.icone; tamanho: 15; cor: "#fff" }
+        Simbolo { anchors.centerIn: parent; nome: l.icone; tamanho: Math.round(l.tamIcone * .63); cor: "#fff" }
     }
     Image {
         id: app
         visible: l.iconeApp !== ""
-        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-        width: 28; height: 28
-        sourceSize: Qt.size(56, 56)
+        anchors { left: parent.left; leftMargin: 14 + l.recuo; verticalCenter: parent.verticalCenter }
+        width: l.tamIcone; height: l.tamIcone
+        sourceSize: Qt.size(l.tamIcone * 2, l.tamIcone * 2)
         source: l.iconeApp ? "image://icone/" + l.iconeApp : ""
         asynchronous: true
     }
     Column {
         id: textos
-        anchors { left: quad.visible ? quad.right : (app.visible ? app.right : parent.left); leftMargin: quad.visible || app.visible ? 10 : 16
+        anchors { left: quad.visible ? quad.right : (app.visible ? app.right : parent.left); leftMargin: quad.visible || app.visible ? (l.tamIcone >= 32 ? 11 : 10) : 16 + l.recuo
                   right: dir.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
         // o Qt põe a Inter ~0,7 px mais baixo que o navegador; medido no desenho: 1 px acima
         anchors.verticalCenterOffset: -1
@@ -57,7 +62,7 @@ Item {
     Row {
         id: dir
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-        spacing: 6
+        spacing: l.espaco
     }
     Rectangle {
         visible: !l.ultima

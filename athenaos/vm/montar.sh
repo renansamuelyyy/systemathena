@@ -120,6 +120,10 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/bloqueio-build"
 rm -rf "$SAIDA/vidro-build"; cmake -S "$AQUI/shell/vidro" -B "$SAIDA/vidro-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/vidro-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/vidro-build"
+# extensão do KWin: teclas lentas e ponteiro pelo teclado numérico (usa os cabeçalhos do kwin-dev, já instalados para os cantos)
+rm -rf "$SAIDA/teclas-build"; cmake -S "$AQUI/shell/teclas" -B "$SAIDA/teclas-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/teclas-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/teclas-build"
 
 # estilo dos controles dos apps do KDE (botões, campos, menus, abas…) no desenho da Athena
 cmake -S "$AQUI/tema/estilo" -B "$SAIDA/estilo-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release

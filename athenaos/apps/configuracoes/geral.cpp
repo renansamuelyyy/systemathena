@@ -41,6 +41,12 @@ KSharedConfig::Ptr abrir(const QString &arquivo)
     c->reparseConfiguration();
     return c;
 }
+// SOMENTE TESTE: ATHENA_TESTE_DBUS="org.kde.KWin=org.teste.KWin" troca um serviço por um de mentira (mouse e touchpad na bancada)
+QString servicoDe(const QString &s)
+{
+    static const QString troca = qEnvironmentVariable("ATHENA_TESTE_DBUS");
+    return !troca.isEmpty() && troca.section(QLatin1Char('='), 0, 0) == s ? troca.section(QLatin1Char('='), 1) : s;
+}
 QDBusConnection barramento(bool sistema) { return sistema ? QDBusConnection::systemBus() : QDBusConnection::sessionBus(); }
 
 // converte o valor vindo do QML (número é sempre double) para o tipo da propriedade
@@ -107,7 +113,7 @@ QStringList Geral::subgrupos(const QString &arquivo, const QStringList &grupos) 
 
 QVariant Geral::lerDbus(bool sistema, const QString &servico, const QString &caminho, const QString &interface, const QString &prop) const
 {
-    auto m = QDBusMessage::createMethodCall(servico, caminho, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    auto m = QDBusMessage::createMethodCall(servicoDe(servico), caminho, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
     m << interface << prop;
     const QDBusMessage r = barramento(sistema).call(m, QDBus::Block, 2000);
     if (r.type() != QDBusMessage::ReplyMessage || r.arguments().isEmpty()) return {};
@@ -117,7 +123,7 @@ QVariant Geral::lerDbus(bool sistema, const QString &servico, const QString &cam
 bool Geral::gravarDbus(bool sistema, const QString &servico, const QString &caminho, const QString &interface, const QString &prop, const QVariant &valor)
 {
     const QVariant atual = lerDbus(sistema, servico, caminho, interface, prop);
-    auto m = QDBusMessage::createMethodCall(servico, caminho, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"));
+    auto m = QDBusMessage::createMethodCall(servicoDe(servico), caminho, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"));
     m << interface << prop << QVariant::fromValue(QDBusVariant(noTipo(valor, atual)));
     const QDBusMessage r = barramento(sistema).call(m, QDBus::Block, 3000);
     ++m_versao;
@@ -127,7 +133,7 @@ bool Geral::gravarDbus(bool sistema, const QString &servico, const QString &cami
 
 QVariant Geral::chamarDbus(bool sistema, const QString &servico, const QString &caminho, const QString &interface, const QString &metodo, const QVariantList &args, int espera)
 {
-    auto m = QDBusMessage::createMethodCall(servico, caminho, interface, metodo);
+    auto m = QDBusMessage::createMethodCall(servicoDe(servico), caminho, interface, metodo);
     m.setInteractiveAuthorizationAllowed(true);     // a senha de administrador, quando precisa, é pedida pelo sistema
     for (const QVariant &a : args) m << a;
     const QDBusMessage r = barramento(sistema).call(m, QDBus::Block, espera);

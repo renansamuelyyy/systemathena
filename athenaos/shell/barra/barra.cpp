@@ -37,6 +37,7 @@
 #include <QTimer>
 #include "../../apps/comum/delegado.h"
 #include "busca.h"
+#include "economia.h"
 #include "gravacao.h"
 #include "informacoes.h"
 #include "rede.h"
@@ -143,6 +144,7 @@ public:
         registrar(true);
         m_uso = new UsoCameraMic(this);
         new TrocaPropriedades(this);
+        new EconomiaSozinha(this);
         m_temp = new Temperatura(this);
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);

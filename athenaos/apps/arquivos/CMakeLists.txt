@@ -23,7 +23,7 @@ target_include_directories(athena-arquivos PRIVATE ${COMUM})
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
-file(GLOB ARQUIVOS_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
+file(GLOB ARQUIVOS_QML CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
 foreach(f ${ARQUIVOS_QML})
     get_filename_component(n ${f} NAME)
     set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS ${n})
@@ -33,7 +33,7 @@ foreach(f ${PASTA_MOTION})
     get_filename_component(n ${f} NAME)
     set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS athena-pasta/${n})
 endforeach()
-file(GLOB ICONES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} icones/*.svg)
+file(GLOB ICONES CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} icones/*.svg)
 qt_add_qml_module(athena-arquivos
     URI Athena.Arquivos
     VERSION 1.0

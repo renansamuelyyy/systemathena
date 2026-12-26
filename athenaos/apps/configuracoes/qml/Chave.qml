@@ -21,5 +21,13 @@ Rectangle {
         color: "#fff"
         Behavior on x { NumberAnimation { duration: Tema.duracao; easing.type: Easing.OutCubic } }
     }
-    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: ch.alternada(!ch.ligada) }
+    property bool ativa: true
+    property string nome: ""
+    opacity: ativa ? 1 : .45
+    activeFocusOnTab: ativa
+    Accessible.role: Accessible.CheckBox; Accessible.name: nome || (parent && parent.parent && parent.parent.titulo ? parent.parent.titulo : ""); Accessible.checkable: true; Accessible.checked: ligada
+    Keys.onSpacePressed: if (ativa) alternada(!ligada)
+    Keys.onReturnPressed: if (ativa) alternada(!ligada)
+    Rectangle { visible: ch.activeFocus; anchors { fill: parent; margins: -3 } radius: 14; color: "transparent"; border { width: 2; color: Tema.destaque } }
+    MouseArea { enabled: ch.ativa; anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: ch.alternada(!ch.ligada) }
 }

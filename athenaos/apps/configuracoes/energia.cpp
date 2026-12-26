@@ -51,6 +51,7 @@ Energia::Energia(QObject *pai) : QObject(pai)
     QDBusConnection::sessionBus().connect(PD, PD_PERFIL, PD_PERFIL_IF, QStringLiteral("profileChoicesChanged"), this, SLOT(lerModo()));
     lerBateria();
     lerModo();
+    lerAparelho();
 }
 
 void Energia::lerBateria()
@@ -72,11 +73,11 @@ void Energia::lerBateria()
             if (estado == 4) s = QStringLiteral("Carregada");
             else if (carregando) {
                 const qint64 t = p.value(QStringLiteral("TimeToFull")).toLongLong();
-                s = t > 0 ? QStringLiteral("Carregando · %1 para completar").arg(duracao(t)) : QStringLiteral("Carregando");
+                s = t > 0 ? QStringLiteral("Carregando, falta %1").arg(duracao(t)) : QStringLiteral("Carregando");
             } else if (estado == 5) s = QStringLiteral("Na tomada, sem carregar");
             else {
                 const qint64 t = p.value(QStringLiteral("TimeToEmpty")).toLongLong();
-                s = t > 0 ? QStringLiteral("Na bateria · cerca de %1 restantes").arg(duracao(t)) : QStringLiteral("Na bateria");
+                s = t > 0 ? QStringLiteral("Dura mais %1").arg(duracao(t)) : QStringLiteral("Na bateria");
             }
         }
         if (tem == m_bateria && pc == m_porcentagem && carregando == m_carregando && s == m_situacao) return;
@@ -137,8 +138,9 @@ void Energia::definirDesligarTela(const QString &perfil, int segundos)
     g.writeEntry("TurnOffDisplayWhenIdle", segundos > 0);
     if (segundos > 0) {
         g.writeEntry("TurnOffDisplayIdleTimeoutSec", segundos);
-        // a tela escurece um pouco antes de apagar (metade do tempo, até 5 min), como no KDE
-        g.writeEntry("DimDisplayIdleTimeoutSec", std::min(300, std::max(30, segundos / 2)));
+        // a tela escurece antes de apagar: se o tempo de escurecer passou do de apagar, ele acompanha (metade)
+        if (g.readEntry("DimDisplayWhenIdle", true) && g.readEntry("DimDisplayIdleTimeoutSec", perfil == QLatin1String("Battery") ? 120 : 300) >= segundos)
+            g.writeEntry("DimDisplayIdleTimeoutSec", std::max(30, segundos / 2));
     }
     g.sync();
     avisarPowerdevil();
@@ -173,6 +175,67 @@ void Energia::definirTampa(const QString &perfil, int acao)
     g.writeEntry("LidAction", uint(acao));
     g.sync();
     avisarPowerdevil();
+}
+
+QVariant Energia::ler(const QStringList &grupos, const QString &chave, const QVariant &padrao) const
+{
+    auto c = powerdevilrc(); c->reparseConfiguration();
+    KConfigGroup g = c->group(grupos.value(0));
+    for (int i = 1; i < grupos.size(); ++i) g = g.group(grupos.at(i));
+    return padrao.typeId() == QMetaType::Bool ? QVariant(g.readEntry(chave, padrao.toBool())) : QVariant(g.readEntry(chave, padrao.toInt()));
+}
+
+void Energia::gravar(const QStringList &grupos, const QString &chave, const QVariant &valor)
+{
+    KConfigGroup g = powerdevilrc()->group(grupos.value(0));
+    for (int i = 1; i < grupos.size(); ++i) g = g.group(grupos.at(i));
+    if (valor.typeId() == QMetaType::Bool) g.writeEntry(chave, valor.toBool()); else g.writeEntry(chave, valor.toInt());
+    g.sync();
+    avisarPowerdevil();
+}
+
+// ── a bateria de verdade (não o resumo): quanto ela ainda guarda e se aceita parar antes do fim
+void Energia::lerAparelho()
+{
+    const auto bus = QDBusConnection::systemBus();
+    auto *w = new QDBusPendingCallWatcher(bus.asyncCall(QDBusMessage::createMethodCall(UPOWER, QStringLiteral("/org/freedesktop/UPower"), UPOWER, QStringLiteral("EnumerateDevices"))), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, bus] {
+        w->deleteLater();
+        const QDBusReply<QList<QDBusObjectPath>> l = *w;
+        for (const QDBusObjectPath &p : l.value()) {
+            auto m = QDBusMessage::createMethodCall(UPOWER, p.path(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("GetAll")); m << QStringLiteral("org.freedesktop.UPower.Device");
+            auto *v = new QDBusPendingCallWatcher(bus.asyncCall(m), this);
+            connect(v, &QDBusPendingCallWatcher::finished, this, [this, v, p] {
+                v->deleteLater();
+                const QDBusReply<QVariantMap> r = *v; const QVariantMap d = r.value();
+                // a do notebook: é bateria (2) e alimenta o computador (a do mouse sem fio não)
+                if (d.value(QStringLiteral("Type")).toUInt() != 2 || !d.value(QStringLiteral("PowerSupply")).toBool() || !d.value(QStringLiteral("IsPresent"), true).toBool()) return;
+                m_aparelho = p.path();
+                m_saude = std::clamp(qRound(d.value(QStringLiteral("Capacity")).toDouble()), 0, 100);
+                m_podeLimitar = d.value(QStringLiteral("ChargeThresholdSupported")).toBool();
+                m_limitada = d.value(QStringLiteral("ChargeThresholdEnabled")).toBool();
+                const int f = d.value(QStringLiteral("ChargeEndThreshold")).toInt();
+                m_limite = f > 0 && f < 100 ? f : 80;
+                Q_EMIT aparelhoMudou();
+            });
+        }
+    });
+}
+
+void Energia::limitar(bool sim)
+{
+    if (m_aparelho.isEmpty()) return;
+    auto m = QDBusMessage::createMethodCall(UPOWER, m_aparelho, QStringLiteral("org.freedesktop.UPower.Device"), QStringLiteral("EnableChargeThreshold"));
+    m.setInteractiveAuthorizationAllowed(true);
+    m << sim;
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 120000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] { w->deleteLater(); lerAparelho(); });
+}
+
+bool Energia::podeHibernar() const
+{
+    const QDBusReply<QString> r = QDBusConnection::systemBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("CanHibernate")), QDBus::Block, 1500);
+    return r.isValid() && (r.value() == QLatin1String("yes") || r.value() == QLatin1String("challenge"));
 }
 
 void Energia::avisarPowerdevil()

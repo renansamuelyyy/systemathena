@@ -35,6 +35,10 @@ QtObject {
     readonly property int larguraLateral: 262
     readonly property int duracao: 160
 
+    // folha por cima da janela (Mudar a senha, Adicionar VPN…): o arquivo dela e o que ela recebe; e abrir uma página de dentro
+    signal abrirFolha(string arquivo, var dados)
+    signal irPara(string pagina)
+
     // menu flutuante (listas de escolha): quem pede passa o item de onde ele sai e as opções
     signal pedirMenu(Item origem, var opcoes, int atual, var escolhido)
 }

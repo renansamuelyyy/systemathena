@@ -46,10 +46,19 @@ Window {
          { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", pagina: "PaginaSistema.qml", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
     ]
     readonly property var todas: grupos.reduce((a, g) => a.concat(g), [])
+    // páginas de dentro: abrem a partir de uma página da lateral, com "voltar" no cabeçalho
+    readonly property var dentro: [
+        { id: "atalhos", nome: "Atalhos", pai: "teclado", pagina: "PaginaAtalhos.qml" },
+        { id: "permissoes", nome: "Permissões dos apps", pai: "privacidade", pagina: "PaginaPermissoes.qml" },
+        { id: "idioma", nome: "Idioma, formatos e fuso", pai: "sistema", pagina: "PaginaIdioma.qml" }
+    ]
+    readonly property var paiDaPagina: pagina && pagina.pai ? todas.find((p) => p.id === pagina.pai) : null
+    property string pedidoDaPagina: ""       // "permissoes:org.mozilla.firefox" → o que vem depois dos dois pontos
     property var pagina: null
 
     function abrir(id) {
-        for (const p of todas) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
+        const q = String(id).split(":"); id = q[0]; pedidoDaPagina = q.slice(1).join(":")
+        for (const p of todas.concat(dentro)) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
     }
     // "--pagina papel@fim" abre a página já rolada até o fim (usado pelo teste para fotografar o fim da página)
     property bool rolarAoFim: false
@@ -113,7 +122,7 @@ Window {
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             raio: jan.raio
             grupos: jan.grupos
-            atual: jan.pagina ? jan.pagina.id : ""
+            atual: jan.pagina ? jan.pagina.pai || jan.pagina.id : ""
             onEscolhido: (id) => jan.abrir(id)
         }
 
@@ -140,8 +149,25 @@ Window {
                     property real px: 0; property real py: 0; property bool indo: false
                     onDoubleClicked: jan.maximizada ? jan.showNormal() : jan.showMaximized()
                 }
+                // página de dentro: "‹ Teclado │ Atalhos"
+                Item {
+                    id: volta
+                    visible: !!jan.paiDaPagina
+                    x: 24; width: rv.width + 12; height: parent.height
+                    function ir() { jan.abrir(jan.pagina.pai) }
+                    activeFocusOnTab: visible
+                    Accessible.role: Accessible.Button; Accessible.name: "Voltar para " + (jan.paiDaPagina ? jan.paiDaPagina.nome : "")
+                    Keys.onReturnPressed: ir()
+                    Keys.onSpacePressed: ir()
+                    Rectangle { visible: mvolta.containsMouse || volta.activeFocus; anchors.verticalCenter: parent.verticalCenter; width: parent.width; height: 30; radius: 8; color: Tema.passar }
+                    Row { id: rv; x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        Simbolo { nome: "chevron"; rotation: 180; tamanho: 15; cor: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: jan.paiDaPagina ? jan.paiDaPagina.nome : ""; font { family: Tema.fonte; pixelSize: 14; weight: 500 } color: Tema.tx2 } }
+                    MouseArea { id: mvolta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: volta.ir() }
+                    Rectangle { x: parent.width + 6; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .12) }
+                }
                 Text {
-                    anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; leftMargin: volta.visible ? volta.x + volta.width + 20 : 28; verticalCenter: parent.verticalCenter }
                     text: jan.pagina ? jan.pagina.nome : ""
                     font { family: Tema.fonte; pixelSize: 16; weight: Font.Bold }
                     color: Tema.tx
@@ -192,8 +218,9 @@ Window {
                     // página da Athena; se um módulo do sistema que ela usa faltar, abre a do KDE (nunca fica em branco)
                     property bool falhou: false
                     source: jan.pagina ? (!falhou && jan.pagina.pagina ? jan.pagina.pagina : "PaginaKde.qml") : ""
-                    onStatusChanged: if (status === Loader.Error && !falhou) { console.warn("athena-configuracoes: página", source, "não carregou"); falhou = true }
+                    onStatusChanged: if (status === Loader.Error && !falhou) { console.warn("athena-configuracoes: página", source, "não carregou"); Qt.callLater(() => carregador.falhou = true) }
                     onLoaded: {
+                        if (item && item.hasOwnProperty("pedido")) item.pedido = jan.pedidoDaPagina
                         if (item && item.hasOwnProperty("info")) item.info = jan.pagina
                         if (jan.rolarAoFim) fimDaPagina.start()
                     }
@@ -287,6 +314,22 @@ Window {
                 caixaMenu.y = y
                 camadaMenu.visible = true
             }
+        }
+    }
+
+    // ─── folhas das páginas (Tema.abrirFolha)
+    Loader {
+        id: folhas
+        anchors.fill: parent; z: 41
+        active: false
+        property string arquivo: ""
+        property var dados: ({})
+        property var focoAntes: null
+        source: active ? arquivo : ""
+        onLoaded: { item.dados = dados; item.fechou.connect(() => { folhas.active = false; if (focoAntes) focoAntes.forceActiveFocus(); focoAntes = null }) }
+        Connections { target: Tema
+            function onAbrirFolha(arquivo, dados) { folhas.active = false; folhas.focoAntes = jan.activeFocusItem; folhas.arquivo = arquivo; folhas.dados = dados || ({}); folhas.active = true }
+            function onIrPara(pagina) { jan.abrir(pagina) }
         }
     }
 
