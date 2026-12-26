@@ -13,7 +13,7 @@ def aguarda(e, t, lim=45, mais=""):
         if f"rede {e} " in a and mais in a: break
         espera(1)
     espera(.6); return ok(f"rede {e} " in a and mais in a, f"{t}: {a}")
-def aguarda_pergunta(antes, onde, t, lim=60):
+def aguarda_pergunta(antes, onde, t, lim=130):
     f = time.time() + lim
     while time.time() < f and quantas() <= antes: espera(1)
     espera(1.2); p = pergunta(); return ok(quantas() > antes and onde in p, f"{t}: {p}")

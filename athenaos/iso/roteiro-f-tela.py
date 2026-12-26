@@ -5,7 +5,7 @@ diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-
 por("cliente-tela.py", "/tmp/ct.py"); sh("printf '[Desktop Entry]\\nType=Application\\nName=Discord\\nExec=/usr/bin/true\\nIcon=discord\\nCategories=Network;InstantMessaging;\\n' > ~/.local/share/applications/com.teste.Discord.desktop || (mkdir -p ~/.local/share/applications; true)")
 sh("mkdir -p ~/.local/share/applications; printf '[Desktop Entry]\\nType=Application\\nName=Discord\\nExec=/usr/bin/true\\nIcon=discord\\nCategories=Network;InstantMessaging;\\n' > ~/.local/share/applications/com.teste.Discord.desktop; kbuildsycoca6 2>/dev/null")
 def app(cmd, log="/tmp/ct.log"):  # roda como se fosse o Discord: o portal descobre o app pelo nome da unidade
-    sh(f"rm -f {log} /tmp/quadro.jpg; systemd-run --user --scope --collect --quiet --unit=app-com.teste.Discord-{int(time.time())}.scope bash -c {q(cmd + ' > ' + log + ' 2>&1')} >/dev/null 2>&1 &")
+    sh(f"rm -f {log} /tmp/quadro.jpg; (systemd-run --user --scope --collect --quiet --unit=app-com.teste.Discord-{int(time.time())}.scope bash -c {q(cmd + ' > ' + log + ' 2>&1')} >/dev/null 2>&1 &)")
 def log(l="/tmp/ct.log"): r = sh(f"cat {l}")[1]; diz(r); return r
 def quadro(n):
     d = re.sub(r"\s", "", sh("base64 /tmp/quadro.jpg", 120)[1])

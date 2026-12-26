@@ -60,6 +60,8 @@ public Q_SLOTS:
         const QVariantMap s = connection.value(QStringLiteral("802-11-wireless-security")); p.curta = s.value(QStringLiteral("key-mgmt")).toString() == QLatin1String("none") ? 5 : setting_name == QLatin1String("802-11-wireless-security") ? 8 : 1; if (p.curta == 5) p.indice = s.value(QStringLiteral("wep-tx-keyidx")).toInt();
         setDelayedReply(true);
         if (p.nova) { perguntar(p); return {}; }
+        // acabou de ser digitada em outro lugar (Configurações, a lista): o NetworkManager já pode usar
+        if (const QVariantMap g = m_recentes.value(p.caminho).value(setting_name); !g.isEmpty()) { QDBusConnection::systemBus().send(p.msg.createReply(QVariant::fromValue(Ajustes{{setting_name, g}}))); return {}; }
         // guardada no cofre do KDE por uma versão antiga do sistema? usa, e passa a guardar no NetworkManager
         doCofre(p.uuid + QLatin1Char(';') + setting_name, [this, p](const Textos &t) {
             if (t.isEmpty()) return perguntar(p);
@@ -84,7 +86,8 @@ public Q_SLOTS:
         for (const auto &[parte, chave, marca] : {std::array<QString, 3>{seg, QStringLiteral("psk"), QStringLiteral("psk-flags")}, {seg, QStringLiteral("wep-key0"), QStringLiteral("wep-key-flags")}, {emp, QStringLiteral("password"), QStringLiteral("password-flags")}, {emp, QStringLiteral("private-key-password"), QStringLiteral("private-key-password-flags")}})
             if (const QString v = connection.value(parte).value(chave).toString(); !v.isEmpty()) l << S{parte, chave, marca, v};
         if (l.isEmpty()) return;
-        const QString onde = connection_path.path(); auto m = QDBusMessage::createMethodCall(NM(), onde, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("GetSettings"));
+        const QString onde = connection_path.path(); Ajustes novas; for (const S &x : l) novas[x.parte].insert(x.chave, x.valor);
+        m_recentes.insert(onde, novas); QTimer::singleShot(180000, this, [this, onde] { m_recentes.remove(onde); }); auto m = QDBusMessage::createMethodCall(NM(), onde, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("GetSettings"));
         chamar(m, [onde, l](const QDBusMessage &r) {
             if (r.type() != QDBusMessage::ReplyMessage || r.arguments().isEmpty()) return;
             Ajustes a = qdbus_cast<Ajustes>(r.arguments().at(0).value<QDBusArgument>()); bool muda = false;
@@ -167,5 +170,5 @@ private:
             chamar(le, [=](const QDBusMessage &r) { Textos t; const QByteArray b = r.type() == QDBusMessage::ReplyMessage ? r.arguments().value(0).toByteArray() : QByteArray(); if (!b.isEmpty()) { QDataStream s(b); s >> t; } f(t); }, bus);
         }, bus);
     }
-    QDBusServiceWatcher m_vigia; QString m_dono; QList<Pergunta> m_fila; QProcess m_janela; bool m_lista = false, m_naLista = false, m_fecho = false;
+    QDBusServiceWatcher m_vigia; QString m_dono; QList<Pergunta> m_fila; QHash<QString, Ajustes> m_recentes; QProcess m_janela; bool m_lista = false, m_naLista = false, m_fecho = false;
 };
