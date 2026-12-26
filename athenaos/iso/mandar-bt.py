@@ -4,7 +4,7 @@ import dbus, sys, time
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
 DBusGMainLoop(set_as_default=True); s = dbus.SystemBus(); u = dbus.SessionBus(); A = "org.bluez.Adapter1"
-e = [dbus.Interface(s.get_object("org.bluez", f"/org/bluez/hci{n}"), "org.freedesktop.DBus.Properties").Get(A, "Address") for n in (0, 1)]
+H = sorted((c, x[A]["Address"]) for c, x in dbus.Interface(s.get_object("org.bluez", "/"), "org.freedesktop.DBus.ObjectManager").GetManagedObjects().items() if A in x); e = [a for c, a in H]
 c = dbus.Interface(u.get_object("org.bluez.obex", "/org/bluez/obex"), "org.bluez.obex.Client1")
 try: ses = c.CreateSession(e[0], {"Target": "opp", "Source": e[1]}, timeout=60)
 except dbus.DBusException as x: print("celular: não conectou", x); sys.exit(1)

@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.plasma.networkmanagement as PlasmaNM
+import org.kde.bluezqt as BluezQt
 
 // Wi-Fi: ligar/desligar, rede conectada (com detalhes), outras redes (senha na própria linha), esquecer rede.
 // Tudo pelo NetworkManager, com as mesmas peças do ícone de rede do KDE. A senha vai direto para o
@@ -23,6 +24,7 @@ Column {
     property string abertaSenha: ""      // rede com o campo de senha aberto
     property string abertaDetalhes: ""
 
+    readonly property var placasBt: BluezQt.Manager.adapters          // (lido desde o começo: a lista leva um instante para chegar)
     readonly property bool temWifi: aparelhos.wirelessDeviceAvailable
     readonly property bool ligado: ligadas.wirelessEnabled && ligadas.wirelessHwEnabled
     // o modo avião fica no athenarc: a barra mostra o avião e desmarca sozinha se o Wi-Fi for ligado por outro lugar
@@ -67,9 +69,14 @@ Column {
             Chave {
                 ligada: pag.aviao
                 onAlternada: (l) => {
+                    if (l) Geral.gravar("athenarc", ["Rede"], "AviaoBluetooth", pag.placasBt.some((a) => a.powered))
                     nm.enableAirplaneMode(l)
-                    // (o KDE só religa o Wi-Fi se ele tiver sido desligado nesta mesma janela)
-                    if (!l) nm.enableWireless(true)
+                    if (l) for (const a of pag.placasBt) a.powered = false
+                    // (o KDE só religa o Wi-Fi e o Bluetooth se eles tiverem sido desligados nesta mesma janela)
+                    if (!l) {
+                        nm.enableWireless(true)
+                        if (Geral.ler("athenarc", ["Rede"], "AviaoBluetooth", false)) for (const a of pag.placasBt) a.powered = true
+                    }
                     PlasmaNM.Configuration.airplaneModeEnabled = l
                     Geral.gravar("athenarc", ["Rede"], "Aviao", l)
                 }

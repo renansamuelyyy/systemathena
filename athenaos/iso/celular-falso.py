@@ -9,10 +9,12 @@ from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
 DBusGMainLoop(set_as_default=True); bus = dbus.SystemBus(); L = GLib.MainLoop(); P = "org.freedesktop.DBus.Properties"
 def objs(): return dbus.Interface(bus.get_object("org.bluez", "/"), "org.freedesktop.DBus.ObjectManager").GetManagedObjects()
-def placa(n): return bus.get_object("org.bluez", f"/org/bluez/hci{n}")
+H = sorted(c for c, x in objs().items() if "org.bluez.Adapter1" in x)          # os dois rádios: o do computador e o do celular
+if len(H) < 2: print("celular: faltam rádios", H); sys.exit(1)
+def placa(n): return bus.get_object("org.bluez", H[n])
 def prop(o, i, k, v=None): p = dbus.Interface(o, P); return p.Get(i, k) if v is None else p.Set(i, k, v)
 A, D = "org.bluez.Adapter1", "org.bluez.Device1"; meu = prop(placa(0), A, "Address"); dele = prop(placa(1), A, "Address")
-def achar(n, end): return next((c for c, x in objs().items() if D in x and c.startswith(f"/org/bluez/hci{n}/") and x[D]["Address"] == end), None)
+def achar(n, end): return next((c for c, x in objs().items() if D in x and c.startswith(H[n] + "/") and x[D]["Address"] == end), None)
 class Agente(dbus.service.Object):
     resposta = "sim"
     def diz(s, *a): print("celular:", *a, flush=True)
@@ -44,7 +46,7 @@ elif o == "estado":
 elif o == "esquecer":
     for n in (0, 1):
         for c, x in objs().items():
-            if D in x and c.startswith(f"/org/bluez/hci{n}/"): dbus.Interface(placa(n), A).RemoveDevice(c)
+            if D in x and c.startswith(H[n] + "/"): dbus.Interface(placa(n), A).RemoveDevice(c)
     print("esquecidos")
 elif o in ("parear", "os-dois"):
     jeito = "NoInputNoOutput" if o == "os-dois" else sys.argv[2]; ag = Agente(bus, "/celular"); ag.resposta = sys.argv[3] if len(sys.argv) > 3 else "sim"; g = dbus.Interface(bus.get_object("org.bluez", "/org/bluez"), "org.bluez.AgentManager1"); g.RegisterAgent("/celular", jeito)
