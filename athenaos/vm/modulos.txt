@@ -8,8 +8,11 @@ qml6-module-qt-labs-platform
 qml6-module-org-kde-bluezqt
 qml6-module-org-kde-pipewire
 # serviços das páginas das Configurações (impressão, celular, contas, leitor de tela, avisos do Bem-estar)
-cups
-print-manager
+cups cups-filters
+# impressoras: as novas (rede e USB) funcionam sem programa, pelo IPP (avahi acha, ipp-usb fala com as do cabo);
+# as antigas precisam do programa do modelo: Epson, Brother, Samsung, HP e a maioria das Canon
+avahi-daemon libnss-mdns ipp-usb
+printer-driver-escpr printer-driver-brlaser printer-driver-splix printer-driver-hpcups printer-driver-foo2zjs printer-driver-gutenprint foomatic-db-compressed-ppds
 kdeconnect
 kaccounts-integration
 kaccounts-providers

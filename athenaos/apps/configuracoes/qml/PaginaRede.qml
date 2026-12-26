@@ -23,11 +23,11 @@ Column {
     Cartao {
         Linha { visible: pag.cabos.length === 0; titulo: "Sem entrada de cabo"; sub: "Este computador não tem, ou ela não foi reconhecida"; icone: "lat-rede"; corIcone: "#8E8E93"; tamIcone: 34; ultima: true }
         Repeater {
-            model: pag.cabos
+            model: pag.cabos.length
             delegate: Column {
                 id: c
-                required property var modelData
                 required property int index
+                readonly property var modelData: pag.cabos[index] || ({ id: "", conexao: "" })
                 readonly property string chave: "cabo:" + modelData.id
                 readonly property bool aberto: pag.aberta === chave && modelData.conexao !== ""
                 width: parent.width
@@ -47,10 +47,11 @@ Column {
     Titulo { text: "VPN" }
     Cartao {
         Repeater {
-            model: pag.vpns
+            model: pag.vpns.length
             delegate: Column {
                 id: v
-                required property var modelData
+                required property int index
+                readonly property var modelData: pag.vpns[index] || ({ id: "" })
                 readonly property string chave: "vpn:" + modelData.id
                 readonly property bool aberto: pag.aberta === chave
                 width: parent.width

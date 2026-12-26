@@ -11,6 +11,8 @@ Folha {
     property bool pb: false
     property int porFolha: 1
     signal pronto(var o)
+    // já abre com o que está escolhido em Configurações, Impressoras
+    onEstaChanged: if (esta) { fv = !!esta.duplex; pb = !!esta.pb }
     largura: 400
     readonly property var lista: motor ? motor.impressoras : []
     readonly property var esta: lista.find((i) => i.id === qual) || lista.find((i) => i.padrao) || lista[0]

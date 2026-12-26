@@ -197,6 +197,16 @@ chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || tr
 # impressão: o serviço só sobe quando alguém imprime ou abre as impressoras (pelo soquete), não no boot
 chroot "$R" systemctl disable cups.service cups-browsed.service >/dev/null 2>&1 || true
 chroot "$R" systemctl enable cups.socket >/dev/null 2>&1 || true
+# quem administra o computador (grupo sudo) adiciona e ajusta impressoras sem digitar a senha de novo
+[ -f "$R/etc/cups/cups-files.conf" ] && sed -i 's/^SystemGroup .*/SystemGroup lpadmin sudo root/' "$R/etc/cups/cups-files.conf"
+# achar impressoras na rede (avahi): só sobe quando alguém procura, e este computador não anuncia nada dele
+chroot "$R" systemctl disable avahi-daemon.service >/dev/null 2>&1 || true
+if [ -f "$R/usr/lib/systemd/system/avahi-daemon.socket" ]; then
+  mkdir -p "$R/etc/systemd/system/sockets.target.wants"
+  ln -sf /usr/lib/systemd/system/avahi-daemon.socket "$R/etc/systemd/system/sockets.target.wants/avahi-daemon.socket"
+  ln -sf /usr/lib/systemd/system/avahi-daemon.service "$R/etc/systemd/system/dbus-org.freedesktop.Avahi.service"
+  sed -i 's/^#\?disable-publishing=.*/disable-publishing=yes/' "$R/etc/avahi/avahi-daemon.conf"
+fi
 # celular (KDE Connect): desligado até a pessoa ligar em Configurações › Compartilhamento. O D-Bus também não o acorda
 # sozinho: o primeiro clique direito num ícone da área de trabalho chamava o serviço, congelava a área por 25 s esperando
 # a resposta e deixava ele rodando (150 MB)
@@ -244,10 +254,16 @@ EARLYOOM_ARGS="-m 4 -s 8 -r 0 --prefer ^(Web.Content|Isolated.Web.Co|WebExtensio
 X
   chroot "$R" systemctl enable earlyoom >/dev/null 2>&1 || true
 fi
-# programas parados à toa: o ajudante de atualização no desligar (Python, 20 MB, a Loja já atualiza) e a
-# transferência de arquivos por Bluetooth (obex; sobe sozinha se alguém mandar um arquivo pelo Bluetooth)
+# programas parados à toa: o ajudante de atualização no desligar (Python, 20 MB, a Loja já atualiza)
 chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
-chroot "$R" systemctl --global disable obex.service >/dev/null 2>&1 || true
+# receber arquivos por Bluetooth (obex): só sobe em computador que tem Bluetooth, e quando a placa aparece. Sem o apelido
+# "dbus-org.bluez.obex", quem pergunta "aceitar o arquivo?" (bluedevil) não consegue chamar o obex
+if [ -f "$R/usr/lib/systemd/user/obex.service" ]; then
+  mkdir -p "$R/etc/systemd/user/obex.service.d" "$R/etc/systemd/user/bluetooth.target.wants"
+  printf '[Unit]\nConditionPathExistsGlob=/sys/class/bluetooth/*\n' > "$R/etc/systemd/user/obex.service.d/athena.conf"
+  ln -sf /usr/lib/systemd/user/obex.service "$R/etc/systemd/user/dbus-org.bluez.obex.service"
+  ln -sf /usr/lib/systemd/user/obex.service "$R/etc/systemd/user/bluetooth.target.wants/obex.service"
+fi
 
 # ── janelas do sistema da Athena no lugar das do KDE (busca, senha, desligar, app que não responde) ──
 "$(dirname "$0")/janelas.sh" "$R"

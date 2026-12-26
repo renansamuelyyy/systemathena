@@ -21,8 +21,10 @@
 #include "atalhos.h"
 #include "formatos.h"
 #include "geral.h"
+#include "impressoras.h"
 #include "janela.h"
 #include "rede.h"
+#include "semfio.h"
 
 // ícones do tema pelo nome (image://icone/<nome>), pedidos no tamanho em que aparecem
 class IconeDoTema : public QQuickImageProvider
@@ -107,6 +109,10 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Formatos"), &formatos);
     Rede rede;
     engine.rootContext()->setContextProperty(QStringLiteral("Rede"), &rede);
+    SemFio semFio;
+    engine.rootContext()->setContextProperty(QStringLiteral("SemFio"), &semFio);
+    Impressoras impressoras;
+    engine.rootContext()->setContextProperty(QStringLiteral("Impressoras"), &impressoras);
     Geral geral;
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
