@@ -273,7 +273,7 @@ os.makedirs(pl, exist_ok=True)
 for w in os.listdir(os.path.join(AQUI, "..", "shell", "widgets")):
     shutil.copytree(os.path.join(AQUI, "..", "shell", "widgets", w), os.path.join(pl, w), dirs_exist_ok=True)
 # efeitos e scripts do KWin da Athena (janelas abrindo da doca, gestos)
-for origem, destino in (("efeitos", "kwin/effects"), ("scripts", "kwin/scripts")):
+for origem, destino in (("efeitos", "kwin/effects"), ("scripts", "kwin/scripts"), ("troca", "kwin/tabbox")):
     base_k = os.path.join(AQUI, "..", "shell", "kwin", origem)
     for nome in os.listdir(base_k):
         shutil.copytree(os.path.join(base_k, nome), os.path.join(SHARE, destino, nome), dirs_exist_ok=True)

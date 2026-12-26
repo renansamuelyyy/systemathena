@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [{ "Name": "Athena OS" }],
+        "Id": "athena",
+        "License": "GPL-2.0-or-later",
+        "Name": "Athena",
+        "Description": "Trocar de janela (Alt+Tab): as janelas abertas em miniatura, com fechar"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

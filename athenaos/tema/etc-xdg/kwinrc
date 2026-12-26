@@ -44,3 +44,12 @@ InactiveSecondOutlineThickness=0
 [Effect-blur]
 BlurStrength=10
 NoiseStrength=0
+
+# Alt+Tab: a troca de janelas da Athena (shell/kwin/troca)
+[TabBox]
+LayoutName=athena
+HighlightWindows=false
+
+[TabBoxAlternative]
+LayoutName=athena
+HighlightWindows=false

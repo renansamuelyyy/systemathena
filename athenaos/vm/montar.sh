@@ -116,6 +116,10 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $BL
 cmake -S "$AQUI/shell/bloqueio/modulo" -B "$SAIDA/bloqueio-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/bloqueio-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/bloqueio-build"
+# módulo QML org.athena.vidro (desfoque de vidro para a troca de janelas, que roda dentro do KWin)
+rm -rf "$SAIDA/vidro-build"; cmake -S "$AQUI/shell/vidro" -B "$SAIDA/vidro-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/vidro-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/vidro-build"
 
 # estilo dos controles dos apps do KDE (botões, campos, menus, abas…) no desenho da Athena
 cmake -S "$AQUI/tema/estilo" -B "$SAIDA/estilo-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
