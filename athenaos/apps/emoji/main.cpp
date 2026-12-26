@@ -96,11 +96,11 @@ int main(int argc, char *argv[])
                                                    QStringLiteral("org.athena.Emoji"), QStringLiteral("Fechar")), QDBus::Block, 2000);
         return 0;
     }
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Emoji"), &aparencia, QStringLiteral("athena-emoji"), QStringLiteral("Emoji"));
     Janela janela;
     Emojis emojis;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Emoji"), &aparencia, QStringLiteral("athena-emoji"), QStringLiteral("Emoji"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Emojis"), &emojis);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

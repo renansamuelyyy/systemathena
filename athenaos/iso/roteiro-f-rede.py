@@ -35,9 +35,11 @@ if "SEM hwsim" in r or "endereços prontos" not in r or "roteador Casa" not in r
 espera(6); rf("internet"); rf("tirar-cabo"); aguarda("procurando", "sem o cabo")
 # ─── senha errada, na lista
 lista("Casa da Luisa"); clique(*linha(0)); espera(1); foto("01-pede-a-senha"); digitar("curta"); tecla("ret"); espera(.6); foto("02-curta"); [tecla("backspace", .05) for _ in range(6)]; digitar("senha-errada"); espera(.3); n = quantas(); tecla("ret"); espera(1.5); foto("03-conectando")
+root("nmcli general logging level DEBUG domains AGENTS,SETTINGS")
 aguarda_pergunta(n, "na lista", "o roteador recusou e a lista avisou"); foto("04-senha-errada"); diz(root("journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant | grep -v 'p2p-dev' | tail -40 | cut -c8-210")); n = quantas(); digitar("outra-errada"); tecla("ret"); aguarda_pergunta(n, "na lista", "errou de novo, avisou de novo"); foto("05-de-novo")
 digitar("senha-da-casa"); espera(.3); clique(1868, 122); espera(.2); tecla("ret"); aguarda("wifi", "com a senha certa, conectou", 60); foto("06-conectou"); fecha()
-r = root("nmcli -s -f 802-11-wireless-security.psk-flags,802-11-wireless-security.psk con show 'Casa da Luisa' | sed 's/senha-da-casa/(certa)/'"); ok(re.search(r"psk-flags:\s+0", r) and "(certa)" in r, "a senha ficou com o NetworkManager: " + r)
+diz(sh("journalctl --user -b --no-pager -o cat | grep 'faltava guardar'")[1]); r0 = root("nmcli -s -g 802-11-wireless-security.psk con show 'Casa da Luisa' | wc -c"); diz("tamanho da senha guardada logo ao conectar:", r0); espera(12)
+r = root("nmcli -s -f 802-11-wireless-security.psk-flags,802-11-wireless-security.psk con show 'Casa da Luisa' | sed 's/senha-da-casa/(certa)/'"); ok(re.search(r"psk-flags:\s+0", r) and "(certa)" in r, "a senha ficou com o NetworkManager: " + r.replace("\n", " ")); diz(root("journalctl -b --no-pager -o short-precise -u NetworkManager | grep -iE 'secret|agent|new-' | tail -30 | cut -c8-230"))
 # ─── o roteador troca de senha: janela
 n = quantas(); rf("trocar-senha"); espera(5); aguarda_pergunta(n, "em janela", "o roteador trocou a senha e a janela perguntou", 120) or root("nmcli --wait 1 con up 'Casa da Luisa' >/dev/null 2>&1 &"); espera(3); foto("07-janela"); ok(dialogo(), "a janela é a da Athena")
 if dialogo(): digitar("senha-trocada"); espera(.4); foto("08-digitou"); tecla("ret"); aguarda("wifi", "a senha nova funcionou", 60); foto("09-voltou")
@@ -56,7 +58,7 @@ k = len({l for l in root("nmcli -t -f SSID dev wifi list").splitlines() if l.str
 clique(1090, 570 if k == 0 else 525 + 56 * k); espera(1.2); digitar("Rede Escondida"); tecla("tab"); tecla("tab"); digitar("senha-do-vizinho"); espera(.5); foto("16-outra-rede")
 tecla("ret"); t0 = time.time(); r = ""
 while time.time() - t0 < 60 and "Rede Escondida:802-11-wireless:activated" not in r: espera(3); r = rede()
-diz("levou", round(time.time() - t0), "s"); espera(1); foto("17-rede-escondida"); diz(r); ok("Rede Escondida:802-11-wireless:activated" in r, "entrou na rede escondida"); root("nmcli --wait 20 con up 'Casa da Luisa'"); espera(3)
+diz("levou", round(time.time() - t0), "s"); diz(root("journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant --since=-70s | grep -v p2p-dev | tail -45 | cut -c8-220; tail -6 /tmp/ar3.log; cat /tmp/ar3.conf | grep -v psk")); espera(1); foto("17-rede-escondida"); diz(r); ok("Rede Escondida:802-11-wireless:activated" in r, "entrou na rede escondida"); root("nmcli --wait 20 con up 'Casa da Luisa'"); espera(3)
 # ─── VPN de ponta a ponta: um servidor OpenVPN e um WireGuard do lado de lá
 diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends openvpn openssl wireguard-tools 2>&1 | tail -1", 300))
 root("mkdir -p /tmp/ov && cd /tmp/ov && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ca.key -out ca.crt -days 30 -subj /CN=ca 2>/dev/null; openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout s.key -out s.csr -subj /CN=servidor 2>/dev/null; printf 'extendedKeyUsage=serverAuth\\nkeyUsage=digitalSignature' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null; printf '#!/bin/sh\\n[ \"$(sed -n 1p $1)\" = ana ] && [ \"$(sed -n 2p $1)\" = segredo99 ]\\n' > v.sh; chmod +x v.sh; ls")

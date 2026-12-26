@@ -1,0 +1,10 @@
+[Unit]
+Description=Athena: as pastas da pessoa (Área de trabalho, Imagens...) antes da área de trabalho abrir
+Before=plasma-plasmashell.service plasma-kded6.service plasma-kwin_wayland.service xdg-desktop-autostart.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '. /etc/default/locale; export LANG; exec xdg-user-dirs-update'
+
+[Install]
+WantedBy=plasma-core.target

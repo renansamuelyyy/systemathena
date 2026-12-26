@@ -111,10 +111,10 @@ int main(int argc, char *argv[])
     }
     Fechador fechador;
     sessao.registerObject(QStringLiteral("/"), &fechador, QDBusConnection::ExportAllSlots);
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Copiados"), &aparencia, QStringLiteral("athena-copiados"), QStringLiteral("Copiados"));
     Janela janela;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Copiados"), &aparencia, QStringLiteral("athena-copiados"), QStringLiteral("Copiados"));
     auto *miniaturas = new Miniaturas;
     engine.addImageProvider(QStringLiteral("copiado"), miniaturas);
     Copiados copiados(miniaturas);

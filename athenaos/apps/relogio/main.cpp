@@ -23,11 +23,11 @@ int main(int argc, char *argv[])
     args.addOptions({aba, tocar, id, nome, hora});
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Relogio"), &aparencia, QStringLiteral("athena-relogio"), QStringLiteral("Relógio"));
     Janela janela;
     Relogio relogio;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Relogio"), &aparencia, QStringLiteral("athena-relogio"), QStringLiteral("Relógio"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Relogio"), &relogio);
     engine.rootContext()->setContextProperty(QStringLiteral("abaInicial"), args.value(aba));

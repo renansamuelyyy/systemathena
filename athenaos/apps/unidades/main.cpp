@@ -22,14 +22,14 @@ int main(int argc, char *argv[])
     args.addOption(espacoOp);
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Unidades"), &aparencia, QStringLiteral("athena-unidades"), QStringLiteral("Unidades"));
     Janela janela;
     Discos discos;
+    Apagamento apagamento;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Unidades"), &aparencia, QStringLiteral("athena-unidades"), QStringLiteral("Unidades"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Discos"), &discos);
-    Apagamento apagamento;
     engine.rootContext()->setContextProperty(QStringLiteral("Apagamento"), &apagamento);
     Espaco espaco;
     engine.rootContext()->setContextProperty(QStringLiteral("Espaco"), &espaco);

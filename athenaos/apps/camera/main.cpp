@@ -45,11 +45,11 @@ private:
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Camera"), &aparencia, QStringLiteral("athena-camera-app"), QStringLiteral("Câmera"));
     Janela janela;
     Pastas pastas;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Camera"), &aparencia, QStringLiteral("athena-camera-app"), QStringLiteral("Câmera"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Pastas"), &pastas);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

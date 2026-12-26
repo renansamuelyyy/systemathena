@@ -18,11 +18,11 @@ int main(int argc, char *argv[])
     args.addOption(filtro);
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Mensagens"), &aparencia, QStringLiteral("athena-mensagens"), QStringLiteral("Mensagens"));
     Janela janela;
     Historico historico;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Mensagens"), &aparencia, QStringLiteral("athena-mensagens"), QStringLiteral("Mensagens"));
     if (args.isSet(filtro)) historico.setFiltro(args.value(filtro));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Historico"), &historico);

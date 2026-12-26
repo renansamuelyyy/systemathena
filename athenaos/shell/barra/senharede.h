@@ -151,7 +151,27 @@ private:
         QVariantMap v;
         if (p.parte == QLatin1String("vpn")) v = {{QStringLiteral("secrets"), QVariant::fromValue(Textos{{chave.isEmpty() ? QStringLiteral("password") : chave, senha}})}};
         else v = {{!chave.isEmpty() ? chave : p.parte == QLatin1String("802-11-wireless-security") ? (p.curta == 5 ? QStringLiteral("wep-key%1").arg(p.indice) : QStringLiteral("psk")) : p.parte == QLatin1String("gsm") ? QStringLiteral("pin") : QStringLiteral("password"), senha}};
-        QDBusConnection::systemBus().send(p.msg.createReply(QVariant::fromValue(Ajustes{{p.parte, v}}))); acabou();
+        QDBusConnection::systemBus().send(p.msg.createReply(QVariant::fromValue(Ajustes{{p.parte, v}})));
+        if (p.parte != QLatin1String("vpn") && p.parte != QLatin1String("gsm")) { const int vez = ++m_vez; m_certeza[p.caminho] = vez; QTimer::singleShot(7000, this, [this, p, v, vez] { if (m_certeza.value(p.caminho) == vez) conferir(p.caminho, p.parte, v); }); }
+        acabou();
+    }
+    // a senha que serviu tem que estar guardada no NetworkManager (visto uma vez: conectou e a senha não ficou; ao religar o PC, pediria de novo)
+    void conferir(const QString &c, const QString &parte, const QVariantMap &v)
+    {
+        m_certeza.remove(c); for (const Pergunta &p : std::as_const(m_fila)) if (p.caminho == c) return;       // não serviu: já está perguntando outra vez
+        const QString se = NM() + QStringLiteral(".Settings.Connection"); auto m = QDBusMessage::createMethodCall(NM(), c, se, QStringLiteral("GetSecrets")); m << parte;
+        chamar(m, [this, c, parte, v, se](const QDBusMessage &r) {
+            const Ajustes g = r.type() == QDBusMessage::ReplyMessage && !r.arguments().isEmpty() ? qdbus_cast<Ajustes>(r.arguments().at(0).value<QDBusArgument>()) : Ajustes{};
+            bool falta = false; for (auto i = v.cbegin(); i != v.cend(); ++i) falta |= g.value(parte).value(i.key()).toString() != i.value().toString();
+            if (!falta) return;
+            chamar(QDBusMessage::createMethodCall(NM(), c, se, QStringLiteral("GetSettings")), [this, c, parte, v, se](const QDBusMessage &r) {
+                if (r.type() != QDBusMessage::ReplyMessage || r.arguments().isEmpty()) return;
+                Ajustes a = qdbus_cast<Ajustes>(r.arguments().at(0).value<QDBusArgument>()); for (auto i = v.cbegin(); i != v.cend(); ++i) a[parte].insert(i.key(), i.value());
+                for (const char *ip : {"ipv4", "ipv6"}) for (const char *velho : {"addresses", "routes", "dns"}) a[QLatin1String(ip)].remove(QLatin1String(velho));
+                auto u = QDBusMessage::createMethodCall(NM(), c, se, QStringLiteral("Update")); u << QVariant::fromValue(a);
+                chamar(u, [](const QDBusMessage &r) { qInfo().noquote() << "athena-barra: senha de rede: faltava guardar," << (r.type() == QDBusMessage::ErrorMessage ? r.errorMessage() : QStringLiteral("guardada")); });
+            });
+        });
     }
     void apagar(const QString &c) { if (c.size() > 1) QDBusConnection::systemBus().asyncCall(QDBusMessage::createMethodCall(NM(), c, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("Delete"))); }
     void janelaRespondeu()
@@ -173,5 +193,5 @@ private:
             chamar(le, [=](const QDBusMessage &r) { Textos t; const QByteArray b = r.type() == QDBusMessage::ReplyMessage ? r.arguments().value(0).toByteArray() : QByteArray(); if (!b.isEmpty()) { QDataStream s(b); s >> t; } f(t); }, bus);
         }, bus);
     }
-    QDBusServiceWatcher m_vigia; QString m_dono; QList<Pergunta> m_fila; QHash<QString, Ajustes> m_recentes; QProcess m_janela; bool m_lista = false, m_naLista = false, m_fecho = false;
+    QDBusServiceWatcher m_vigia; QString m_dono; QList<Pergunta> m_fila; QHash<QString, Ajustes> m_recentes; QHash<QString, int> m_certeza; int m_vez = 0; QProcess m_janela; bool m_lista = false, m_naLista = false, m_fecho = false;
 };

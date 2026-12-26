@@ -28,12 +28,12 @@ int main(int argc, char *argv[])
             return 0;
         }
     QGuiApplication app(argc, argv);
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Criptografia"), &aparencia, QStringLiteral("athena-criptografia"), QStringLiteral("Criptografia"));
     Janela janela;
     Cofres cofres;
     Fortes fortes(&cofres);
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Criptografia"), &aparencia, QStringLiteral("athena-criptografia"), QStringLiteral("Criptografia"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Cofres"), &cofres);
     engine.rootContext()->setContextProperty(QStringLiteral("Fortes"), &fortes);

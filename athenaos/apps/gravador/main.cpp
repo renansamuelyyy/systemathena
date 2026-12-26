@@ -17,11 +17,11 @@ int main(int argc, char *argv[])
     args.addOption(exemplo);
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Gravador"), &aparencia, QStringLiteral("athena-gravador"), QStringLiteral("Gravador"));
     Janela janela;
     Gravador gravador;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Gravador"), &aparencia, QStringLiteral("athena-gravador"), QStringLiteral("Gravador"));
     for (const QString &n : args.values(exemplo)) {
         const QStringList p = n.split(QLatin1Char('@'));
         gravador.criarExemplo(p.value(0), p.value(1, QStringLiteral("20")).toDouble());

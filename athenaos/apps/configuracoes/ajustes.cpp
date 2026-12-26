@@ -926,7 +926,7 @@ void Ajustes::lerSom()
             if (l.contains(QLatin1String("Devices:")) || l.contains(QLatin1String("Filters:")) || l.contains(QLatin1String("Streams:"))) { alvo = nullptr; continue; }
             if (!alvo) continue;
             const auto m = item.match(l);
-            if (!m.hasMatch()) continue;
+            if (!m.hasMatch() || m.captured(3).trimmed() == QLatin1String("Dummy Output")) continue;       // (o PipeWire inventa essa quando não há nenhuma)
             *alvo << QVariantMap{{QStringLiteral("id"), m.captured(2).toInt()}, {QStringLiteral("nome"), m.captured(3).trimmed()},
                                  {QStringLiteral("padrao"), !m.captured(1).isEmpty()}};
         }

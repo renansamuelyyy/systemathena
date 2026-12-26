@@ -17,11 +17,11 @@ int main(int argc, char *argv[])
     args.addOption(pagina);
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Grafico"), &aparencia, QStringLiteral("athena-grafico"), QStringLiteral("Gráfico"));
     Janela janela;
     Estatisticas estatisticas;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Grafico"), &aparencia, QStringLiteral("athena-grafico"), QStringLiteral("Gráfico"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Estatisticas"), &estatisticas);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), args.value(pagina));

@@ -38,10 +38,10 @@ int main(int argc, char *argv[])
     else if (!pedido.isEmpty())
         inicial = QStringLiteral("https://www.google.com/maps/search/?api=1&hl=pt-BR&query=") + QString::fromUtf8(QUrl::toPercentEncoding(pedido));
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Mapas"), &aparencia, QStringLiteral("athena-mapas"), QStringLiteral("Mapas"));
     Janela janela;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Mapas"), &aparencia, QStringLiteral("athena-mapas"), QStringLiteral("Mapas"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("enderecoInicial"), inicial);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

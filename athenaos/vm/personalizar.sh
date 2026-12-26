@@ -251,6 +251,11 @@ vm.watermark_boost_factor = 0
 vm.watermark_scale_factor = 60
 vm.min_free_kbytes = 24576
 X
+# as pastas da pessoa nascem antes da área de trabalho, com os nomes em português. Sem isso é uma corrida: às vezes a área de trabalho
+# abria primeiro e criava "Desktop", e a pasta ficava com esse nome para sempre (visto na montagem 83)
+install -D -m 644 "$S/athena-pastas.service" "$R/etc/systemd/user/athena-pastas.service"
+mkdir -p "$R/etc/systemd/user/plasma-core.target.wants"; ln -sf ../athena-pastas.service "$R/etc/systemd/user/plasma-core.target.wants/athena-pastas.service"
+
 # disco lento (pendrive, HD): a tela não espera quem está copiando, e o que falta usar dela já fica na memória
 bash "$S/disco/instalar.sh" "$R"
 # (a margem que o núcleo guardava parada passou de 260 MB para uns 110 MB: num PC de 3,5 GB é memória que volta para os apps)

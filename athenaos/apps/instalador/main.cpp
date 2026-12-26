@@ -19,11 +19,11 @@ int main(int argc, char *argv[])
     args.addOption(pen);
     args.process(app);
 
-    QQmlApplicationEngine engine;
     Aparencia aparencia;
-    prepararApp(app, engine, QStringLiteral("Athena.Instalador"), &aparencia, QStringLiteral("athena-instalador"), QStringLiteral("Instalar a Athena OS"));
     Janela janela;
     Instalador instalador;
+    QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
+    prepararApp(app, engine, QStringLiteral("Athena.Instalador"), &aparencia, QStringLiteral("athena-instalador"), QStringLiteral("Instalar a Athena OS"));
     const QString telaDemo = args.value(demo);
     if (!telaDemo.isEmpty()) {
         instalador.usarDiscosDoDesenho();
