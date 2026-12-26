@@ -256,12 +256,18 @@ Window {
         property var opcoes: []
         property int atual: -1
         property var escolhido: null
+        property real maior: 0          // a opção mais comprida
+        property real px: 0             // onde termina o botão que abriu, e o meio dele
+        property real py: 0
 
         MouseArea { anchors.fill: parent; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Rectangle {
             id: caixaMenu
-            width: Math.max(180, coluna.implicitWidth + 12)
+            width: Math.min(jan.width - 16, Math.max(180, camadaMenu.maior + 12))
             height: coluna.implicitHeight + 12
+            // abre com o item atual em cima do botão (como os menus de escolha do sistema), sem sair da janela
+            x: Math.max(8, Math.min(camadaMenu.px - width + 10, jan.width - width - 8))
+            y: Math.max(8, Math.min(camadaMenu.py - 21 - Math.max(0, camadaMenu.atual) * 30, jan.height - height - 8))
             radius: 12
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
@@ -273,7 +279,8 @@ Window {
                     delegate: Rectangle {
                         required property var modelData
                         required property int index
-                        width: Math.max(168, txt.implicitWidth + 44)
+                        width: caixaMenu.width - 12
+                        Component.onCompleted: camadaMenu.maior = Math.max(camadaMenu.maior, txt.implicitWidth + 44)
                         height: 30
                         radius: 7
                         color: maOp.containsMouse ? Tema.destaque : "transparent"
@@ -303,15 +310,14 @@ Window {
         Connections {
             target: Tema
             function onPedirMenu(origem, opcoes, atual, escolhido) {
+                camadaMenu.maior = 0
+                camadaMenu.opcoes = []
                 camadaMenu.opcoes = opcoes
                 camadaMenu.atual = atual
                 camadaMenu.escolhido = escolhido
                 const p = origem.mapToItem(corpo, 0, 0)
-                // abre com o item atual em cima do botão (como os menus de escolha do sistema)
-                let y = p.y + origem.height / 2 - 6 - 15 - Math.max(0, atual) * 30
-                y = Math.max(8, Math.min(y, jan.height - caixaMenu.height - 8))
-                caixaMenu.x = Math.max(8, Math.min(p.x + origem.width - caixaMenu.width + 10, jan.width - caixaMenu.width - 8))
-                caixaMenu.y = y
+                camadaMenu.px = p.x + origem.width
+                camadaMenu.py = p.y + origem.height / 2
                 camadaMenu.visible = true
             }
         }

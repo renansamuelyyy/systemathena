@@ -102,7 +102,7 @@ QVariantList Atalhos::grupos()
             QStringList t; const QList<QKeySequence> l = teclas(a);
             for (const QKeySequence &s : l) t << s.toString(QKeySequence::PortableText);
             // as teclas especiais do teclado (a da calculadora, a de abrir pastas) valem junto, mas não são "o" atalho
-            QStringList visiveis; for (const QString &x : std::as_const(t)) if (!x.startsWith(QLatin1String("Launch")) && !QStringList{QStringLiteral("Calculator"), QStringLiteral("My Computer"), QStringLiteral("Display"), QStringLiteral("WebCam"), QStringLiteral("Search")}.contains(x)) visiveis << x;
+            QStringList visiveis; for (const QString &x : std::as_const(t)) if (!x.startsWith(QLatin1String("Launch")) && !QStringList{QStringLiteral("Calculator"), QStringLiteral("Display"), QStringLiteral("WebCam"), QStringLiteral("Search")}.contains(x)) visiveis << x;
             itens << QVariantMap{{QStringLiteral("id"), id(a.componente, a.unica)}, {QStringLiteral("nome"), a.nome}, {QStringLiteral("icone"), a.icone}, {QStringLiteral("teclas"), visiveis}, {QStringLiteral("mudado"), l != a.padrao}};
         }
         r << QVariantMap{{QStringLiteral("titulo"), g}, {QStringLiteral("itens"), itens}};

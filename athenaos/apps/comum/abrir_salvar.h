@@ -29,7 +29,7 @@ class AbrirSalvar : public QObject
 public:
     using QObject::QObject;
     bool aberta() const { return m_p; }
-    // o: {titulo, filtros: [["Fotos", ["*.jpg", …]], …], varios, pasta (escolher uma pasta), em (onde começa: um caminho, fotos, videos, musicas, documentos, casa), botao}; fn recebe os endereços (url[])
+    // o: {titulo, filtros: [["Fotos", ["*.jpg", …]], …], varios, pasta (escolher uma pasta), em (onde começa: um caminho, fotos, videos, musicas, documentos, downloads, casa), botao}; fn recebe os endereços (url[])
     Q_INVOKABLE void abrir(const QVariantMap &o, const QJSValue &fn)
     {
         QJsonObject j = comum(o); j[QStringLiteral("varios")] = o.value(QStringLiteral("varios")).toBool(); j[QStringLiteral("soPasta")] = o.value(QStringLiteral("pasta")).toBool();
@@ -51,7 +51,7 @@ private:
         QJsonArray fs; for (const QVariant &f : o.value(QStringLiteral("filtros")).toList()) { const QVariantList l = f.toList(); if (l.size() == 2) fs << QJsonObject{{QStringLiteral("nome"), l[0].toString()}, {QStringLiteral("padroes"), QJsonArray::fromStringList(l[1].toStringList())}}; }
         j[QStringLiteral("filtros")] = fs; j[QStringLiteral("filtroAtual")] = o.value(QStringLiteral("filtro")).toInt();
         QString em = o.value(QStringLiteral("em")).toString();
-        static const QHash<QString, QStandardPaths::StandardLocation> onde{{QStringLiteral("fotos"), QStandardPaths::PicturesLocation}, {QStringLiteral("videos"), QStandardPaths::MoviesLocation}, {QStringLiteral("musicas"), QStandardPaths::MusicLocation}, {QStringLiteral("documentos"), QStandardPaths::DocumentsLocation}, {QStringLiteral("casa"), QStandardPaths::HomeLocation}};
+        static const QHash<QString, QStandardPaths::StandardLocation> onde{{QStringLiteral("fotos"), QStandardPaths::PicturesLocation}, {QStringLiteral("videos"), QStandardPaths::MoviesLocation}, {QStringLiteral("musicas"), QStandardPaths::MusicLocation}, {QStringLiteral("documentos"), QStandardPaths::DocumentsLocation}, {QStringLiteral("casa"), QStandardPaths::HomeLocation}, {QStringLiteral("downloads"), QStandardPaths::DownloadLocation}};
         if (const auto l = onde.constFind(em); l != onde.cend()) em = QStandardPaths::writableLocation(*l);
         if (!em.isEmpty()) j[QStringLiteral("pasta")] = em.startsWith(QLatin1String("file:")) ? QUrl(em).toLocalFile() : em;
         return j;

@@ -6,6 +6,7 @@ Item {
     id: l
     property string titulo
     property string sub
+    property color corSub: Tema.tx2
     property string icone: ""          // quadradinho colorido à esquerda (opcional)
     property color corIcone: "#8E8E93"
     property string iconeApp: ""        // ícone de app do tema (no lugar do quadradinho)
@@ -17,19 +18,26 @@ Item {
     property int espaco: 6
     property int altura: sub ? Math.round(textos.implicitHeight + 28) : 46
     default property alias direita: dir.data
+    property alias esquerda: esq.data    // no lugar do título (um botão de texto, por exemplo)
     signal clicado()
 
     width: parent ? parent.width : 0
     height: altura
 
     // ao passar o mouse: o fundo segue o canto do cartão na primeira e na última linha, por dentro do contorno
-    readonly property real canto: parent && parent.parent && parent.parent.radius > 0 && Math.abs(parent.parent.width - width) < 1 ? parent.parent.radius - 1 : 0
+    property real canto: 0
+    property bool alto: false
+    property bool baixo: false
+    function verCantos() {
+        let c = parent; for (let i = 0; i < 5 && c && !(c.radius > 0); ++i) c = c.parent
+        if (!c || !(c.radius > 0) || Math.abs(c.width - width) > 1) { canto = 0; return }
+        const y0 = mapToItem(c, 0, 0).y; canto = c.radius - 1; alto = y0 < 1; baixo = y0 + height > c.height - 1
+    }
     Rectangle {
-        readonly property bool alto: l.canto > 0 && l.y < 1
-        readonly property bool baixo: l.canto > 0 && l.parent && l.y + l.height > l.parent.height - 1
-        anchors { fill: parent; leftMargin: l.canto > 0 ? 1 : 0; rightMargin: l.canto > 0 ? 1 : 0; topMargin: alto ? 1 : 0; bottomMargin: baixo ? 1 : 0 }
+        anchors { fill: parent; leftMargin: l.canto > 0 ? 1 : 0; rightMargin: l.canto > 0 ? 1 : 0; topMargin: l.canto > 0 && l.alto ? 1 : 0; bottomMargin: l.canto > 0 && l.baixo ? 1 : 0 }
         color: Tema.passar; visible: l.clicavel && ma.containsMouse
-        topLeftRadius: alto ? l.canto : 0; topRightRadius: topLeftRadius; bottomLeftRadius: baixo ? l.canto : 0; bottomRightRadius: bottomLeftRadius
+        topLeftRadius: l.alto ? l.canto : 0; topRightRadius: topLeftRadius; bottomLeftRadius: l.baixo ? l.canto : 0; bottomRightRadius: bottomLeftRadius
+        onVisibleChanged: if (visible) l.verCantos()
     }
 
     Rectangle { visible: l.realcada; anchors { fill: parent; margins: 1 } color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, Tema.escuro ? .14 : .06) }
@@ -57,8 +65,9 @@ Item {
         // o Qt põe a Inter ~0,7 px mais baixo que o navegador; medido no desenho: 1 px acima
         anchors.verticalCenterOffset: -1
         Text { width: parent.width; text: l.titulo; wrapMode: Text.Wrap; font { family: Tema.fonte; pixelSize: 13; weight: l.sub ? 500 : 400 } color: Tema.tx }
-        Texto { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; tamanho: 11.5; cor: Tema.tx2 }
+        Texto { width: parent.width; visible: l.sub !== ""; text: l.sub; wrapMode: Text.Wrap; tamanho: 11.5; cor: l.corSub }
     }
+    Row { id: esq; anchors { left: parent.left; leftMargin: 16 + l.recuo; verticalCenter: parent.verticalCenter } spacing: 20 }
     Row {
         id: dir
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }

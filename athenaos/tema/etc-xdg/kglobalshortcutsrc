@@ -11,7 +11,7 @@ _launch=WebCam
 _launch=Meta+I\tLaunch (1)
 
 [services][athena-arquivos.desktop]
-_launch=Meta+E\tMy Computer
+_launch=Meta+E
 
 [services][athena-terminal.desktop]
 _launch=Ctrl+Alt+T

@@ -8,6 +8,7 @@ Column {
     id: pag
     width: parent ? parent.width : 0
     property var info: null
+    Component.onCompleted: Rede.comecar()
 
     PlasmaNM.Handler {
         id: nm
@@ -120,6 +121,8 @@ Column {
                         Texto { text: c.model.ConnectionDetails[index * 2 + 1]; tamanho: 12.5; cor: Tema.tx2 }
                     }
                 }
+                Loader { width: parent.width; active: pag.abertaDetalhes === c.model.ItemUniqueName && !!c.model.Uuid; visible: active; height: active && item ? item.implicitHeight : 0
+                    sourceComponent: AjustesIp { conexao: c.model.Uuid; recuo: 0; ultima: false; mostrarIp: false } }
                 Linha {
                     visible: pag.abertaDetalhes === c.model.ItemUniqueName
                     titulo: "Esquecer esta rede"
@@ -236,10 +239,8 @@ Column {
         }
     }
 
-    Item { width: 1; height: 14 }
-    Botao {
-        texto: "Configurações avançadas de rede…"
-        onClicado: Ajustes.abrirKcm("kcm_networkmanagement")
-    }
-    Item { width: 1; height: 22 }
+    Item { visible: pag.temWifi && pag.ligado; width: 1; height: 10 }
+    Cartao { visible: pag.temWifi && pag.ligado
+        Linha { titulo: "Outra rede…"; sub: "Para uma rede escondida, que não aparece na lista"; icone: "mais"; corIcone: "#0A84FF"; tamIcone: 34; ultima: true; clicavel: true; onClicado: Tema.abrirFolha("FolhaRede.qml", {})
+            Simbolo { nome: "chevron"; tamanho: 15; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter } } }
 }
