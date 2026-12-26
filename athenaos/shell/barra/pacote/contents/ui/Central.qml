@@ -586,6 +586,11 @@ Window {
                     Behavior on x { NumberAnimation { duration: 150 } } }
         MouseArea { anchors.fill: parent; onClicked: it.alternar() }
     }
+    component BotaoSenha: Rectangle { id: bt; property string texto; property bool azul: false; signal clicado(); width: Math.ceil(btT.implicitWidth) + 28; height: 28; radius: 7
+        color: azul ? (btM.pressed ? "#1F57C8" : btM.containsMouse ? "#3B79F2" : "#2A6AE8") : central.esc ? Qt.rgba(1, 1, 1, btM.containsMouse ? 0.17 : 0.11) : Qt.rgba(0, 0, 0, btM.containsMouse ? 0.1 : 0.06)
+        Accessible.role: Accessible.Button; Accessible.name: texto
+        Text { id: btT; anchors.centerIn: parent; text: bt.texto; color: bt.azul ? "white" : central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 500 }
+        MouseArea { id: btM; anchors.fill: parent; hoverEnabled: true; onClicked: bt.clicado() } }
     component Rede: Item {
         id: rd
         required property var model
@@ -637,7 +642,7 @@ Window {
         Column {
             id: form
             readonly property color vermelho: central.esc ? "#FF7A6E" : "#B81E15"
-            readonly property string recado: senha.curta ? "Curta demais: são pelo menos " + form.minimo + " letras ou números" : rd.recusada ? (Plasmoid.senhaRede.errada ? "Senha errada. Confira e tente de novo." : "Falta a senha desta rede.") : ""
+            readonly property string recado: senha.curta ? "São pelo menos " + form.minimo + " letras ou números." : rd.recusada ? (Plasmoid.senhaRede.errada ? "Senha errada. Confira e tente de novo." : "Falta a senha desta rede.") : ""
             readonly property int minimo: rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8
             visible: rd.aberta
             x: 37; y: 36; width: parent.width - 49; spacing: 9
@@ -673,13 +678,8 @@ Window {
             }
             Row {
                 anchors.right: parent.right; spacing: 8; topPadding: 1
-                component Bt: Rectangle { id: bt; property string texto; property bool azul: false; signal clicado(); width: Math.ceil(btT.implicitWidth) + 28; height: 28; radius: 7
-                    color: azul ? (btM.pressed ? "#1F57C8" : btM.containsMouse ? "#3B79F2" : "#2A6AE8") : central.esc ? Qt.rgba(1, 1, 1, btM.containsMouse ? 0.17 : 0.11) : Qt.rgba(0, 0, 0, btM.containsMouse ? 0.1 : 0.06)
-                    Accessible.role: Accessible.Button; Accessible.name: texto
-                    Text { id: btT; anchors.centerIn: parent; text: bt.texto; color: bt.azul ? "white" : central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 500 }
-                    MouseArea { id: btM; anchors.fill: parent; hoverEnabled: true; onClicked: bt.clicado() } }
-                Bt { texto: "Cancelar"; onClicado: senha.fechar() }
-                Bt { texto: "Conectar"; azul: true; onClicado: senha.conectar() }
+                BotaoSenha { texto: "Cancelar"; onClicado: senha.fechar() }
+                BotaoSenha { texto: "Conectar"; azul: true; onClicado: senha.conectar() }
             }
         }
     }
