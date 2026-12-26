@@ -156,7 +156,7 @@ Window {
         anchors.fill: parent
         source: fonteSombra
         shadowEnabled: true
-        shadowColor: central.esc ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, 0.25)
+        shadowColor: central.esc ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(6 / 255, 8 / 255, 18 / 255, 0.3)
         shadowVerticalOffset: 24
         blurMax: 60
         shadowBlur: 1.0

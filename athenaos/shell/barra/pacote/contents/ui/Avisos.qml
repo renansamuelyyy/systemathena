@@ -122,7 +122,7 @@ Window {
                     border.width: 1
                     border.color: avisos.esc ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.35)
                     layer.enabled: true
-                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(20 / 255, 25 / 255, 50 / 255, avisos.esc ? 0.45 : 0.22); shadowVerticalOffset: 12; blurMax: 32; shadowBlur: 1 }
+                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(6 / 255, 8 / 255, 18 / 255, avisos.esc ? 0.45 : 0.26); shadowVerticalOffset: 12; blurMax: 32; shadowBlur: 1 }
                 }
 
                 MouseArea {

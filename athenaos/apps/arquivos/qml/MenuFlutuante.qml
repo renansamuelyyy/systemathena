@@ -95,7 +95,7 @@ Item {
             layer.enabled: cx.visible
             layer.effect: MultiEffect {
                 shadowEnabled: true; shadowVerticalOffset: 18; shadowBlur: 1; blurMax: 50
-                shadowColor: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, .25)
+                shadowColor: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(6 / 255, 8 / 255, 18 / 255, .3)
                 autoPaddingEnabled: true
             }
         }

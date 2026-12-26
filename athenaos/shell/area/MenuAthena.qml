@@ -213,17 +213,10 @@ Item {
     component Vidro: Item {
         id: v
         property real raio: 14
-        // sombra 0 18px 50px + contorno de meio pixel
-        Rectangle {
-            id: baseSombra
-            anchors.fill: parent; radius: v.raio; color: "black"; visible: false; layer.enabled: true
-        }
-        MultiEffect {
-            anchors.fill: parent; source: baseSombra
-            shadowEnabled: true; shadowVerticalOffset: 18; shadowBlur: 1; blurMax: 50
-            shadowColor: m.esc ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(20 / 255, 25 / 255, 50 / 255, .25)
-            maskEnabled: true; maskSource: baseSombra; maskInverted: true
-            autoPaddingEnabled: true
+        // sombra 0 18px 50px (só aparece em volta: o vidro, por cima, é opaco)
+        Kirigami.ShadowedRectangle {
+            anchors.fill: parent; radius: v.raio; color: "transparent"
+            shadow { size: 50; yOffset: 18; color: m.esc ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(6 / 255, 8 / 255, 18 / 255, .3) }
         }
         ShaderEffectSource {
             id: fatia
@@ -238,7 +231,7 @@ Item {
             anchors.fill: parent
             visible: m.papel !== null
             source: fatia
-            blurEnabled: true; blur: 1; blurMax: 64; saturation: .9
+            blurEnabled: true; blur: 1; blurMax: 64; saturation: .9; autoPaddingEnabled: false      // (com folga, o recorte se esticava para fora do cartão)
             maskEnabled: true; maskSource: forma; maskThresholdMin: .5; maskSpreadAtMin: 1
         }
         Rectangle { anchors.fill: parent; radius: v.raio; color: m.fundo }
