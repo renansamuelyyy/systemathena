@@ -22,7 +22,8 @@ sessao("athena-arquivos ~/Downloads"); espera(12); foto("02-arquivos"); diz(sh("
 # como estava antes de começar (15 s) e depois durante a descompactação
 sessao("/tmp/travadas 15 /tmp/parado.txt"); espera(18); diz(sh("tail -2 /tmp/parado.txt")[1])
 sessao("/tmp/travadas 240 /tmp/medida.txt"); espera(1)
-t0 = time.time(); if V != "e": sessao("date +%s > /tmp/ini; echo | athena-compactados extrair ~/Downloads/projeto.zip ~/Downloads > /tmp/ext.log 2>&1; date +%s > /tmp/fim")
+t0 = time.time()
+if V != "e": sessao("date +%s > /tmp/ini; echo | athena-compactados extrair ~/Downloads/projeto.zip ~/Downloads > /tmp/ext.log 2>&1; date +%s > /tmp/fim")
 def em(s, f): espera(max(0, s - (time.time() - t0))); f()
 # mexendo no sistema como uma pessoa
 em(8, lambda: (foto("10-comecou"), clique(24, 15))); em(12, lambda: foto("11-menu")); em(13, lambda: tecla("esc"))
