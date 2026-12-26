@@ -352,7 +352,7 @@ void Gravador::enviarAoCelular(const QString &caminho)
     connect(p, &QProcess::finished, this, [this, p, caminho] {
         const QString id = QString::fromUtf8(p->readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts).value(0).trimmed();
         p->deleteLater();
-        if (id.isEmpty()) { Q_EMIT aviso(QStringLiteral("Nenhum celular conectado pelo KDE Connect")); return; }
+        if (id.isEmpty()) { Q_EMIT aviso(QStringLiteral("Nenhum celular conectado. Ligue um em Configurações, Compartilhamento")); return; }
         QProcess::startDetached(QStringLiteral("kdeconnect-cli"), {QStringLiteral("-d"), id, QStringLiteral("--share"), caminho});
         Q_EMIT aviso(QStringLiteral("Enviando para o celular…"));
     });

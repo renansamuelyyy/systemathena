@@ -190,7 +190,13 @@ private:
 static int daArea(QApplication &app, const QString &o, const QStringList &uris)
 {
     QList<QUrl> l; for (const QString &u : uris) l.append(QUrl(u)); if (l.isEmpty()) return 0;
-    app.setQuitOnLastWindowClosed(false); auto *s = new Sistema(&app); const QString resto = o.section(QLatin1Char(':'), 1);
+    app.setQuitOnLastWindowClosed(false); auto *s = new Sistema(&app);
+    // sem janela para mostrar o recado: ele sai como aviso
+    QObject::connect(s, &Sistema::erro, s, [](const QString &t) {
+        auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"), QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+        m << QStringLiteral("Arquivos") << 0u << QStringLiteral("athena-arquivos") << t.section(QStringLiteral(". "), 0, 0) << t.section(QStringLiteral(". "), 1) << QStringList() << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("athena-arquivos")}} << 7000; QDBusConnection::sessionBus().call(m, QDBus::Block, 3000);
+    });
+    const QString resto = o.section(QLatin1Char(':'), 1);
     if (o == QLatin1String("menu")) {
         const QUrl u = l.first(); const QFileInfo f(u.toLocalFile()); const QString mime = f.isDir() ? QString() : QMimeDatabase().mimeTypeForFile(f).name(); QJsonArray apps, ets;
         for (const QVariant &a : f.isDir() ? QVariantList() : s->appsPara(mime)) apps << QJsonObject{{QStringLiteral("id"), a.toMap().value(QStringLiteral("id")).toString()}, {QStringLiteral("nome"), a.toMap().value(QStringLiteral("nome")).toString()}};

@@ -24,6 +24,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include "../comum/email.h"
 #include <QDesktopServices>
 #include <algorithm>
 #include <cmath>
@@ -815,19 +816,18 @@ void Biblioteca::enviarAoCelular(const QList<int> &ids)
     connect(p, &QProcess::finished, this, [this, p, l] {
         const QString id = QString::fromUtf8(p->readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts).value(0).trimmed();
         p->deleteLater();
-        if (id.isEmpty()) { Q_EMIT aviso(QStringLiteral("Nenhum celular conectado pelo KDE Connect"), false); return; }
+        if (id.isEmpty()) { Q_EMIT aviso(QStringLiteral("Nenhum celular conectado. Ligue um em Configurações, Compartilhamento"), false); return; }
         for (const QString &c : l) QProcess::startDetached(QStringLiteral("kdeconnect-cli"), {QStringLiteral("-d"), id, QStringLiteral("--share"), c});
         Q_EMIT aviso(QStringLiteral("Enviando para o celular…"), false);
     });
-    connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { p->deleteLater(); Q_EMIT aviso(QStringLiteral("O KDE Connect não está instalado"), false); } });
+    connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { p->deleteLater(); Q_EMIT aviso(QStringLiteral("Este computador não tem o programa que fala com o celular"), false); } });
     p->start(QStringLiteral("kdeconnect-cli"), {QStringLiteral("-a"), QStringLiteral("--id-only")});
 }
 
 void Biblioteca::enviarPorEmail(const QList<int> &ids)
 {
-    QStringList a;
-    for (const QString &c : caminhos(ids)) a << QStringLiteral("--attach") << c;
-    if (!a.isEmpty() && !QProcess::startDetached(QStringLiteral("xdg-email"), a)) Q_EMIT aviso(QStringLiteral("Não achei um app de e-mail"), false);
+    const QStringList l = caminhos(ids); if (l.isEmpty()) return;
+    if (const QString e = Email::enviar(l); !e.isEmpty()) Q_EMIT aviso(e, false);
 }
 
 void Biblioteca::mostrarNoArquivos(int id)
@@ -855,7 +855,7 @@ void Biblioteca::papelDeParede(int id)
 void Biblioteca::verNoMapa(double lat, double lon)
 {
     const QString c = QString::number(lat, 'f', 6) + QLatin1Char(',') + QString::number(lon, 'f', 6);
-    if (!QProcess::startDetached(QStringLiteral("athena-mapas"), {c})) QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.google.com/maps?q=") + c));
+    if (!QProcess::startDetached(QStringLiteral("athena-mapas"), {QStringLiteral("geo:") + c})        /* (com "geo:": no Brasil a latitude é negativa, e "-8,04" sozinho parecia uma opção) */) QDesktopServices::openUrl(QUrl(QStringLiteral("https://www.google.com/maps?q=") + c));
 }
 void Biblioteca::abrirVideo(int id) { QDesktopServices::openUrl(QUrl::fromLocalFile(foto(id).caminho)); }
 

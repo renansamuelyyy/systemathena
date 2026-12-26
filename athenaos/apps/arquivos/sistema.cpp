@@ -40,6 +40,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include "../comum/email.h"
 #include <QWindow>
 #include <QCryptographicHash>
 #include <QLocale>
@@ -513,9 +514,8 @@ void Sistema::abrirTerminal(const QUrl &pasta)
 
 void Sistema::enviarPorEmail(const QList<QUrl> &urls)
 {
-    QStringList args;
-    for (const QUrl &u : urls) if (u.isLocalFile()) args << QStringLiteral("--attach") << u.toLocalFile();
-    if (!args.isEmpty()) QProcess::startDetached(QStringLiteral("xdg-email"), args);
+    QStringList l; for (const QUrl &u : urls) if (u.isLocalFile()) l << u.toLocalFile();
+    if (const QString e = Email::enviar(l); !e.isEmpty()) Q_EMIT erro(e);
 }
 
 void Sistema::copiarCaminho(const QList<QUrl> &urls)
