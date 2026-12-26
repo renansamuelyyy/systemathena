@@ -5,10 +5,18 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDir>
+#include <QEventLoopLocker>
+#include <QFileInfo>
 #include <QFont>
 #include <QIcon>
 #include <QImageReader>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMimeDatabase>
 #include <QPainter>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QQmlApplicationEngine>
 #include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
@@ -165,11 +173,49 @@ public Q_SLOTS:
     {
         QList<QUrl> l;
         for (const QString &u : uris) l.append(QUrl(u));
-        m_s->pedir(l, true, true);
+        m_s->pedir(l, true, 1);
+    }
+    Q_SCRIPTABLE void Compactar(const QStringList &uris)
+    {
+        QList<QUrl> l;
+        for (const QString &u : uris) l.append(QUrl(u));
+        m_s->pedir(l, true, 2);
     }
 private:
     Sistema *m_s;
 };
+
+// o menu dos ícones da área de trabalho (shell/area/MenuAthena.qml) pede por aqui, sem abrir janela. "menu" responde o que o
+// menu precisa saber dos arquivos: com que apps abrem e as etiquetas deles
+static int daArea(QApplication &app, const QString &o, const QStringList &uris)
+{
+    QList<QUrl> l; for (const QString &u : uris) l.append(QUrl(u)); if (l.isEmpty()) return 0;
+    app.setQuitOnLastWindowClosed(false); auto *s = new Sistema(&app); const QString resto = o.section(QLatin1Char(':'), 1);
+    if (o == QLatin1String("menu")) {
+        const QUrl u = l.first(); const QFileInfo f(u.toLocalFile()); const QString mime = f.isDir() ? QString() : QMimeDatabase().mimeTypeForFile(f).name(); QJsonArray apps, ets;
+        for (const QVariant &a : f.isDir() ? QVariantList() : s->appsPara(mime)) apps << QJsonObject{{QStringLiteral("id"), a.toMap().value(QStringLiteral("id")).toString()}, {QStringLiteral("nome"), a.toMap().value(QStringLiteral("nome")).toString()}};
+        const QVariantMap tem = s->etiquetasDe(l); for (const QString &e : s->etiquetas()) ets << QJsonObject{{QStringLiteral("nome"), e}, {QStringLiteral("cor"), s->corDaEtiqueta(e)}, {QStringLiteral("tem"), tem.value(e).toInt()}};
+        puts(QJsonDocument(QJsonObject{{QStringLiteral("imagem"), mime.startsWith(QLatin1String("image/"))}, {QStringLiteral("apps"), apps}, {QStringLiteral("etiquetas"), ets}}).toJson(QJsonDocument::Compact).constData()); return 0;
+    }
+    if (o == QLatin1String("informacoes")) {
+        auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"), QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowItemProperties")); m << uris << QString();
+        QDBusConnection::sessionBus().call(m, QDBus::Block, 8000); return 0;
+    }
+    if (o == QLatin1String("caminho")) {
+        QStringList t; for (const QUrl &u : std::as_const(l)) t << u.toLocalFile();
+        auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Doca"), QStringLiteral("/org/athena/Copiados"), QStringLiteral("org.athena.Copiados"), QStringLiteral("ColocarTexto")); m << t.join(QLatin1Char('\n'));
+        QDBusConnection::sessionBus().call(m, QDBus::Block, 3000); return 0;
+    }
+    if (o == QLatin1String("papel")) {
+        QProcess::execute(QStringLiteral("plasma-apply-wallpaperimage"), {l.first().toLocalFile()});
+        QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("papelMudou")), QDBus::Block, 2000); return 0;       // a barra ajusta a cor do texto ao papel novo
+    }
+    if (o == QLatin1String("email")) { s->enviarPorEmail(l); return 0; }
+    if (o.startsWith(QLatin1String("etiqueta:"))) { s->alternarEtiqueta(l, resto); return 0; }
+    // cópias e apps terminam sozinhos: o programa espera por eles e sai
+    QTimer::singleShot(0, s, [=] { auto *espera = new QEventLoopLocker; QTimer::singleShot(1500, s, [espera] { delete espera; }); if (o == QLatin1String("duplicar")) s->duplicar(l); else if (o.startsWith(QLatin1String("abrircom:"))) s->abrirCom(l, resto); });
+    return app.exec();
+}
 
 int main(int argc, char *argv[])
 {
@@ -194,6 +240,8 @@ int main(int argc, char *argv[])
     args.addOption(especial);
     QCommandLineOption apagar(QStringLiteral("apagar"), QStringLiteral("Pergunta e apaga de vez os itens (Shift+Delete na área de trabalho)."));
     args.addOption(apagar);
+    QCommandLineOption fazer(QStringLiteral("fazer"), QStringLiteral("Menu dos ícones da área de trabalho: menu, informacoes, duplicar, compactar, email, caminho, papel, abrircom:<app>, etiqueta:<nome>."), QStringLiteral("o quê"));
+    args.addOption(fazer);
     args.addPositionalArgument(QStringLiteral("enderecos"), QStringLiteral("Pastas ou arquivos para abrir."), QStringLiteral("[endereço…]"));
     args.process(app);
 
@@ -203,6 +251,9 @@ int main(int argc, char *argv[])
         uris.append(u.toString());
     }
 
+    // os ícones da área de trabalho chegam como desktop:/nome: vale o arquivo de verdade
+    if (args.isSet(fazer)) for (QString &u : uris) if (const QUrl d(u); d.scheme() == QLatin1String("desktop")) u = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + d.path()).toString(QUrl::FullyEncoded);
+    if (args.isSet(fazer) && args.value(fazer) != QLatin1String("compactar")) return daArea(app, args.value(fazer), uris);
     if (args.isSet(apagar)) {           // sem janela: pergunta, apaga e sai
         app.setQuitOnLastWindowClosed(false);
         Sistema sistema;
@@ -215,13 +266,14 @@ int main(int argc, char *argv[])
     }
 
     auto bus = QDBusConnection::sessionBus();
+    const bool compactar = args.value(fazer) == QLatin1String("compactar");
     // já aberto: passa o pedido para ele e sai
     if (bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.athena.Arquivos"))) {
         if (args.isSet(servico)) return 0;
         auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Arquivos"), QStringLiteral("/Arquivos"),
-                                                QStringLiteral("org.athena.Arquivos"), args.isSet(especial) ? QStringLiteral("AbrirEspecial") : QStringLiteral("Abrir"));
+                                                QStringLiteral("org.athena.Arquivos"), compactar ? QStringLiteral("Compactar") : args.isSet(especial) ? QStringLiteral("AbrirEspecial") : QStringLiteral("Abrir"));
         m << uris;
-        if (!args.isSet(especial)) m << args.isSet(selecionar);
+        if (!args.isSet(especial) && !compactar) m << args.isSet(selecionar);
         bus.call(m, QDBus::Block, 3000);
         return 0;
     }
@@ -246,7 +298,7 @@ int main(int argc, char *argv[])
     if (!args.isSet(servico)) {
         QList<QUrl> l;
         for (const QString &u : std::as_const(uris)) l.append(QUrl(u));
-        QTimer::singleShot(0, &sistema, [&sistema, l, sel = args.isSet(selecionar), esp = args.isSet(especial)] { sistema.pedir(l, sel, esp); });
+        QTimer::singleShot(0, &sistema, [&sistema, l, sel = args.isSet(selecionar), esp = compactar ? 2 : args.isSet(especial) ? 1 : 0] { sistema.pedir(l, sel, esp); });
     }
     return app.exec();
 }

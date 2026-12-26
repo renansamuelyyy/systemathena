@@ -13,7 +13,7 @@ QtObject {
     property Component modelo: Component { JanelaArquivos {} }
 
     function abrir(url, selecionar, especial) {
-        const j = modelo.createObject(null, { inicial: url, selecionarInicial: selecionar || [], especialInicial: !!especial })
+        const j = modelo.createObject(null, { inicial: url, selecionarInicial: selecionar || [], especialInicial: Number(especial) || 0 })
         if (!j) return
         janelas.push(j)
         j.closing.connect(() => {

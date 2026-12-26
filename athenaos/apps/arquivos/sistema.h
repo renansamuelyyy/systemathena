@@ -74,7 +74,7 @@ public:
     Q_INVOKABLE void redimensionar(QWindow *janela, int bordas);
 
     // FileManager1 (pedido de outros apps: "mostrar na pasta") e novas janelas
-    void pedir(const QList<QUrl> &urls, bool selecionar, bool especial = false);
+    void pedir(const QList<QUrl> &urls, bool selecionar, int especial = 0);      // especial: 1 o que fazer com o .zip ou programa, 2 compactar
 
     // arquivos compactados e programas baixados (athena-compactados / athena-programas)
     Q_INVOKABLE void analisar(const QUrl &url);                       // → analisado(url, {tipo, nome, forma})
@@ -102,7 +102,7 @@ Q_SIGNALS:
     void criado(const QUrl &url);                  // pasta nova pronta (para renomear em seguida)
     void montado(const QUrl &url);
     void etiquetasMudaram();
-    void novaJanela(const QUrl &url, const QList<QUrl> &selecionar, bool especial);
+    void novaJanela(const QUrl &url, const QList<QUrl> &selecionar, int especial);
     void informacoes(const QList<QUrl> &urls);
     void analisado(const QUrl &url, const QVariantMap &info);
     void programaInfo(const QUrl &url, const QVariantMap &info);

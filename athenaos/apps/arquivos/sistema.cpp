@@ -571,11 +571,12 @@ void Sistema::preparar(QWindow *janela)
 void Sistema::moverJanela(QWindow *janela) { if (janela) janela->startSystemMove(); }
 void Sistema::redimensionar(QWindow *janela, int bordas) { if (janela) janela->startSystemResize(Qt::Edges(bordas)); }
 
-void Sistema::pedir(const QList<QUrl> &urls, bool selecionar, bool especial)
+void Sistema::pedir(const QList<QUrl> &urls, bool selecionar, int especial)
 {
     if (urls.isEmpty()) { Q_EMIT novaJanela(QUrl::fromLocalFile(QDir::homePath()), {}, false); return; }
     // arquivo compactado ou programa aberto de fora (área de trabalho, navegador): a pasta dele, com ele escolhido, e já abrindo
-    if (especial) { for (const QUrl &u : urls) Q_EMIT novaJanela(u.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash), {u}, true); return; }
+    if (especial == 2 && !urls.isEmpty()) { Q_EMIT novaJanela(urls.first().adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash), urls, 2); return; }
+    if (especial) { for (const QUrl &u : urls) Q_EMIT novaJanela(u.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash), {u}, 1); return; }
     if (!selecionar) { for (const QUrl &u : urls) Q_EMIT novaJanela(u, {}, false); return; }
     // "mostrar na pasta": abre a pasta de cada um com ele selecionado (agrupados por pasta)
     QHash<QUrl, QList<QUrl>> porPasta;

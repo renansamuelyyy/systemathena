@@ -40,7 +40,7 @@ Window {
     property var avancarLista: []
     property var aSelecionar: []           // depois de listar, escolhe estes (voltar sobe com a pasta de onde veio escolhida)
     property string aviso: ""
-    property bool especialInicial: false   // aberto de fora num .zip ou programa: já mostra o que fazer com ele
+    property int especialInicial: 0   // aberto de fora: 1 num .zip ou programa, já mostra o que fazer com ele; 2 já mostra a folha de compactar
 
     // ─── arquivos compactados e programas baixados (desenho "Uso de verdade")
     property var dentroDe: ({})            // pasta onde o .zip foi aberto "por dentro" → url do .zip
@@ -104,7 +104,8 @@ Window {
             if (jan.aSelecionar.length) {
                 const pedidos = jan.aSelecionar
                 pasta.selecionarUrls(pedidos); vista.mostrar(pasta.atual); jan.aSelecionar = []
-                if (jan.especialInicial && pedidos.length === 1) { jan.especialInicial = false; jan.analisar(pedidos[0]) }
+                const oque = jan.especialInicial; jan.especialInicial = 0
+                if (oque === 2) folhaCompactar.mostrar(pedidos); else if (oque && pedidos.length === 1) jan.analisar(pedidos[0])
             }
         }
     }

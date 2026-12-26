@@ -29,7 +29,10 @@ Item {
     property color acento: "#3478F6"
     readonly property string lerDestaque: "kreadconfig6 --file athenarc --group Aparencia --key Destaque --default '#3478f6'"
     readonly property int doca: 100  // a doca fica por cima da área de trabalho: o menu não vai para trás dela
-    property string qualSub: ""      // submenu aberto: "novo" | "ordem"
+    property string qualSub: ""      // submenu aberto: "novo" | "ordem" | (nos ícones) "apps" | "etiquetas" | "enviar"
+    property bool noItem: false       // o menu é de um ícone (ou de vários), não do fundo
+    property var alvo: ({ urls: [], nome: "", pasta: false, atalho: false })
+    property var sobre: ({ imagem: false, apps: [], etiquetas: [] })      // o que o Arquivos conta dos arquivos escolhidos
 
     // 0 = sem ordem; KDirModel: 0 nome, 1 tamanho, 2 data, 6 tipo
     readonly property int ordem: Plasmoid.configuration.sortMode
@@ -41,6 +44,8 @@ Item {
             if (fonte === m.lerDestaque) {
                 var c = String(dados["stdout"] || "").trim()
                 if (/^#[0-9a-fA-F]{6}$/.test(c)) m.acento = c
+            } else if (fonte.indexOf("athena-arquivos --fazer 'menu'") === 0) {
+                try { m.sobre = JSON.parse(String(dados["stdout"] || "{}")) } catch (e) { console.warn("athena-area: menu", e) }
             } else {
                 var r = /^PRONTO (.+)$/m.exec(String(dados["stdout"] || ""))
                 if (r) { chegando.nome = r[1].split("/").pop(); chegando.vezes = 0; chegando.start() }
@@ -51,7 +56,19 @@ Item {
     Component.onCompleted: executar(lerDestaque)
     function executar(cmd) { rodar.connectSource(cmd) }
 
-    function abrir(x, y) {
+    // menu de um ícone: os mesmos itens do Arquivos, com o que está selecionado
+    function abrirItem(x, y) {
+        const l = [], n = []; let pasta = false, atalho = false
+        for (let i = 0; m.modelo && i < m.modelo.rowCount(); ++i) if (m.modelo.isSelected(i)) { const k = m.modelo.index(i, 0), r = (q) => m.modelo.data(k, Qt.UserRole + q); l.push(String(r(6))); n.push(String(r(10) || "")); pasta = pasta || !!r(3); atalho = atalho || /\.desktop$/.test(String(r(6))) }
+        if (!l.length) return
+        alvo = { urls: l, nome: n[0], pasta: pasta, atalho: atalho }; sobre = { imagem: false, apps: [], etiquetas: [] }
+        abrir(x, y, true); rodar.connectSource(pedido("menu"))
+        Qt.callLater(() => m.forceActiveFocus())        // (o clique no ícone devolve o teclado para a grade logo depois)
+    }
+    function pedido(o) { return "athena-arquivos --fazer '" + String(o).replace(/'/g, "'\\''") + "' -- " + alvo.urls.map((u) => "'" + u.replace(/'/g, "%27") + "'").join(" ") }
+    function pedir(o) { const c = pedido(o); fechar(); executar(c) }
+    function abrir(x, y, item) {
+        noItem = item === true
         executar(lerDestaque)
         if (modelo) modelo.updateActions()
         qualSub = ""
@@ -170,6 +187,7 @@ Item {
             m.abrir(mouse.x, mouse.y)
         }
     }
+    function donoDoSub() { return { novo: itemNovo, ordem: itemOrdem, apps: itemApps, etiquetas: itemEtiquetas, enviar: itemEnviar }[qualSub] || itemNovo }
     // teclado: setas andam, → entra no submenu, ← volta, Enter escolhe, Esc fecha
     property Item focado: null
     function itensDe(c) { var l = []; for (var i = 0; i < c.children.length; ++i) { var k = c.children[i]; if (k.texto !== undefined && k.visible && !k.apagado) l.push(k) } return l }
@@ -179,10 +197,10 @@ Item {
         var noSub = qualSub !== "" && focado && focado.parent === subCol
         if (e.key === Qt.Key_Escape) fechar()
         else if (e.key === Qt.Key_Down || e.key === Qt.Key_Up) {
-            var l = itensDe(noSub ? subCol : col), i = l.indexOf(focado), p = e.key === Qt.Key_Down ? 1 : -1
+            var l = itensDe(noSub ? subCol : noItem ? colItem : col), i = l.indexOf(focado), p = e.key === Qt.Key_Down ? 1 : -1
             focado = l[i < 0 ? (p > 0 ? 0 : l.length - 1) : (i + p + l.length) % l.length]
             if (!noSub) qualSub = ""
-        } else if (e.key === Qt.Key_Left && noSub) { var volta = qualSub === "novo" ? itemNovo : itemOrdem; qualSub = ""; focado = volta }
+        } else if (e.key === Qt.Key_Left && noSub) { var volta = donoDoSub(); qualSub = ""; focado = volta }
         else if (focado && (e.key === Qt.Key_Right && focado.seta || e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space)) {
             var abre = focado.seta; focado.acionado()
             if (abre) Qt.callLater(() => { focado = itensDe(subCol)[0] || null })
@@ -300,11 +318,37 @@ Item {
         property real pedidoY: 0
         visible: m.visivel
         width: 268
-        height: Math.round(col.implicitHeight + 12)
+        height: Math.round((m.noItem ? colItem : col).implicitHeight + 12)
         Vidro { anchors.fill: parent }
         MouseArea { anchors.fill: parent }     // não deixa o clique passar para o fundo
         Column {
+            id: colItem
+            visible: m.noItem
+            x: 6; y: 6
+            width: parent.width - 12
+            readonly property bool varios: m.alvo.urls.length > 1
+            Item30 { texto: "Abrir"; icone: "abrir"; onPassou: m.qualSub = ""; onAcionado: { m.fechar(); m.modelo.runSelected() } }
+            Item30 { id: itemApps; visible: !m.alvo.pasta && !m.alvo.atalho; height: visible ? 30 : 0; texto: "Abrir com"; icone: "abrir"; seta: true; aceso: m.qualSub === "apps"; onPassou: m.qualSub = "apps"; onAcionado: m.qualSub = "apps" }
+            Divisoria {}
+            Item30 { texto: "Mostrar informações"; icone: "info"; onPassou: m.qualSub = ""; onAcionado: m.pedir("informacoes") }
+            Item30 { texto: "Renomear"; icone: "renomear"; apagado: colItem.varios; onPassou: m.qualSub = ""; onAcionado: { m.fechar(); m.vista.rename() } }
+            Item30 { texto: "Duplicar"; icone: "duplicar"; onPassou: m.qualSub = ""; onAcionado: m.pedir("duplicar") }
+            Item30 { texto: colItem.varios ? "Compactar " + m.alvo.urls.length + " itens…" : "Compactar…"; icone: "compactar"; onPassou: m.qualSub = ""; onAcionado: m.pedir("compactar") }
+            Divisoria {}
+            Item30 { texto: "Copiar"; icone: "copiar"; onPassou: m.qualSub = ""; onAcionado: { m.fechar(); m.modelo.copy() } }
+            Item30 { texto: "Recortar"; icone: "recortar"; onPassou: m.qualSub = ""; onAcionado: { m.fechar(); m.modelo.cut() } }
+            Item30 { readonly property var a: m.noItem && m.alvo.pasta && !colItem.varios && m.modelo ? m.modelo.action("pasteto") : null; visible: !!a; height: visible ? 30 : 0; apagado: !a || !a.enabled; texto: "Colar dentro"; icone: "colar"; onPassou: m.qualSub = ""; onAcionado: { const q = a; m.fechar(); q.trigger() } }
+            Divisoria {}
+            Item30 { id: itemEtiquetas; texto: "Etiquetas"; icone: "etiqueta"; seta: true; aceso: m.qualSub === "etiquetas"; onPassou: m.qualSub = "etiquetas"; onAcionado: m.qualSub = "etiquetas" }
+            Item30 { id: itemEnviar; texto: "Compartilhar"; icone: "compartilhar"; seta: true; aceso: m.qualSub === "enviar"; onPassou: m.qualSub = "enviar"; onAcionado: m.qualSub = "enviar" }
+            Item30 { visible: !!m.sobre.imagem && !colItem.varios; height: visible ? 30 : 0; texto: "Usar como papel de parede"; icone: "imagem"; onPassou: m.qualSub = ""
+                     onAcionado: m.pedir("papel") }
+            Divisoria {}
+            Item30 { texto: "Mover para a Lixeira"; icone: "lixeira"; onPassou: m.qualSub = ""; onAcionado: { m.fechar(); const a = m.modelo.action("trash"); if (a) a.trigger() } }
+        }
+        Column {
             id: col
+            visible: !m.noItem
             x: 6; y: 6
             width: parent.width - 12
             Item30 { texto: "Nova pasta"; icone: "pasta"; onPassou: m.qualSub = ""
@@ -339,14 +383,19 @@ Item {
         }
     }
 
-    // ── submenu "Organizar por" (272 px à direita, na altura do item que abre)
+    // ── submenus (272 px à direita, na altura do item que abre)
     Item {
         id: sub
-        visible: m.visivel && m.qualSub !== ""
-        width: m.qualSub === "novo" ? 236 : 210
+        visible: m.visivel && m.qualSub !== "" && sub.lista.length > 0
+        width: m.qualSub === "novo" || m.qualSub === "apps" ? 236 : 210
+        readonly property var lista: m.qualSub === "novo" ? [{ t: "Texto", c: "texto" }, { t: "Documento (Word)", c: "documento" }, { t: "Planilha (Excel)", c: "planilha" }, { t: "Apresentação (PowerPoint)", c: "apresentacao" }]
+            : m.qualSub === "ordem" ? [{ t: "Nome", v: 0 }, { t: "Data de modificação", v: 2 }, { t: "Tamanho", v: 1 }, { t: "Tipo", v: 6 }]
+            : m.qualSub === "apps" ? (m.sobre.apps || []).map((a) => ({ t: a.nome, p: "abrircom:" + a.id })).concat([{ t: "Outro app…", p: "abrircom:" }])
+            : m.qualSub === "etiquetas" ? (m.sobre.etiquetas || []).map((e) => ({ t: e.nome, p: "etiqueta:" + e.nome, cor: e.cor, tem: e.tem === 2 }))
+            : m.qualSub === "enviar" ? [{ t: "Enviar por e-mail", p: "email", no: m.alvo.pasta }, { t: "Copiar caminho", p: "caminho" }] : []
         height: subCol.implicitHeight + 12
         x: caixa.x + 272 + width > m.width - 8 ? caixa.x - width - 4 : caixa.x + 272
-        y: Math.min(caixa.y + (m.qualSub === "novo" ? itemNovo.y : itemOrdem.y), m.height - height - m.doca)
+        y: Math.min(caixa.y + m.donoDoSub().y, m.height - height - m.doca)
         Vidro { anchors.fill: parent }
         MouseArea { anchors.fill: parent; hoverEnabled: true }
         Column {
@@ -354,16 +403,18 @@ Item {
             x: 6; y: 6
             width: parent.width - 12
             Repeater {
-                model: m.qualSub === "novo" ? [{ t: "Texto", c: "texto" }, { t: "Documento (Word)", c: "documento" }, { t: "Planilha (Excel)", c: "planilha" }, { t: "Apresentação (PowerPoint)", c: "apresentacao" }]
-                     : [{ t: "Nome", v: 0 }, { t: "Data de modificação", v: 2 }, { t: "Tamanho", v: 1 }, { t: "Tipo", v: 6 }]
+                model: sub.lista
                 delegate: Item30 {
                     required property var modelData
                     texto: modelData.t
-                    icone: modelData.c ? "" : m.ordem === modelData.v ? "check" : ""
-                    negrito: !modelData.c && m.ordem === modelData.v
+                    icone: modelData.v !== undefined && m.ordem === modelData.v || modelData.tem ? "check" : ""
+                    negrito: modelData.v !== undefined && m.ordem === modelData.v
+                    apagado: !!modelData.no
+                    Rectangle { visible: !!modelData.cor; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } width: 10; height: 10; radius: 5; color: modelData.cor || "transparent" }
                     onAcionado: {
                         // fechar troca a lista e desfaz este item: guarda antes o que vai usar
-                        var menu = m, tipo = modelData.c || "", ordem = modelData.v
+                        var menu = m, tipo = modelData.c || "", ordem = modelData.v, pede = modelData.p
+                        if (pede) { menu.pedir(pede); return }
                         if (tipo) Qt.callLater(menu.criar, tipo)
                         else Plasmoid.configuration.sortMode = ordem
                         menu.fechar()
