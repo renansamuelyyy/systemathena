@@ -62,7 +62,10 @@ Motor::Motor(Catalogo *c, QObject *pai) : QObject(pai), m_cat(c)
     { QFile f(u"/usr/share/athena/loja/de-fabrica.txt"_s); if (f.open(QIODevice::ReadOnly)) for (const QByteArray &l : f.readAll().split('\n')) if (!l.isEmpty()) m_deFabrica.insert(QString::fromUtf8(l)); }
     { QFile f(u"/proc/mounts"_s); bool guarda = false; if (f.open(QIODevice::ReadOnly)) guarda = f.readAll().contains(" /run/live/persistence"); const bool vivo = QFile::exists(u"/etc/athena/ao-vivo"_s); m_aoVivo = vivo && !guarda; m_onde = m_aoVivo ? u"nesta sessão"_s : vivo ? u"no pendrive"_s : u"no SSD"_s; if (!vivo) { bool ssd = true; for (const QString &d : QDir(u"/sys/block"_s).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) if (!d.startsWith("loop"_L1) && !d.startsWith("zram"_L1) && !d.startsWith("sr"_L1) && !d.startsWith("dm-"_L1)) { QFile r(u"/sys/block/%1/queue/rotational"_s.arg(d)), m(u"/sys/block/%1/removable"_s.arg(d)); if (m.open(QIODevice::ReadOnly) && m.readAll().trimmed() == "1") continue; if (r.open(QIODevice::ReadOnly)) { ssd = r.readAll().trimmed() == "0"; break; } } if (!ssd) m_onde = u"no disco"_s; } }
     QSettings s(conf(), QSettings::IniFormat); m_guardadas = s.value("Atualizacoes"_L1, 0).toInt(); m_procurouEm = s.value("Procurou"_L1).toDateTime();
-    QNetworkInformation::loadDefaultBackend(); if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, [this] {
+    // (o que sabe também se a internet é limitada; se não houver, o padrão)
+    if (!QNetworkInformation::loadBackendByFeatures(QNetworkInformation::Feature::Reachability | QNetworkInformation::Feature::Metered)) QNetworkInformation::loadDefaultBackend();
+    if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::isMeteredChanged, this, [this](bool limite) { if (!limite && m_esperandoRede) { renovarCatalogo(false); procurarAtualizacoes(false); } });
+    if (auto *n = QNetworkInformation::instance()) connect(n, &QNetworkInformation::reachabilityChanged, this, [this] {
         temInternet = ligado(); Q_EMIT discoMudou(); if (!temInternet) return;
         const QString sem = u"Sem internet agora"_s; if (m_erros.removeIf([&](auto i) { return i.value() == sem; })) { ++m_mudancas; Q_EMIT mudou(); }      // voltou: o recado antigo já não é verdade
         if (m_erroProcura == sem) { m_erroProcura.clear(); procurarAtualizacoes(true); }
@@ -80,6 +83,8 @@ static bool temRede()      // alguma placa ligada e com endereço
     return false;
 }
 // no modo avião o NetworkManager está "dormindo" e o Qt responde "não sei": aí quem diz são as placas
+// marcada em Rede como "Internet limitada", ou o celular dividindo a dele: nada desce sem alguém pedir
+bool Motor::limitada() const { auto *n = QNetworkInformation::instance(); return n && n->isMetered(); }
 bool Motor::ligado() const { auto *n = QNetworkInformation::instance(); if (!n || n->reachability() == QNetworkInformation::Reachability::Unknown) return temRede(); return n->reachability() >= QNetworkInformation::Reachability::Site; }
 void Motor::medirDisco() { double c = 0; const double l = livreEm(QFile::exists(CASA_FP) ? CASA_FP : u"/"_s, &c); if (qAbs(l - m_livre) > 4e6 || c != m_cabe) { m_livre = l; m_cabe = c; Q_EMIT discoMudou(); } }
 
@@ -255,7 +260,8 @@ void Motor::rodarPrograma(std::shared_ptr<Trabalho> t)      // .deb e programas 
 // ── atualizações ──
 void Motor::procurarAtualizacoes(bool agora)
 {
-    if (m_procurando || (!agora && m_procurouAgora)) return; if (!ligado()) { m_erroProcura = u"Sem internet agora"_s; Q_EMIT atualizacoesMudaram(); return; } m_procurando = 2; m_erroProcura.clear(); Q_EMIT atualizacoesMudaram();
+    if (!agora && !m_procurando && !m_procurouAgora && limitada()) { if (!m_esperandoRede) { m_esperandoRede = true; Q_EMIT atualizacoesMudaram(); } return; }
+    if (m_procurando || (!agora && m_procurouAgora)) return; m_esperandoRede = false; if (!ligado()) { m_erroProcura = u"Sem internet agora"_s; Q_EMIT atualizacoesMudaram(); return; } m_procurando = 2; m_erroProcura.clear(); Q_EMIT atualizacoesMudaram();
     m_vista.start([this] {
         Contexto cx; QVariantMap porApp; QStringList bases; double baixaBases = 0; QString erro;
         for (int u = 0; u < 2; ++u) {
@@ -283,7 +289,7 @@ void Motor::atualizarTudo() { const QVariantList l = m_atualizacoes; for (const 
 // ── catálogo novo ──
 void Motor::renovarCatalogo(bool agora)
 {
-    if (m_catalogoAndando || !ligado()) return; QSettings s(conf(), QSettings::IniFormat); const QDateTime u = QDateTime::fromString(s.value("Catalogo"_L1).toString(), Qt::ISODate); if (!agora && m_cat->pronto() && u.isValid() && u.secsTo(QDateTime::currentDateTime()) < 20 * 3600) return; m_catalogoAndando = true; Q_EMIT catalogoAndou(); baixarListas();
+    if (m_catalogoAndando || !ligado() || (!agora && m_cat->pronto() && limitada())) return; QSettings s(conf(), QSettings::IniFormat); const QDateTime u = QDateTime::fromString(s.value("Catalogo"_L1).toString(), Qt::ISODate); if (!agora && m_cat->pronto() && u.isValid() && u.secsTo(QDateTime::currentDateTime()) < 20 * 3600) return; m_catalogoAndando = true; Q_EMIT catalogoAndou(); baixarListas();
 }
 void Motor::baixarListas()      // mais baixados e notas (uma vez por semana), depois o catálogo e o índice
 {

@@ -36,6 +36,7 @@ class Motor : public QObject
     Q_PROPERTY(QVariantList atualizacoes READ atualizacoes NOTIFY atualizacoesMudaram)
     Q_PROPERTY(int quantasAtualizacoes READ quantasAtualizacoes NOTIFY atualizacoesMudaram)
     Q_PROPERTY(bool procurando READ procurando NOTIFY atualizacoesMudaram)
+    Q_PROPERTY(bool esperandoRede READ esperandoRede NOTIFY atualizacoesMudaram)      // internet limitada: não procurou sozinha
     Q_PROPERTY(QString erroAoProcurar READ erroAoProcurar NOTIFY atualizacoesMudaram)
     Q_PROPERTY(QDateTime procurouEm READ procurouEm NOTIFY atualizacoesMudaram)
     Q_PROPERTY(bool pedeReiniciar READ pedeReiniciar NOTIFY atualizacoesMudaram)
@@ -48,7 +49,7 @@ class Motor : public QObject
 public:
     explicit Motor(Catalogo *c, QObject *pai = nullptr); ~Motor() override;
     int pulso() const { return m_pulso; } int mudancas() const { return m_mudancas; } QVariantList trabalhos() const; QVariantList instalados() const; QVariantList atualizacoes() const { return m_atualizacoes; } int quantasAtualizacoes() const { return m_atualizacoes.isEmpty() && m_guardadas > 0 && !m_procurouAgora ? m_guardadas : int(m_atualizacoes.size()); }
-    bool procurando() const { return m_procurando > 0; } QString erroAoProcurar() const { return m_erroProcura; } QDateTime procurouEm() const { return m_procurouEm; } bool pedeReiniciar() const { return m_reiniciar; } bool ligado() const; double livre() const { return m_livre; } double cabe() const { return m_cabe; } bool aoVivo() const { return m_aoVivo; } QString onde() const { return m_onde; } bool atualizandoCatalogo() const { return m_catalogoAndando; }
+    bool procurando() const { return m_procurando > 0; } QString erroAoProcurar() const { return m_erroProcura; } QDateTime procurouEm() const { return m_procurouEm; } bool pedeReiniciar() const { return m_reiniciar; } bool ligado() const; bool limitada() const; bool esperandoRede() const { return m_esperandoRede; } double livre() const { return m_livre; } double cabe() const { return m_cabe; } bool aoVivo() const { return m_aoVivo; } QString onde() const { return m_onde; } bool atualizandoCatalogo() const { return m_catalogoAndando; }
     bool trabalhando() const { return !m_fila.isEmpty(); }
 
     Q_INVOKABLE QVariantMap estado(const QString &id) const;        // {instalado, estado, parte, baixado, total, falta, erro}
@@ -72,6 +73,7 @@ private:
     uint m_acordado = 0; bool m_acordar = false, m_pedindo = false;
     std::shared_ptr<Trabalho> achar(const QString &id) const;
     Catalogo *m_cat; QList<std::shared_ptr<Trabalho>> m_fila; QHash<QString, Instalado> m_inst; QHash<QString, QString> m_erros; QHash<QString, QVariantMap> m_olhados; QSet<QString> m_deFabrica;
+    bool m_esperandoRede = false;
     QThreadPool m_um, m_vista; QFileSystemWatcher m_vigia; QTimer m_espera, m_disco; QVariantList m_atualizacoes, m_attFlatpak, m_attSistema; QStringList m_pacotesNovos; QString m_erroProcura, m_onde; QDateTime m_procurouEm; Pacotes *m_pk = nullptr; QThread m_linhaPk; std::shared_ptr<Trabalho> m_doPk;
     int m_pulso = 0, m_mudancas = 0, m_procurando = 0, m_guardadas = 0, m_vez = 0; bool m_procurouAgora = false, m_reiniciar = false, m_aoVivo = false, m_catalogoAndando = false; double m_livre = 0, m_cabe = 0; std::atomic<bool> m_saindo = false;
 };

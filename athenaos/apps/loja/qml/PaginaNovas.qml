@@ -14,7 +14,7 @@ Item {
         id: cab
         x: 28; width: parent.width - 56; height: 84
         Text { y: 2; text: "Atualizações"; font { family: Tema.fonte; pixelSize: 32; weight: 700; letterSpacing: -.9 } color: Tema.tx }
-        Texto { y: 45; tamanho: 14; cor: Motor.erroAoProcurar ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: Motor.procurando ? "Procurando…" : Motor.erroAoProcurar ? Motor.erroAoProcurar : p.quando(Motor.procurouEm) + (p.soma > 0 ? ", " + Formato.memoria(p.soma) + " para baixar" : "") }
+        Texto { y: 45; tamanho: 14; cor: Motor.erroAoProcurar ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: Motor.procurando ? "Procurando…" : Motor.erroAoProcurar ? Motor.erroAoProcurar : Motor.esperandoRede ? "Esperando uma rede sem limite. Para usar esta mesmo, toque em Procurar de novo" : p.quando(Motor.procurouEm) + (p.soma > 0 ? ", " + Formato.memoria(p.soma) + " para baixar" : "") }
         Row { anchors.right: parent.right; y: 8; spacing: 10
             Pilula { texto: "Procurar de novo"; ativo: !Motor.procurando; onClicado: Motor.procurarAtualizacoes(true) }
             Pilula { visible: p.todas.length > 1; forte: true; texto: "Atualizar tudo"; ativo: !p.todasAndando; onClicado: Motor.atualizarTudo() } }
@@ -48,5 +48,5 @@ Item {
         }
         Rolagem { alvo: l }
     }
-    Column { visible: p.todas.length === 0 && !Motor.procurando && !Motor.erroAoProcurar; anchors.centerIn: parent; anchors.verticalCenterOffset: -30; spacing: 10; Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 64; height: 64; radius: 32; color: Tema.escuro ? Qt.rgba(.37, .82, .56, .16) : "#E4F4EA"; Traco { anchors.centerIn: parent; nome: "check"; tamanho: 32; grossura: 2; cor: Tema.escuro ? "#5FD08F" : "#1E8E4E" } } Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Tudo em dia"; tamanho: 20; peso: 700 } }
+    Column { visible: p.todas.length === 0 && !Motor.procurando && !Motor.erroAoProcurar && !Motor.esperandoRede; anchors.centerIn: parent; anchors.verticalCenterOffset: -30; spacing: 10; Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 64; height: 64; radius: 32; color: Tema.escuro ? Qt.rgba(.37, .82, .56, .16) : "#E4F4EA"; Traco { anchors.centerIn: parent; nome: "check"; tamanho: 32; grossura: 2; cor: Tema.escuro ? "#5FD08F" : "#1E8E4E" } } Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Tudo em dia"; tamanho: 20; peso: 700 } }
 }

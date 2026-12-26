@@ -9,7 +9,8 @@ printf '127.0.0.1 localhost\n127.0.1.1 athena\n' > "$R/etc/hosts"
 echo '/dev/vda / ext4 defaults,noatime 0 1' > "$R/etc/fstab"
 
 # idioma e fuso
-echo 'pt_BR.UTF-8 UTF-8' > "$R/etc/locale.gen"
+# (as outras regiões aparecem em Configurações › Idioma e região: data, hora, dinheiro e medidas do jeito de cada uma)
+printf '%s.UTF-8 UTF-8\n' pt_BR pt_PT en_US en_GB es_ES es_MX es_AR fr_FR de_DE it_IT ja_JP > "$R/etc/locale.gen"
 chroot "$R" locale-gen
 echo 'LANG=pt_BR.UTF-8' > "$R/etc/default/locale"
 ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$R/etc/localtime"
@@ -194,6 +195,16 @@ done
 # apps X11 e não há leitor de tela instalado. Não sobe no login (35 MB); as Configurações o ligam na hora em que
 # um recurso de acessibilidade for ativado (o próprio painel do KDE chama o kaccess ao salvar).
 chroot "$R" systemctl --global mask plasma-kaccess.service >/dev/null 2>&1 || true
+# leitor de tela ligado nas Configurações: volta sozinho a cada entrada (antes só falava até desligar)
+install -D -m 644 /dev/stdin "$R/etc/xdg/autostart/athena-leitor-de-tela.desktop" <<'X'
+[Desktop Entry]
+Type=Application
+Name=Leitor de tela
+Exec=orca
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-condition=kaccessrc:ScreenReader:Enabled:false
+X
 # impressão: o serviço só sobe quando alguém imprime ou abre as impressoras (pelo soquete), não no boot
 chroot "$R" systemctl disable cups.service cups-browsed.service >/dev/null 2>&1 || true
 chroot "$R" systemctl enable cups.socket >/dev/null 2>&1 || true
@@ -372,6 +383,9 @@ rm -f "$R/etc/apt/sources.list"
 install -m 644 "$S/debian.sources" "$R/etc/apt/sources.list.d/debian.sources"
 mkdir -p "$R/etc/apt/apt.conf.d"
 install -m 644 "$S/52athena-atualizacoes" "$R/etc/apt/apt.conf.d/52athena-atualizacoes"
+# internet limitada: as correções automáticas esperam outra rede
+install -D -m 755 "$S/athena-rede-livre" "$R/usr/libexec/athena/athena-rede-livre"
+for u in apt-daily apt-daily-upgrade; do printf '[Service]\nExecCondition=/usr/libexec/athena/athena-rede-livre\n' | install -D -m 644 /dev/stdin "$R/etc/systemd/system/$u.service.d/athena-rede.conf"; done
 install -m 644 "$S/20auto-upgrades" "$R/etc/apt/apt.conf.d/20auto-upgrades"
 # limpar ao desligar: temporários, troca e cache de arquivos; memória zerada ao ser devolvida (linha do núcleo)
 chroot "$R" systemctl enable athena-limpar-ao-desligar.service >/dev/null 2>&1 || echo "AVISO: limpar ao desligar não ligou"
