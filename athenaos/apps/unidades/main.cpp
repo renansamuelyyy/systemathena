@@ -26,12 +26,12 @@ int main(int argc, char *argv[])
     Janela janela;
     Discos discos;
     Apagamento apagamento;
+    Espaco espaco;
     QQmlApplicationEngine engine;       // por último: sai antes do que a interface usa
     prepararApp(app, engine, QStringLiteral("Athena.Unidades"), &aparencia, QStringLiteral("athena-unidades"), QStringLiteral("Unidades"));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Discos"), &discos);
     engine.rootContext()->setContextProperty(QStringLiteral("Apagamento"), &apagamento);
-    Espaco espaco;
     engine.rootContext()->setContextProperty(QStringLiteral("Espaco"), &espaco);
     engine.rootContext()->setContextProperty(QStringLiteral("discoInicial"), args.value(disco));
     engine.rootContext()->setContextProperty(QStringLiteral("demoApagar"), args.value(demo));
