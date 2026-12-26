@@ -16,4 +16,5 @@ while t < 300_000_000:
 z.close()
 PY
 [ -d "$A/../sistema/disco" ] && cp -r "$A/../sistema/disco" /tmp/extra/ && cp "$A/../sistema/athena-compactados" /tmp/extra/
+cp "$A/baixar-devagar.py" /tmp/extra/
 mke2fs -q -t ext4 -L EXTRA -m 0 -d /tmp/extra /tmp/extra.img 1900M

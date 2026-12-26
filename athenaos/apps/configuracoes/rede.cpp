@@ -269,7 +269,7 @@ QVariantList Rede::vpns()
         const auto s = c->settings(); if (!ehVpn(s)) continue;
         const auto a = ativaDe(s->uuid()); const bool ligada = a && a->state() == NM::ActiveConnection::Activated, indo = a && a->state() == NM::ActiveConnection::Activating;
         const QString tipo = tipoDaVpn(s), veio = m_falhas.value(s->uuid()); bool pede; const QString usuario = usuarioDaVpn(s, &pede);
-        const QString falha = pede && veio == QLatin1String("Não conseguiu ligar") ? QStringLiteral("Não conseguiu ligar. Confira o usuário e a senha") : veio;       // o OpenVPN nem sempre diz que foi a senha
+        const QString falha = pede && veio == QStringLiteral("Não conseguiu ligar") ? QStringLiteral("Não conseguiu ligar. Confira o usuário e a senha") : veio;       // o OpenVPN nem sempre diz que foi a senha
         r << QVariantMap{{QStringLiteral("id"), s->uuid()}, {QStringLiteral("nome"), s->id()}, {QStringLiteral("tipo"), tipo}, {QStringLiteral("servidor"), servidorDaVpn(s)}, {QStringLiteral("ligada"), ligada || indo}, {QStringLiteral("sozinha"), s->autoconnect()}, {QStringLiteral("login"), pede}, {QStringLiteral("usuario"), usuario},
             {QStringLiteral("texto"), ligada ? tipo + QStringLiteral(", ligada") : indo ? QStringLiteral("Ligando") : falha.isEmpty() ? tipo + QStringLiteral(", desligada") : falha}, {QStringLiteral("falhou"), !ligada && !indo && !falha.isEmpty()}};
     }

@@ -57,11 +57,13 @@ public:
     // ── prévias
     Q_INVOKABLE bool temImagem(const QString &chave) const { QMutexLocker t(&s_trava); return s_imagens.contains(chave); }
     Q_INVOKABLE void fotografar(const QString &tipo, const QString &quem, int lado) { m_fila.enqueue({tipo, quem, QString::number(lado)}); if (!m_ocupada) proxima(); }
+    static bool comControle(const KConfigGroup &g) { return QJsonDocument::fromJson(g.readEntry("escolha", QByteArray())).object().value(QStringLiteral("controle")).toBool(); }
     // ── a escolha guardada: só vale se foi a pessoa que mandou (chave em athenarc) ou se o app está só reabrindo o que ela acabou de escolher
     Q_INVOKABLE QVariantMap lembrada(const QVariantMap &p) const
     {
         const QString id = p.value(QStringLiteral("app")).toString(); const QVariantMap antes = p.value(QStringLiteral("antes")).toMap(); const KConfigGroup g = grupo(id); const QString chave = id.isEmpty() ? QString() : g.readEntry("chave", QString());
-        QVariantMap r{{QStringLiteral("ligada"), !chave.isEmpty()}}; QVariantMap e;
+        // quem lembrou "ver a tela" não lembrou "mexer no computador": o pedido de controle começa com a chave desligada
+        QVariantMap r{{QStringLiteral("ligada"), !chave.isEmpty() && (!p.value(QStringLiteral("controle")).toBool() || comControle(g))}}; QVariantMap e;
         if (!antes.isEmpty()) {
             const QString c = antes.value(QStringLiteral("chave")).toString();
             if (c.isEmpty() ? qAbs(QDateTime::currentSecsSinceEpoch() - antes.value(QStringLiteral("quando")).toLongLong()) < 60 : id.isEmpty() || c == chave) e = antes;
@@ -78,7 +80,7 @@ public:
             r[QStringLiteral("chave")] = c; if (!id.isEmpty()) { g.writeEntry("chave", c); g.writeEntry("escolha", QJsonDocument(QJsonObject::fromVariantMap(r)).toJson(QJsonDocument::Compact)); g.sync(); }
             return r;
         }
-        if (!id.isEmpty() && g.exists()) { g.deleteGroup(); g.sync(); }
+        if (!id.isEmpty() && g.exists() && (!p.value(QStringLiteral("controle")).toBool() || comControle(g))) { g.deleteGroup(); g.sync(); }
         if (p.value(QStringLiteral("guardar")).toInt() == 0) return {};
         r[QStringLiteral("quando")] = QDateTime::currentSecsSinceEpoch(); return r;
     }

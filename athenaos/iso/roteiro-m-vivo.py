@@ -1,19 +1,7 @@
 # Modo ao vivo sem guardar, num PC de 3,5 GB: navegador aberto, baixa 1 GB, tenta descompactar, depois um zip menor. Mede as paradas.
 def raiz(c, l=120): return sh(f"echo | sudo -S -p '' sh -c {q(c)}", l)[1]
 def estado(nome): diz(nome, sh("free -m | tail -2; df -h / | tail -1; df -B1M /run/live/overlay | tail -1; grep -E 'Shmem:|MemAvail' /proc/meminfo | tr '\\n' ' '")[1])
-def baixar(origem, destino, mbs):      # um download: o arquivo cresce aos poucos, na velocidade de uma internet boa; para se o disco disser que encheu
-    open_ = f"""python3 - > /tmp/baixou.txt 2>&1 <<'X'
-import time
-a=open({origem!r},'rb'); b=open({destino!r},'wb'); t=time.time(); n=0
-try:
-    while True:
-        c=a.read(1<<20)
-        if not c: print('inteiro', n>>20, 'MB'); break
-        b.write(c); n+=len(c); time.sleep(max(0, t+n/({mbs}*1e6)-time.time()))
-except OSError as e: print('parou em', n>>20, 'MB:', e.strerror)
-X
-date +%s > /tmp/baixou.fim"""
-    sessao(open_)
+def baixar(o, d, mbs): sessao(f"python3 /mnt/e/baixar-devagar.py {o} {d} {mbs} > /tmp/baixou.txt 2>&1")
 preparar(); espera(15)
 diz("variante", os.environ.get("VARIANTE")); diz(raiz("mkdir -p /mnt/e; mount -o ro /dev/vda /mnt/e; cp /mnt/e/travadas /tmp/; chmod 755 /tmp/travadas"))
 diz(sh("grep -E ' / | /run/live' /proc/mounts | cut -c1-300; systemctl status athena-espaco-vivo --no-pager | head -8; swapon --show")[1]); estado("ao ligar")

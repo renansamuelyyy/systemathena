@@ -789,7 +789,7 @@ void Fortes::configurarEscondido(const QString &id, const QString &senha, const 
         // formatar só prepara (não monta): o cofre principal continua aberto
         const QString r = abrirArea(id, ar.reservaInicio, ar.reservaTamanho, Ke, nome, true);
         limpar(Ke);
-        if (r == QLatin1String("erro: já existe um cofre nesta área")) return {false, S("Já existe um cofre escondido com essa senha.")};
+        if (r == QStringLiteral("erro: já existe um cofre nesta área")) return {false, S("Já existe um cofre escondido com essa senha.")};
         if (!r.isEmpty()) return {false, S("Não deu para preparar o cofre escondido (%1).").arg(r)};
         return {true, id};
     });

@@ -116,7 +116,7 @@ void Biblioteca::marcar(Foto &f)
     const QString c = f.caminho, nome = c.section(QLatin1Char('/'), -1);
     if (c.contains(QLatin1String("/Prints/")) || c.contains(QLatin1String("/Screenshots/")) || nome.startsWith(QLatin1String("Screenshot"), Qt::CaseInsensitive)
         || nome.startsWith(QLatin1String("Captura de"), Qt::CaseInsensitive) || nome.startsWith(QLatin1String("Print "), Qt::CaseInsensitive)) f.marcas |= Foto::Print;
-    else if (c.contains(QLatin1String("/Câmera/")) || c.contains(QLatin1String("/Camera/")) || c.contains(QLatin1String("/DCIM/"))) f.marcas |= Foto::DaCamera;
+    else if (c.contains(QStringLiteral("/Câmera/")) || c.contains(QLatin1String("/Camera/")) || c.contains(QLatin1String("/DCIM/"))) f.marcas |= Foto::DaCamera;
 }
 
 Foto Biblioteca::lerFoto(const QFileInfo &fi)

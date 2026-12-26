@@ -83,7 +83,8 @@ public Q_SLOTS:
 Q_SIGNALS:
     Q_SCRIPTABLE void Closed();
 public:
-    void acabar() { Q_EMIT Closed(); Close(); }
+    // (mandado à mão: o Qt repassa um Q_EMIT depois, noutra linha, e o objeto já teria saído do barramento)
+    void acabar() { QDBusConnection::sessionBus().send(QDBusMessage::createSignal(caminho, QStringLiteral("org.freedesktop.impl.portal.Session"), QStringLiteral("Closed"))); Close(); }
 private:
     void limpar()
     {
