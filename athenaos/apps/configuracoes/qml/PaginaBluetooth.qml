@@ -25,7 +25,7 @@ Column {
     Component.onCompleted: { procurar(); SemFio.verSom() }
     Component.onDestruction: { if (adaptador) { adaptador.discoverable = false; if (adaptador.discovering) adaptador.stopDiscovery() } }
     Timer { interval: 120000; repeat: true; running: pag.ligado && pag.visible; onTriggered: { pag.adaptador.discoverable = false; pag.adaptador.discoverable = true } }
-    Timer { interval: 4000; repeat: true; running: pag.ligado && pag.visible; onTriggered: SemFio.verSom() }
+    Timer { interval: 4000; repeat: true; running: pag.ligado && pag.visible; onTriggered: { SemFio.verSom(); if (!pag.adaptador.discoverable || !pag.adaptador.discovering) pag.procurar() } }       // (a placa que acabou de voltar às vezes recusa o primeiro pedido)
     function procurar() {
         if (!adaptador) return
         const sim = visible && ligado
