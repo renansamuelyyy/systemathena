@@ -1,7 +1,7 @@
 #!/bin/bash
 # SOMENTE TESTE, dentro da máquina virtual: três roteadores Wi-Fi de mentira (o rádio é simulado pelo núcleo, mac80211_hwsim;
 # procurar, senha, endereço e internet são de verdade). A placa de rede do teste vai para o lado dos roteadores: o computador
-# fica só com o Wi-Fi, como um notebook.      roteadores-falsos.sh preparar | internet | sem-internet | mais-redes | desligar-roteador
+# fica só com o Wi-Fi, como um notebook.      roteadores-falsos.sh preparar | internet | sem-internet | mais-redes | desligar-roteador | trocar-senha | escondida
 E="ip netns exec ar"
 rot(){ # interface, número, nome, senha
   { echo "network={"; echo " ssid=\"$3\""; echo " mode=2"; echo " frequency=2412"; if [ -n "$4" ]; then printf ' key_mgmt=WPA-PSK\n proto=RSN\n pairwise=CCMP\n psk="%s"\n' "$4"; else echo " key_mgmt=NONE"; fi; echo "}"; } > /tmp/ar$2.conf
@@ -21,9 +21,13 @@ tirar-cabo) C=$(cat /tmp/ar.cabo); nmcli dev disconnect $C >/dev/null; ip link s
 internet) C=$(cat /tmp/ar.cabo); $E sysctl -qw net.ipv4.ip_forward=1; $E nft add table ip n; $E nft add chain ip n p '{ type nat hook postrouting priority 100; }'; $E nft add rule ip n p oifname "$C" masquerade; echo "internet no roteador";;
 sem-internet) $E sysctl -qw net.ipv4.ip_forward=0; $E nft delete table ip n; echo "roteador sem internet";;
 mais-redes) set -- $(cat /tmp/ar.placas); rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;
-desligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
+destrocar-senha) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar1.pid); sleep 1; $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" "${SENHA_NOVA:-senha-trocada}";;
+escondida) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar3.pid); sleep 1; $E ip addr flush dev $3; rot $3 3 "Rede Escondida" senha-do-vizinho; kill $(cat /run/ar3.pid); sleep 1; sed -i 's/ mode=2/ mode=2\n ignore_broadcast_ssid=1/' /tmp/ar3.conf; $E ip addr flush dev $3; $E ip addr add 10.99.3.1/24 dev $3; $E ip link set $3 up; $E wpa_supplicant -B -i $3 -c /tmp/ar3.conf -P /run/ar3.pid -f /tmp/ar3.log && echo "rede escondida no ar";;
+ligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
 religar) # desligar o Wi-Fi do computador (rfkill) cala todos os rádios do núcleo, inclusive os dos roteadores: aqui eles voltam
   set -- $(cat /tmp/ar.placas); for n in 1 2 3; do [ -f /run/ar$n.pid ] && kill $(cat /run/ar$n.pid); done; sleep 1; for i in $1 $2 $3; do $E ip addr flush dev $i; done
   rot $1 1 "Casa da Luisa" senha-da-casa; rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;
+trocar-senha) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar1.pid); sleep 1; $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" "${SENHA_NOVA:-senha-trocada}";;
+escondida) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar3.pid); sleep 1; $E ip addr flush dev $3; rot $3 3 "Rede Escondida" senha-do-vizinho; kill $(cat /run/ar3.pid); sleep 1; sed -i 's/ mode=2/ mode=2\n ignore_broadcast_ssid=1/' /tmp/ar3.conf; $E ip addr flush dev $3; $E ip addr add 10.99.3.1/24 dev $3; $E ip link set $3 up; $E wpa_supplicant -B -i $3 -c /tmp/ar3.conf -P /run/ar3.pid -f /tmp/ar3.log && echo "rede escondida no ar";;
 ligar-roteador) set -- $(cat /tmp/ar.placas); $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" senha-da-casa;;
 esac

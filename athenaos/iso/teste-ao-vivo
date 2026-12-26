@@ -1,4 +1,4 @@
-origem=hf
-roteiros=m-pendrive-d m-pendrive-e
+origem=montar
+roteiros=f-tela f-rede f-conf
 camada=0
-rodada=75
+rodada=76

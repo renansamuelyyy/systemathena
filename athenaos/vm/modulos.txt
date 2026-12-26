@@ -51,6 +51,8 @@ pci.ids
 libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
 # o "portal" do KDE (apps da Loja e o navegador pedem por ele: salvar, abrir arquivo, abrir link) e o xdg-open
 xdg-desktop-portal-kde xdg-utils
+# "O Telegram quer saber onde você está": quem descobre o lugar (só sobe quando um app pede e a pessoa deixa)
+geoclue-2.0
 # Office (Word, Excel, PowerPoint) com dois cliques; PDF e texto abrem no Leitor e no Editor da Athena
 libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoffice-l10n-pt-br
 # memória: fecha só a aba mais pesada quando a RAM acaba, em vez de congelar

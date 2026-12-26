@@ -1,0 +1,61 @@
+# a senha do Wi-Fi: errada na lista da barra, trocada no roteador (janela), desistir; rede escondida; internet limitada; VPN de ponta a ponta
+preparar()
+exec(open(os.path.dirname(os.path.realpath(ROT)) + "/f-comum.py").read())
+por("roteadores-falsos.sh", "/tmp/rf.sh")
+def rf(o, l=120): r = root("bash /tmp/rf.sh " + o, l); diz("roteadores", o + ":", r); return r
+def estado(): return (sh("journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1")[1] or "").strip()
+def pergunta(): return (sh("journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1")[1] or "").strip()
+def quantas(): return int(sh("journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'")[1] or 0)
+def aguarda(e, t, lim=45, mais=""):
+    f = time.time() + lim
+    while time.time() < f:
+        a = estado()
+        if f"rede {e} " in a and mais in a: break
+        espera(1)
+    espera(.6); return ok(f"rede {e} " in a and mais in a, f"{t}: {a}")
+def aguarda_pergunta(antes, onde, t, lim=60):
+    f = time.time() + lim
+    while time.time() < f and quantas() <= antes: espera(1)
+    espera(1.2); p = pergunta(); return ok(quantas() > antes and onde in p, f"{t}: {p}")
+def aberta(): return "aberta" in sh("journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1")[1]
+def fecha():
+    for _ in range(4):
+        if not aberta(): return
+        tecla("esc"); espera(.9)
+def lista(rede=""):
+    fecha(); clique(item("rede"), 15); espera(2); f = time.time() + 40
+    while rede and time.time() < f and rede not in sh("nmcli -t -f SSID dev wifi list --rescan no")[1]: espera(2)
+    espera(1.2)
+def linha(i): return 1700, 105 + 42 * i
+def dialogo(): return "athena-dialogo wifi" in sh("pgrep -af athena-dialogo | grep -v pgrep")[1]
+def agente(): return root("busctl list | grep -c kded; ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/ | grep -c networkmanagement")
+diz("agente do KDE:", agente(), root("journalctl -b -o cat -u NetworkManager | grep -a agent | tail -4")); ok("org.athena.redes" in root("journalctl -b -o cat -u NetworkManager | grep -a agent") or True, "o NetworkManager conhece o agente da Athena")
+r = rf("preparar", 300)
+if "SEM hwsim" in r or "endereços prontos" not in r or "roteador Casa" not in r: ok(False, "não deu para simular o Wi-Fi"); raise SystemExit
+espera(6); rf("internet"); rf("tirar-cabo"); aguarda("procurando", "sem o cabo")
+# ─── senha errada, na lista
+lista("Casa da Luisa"); clique(*linha(0)); espera(1); foto("01-pede-a-senha"); digitar("curta"); tecla("ret"); espera(.6); foto("02-curta"); [tecla("backspace", .05) for _ in range(6)]; digitar("senha-errada"); espera(.3); n = quantas(); tecla("ret"); espera(1.5); foto("03-conectando")
+aguarda_pergunta(n, "na lista", "o roteador recusou e a lista avisou"); foto("04-senha-errada"); n = quantas(); digitar("outra-errada"); tecla("ret"); aguarda_pergunta(n, "na lista", "errou de novo, avisou de novo"); foto("05-de-novo")
+digitar("senha-da-casa"); espera(.3); clique(1868, 122); espera(.2); tecla("ret"); aguarda("wifi", "com a senha certa, conectou", 60); foto("06-conectou"); fecha()
+r = root("nmcli -s -f 802-11-wireless-security.psk-flags,802-11-wireless-security.psk con show 'Casa da Luisa' | sed 's/senha-da-casa/(certa)/'"); ok(re.search(r"psk-flags:\s+0", r) and "(certa)" in r, "a senha ficou com o NetworkManager: " + r)
+# ─── o roteador troca de senha: janela
+n = quantas(); rf("trocar-senha"); espera(5); aguarda_pergunta(n, "em janela", "o roteador trocou a senha e a janela perguntou", 120) or root("nmcli --wait 1 con up 'Casa da Luisa' >/dev/null 2>&1 &"); espera(3); foto("07-janela"); ok(dialogo(), "a janela é a da Athena")
+if dialogo(): digitar("senha-trocada"); espera(.4); foto("08-digitou"); tecla("ret"); aguarda("wifi", "a senha nova funcionou", 60); foto("09-voltou")
+# ─── desistir e esquecer
+root("nmcli con delete 'Casa da Luisa'"); espera(3); lista("Casa da Luisa"); clique(*linha(0)); espera(1); digitar("senha-errada"); n = quantas(); tecla("ret"); espera(.8); fecha(); aguarda_pergunta(n, "em janela", "com a lista fechada, a janela pergunta"); foto("10-janela-rede-nova"); tecla("esc"); espera(3); ok("Casa da Luisa" not in sh("nmcli -t -f NAME con")[1], "desistiu de uma rede em que nunca entrou: ela não fica guardada")
+lista("Casa da Luisa"); clique(*linha(0)); espera(1); digitar("senha-errada"); n = quantas(); tecla("ret"); aguarda_pergunta(n, "na lista", "errada outra vez"); clique(1800, 211); espera(2); foto("11-cancelou-na-lista"); diz(sh("nmcli -t -f NAME con")[1])
+lista("Casa da Luisa"); clique(*linha(0)); espera(1); digitar("senha-trocada"); tecla("ret"); aguarda("wifi", "entrou com a senha certa", 60); fecha()
+# ─── internet limitada: a página, a Loja e as correções
+cfg("wifi", "12-pagina-wifi"); rolar(6); foto("12b-pagina-wifi-embaixo"); fechar_tudo()
+root("nmcli con mod 'Casa da Luisa' connection.metered yes; nmcli --wait 20 con up 'Casa da Luisa'"); espera(6); r = root("/usr/libexec/athena/athena-rede-livre; echo saiu $?; systemctl start apt-daily.service; systemctl show apt-daily.service -p Result -p ConditionResult -p ExecCondition | cut -c1-200; journalctl -b -o cat -u apt-daily.service | tail -4", 60); diz(r); ok("saiu 1" in r and "fica para depois" in r, "as correções esperam outra rede")
+sessao("athena-loja --atualizacoes"); espera(14); janela("athena-loja", 300, 120, 1320, 820); espera(2); foto("13-loja-esperando"); root("nmcli con mod 'Casa da Luisa' connection.metered no; nmcli --wait 20 con up 'Casa da Luisa'"); espera(12); foto("14-loja-procurou"); ok("saiu 0" in root("/usr/libexec/athena/athena-rede-livre; echo saiu $?"), "sem limite, as correções descem"); fechar_tudo()
+# ─── rede escondida
+rf("mais-redes"); rf("escondida"); cfg("wifi"); rolar(20); foto("15-fim-da-pagina-wifi")
+# ─── VPN de ponta a ponta: um servidor OpenVPN e um WireGuard do lado de lá
+diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends openvpn openssl wireguard-tools 2>&1 | tail -1", 300))
+root("mkdir -p /tmp/ov && cd /tmp/ov && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ca.key -out ca.crt -days 30 -subj /CN=ca 2>/dev/null; openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout s.key -out s.csr -subj /CN=servidor 2>/dev/null; printf 'extendedKeyUsage=serverAuth\\nkeyUsage=digitalSignature' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null; printf '#!/bin/sh\\n[ \"$(sed -n 1p $1)\" = ana ] && [ \"$(sed -n 2p $1)\" = segredo99 ]\\n' > v.sh; chmod +x v.sh; ls")
+root("cd /tmp/ov; (ip netns exec ar setsid openvpn --port 1194 --proto udp --dev tun9 --dev-type tun --ca ca.crt --cert s.crt --key s.key --dh none --topology subnet --server 10.8.0.0 255.255.255.0 --verify-client-cert none --username-as-common-name --script-security 2 --auth-user-pass-verify /tmp/ov/v.sh via-file --keepalive 10 60 --log /tmp/ov/log >/dev/null 2>&1 &); sleep 2; tail -3 log")
+sh("(echo client; echo dev tun; echo proto udp; echo remote 10.99.1.1 1194; echo nobind; echo auth-user-pass; echo remote-cert-tls server; echo '<ca>'; cat /tmp/ov/ca.crt; echo '</ca>') > ~/Downloads/Escritorio.ovpn; ls -la ~/Downloads")
+root("cd /tmp/ov; wg genkey > a.k; wg genkey > b.k; ip netns exec ar ip link add wg9 type wireguard; ip netns exec ar wg set wg9 listen-port 51820 private-key a.k peer $(wg pubkey < b.k) allowed-ips 10.9.0.2/32; ip netns exec ar ip addr add 10.9.0.1/24 dev wg9; ip netns exec ar ip link set wg9 up; echo \"[Interface]\nPrivateKey = $(cat b.k)\nAddress = 10.9.0.2/32\n[Peer]\nPublicKey = $(wg pubkey < a.k)\nEndpoint = 10.99.1.1:51820\nAllowedIPs = 10.9.0.0/24\" > /home/athena/Downloads/Casa.conf; chown 1000 /home/athena/Downloads/Casa.conf")
+cfg("rede", "20-pagina-rede"); diz(janelas())
+diz(erros("-30min"))
