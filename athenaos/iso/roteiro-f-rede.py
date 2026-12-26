@@ -55,7 +55,7 @@ def rede(): return root("nmcli -t -f NAME,TYPE,STATE con show --active")
 # ─── rede escondida
 rf("mais-redes"); rf("escondida"); cfg("wifi"); espera(14); rolar(20); foto("15-fim-da-pagina-wifi")
 k = len({l for l in root("nmcli -t -f SSID dev wifi list").splitlines() if l.strip() and l.strip() != "Casa da Luisa"}); diz("redes por perto:", k)
-clique(1090, 570 if k == 0 else 525 + 56 * k); espera(1.2); digitar("Rede Escondida"); tecla("tab"); tecla("tab"); digitar("senha-do-vizinho"); espera(.5); foto("16-outra-rede")
+clique(1090, 570 if k == 0 else 525 + 56 * k); espera(1.2); digitar("Rede Escondida"); tecla("tab"); tecla("tab"); digitar("senha-do-vizinho"); espera(.5); foto("16-outra-rede"); root("nmcli general logging level INFO domains ALL")
 tecla("ret"); t0 = time.time(); r = ""
 while time.time() - t0 < 60 and "Rede Escondida:802-11-wireless:activated" not in r: espera(3); r = rede()
 diz("levou", round(time.time() - t0), "s")

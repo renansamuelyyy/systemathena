@@ -1,4 +1,4 @@
-origem=montar
-roteiros=f-rede f-conf f-fotos f-tela guardar ssd e-janelas m-vivo e-doca e-novos
-camada=0
-rodada=87
+origem=guardada
+roteiros=f-rede
+camada=1
+rodada=88

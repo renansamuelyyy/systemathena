@@ -13,6 +13,7 @@
 #include <NetworkManagerQt/VpnSetting>
 #include <NetworkManagerQt/WiredDevice>
 #include <NetworkManagerQt/WireguardSetting>
+#include <NetworkManagerQt/WirelessDevice>
 #include <NetworkManagerQt/WirelessSetting>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -21,10 +22,12 @@
 #include <QHostAddress>
 #include <QFile>
 #include <QFileInfo>
+#include <QPointer>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <bit>
 #include <memory>
 
@@ -245,20 +248,35 @@ QString Rede::uuidDoWifi(const QString &rede) const
 }
 
 void Rede::entrarWifi(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep) { EntrarWifi::entrar(this, placa, antena, nome, senha, wep); }
+// Rede escondida: ela não diz o nome, então a placa chama por ele; quando a rede responde, entra como em qualquer outra.
+// (só pedir para "ligar" deixava o NetworkManager esperando para sempre quando a placa já estava procurando redes)
 void Rede::entrarEscondida(const QString &rede, const QString &senha)
 {
-    nmcli({QStringLiteral("connection"), QStringLiteral("add"), QStringLiteral("type"), QStringLiteral("wifi"), QStringLiteral("con-name"), rede, QStringLiteral("ssid"), rede, QStringLiteral("wifi.hidden"), QStringLiteral("yes"), QStringLiteral("autoconnect"), QStringLiteral("no")}, [this, senha](bool ok, const QString &s) {
-        static const QRegularExpression re(QStringLiteral("\\(([0-9a-f]{8}-[0-9a-f-]{27})\\)")); const QString u = re.match(s).captured(1);
-        if (!ok || u.isEmpty()) { qWarning("rede: %s", qPrintable(s)); Q_EMIT entrou(QStringLiteral("Esse nome de rede não serve")); return; }
-        // a senha vai pela entrada do nmcli, nunca na linha de comando
-        QByteArray cmd = "set connection.autoconnect yes\n"; if (!senha.isEmpty()) cmd += "set wifi-sec.key-mgmt wpa-psk\nset wifi-sec.psk " + senha.toUtf8() + "\n"; cmd += "save persistent\nquit\n";
-        nmcli({QStringLiteral("connection"), QStringLiteral("edit"), QStringLiteral("uuid"), u}, [this, u](bool, const QString &) {
-            nmcli({QStringLiteral("--wait"), QStringLiteral("30"), QStringLiteral("connection"), QStringLiteral("up"), QStringLiteral("uuid"), u}, [this, u](bool ok, const QString &s) {
-                if (!ok) { qWarning("rede: %s", qPrintable(s)); nmcli({QStringLiteral("connection"), QStringLiteral("delete"), QStringLiteral("uuid"), u}, [](bool, const QString &) {}); }
-                Q_EMIT entrou(ok ? QString() : QStringLiteral("Não achei essa rede, ou a senha está errada. Maiúsculas e minúsculas contam no nome e na senha"));
-            });
-        }, cmd);
-    });
+    NM::WirelessDevice::Ptr placa; for (const auto &d : NM::networkInterfaces()) if (d->type() == NM::Device::Wifi && d->managed()) { placa = d.objectCast<NM::WirelessDevice>(); if (placa) break; }
+    if (!placa) { QMetaObject::invokeMethod(this, [this] { Q_EMIT entrou(QStringLiteral("Este computador está sem Wi-Fi agora")); }, Qt::QueuedConnection); return; }
+    auto *t = new QTimer(this); t->setInterval(1000);
+    struct Passo { int seg = 0, pedindo = 0; bool achou = false; }; auto p = std::make_shared<Passo>(); const QByteArray nome = rede.toUtf8();
+    const auto fim = [this, t = QPointer<QTimer>(t)](const QString &e) { if (!t || !t->isActive()) return; t->stop(); t->deleteLater(); Q_EMIT entrou(e); m_juntar.start(); };      // responde uma vez só
+    const auto passo = [=, this] {
+        ++p->seg;
+        if (!p->achou) {
+            if (p->seg % 4 == 1) placa->requestScan(QVariantMap{{QStringLiteral("ssids"), QVariant::fromValue(QByteArrayList{nome})}});
+            NM::AccessPoint::Ptr boa; for (const QString &c : placa->accessPoints()) if (const auto a = placa->findAccessPoint(c); a && a->rawSsid() == nome && (!boa || a->signalStrength() > boa->signalStrength())) boa = a;
+            if (!boa) { if (p->seg >= 30) fim(QStringLiteral("Não achei essa rede por perto. Confira o nome: maiúsculas e minúsculas contam")); return; }
+            const bool aberta = !boa->wpaFlags() && !boa->rsnFlags(), wep = aberta && boa->capabilities().testFlag(NM::AccessPoint::Privacy);
+            if ((!aberta || wep) && senha.isEmpty()) return fim(QStringLiteral("Essa rede tem senha"));
+            p->achou = true; p->seg = 0;
+            if (const auto velha = NM::findConnectionByUuid(uuidDoWifi(rede))) velha->remove();      // já existia com esse nome: vale o que foi digitado agora
+            EntrarWifi::entrar(this, placa->uni(), boa->uni(), rede, aberta && !wep ? QString() : senha, wep, [fim](const QString &e) { if (!e.isEmpty()) fim(QStringLiteral("Essa rede não aceita entrar só com a senha")); }, true);
+            return;
+        }
+        const auto a = placa->activeConnection(); const bool dela = a && a->connection() && a->connection()->settings()->connectionType() == CS::Wireless && a->connection()->settings()->setting(NM::Setting::Wireless).staticCast<NM::WirelessSetting>()->ssid() == nome;
+        if (dela && a->state() == NM::ActiveConnection::Activated) return fim(QString());
+        p->pedindo = placa->state() == NM::Device::NeedAuth ? p->pedindo + 1 : 0;
+        if (p->pedindo >= 2) return fim(QString());           // a senha não serviu: a janela da senha já está perguntando
+        if (p->seg >= 45) fim(QStringLiteral("Achei a rede, mas ela não deixou entrar. Tente de novo mais perto do roteador"));
+    };
+    connect(t, &QTimer::timeout, this, passo); t->start(); QTimer::singleShot(0, t, passo);
 }
 
 // ── VPN
