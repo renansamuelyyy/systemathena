@@ -1,6 +1,7 @@
 #include "permissoes.h"
 #include "../comum/ao_ligar.h"
 #include <KConfig>
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QProcess>
@@ -102,5 +103,33 @@ void Permissoes::voltar(const QString &id)
     override(id, {QStringLiteral("--reset")}); QFile::remove(minhas() + QStringLiteral("/overrides/") + id);
     { KConfig c(QStringLiteral("plasmanotifyrc"), KConfig::NoGlobals); KConfigGroup g = c.group(QStringLiteral("Applications")).group(id); g.deleteEntry("ShowPopups", KConfig::Notify); c.sync(); }
     portal(QStringLiteral("devices"), QStringLiteral("camera"), id, {}); portal(QStringLiteral("background"), QStringLiteral("background"), id, {});
+    Q_EMIT mudou();
+}
+namespace {
+struct Pergunta { const char *o, *tabela, *item, *texto; };
+constexpr Pergunta PERGUNTAS[] = {{"camera", "devices", "camera", "Usar a câmera"}, {"microfone", "devices", "microphone", "Usar o microfone"}, {"local", "location", "location", "Saber onde você está"}, {"foto", "screenshot", "screenshot", "Fotografar a tela"}, {"papel", "wallpaper", "wallpaper", "Trocar o papel de parede"}};
+}
+QVariantList Permissoes::respostas() const
+{
+    QVariantList l;
+    const auto por = [&](const QString &app, const QString &o, const QString &texto, bool sim) {
+        const KService::Ptr s = KService::serviceByDesktopName(app); if (app.isEmpty()) return;
+        l << QVariantMap{{QStringLiteral("app"), app}, {QStringLiteral("nome"), s ? s->name() : app.section(QLatin1Char('.'), -1)}, {QStringLiteral("icone"), s ? s->icon() : QStringLiteral("application-x-executable")}, {QStringLiteral("o"), o}, {QStringLiteral("texto"), texto}, {QStringLiteral("sim"), sim}};
+    };
+    const KConfig c(QStringLiteral("athenarc"), KConfig::NoGlobals); const KConfigGroup telas = c.group(QStringLiteral("Partilha"));
+    for (const QString &a : telas.groupList()) if (const KConfigGroup g = telas.group(a); g.hasKey("chave")) por(a, QStringLiteral("tela"), g.readEntry("escolha", QString()).contains(QLatin1String("\"controle\":true")) ? QStringLiteral("Ver a tela e mexer no computador sem perguntar") : QStringLiteral("Ver a tela sem perguntar"), true);
+    for (const Pergunta &p : PERGUNTAS) {
+        auto m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.impl.portal.PermissionStore"), QStringLiteral("/org/freedesktop/impl/portal/PermissionStore"), QStringLiteral("org.freedesktop.impl.portal.PermissionStore"), QStringLiteral("Lookup")); m << QLatin1String(p.tabela) << QLatin1String(p.item);
+        const QDBusMessage r = QDBusConnection::sessionBus().call(m, QDBus::Block, 2000); if (r.type() != QDBusMessage::ReplyMessage || r.arguments().isEmpty()) continue;       // ninguém perguntou ainda
+        const auto quem = qdbus_cast<QMap<QString, QStringList>>(r.arguments().at(0).value<QDBusArgument>());
+        for (auto i = quem.cbegin(); i != quem.cend(); ++i) if (!i.value().isEmpty()) { const QString v = i.value().first(); if (v != QLatin1String("ask")) por(i.key(), QLatin1String(p.o), QString::fromUtf8(p.texto), v != QLatin1String("no") && v != QLatin1String("NONE")); }
+    }
+    std::stable_sort(l.begin(), l.end(), [](const QVariant &a, const QVariant &b) { return QString::localeAwareCompare(a.toMap().value(QStringLiteral("nome")).toString(), b.toMap().value(QStringLiteral("nome")).toString()) < 0; });
+    return l;
+}
+void Permissoes::perguntarDeNovo(const QString &app, const QString &o)
+{
+    if (o == QLatin1String("tela")) { KConfig c(QStringLiteral("athenarc"), KConfig::NoGlobals); KConfigGroup g = c.group(QStringLiteral("Partilha")); g.deleteGroup(app); c.sync(); }
+    for (const Pergunta &p : PERGUNTAS) if (o == QLatin1String(p.o)) portal(QLatin1String(p.tabela), QLatin1String(p.item), app, {});
     Q_EMIT mudou();
 }

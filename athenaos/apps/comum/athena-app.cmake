@@ -31,6 +31,7 @@ function(athena_app alvo uri)
     set_source_files_properties(${ATHENA_COMUM}/qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE QT_RESOURCE_ALIAS Tema.qml)
     set_source_files_properties(${ATHENA_COMUM}/qml/Formato.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE QT_RESOURCE_ALIAS Formato.qml)
     file(GLOB icones CONFIGURE_DEPENDS ${ATHENA_COMUM}/icones/*.svg ${CMAKE_CURRENT_SOURCE_DIR}/icones/*.svg ${CMAKE_CURRENT_SOURCE_DIR}/icones/*.jpg)
+    list(APPEND icones ${ATHENA_ICONES})        # os que o app pega emprestado de outro
     foreach(f ${icones})
         get_filename_component(n ${f} NAME)
         set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS icones/${n})

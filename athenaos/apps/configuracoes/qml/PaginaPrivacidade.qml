@@ -206,6 +206,26 @@ Column {
         }
     }
 
+    // câmera, localização, ver a tela…: o que cada app perguntou e o que você respondeu
+    Titulo { visible: respondidas.l.length > 0; height: visible ? implicitHeight : 0; text: "O que os apps já perguntaram" }
+    Cartao {
+        id: respondidas
+        property var l: Permissoes.respostas()
+        visible: l.length > 0
+        Connections { target: Permissoes; function onMudou() { respondidas.l = Permissoes.respostas() } }
+        Repeater {
+            model: respondidas.l.length
+            delegate: Linha {
+                required property int index
+                readonly property var m: respondidas.l[index] || ({})
+                titulo: m.nome || ""; sub: (m.texto || "") + (m.sim ? "" : ": você não deixou")
+                iconeApp: m.icone || ""; tamIcone: 28
+                ultima: index === respondidas.l.length - 1
+                Acao { texto: "Perguntar de novo"; secundario: true; onClicado: Permissoes.perguntarDeNovo(m.app, m.o) }
+            }
+        }
+    }
+
     Titulo { text: "Atualizações" }
     Cartao {
         Linha {

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Compartilhar a tela
+Comment=Segura a tela, a janela ou o pedaço que você escolheu compartilhar
+Exec=/usr/libexec/athena/athena-partilha
+Icon=athena-configuracoes
+NoDisplay=true
+X-KDE-Wayland-Interfaces=zkde_screencast_unstable_v1,org_kde_kwin_fake_input

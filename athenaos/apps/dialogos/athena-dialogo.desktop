@@ -6,3 +6,4 @@ Exec=/usr/libexec/athena/athena-dialogo
 Icon=athena-configuracoes
 NoDisplay=true
 X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2

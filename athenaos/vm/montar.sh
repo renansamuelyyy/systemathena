@@ -76,7 +76,7 @@ cmake -S "$AQUI/sistema/cofre" -B "$SAIDA/cofre-build" -DCMAKE_INSTALL_PREFIX=/u
 cmake --build "$SAIDA/cofre-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/cofre-build"
 # colar no app da frente (Meta+V e Meta+.): C puro + o protocolo fake_input do KWin (só ele, autorizado pelo .desktop)
-DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libwayland-dev plasma-wayland-protocols >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libwayland-dev libxkbcommon-dev plasma-wayland-protocols >/dev/null
 sh "$AQUI/sistema/colar/montar.sh" "$SAIDA/colar-build"
 install -D -m 755 "$SAIDA/colar-build/athena-colar" "$TEMA_RAIZ/usr/libexec/athena/athena-colar"
 install -D -m 644 "$AQUI/sistema/colar/athena-colar.desktop" "$TEMA_RAIZ/usr/share/applications/athena-colar.desktop"

@@ -174,6 +174,16 @@ PlasmoidItem {
             }
         }
         Loader {
+            id: carregaPartilha
+            active: false
+            source: "PartilhaPainel.qml"
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.esc = Qt.binding(() => raiz.esc)
+                item.abrir()
+            }
+        }
+        Loader {
             id: carregaUso
             active: false
             source: "UsoPainel.qml"
@@ -350,7 +360,7 @@ PlasmoidItem {
                 // posição de cada item no registro (o teste clica neles)
                 function anotar() {
                     const c = (it) => it.visible ? Math.round(it.mapToItem(null, it.width / 2, 0).x) : -1
-                    console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado) + " gravar=" + c(pontoGravar)
+                    console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado) + " gravar=" + c(pontoGravar) + " partilha=" + c(pilulaPartilha)
                                 + " rede=" + c(itemRede) + " busca=" + c(itemBusca) + " central=" + c(itemCentral) + " bateria=" + c(itemBateria)
                                 + " topoEscuro=" + Plasmoid.topoEscuro)
                 }
@@ -400,6 +410,38 @@ PlasmoidItem {
                             const p = carregaGravar.item
                             if (!p) return
                             if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir(pontoGravar.mapToItem(null, pontoGravar.width / 2, 0).x)
+                        }
+                    }
+                }
+                // alguém está vendo a tela ou mexendo no computador: pílula vermelha com o que está à vista; clique abre o "Parar"
+                Rectangle {
+                    id: pilulaPartilha
+                    readonly property var l: Plasmoid.partilha ? Plasmoid.partilha.lista : []
+                    visible: l.length > 0
+                    width: 32 + rotPartilha.width + 11; height: 24; radius: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: maPartilha.pressed ? "#B92318" : "#D92D20"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Compartilhando: " + rotPartilha.text
+                    Rectangle { x: 11; y: 6; width: 15; height: 10; radius: 2.5; color: "transparent"; border { width: 1.5; color: "white" } }
+                    Rectangle { x: 15; y: 17.5; width: 7; height: 1.5; radius: 0.75; color: "white" }
+                    Text {
+                        id: rotPartilha
+                        x: 32; anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(Math.ceil(implicitWidth), 150); elide: Text.ElideRight; textFormat: Text.PlainText
+                        text: pilulaPartilha.l.length ? (pilulaPartilha.l[0].curto || "Tela") + (pilulaPartilha.l.length > 1 ? " +" + (pilulaPartilha.l.length - 1) : "") : ""
+                        color: "white"
+                        font { family: "Inter"; pointSize: 12.5 * raiz.kPt; weight: 600 }
+                        renderType: Text.QtRendering
+                    }
+                    MouseArea {
+                        id: maPartilha
+                        anchors.fill: parent; anchors.margins: -4
+                        onClicked: {
+                            if (!carregaPartilha.active) { carregaPartilha.active = true; return }
+                            const p = carregaPartilha.item
+                            if (!p) return
+                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir()
                         }
                     }
                 }

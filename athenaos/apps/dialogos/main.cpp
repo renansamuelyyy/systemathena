@@ -1,7 +1,8 @@
-// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar>
+// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar|compartilhar|permitir>
 // O pedido chega em JSON pela entrada e a resposta sai em JSON pela saída.
 #include "aplicativos.h"
 #include "base.h"
+#include "capturas.h"
 #include "escolher.h"
 #include "janela.h"
 #include "midia.h"
@@ -77,6 +78,7 @@ public:
         if (!m_teclado && e->type() == QEvent::KeyPress) { const int k = static_cast<QKeyEvent *>(e)->key(); if (k == Qt::Key_Tab || k == Qt::Key_Backtab || k == Qt::Key_Left || k == Qt::Key_Right) { m_teclado = true; Q_EMIT tecladoMudou(); } }
         return QObject::eventFilter(o, e);
     }
+    Q_INVOKABLE void usouTeclado() { if (!m_teclado) { m_teclado = true; Q_EMIT tecladoMudou(); } }
     Q_INVOKABLE void responder(const QVariantMap &r)
     {
         if (m_feito) return;
@@ -150,11 +152,12 @@ int main(int argc, char *argv[])
     } else if (d.m_modo != QLatin1String("desligar") && !isatty(0)) {
         QFile f; if (f.open(stdin, QIODevice::ReadOnly)) d.m_pedido = QJsonDocument::fromJson(f.readAll()).object().toVariantMap();
     }
-    Aparencia aparencia; Janela janela; Escolher escolher; Aplicativos aplicativos; Saida saida;
+    Aparencia aparencia; Janela janela; Escolher escolher; Aplicativos aplicativos; Saida saida; Partilha partilha;
     std::unique_ptr<Senha> senha;
     QQmlApplicationEngine engine;           // por último: some antes dos objetos que as telas usam
     prepararApp(app, engine, QStringLiteral("Athena.Dialogos"), &aparencia, QStringLiteral("athena-dialogo"), QStringLiteral("Athena"));
     engine.addImageProvider(QStringLiteral("miniatura"), new Miniaturas);
+    engine.addImageProvider(QStringLiteral("captura"), new ImagemCaptura);
     if (d.m_modo == QLatin1String("senha")) senha = std::make_unique<Senha>(d.m_pedido);
     auto *c = engine.rootContext();
     c->setContextProperty(QStringLiteral("Janela"), &janela);
@@ -163,9 +166,10 @@ int main(int argc, char *argv[])
     c->setContextProperty(QStringLiteral("Aplicativos"), &aplicativos);
     c->setContextProperty(QStringLiteral("Senha"), senha.get());
     c->setContextProperty(QStringLiteral("Saida"), &saida);
+    c->setContextProperty(QStringLiteral("Partilha"), &partilha);
     qmlRegisterType<Pasta>("Athena.Dialogos.Modelo", 1, 0, "Pasta");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(3); }, Qt::QueuedConnection);
-    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}};
+    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}, {"compartilhar", "Compartilhar"}, {"permitir", "Permitir"}};
     const QString tela = telas.value(d.m_modo);
     if (tela.isEmpty()) { fprintf(stderr, "athena-dialogo: modo desconhecido\n"); return 2; }
     if (d.m_modo == QLatin1String("desligar")) {

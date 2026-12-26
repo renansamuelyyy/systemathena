@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(athena-dialogos VERSION 1.0 LANGUAGES CXX)
+project(athena-dialogos VERSION 1.0 LANGUAGES C CXX)
 # Janelas do sistema da Athena (desenhos 2, 4, 5 e 6): abrir e salvar arquivos, abrir com, senha, app que parou de
 # responder, arquivo que já existe e a tela de desligar. Um programa só, que nasce quando alguém pede e some depois.
 set(CMAKE_CXX_STANDARD 20)
@@ -17,8 +17,13 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(POLKIT REQUIRED IMPORTED_TARGET polkit-agent-1)
 qt_standard_project_setup(REQUIRES 6.6)
 include(../comum/athena-app.cmake)
+# símbolos das permissões: os mesmos das Configurações
+set(ATHENA_ICONES)
+foreach(i seg-camera seg-globo seg-escudo lat-mouse)
+    list(APPEND ATHENA_ICONES ${CMAKE_CURRENT_SOURCE_DIR}/../configuracoes/icones/${i}.svg)
+endforeach()
 set(ARQ ${CMAKE_CURRENT_SOURCE_DIR}/../arquivos)
-athena_app(athena-dialogo Athena.Dialogos main.cpp nomes.h escolher.h aplicativos.h senha.cpp senha.h saida.h
+athena_app(athena-dialogo Athena.Dialogos main.cpp nomes.h capturas.h escolher.h aplicativos.h senha.cpp senha.h saida.h
     ${ARQ}/pasta.cpp ${ARQ}/pasta.h ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h ${ARQ}/midia.cpp ${ARQ}/midia.h)
 target_include_directories(athena-dialogo PRIVATE ${ARQ})
 target_link_libraries(athena-dialogo PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Concurrent
@@ -26,11 +31,27 @@ target_link_libraries(athena-dialogo PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Qu
 include(GNUInstallDirs)
 target_compile_definitions(athena-dialogo PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
 # o portal (org.freedesktop.impl.portal.desktop.athena): só Qt Core e D-Bus, atende e sai sozinho
-qt_add_executable(athena-portal portal.cpp ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h)
+qt_add_executable(athena-portal portal.cpp pedido.h partilhar.h ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h)
 target_include_directories(athena-portal PRIVATE ${ARQ})
 target_link_libraries(athena-portal PRIVATE Qt6::Core Qt6::DBus)
 include(GNUInstallDirs)
-install(TARGETS athena-dialogo athena-portal RUNTIME DESTINATION libexec/athena)
+# segura a tela compartilhada e repassa o mouse e o teclado do controle à distância (C puro, um por chamada)
+pkg_check_modules(WL REQUIRED IMPORTED_TARGET wayland-client xkbcommon)
+pkg_get_variable(PROTOCOLOS plasma-wayland-protocols pkgdatadir)
+find_program(SCANNER wayland-scanner REQUIRED)
+foreach(p zkde-screencast-unstable-v1 fake-input)
+    find_file(XML_${p} ${p}.xml PATHS ${PROTOCOLOS} /usr/share/plasma-wayland-protocols PATH_SUFFIXES . protocols REQUIRED)
+    add_custom_command(OUTPUT ${p}-client-protocol.h ${p}-protocol.c
+        COMMAND ${SCANNER} client-header ${XML_${p}} ${p}-client-protocol.h
+        COMMAND ${SCANNER} private-code ${XML_${p}} ${p}-protocol.c DEPENDS ${XML_${p}})
+    list(APPEND FONTES_WL ${CMAKE_CURRENT_BINARY_DIR}/${p}-client-protocol.h ${CMAKE_CURRENT_BINARY_DIR}/${p}-protocol.c)
+endforeach()
+add_executable(athena-partilha partilha.c ${FONTES_WL})
+set_target_properties(athena-partilha PROPERTIES AUTOMOC OFF)
+target_include_directories(athena-partilha PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_link_libraries(athena-partilha PRIVATE PkgConfig::WL)
+install(FILES athena-partilha.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(TARGETS athena-dialogo athena-portal athena-partilha RUNTIME DESTINATION libexec/athena)
 install(FILES athena-dialogo.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES athena.portal DESTINATION ${CMAKE_INSTALL_DATADIR}/xdg-desktop-portal/portals)
 install(FILES org.freedesktop.impl.portal.desktop.athena.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)

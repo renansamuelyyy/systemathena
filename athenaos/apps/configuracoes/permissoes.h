@@ -17,6 +17,9 @@ public:
     Q_INVOKABLE void adicionarPasta(const QString &id, const QUrl &onde);
     Q_INVOKABLE void tirarPasta(const QString &id, const QString &chave);
     Q_INVOKABLE void voltar(const QString &id);
+    // o que os apps já perguntaram pelas janelinhas (câmera, localização, ver a tela…) e a resposta guardada: [{app, nome, icone, o, texto, sim}]
+    Q_INVOKABLE QVariantList respostas() const;
+    Q_INVOKABLE void perguntarDeNovo(const QString &app, const QString &o);
 Q_SIGNALS:
     void mudou();
 private:

@@ -39,6 +39,7 @@
 #include "busca.h"
 #include "economia.h"
 #include "gravacao.h"
+#include "partilha.h"
 #include "informacoes.h"
 #include "rede.h"
 #include "removiveis.h"
@@ -129,6 +130,7 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(QObject *rede READ rede CONSTANT)
     // gravar a tela (Meta+Shift+R): o ponto vermelho com o tempo e o menu dele
     Q_PROPERTY(QObject *gravacao READ gravacao CONSTANT)
+    Q_PROPERTY(QObject *partilha READ partilha CONSTANT)
     // o papel de parede é escuro atrás da barra: no tema claro, texto e ícones ficam brancos (como no macOS)
     Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
     // cor de destaque escolhida em Configurações › Aparência
@@ -149,6 +151,7 @@ public:
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);
         m_grav = new GravacaoTela(this);
+        m_partilha = new PartilhaTela(this);
         m_rede = new Rede(this);
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);
@@ -205,6 +208,7 @@ public:
     QObject *removiveis() const { return m_remov; }
     QObject *teclado() const { return m_tecl; }
     QObject *gravacao() const { return m_grav; }
+    QObject *partilha() const { return m_partilha; }
     QObject *rede() const { return m_rede; }
     bool topoEscuro() const { return m_topoEscuro; }
     QColor acento() const { return m_acento; }
@@ -634,6 +638,7 @@ private:
     Removiveis *m_remov = nullptr;
     Teclado *m_tecl = nullptr;
     GravacaoTela *m_grav = nullptr;
+    PartilhaTela *m_partilha = nullptr;
     Rede *m_rede = nullptr;
     QPointer<Plasma::Corona> m_corona;
     bool m_topoEscuro = false;
