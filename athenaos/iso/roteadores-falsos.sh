@@ -25,7 +25,7 @@ destrocar-senha) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar1.pid); sleep 1
 escondida) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar3.pid); sleep 1; $E ip addr flush dev $3; rot $3 3 "Rede Escondida" senha-do-vizinho; kill $(cat /run/ar3.pid); sleep 1; sed -i 's/ mode=2/ mode=2\n ignore_broadcast_ssid=1/' /tmp/ar3.conf; $E ip addr flush dev $3; $E ip addr add 10.99.3.1/24 dev $3; $E ip link set $3 up; $E wpa_supplicant -B -i $3 -c /tmp/ar3.conf -P /run/ar3.pid -f /tmp/ar3.log && echo "rede escondida no ar";;
 ligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
 trabalho) # a rede da escola: cada um com o seu usuário (802.1X, o mesmo jeito da eduroam). ana@escola.br / segredo99
-  command -v hostapd >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends hostapd openssl 2>&1 | tail -1
+  command -v hostapd >/dev/null || { apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends hostapd openssl 2>&1 | tail -1; }
   set -- $(cat /tmp/ar.placas); for n in 2 3; do [ -f /run/ar$n.pid ] && kill $(cat /run/ar$n.pid); done; sleep 1; $E ip addr flush dev $2; $E ip link set $3 down
   mkdir -p /tmp/ep; cd /tmp/ep; K="-newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes"
   openssl req -x509 $K -keyout ca.key -out ca.crt -days 30 -subj "/CN=CA da Escola" 2>/dev/null; openssl req $K -keyout s.key -out s.csr -subj /CN=radius.escola.br 2>/dev/null

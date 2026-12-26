@@ -47,7 +47,7 @@ inline void ler(QObject *dono, const QString &servico, const QString &caminho, c
 inline void por(QObject *dono, const QString &caminho, const QString &interface, const QString &nome, const QVariant &v)
 {
     auto m = QDBusMessage::createMethodCall(BZ(), caminho, PR(), QStringLiteral("Set")); m << interface << nome << QVariant::fromValue(QDBusVariant(v));
-    chamar(dono, m, [nome](const QDBusMessage &r) { if (r.type() == QDBusMessage::ErrorMessage) qWarning().noquote() << "athena-barra: bluetooth:" << nome << r.errorMessage(); });
+    chamar(dono, m, [nome](const QDBusMessage &r) { if (r.type() == QDBusMessage::ErrorMessage) qWarning().noquote() << "athena-barra: bluetooth:" << nome << r.errorName() << r.errorMessage(); });
 }
 inline void objetos(QObject *dono, std::function<void(const ObjetosBt &)> f)
 {

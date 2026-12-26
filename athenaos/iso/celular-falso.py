@@ -3,7 +3,7 @@
 # (btvirt), mas o núcleo, o BlueZ, o pareamento e a transferência são os de verdade.
 #   celular-falso.py nome <nome>                     põe o nome e o tipo no segundo rádio
 #   celular-falso.py parear <jeito> <resposta>       procura o computador e pede para parear. jeito: DisplayYesNo, NoInputNoOutput, KeyboardOnly (digita o código que a tela mostrar)
-#   celular-falso.py esquecer | estado
+#   celular-falso.py esquecer | estado | os-dois      (os-dois: pareia sem ninguém clicar, para ver o que fica depois de reiniciar)
 import dbus, dbus.service, re, sys, time
 from dbus.mainloop.glib import DBusGMainLoop
 from gi.repository import GLib
@@ -46,8 +46,9 @@ elif o == "esquecer":
         for c, x in objs().items():
             if D in x and c.startswith(f"/org/bluez/hci{n}/"): dbus.Interface(placa(n), A).RemoveDevice(c)
     print("esquecidos")
-elif o == "parear":
-    jeito = sys.argv[2]; ag = Agente(bus, "/celular"); ag.resposta = sys.argv[3] if len(sys.argv) > 3 else "sim"; g = dbus.Interface(bus.get_object("org.bluez", "/org/bluez"), "org.bluez.AgentManager1"); g.RegisterAgent("/celular", jeito)
+elif o in ("parear", "os-dois"):
+    jeito = "NoInputNoOutput" if o == "os-dois" else sys.argv[2]; ag = Agente(bus, "/celular"); ag.resposta = sys.argv[3] if len(sys.argv) > 3 else "sim"; g = dbus.Interface(bus.get_object("org.bluez", "/org/bluez"), "org.bluez.AgentManager1"); g.RegisterAgent("/celular", jeito)
+    if o == "os-dois": g.RequestDefaultAgent("/celular"); prop(placa(0), A, "Pairable", True); prop(placa(0), A, "Discoverable", True)
     a = dbus.Interface(placa(1), A); le = jeito == "KeyboardOnly"; a.SetDiscoveryFilter({"Transport": "le" if le else "bredr"}); a.StartDiscovery(); t = time.time(); c = None
     def passo():
         global c
@@ -56,6 +57,6 @@ elif o == "parear":
         a.StopDiscovery()
         if c is None: print("celular: não achou o computador", flush=True); L.quit(); return False
         print("celular: achou", prop(bus.get_object("org.bluez", c), D, "Alias"), flush=True)
-        def fim(e=None): print("celular: pareado" if e is None else "celular: não pareou " + e.get_dbus_name(), flush=True); GLib.timeout_add(1500, L.quit)
+        def fim(e=None): print("celular: pareado" if e is None else "celular: não pareou " + e.get_dbus_name(), flush=True); o == "os-dois" and e is None and prop(bus.get_object("org.bluez", achar(0, dele)), D, "Trusted", True); GLib.timeout_add(1500, L.quit)
         dbus.Interface(bus.get_object("org.bluez", c), D).Pair(reply_handler=fim, error_handler=fim, timeout=90); return False
     GLib.timeout_add(700, passo); L.run()

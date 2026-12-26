@@ -42,6 +42,8 @@ Column {
     function conectar(d) { acompanhar(d.connectToDevice(), d.address, (t) => /profile-unavailable|NotAvailable|protocol/i.test(t) ? "Esse aparelho não tem nada para conectar" : "Fora de alcance ou desligado") }
     Connections { target: SemFio; function onMandou(e, erro) { pag.recado(e, erro || "Arquivo mandado") } }
 
+    function daqui(m) { return !adaptador || !m.AdapterAddress || m.AdapterAddress === adaptador.address }        // (com duas placas, a lista é a da que está em uso)
+
     // números do BluezQt::Device::Type: 0 telefone, 2 computador, 4 headset, 5 fone, 6 áudio, 7 teclado, 8 mouse, 9 controle
     function iconeDe(t) { return t === 0 ? "celular" : t === 2 ? "computador" : t === 7 ? "teclado" : t === 8 ? "mouse" : t === 9 ? "controle" : t === 4 || t === 5 ? "fone" : t === 6 ? "som" : "bt" }
 
@@ -94,7 +96,7 @@ Column {
                 readonly property bool abre: pag.aberto === e
                 readonly property bool mandaArquivo: SemFio.recebe() && (model.Type === 0 || model.Type === 2)
                 width: parent ? parent.width : 0
-                visible: model.Paired
+                visible: model.Paired && pag.daqui(model)
                 onVisibleChanged: Qt.callLater(meus.contar)
                 Component.onCompleted: Qt.callLater(meus.contar)
                 Linha {
@@ -146,7 +148,7 @@ Column {
                 readonly property string e: model.Address
                 readonly property bool emAndamento: pag.ocupado === e
                 // sem nome é quase sempre aparelho que não dá para usar (sensores, fones de outra pessoa…)
-                visible: !model.Paired && model.Name !== "" && model.Name !== model.Address.replace(/:/g, "-")
+                visible: !model.Paired && pag.daqui(model) && model.Name !== "" && model.Name !== model.Address.replace(/:/g, "-")
                 onVisibleChanged: Qt.callLater(perto.contar)
                 Component.onCompleted: Qt.callLater(perto.contar)
                 titulo: model.Name; tamIcone: 28; icone: pag.iconeDe(model.Type); corIcone: "#8E8E93"; ultima: index === perto.ultimo; espaco: 12

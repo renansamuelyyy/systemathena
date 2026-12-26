@@ -32,10 +32,12 @@ diz(sh("echo | sudo -S -p '' nmcli con add type wifi ifname '*' con-name 'Casa d
 r = cofre("login-que-fica"); diz("cofre:", r); foto("09e-cofre"); ok("login-que-fica" in r and not any("arteira" in j or "kwallet" in j for j in janelas()), "cofre dos apps: guarda o login sem perguntar nada")
 import base64
 def bloco4(o):
-    b = base64.b64encode(open(os.path.dirname(os.path.realpath(ROT)) + "/bloco4.sh", "rb").read()).decode(); sh("rm -f /tmp/x.b64")
-    for i in range(0, len(b), 3000): sh(f"printf %s {b[i:i+3000]} >> /tmp/x.b64")
-    sh("base64 -d /tmp/x.b64 > /tmp/b4.sh; printf '#!/bin/sh\\necho | exec sudo -S -p \"\" \"$@\"\\n' > /tmp/adm; chmod +x /tmp/adm")
-    for l in sh(f"S=/tmp/adm bash /tmp/b4.sh {o} 2>&1", 120)[1].splitlines():
+    for f, d in (("celular-falso.py", "~/.celular-falso.py"), ("bloco4.sh", "/tmp/b4.sh")):
+        b = base64.b64encode(open(os.path.dirname(os.path.realpath(ROT)) + "/" + f, "rb").read()).decode(); sh("rm -f /tmp/x.b64")
+        for i in range(0, len(b), 3000): sh(f"printf %s {b[i:i+3000]} >> /tmp/x.b64")
+        sh(f"base64 -d /tmp/x.b64 > {d}")
+    sh("printf '#!/bin/sh\\necho | exec sudo -S -p \"\" \"$@\"\\n' > /tmp/adm; chmod +x /tmp/adm")
+    for l in sh(f"S=/tmp/adm bash /tmp/b4.sh {o} 2>&1", 300)[1].splitlines():
         if l[:5] in ("OK   ", "FALHA"): ok(l.startswith("OK"), l[5:].strip())
         elif l.strip(): diz(l)
 bloco4("guardar")

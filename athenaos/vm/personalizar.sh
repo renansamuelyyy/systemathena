@@ -276,8 +276,7 @@ chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
 # receber arquivos por Bluetooth (obex): só sobe em computador que tem Bluetooth, e quando a placa aparece. Sem o apelido
 # "dbus-org.bluez.obex", o obexd subia em qualquer computador
 if [ -f "$R/usr/lib/systemd/user/obex.service" ]; then
-  mkdir -p "$R/etc/systemd/user/obex.service.d" "$R/etc/systemd/user/bluetooth.target.wants"
-  printf '[Unit]\nConditionPathExistsGlob=/sys/class/bluetooth/*\n' > "$R/etc/systemd/user/obex.service.d/athena.conf"
+  mkdir -p "$R/etc/systemd/user/bluetooth.target.wants"       # (a condição e as peças que ele carrega: vm/janelas.sh)
   ln -sf /usr/lib/systemd/user/obex.service "$R/etc/systemd/user/dbus-org.bluez.obex.service"
   ln -sf /usr/lib/systemd/user/obex.service "$R/etc/systemd/user/bluetooth.target.wants/obex.service"
 fi

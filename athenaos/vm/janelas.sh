@@ -41,6 +41,15 @@ tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/networkmanagement.so
 # parear Bluetooth e receber arquivos: a barra (shell/barra/parear.h e receber.h). O pacote do KDE já não vem mais (vm/pacotes.txt);
 # numa ISO guardada, de antes, ele ainda está lá
 [ -z "${CAMADA:-}" ] || { tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/bluedevil.so; tirar /usr/bin/bluedevil-wizard; tirar /usr/bin/bluedevil-sendfile; }
+# o obexd carrega só o que recebe arquivos. Com todas as peças, a da agenda de contatos (Evolution) atrasa a partida e ele perde o aviso de
+# que o Bluetooth já está no ar: nunca se registra, e o celular diz que não dá para mandar. De quebra, agenda, recados e pastas não ficam à vista
+por /etc/systemd/user/obex.service.d/athena.conf <<'X'
+[Unit]
+ConditionPathExistsGlob=/sys/class/bluetooth/*
+[Service]
+ExecStart=
+ExecStart=/usr/libexec/bluetooth/obexd -p bluetooth,opp,filesystem
+X
 # senha: o agente do polkit
 install -D -m 644 "$S/agente/plasma-polkit-agent.service.d-athena.conf" "$R/etc/systemd/user/plasma-polkit-agent.service.d/athena.conf"
 # cofre dos logins dos apps: nasce pronto, sem o assistente do KDE

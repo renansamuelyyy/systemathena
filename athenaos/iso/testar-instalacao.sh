@@ -191,9 +191,9 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   if [ -n "${USO_SSD:-}" ]; then   # uso de verdade no sistema instalado: um roteiro que roda na sessão da pessoa
     mount /dev/mapper/teste-raiz /tmp/m
     [ -n "${TRAVADAS_SSD:-}" ] && { cp /tmp/extra/projeto.zip /tmp/m/home/renan/.projeto.zip; install -m 755 /tmp/extra/travadas /tmp/m/home/renan/.travadas; mkdir -p /tmp/m/home/renan/Downloads; chown "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/{.projeto.zip,.travadas,Downloads}; }
-    install -m 755 "$(dirname "$0")/${TRAVADAS_SSD:-uso-ssd.sh}" /tmp/m/home/renan/.uso-ssd.sh; install -m 755 "$(dirname "$0")/bloco4.sh" /tmp/m/home/renan/.bloco4.sh; mkdir -p /tmp/m/home/renan/.config/autostart
+    install -m 755 "$(dirname "$0")/${TRAVADAS_SSD:-uso-ssd.sh}" /tmp/m/home/renan/.uso-ssd.sh; install -m 755 "$(dirname "$0")/bloco4.sh" /tmp/m/home/renan/.bloco4.sh; install -m 755 "$(dirname "$0")/celular-falso.py" /tmp/m/home/renan/.celular-falso.py; mkdir -p /tmp/m/home/renan/.config/autostart
     printf '[Desktop Entry]\nType=Application\nName=uso\nExec=/home/renan/.uso-ssd.sh\n' > /tmp/m/home/renan/.config/autostart/uso.desktop
-    chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.bloco4.sh /tmp/m/home/renan/.config; umount /tmp/m
+    chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.bloco4.sh /tmp/m/home/renan/.celular-falso.py /tmp/m/home/renan/.config; umount /tmp/m
   fi
   cryptsetup close teste-raiz; }
 losetup -d "$L"

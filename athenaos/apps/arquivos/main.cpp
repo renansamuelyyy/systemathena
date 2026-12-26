@@ -96,6 +96,7 @@ class RespostaMiniatura : public QQuickImageResponse, public QRunnable
 public:
     RespostaMiniatura(const QString &caminho, const QSize &tamanho) : m_caminho(caminho), m_tamanho(tamanho) { setAutoDelete(false); }
     QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_img); }
+    QString errorString() const override { return m_img.isNull() ? QStringLiteral("sem miniatura") : QString(); }       // arquivo estragado: fica o ícone comum, não um quadro em branco
     void run() override
     {
         if (m_caminho.startsWith(QLatin1String("video:"))) {       // um quadro do vídeo, também recortado

@@ -37,6 +37,7 @@ class RespostaMiniatura : public QQuickImageResponse, public QRunnable
 public:
     RespostaMiniatura(const QString &c, const QSize &t, int raio) : m_c(c), m_raio(raio), m_t(t.isValid() && !t.isEmpty() ? t : QSize(256, 176)) { setAutoDelete(false); }
     QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_img); }
+    QString errorString() const override { return m_img.isNull() ? QStringLiteral("sem miniatura") : QString(); }       // arquivo estragado: fica o ícone comum, não um quadro em branco
     void run() override
     {
         const bool video = m_c.startsWith(QLatin1String("video:"));

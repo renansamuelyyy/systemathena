@@ -4,7 +4,14 @@ PATH=$PATH:/usr/sbin:/sbin      # (o lpadmin fica lá)
 S=${S:-}; ok(){ if eval "$1"; then echo "OK   $2"; else echo "FALHA $2"; fi; }        # S = como virar administrador (vazio: a própria pessoa pode)
 PS="busctl --user call org.freedesktop.impl.portal.PermissionStore /org/freedesktop/impl/portal/PermissionStore org.freedesktop.impl.portal.PermissionStore"
 KG="busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel"
+# Bluetooth de verdade, com dois rádios de mentira (celular-falso.py): o aparelho pareado e o "desligado" têm que ficar
+C=${CELULAR:-$HOME/.celular-falso.py}; A=$S; [ -n "$A" ] || { A=/tmp/adm; printf '#!/bin/sh\necho conta-2026 | exec sudo -S -p "" "$@"\n' > $A; chmod +x $A; }
+radios(){ command -v btvirt >/dev/null || { $A apt-get update -q; $A env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends bluez-test-tools python3-dbus python3-gi; } >/dev/null 2>&1; $A modprobe hci_vhci; $A sh -c 'setsid btvirt -l2 >/dev/null 2>&1 &'; sleep 14; }
 if [ "$1" = guardar ]; then
+  radios; $A python3 "$C" nome 'Galaxy do Renan'; $A python3 "$C" os-dois; busctl set-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered b false; sleep 6; $A python3 "$C" estado
+  ok '$A python3 "$C" estado | grep -q "hci0/dev.*Paired Trusted" && grep -q "_powered=false" ~/.config/bluedevilglobalrc' "Bluetooth: aparelho pareado e desligado gravados"
+  kwriteconfig6 --file athenarc --group Bluetooth --key ReceberSempre AA:BB:CC:00:00:03
+  $S nmcli con add type wifi con-name EscolaFica ifname '*' ssid eduroam wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity ana@escola.br 802-1x.password segredo99 802-1x.domain-suffix-match radius.escola.br >/dev/null
   kwriteconfig6 --file athenarc --group Partilha --group com.teste.App --key chave abc123
   $PS SetPermission sbssas location true location com.teste.App 2 EXACT 0 >/dev/null
   $S lpadmin -p TesteFica -E -v ipp://10.1.1.1/ipp/print -m drv:///sample.drv/generic.ppd -o PageSize=A4; $S lpadmin -d TesteFica
@@ -15,9 +22,12 @@ if [ "$1" = guardar ]; then
   mkdir -p ~/.config/environment.d; echo 'ATHENA_TESTE_PROXY=fica' > ~/.config/environment.d/60-athena-proxy.conf
   kwriteconfig6 --file plasma-localerc --group Formats --key LC_MONETARY en_US.UTF-8
   echo 'papel do teste' > ~/informacoes.txt; chmod 600 ~/informacoes.txt; sync; sleep 3
-  ok '$S lpstat -v TesteFica | grep -q 10.1.1.1 && $S nmcli -g NAME con | grep -c Fica | grep -q 2 && grep -q "^_launch=Meta+Y" ~/.config/kglobalshortcutsrc' "bloco 4: impressora, redes e atalho gravados"
+  ok '$S lpstat -v TesteFica | grep -q 10.1.1.1 && $S nmcli -g NAME con | grep -c Fica | grep -q 3 && grep -q "^_launch=Meta+Y" ~/.config/kglobalshortcutsrc' "bloco 4: impressora, redes e atalho gravados"
 else
   V="depois de reiniciar"
+  radios; $A python3 "$C" estado; ok '$A python3 "$C" estado | grep -q "hci0/dev.*Galaxy do Renan.*Paired Trusted"' "$V: o aparelho Bluetooth continua pareado"; ok '$A python3 "$C" estado | grep -q "hci0 desligada"' "$V: o Bluetooth desligado continua desligado"
+  ok 'grep -A1 "^.Bluetooth" ~/.config/athenarc | grep -q AA:BB:CC:00:00:03' "$V: \"Receber sempre deste aparelho\" continua"
+  ok '[ "$($S nmcli -s -g 802-1x.identity,802-1x.password con show EscolaFica | tr "\n" " ")" = "ana@escola.br segredo99 " ]' "$V: a rede da escola, o usuário e a senha continuam"
   ok 'grep -A1 "Partilha..com.teste.App" ~/.config/athenarc | grep -q abc123' "$V: a escolha de compartilhar a tela continua lembrada"
   ok '$PS Lookup ss location location | grep -q "com.teste.App.*EXACT"' "$V: a resposta sobre a localização continua"
   ok '$S lpstat -v TesteFica | grep -q 10.1.1.1 && $S lpstat -d | grep -q TesteFica && $S lpoptions -p TesteFica -l | grep PageSize | grep -q "[*]A4"' "$V: a impressora, o papel A4 e o padrão continuam"
