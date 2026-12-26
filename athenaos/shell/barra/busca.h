@@ -3,6 +3,7 @@
 // notas, compromissos, contas, conversões, datas, ações do sistema e internet. Mora na barra (dentro do plasmashell) para abrir
 // na hora. Nada fica rodando nem guardado: a lista de nomes dos arquivos é lida ao abrir e solta 2 minutos depois de fechar.
 #include "../../apps/comum/contas.h"
+#include "../../apps/comum/hora.h"
 #include "../../apps/comum/contas_feitas.h"
 #include "../../apps/comum/resumo_nota.h"
 #include <KApplicationTrader>
@@ -442,7 +443,7 @@ private:
             const qint64 d = agora.date().daysTo(e.quando.date());
             const QString quando = d == 0 ? QStringLiteral("Hoje") : d == 1 ? QStringLiteral("Amanhã") : d > 1 && d < 7 ? Contas::maiuscula(Contas::br().toString(e.quando.date(), QStringLiteral("dddd")).section(QLatin1Char('-'), 0, 0)) : Contas::br().toString(e.quando.date(), QStringLiteral("d 'de' MMM"));
             QVariantMap i = item("evento", e.id, e.titulo, quando, QString(), appDe({QStringLiteral("athena-calendario"), QStringLiteral("org.kde.merkuro.calendar")}));
-            i[QStringLiteral("quando")] = Contas::porExtenso(e.quando.date()) + (e.diaTodo ? QString() : QStringLiteral(", %1").arg(e.quando.toString(QStringLiteral("HH:mm"))));
+            i[QStringLiteral("quando")] = Contas::porExtenso(e.quando.date()) + (e.diaTodo ? QString() : QStringLiteral(", %1").arg(e.quando.toString(Hora::formato())));
             seus.append({i, d >= 0 ? p + 5 : p - 25});
         }
         const auto ordena = [](QList<Achado> &l, int max) { std::stable_sort(l.begin(), l.end(), [](const Achado &a, const Achado &b) { return a.nota > b.nota; }); if (l.size() > max) l.resize(max); };

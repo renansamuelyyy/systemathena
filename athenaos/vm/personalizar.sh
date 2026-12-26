@@ -229,6 +229,8 @@ vm.watermark_boost_factor = 0
 vm.watermark_scale_factor = 60
 vm.min_free_kbytes = 24576
 X
+# disco lento (pendrive, HD): a tela não espera quem está copiando, e o que falta usar dela já fica na memória
+bash "$S/disco/instalar.sh" "$R"
 # (a margem que o núcleo guardava parada passou de 260 MB para uns 110 MB: num PC de 3,5 GB é memória que volta para os apps)
 # o kernel não fica "jogando fora e lendo de novo" o que está em uso quando a memória aperta (MGLRU, 1 s)
 # (páginas de 2 MB só para quem pede: está na linha do núcleo, transparent_hugepage=madvise. Com "always", cada programa

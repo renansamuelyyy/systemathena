@@ -1,4 +1,5 @@
 #include "notas.h"
+#include "../comum/hora.h"
 #include "../criptografia/forte.h"
 #include "desenho.h"
 #include "documento.h"
@@ -104,7 +105,7 @@ void Notas::ler()
 QString Notas::quando(double ms) const
 {
     const QDateTime d = QDateTime::fromMSecsSinceEpoch(qint64(ms)); const QDate h = QDate::currentDate(); const qint64 n = d.date().daysTo(h); const QLocale l;
-    if (n <= 0) return QStringLiteral("Hoje, ") + d.toString(QStringLiteral("HH:mm"));
+    if (n <= 0) return QStringLiteral("Hoje, ") + d.toString(Hora::formato());
     if (n == 1) return QStringLiteral("Ontem");
     if (n < 7) { QString s = l.standaloneDayName(d.date().dayOfWeek(), QLocale::LongFormat).section(QLatin1Char('-'), 0, 0); if (!s.isEmpty()) s[0] = s[0].toUpper(); return s; }
     return l.toString(d.date(), d.date().year() == h.year() ? QStringLiteral("d 'de' MMMM") : QStringLiteral("d 'de' MMMM 'de' yyyy"));
@@ -113,7 +114,7 @@ QString Notas::agoraHaPouco() const
 {
     const qint64 s = (QDateTime::currentMSecsSinceEpoch() - m_guardadaEm) / 1000;
     if (!m_guardadaEm) { const NotaInfo *n = achar(m_aberta); return n && n->quando ? QStringLiteral("Salva sozinha, ") + [&] { QString q = quando(double(n->quando)); q[0] = q[0].toLower(); return q; }() : QStringLiteral("Salva sozinha"); }
-    return s < 90 ? QStringLiteral("Salva sozinha, agora há pouco") : s < 3600 ? QStringLiteral("Salva sozinha, há %1 min").arg(s / 60) : QStringLiteral("Salva sozinha, às ") + QDateTime::fromMSecsSinceEpoch(m_guardadaEm).toString(QStringLiteral("HH:mm"));
+    return s < 90 ? QStringLiteral("Salva sozinha, agora há pouco") : s < 3600 ? QStringLiteral("Salva sozinha, há %1 min").arg(s / 60) : QStringLiteral("Salva sozinha, às ") + QDateTime::fromMSecsSinceEpoch(m_guardadaEm).toString(Hora::formato());
 }
 QVariantMap Notas::comoMapa(const NotaInfo &n) const
 {

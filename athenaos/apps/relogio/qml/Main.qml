@@ -248,7 +248,7 @@ Moldura {
                         }
                         Texto {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: Relogio.timer.estado === "rodando" ? "termina às " + Qt.formatTime(new Date(Relogio.timer.fim), "HH:mm") : "pausado"
+                            text: Relogio.timer.estado === "rodando" ? "termina às " + Qt.formatTime(new Date(Relogio.timer.fim), Aparencia.formatoHora) : "pausado"
                             tamanho: 12.5; cor: Tema.tx2
                         }
                     }

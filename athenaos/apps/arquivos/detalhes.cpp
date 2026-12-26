@@ -1,4 +1,5 @@
 #include "detalhes.h"
+#include "../comum/hora.h"
 #include "../comum/delegado.h"
 #include "../fotos/exif.h"
 #include "midia.h"
@@ -38,7 +39,7 @@ QString quando(const QDateTime &t)
 {
     if (!t.isValid()) return {};
     const QDateTime d = t.toLocalTime(); const qint64 n = d.date().daysTo(QDate::currentDate());
-    const QString h = BR.toString(d.time(), QStringLiteral("HH:mm"));
+    const QString h = Hora::texto(d);
     if (n == 0) return QStringLiteral("hoje, ") + h;
     if (n == 1) return QStringLiteral("ontem, ") + h;
     return BR.toString(d.date(), QStringLiteral("d 'de' MMMM 'de' yyyy, ")) + h;

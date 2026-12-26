@@ -1,4 +1,5 @@
 #pragma once
+#include "../comum/hora.h"
 #include <QObject>
 #include <QStringList>
 #include <QVariant>
@@ -10,11 +11,13 @@ class Formatos : public QObject
     Q_OBJECT
     Q_PROPERTY(QStringList idiomas READ idiomas NOTIFY mudou)          // na ordem: o primeiro é o que vale ("pt_BR", "en_US")
     Q_PROPERTY(QString regiao READ regiao NOTIFY mudou)                // "pt_BR"
+    Q_PROPERTY(QString hora READ hora NOTIFY mudou)                    // "HH:mm" ou "h:mm AP"
     Q_PROPERTY(bool faltaEntrar READ faltaEntrar NOTIFY mudou)         // mudou desde que a sessão começou
 public:
     explicit Formatos(QObject *pai = nullptr);
     QStringList idiomas() const;
     QString regiao() const;
+    QString hora() const { return Hora::formato(); }
     bool faltaEntrar() const;
     Q_INVOKABLE void definirIdiomas(const QStringList &l);
     Q_INVOKABLE void definirRegiao(const QString &r);

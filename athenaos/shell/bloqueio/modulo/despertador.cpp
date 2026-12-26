@@ -1,4 +1,5 @@
 #include "despertador.h"
+#include "../../../apps/comum/hora.h"
 #include <KConfigGroup>
 #include <QDateTime>
 #include <QJsonArray>
@@ -61,7 +62,7 @@ void Despertador::conferir()
         const qint64 qm = q.toMSecsSinceEpoch();
         if (qm <= agoraMs) {
             tocar(QStringLiteral("alarme"), a.value(QStringLiteral("id")).toString(), a.value(QStringLiteral("nome")).toString(),
-                  q.toString(QStringLiteral("HH:mm")));
+                  q.toString(Hora::formato()));
             if (a.value(QStringLiteral("dias")).toArray().isEmpty()) {   // uma vez só: desliga depois de tocar
                 a.insert(QStringLiteral("ligado"), false);
                 alarmes[i] = a;
@@ -94,7 +95,7 @@ void Despertador::conferir()
         const qint64 f = qint64(a.value(QStringLiteral("fim")).toDouble());
         if (f <= agoraMs) {
             if (f >= desde) tocar(QStringLiteral("alarme"), a.value(QStringLiteral("id")).toString(), a.value(QStringLiteral("nome")).toString(),
-                                  QDateTime::fromMSecsSinceEpoch(f).toString(QStringLiteral("HH:mm")));
+                                  QDateTime::fromMSecsSinceEpoch(f).toString(Hora::formato()));
         } else { ficam.append(a); seguinte = std::min(seguinte, f); }
     }
     if (ficam.size() != adiados.size()) gd.writeEntry("Lista", QString::fromUtf8(QJsonDocument(ficam).toJson(QJsonDocument::Compact)), KConfig::Notify);

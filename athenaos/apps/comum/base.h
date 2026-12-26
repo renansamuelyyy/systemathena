@@ -23,6 +23,8 @@ class Aparencia : public QObject
     Q_OBJECT
     Q_PROPERTY(bool escuro READ escuro NOTIFY mudou)
     Q_PROPERTY(QColor destaque READ destaque NOTIFY mudou)
+    Q_PROPERTY(QString formatoHora READ formatoHora NOTIFY mudou)       // "HH:mm" ou "h:mm AP"
+    Q_PROPERTY(bool semanaSegunda READ semanaSegunda NOTIFY mudou)
 public:
     explicit Aparencia(QObject *pai = nullptr) : QObject(pai)
     {
@@ -34,6 +36,8 @@ public:
     }
     bool escuro() const { return m_escuro; }
     QColor destaque() const { return m_destaque; }
+    QString formatoHora() const { return m_24 ? QStringLiteral("HH:mm") : QStringLiteral("h:mm AP"); }
+    bool semanaSegunda() const { return m_segunda; }
 Q_SIGNALS:
     void mudou();
 
@@ -54,12 +58,15 @@ private:
             if (p.size() >= 3) c = QColor(p[0].toInt(), p[1].toInt(), p[2].toInt());
         } else if (!a.isEmpty()) c = QColor(a);
         if (!c.isValid()) c = QColor(52, 120, 246);
-        if (escuro == m_escuro && c == m_destaque) return;
+        const KConfigGroup f = athena->group(QStringLiteral("Formatos"));
+        const bool v24 = f.readEntry("Relogio24", true), segunda = f.readEntry("SemanaSegunda", false);
+        if (escuro == m_escuro && c == m_destaque && v24 == m_24 && segunda == m_segunda) return;
+        m_24 = v24; m_segunda = segunda;
         m_escuro = escuro;
         m_destaque = c;
         Q_EMIT mudou();
     }
-    bool m_escuro = false;
+    bool m_escuro = false, m_24 = true, m_segunda = false;
     QColor m_destaque = QColor(52, 120, 246);
     KConfigWatcher::Ptr m_globais, m_athena;
 };

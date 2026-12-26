@@ -1,4 +1,5 @@
 #include "historico.h"
+#include "../comum/hora.h"
 #include <algorithm>
 #include <KConfigGroup>
 #include <QDesktopServices>
@@ -240,7 +241,7 @@ void Historico::montar()
             grupo = QStringLiteral("Agora");
             rotulo = idade < 60 * 1000 ? QStringLiteral("agora") : QStringLiteral("há %1 min").arg(idade / 60000);
         } else {
-            rotulo = quando.toString(QStringLiteral("HH:mm"));
+            rotulo = quando.toString(Hora::formato());
             const qint64 dias = quando.date().daysTo(hoje);
             if (dias == 0) grupo = QStringLiteral("Hoje");
             else if (dias == 1) grupo = QStringLiteral("Ontem");
@@ -280,7 +281,7 @@ void Historico::montar()
         QString pausadoAte;
         if (pausa > agoraMs) {
             const QDateTime p = QDateTime::fromMSecsSinceEpoch(pausa);
-            pausadoAte = p.date() == hoje ? p.toString(QStringLiteral("HH:mm")) : QStringLiteral("amanhã, ") + p.toString(QStringLiteral("HH:mm"));
+            pausadoAte = p.date() == hoje ? p.toString(Hora::formato()) : QStringLiteral("amanhã, ") + p.toString(Hora::formato());
         }
         m_atual = {{QStringLiteral("chave"), f.chave}, {QStringLiteral("cat"), f.cat}, {QStringLiteral("nome"), f.nome},
                    {QStringLiteral("icone"), f.temIcone ? f.icone : QString()}, {QStringLiteral("letra"), inicial(f.nome)},
@@ -355,9 +356,9 @@ QString Historico::naoPerturbeAte() const
     const QDateTime ate = m_plasma->group(QStringLiteral("DoNotDisturb")).readEntry("Until", QDateTime());
     const QDateTime agora = QDateTime::currentDateTime();
     if (agora.secsTo(ate) > 2 * 24 * 3600) return {};   // "até desligar"
-    if (ate.date() == agora.date()) return ate.toString(QStringLiteral("HH:mm"));
-    if (ate.date() == agora.date().addDays(1)) return QStringLiteral("amanhã, ") + ate.toString(QStringLiteral("HH:mm"));
-    return QLocale(QLocale::Portuguese, QLocale::Brazil).toString(ate, QStringLiteral("d/MM, HH:mm"));
+    if (ate.date() == agora.date()) return ate.toString(Hora::formato());
+    if (ate.date() == agora.date().addDays(1)) return QStringLiteral("amanhã, ") + ate.toString(Hora::formato());
+    return QLocale(QLocale::Portuguese, QLocale::Brazil).toString(ate, QStringLiteral("d/MM, ") + Hora::formato());
 }
 
 void Historico::definirNaoPerturbe(bool ligado)

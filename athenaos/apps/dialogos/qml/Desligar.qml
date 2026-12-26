@@ -77,7 +77,7 @@ Item {
                         width: 400; height: 104
                         property date agora: new Date()
                         Timer { interval: 1000; running: raiz.aberta; repeat: true; triggeredOnStart: true; onTriggered: hora.agora = new Date() }
-                        Text { anchors.centerIn: parent; text: Qt.formatTime(hora.agora, "HH:mm"); renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 104; weight: 300; letterSpacing: -4.16; features: { "tnum": 1 } } color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; text: Qt.formatTime(hora.agora, Aparencia.formatoHora === "HH:mm" ? "HH:mm" : "h:mm"); renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 104; weight: 300; letterSpacing: -4.16; features: { "tnum": 1 } } color: "#FFFFFF" }
                     }
                     Text { id: dia; anchors { horizontalCenter: parent.horizontalCenter; top: hora.bottom; topMargin: 10 } text: hora.agora.toLocaleDateString(Qt.locale("pt_BR"), "dddd, d 'de' MMMM"); renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 17; weight: 500 } color: Qt.rgba(1, 1, 1, .88) }
                     Row {

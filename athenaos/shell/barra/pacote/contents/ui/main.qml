@@ -1,4 +1,5 @@
 import QtQuick
+import org.athena.vidro
 import QtQuick.Layouts
 import QtQuick.Shapes
 import org.kde.plasma.plasmoid
@@ -536,7 +537,7 @@ PlasmoidItem {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: raiz.dias[raiz.agora.getDay()] + " " + raiz.agora.getDate() + " de " + raiz.meses[raiz.agora.getMonth()]
-                          + "\u2002" + Qt.formatTime(raiz.agora, "hh:mm")
+                          + "\u2002" + (Formatos.vinteQuatro, Formatos.hora(raiz.agora))
                     color: raiz.tx
                     font.family: "Inter"; font.pixelSize: 13; font.weight: 500
                     font.features: { "tnum": 1, "cv11": 1 }

@@ -47,7 +47,7 @@ Window {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: jan.deTimer ? "Acabou o tempo" : (tocando.hora || Qt.formatTime(new Date(), "HH:mm"))
+                text: jan.deTimer ? "Acabou o tempo" : (tocando.hora || Qt.formatTime(new Date(), Aparencia.formatoHora))
                 font { family: Tema.fonte; pixelSize: jan.deTimer ? 28 : 48; weight: jan.deTimer ? 600 : 300; letterSpacing: jan.deTimer ? 0 : -1; features: { "tnum": 1 } }
                 color: Tema.tx
             }

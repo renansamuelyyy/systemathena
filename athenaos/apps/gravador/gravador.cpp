@@ -1,4 +1,5 @@
 #include "gravador.h"
+#include "../comum/hora.h"
 #include <QLibrary>
 #include "midia.h"
 #include <algorithm>
@@ -58,7 +59,7 @@ QString textoData(const QDateTime &d)
 {
     const QLocale br(QLocale::Portuguese, QLocale::Brazil);
     const qint64 dias = d.date().daysTo(QDate::currentDate());
-    const QString hora = d.toString(QStringLiteral("HH:mm"));
+    const QString hora = d.toString(Hora::formato());
     if (dias == 0) return QStringLiteral("hoje, ") + hora;
     if (dias == 1) return QStringLiteral("ontem, ") + hora;
     if (dias < 7) return br.dayName(d.date().dayOfWeek(), QLocale::ShortFormat).remove(QLatin1Char('.')).toLower() + QStringLiteral(", ") + hora;

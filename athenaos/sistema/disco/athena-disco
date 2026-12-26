@@ -1,0 +1,16 @@
+#!/bin/sh
+# athena-disco <sda|mmcblk0|dm-0>: ajusta um disco lento. Chamado pelo udev quando o disco aparece.
+[ -n "$1" ] && b=/sys/block/$1 && [ -d "$b" ] || exit 0
+# o disco de verdade por baixo (de um dm-*, o primeiro que ele usa)
+d=$1
+while s=$(ls "/sys/block/$d/slaves" 2>/dev/null | head -1); [ -n "$s" ]; do
+  if [ -d "/sys/block/$s" ]; then d=$s; else d=$(basename "$(dirname "$(readlink -f "/sys/class/block/$s")")"); fi     # partição: o disco dela
+done
+[ -d "/sys/block/$d" ] || exit 0
+usb=0; case "$(readlink -f "/sys/block/$d")" in */usb*) usb=1;; esac
+gira=$(cat "/sys/block/$d/queue/rotational" 2>/dev/null); cartao=0; case "$d" in mmcblk*) cartao=1;; esac
+[ "$usb" = 1 ] || [ "$gira" = 1 ] || [ "$cartao" = 1 ] || exit 0         # SSD interno: nada a fazer
+case "$1" in dm-*) ;; *) { echo bfq > "$b/queue/scheduler"; } 2>/dev/null; { echo 1 > "$b/queue/iosched/low_latency"; } 2>/dev/null;; esac
+# no máximo 48 MB esperando para gravar neste disco (o sistema espera quem copia, não quem usa a tela)
+if [ "$usb" = 1 ] || [ "$cartao" = 1 ]; then { echo 1 > "$b/bdi/strict_limit"; echo 50331648 > "$b/bdi/max_bytes"; } 2>/dev/null; fi
+exit 0

@@ -1,4 +1,5 @@
 #include "relogio.h"
+#include "../comum/hora.h"
 #include <algorithm>
 #include <QDateTime>
 #include <QDir>
@@ -143,7 +144,7 @@ void Relogio::lerAlarmes()
         QVariantMap a = x.toObject().toVariantMap();
         const bool ligado = a.value(QStringLiteral("ligado"), true).toBool();
         a.insert(QStringLiteral("ligado"), ligado);
-        a.insert(QStringLiteral("hora"), QTime(a.value(QStringLiteral("h")).toInt(), a.value(QStringLiteral("m")).toInt()).toString(QStringLiteral("HH:mm")));
+        a.insert(QStringLiteral("hora"), QTime(a.value(QStringLiteral("h")).toInt(), a.value(QStringLiteral("m")).toInt()).toString(Hora::formato()));
         QString dias = textoDias(a.value(QStringLiteral("dias")).toList());
         const QDateTime q = proximoHorario(a, agora);
         if (a.value(QStringLiteral("dias")).toList().isEmpty() && q.isValid())
@@ -162,7 +163,7 @@ void Relogio::lerAlarmes()
         const qint64 dias = agora.date().daysTo(melhor.date());
         const QString quando = dias == 0 ? QStringLiteral("hoje") : dias == 1 ? QStringLiteral("amanhã")
             : QLocale(QLocale::Portuguese, QLocale::Brazil).dayName(melhor.date().dayOfWeek(), QLocale::LongFormat);
-        m_proximo = QStringLiteral("O próximo alarme toca %1 às %2, mesmo com a tela bloqueada").arg(quando, melhor.toString(QStringLiteral("HH:mm")));
+        m_proximo = QStringLiteral("O próximo alarme toca %1 às %2, mesmo com a tela bloqueada").arg(quando, melhor.toString(Hora::formato()));
     }
     Q_EMIT alarmesMudou();
 }
@@ -343,7 +344,7 @@ void Relogio::montarCidades()
             const int h = std::abs(dif) / 60, m = std::abs(dif) % 60;
             d = (dif > 0 ? QStringLiteral("+") : QStringLiteral("−")) + QString::number(h) + (m ? QStringLiteral(":%1").arg(m, 2, 10, QLatin1Char('0')) : QString()) + QStringLiteral(" h");
         }
-        r.append(QVariantMap{{QStringLiteral("zona"), zona}, {QStringLiteral("cidade"), cidadeDe(zona)}, {QStringLiteral("hora"), la.toString(QStringLiteral("HH:mm"))},
+        r.append(QVariantMap{{QStringLiteral("zona"), zona}, {QStringLiteral("cidade"), cidadeDe(zona)}, {QStringLiteral("hora"), la.toString(Hora::formato())},
                              {QStringLiteral("detalhe"), dia + QStringLiteral(", ") + d}, {QStringLiteral("daqui"), daqui},
                              {QStringLiteral("noite"), la.time().hour() < 6 || la.time().hour() >= 19}});
     };

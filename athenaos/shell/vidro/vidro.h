@@ -1,6 +1,11 @@
 #pragma once
 // Desfoque do que está atrás deste item, com cantos redondos, seguindo o tamanho e o lugar dele na janela
+#include <KConfigGroup>
+#include <KConfigWatcher>
+#include <KSharedConfig>
 #include <KWindowEffects>
+#include <QQmlEngine>
+#include <QDateTime>
 #include <QPainterPath>
 #include <QQuickItem>
 #include <QQuickWindow>
@@ -38,4 +43,27 @@ protected:
 private:
     qreal m_raio = 28, m_saturacao = 1.6;
     QRegion m_antes; QQuickWindow *m_janela = nullptr;
+};
+
+// Relógio de 24 horas e começo da semana (Configurações › Idioma, formatos e fuso), para os widgets, a barra e a tela de bloqueio
+class Formatos : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+    Q_PROPERTY(bool vinteQuatro READ vinteQuatro NOTIFY mudou)
+    Q_PROPERTY(bool semanaSegunda READ semanaSegunda NOTIFY mudou)
+public:
+    explicit Formatos(QObject *pai = nullptr) : QObject(pai)
+    {
+        m_rc = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
+        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Formatos")) Q_EMIT mudou(); });
+    }
+    bool vinteQuatro() const { return m_rc->config()->group(QStringLiteral("Formatos")).readEntry("Relogio24", true); }
+    bool semanaSegunda() const { return m_rc->config()->group(QStringLiteral("Formatos")).readEntry("SemanaSegunda", false); }
+    Q_INVOKABLE QString hora(const QDateTime &d) const { return d.time().toString(vinteQuatro() ? QStringLiteral("HH:mm") : QStringLiteral("h:mm AP")); }
+Q_SIGNALS:
+    void mudou();
+private:
+    KConfigWatcher::Ptr m_rc;
 };

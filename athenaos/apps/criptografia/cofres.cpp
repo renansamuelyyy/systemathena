@@ -1,4 +1,5 @@
 #include "cofres.h"
+#include "../comum/hora.h"
 #include "rastros.h"
 #include <KConfigGroup>
 #include <QCoreApplication>
@@ -105,7 +106,7 @@ void Cofres::ler()
         c.insert(QStringLiteral("forte"), c.value(QStringLiteral("forte")).toBool());
         if (c.value(QStringLiteral("copiaUltima")).toDouble() > 0) {
             const QDateTime u = QDateTime::fromMSecsSinceEpoch(qint64(c.value(QStringLiteral("copiaUltima")).toDouble()));
-            c.insert(QStringLiteral("copiaTexto"), (u.date() == QDate::currentDate() ? QStringLiteral("hoje, ") : br.toString(u.date(), QStringLiteral("d/MM, "))) + u.toString(QStringLiteral("HH:mm")));
+            c.insert(QStringLiteral("copiaTexto"), (u.date() == QDate::currentDate() ? QStringLiteral("hoje, ") : br.toString(u.date(), QStringLiteral("d/MM, "))) + u.toString(Hora::formato()));
         }
         r.append(c);
     }

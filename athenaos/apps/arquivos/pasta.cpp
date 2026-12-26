@@ -1,5 +1,6 @@
 #include <QUrl>
 #include "pasta.h"
+#include "../comum/hora.h"
 #include "etiquetas.h"
 
 #include <KIO/Job>
@@ -117,7 +118,7 @@ QVariant Pasta::data(const QModelIndex &indice, int papel) const
     case Tamanho: return i.isDir() ? QStringLiteral("—") : BR.formattedDataSize(qint64(i.size()), 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
     case Modificado: {
         const QDateTime d = i.time(KFileItem::ModificationTime).toLocalTime();
-        return d.isValid() ? BR.toString(d, QStringLiteral("d 'de' MMM 'de' yyyy, HH:mm")) : QString();
+        return d.isValid() ? BR.toString(d, QStringLiteral("d 'de' MMM 'de' yyyy, ") + Hora::formato()) : QString();
     }
     case Selecionado: return m_selecao.contains(i.url());
     case Oculto: return i.isHidden();

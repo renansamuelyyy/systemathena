@@ -1,0 +1,5 @@
+# Pendrives, cartões e HDs: quem está usando a tela passa na frente de quem está copiando (bfq), e o que falta gravar em cada um
+# tem limite (athena-disco). Sem isso, descompactar 1 GB no pendrive de onde a Athena roda parava a tela inteira por mais de 10 s.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*[!0-9]|mmcblk[0-9]*", RUN+="/usr/libexec/athena/athena-disco %k"
+# disco trancado (LUKS) em cima de um pendrive: o limite vale nele também
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="dm-*", RUN+="/usr/libexec/athena/athena-disco %k"

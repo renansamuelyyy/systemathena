@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pouco depois de entrar, com o computador parado, lê uma vez os pedaços da tela que ainda não foram usados (ver as janelas, Central,
+# busca, trocar de janela) e os apps da Athena. Fica na memória de leitura, que o sistema devolve se precisar. Assim o primeiro clique
+# não espera o pendrive. Roda com a menor prioridade.
+[ "$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)" -gt 700 ] || exit 0
+Q=$(echo /usr/lib/*/qt6)
+{
+  find /usr/share/kwin/effects/athena* /usr/share/kwin/tabbox/athena /usr/share/kwin/scripts /usr/share/plasma/plasmoids/org.athena* \
+       "$Q"/qml/QtQuick/Effects "$Q"/qml/QtQuick/Shapes "$Q"/qml/org/athena "$Q"/qml/org/kde/kwin "$Q"/qml/org/kde/kirigami "$Q"/qml/org/kde/pipewire \
+       "$Q"/plugins/plasma/applets/org.athena* /usr/libexec/athena -type f -size -9M 2>/dev/null
+  for a in arquivos configuracoes notas fotos calendario musica calculadora terminal loja; do echo /usr/bin/athena-$a; done
+  # o que os dois programas da tela têm aberto, inteiro (o que falta ler deles é o que travava)
+  for p in kwin_wayland plasmashell; do i=$(pgrep -u "$(id -u)" -x $p | head -1); [ -n "$i" ] && awk '$6 ~ /^\/usr\/lib\// {print $6}' "/proc/$i/maps" 2>/dev/null; done | sort -u | while read -r f; do [ "$(stat -c %s "$f" 2>/dev/null || echo 99999999)" -lt 12000000 ] && echo "$f"; done
+} | sort -u | tr '\n' '\0' | xargs -0 -n 64 cat > /dev/null 2>&1
+exit 0

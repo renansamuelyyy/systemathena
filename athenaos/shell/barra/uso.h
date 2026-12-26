@@ -5,6 +5,7 @@
 //   câmera: o núcleo avisa (inotify) quando alguém abre ou fecha /dev/video*; aí a barra vê quem está com ela aberta.
 // Quem usou fica anotado em ~/.local/share/athena/uso-camera-microfone.json (só o nome do app; as Configurações mostram).
 #include <KConfigGroup>
+#include "../../apps/comum/hora.h"
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QDateTime>
@@ -147,7 +148,7 @@ private:
                 if (!QFile::symLinkTarget(fd + QLatin1Char('/') + e).startsWith(QLatin1String("/dev/video"))) continue;
                 const QString n = nomeDoProcesso(pid);
                 if (n == QLatin1String("Wireplumber")) break;
-                agora.insert(pid, {n, m_cameras.contains(pid) ? m_cameras.value(pid).second : QTime::currentTime().toString(QStringLiteral("HH:mm"))});
+                agora.insert(pid, {n, m_cameras.contains(pid) ? m_cameras.value(pid).second : QTime::currentTime().toString(Hora::formato())});
                 break;
             }
         }
@@ -189,7 +190,7 @@ private:
         QMetaObject::invokeMethod(eu, [eu, novos] {
             QHash<int, QPair<QString, QString>> m;
             for (auto it = novos.cbegin(); it != novos.cend(); ++it)
-                m.insert(it.key(), {it.value(), eu->m_mics.contains(it.key()) ? eu->m_mics.value(it.key()).second : QTime::currentTime().toString(QStringLiteral("HH:mm"))});
+                m.insert(it.key(), {it.value(), eu->m_mics.contains(it.key()) ? eu->m_mics.value(it.key()).second : QTime::currentTime().toString(Hora::formato())});
             if (QSet<int>(m.keyBegin(), m.keyEnd()) == QSet<int>(eu->m_mics.keyBegin(), eu->m_mics.keyEnd())) return;
             for (const auto &v : std::as_const(m)) eu->anotar(QStringLiteral("microfone"), v.first);
             eu->m_mics = m;

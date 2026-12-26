@@ -3,6 +3,7 @@
 // ("que dia cai 13 de março", "quantos dias faltam para o natal"). Tudo feito aqui; só a cotação do dinheiro vem de
 // fora (Banco Central Europeu, uma vez a cada 12 horas, e só quando alguém pergunta).
 #include <QDate>
+#include "hora.h"
 #include <QDateTime>
 #include <QHash>
 #include <QLocale>
@@ -386,7 +387,7 @@ inline Resposta data(const QString &pergunta, const QDateTime &agora)
     for (const auto &r : {quantos, faltam}) if (const auto m = r.match(t); m.hasMatch()) if (const auto d = lerData(m.captured(1), hoje)) return {distancia(hoje, *d), porExtenso(*d), QString::number(hoje.daysTo(*d)), QStringLiteral("data")};
     for (const auto &r : {queDia, quando}) if (const auto m = r.match(t); m.hasMatch()) if (const auto d = lerData(m.captured(1), hoje)) return resp(*d);
     if (const auto m = hora.match(t); m.hasMatch() && (!m.captured(1).isEmpty() || t.startsWith(QLatin1String("que")) || t == QLatin1String("hora certa"))) {
-        if (m.captured(1).isEmpty()) return {agora.toString(QStringLiteral("HH:mm")), porExtenso(hoje), agora.toString(QStringLiteral("HH:mm")), QStringLiteral("hora")};
+        if (m.captured(1).isEmpty()) return {agora.toString(Hora::formato()), porExtenso(hoje), agora.toString(Hora::formato()), QStringLiteral("hora")};
         static const QHash<QString, QPair<QString, QString>> cid{{"lisboa", {"Europe/Lisbon", "Lisboa"}}, {"portugal", {"Europe/Lisbon", "Portugal"}}, {"londres", {"Europe/London", "Londres"}}, {"paris", {"Europe/Paris", "Paris"}}, {"franca", {"Europe/Paris", "França"}}, {"madri", {"Europe/Madrid", "Madri"}}, {"espanha", {"Europe/Madrid", "Espanha"}}, {"roma", {"Europe/Rome", "Roma"}}, {"italia", {"Europe/Rome", "Itália"}}, {"berlim", {"Europe/Berlin", "Berlim"}}, {"alemanha", {"Europe/Berlin", "Alemanha"}},
             {"moscou", {"Europe/Moscow", "Moscou"}}, {"nova york", {"America/New_York", "Nova York"}}, {"nova iorque", {"America/New_York", "Nova York"}}, {"miami", {"America/New_York", "Miami"}}, {"orlando", {"America/New_York", "Orlando"}}, {"chicago", {"America/Chicago", "Chicago"}}, {"los angeles", {"America/Los_Angeles", "Los Angeles"}}, {"california", {"America/Los_Angeles", "Califórnia"}}, {"toronto", {"America/Toronto", "Toronto"}}, {"mexico", {"America/Mexico_City", "Cidade do México"}},
             {"buenos aires", {"America/Argentina/Buenos_Aires", "Buenos Aires"}}, {"argentina", {"America/Argentina/Buenos_Aires", "Argentina"}}, {"santiago", {"America/Santiago", "Santiago"}}, {"chile", {"America/Santiago", "Chile"}}, {"toquio", {"Asia/Tokyo", "Tóquio"}}, {"japao", {"Asia/Tokyo", "Japão"}}, {"seul", {"Asia/Seoul", "Seul"}}, {"coreia", {"Asia/Seoul", "Coreia do Sul"}}, {"pequim", {"Asia/Shanghai", "Pequim"}}, {"china", {"Asia/Shanghai", "China"}}, {"dubai", {"Asia/Dubai", "Dubai"}}, {"india", {"Asia/Kolkata", "Índia"}}, {"sydney", {"Australia/Sydney", "Sydney"}}, {"australia", {"Australia/Sydney", "Sydney"}},
@@ -397,7 +398,7 @@ inline Resposta data(const QString &pergunta, const QDateTime &agora)
         const QDateTime l = agora.toTimeZone(z);
         const int dif = (l.offsetFromUtc() - agora.offsetFromUtc()) / 60;
         const QString d = dif == 0 ? QStringLiteral("a mesma hora daqui") : QStringLiteral("%1h%2 %3").arg(std::abs(dif) / 60).arg(std::abs(dif) % 60 ? QStringLiteral("%1").arg(std::abs(dif) % 60, 2, 10, QLatin1Char('0')) : QString()).arg(dif > 0 ? QStringLiteral("à frente daqui") : QStringLiteral("atrás daqui"));
-        return {l.toString(QStringLiteral("HH:mm")), QStringLiteral("%1, %2, %3").arg(c.second, br().toString(l.date(), QStringLiteral("dddd")), d), l.toString(QStringLiteral("HH:mm")), QStringLiteral("hora")};
+        return {l.toString(Hora::formato()), QStringLiteral("%1, %2, %3").arg(c.second, br().toString(l.date(), QStringLiteral("dddd")), d), l.toString(Hora::formato()), QStringLiteral("hora")};
     }
     // só a data ("13 de março", "natal", "13/03/2027")
     static const QRegularExpression soData(QStringLiteral("^(\\d{1,2} de [a-z]+( de \\d{4})?|\\d{1,2}/\\d{1,2}/\\d{2,4}|natal|pascoa|carnaval|dia das maes|dia dos pais|reveillon|ano novo|corpus christi|sexta-feira santa|amanha|ontem|depois de amanha)( \\d{4}| de \\d{4})?$"));

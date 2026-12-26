@@ -1,4 +1,5 @@
 #include "biblioteca.h"
+#include "../comum/hora.h"
 #include <QCryptographicHash>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -594,7 +595,7 @@ QVariantMap Biblioteca::dados(int id) const
     const QString ext = QFileInfo(nome).suffix().toLower();
     return {{QStringLiteral("id"), id}, {QStringLiteral("caminho"), f.caminho}, {QStringLiteral("url"), QUrl::fromLocalFile(f.caminho)}, {QStringLiteral("arquivo"), nome.section(QLatin1Char('/'), -1)},
             {QStringLiteral("titulo"), nomeBonito(nome)}, {QStringLiteral("dia"), cap(PT.toString(d, d.date().year() == QDate::currentDate().year() ? QStringLiteral("dddd, d 'de' MMMM") : QStringLiteral("d 'de' MMMM 'de' yyyy")))},
-            {QStringLiteral("hora"), d.toString(QStringLiteral("HH:mm"))}, {QStringLiteral("w"), f.w}, {QStringLiteral("h"), f.h}, {QStringLiteral("video"), f.video}, {QStringLiteral("duracao"), f.duracao},
+            {QStringLiteral("hora"), d.toString(Hora::formato())}, {QStringLiteral("w"), f.w}, {QStringLiteral("h"), f.h}, {QStringLiteral("video"), f.video}, {QStringLiteral("duracao"), f.duracao},
             {QStringLiteral("favorita"), favorita(id)}, {QStringLiteral("apagada"), bool(f.marcas & Foto::Apagada)}, {QStringLiteral("pasta"), onde}, {QStringLiteral("animada"), ext == QLatin1String("gif")},
             {QStringLiteral("mini"), enderecoMini(f)}, {QStringLiteral("grande"), enderecoGrande(f)}, {QStringLiteral("editada"), m_edicoes.contains(f.caminho)}, {QStringLiteral("proporcao"), f.proporcao()}};
 }
@@ -609,7 +610,7 @@ QVariantMap Biblioteca::detalhes(int id) const
     linha(QStringLiteral("Arquivo"), m[QStringLiteral("arquivo")].toString());
     linha(QStringLiteral("Tamanho"), (f.w > 0 ? QStringLiteral("%1 × %2, ").arg(f.w).arg(f.h) : QString()) + tamanhoTexto(f.tamanho));
     if (f.video && f.duracao > 0) linha(QStringLiteral("Duração"), QStringLiteral("%1:%2").arg(f.duracao / 60000).arg(f.duracao / 1000 % 60, 2, 10, QLatin1Char('0')));
-    linha(QStringLiteral("Tirada em"), QDateTime::fromMSecsSinceEpoch(f.data).toString(QStringLiteral("dd/MM/yyyy, HH:mm")));
+    linha(QStringLiteral("Tirada em"), QDateTime::fromMSecsSinceEpoch(f.data).toString(QStringLiteral("dd/MM/yyyy, ") + Hora::formato()));
     if (!f.video) {
         const Exif x = lerExif(f.caminho);
         linha(QStringLiteral("Câmera"), x.camera);

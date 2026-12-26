@@ -1,4 +1,5 @@
 import QtQuick
+import org.athena.vidro
 import org.kde.plasma.plasmoid
 
 Item {
@@ -33,10 +34,10 @@ Item {
             columns: 7
             rowSpacing: 2
             readonly property real col: width / 7
-            readonly property int inicio: new Date(raiz.hoje.getFullYear(), raiz.hoje.getMonth(), 1).getDay()
+            readonly property int inicio: (new Date(raiz.hoje.getFullYear(), raiz.hoje.getMonth(), 1).getDay() + (Formatos.semanaSegunda ? 6 : 0)) % 7
             readonly property int dias: new Date(raiz.hoje.getFullYear(), raiz.hoje.getMonth() + 1, 0).getDate()
             Repeater {
-                model: ["D", "S", "T", "Q", "Q", "S", "S"]
+                model: Formatos.semanaSegunda ? ["S", "T", "Q", "Q", "S", "S", "D"] : ["D", "S", "T", "Q", "Q", "S", "S"]
                 delegate: Item {
                     required property string modelData
                     width: grade.col; height: 15

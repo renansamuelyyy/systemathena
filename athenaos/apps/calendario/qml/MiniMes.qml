@@ -10,12 +10,12 @@ Item {
     property int alto: 25
     property real corpo: 12
     signal clicado(date d)
-    readonly property int antes: new Date(mes.getFullYear(), mes.getMonth(), 1).getDay()
+    readonly property int antes: Datas.antes(new Date(mes.getFullYear(), mes.getMonth(), 1))
     readonly property int quantos: new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate()
     readonly property real lado: width / 7
     height: (letras ? 22 : 0) + Math.ceil((antes + quantos) / 7) * alto
     Repeater {
-        model: m.letras ? ["D", "S", "T", "Q", "Q", "S", "S"] : []
+        model: m.letras ? Datas.letras : []
         delegate: Texto { required property string modelData; required property int index; x: index * m.lado; width: m.lado; horizontalAlignment: Text.AlignHCenter; text: modelData; tamanho: 11; peso: 500; cor: Tema.tx62 }
     }
     Repeater {

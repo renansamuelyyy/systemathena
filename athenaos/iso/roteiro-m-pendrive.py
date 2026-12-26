@@ -12,6 +12,9 @@ if V == "c":
     diz(raiz("""for u in user.slice user-1000.slice user@1000.service; do systemctl set-property --runtime $u MemoryLow=700M IOWeight=500; done; systemctl set-property --runtime system.slice MemoryLow=150M
 C=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service; echo +io > $C/cgroup.subtree_control; cat $C/cgroup.subtree_control; echo 1000 > $C/session.slice/io.bfq.weight; echo 50 > $C/app.slice/io.bfq.weight; cat $C/*/io.bfq.weight; cat $C/memory.low"""))
     diz(sh("systemctl --user set-property --runtime session.slice MemoryLow=600M; cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice/memory.low")[1])
+if V in "de":
+    diz(raiz("cat /sys/block/sda/queue/scheduler /sys/block/sda/bdi/max_bytes /sys/block/sda/bdi/strict_limit /sys/block/dm-0/bdi/max_bytes; grep . /proc/sys/vm/dirty_*bytes; C=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service; cat $C/cgroup.subtree_control $C/memory.low $C/session.slice/memory.low $C/session.slice/io.bfq.weight $C/app.slice/io.bfq.weight"))
+    diz(sh("systemctl --user status athena-aquecer.service --no-pager | head -12")[1])
 # o zip já está nos Downloads há tempo: espera a gravação dele acabar
 sh("mkdir -p ~/Downloads; cp /mnt/e/projeto.zip ~/Downloads/; sync", 600); espera(5)
 sessao("falkon https://pt.wikipedia.org/wiki/Brasil https://g1.globo.com https://www.youtube.com"); espera(45); foto("01-navegador")
@@ -19,7 +22,7 @@ sessao("athena-arquivos ~/Downloads"); espera(12); foto("02-arquivos"); diz(sh("
 # como estava antes de começar (15 s) e depois durante a descompactação
 sessao("/tmp/travadas 15 /tmp/parado.txt"); espera(18); diz(sh("tail -2 /tmp/parado.txt")[1])
 sessao("/tmp/travadas 240 /tmp/medida.txt"); espera(1)
-t0 = time.time(); sessao("date +%s > /tmp/ini; echo | athena-compactados extrair ~/Downloads/projeto.zip ~/Downloads > /tmp/ext.log 2>&1; date +%s > /tmp/fim")
+t0 = time.time(); if V != "e": sessao("date +%s > /tmp/ini; echo | athena-compactados extrair ~/Downloads/projeto.zip ~/Downloads > /tmp/ext.log 2>&1; date +%s > /tmp/fim")
 def em(s, f): espera(max(0, s - (time.time() - t0))); f()
 # mexendo no sistema como uma pessoa
 em(8, lambda: (foto("10-comecou"), clique(24, 15))); em(12, lambda: foto("11-menu")); em(13, lambda: tecla("esc"))

@@ -28,7 +28,7 @@ Column {
     function quando(iso) {
         if (!iso) return "ainda nenhuma"
         const d = new Date(iso), h = new Date()
-        const hora = Qt.formatTime(d, "HH:mm")
+        const hora = Qt.formatTime(d, Formatos.hora)
         if (d.toDateString() === h.toDateString()) return "hoje, " + hora
         const o = new Date(h); o.setDate(h.getDate() - 1)
         if (d.toDateString() === o.toDateString()) return "ontem, " + hora

@@ -76,7 +76,7 @@ Folha {
         Item { width: 1; height: 16 }
         Repeater {
             model: [["Arquivo", String(f.info.arquivo || "")],
-                    ["Baixado de", (f.info.origem ? f.info.origem : "Não informado") + (f.info.data ? " · " + Qt.formatDateTime(new Date(f.info.data), "dd/MM, hh:mm") : "")],
+                    ["Baixado de", (f.info.origem ? f.info.origem : "Não informado") + (f.info.data ? " · " + Qt.formatDateTime(new Date(f.info.data), "dd/MM, " + Sistema.formatoHora()) : "")],
                     ["Tamanho instalado", f.info.tamanho === undefined ? "Calculando…" : Sistema.tamanhoBonito(Number(f.info.tamanho || 0))]]
             delegate: Item {
                 required property var modelData

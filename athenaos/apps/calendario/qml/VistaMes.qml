@@ -14,7 +14,7 @@ Item {
     // onde está a etiqueta de um compromisso (para o cartão sair de perto dela)
     function etiqueta(uid, rid) { for (let i = 0; i < rep.count; ++i) { const c = rep.itemAt(i); if (!c) continue; for (let j = 0; j < c.eti.count; ++j) { const e = c.eti.itemAt(j); if (e && e.d.uid === uid && (!rid || e.d.rid === rid)) return e } } return null }
     Repeater {
-        model: Datas.semana
+        model: Datas.semanaNaOrdem
         delegate: Texto { required property string modelData; required property int index; x: index * v.lar + 12; y: 0; text: v.lar < 76 ? modelData.slice(0, 3) : modelData; tamanho: 12.5; peso: 500; cor: Tema.tx62 }
     }
     Item {

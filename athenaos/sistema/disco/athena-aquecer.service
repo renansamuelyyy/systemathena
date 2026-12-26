@@ -1,0 +1,12 @@
+[Unit]
+Description=Athena: deixa a tela pronta para o primeiro clique
+After=plasma-plasmashell.service
+[Service]
+Type=oneshot
+Slice=session.slice
+ExecStartPre=/bin/sleep 12
+ExecStart=/usr/libexec/athena/athena-aquecer
+Nice=19
+IOSchedulingClass=idle
+[Install]
+WantedBy=plasma-workspace.target

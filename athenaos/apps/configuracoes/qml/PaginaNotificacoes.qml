@@ -32,7 +32,7 @@ Column {
     readonly property string textoAte: {
         if (!silencio) return "Os avisos aparecem normalmente"
         if (limite.getFullYear() > 2090) return "Ligado até você desligar"
-        return "Ligado até " + limite.toLocaleString(Qt.locale("pt_BR"), limite.toDateString() === agora.toDateString() ? "HH:mm" : "dddd, HH:mm")
+        return "Ligado até " + limite.toLocaleString(Qt.locale("pt_BR"), limite.toDateString() === agora.toDateString() ? Formatos.hora : "dddd, " + Formatos.hora)
     }
 
     Item { width: 1; height: 22 }

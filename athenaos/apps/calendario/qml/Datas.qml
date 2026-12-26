@@ -11,7 +11,12 @@ QtObject {
     function dia(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
     function mais(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n) }
     function maisMes(d, n) { const a = new Date(d.getFullYear(), d.getMonth() + n, 1), u = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(); return new Date(a.getFullYear(), a.getMonth(), Math.min(d.getDate(), u)) }
-    function domingo(d) { return mais(d, -d.getDay()) }
+    // a semana começa no domingo, ou na segunda (Configurações › Idioma, formatos e fuso)
+    readonly property int comeco: Aparencia.semanaSegunda ? 1 : 0
+    readonly property var semanaNaOrdem: semana.slice(comeco).concat(semana.slice(0, comeco))
+    readonly property var letras: comeco ? ["S", "T", "Q", "Q", "S", "S", "D"] : ["D", "S", "T", "Q", "Q", "S", "S"]
+    function antes(d) { return (d.getDay() - comeco + 7) % 7 }
+    function domingo(d) { return mais(d, -antes(d)) }
     function igual(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate() }
     function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }
     function curta(d) { return semana[d.getDay()].slice(0, 3) + "., " + d.getDate() + " de " + curtos[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? " de " + d.getFullYear() : "") }

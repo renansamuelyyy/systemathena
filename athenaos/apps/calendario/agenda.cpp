@@ -1,4 +1,5 @@
 #include "agenda.h"
+#include "../comum/hora.h"
 #include <KCalendarCore/Alarm>
 #include <KCalendarCore/Attendee>
 #include <KCalendarCore/ICalFormat>
@@ -24,9 +25,11 @@ static const QLocale br(QLocale::Portuguese, QLocale::Brazil);
 static constexpr int SEM_AVISO = 1 << 30;
 static QString q(const char *t) { return QString::fromUtf8(t); }
 static QDateTime deMs(qint64 ms) { return QDateTime::fromMSecsSinceEpoch(ms); }
-static QString hora(const QTime &t) { return t.toString(q("H:mm")); }
+static QString hora(const QTime &t) { return Hora::vinteQuatro() ? t.toString(q("H:mm")) : t.toString(q("h:mm AP")); }
 static QString as(const QTime &t) { return (t.hour() == 1 ? q("à ") : q("às ")) + hora(t); }
 static QString das(const QTime &t) { return (t.hour() == 1 ? q("da ") : q("das ")) + hora(t); }
+// dias entre o começo da semana (domingo, ou segunda se a pessoa preferir) e o dia
+static int antesDe(const QDate &d) { return Hora::semanaSegunda() ? d.dayOfWeek() - 1 : d.dayOfWeek() % 7; }
 static QString semana(const QDate &d) { QString s = br.dayName(d.dayOfWeek()); return s.section(QLatin1Char('-'), 0, 0); }
 static QString diaLongo(const QDate &d) { return semana(d) + q(", ") + QString::number(d.day()) + q(" de ") + br.monthName(d.month()) + (d.year() == QDate::currentDate().year() ? QString() : q(" de ") + QString::number(d.year())); }
 
@@ -166,7 +169,7 @@ static QDate ultimoDia(const Ocorrencia &o) { return o.diaTodo ? o.fim.date() : 
 
 QVariantList Agenda::mes(int ano, int m) const
 {
-    const QDate um(ano, m, 1), de = um.addDays(-(um.dayOfWeek() % 7)); const int casas = (um.dayOfWeek() % 7 + um.daysInMonth() + 6) / 7 * 7;
+    const QDate um(ano, m, 1), de = um.addDays(-antesDe(um)); const int casas = (antesDe(um) + um.daysInMonth() + 6) / 7 * 7;
     QHash<QDate, QVariantList> por; for (const Ocorrencia &o : ocorrencias(de.startOfDay(), de.addDays(casas).startOfDay())) for (QDate d = qMax(o.ini.date(), de), u = ultimoDia(o); d <= u && d < de.addDays(casas); d = d.addDays(1)) { QVariantMap x = mapa(o); if (d != o.ini.date()) x[q("hora")] = QString(); por[d] << x; }
     QVariantList r; for (int i = 0; i < casas; ++i) { const QDate d = de.addDays(i); r << QVariantMap{{q("data"), d.startOfDay().toMSecsSinceEpoch()}, {q("dia"), d.day()}, {q("fora"), d.month() != m}, {q("hoje"), d == hoje()}, {q("eventos"), por.value(d)}}; }
     return r;
