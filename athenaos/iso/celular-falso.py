@@ -28,7 +28,7 @@ class Agente(dbus.service.Object):
     def AuthorizeService(s, d, u): s.diz("serviço", u)
     @dbus.service.method("org.bluez.Agent1", in_signature="o", out_signature="u", async_callbacks=("ok", "er"))
     def RequestPasskey(s, d, ok, er):      # o "teclado": digita o código que o computador está mostrando (o btmon vê os dois lados)
-        def digita(): t = open("/tmp/btmon.txt", errors="replace").read(); c = [x for x in re.findall(r"[Pp]asskey: (?:0x)?(\d+)", t) if int(x)]; c or s.diz("btmon:", [l.strip() for l in t.splitlines() if "asskey" in l][-6:]); s.diz("digitou", *c[-1:]); ok(dbus.UInt32(int(c[-1]) if c else 0)); return False
+        def digita(): t = open("/tmp/btmon.txt", errors="replace").read(); c = [int(x, 16) for x in re.findall(r"Passkey: 0x([0-9a-f]+)", t)]; c = [x for x in c if x]; c or s.diz("btmon:", [l.strip() for l in t.splitlines() if "asskey" in l][-6:]); s.diz("digitou", *["%06d" % x for x in c[-1:]]); ok(dbus.UInt32(c[-1] if c else 0)); return False
         s.diz("pediram o código"); GLib.timeout_add(9000, digita)
     @dbus.service.method("org.bluez.Agent1", in_signature="ouq")
     def DisplayPasskey(s, d, c, n): s.diz("mostra %06d (%d)" % (c, n))
