@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 env:
-  V: '1.4'
+  V: '1.5'
 
 concurrency:
   group: athenaos-iso
