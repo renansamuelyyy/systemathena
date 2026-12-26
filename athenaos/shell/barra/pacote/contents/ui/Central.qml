@@ -666,7 +666,7 @@ Window {
                     function conectar() {
                         if (text.length < form.minimo) { curta = true; return }
                         const t = text, r = rd.recusada; text = ""; curta = false; ver = false; rd.pedindoSenha = false; caixa.forceActiveFocus()
-                        if (r) Plasmoid.senhaRede.responder(t); else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, t)
+                        if (r) Plasmoid.senhaRede.responder(t); else Plasmoid.senhaRede.entrar(rd.model.DevicePath, rd.model.SpecificPath, rd.model.Ssid || rd.model.Name, t, rd.model.SecurityType === PlasmaNM.Enums.StaticWep)
                     }
                     onTextEdited: curta = false
                     Keys.onReturnPressed: conectar()

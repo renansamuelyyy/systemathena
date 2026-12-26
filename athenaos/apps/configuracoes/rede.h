@@ -28,6 +28,7 @@ public:
     Q_INVOKABLE void aplicar(const QString &conexao, const QVariantMap &e);                    // responde em aplicou()
     Q_INVOKABLE QString uuidDoWifi(const QString &rede) const;                                 // a conexão guardada com esse nome de rede
 
+    Q_INVOKABLE void entrarWifi(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep);      // rede nova da lista
     Q_INVOKABLE void entrarEscondida(const QString &rede, const QString &senha);                 // responde em entrou()
 
     // VPN: [{id, nome, tipo, servidor, ligada, texto, sozinha, usuario}]

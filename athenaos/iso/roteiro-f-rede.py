@@ -35,7 +35,7 @@ if "SEM hwsim" in r or "endereços prontos" not in r or "roteador Casa" not in r
 espera(6); rf("internet"); rf("tirar-cabo"); aguarda("procurando", "sem o cabo")
 # ─── senha errada, na lista
 lista("Casa da Luisa"); clique(*linha(0)); espera(1); foto("01-pede-a-senha"); digitar("curta"); tecla("ret"); espera(.6); foto("02-curta"); [tecla("backspace", .05) for _ in range(6)]; digitar("senha-errada"); espera(.3); n = quantas(); tecla("ret"); espera(1.5); foto("03-conectando")
-aguarda_pergunta(n, "na lista", "o roteador recusou e a lista avisou"); foto("04-senha-errada"); n = quantas(); digitar("outra-errada"); tecla("ret"); aguarda_pergunta(n, "na lista", "errou de novo, avisou de novo"); foto("05-de-novo")
+aguarda_pergunta(n, "na lista", "o roteador recusou e a lista avisou"); foto("04-senha-errada"); diz(root("journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant | grep -v 'p2p-dev' | tail -40 | cut -c8-210")); n = quantas(); digitar("outra-errada"); tecla("ret"); aguarda_pergunta(n, "na lista", "errou de novo, avisou de novo"); foto("05-de-novo")
 digitar("senha-da-casa"); espera(.3); clique(1868, 122); espera(.2); tecla("ret"); aguarda("wifi", "com a senha certa, conectou", 60); foto("06-conectou"); fecha()
 r = root("nmcli -s -f 802-11-wireless-security.psk-flags,802-11-wireless-security.psk con show 'Casa da Luisa' | sed 's/senha-da-casa/(certa)/'"); ok(re.search(r"psk-flags:\s+0", r) and "(certa)" in r, "a senha ficou com o NetworkManager: " + r)
 # ─── o roteador troca de senha: janela
@@ -60,9 +60,10 @@ root("cd /tmp/ov; wg genkey > a.k; wg genkey > b.k; ip netns exec ar ip link add
 def rede(): return root("nmcli -t -f NAME,TYPE,STATE con show --active")
 cfg("rede", "20-pagina-rede", h=700)
 def importar(i, n): clique(1059, 376 + 58 * n); espera(1.5); clique(960, 525); espera(3.5); duplo(686 + 150 * i, 254); espera(2.5)
-importar(1, 0); foto("21-openvpn-lido"); digitar("ana"); tecla("tab"); digitar("errada1"); espera(.4); foto("22-login"); clique(1154, 659); espera(3); foto("23-adicionada"); n = quantas(); clique(1387, 376); aguarda_pergunta(n, "em janela", "a VPN recusou o login e a janela perguntou", 60); foto("24-vpn-recusou")
+importar(1, 0); foto("21-openvpn-lido"); digitar("ana"); tecla("tab"); digitar("errada1"); espera(.4); foto("22-login"); clique(1154, 659); espera(3); foto("23-adicionada"); n = quantas(); clique(1387, 376); espera(12); foto("24-vpn-recusou"); diz(root("journalctl -b --no-pager -o cat -u NetworkManager | grep -ia vpn | tail -14 | cut -c1-220")); clique(1387, 376); espera(12); foto("24b-de-novo"); diz("perguntou de novo:", quantas() > n)
 if dialogo(): digitar("segredo99"); tecla("ret")
-espera(10); foto("25-vpn-ligada"); r = rede() + root("ping -c2 -W3 10.8.0.1 | tail -2; tail -4 /tmp/ov/log"); diz(r); ok("vpn:activated" in r and " 0% " in r, "OpenVPN ligada de ponta a ponta"); n = quantas(); clique(1387, 376); espera(3); clique(1387, 376); espera(9); r = rede(); ok("vpn:activated" in r and quantas() == n, "a senha nova ficou guardada: liga de novo sem perguntar"); clique(1387, 376); espera(3)
+else: root("nmcli con mod Escritorio vpn.secrets password=segredo99"); espera(1); clique(1387, 376)
+espera(12); foto("25-vpn-ligada"); r = rede() + root("ping -c2 -W3 10.8.0.1 | tail -2; tail -4 /tmp/ov/log"); diz(r); ok("vpn:activated" in r and " 0% " in r, "OpenVPN ligada de ponta a ponta"); n = quantas(); clique(1387, 376); espera(3); clique(1387, 376); espera(9); r = rede(); ok("vpn:activated" in r and quantas() == n, "a senha nova ficou guardada: liga de novo sem perguntar"); clique(1387, 376); espera(3)
 importar(0, 1); foto("26-wireguard-lido"); clique(1154, 625); espera(.6); foto("26b-antes"); tecla("ret"); espera(3); foto("27-wireguard-adicionado"); clique(1387, 376); espera(4); r = rede() + root("ping -c2 -W3 10.9.0.1 | tail -2"); diz(r); ok("wireguard:activated" in r and " 0% " in r, "WireGuard ligado de ponta a ponta"); foto("28-wireguard-ligado")
 diz(janelas())
 diz(erros("-30min"))

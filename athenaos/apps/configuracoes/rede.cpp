@@ -1,4 +1,5 @@
 #include "rede.h"
+#include "../comum/entrar_wifi.h"
 #include <KConfig>
 #include <KConfigGroup>
 #include <NetworkManagerQt/ActiveConnection>
@@ -243,6 +244,7 @@ QString Rede::uuidDoWifi(const QString &rede) const
     return {};
 }
 
+void Rede::entrarWifi(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep) { EntrarWifi::entrar(this, placa, antena, nome, senha, wep); }
 void Rede::entrarEscondida(const QString &rede, const QString &senha)
 {
     nmcli({QStringLiteral("connection"), QStringLiteral("add"), QStringLiteral("type"), QStringLiteral("wifi"), QStringLiteral("con-name"), rede, QStringLiteral("ssid"), rede, QStringLiteral("wifi.hidden"), QStringLiteral("yes"), QStringLiteral("autoconnect"), QStringLiteral("no")}, [this, senha](bool ok, const QString &s) {
@@ -266,7 +268,8 @@ QVariantList Rede::vpns()
     for (const auto &c : NM::listConnections()) {
         const auto s = c->settings(); if (!ehVpn(s)) continue;
         const auto a = ativaDe(s->uuid()); const bool ligada = a && a->state() == NM::ActiveConnection::Activated, indo = a && a->state() == NM::ActiveConnection::Activating;
-        const QString tipo = tipoDaVpn(s), falha = m_falhas.value(s->uuid()); bool pede; const QString usuario = usuarioDaVpn(s, &pede);
+        const QString tipo = tipoDaVpn(s), veio = m_falhas.value(s->uuid()); bool pede; const QString usuario = usuarioDaVpn(s, &pede);
+        const QString falha = pede && veio == QLatin1String("Não conseguiu ligar") ? QStringLiteral("Não conseguiu ligar. Confira o usuário e a senha") : veio;       // o OpenVPN nem sempre diz que foi a senha
         r << QVariantMap{{QStringLiteral("id"), s->uuid()}, {QStringLiteral("nome"), s->id()}, {QStringLiteral("tipo"), tipo}, {QStringLiteral("servidor"), servidorDaVpn(s)}, {QStringLiteral("ligada"), ligada || indo}, {QStringLiteral("sozinha"), s->autoconnect()}, {QStringLiteral("login"), pede}, {QStringLiteral("usuario"), usuario},
             {QStringLiteral("texto"), ligada ? tipo + QStringLiteral(", ligada") : indo ? QStringLiteral("Ligando") : falha.isEmpty() ? tipo + QStringLiteral(", desligada") : falha}, {QStringLiteral("falhou"), !ligada && !indo && !falha.isEmpty()}};
     }

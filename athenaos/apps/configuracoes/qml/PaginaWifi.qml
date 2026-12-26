@@ -227,7 +227,7 @@ Column {
                             onClicado: {
                                 if (!ativo) return
                                 pag.erro = ""
-                                nm.addAndActivateConnection(o.model.DevicePath, o.model.SpecificPath, senha.text)
+                                Rede.entrarWifi(o.model.DevicePath, o.model.SpecificPath, o.model.Ssid || o.model.Name, senha.text, o.model.SecurityType === PlasmaNM.Enums.StaticWep)
                                 senha.text = ""
                                 pag.abertaSenha = ""
                             }

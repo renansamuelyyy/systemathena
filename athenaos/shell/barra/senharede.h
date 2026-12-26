@@ -20,6 +20,7 @@
 #include <QTimer>
 #include <array>
 #include <functional>
+#include "../../apps/comum/entrar_wifi.h"
 
 using Ajustes = QMap<QString, QVariantMap>;       // a{sa{sv}}, os ajustes de uma conexão
 using Textos = QMap<QString, QString>;            // a{ss}
@@ -49,6 +50,8 @@ public:
     void definirLista(bool a) { if (a == m_lista) return; m_lista = a; if (!a && m_naLista) QTimer::singleShot(0, this, [this] { if (!m_lista && m_naLista) cancelar(); }); }      // fechou a lista com a pergunta na tela: desistiu
     Q_INVOKABLE void responder(const QString &senha) { if (!m_fila.isEmpty()) entregar(senha); }
     Q_INVOKABLE void cancelar() { if (!m_fila.isEmpty()) { const Pergunta p = m_fila.first(); negar(QStringLiteral("UserCanceled")); if (p.nuncaEntrou) apagar(p.caminho); } }
+
+    Q_INVOKABLE void entrar(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep) { EntrarWifi::entrar(this, placa, antena, nome, senha, wep); }      // rede nova, com a senha digitada na lista
 
 public Q_SLOTS:
     Q_SCRIPTABLE Ajustes GetSecrets(const Ajustes &connection, const QDBusObjectPath &connection_path, const QString &setting_name, const QStringList &hints, uint flags)

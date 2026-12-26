@@ -33,7 +33,9 @@ if [ -n "${CAMADA:-}" ]; then install -D -m 644 "$S/teclas/Osd.qml" "$R/usr/loca
 else chroot "$R" /usr/libexec/athena/athena-bloqueio; fi
 # app que parou de responder: o KWin chama por este nome
 tirar $L/kwin_killer_helper
-mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"
+# (um atalho para o athena-dialogo confundia o KWin: ele dá as permissões pelo programa, e o kwin.killer.desktop, sem nenhuma,
+# passava a valer também para a janela de compartilhar a tela, que ficava sem as janelas e sem as prévias)
+rm -f "$R$L/kwin_killer_helper"; printf '#!/bin/sh\nexec /usr/libexec/athena/athena-dialogo "$@"\n' | install -D -m 755 /dev/stdin "$R$L/kwin_killer_helper"
 # senha do Wi-Fi e das VPNs: quem o NetworkManager pergunta é a barra (shell/barra/senharede.h), não a janela do KDE
 tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/networkmanagement.so
 # senha: o agente do polkit
