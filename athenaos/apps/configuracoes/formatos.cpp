@@ -74,7 +74,7 @@ QVariantMap Formatos::exemplos(const QString &regiao, bool vq) const
 QVariantList Formatos::cidades(const QString &busca, const QString &atual) const
 {
     if (m_cidades.isEmpty()) {
-        QFile f(QStringLiteral(":/qt/qml/Athena/Configuracoes/dados/cidades.json"));
+        QFile f(QStringLiteral(":/qt/qml/Athena/Configuracoes/listas/cidades.json"));
         if (f.open(QIODevice::ReadOnly)) for (const QJsonValue &v : QJsonDocument::fromJson(f.readAll()).array()) { const QJsonArray a = v.toArray(); m_cidades << QStringList{a.at(0).toString(), a.at(1).toString(), a.at(2).toString(), limpo(a.at(0).toString()), limpo(a.at(1).toString())}; }
     }
     QVariantList r; const QString b = limpo(busca.trimmed());

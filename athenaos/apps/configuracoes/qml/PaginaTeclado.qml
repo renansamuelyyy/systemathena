@@ -119,6 +119,13 @@ Column {
     }
 
     Item { width: 1; height: 14 }
-    Botao { texto: "Atalhos do teclado…"; onClicado: Ajustes.abrirKcm("kcm_keys") }
+    Cartao {
+        Linha {
+            titulo: "Atalhos do teclado"; sub: "Abrir apps, trocar de janela, print e o resto"
+            icone: "lat-teclado"; corIcone: "#8E8E93"; ultima: true
+            clicavel: true; onClicado: Tema.irPara("atalhos")
+            Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
     Item { width: 1; height: 22 }
 }
