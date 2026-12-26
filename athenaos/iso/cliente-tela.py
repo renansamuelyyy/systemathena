@@ -29,5 +29,8 @@ if modo == "controle":
         for e in (1, 0): M.NotifyKeyboardKeysym(S, d, dbus.Int32(ord(l)), dbus.UInt32(e)); time.sleep(.03)
     try: e = M.ConnectToEIS(S, d).take(); diz("canal novo (EIS)", e > 0); os.close(e)
     except Exception as x: diz("canal novo (EIS): ERRO", x)
-r = subprocess.run(["timeout", "20", "gst-launch-1.0", "-q", "pipewiresrc", f"fd={fd}", f"path={no}", "num-buffers=4", "!", "videoconvert", "!", "videoscale", "!", "video/x-raw,width=640,pixel-aspect-ratio=1/1", "!", "jpegenc", "quality=70", "!", "multifilesink", "location=/tmp/quadro.jpg"], pass_fds=(fd,), capture_output=True, text=True)
-diz("quadro", r.returncode, os.path.exists("/tmp/quadro.jpg") and os.path.getsize("/tmp/quadro.jpg"), r.stderr[-300:]); GLib.timeout_add(int(dura * 1000), L.quit); L.run(); diz("fim")
+g = subprocess.Popen(["timeout", "20", "gst-launch-1.0", "-q", "pipewiresrc", f"fd={fd}", f"path={no}", "num-buffers=1", "!", "videoconvert", "!", "jpegenc", "quality=60", "!", "filesink", "location=/tmp/quadro.jpg"], pass_fds=(fd,), stderr=subprocess.PIPE, text=True)
+def viu():
+    if g.poll() is None: return True
+    diz("quadro", g.returncode, os.path.exists("/tmp/quadro.jpg") and os.path.getsize("/tmp/quadro.jpg"), g.stderr.read()[-300:]); return False
+GLib.timeout_add(200, viu); GLib.timeout_add(int(dura * 1000), L.quit); L.run(); diz("fim")

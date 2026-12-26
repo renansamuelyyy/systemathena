@@ -6,7 +6,7 @@ ok(not sh("pgrep -x krunner")[1], "sem krunner"); diz("kded:", sh("busctl --user
 ok("networkmanagement" not in sh("busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules")[1], "o agente de rede do KDE não carrega"); r = root("journalctl -b -o cat -u NetworkManager | grep -i agent | tail -4"); ok("org.athena.redes" in r, "o NetworkManager registrou o agente da Athena: " + r)
 for p in "atalhos rede bluetooth impressoras permissoes contas idioma mouse energia telas som acessibilidade privacidade".split(): cfg(p, "p-" + p); fechar_tudo(); espera(.6)
 # regiões
-cfg("idioma"); rolar(4); foto("10-idioma-embaixo"); diz(sh("locale -a | tr '\\n' ' '")[1]); ok(sh("locale -a | grep -c utf8")[1].strip() >= "9", "as outras regiões estão no sistema"); fechar_tudo()
+cfg("idioma"); rolar(4); foto("10-idioma-embaixo"); diz(sh("locale -a | tr '\\n' ' '")[1]); ok(int(sh("locale -a | grep -c utf8")[1].strip() or 0) >= 11, "as outras regiões estão no sistema"); fechar_tudo()
 # trocar janelas com Alt+Tab: miniaturas e vidro
 sh("mkdir -p ~/Imagens; for i in 1 2 3 4; do cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; done"); amostras()
 sessao("athena-fotos"); espera(7); sessao("athena-calculadora"); espera(3); sessao("athena-notas"); espera(4); sessao("athena-arquivos ~/A"); espera(5); janela("fotos", 60, 60, 1160, 760); janela("rquivos", 700, 260, 1100, 700)

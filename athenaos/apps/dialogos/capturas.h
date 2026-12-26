@@ -48,8 +48,8 @@ public:
         QVariantList r; int externas = 0;
         for (const QScreen *s : QGuiApplication::screens()) {
             const QString n = s->name(); const bool minha = n.startsWith(QLatin1String("eDP")) || n.startsWith(QLatin1String("LVDS")) || n.startsWith(QLatin1String("DSI")); const QRect g = s->geometry(); if (!minha) ++externas;
-            QString nome = minha ? QStringLiteral("Tela deste computador") : (s->manufacturer() + QLatin1Char(' ') + s->model()).simplified();
-            if (nome.isEmpty() || nome.contains(QLatin1String("unknown"), Qt::CaseInsensitive)) nome = externas > 1 ? QStringLiteral("Monitor %1").arg(externas) : QGuiApplication::screens().size() == 1 ? QStringLiteral("Tela inteira") : QStringLiteral("Monitor");
+            QString nome = QGuiApplication::screens().size() == 1 ? QStringLiteral("Tela inteira") : minha ? QStringLiteral("Tela deste computador") : (s->manufacturer() + QLatin1Char(' ') + s->model()).simplified();
+            if (nome.isEmpty() || nome.contains(QLatin1String("unknown"), Qt::CaseInsensitive)) nome = externas > 1 ? QStringLiteral("Monitor %1").arg(externas) : QStringLiteral("Monitor");
             r << QVariantMap{{QStringLiteral("nome"), n}, {QStringLiteral("rotulo"), nome}, {QStringLiteral("x"), g.x()}, {QStringLiteral("y"), g.y()}, {QStringLiteral("w"), g.width()}, {QStringLiteral("h"), g.height()}, {QStringLiteral("escala"), s->devicePixelRatio()}};
         }
         return r;

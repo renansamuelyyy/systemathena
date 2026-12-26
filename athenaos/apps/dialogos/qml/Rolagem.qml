@@ -9,8 +9,8 @@ Item {
     visible: alvo && alvo.visibleArea.heightRatio < .999
     Rectangle {
         x: 1; width: 6; radius: 3
-        height: Math.max(34, b.height * b.alvo.visibleArea.heightRatio)
-        y: Math.max(0, Math.min(b.height - height, b.alvo.visibleArea.yPosition / Math.max(.0001, 1 - b.alvo.visibleArea.heightRatio) * (b.height - height)))
+        height: b.alvo ? Math.max(34, b.height * b.alvo.visibleArea.heightRatio) : 0
+        y: !b.alvo ? 0 : Math.max(0, Math.min(b.height - height, b.alvo.visibleArea.yPosition / Math.max(.0001, 1 - b.alvo.visibleArea.heightRatio) * (b.height - height)))
         color: Tema.escuro ? Qt.rgba(1, 1, 1, .35) : Qt.rgba(0, 0, 0, .28)
         opacity: ma.pressed || ma.containsMouse || (b.alvo && b.alvo.moving) || demora.running ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 180 } }

@@ -5,10 +5,10 @@ diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-
 por("cliente-tela.py", "/tmp/ct.py"); sh("printf '[Desktop Entry]\\nType=Application\\nName=Discord\\nExec=/usr/bin/true\\nIcon=discord\\nCategories=Network;InstantMessaging;\\n' > ~/.local/share/applications/com.teste.Discord.desktop || (mkdir -p ~/.local/share/applications; true)")
 sh("mkdir -p ~/.local/share/applications; printf '[Desktop Entry]\\nType=Application\\nName=Discord\\nExec=/usr/bin/true\\nIcon=discord\\nCategories=Network;InstantMessaging;\\n' > ~/.local/share/applications/com.teste.Discord.desktop; kbuildsycoca6 2>/dev/null")
 def app(cmd, log="/tmp/ct.log"):  # roda como se fosse o Discord: o portal descobre o app pelo nome da unidade
-    sh(f"rm -f {log} /tmp/quadro.jpg; systemd-run --user --collect --quiet --unit=app-com.teste.Discord-{int(time.time())} bash -c {q(cmd + ' > ' + log + ' 2>&1')}")
+    sh(f"rm -f {log} /tmp/quadro.jpg; systemd-run --user --scope --collect --quiet --unit=app-com.teste.Discord-{int(time.time())}.scope bash -c {q(cmd + ' > ' + log + ' 2>&1')} >/dev/null 2>&1 &")
 def log(l="/tmp/ct.log"): r = sh(f"cat {l}")[1]; diz(r); return r
 def quadro(n):
-    d = sh("base64 -w0 /tmp/quadro.jpg", 90)[1].strip()
+    d = re.sub(r"\s", "", sh("base64 /tmp/quadro.jpg", 120)[1])
     try: open(f"{OUT}/{n}.jpg", "wb").write(base64.b64decode(d)); return len(d) > 1500
     except Exception as e: diz("sem quadro", e); return False
 def pilula(): l = sh("journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1")[1]; m = re.search(r"partilha=(-?\d+)", l); return int(m[1]) if m else -1
@@ -23,7 +23,7 @@ if pilula() > 0: clique(pilula(), 15); espera(1.5); foto("04-painel"); clique(11
 app("python3 /tmp/ct.py tela 3 6"); espera(5); clique(1183, 278); espera(1); foto("06-tela"); tecla("ret"); espera(9); r = log(); ok("quadro 0" in r and quadro("06-o-que-o-app-viu"), "a tela inteira chegou"); espera(8)
 app("python3 /tmp/ct.py tela 3 6"); espera(5); clique(1272, 278); espera(1); foto("07-pedaco"); arrastar(700, 400, 1000, 560); espera(.6); foto("08-pedaco-marcado"); tecla("ret"); espera(9); r = log(); ok("quadro 0" in r and quadro("08-o-que-o-app-viu"), "o pedaço chegou"); espera(8)
 # ─── lembrar; fechar a janela que está sendo vista
-app("python3 /tmp/ct.py tela 3 30 2"); espera(5); tecla("left"); espera(.4); y = 736; clique(616, y); espera(.6); foto("09-lembrar"); tecla("ret"); espera(8); log(); diz(sh("grep -A3 Partilha ~/.config/athenarc | cut -c1-300")[1])
+app("python3 /tmp/ct.py tela 3 30 2"); espera(5); tecla("left"); espera(.4); clique(616, 533); espera(.6); foto("09-lembrar"); tecla("ret"); espera(8); log(); diz(sh("grep -A3 Partilha ~/.config/athenarc | cut -c1-300")[1])
 sh("pkill -f ct.py"); espera(3); ok(pilula() < 0, "o app sumiu: a pílula some junto"); app("python3 /tmp/ct.py tela 3 25 2"); espera(9); foto("10-sem-perguntar"); r = log(); ok("resposta 0" in r and not tem(), "lembrou: não pergunta de novo")
 fechar_tudo(); espera(4); foto("11-fechou-a-janela"); ok("FECHOU" in log(), "fechar a janela acaba o compartilhamento")
 # ─── cancelar
@@ -32,7 +32,7 @@ sessao("athena-fotos"); espera(5); sh("rm -f /tmp/bilhete"); app("python3 /tmp/c
 sessao("athena-editor"); espera(6); janela("athena-editor", 380, 200, 1160, 720); app("python3 /tmp/ct.py controle 3 25"); espera(5); foto("13-quer-mexer"); tecla("ret"); espera(1.5); ok("resposta" not in log(), "Enter sem escolher não permite") if "resposta 1" not in log() else diz("(Enter caiu no Não permitir, como deve ser)")
 espera(1); app("python3 /tmp/ct.py controle 3 25"); espera(5); clique(1040, 520); espera(1.5); foto("14-o-que-ele-ve"); tecla("ret"); espera(9); foto("15-escreveu-de-longe"); r = log(); ok("resposta 0" in r, "deixou mexer"); ok("canal novo (EIS) True" in r, "o canal novo de entrada abriu"); espera(1); clique(pilula(), 15) if pilula() > 0 else None; espera(1); foto("16-painel-de-longe"); clique(1163, 74); espera(2); ok("FECHOU" in log(), "Parar tira o controle"); fechar_tudo(); espera(1.5); tecla("esc"); sh("pkill athena-editor")
 # ─── as perguntas: câmera, localização
-def pergunta(metodo, n): sh("rm -f /tmp/p.log"); app(metodo, "/tmp/p.log"); espera(4); foto(n); return "permitir" in sh("pgrep -af athena-dialogo | grep -v pgrep")[1]
+def pergunta(metodo, n): sh("rm -f /tmp/p.log"); app(metodo, "/tmp/p.log"); [espera(1) for _ in range(12) if "permitir" not in sh("pgrep -af athena-dialogo | grep -v pgrep")[1]]; espera(1.5); foto(n); return "permitir" in sh("pgrep -af athena-dialogo | grep -v pgrep")[1]
 ok(pergunta("gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop --method org.freedesktop.portal.Camera.AccessCamera {}", "20-camera"), "câmera: a pergunta é a da Athena"); clique(1040, 520); espera(1.5)
 lc = "import dbus\nfrom dbus.mainloop.glib import DBusGMainLoop\nfrom gi.repository import GLib\nDBusGMainLoop(set_as_default=True);b=dbus.SessionBus();o=b.get_object('org.freedesktop.portal.Desktop','/org/freedesktop/portal/desktop');I=dbus.Interface(o,'org.freedesktop.portal.Location')\nb.add_signal_receiver(lambda s,l:print('LUGAR',float(l['Latitude'])!=0,float(l['Accuracy']),flush=True),'LocationUpdated','org.freedesktop.portal.Location')\nb.add_signal_receiver(lambda c,v:print('RESPOSTA',int(c),flush=True),'Response','org.freedesktop.portal.Request')\ns=I.CreateSession(dbus.Dictionary({'session_handle_token':'lx','accuracy':dbus.UInt32(5)},signature='sv'));print('sessao',flush=True)\nI.Start(s,'',dbus.Dictionary({},signature='sv'));GLib.timeout_add(25000,lambda:GLib.MainLoop().quit());GLib.MainLoop().run()\n"
 sh(f"printf %s {base64.b64encode(lc.encode()).decode()} | base64 -d > /tmp/lc.py"); ok(pergunta("timeout 30 python3 /tmp/lc.py", "21-localizacao"), "localização: a pergunta é a da Athena"); clique(1040, 520); espera(20); r = log("/tmp/p.log"); ok("RESPOSTA 0" in r, "o app recebeu o sim"); diz("lugar:", "LUGAR True" in r, sh("journalctl -b -o cat -u geoclue | tail -5")[1])

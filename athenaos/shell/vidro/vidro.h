@@ -10,6 +10,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegion>
+#include <QTimer>
 
 class Desfoque : public QQuickItem
 {
@@ -21,7 +22,12 @@ public:
     explicit Desfoque(QQuickItem *pai = nullptr) : QQuickItem(pai)
     {
         connect(this, &Desfoque::raioMudou, this, &QQuickItem::polish);
-        connect(this, &QQuickItem::windowChanged, this, &QQuickItem::polish);
+        connect(this, &QQuickItem::windowChanged, this, [this](QQuickWindow *w) {
+            polish(); if (!w) return;
+            // o diálogo do Plasma limpa o desfoque dele ao aparecer e ao mudar de tamanho: o nosso volta logo depois
+            for (auto sinal : {&QWindow::widthChanged, &QWindow::heightChanged}) connect(w, sinal, this, &Desfoque::deNovo);
+            connect(w, &QWindow::visibleChanged, this, &Desfoque::deNovo);
+        });
     }
 Q_SIGNALS:
     void raioMudou();
@@ -41,6 +47,7 @@ protected:
         KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, m_saturacao, r);
     }
 private:
+    void deNovo() { for (int t : {0, 60}) QTimer::singleShot(t, this, [this] { m_antes = {}; polish(); if (window()) window()->update(); }); }
     qreal m_raio = 28, m_saturacao = 1.6;
     QRegion m_antes; QQuickWindow *m_janela = nullptr;
 };
