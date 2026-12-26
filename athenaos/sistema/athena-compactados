@@ -69,6 +69,27 @@ tipo(){
   echo "TIPO nada"
 }
 
+# quanto os arquivos de dentro ocupam depois de abertos (vazio: não dá para saber sem abrir)
+aberto(){
+  case "${1,,}" in
+    *.rar) lsar -j "$1" 2>/dev/null | grep -oE '"XADFileSize" *: *[0-9]+' | awk -F: '{s+=$2} END{if (NR) printf "%.0f\n", s}' ;;
+    *.tar.*|*.tgz|*.tbz|*.tbz2|*.txz|*.tzst|*.zip|*.7z|*.tar|*.iso|*.cab) lista "$1" | awk '$5 ~ /^[0-9]+$/ {s+=$5; n++} END{if (n) printf "%.0f\n", s}' ;;
+    *.xz) xz --robot -l "$1" 2>/dev/null | awk '$1=="totals"{print $5}' ;;
+    *.gz) gzip -l "$1" 2>/dev/null | awk 'NR==2 && $2>0 {print $2}' ;;
+  esac
+}
+livres(){ df -B1 --output=avail "$1" 2>/dev/null | tail -1 | tr -dc 0-9; }
+tamanho(){ awk -v b="$1" 'BEGIN{split("bytes KB MB GB TB",u," "); i=1; while (b>=1000 && i<5) {b/=1000; i++} t=sprintf(b<10 && i>3 ? "%.1f" : "%.0f", b); sub(/\./,",",t); sub(/,0$/,"",t); print t " " u[i]}'; }
+# "faltou espaço", dizendo quanto; no modo ao vivo sem guardar tudo fica na memória do PC, e a pessoa precisa saber a saída
+semespaco(){ # <pasta> [bytes que precisava]
+  local l; l=$(livres "$1"); local t="Não cabe aqui: há só $(tamanho "${l:-0}") livres."; [ -n "${2:-}" ] && t="Não cabe aqui: precisa de $(tamanho "$2") e há $(tamanho "${l:-0}") livres."
+  [ "${l:-0}" -lt 1000000 ] && t="Não coube: o espaço aqui acabou."
+  if [ -e /etc/athena/ao-vivo ] && ! grep -q " /run/live/persistence" /proc/mounts && [ "$(df --output=target "$1" 2>/dev/null | tail -1)" = / ]; then
+    t="$t No modo ao vivo tudo fica na memória do PC: para arquivos grandes, use outro disco, guarde no pendrive ou instale a Athena."
+  else t="$t Libere espaço ou escolha outro disco."; fi
+  echo "ERRO $t"
+}
+
 # nome livre ao lado: "fotos", "fotos (2)", ...
 livre(){ local base=$1 n=2 c=$1; while [ -e "$c" ]; do c="$base ($n)"; n=$((n+1)); done; echo "$c"; }
 
@@ -76,6 +97,9 @@ extrair(){
   local f=$1 destino=$2 dentro=${3:-} senha="" total feitos=0 linha tmp nome base
   [ -t 0 ] || IFS= read -r senha || true
   mkdir -p "$destino"
+  # não começa o que não vai caber: encher o disco (ou a memória, no modo ao vivo) deixaria o PC inteiro lento
+  local precisa cabe; precisa=$(aberto "$f"); cabe=$(livres "$destino")
+  if [ -n "$precisa" ] && [ -n "$cabe" ] && [ $((precisa + 4000000)) -gt "$cabe" ]; then semespaco "$destino" "$precisa"; exit 1; fi
   tmp=$(mktemp -d "$destino/.extraindo-XXXXXX") || { echo "ERRO Sem permissão para criar a pasta aqui."; exit 1; }
   trap "rm -rf '$tmp'" EXIT
   total=$(listar "$f" | wc -l); [ "$total" -gt 0 ] || total=1
@@ -103,7 +127,9 @@ extrair(){
     [ -n "$senha" ] && { echo "SENHA_ERRADA"; exit 3; }
     echo "SENHA"; exit 3
   fi
+  local cheio=0; [ "$saida" != 0 ] && grep -qiE 'no space left|não há espaço|espaço insuficiente|disk full|not enough space' "$log" && cheio=1
   rm -f "$log"
+  if [ "$cheio" = 1 ]; then semespaco "$destino" "$precisa"; exit 1; fi
   if [ "$saida" != 0 ] || [ -z "$(ls -A "$tmp")" ]; then
     echo "ERRO Não deu para extrair: o arquivo pode estar incompleto ou corrompido."; exit 1
   fi
@@ -137,7 +163,7 @@ compactar(){
   [ "$forma" = 7z ] && args+=(-t7z -mx=7) || args+=(-tzip -mx=6)
   if [ -n "$senha" ]; then args+=("-p$senha"); [ "$forma" = 7z ] && args+=(-mhe=on); [ "$forma" = zip ] && args+=(-mem=AES256); fi
   ( cd "$dir" && 7z "${args[@]}" "$saida" -- "${rel[@]}" ) 2>&1 | tr '\r\b' '\n\n' | grep --line-buffered -oE '^ *[0-9]+%' | while read -r p; do echo "PCT ${p%\%}"; done
-  [ "${PIPESTATUS[0]}" = 0 ] && [ -s "$saida" ] || { rm -f "$saida"; echo "ERRO Não deu para compactar aqui."; exit 1; }
+  [ "${PIPESTATUS[0]}" = 0 ] && [ -s "$saida" ] || { local l; l=$(livres "$dir"); rm -f "$saida"; [ "${l:-1}" -lt 5000000 ] && { semespaco "$dir"; exit 1; }; echo "ERRO Não deu para compactar aqui."; exit 1; }
   echo "PCT 100"; echo "PRONTO $saida"
 }
 

@@ -115,7 +115,7 @@ fi
 mkdir -p /tmp/iso-$MODO && xorriso -osirrox on -indev "$ISO" -extract /live/vmlinuz /tmp/iso-$MODO/vmlinuz -extract /live/initrd.img /tmp/iso-$MODO/initrd.img >/dev/null 2>&1
 cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/vars-$MODO.fd
 FW=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=/tmp/vars-$MODO.fd)
-if [ "$MODO" = inteiro ]; then DEV=(-drive if=none,id=d0,format=raw,file="$DISCO",discard=unmap -device nvme,drive=d0,serial=ATHENA0001)
+if [ "$MODO" = inteiro ]; then DEV=(-drive "if=none,id=d0,format=raw,file=$DISCO,discard=unmap${FREIO_SSD:+,$FREIO_SSD}" -device nvme,drive=d0,serial=ATHENA0001)
 else DEV=(-drive if=virtio,format=raw,file="$DISCO",discard=unmap); fi
 MON=/tmp/mon-$MODO; SER=/tmp/ser-$MODO
 monitor(){ printf '%s\n' "$1" | python3 -c 'import socket,sys,time; s=socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); s.sendall(sys.stdin.buffer.read()); time.sleep(.6)' "$MON" >/dev/null 2>&1; }
@@ -190,7 +190,8 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   umount /tmp/m
   if [ -n "${USO_SSD:-}" ]; then   # uso de verdade no sistema instalado: um roteiro que roda na sessão da pessoa
     mount /dev/mapper/teste-raiz /tmp/m
-    install -m 755 "$(dirname "$0")/uso-ssd.sh" /tmp/m/home/renan/.uso-ssd.sh; install -m 755 "$(dirname "$0")/bloco4.sh" /tmp/m/home/renan/.bloco4.sh; mkdir -p /tmp/m/home/renan/.config/autostart
+    [ -n "${TRAVADAS_SSD:-}" ] && { cp /tmp/extra/projeto.zip /tmp/m/home/renan/.projeto.zip; install -m 755 /tmp/extra/travadas /tmp/m/home/renan/.travadas; mkdir -p /tmp/m/home/renan/Downloads; chown "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/{.projeto.zip,.travadas,Downloads}; }
+    install -m 755 "$(dirname "$0")/${TRAVADAS_SSD:-uso-ssd.sh}" /tmp/m/home/renan/.uso-ssd.sh; install -m 755 "$(dirname "$0")/bloco4.sh" /tmp/m/home/renan/.bloco4.sh; mkdir -p /tmp/m/home/renan/.config/autostart
     printf '[Desktop Entry]\nType=Application\nName=uso\nExec=/home/renan/.uso-ssd.sh\n' > /tmp/m/home/renan/.config/autostart/uso.desktop
     chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.bloco4.sh /tmp/m/home/renan/.config; umount /tmp/m
   fi
@@ -218,18 +219,18 @@ ligar(){ # $1 = 1|2
   monitor "system_powerdown"; sleep 40; monitor "quit"; sleep 2; kill $q 2>/dev/null; wait $q 2>/dev/null
 }
 ligar 1
-ligar 2
+[ -n "${TRAVADAS_SSD:-}" ] || ligar 2
 # depois das duas partidas: o registro do sistema guardou as duas (o que foi gravado no disco ficou)
 L=$(losetup -fP --show "$DISCO"); udevadm settle 2>/dev/null; sleep 1
 printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   mount -o ro /dev/mapper/teste-raiz /tmp/m
   journalctl -D /tmp/m/var/log/journal --list-boots --no-pager 2>/dev/null | tee "$OUT/partidas.txt"
   n=$(grep -c . "$OUT/partidas.txt" 2>/dev/null); n=$((n > 0 ? n - 1 : 0))
-  [ "$n" -ge 2 ] && ok "o sistema instalado ligou $n vezes e guardou tudo entre elas" || falha "partidas guardadas: $n"
+  [ "$n" -ge "$([ -n "${TRAVADAS_SSD:-}" ] && echo 1 || echo 2)" ] && ok "o sistema instalado ligou $n vezes e guardou tudo entre elas" || falha "partidas guardadas: $n"
   journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
   if [ -n "${USO_SSD:-}" ]; then
     cat /tmp/m/home/renan/uso-ssd.txt | tee -a "$OUT/relatorio.txt"; tail -5 /tmp/m/home/renan/uso-ssd-flatpak.txt >> "$OUT/relatorio.txt"
-    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 45 ] || falha "o roteiro no SSD não foi até o fim"
+    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = "${ESPERO_SSD:-45}" ] || falha "o roteiro no SSD não foi até o fim"
   fi
   umount /tmp/m; cryptsetup close teste-raiz; }
 losetup -d "$L"

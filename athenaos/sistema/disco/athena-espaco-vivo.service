@@ -1,0 +1,15 @@
+[Unit]
+Description=Athena: espaço livre de verdade no modo ao vivo (tudo na memória)
+ConditionPathExists=/etc/athena/ao-vivo
+ConditionPathIsMountPoint=/run/live/overlay
+
+[Service]
+ExecStart=/usr/libexec/athena/athena-espaco-vivo
+Restart=on-failure
+OOMScoreAdjust=-900
+CapabilityBoundingSet=CAP_SYS_ADMIN
+NoNewPrivileges=yes
+RestrictAddressFamilies=none
+
+[Install]
+WantedBy=multi-user.target

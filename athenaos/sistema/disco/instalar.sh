@@ -14,3 +14,6 @@ printf '[Slice]\nMemoryLow=640M\n' > "$R/etc/systemd/system/user.slice.d/athena.
 printf '[Slice]\nMemoryLow=640M\n' > "$R/etc/systemd/system/user-.slice.d/20-athena.conf"
 printf '[Service]\nMemoryLow=640M\nDelegate=cpu io memory pids\n' > "$R/etc/systemd/system/user@.service.d/20-athena.conf"
 printf '[Slice]\nMemoryLow=560M\n' > "$R/etc/systemd/user/session.slice.d/20-athena-disco.conf"
+# modo ao vivo sem guardar: o espaço livre é o que cabe de verdade na memória (o programa é compilado pela montagem ou pela camada)
+install -D -m 644 "$S/athena-espaco-vivo.service" "$R/etc/systemd/system/athena-espaco-vivo.service"
+mkdir -p "$R/etc/systemd/system/multi-user.target.wants"; ln -sf ../athena-espaco-vivo.service "$R/etc/systemd/system/multi-user.target.wants/athena-espaco-vivo.service"

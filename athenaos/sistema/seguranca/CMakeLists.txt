@@ -6,3 +6,7 @@ target_compile_options(athena-apagar PRIVATE -O2 -Wall -Wextra -D_FORTIFY_SOURCE
 install(TARGETS athena-apagar RUNTIME DESTINATION bin)
 install(PROGRAMS athena-limpar-ao-desligar DESTINATION lib/athena)
 install(FILES athena-limpar-ao-desligar.service DESTINATION lib/systemd/system)
+# espaço livre de verdade no modo ao vivo (fica com o acerto de discos, em sistema/disco)
+add_executable(athena-espaco-vivo ../disco/athena-espaco-vivo.c)
+target_compile_options(athena-espaco-vivo PRIVATE -O2 -Wall -Wextra -D_FORTIFY_SOURCE=2 -fstack-protector-strong)
+install(TARGETS athena-espaco-vivo RUNTIME DESTINATION libexec/athena)
