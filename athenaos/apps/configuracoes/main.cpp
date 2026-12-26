@@ -18,6 +18,7 @@
 #include "../comum/abrir_salvar.h"
 #include "ajustes.h"
 #include "energia.h"
+#include "formatos.h"
 #include "geral.h"
 #include "janela.h"
 
@@ -98,6 +99,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Ajustes"), &ajustes);
     Energia energia;
     engine.rootContext()->setContextProperty(QStringLiteral("Energia"), &energia);
+    Formatos formatos;
+    engine.rootContext()->setContextProperty(QStringLiteral("Formatos"), &formatos);
     Geral geral;
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);

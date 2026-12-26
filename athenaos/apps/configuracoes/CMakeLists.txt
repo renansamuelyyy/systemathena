@@ -13,7 +13,7 @@ find_package(KF6CoreAddons REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
+qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h formatos.cpp formatos.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
@@ -27,7 +27,7 @@ qt_add_qml_module(athena-configuracoes
     URI Athena.Configuracoes
     VERSION 1.0
     QML_FILES ${ARQUIVOS_QML}
-    RESOURCES ${ICONES}
+    RESOURCES ${ICONES} dados/cidades.json
 )
 
 include(GNUInstallDirs)

@@ -35,8 +35,10 @@ static int cmp(const void *x, const void *y) { double a = *(double *)x, b = *(do
 int main(int c, char **v)
 {
     if (c < 3) return 1;
-    dur = atoi(v[1]); f = fopen(v[2], "w"); mlockall(MCL_CURRENT | MCL_FUTURE); t0 = agora();
-    pthread_t t[2]; for (int i = 0; i < 2; i++) pthread_create(&t[i], NULL, medir, &A[i]);
+    dur = atoi(v[1]); f = fopen(v[2], "w"); t0 = agora();
+    pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 262144);
+    pthread_t t[2]; for (int i = 0; i < 2; i++) if (pthread_create(&t[i], &at, medir, &A[i])) { fprintf(f, "FALHA: sem linha para medir\n"); fclose(f); return 1; }
+    mlockall(MCL_CURRENT);      // cabe no limite da pessoa comum (8 MB)
     for (int s = 0; agora() - t0 < dur; s++) {
         char me[64], di[64], wb[64], sw[64], io[64], mm[64]; num("/proc/meminfo", "MemAvailable:", me); num("/proc/meminfo", "Dirty:", di); num("/proc/meminfo", "Writeback:", wb); num("/proc/meminfo", "SwapFree:", sw);
         num("/proc/pressure/io", "full avg10=", io); num("/proc/pressure/memory", "full avg10=", mm);

@@ -15,15 +15,6 @@ Column {
     property date agora: new Date()
     Timer { interval: 1000; repeat: true; running: pag.visible; onTriggered: pag.agora = new Date() }
 
-    // fusos do Brasil primeiro (nome da cidade que a pessoa reconhece)
-    readonly property var fusos: [
-        ["America/Sao_Paulo", "Brasília (SP, RJ, MG, Sul, GO, DF…)"], ["America/Bahia", "Bahia"], ["America/Fortaleza", "Fortaleza (CE, RN, PB, PI, MA)"],
-        ["America/Recife", "Recife (PE)"], ["America/Maceio", "Maceió (AL, SE)"], ["America/Belem", "Belém (PA, AP)"],
-        ["America/Araguaina", "Tocantins"], ["America/Manaus", "Manaus (AM, RR)"], ["America/Cuiaba", "Cuiabá (MT)"],
-        ["America/Campo_Grande", "Campo Grande (MS)"], ["America/Porto_Velho", "Porto Velho (RO)"], ["America/Rio_Branco", "Rio Branco (AC)"],
-        ["America/Noronha", "Fernando de Noronha"], ["Europe/Lisbon", "Lisboa"], ["America/New_York", "Nova York"], ["Europe/London", "Londres"]
-    ]
-
     Item { width: 1; height: 22 }
     // ── a conta da pessoa: foto (a escolhida, ou a padrão anônima), nome e os botões (desenho Foto da conta)
     Cartao {
@@ -109,7 +100,7 @@ Column {
     Titulo { text: "Data e hora" }
     Cartao {
         Linha {
-            titulo: pag.agora.toLocaleString(Qt.locale("pt_BR"), "dddd, d 'de' MMMM 'de' yyyy · HH:mm")
+            titulo: pag.agora.toLocaleString(Qt.locale("pt_BR"), "dddd, d 'de' MMMM 'de' yyyy, ") + pag.agora.toLocaleString(Qt.locale("pt_BR"), Geral.versao >= 0 && Geral.ler("athenarc", ["Formatos"], "Relogio24", true) ? "HH:mm" : "h:mm AP")
             altura: 40
         }
         Linha {
@@ -121,26 +112,19 @@ Column {
         }
         Linha {
             titulo: "Fuso horário"
+            sub: { const c = Formatos.cidades("", pag.fuso)[0]; return c ? c.cidade + ", " + c.lugar : "" }
             ultima: true
-            Escolha {
-                readonly property int i: pag.fusos.findIndex(f => f[0] === pag.fuso)
-                opcoes: pag.fusos.map(f => f[1]).concat(["Outro…"])
-                atual: i
-                texto: i >= 0 ? pag.fusos[i][1] : (pag.fuso || "—")
-                onEscolhido: (k) => {
-                    if (k >= pag.fusos.length) { Ajustes.abrirKcm("kcm_clock"); return }
-                    Geral.chamarDbus(true, pag.td, "/org/freedesktop/timedate1", pag.td, "SetTimezone", [pag.fusos[k][0], true], 60000)
-                }
-            }
+            clicavel: true; onClicado: Tema.irPara("idioma")
+            Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
     }
 
     Titulo { text: "Mais" }
     Cartao {
         Linha {
-            titulo: "Idioma e formatos…"
-            sub: "Língua do sistema, data, moeda e números"
-            clicavel: true; onClicado: Ajustes.abrirKcm("kcm_regionandlang")
+            titulo: "Idioma, formatos e fuso"
+            sub: "Português do Brasil, data, dinheiro, medidas e a hora de cada lugar"
+            clicavel: true; onClicado: Tema.irPara("idioma")
             Simbolo { nome: "chevron"; tamanho: 13; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter }
         }
         Linha {
