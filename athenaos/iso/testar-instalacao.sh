@@ -190,9 +190,9 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   umount /tmp/m
   if [ -n "${USO_SSD:-}" ]; then   # uso de verdade no sistema instalado: um roteiro que roda na sessão da pessoa
     mount /dev/mapper/teste-raiz /tmp/m
-    install -m 755 "$(dirname "$0")/uso-ssd.sh" /tmp/m/home/renan/.uso-ssd.sh; mkdir -p /tmp/m/home/renan/.config/autostart
+    install -m 755 "$(dirname "$0")/uso-ssd.sh" /tmp/m/home/renan/.uso-ssd.sh; install -m 755 "$(dirname "$0")/bloco4.sh" /tmp/m/home/renan/.bloco4.sh; mkdir -p /tmp/m/home/renan/.config/autostart
     printf '[Desktop Entry]\nType=Application\nName=uso\nExec=/home/renan/.uso-ssd.sh\n' > /tmp/m/home/renan/.config/autostart/uso.desktop
-    chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.config; umount /tmp/m
+    chown -R "$(stat -c %u:%g /tmp/m/home/renan)" /tmp/m/home/renan/.uso-ssd.sh /tmp/m/home/renan/.bloco4.sh /tmp/m/home/renan/.config; umount /tmp/m
   fi
   cryptsetup close teste-raiz; }
 losetup -d "$L"
@@ -229,7 +229,7 @@ printf '%s' "$SENHA" | cryptsetup open --key-file - "$RAIZ" teste-raiz && {
   journalctl -D /tmp/m/var/log/journal --no-pager -b -1 2>/dev/null | grep -aiE "plasmashell|kwin_wayland" | head -3 | tee -a "$OUT/relatorio.txt"
   if [ -n "${USO_SSD:-}" ]; then
     cat /tmp/m/home/renan/uso-ssd.txt | tee -a "$OUT/relatorio.txt"; tail -5 /tmp/m/home/renan/uso-ssd-flatpak.txt >> "$OUT/relatorio.txt"
-    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 35 ] || falha "o roteiro no SSD não foi até o fim"
+    FALHAS=$((${FALHAS:-0} + $(grep -c ^FALHA /tmp/m/home/renan/uso-ssd.txt))); [ "$(grep -c "^OK\|^FALHA" /tmp/m/home/renan/uso-ssd.txt)" = 45 ] || falha "o roteiro no SSD não foi até o fim"
   fi
   umount /tmp/m; cryptsetup close teste-raiz; }
 losetup -d "$L"

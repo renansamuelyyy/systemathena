@@ -30,6 +30,7 @@ if [ ! -e ~/.uso-1 ]; then
   KW="busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet"; H=$($KW open sxs kdewallet 0 teste | cut -d' ' -f2); $KW createFolder iss $H Teste teste; $KW writePassword issss $H Teste login login-do-ssd teste; $KW sync is $H teste
   ok '$KW readPassword isss $H Teste login teste | grep -q login-do-ssd' "SSD: o cofre dos apps guarda um login sem perguntar nada"
   nmcli con add type wifi ifname '*' con-name 'Casa da Luisa' ssid 'Casa da Luisa' connection.permissions "user:$USER" wifi-sec.key-mgmt wpa-psk wifi-sec.psk senha-da-casa >/dev/null 2>&1
+  bash ~/.bloco4.sh guardar >> $L 2>&1
   touch ~/.uso-1-fim
 else
   ok 'flatpak list --app --columns=application | grep -q firefox && flatpak list --app --columns=application | grep -q Discord' "SSD, depois de reiniciar: Firefox e Discord continuam"
@@ -43,6 +44,7 @@ else
   KW="busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet"; H=$($KW open sxs kdewallet 0 teste | cut -d' ' -f2); ok '$KW readPassword isss $H Teste login teste | grep -q login-do-ssd' "SSD, depois de reiniciar: o login continua no cofre dos apps"
   ok 'nmcli -s -g 802-11-wireless-security.psk con show "Casa da Luisa" | grep -q senha-da-casa' "SSD, depois de reiniciar: a rede Wi-Fi e a senha dela continuam guardadas"
   for a in athena-notas athena-calendario athena-musica athena-editor athena-leitor athena-monitor athena-terminal athena-loja; do $a >/dev/null 2>&1 & P=$!; sleep 6; ok "kill -0 $P" "SSD, depois de reiniciar: abre $a"; kill $P; sleep 1; done
+  bash ~/.bloco4.sh conferir | sed "s/^\(OK   \|FALHA \)/\1SSD, /" >> $L 2>&1
   flatpak run org.mozilla.firefox https://example.com >/dev/null 2>&1 & sleep 25; ok '[ $(pgrep -fc firefox) -gt 2 ]' "SSD, depois de reiniciar: o Firefox abre"
   free -m | tail -2 >> $L; sync
 fi
