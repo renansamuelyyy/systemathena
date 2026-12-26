@@ -97,13 +97,17 @@ Window {
                 required property int index
                 required property var model
                 width: 348
-                height: (trabalho ? andamento.height : conteudo.height) + 24
+                height: (bluetooth ? bt.height : trabalho ? andamento.height : conteudo.height) + (bluetooth ? 28 : 24)
+                // arquivo chegando por Bluetooth (shell/barra/receber.h): cartão próprio, do desenho 18. Quando chega inteiro, o aviso "Foto recebida" toma o lugar dele
+                readonly property bool bluetooth: model.desktopEntry === "athena-bluetooth"
+                readonly property bool chegou: bluetooth && andamento.pronto && !andamento.falhou
+                onChegouChanged: if (chegou) Qt.callLater(() => modelo.close(modelo.index(cartao.index, 0)))
                 readonly property bool trabalho: model.type === NotificationManager.Notifications.JobType
                 // app desligado ou pausado no Mensagens: o aviso vai só para o histórico, sem aparecer na tela
                 readonly property bool calado: Registro.calado(Registro.classificar({
                     "app": model.applicationName || "", "entrada": model.desktopEntry || "", "rc": model.notifyRcName || "",
                     "origem": model.originName || "", "titulo": model.summary || "", "texto": model.body || "" }).chave)
-                visible: !calado || trabalho
+                visible: (!calado || trabalho) && !chegou
                 Component.onCompleted: if (calado && !trabalho) Qt.callLater(() => modelo.expire(modelo.index(cartao.index, 0)))
 
                 readonly property int tempo: trabalho ? (model.jobState === NotificationManager.Notifications.JobStateStopped ? (model.jobError ? 9000 : 5000) : 0) : model.urgency === NotificationManager.Notifications.CriticalUrgency ? 0
@@ -140,7 +144,7 @@ Window {
                 // cópia, mudança de lugar, download… (cartão de andamento dos desenhos): o que é, quanto falta, pausar e cancelar
                 Item {
                     id: andamento
-                    visible: cartao.trabalho
+                    visible: cartao.trabalho && !cartao.bluetooth
                     x: 14; y: 12
                     width: parent.width - 28
                     height: pronto ? Math.max(28, linhas.height) : linhas.height + 15
@@ -209,7 +213,43 @@ Window {
                 }
 
                 Item {
-                    visible: !cartao.trabalho
+                    id: bt
+                    readonly property bool falhou: cartao.trabalho && andamento.falhou
+                    visible: cartao.bluetooth
+                    x: 14; y: 14; width: parent.width - 28; height: Math.max(38, btTexto.height)
+                    Rectangle { width: 38; height: 38; radius: 10; color: bt.falhou ? "#FF3B30" : "#0A84FF"; Traco { anchors.centerIn: parent; tamanho: 24; grossura: 1.7; cor: "#FFFFFF"; nome: bt.falhou ? "x" : "bluetooth" } }
+                    Column {
+                        id: btTexto
+                        x: 51; width: parent.width - 51 - (btBotao.visible ? btBotao.width + 12 : 0); anchors.verticalCenter: parent.verticalCenter
+                        spacing: 3
+                        Text { width: parent.width; elide: Text.ElideMiddle; text: bt.falhou ? "Não deu para receber" : cartao.model.summary || ""; textFormat: Text.PlainText; color: avisos.tx; font.family: "Inter"; font.pointSize: 13.5 * avisos.kPt; font.weight: 600 }
+                        Text { width: parent.width; elide: Text.ElideRight; wrapMode: cartao.trabalho && !bt.falhou ? Text.NoWrap : Text.Wrap; maximumLineCount: cartao.trabalho && !bt.falhou ? 1 : 2; visible: text !== ""; textFormat: cartao.trabalho ? Text.PlainText : Text.StyledText
+                            text: {
+                                if (!cartao.trabalho || bt.falhou) return cartao.model.body || (andamento.d ? andamento.d.text : "") || ""
+                                const d = andamento.d; if (!d) return ""
+                                const f = Number(d.processedBytes), t = Number(d.totalBytes), v = Number(d.speed)
+                                return String(d.descriptionValue1 || "") + (v > 0 && t > f ? ", " + andamento.falta((t - f) / v) : "")
+                            }
+                            color: avisos.tx2; font.family: "Inter"; font.pointSize: 12.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting }
+                        Item { visible: cartao.trabalho && !andamento.pronto; width: 1; height: 3 }
+                        Rectangle { visible: cartao.trabalho && !andamento.pronto; width: parent.width; height: 5; radius: 3; color: avisos.botao
+                            Rectangle { width: parent.width * Math.max(.03, Math.min(1, (cartao.model.percentage || 0) / 100)); height: 5; radius: 3; color: Plasmoid.acento; Behavior on width { NumberAnimation { duration: 160 } } } }
+                    }
+                    Rectangle {
+                        id: btBotao
+                        readonly property bool azul: !cartao.trabalho
+                        visible: cartao.trabalho ? !andamento.pronto : (cartao.model.actionNames || []).includes("mostrar")
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: btRotulo.implicitWidth + 28; height: 30; radius: 10
+                        color: azul ? (btArea.pressed ? "#1F57C8" : btArea.containsMouse ? "#3B79F2" : "#2A6AE8") : btArea.containsMouse ? Qt.tint(avisos.botao, avisos.botao) : avisos.botao
+                        Accessible.role: Accessible.Button; Accessible.name: btRotulo.text
+                        Text { id: btRotulo; anchors.centerIn: parent; text: btBotao.azul ? "Mostrar" : "Parar"; color: btBotao.azul ? "#FFFFFF" : avisos.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
+                        MouseArea { id: btArea; anchors.fill: parent; hoverEnabled: true; onClicked: { const ix = modelo.index(cartao.index, 0); if (btBotao.azul) modelo.invokeAction(ix, "mostrar", NotificationManager.Notifications.Close); else modelo.killJob(ix) } }
+                    }
+                }
+
+                Item {
+                    visible: !cartao.trabalho && !cartao.bluetooth
                     id: conteudo
                     x: 12; y: 12
                     width: parent.width - 24

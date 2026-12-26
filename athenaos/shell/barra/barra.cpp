@@ -41,6 +41,7 @@
 #include "gravacao.h"
 #include "partilha.h"
 #include "senharede.h"
+#include "receber.h"
 #include "informacoes.h"
 #include "rede.h"
 #include "removiveis.h"
@@ -155,6 +156,7 @@ public:
         m_grav = new GravacaoTela(this);
         m_partilha = new PartilhaTela(this);
         m_senhaRede = new SenhaRede(this);
+        auto *cartoes = new CartaoBt(this); new AgenteBt(cartoes, this); new RecebeBt(cartoes, this); new LembraBt(this);
         m_rede = new Rede(this);
         // papel de parede trocado (Configurações ou botão direito na área de trabalho): o Plasma grava a configuração
         auto *dbus = new BarraDBus(this);

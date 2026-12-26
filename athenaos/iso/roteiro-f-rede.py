@@ -63,6 +63,30 @@ diz("levou", round(time.time() - t0), "s")
 if "Rede Escondida:802-11-wireless:activated" not in r:      # é a nossa folha ou o roteador de mentira? o próprio nmcli tenta igual
     diz(root("cd /; nmcli general logging level INFO domains ALL; iw dev wlan0 scan ssid 'Rede Escondida' | grep -E 'BSS|SSID|freq' | head -12; nmcli --wait 25 dev wifi connect 'Rede Escondida' password senha-do-vizinho hidden yes 2>&1 | tail -2; journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant --since=-30s | grep -v p2p-dev | tail -30 | cut -c8-200; nmcli con delete 'Rede Escondida'", 90))
 espera(1); foto("17-rede-escondida"); diz(r); ok("Rede Escondida:802-11-wireless:activated" in r, "entrou na rede escondida"); root("nmcli --wait 20 con up 'Casa da Luisa'"); espera(3)
+# ─── rede de escola ou trabalho (802.1X)
+rf("trabalho", 200); root("nmcli con delete 'Rede Escondida'"); sh("cp /tmp/ep/ca.crt ~/Downloads/escola.crt")
+def ssids(): return sorted({l for l in root("nmcli -t -f SSID dev wifi list").splitlines() if l.strip()})
+def registro(k, desde="-40s"): return root(f"journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant --since={desde} | grep -v p2p-dev | tail -{k} | cut -c8-210")
+t0 = time.time()
+while time.time() - t0 < 120 and ssids() != ["Casa da Luisa", "eduroam"]: espera(5)
+diz(ssids()); lista("eduroam"); foto("18-lista-com-a-escola"); clique(*linha(1)); espera(3); foto("18a-entrar-na-escola"); ok("athena-dialogo trabalho" in sh("pgrep -af athena-dialogo")[1], "a janela da escola é a da Athena")
+def escola(): return "eduroam:802-11-wireless:activated" in rede()
+def espera_escola(lim=60):
+    f = time.time() + lim
+    while time.time() < f and not escola(): espera(2)
+    return escola()
+digitar("ana@escola.br"); tecla("tab"); digitar("errada"); espera(.4); foto("18b-digitou"); n = quantas(); tecla("ret"); aguarda_pergunta(n, "não aceita", "senha errada: a escola não aceitou"); espera(2); foto("18c-nao-aceitou"); diz(registro(12))
+digitar("segredo99"); espera(.3); tecla("ret"); r = espera_escola(); foto("18d-entrou"); ok(r, "entrou na rede da escola com usuário e senha"); r or diz(registro(30))
+r = root("cat /etc/NetworkManager/system-connections/eduroam.nmconnection | grep -vE 'uuid|timestamp' | tr '\\n' ' '"); diz(r.replace("segredo99", "(certa)")); ok("password=segredo99" in r and "password-flags" not in r, "a senha da escola ficou com o NetworkManager")
+n = quantas(); root("nmcli --wait 20 con down eduroam; nmcli --wait 30 con up eduroam"); espera(3); ok(escola() and quantas() == n, "volta sozinha, sem perguntar")
+# o nome do servidor e o certificado conferem a rede: com o nome errado não entra; com o certificado e o nome certos, entra
+def entrar_escola(servidor, com_ca):
+    root("nmcli con delete eduroam; nmcli --wait 30 con up 'Casa da Luisa'"); espera(4); lista("eduroam"); clique(*linha(1)); espera(3); digitar("ana@escola.br"); tecla("tab"); digitar("segredo99"); tecla("tab"); tecla("spc"); espera(1.2)
+    [tecla("shift-tab") for _ in range(2)]; digitar(servidor); espera(.3)
+    if com_ca: tecla("shift-tab"); tecla("spc"); espera(4); foto("18f-escolher-certificado"); digitar("escola.crt"); espera(1); tecla("ret"); espera(2.5)
+entrar_escola("outro.lugar.com", False); foto("18e-servidor-errado"); n = quantas(); tecla("ret"); aguarda_pergunta(n, "não aceita", "servidor que não confere: não entrou", 90); ok(not escola(), "a senha não foi para uma rede que não confere"); espera(1.5); foto("18e2-opcoes-lembradas"); tecla("esc"); espera(3); ok("eduroam" not in sh("nmcli -t -f NAME con")[1], "desistiu: ela não fica guardada")
+entrar_escola("radius.escola.br", True); foto("18g-com-certificado"); tecla("tab"); tecla("ret"); r = espera_escola(); foto("18h-entrou-conferindo"); ok(r, "entrou conferindo o certificado da escola"); r or diz(registro(30)); r = root("grep -E 'ca-cert|domain|identity' /etc/NetworkManager/system-connections/eduroam.nmconnection; ls -la /home/*/.local/share/athena/certificados"); diz(r); ok("certificados/eduroam-escola.crt" in r and "domain-suffix-match=radius.escola.br" in r, "o certificado foi copiado para o lugar da Athena")
+root("nmcli con delete eduroam; nmcli --wait 30 con up 'Casa da Luisa'"); espera(4); fechar_tudo()
 # ─── VPN de ponta a ponta: um servidor OpenVPN e um WireGuard do lado de lá
 diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends openvpn openssl wireguard-tools 2>&1 | tail -1", 300))
 root("mkdir -p /tmp/ov && cd /tmp/ov && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ca.key -out ca.crt -days 30 -subj /CN=ca 2>/dev/null; openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout s.key -out s.csr -subj /CN=servidor 2>/dev/null; printf 'extendedKeyUsage=serverAuth\\nkeyUsage=digitalSignature' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null; printf '#!/bin/sh\\n[ \"$(sed -n 1p $1)\" = ana ] && [ \"$(sed -n 2p $1)\" = segredo99 ]\\n' > v.sh; chmod +x v.sh; ls")

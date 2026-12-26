@@ -24,6 +24,12 @@ inline QString artigo(const QString &nome, bool maiusculo = true)
     if (varios.contains(nome)) return maiusculo ? QStringLiteral("O app %1").arg(nome) : QStringLiteral("o app %1").arg(nome);
     return (maiusculo ? (a ? QStringLiteral("A ") : QStringLiteral("O ")) : (a ? QStringLiteral("a ") : QStringLiteral("o "))) + nome;
 }
+// aparelhos Bluetooth, pela primeira palavra do nome: "a Caixa JBL", "a TV da Sala", "o Galaxy do Renan"
+inline QString doAparelho(const QString &nome, bool maiusculo)
+{
+    static const QRegularExpression ela(QStringLiteral("^(caixa|caixinha|tv|smart ?tv|alexa|barra|soundbar|câmera|impressora|pulseira|balança|lousa|tela|lâmpada|televisão|caneta)\\b"), QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    const bool a = ela.match(nome).hasMatch(); return QLatin1String(maiusculo ? (a ? "A " : "O ") : (a ? "a " : "o ")) + nome;
+}
 inline bool isolado(const KService::Ptr &s) { return s && (s->entryPath().contains(QLatin1String("/flatpak/")) || s->exec().contains(QLatin1String("flatpak run"))); }
 // app de um processo: o sistema abre cada um numa "gaveta" com o nome do .desktop (app-org.kde.kwrite-1234.scope)
 inline KService::Ptr doProcesso(qint64 pid)

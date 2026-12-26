@@ -94,7 +94,7 @@ void SemFio::acabou(const QString &erro)
     const QString para = m_para; dizer({}); m_para.clear(); m_sessao.clear(); m_fila.clear(); Q_EMIT mandou(para, erro);
 }
 
-// ── receber: quem recebe é o obexd; quem pergunta e guarda é o serviço de Bluetooth da área de trabalho
+// ── receber: quem recebe é o obexd; quem pergunta e guarda é a barra (shell/barra/receber.h)
 bool SemFio::recebe() const { return qEnvironmentVariableIsSet("ATHENA_TESTE_DBUS") || QFileInfo::exists(QStringLiteral("/usr/lib/systemd/user/obex.service")); }
 int SemFio::modoReceber() const
 {
@@ -110,3 +110,9 @@ void SemFio::definirModoReceber(int modo)
 }
 QUrl SemFio::pasta() const { const KConfig c(QStringLiteral("bluedevilreceiverrc"), KConfig::NoGlobals); return c.group(QStringLiteral("General")).readEntry("saveUrl", QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation))); }
 void SemFio::definirPasta(const QUrl &p) { KConfig c(QStringLiteral("bluedevilreceiverrc"), KConfig::NoGlobals); KConfigGroup g = c.group(QStringLiteral("General")); if (p.isEmpty()) g.deleteEntry("saveUrl"); else g.writeEntry("saveUrl", p); c.sync(); }
+bool SemFio::recebeSempre(const QString &e) const { const KConfig c(QStringLiteral("athenarc"), KConfig::NoGlobals); return c.group(QStringLiteral("Bluetooth")).readEntry("ReceberSempre", QStringList()).contains(e.toUpper()); }
+void SemFio::definirRecebeSempre(const QString &e, bool sim)
+{
+    KConfig c(QStringLiteral("athenarc"), KConfig::NoGlobals); KConfigGroup g = c.group(QStringLiteral("Bluetooth")); QStringList l = g.readEntry("ReceberSempre", QStringList());
+    l.removeAll(e.toUpper()); if (sim) l << e.toUpper(); if (l.isEmpty()) g.deleteEntry("ReceberSempre"); else g.writeEntry("ReceberSempre", l); c.sync();
+}

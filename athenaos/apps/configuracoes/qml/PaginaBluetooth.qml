@@ -112,13 +112,14 @@ Column {
                 Column {
                     visible: d.abre; width: parent.width
                     Linha { recuo: 45; titulo: "Conectar sozinho quando estiver perto"; Chave { ligada: !!d.model.Trusted; onAlternada: (l) => d.ap.trusted = l } }
+                    Linha { visible: d.mandaArquivo && pag.modo === 0; recuo: 45; titulo: "Receber arquivos dele sem perguntar"; Chave { ligada: d.abre && SemFio.recebeSempre(d.e); onAlternada: (l) => SemFio.definirRecebeSempre(d.e, l) } }
                     Linha { visible: d.model.Connected && SemFio.som[d.e] !== undefined; recuo: 45; titulo: "Som"; sub: "Na chamada o microfone funciona, mas a música perde qualidade"
                         Segmentos { opcoes: ["Música", "Chamada com microfone"]; atual: SemFio.som[d.e] ? 1 : 0; onEscolhido: (i) => SemFio.definirSom(d.e, i === 1) } }
                     Linha { recuo: 45; ultima: d.index === meus.ultimo
                         esquerda: [
                             Botao { visible: d.mandaArquivo; texto: "Mandar arquivos…"; ativo: !SemFio.enviando[d.e]; onClicado: { pag.recado(d.e, ""); AbrirSalvar.abrir({ titulo: "Mandar para " + d.model.Name, botao: "Mandar", varios: true, em: "fotos" }, (l) => SemFio.mandar(d.e, l)) } },
                             Botao { texto: "Esquecer este aparelho"; perigo: true
-                                onClicado: Tema.abrirFolha("FolhaConfirmar.qml", { titulo: "Esquecer “" + d.model.Name + "”?", texto: "Para usar de novo, vai precisar parear outra vez", botao: "Esquecer", perigo: true, sim: () => { pag.aberto = ""; pag.adaptador.removeDevice(d.ap) } }) }
+                                onClicado: Tema.abrirFolha("FolhaConfirmar.qml", { titulo: "Esquecer “" + d.model.Name + "”?", texto: "Para usar de novo, vai precisar parear outra vez", botao: "Esquecer", perigo: true, sim: () => { pag.aberto = ""; SemFio.definirRecebeSempre(d.e, false); pag.adaptador.removeDevice(d.ap) } }) }
                         ] }
                 }
             }

@@ -38,6 +38,9 @@ tirar $L/kwin_killer_helper
 rm -f "$R$L/kwin_killer_helper"; printf '#!/bin/sh\nexec /usr/libexec/athena/athena-dialogo "$@"\n' | install -D -m 755 /dev/stdin "$R$L/kwin_killer_helper"
 # senha do Wi-Fi e das VPNs: quem o NetworkManager pergunta é a barra (shell/barra/senharede.h), não a janela do KDE
 tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/networkmanagement.so
+# parear Bluetooth e receber arquivos: a barra (shell/barra/parear.h e receber.h). O pacote do KDE já não vem mais (vm/pacotes.txt);
+# numa ISO guardada, de antes, ele ainda está lá
+[ -z "${CAMADA:-}" ] || { tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/bluedevil.so; tirar /usr/bin/bluedevil-wizard; tirar /usr/bin/bluedevil-sendfile; }
 # senha: o agente do polkit
 install -D -m 644 "$S/agente/plasma-polkit-agent.service.d-athena.conf" "$R/etc/systemd/user/plasma-polkit-agent.service.d/athena.conf"
 # cofre dos logins dos apps: nasce pronto, sem o assistente do KDE

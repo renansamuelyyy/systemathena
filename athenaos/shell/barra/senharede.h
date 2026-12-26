@@ -20,6 +20,7 @@
 #include <QTimer>
 #include <array>
 #include <functional>
+#include "../../apps/comum/entrar_trabalho.h"
 #include "../../apps/comum/entrar_wifi.h"
 
 using Ajustes = QMap<QString, QVariantMap>;       // a{sa{sv}}, os ajustes de uma conexão
@@ -52,6 +53,7 @@ public:
     Q_INVOKABLE void cancelar() { if (!m_fila.isEmpty()) { const Pergunta p = m_fila.first(); negar(QStringLiteral("UserCanceled")); if (p.nuncaEntrou) apagar(p.caminho); } }
 
     Q_INVOKABLE void entrar(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep) { EntrarWifi::entrar(this, placa, antena, nome, senha, wep); }      // rede nova, com a senha digitada na lista
+    Q_INVOKABLE void trabalho(const QString &placa, const QString &antena, const QString &nome) { EntrarTrabalho::entrar(this, placa, antena, nome); }           // rede de escola ou trabalho: usuário e senha, em janela própria
 
 public Q_SLOTS:
     Q_SCRIPTABLE Ajustes GetSecrets(const Ajustes &connection, const QDBusObjectPath &connection_path, const QString &setting_name, const QStringList &hints, uint flags)
@@ -61,6 +63,8 @@ public Q_SLOTS:
         const QVariantMap c = connection.value(QStringLiteral("connection")); p.uuid = c.value(QStringLiteral("uuid")).toString(); p.nome = c.value(QStringLiteral("id")).toString(); p.nuncaEntrou = c.value(QStringLiteral("timestamp")).toULongLong() == 0;
         p.tipo = c.value(QStringLiteral("type")).toString(); const QByteArray ssid = connection.value(QStringLiteral("802-11-wireless")).value(QStringLiteral("ssid")).toByteArray(); if (!ssid.isEmpty()) p.nome = QString::fromUtf8(ssid);
         const QVariantMap s = connection.value(QStringLiteral("802-11-wireless-security")); p.curta = s.value(QStringLiteral("key-mgmt")).toString() == QLatin1String("none") ? 5 : setting_name == QLatin1String("802-11-wireless-security") ? 8 : 1; if (p.curta == 5) p.indice = s.value(QStringLiteral("wep-tx-keyidx")).toInt();
+        // Wi-Fi de escola ou trabalho: a janela mostra também o usuário e as opções, que podem ser o que está errado
+        if (p.parte == QLatin1String("802-1x") && !ssid.isEmpty()) p.trabalho = connection;
         setDelayedReply(true);
         if (p.nova) { perguntar(p); return {}; }
         // acabou de ser digitada em outro lugar (Configurações, a lista): o NetworkManager já pode usar
@@ -106,12 +110,12 @@ Q_SIGNALS:
     void mudou();
 
 private:
-    struct Pergunta { QString caminho, uuid, nome, tipo, parte; QStringList dicas; QDBusMessage msg; bool nova = false, pode = false, nuncaEntrou = false; int curta = 8, indice = 0; };
+    struct Pergunta { QString caminho, uuid, nome, tipo, parte; QStringList dicas; QDBusMessage msg; Ajustes trabalho; bool nova = false, pode = false, nuncaEntrou = false; int curta = 8, indice = 0; };
     static QString NM() { return QStringLiteral("org.freedesktop.NetworkManager"); }
     void chamar(const QDBusMessage &m, std::function<void(const QDBusMessage &)> f, const QDBusConnection &b = QDBusConnection::systemBus())
     {
         auto *w = new QDBusPendingCallWatcher(b.asyncCall(m, 6000), this);
-        connect(w, &QDBusPendingCallWatcher::finished, this, [w, f] { w->deleteLater(); f(w->reply()); });
+        connect(w, &QDBusPendingCallWatcher::finished, this, [w, f] { w->deleteLater(); if (f) f(w->reply()); });
     }
     void registrar()
     {
@@ -136,7 +140,10 @@ private:
         if (m_fila.isEmpty()) return;
         const Pergunta &p = m_fila.first(); m_naLista = m_lista && p.tipo == QLatin1String("802-11-wireless") && p.parte == QLatin1String("802-11-wireless-security");
         qInfo().noquote() << "athena-barra: senha de rede:" << (p.nova ? "não aceita" : "falta") << (m_naLista ? "na lista" : "em janela");
-        if (!m_naLista) {
+        if (!p.trabalho.isEmpty()) {
+            QJsonObject o = EntrarTrabalho::daConexao(p.trabalho, p.nome); o[QStringLiteral("nova")] = p.nova;
+            m_janela.start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {QStringLiteral("trabalho")}); m_janela.write(QJsonDocument(o).toJson(QJsonDocument::Compact)); m_janela.closeWriteChannel();
+        } else if (!m_naLista) {
             const QString tipo = p.tipo == QLatin1String("802-11-wireless") ? QStringLiteral("wifi") : p.parte == QLatin1String("gsm") ? QStringLiteral("chip") : p.tipo == QLatin1String("vpn") || p.tipo == QLatin1String("wireguard") ? QStringLiteral("vpn") : QStringLiteral("rede");
             m_janela.start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {QStringLiteral("wifi")});
             m_janela.write(QJsonDocument(QJsonObject{{QStringLiteral("nome"), p.nome}, {QStringLiteral("tipo"), tipo}, {QStringLiteral("nova"), p.nova}, {QStringLiteral("nuncaEntrou"), p.nuncaEntrou}, {QStringLiteral("minimo"), p.curta}}).toJson(QJsonDocument::Compact)); m_janela.closeWriteChannel();
@@ -173,10 +180,26 @@ private:
             });
         });
     }
+    // escola ou trabalho: guarda tudo o que a pessoa mudou (usuário, certificado…) e tenta de novo
+    void refazer(const QJsonObject &r)
+    {
+        const Pergunta p = m_fila.first(); negar(QStringLiteral("UserCanceled")); const QString se = NM() + QStringLiteral(".Settings.Connection");
+        chamar(QDBusMessage::createMethodCall(NM(), p.caminho, se, QStringLiteral("GetSettings")), [this, p, r, se](const QDBusMessage &q) {
+            if (q.type() != QDBusMessage::ReplyMessage || q.arguments().isEmpty()) return;
+            Ajustes a = qdbus_cast<Ajustes>(q.arguments().at(0).value<QDBusArgument>()); a[EntrarTrabalho::EMP()] = EntrarTrabalho::ajustes(r, p.nome);
+            for (const char *ip : {"ipv4", "ipv6"}) for (const char *velho : {"addresses", "routes", "dns"}) a[QLatin1String(ip)].remove(QLatin1String(velho));
+            auto u = QDBusMessage::createMethodCall(NM(), p.caminho, se, QStringLiteral("Update")); u << QVariant::fromValue(a);
+            chamar(u, [this, p](const QDBusMessage &q) {
+                if (q.type() == QDBusMessage::ErrorMessage) qWarning().noquote() << "athena-barra: rede do trabalho:" << q.errorMessage();
+                auto l = QDBusMessage::createMethodCall(NM(), QStringLiteral("/org/freedesktop/NetworkManager"), NM(), QStringLiteral("ActivateConnection")); const auto nada = QVariant::fromValue(QDBusObjectPath(QStringLiteral("/"))); l << QVariant::fromValue(QDBusObjectPath(p.caminho)) << nada << nada; chamar(l, {});
+            });
+        });
+    }
     void apagar(const QString &c) { if (c.size() > 1) QDBusConnection::systemBus().asyncCall(QDBusMessage::createMethodCall(NM(), c, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("Delete"))); }
     void janelaRespondeu()
     {
         const QJsonObject r = QJsonDocument::fromJson(m_janela.readAllStandardOutput()).object(); if (m_fecho || m_fila.isEmpty()) return;
+        if (r.value(QStringLiteral("ok")).toBool() && !m_fila.first().trabalho.isEmpty()) return refazer(r);
         if (r.value(QStringLiteral("ok")).toBool()) return entregar(r.value(QStringLiteral("senha")).toString());
         const bool esquece = r.value(QStringLiteral("fazer")).toString() == QLatin1String("esquecer"); const QString c = m_fila.first().caminho; if (!esquece) return cancelar();
         negar(QStringLiteral("UserCanceled")); apagar(c);

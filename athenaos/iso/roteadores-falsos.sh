@@ -24,6 +24,15 @@ mais-redes) set -- $(cat /tmp/ar.placas); rot $2 2 "Padaria do Ze" ""; rot $3 3 
 destrocar-senha) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar1.pid); sleep 1; $E ip addr flush dev $1; rot $1 1 "Casa da Luisa" "${SENHA_NOVA:-senha-trocada}";;
 escondida) set -- $(cat /tmp/ar.placas); kill $(cat /run/ar3.pid); sleep 1; $E ip addr flush dev $3; rot $3 3 "Rede Escondida" senha-do-vizinho; kill $(cat /run/ar3.pid); sleep 1; sed -i 's/ mode=2/ mode=2\n ignore_broadcast_ssid=1/' /tmp/ar3.conf; $E ip addr flush dev $3; $E ip addr add 10.99.3.1/24 dev $3; $E ip link set $3 up; $E wpa_supplicant -B -i $3 -c /tmp/ar3.conf -P /run/ar3.pid -f /tmp/ar3.log && echo "rede escondida no ar";;
 ligar-roteador) kill $(cat /run/ar1.pid); echo "roteador desligado";;
+trabalho) # a rede da escola: cada um com o seu usuário (802.1X, o mesmo jeito da eduroam). ana@escola.br / segredo99
+  command -v hostapd >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends hostapd openssl 2>&1 | tail -1
+  set -- $(cat /tmp/ar.placas); for n in 2 3; do [ -f /run/ar$n.pid ] && kill $(cat /run/ar$n.pid); done; sleep 1; $E ip addr flush dev $2; $E ip link set $3 down
+  mkdir -p /tmp/ep; cd /tmp/ep; K="-newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes"
+  openssl req -x509 $K -keyout ca.key -out ca.crt -days 30 -subj "/CN=CA da Escola" 2>/dev/null; openssl req $K -keyout s.key -out s.csr -subj /CN=radius.escola.br 2>/dev/null
+  printf 'extendedKeyUsage=serverAuth\nsubjectAltName=DNS:radius.escola.br' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null
+  printf '*\tPEAP,TTLS\n"ana@escola.br"\tMSCHAPV2,TTLS-PAP,TTLS-MSCHAPV2,GTC,MD5\t"segredo99"\t[2]\n' > users
+  printf 'interface=%s\ndriver=nl80211\nssid=eduroam\nhw_mode=g\nchannel=1\nauth_algs=1\nwpa=2\nwpa_key_mgmt=WPA-EAP\nrsn_pairwise=CCMP\nieee8021x=1\neap_server=1\neap_user_file=/tmp/ep/users\nca_cert=/tmp/ep/ca.crt\nserver_cert=/tmp/ep/s.crt\nprivate_key=/tmp/ep/s.key\n' $2 > h.conf
+  $E ip link set $2 up; $E hostapd -B -P /run/ar2.pid -f /tmp/ar2.log h.conf | tail -2; $E ip addr add 10.99.2.1/24 dev $2; echo "rede da escola em $2";;
 religar) # desligar o Wi-Fi do computador (rfkill) cala todos os rádios do núcleo, inclusive os dos roteadores: aqui eles voltam
   set -- $(cat /tmp/ar.placas); for n in 1 2 3; do [ -f /run/ar$n.pid ] && kill $(cat /run/ar$n.pid); done; sleep 1; for i in $1 $2 $3; do $E ip addr flush dev $i; done
   rot $1 1 "Casa da Luisa" senha-da-casa; rot $2 2 "Padaria do Ze" ""; rot $3 3 "Vizinho do 302" senha-do-vizinho;;

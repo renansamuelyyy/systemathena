@@ -1,11 +1,13 @@
-// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar|compartilhar|permitir|wifi>
+// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar|compartilhar|permitir|wifi|trabalho|parear|receber>
 // O pedido chega em JSON pela entrada e a resposta sai em JSON pela saída.
+#include "abrir_salvar.h"
 #include "aplicativos.h"
 #include "base.h"
 #include "capturas.h"
 #include "escolher.h"
 #include "janela.h"
 #include "midia.h"
+#include "nomes.h"
 #include "pasta.h"
 #include "saida.h"
 #include "senha.h"
@@ -22,9 +24,11 @@
 #include <QPainterPath>
 #include <QQuickAsyncImageProvider>
 #include <QRunnable>
+#include <QSocketNotifier>
 #include <QThreadPool>
 #include <csignal>
 #include <cstdio>
+#include <fcntl.h>
 #include <unistd.h>
 
 // miniatura de foto já cortada no tamanho pedido (lida fora da linha principal)
@@ -69,15 +73,35 @@ class Dialogo : public QObject
     Q_OBJECT
     Q_PROPERTY(QString modo MEMBER m_modo CONSTANT)
     Q_PROPERTY(QVariantMap pedido MEMBER m_pedido CONSTANT)
+    Q_PROPERTY(int digitados MEMBER m_digitados NOTIFY digitadosMudou)      // parear: quantos números já foram digitados no teclado novo
     Q_PROPERTY(bool teclado MEMBER m_teclado NOTIFY tecladoMudou)       // já andou pelos botões com o teclado: mostra o contorno
 public:
-    QString m_modo; QVariantMap m_pedido; bool m_teclado = false;
+    QString m_modo; QVariantMap m_pedido; bool m_teclado = false; int m_digitados = 0;
     Dialogo() { qApp->installEventFilter(this); }
     bool eventFilter(QObject *o, QEvent *e) override
     {
         if (!m_teclado && e->type() == QEvent::KeyPress) { const int k = static_cast<QKeyEvent *>(e)->key(); if (k == Qt::Key_Tab || k == Qt::Key_Backtab || k == Qt::Key_Left || k == Qt::Key_Right) { m_teclado = true; Q_EMIT tecladoMudou(); } }
         return QObject::eventFilter(o, e);
     }
+    // cartão que continua ouvindo depois do pedido (parear): uma linha por novidade, {"digitados": 3} ou {"fim": true}; a entrada fechada também é o fim
+    void ouvir()
+    {
+        ::fcntl(0, F_SETFL, ::fcntl(0, F_GETFL) | O_NONBLOCK);
+        connect(new QSocketNotifier(0, QSocketNotifier::Read, this), &QSocketNotifier::activated, this, [this](QSocketDescriptor, QSocketNotifier::Type) {
+            char b[512]; const ssize_t n = ::read(0, b, sizeof b); if (n < 0) return;
+            if (n == 0) { sender()->deleteLater(); return QCoreApplication::exit(1); }
+            m_resto += QByteArray(b, int(n));
+            for (int i; (i = int(m_resto.indexOf('\n'))) >= 0; m_resto.remove(0, i + 1)) {
+                const QJsonObject o = QJsonDocument::fromJson(m_resto.left(i)).object();
+                if (o.contains(QStringLiteral("digitados"))) { m_digitados = o.value(QStringLiteral("digitados")).toInt(); Q_EMIT digitadosMudou(); }
+                if (o.value(QStringLiteral("fim")).toBool()) { m_digitados = 99; Q_EMIT digitadosMudou(); QTimer::singleShot(450, this, [this] { responder({{QStringLiteral("ok"), true}}); }); }
+            }
+        });
+    }
+    static QByteArray umaLinha() { QByteArray l; char c; while (l.size() < 65536 && ::read(0, &c, 1) == 1 && c != '\n') l += c; return l; }
+    Q_INVOKABLE QString artigo(const QString &aparelho, bool maiusculo) const { return Nomes::doAparelho(aparelho, maiusculo); }
+    // é mesmo um certificado? (texto PEM ou binário DER; o .p12 também é DER)
+    Q_INVOKABLE bool certificado(const QString &c) const { QFile f(c); if (!f.open(QIODevice::ReadOnly) || f.size() > 4 * 1024 * 1024) return false; const QByteArray b = f.readAll(); return b.contains("-----BEGIN CERTIFICATE-----") || b.contains("-----BEGIN TRUSTED CERTIFICATE-----") || (b.size() > 64 && uchar(b[0]) == 0x30 && uchar(b[1]) >= 0x80); }
     Q_INVOKABLE void usouTeclado() { if (!m_teclado) { m_teclado = true; Q_EMIT tecladoMudou(); } }
     Q_INVOKABLE void responder(const QVariantMap &r)
     {
@@ -129,8 +153,9 @@ public:
     Q_INVOKABLE QString lembrado(const QString &grupo, const QString &chave, const QString &padrao) const { return KSharedConfig::openConfig(QStringLiteral("athenarc"))->group(grupo).readEntry(chave, padrao); }
 Q_SIGNALS:
     void tecladoMudou();
+    void digitadosMudou();
 private:
-    bool m_feito = false;
+    bool m_feito = false; QByteArray m_resto;
 };
 
 int main(int argc, char *argv[])
@@ -149,10 +174,12 @@ int main(int argc, char *argv[])
     if (doKwin) {
         const auto o = [&](const char *n) { const int i = cru.indexOf(QLatin1String(n)); return i < 0 ? QString() : cru.value(i + 1); };
         d.m_pedido = {{QStringLiteral("pid"), o("--pid").toLongLong()}, {QStringLiteral("janela"), o("--windowname")}, {QStringLiteral("app"), o("--applicationname")}, {QStringLiteral("pai"), o("--wid").isEmpty() || cru.contains(QStringLiteral("xcb")) ? QString() : QStringLiteral("wayland:") + o("--wid")}};
+    } else if (d.m_modo == QLatin1String("parear")) {
+        d.m_pedido = QJsonDocument::fromJson(Dialogo::umaLinha()).object().toVariantMap(); d.ouvir();
     } else if (d.m_modo != QLatin1String("desligar") && !isatty(0)) {
         QFile f; if (f.open(stdin, QIODevice::ReadOnly)) d.m_pedido = QJsonDocument::fromJson(f.readAll()).object().toVariantMap();
     }
-    Aparencia aparencia; Janela janela; Escolher escolher; Aplicativos aplicativos; Saida saida; Partilha partilha;
+    Aparencia aparencia; Janela janela; Escolher escolher; Aplicativos aplicativos; Saida saida; Partilha partilha; AbrirSalvar abrirSalvar;
     std::unique_ptr<Senha> senha;
     QQmlApplicationEngine engine;           // por último: some antes dos objetos que as telas usam
     prepararApp(app, engine, QStringLiteral("Athena.Dialogos"), &aparencia, QStringLiteral("athena-dialogo"), QStringLiteral("Athena"));
@@ -167,9 +194,10 @@ int main(int argc, char *argv[])
     c->setContextProperty(QStringLiteral("Senha"), senha.get());
     c->setContextProperty(QStringLiteral("Saida"), &saida);
     c->setContextProperty(QStringLiteral("Partilha"), &partilha);
+    c->setContextProperty(QStringLiteral("AbrirSalvar"), &abrirSalvar);
     qmlRegisterType<Pasta>("Athena.Dialogos.Modelo", 1, 0, "Pasta");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(3); }, Qt::QueuedConnection);
-    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}, {"compartilhar", "Compartilhar"}, {"permitir", "Permitir"}, {"wifi", "SenhaWifi"}};
+    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}, {"compartilhar", "Compartilhar"}, {"permitir", "Permitir"}, {"wifi", "SenhaWifi"}, {"trabalho", "WifiTrabalho"}, {"parear", "Parear"}, {"receber", "ReceberBluetooth"}};
     const QString tela = telas.value(d.m_modo);
     if (tela.isEmpty()) { fprintf(stderr, "athena-dialogo: modo desconhecido\n"); return 2; }
     if (d.m_modo == QLatin1String("desligar")) {

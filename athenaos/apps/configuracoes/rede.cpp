@@ -1,4 +1,5 @@
 #include "rede.h"
+#include "../comum/entrar_trabalho.h"
 #include "../comum/entrar_wifi.h"
 #include <KConfig>
 #include <KConfigGroup>
@@ -248,6 +249,7 @@ QString Rede::uuidDoWifi(const QString &rede) const
 }
 
 void Rede::entrarWifi(const QString &placa, const QString &antena, const QString &nome, const QString &senha, bool wep) { EntrarWifi::entrar(this, placa, antena, nome, senha, wep); }
+void Rede::entrarTrabalho(const QString &placa, const QString &antena, const QString &nome) { EntrarTrabalho::entrar(this, placa, antena, nome); }
 // Rede escondida: ela não diz o nome, então a placa chama por ele; quando a rede responde, entra como em qualquer outra.
 // (só pedir para "ligar" deixava o NetworkManager esperando para sempre quando a placa já estava procurando redes)
 void Rede::entrarEscondida(const QString &rede, const QString &senha)
@@ -264,6 +266,8 @@ void Rede::entrarEscondida(const QString &rede, const QString &senha)
             NM::AccessPoint::Ptr boa; for (const QString &c : placa->accessPoints()) if (const auto a = placa->findAccessPoint(c); a && a->rawSsid() == nome && (!boa || a->signalStrength() > boa->signalStrength())) boa = a;
             if (!boa) { if (p->seg >= 30) fim(QStringLiteral("Não achei essa rede por perto. Confira o nome: maiúsculas e minúsculas contam")); return; }
             const bool aberta = !boa->wpaFlags() && !boa->rsnFlags(), wep = aberta && boa->capabilities().testFlag(NM::AccessPoint::Privacy);
+            const auto so8021x = NM::AccessPoint::KeyMgmt8021x; const auto comSenha = NM::AccessPoint::WpaFlags(NM::AccessPoint::KeyMgmtPsk) | NM::AccessPoint::KeyMgmtSAE;
+            if (((boa->wpaFlags() | boa->rsnFlags()) & so8021x) && !((boa->wpaFlags() | boa->rsnFlags()) & comSenha)) { EntrarTrabalho::entrar(this, placa->uni(), boa->uni(), rede, true); return fim(QString()); }       // escola ou trabalho: outra janela pede o usuário
             if ((!aberta || wep) && senha.isEmpty()) return fim(QStringLiteral("Essa rede tem senha"));
             p->achou = true; p->seg = 0;
             if (const auto velha = NM::findConnectionByUuid(uuidDoWifi(rede))) velha->remove();      // já existia com esse nome: vale o que foi digitado agora

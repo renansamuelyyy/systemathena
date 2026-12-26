@@ -52,7 +52,7 @@ def arrastar(x0, y0, x1, y1, meio=None, foto_no_fim=None):
 def tecla(t, s=.3):
     k = [{"type": "qcode", "data": x} for x in t.split("-")]; qmp("send-key", keys=k); time.sleep(s)
 MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus", "_": "shift-minus", "=": "equal", "+": "shift-equal",
-        "/": "ro", "?": "shift-ro", ";": "slash", ":": "shift-slash", "ç": "semicolon"}   # (teclado ABNT2)
+        "/": "ro", "?": "shift-ro", ";": "slash", ":": "shift-slash", "ç": "semicolon", "@": "shift-2"}   # (teclado ABNT2)
 def digitar(t):
     for c in t: tecla(MAPA.get(c, c if not c.isupper() else "shift-" + c.lower()), .05)
 # ── serial ──

@@ -38,7 +38,8 @@ Column {
         pag.erro = ""
         if (r.Uuid) nm.activateConnection(r.ConnectionPath, r.DevicePath, r.SpecificPath)
         else if (senhaSimples(r.SecurityType)) pag.abertaSenha = r.ItemUniqueName
-        else nm.addAndActivateConnection(r.DevicePath, r.SpecificPath)       // aberta, ou empresarial (o KDE pergunta o resto)
+        else if (r.SecurityType > 0) Rede.entrarTrabalho(r.DevicePath, r.SpecificPath, r.Ssid || r.Name)       // escola ou trabalho: usuário e senha
+        else nm.addAndActivateConnection(r.DevicePath, r.SpecificPath)
     }
 
     Item { width: 1; height: 22 }

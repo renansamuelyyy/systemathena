@@ -6,15 +6,23 @@ import org.kde.kwin
 // Arquivos em 440, 150).
 // Só na primeira vez que a janela aparece; depois a pessoa leva a janela para onde quiser. Outra janela do
 // mesmo app no mesmo lugar abre 26 px para baixo e para a direita (em cascata), para não esconder a primeira.
+// As janelinhas do sistema (athena-dialogo) que crescem ("Mais opções") sobem o que precisar para não passar do fim da tela.
 Item {
     readonly property var acima: ({ "athena-configuracoes": 50, "athena-arquivos": 54, "athena-mensagens": 50, "athena-grafico": 50,
                                     "athena-relogio": 50, "athena-gravador": 50, "athena-unidades": 50, "athena-criptografia": 50,
                                     "athena-mapas": 50, "athena-fotos": 50 })
+    function naTela(w, antes) {
+        const g = w.frameGeometry
+        if (!antes || g.height <= antes.height || w.move || w.resize) return
+        const a = Workspace.clientArea(KWin.PlacementArea, w), y = Math.max(a.y + 12, Math.min(g.y, a.y + a.height - g.height - 12))
+        if (y < g.y) w.frameGeometry = Qt.rect(g.x, y, g.width, g.height)
+    }
     Connections {
         target: Workspace
         function onWindowAdded(w) {
-            if (!w || !w.normalWindow) return
+            if (!w || !(w.normalWindow || w.dialog)) return
             const classe = String(w.resourceClass)
+            if (classe === "athena-dialogo") w.frameGeometryChanged.connect((antes) => naTela(w, antes))
             if (!(classe in acima)) return
             const tela = w.output ? w.output.geometry : Workspace.virtualScreenGeometry
             const g = w.frameGeometry

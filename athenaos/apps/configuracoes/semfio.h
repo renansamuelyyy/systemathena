@@ -22,6 +22,8 @@ public:
     Q_INVOKABLE void definirModoReceber(int modo);
     Q_INVOKABLE QUrl pasta() const;
     Q_INVOKABLE void definirPasta(const QUrl &p);
+    Q_INVOKABLE bool recebeSempre(const QString &endereco) const;                       // "Receber sempre deste aparelho", marcado no cartão
+    Q_INVOKABLE void definirRecebeSempre(const QString &endereco, bool sim);
 Q_SIGNALS:
     void somMudou();
     void enviandoMudou();

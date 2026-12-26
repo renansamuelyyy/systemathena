@@ -6,7 +6,8 @@ Folha {
     largura: 440
     titulo: "Entrar em outra rede"
     texto: "Escreva o nome igualzinho ao do roteador"
-    property bool aberta: false
+    property int tipo: 0                   // 0 com senha, 1 aberta, 2 de escola ou trabalho (outra janela pede o usuário)
+    readonly property bool aberta: tipo !== 0
     property string falha: ""
     onDadosChanged: Qt.callLater(() => nome.campo.focar())
     onConfirmou: ir()
@@ -19,7 +20,7 @@ Folha {
     Connections { target: Rede; function onEntrou(erro) { f.ocupada = false; f.falha = erro; if (!erro) f.fechar() } }
     Column { width: parent.width; spacing: 12
         CampoRotulo { id: nome; rotulo: "Nome da rede"; onEditado: erro = ""; campo.entrada.Keys.onReturnPressed: f.ir() }
-        Segmentos { opcoes: ["Com senha", "Aberta"]; atual: f.aberta ? 1 : 0; onEscolhido: (i) => f.aberta = i === 1 }
+        Segmentos { opcoes: ["Com senha", "Aberta", "Escola ou trabalho"]; atual: f.tipo; onEscolhido: (i) => { f.tipo = i; f.falha = "" } }
         CampoRotulo { id: senha; visible: !f.aberta; rotulo: "Senha"; segredo: true; onEditado: erro = ""; campo.entrada.Keys.onReturnPressed: f.ir() }
         Text { visible: f.falha !== ""; width: parent.width; wrapMode: Text.Wrap; text: f.falha; font { family: Tema.fonte; pixelSize: 13 } color: Tema.escuro ? "#FF6B5E" : "#C4271B"; Accessible.role: Accessible.AlertMessage; Accessible.name: text } }
     botoes: [

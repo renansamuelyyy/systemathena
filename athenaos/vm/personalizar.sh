@@ -274,7 +274,7 @@ fi
 # programas parados à toa: o ajudante de atualização no desligar (Python, 20 MB, a Loja já atualiza)
 chroot "$R" systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
 # receber arquivos por Bluetooth (obex): só sobe em computador que tem Bluetooth, e quando a placa aparece. Sem o apelido
-# "dbus-org.bluez.obex", quem pergunta "aceitar o arquivo?" (bluedevil) não consegue chamar o obex
+# "dbus-org.bluez.obex", o obexd subia em qualquer computador
 if [ -f "$R/usr/lib/systemd/user/obex.service" ]; then
   mkdir -p "$R/etc/systemd/user/obex.service.d" "$R/etc/systemd/user/bluetooth.target.wants"
   printf '[Unit]\nConditionPathExistsGlob=/sys/class/bluetooth/*\n' > "$R/etc/systemd/user/obex.service.d/athena.conf"

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Bluetooth
+Comment=Arquivos recebidos por Bluetooth
+Exec=athena-configuracoes --pagina bluetooth
+Icon=athena-bluetooth
+NoDisplay=true

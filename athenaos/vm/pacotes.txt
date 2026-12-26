@@ -7,8 +7,9 @@ libgl1-mesa-dri libegl-mesa0 libgbm1 xwayland
 kwin-wayland plasma-workspace plasma-desktop qt6-wayland breeze breeze-cursor-theme
 # doca e barra (camada do Wayland, efeitos do QtQuick, formas)
 kscreen liblayershellqtinterface6
-# Central: rede, som, bluetooth, brilho/energia, captura de tela
-plasma-nm plasma-pa bluedevil bluez bluez-obexd powerdevil power-profiles-daemon kde-spectacle qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
+# Central: rede, som, bluetooth, brilho/energia, captura de tela (sem o "bluedevil" do KDE: quem pareia, recebe arquivos e
+# reconecta os aparelhos é a barra, shell/barra/parear.h e receber.h)
+plasma-nm plasma-pa bluez bluez-obexd powerdevil power-profiles-daemon kde-spectacle qml6-module-qtquick-effects qml6-module-qtquick-shapes xdg-user-dirs
 # a bateria: sem o upower o sistema nunca sabia que estava num notebook (nem símbolo, nem aviso de carga baixa, nem economia)
 upower
 # som em notebook: os perfis do ALSA (microfone e alto-falante de placas Intel novas) e prioridade para o som não picotar
