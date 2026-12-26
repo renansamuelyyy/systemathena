@@ -204,6 +204,7 @@ private:
         qInfo().noquote() << "athena-barra: bluetooth: pergunta" << o.value(QStringLiteral("que")).toString() << Bt::tipo(p);
         m_ids << m_cartao->mostrar(QStringLiteral("parear"), o, [m, sim](const QJsonObject &r) { if (r.value(QStringLiteral("ok")).toBool()) sim(m, r); else recusar(m); });
     }
+    // (só o Bluetooth clássico avisa a cada tecla; o de baixa energia, sem "Class", quase nunca: aí o cartão não promete que os números acendem)
     void mostrarCodigo(const QString &c, const QString &codigo, int digitados, bool acende)
     {
         if (c == m_mostrando && codigo == m_codigo) { m_cartao->dizer(m_codigoId, {{QStringLiteral("digitados"), digitados}}); m_prazo.start(90000); return; }
@@ -211,7 +212,7 @@ private:
         Bt::ler(this, Bt::BZ(), c, Bt::AP(), QDBusConnection::systemBus(), [=, this](const QVariantMap &p) {
             if (c != m_mostrando || codigo != m_codigo) return;
             qInfo().noquote() << "athena-barra: bluetooth: pergunta digite" << Bt::tipo(p);
-            m_codigoId = m_cartao->mostrar(QStringLiteral("parear"), {{QStringLiteral("que"), QStringLiteral("digite")}, {QStringLiteral("codigo"), codigo}, {QStringLiteral("acende"), acende}, {QStringLiteral("nome"), Bt::nome(p)}, {QStringLiteral("tipo"), Bt::tipo(p)}}, [this, c](const QJsonObject &r) {
+            m_codigoId = m_cartao->mostrar(QStringLiteral("parear"), {{QStringLiteral("que"), QStringLiteral("digite")}, {QStringLiteral("codigo"), codigo}, {QStringLiteral("acende"), acende && p.contains(QStringLiteral("Class"))}, {QStringLiteral("nome"), Bt::nome(p)}, {QStringLiteral("tipo"), Bt::tipo(p)}}, [this, c](const QJsonObject &r) {
                 if (r.value(QStringLiteral("ok")).toBool()) return;
                 if (c == m_mostrando) { m_mostrando.clear(); m_prazo.stop(); }           // Cancelar: o pareamento para
                 Bt::chamar(this, QDBusMessage::createMethodCall(Bt::BZ(), c, Bt::AP(), QStringLiteral("CancelPairing")), [this, c](const QDBusMessage &r) { if (r.type() == QDBusMessage::ErrorMessage) Bt::chamar(this, QDBusMessage::createMethodCall(Bt::BZ(), c, Bt::AP(), QStringLiteral("Disconnect"))); });
