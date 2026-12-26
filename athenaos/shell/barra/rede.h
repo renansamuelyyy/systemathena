@@ -10,6 +10,7 @@
 #include <QDBusServiceWatcher>
 #include <QDebug>
 #include <QObject>
+#include <QProcess>
 #include <QSet>
 #include <QTimer>
 #include <QVariant>
@@ -51,6 +52,7 @@ Q_SIGNALS:
     void aviaoAcabou();      // o Wi-Fi foi ligado por outro lugar
 
 private Q_SLOTS:
+    void clicouAviso(uint qual, const QString &) { if (qual && qual == m_aviso) QProcess::startDetached(QStringLiteral("xdg-open"), {QStringLiteral("http://networkcheck.kde.org")}); }     // endereço sem cadeado de propósito: é ele que a rede troca pela página dela
     void propriedades(const QString &interface, const QVariantMap &novas, const QStringList &)
     {
         if (interface == NM() + QStringLiteral(".AccessPoint")) {
@@ -160,10 +162,26 @@ private:
     {
         const bool igual = q.estado == m.estado && q.nome == m.nome && q.forca == m.forca && q.internet == m.internet && q.temWifi == m.temWifi;
         m = q;
+        avisarPortal();
         if (igual) return;
         qInfo().noquote() << "athena-barra: rede" << m.estado << "forca" << m.forca << "barras" << barras() << "internet" << m.internet << "temWifi" << m.temWifi;
         Q_EMIT mudou();
     }
+    // rede de hotel, aeroporto, faculdade: conectou, mas a internet só abre depois de entrar numa página. O aviso leva até ela
+    void avisarPortal()
+    {
+        const bool agora = m_geral.value(QStringLiteral("Connectivity")).toUInt() == 2 && (m.estado == QLatin1String("wifi") || m.estado == QLatin1String("cabo"));
+        if (agora == m_portal) return;
+        m_portal = agora; auto bus = QDBusConnection::sessionBus(); const QString s = QStringLiteral("org.freedesktop.Notifications"), c = QStringLiteral("/org/freedesktop/Notifications");
+        if (!agora) { if (m_aviso) { auto f = QDBusMessage::createMethodCall(s, c, s, QStringLiteral("CloseNotification")); f << m_aviso; bus.call(f, QDBus::NoBlock); m_aviso = 0; } return; }
+        bus.connect(s, c, s, QStringLiteral("ActionInvoked"), this, SLOT(clicouAviso(uint, QString)));
+        auto n = QDBusMessage::createMethodCall(s, c, s, QStringLiteral("Notify"));
+        n << QStringLiteral("Rede") << m_aviso << QStringLiteral("athena-configuracoes") << (m.nome.isEmpty() ? QStringLiteral("Esta rede pede um login") : m.nome + QStringLiteral(" pede um login")) << QStringLiteral("A internet abre depois que você entrar na página da rede")
+          << QStringList{QStringLiteral("default"), QStringLiteral("Entrar"), QStringLiteral("entrar"), QStringLiteral("Entrar")} << QVariantMap{{QStringLiteral("urgency"), QVariant::fromValue(uchar(1))}} << 0;
+        auto *w = new QDBusPendingCallWatcher(bus.asyncCall(n), this);
+        connect(w, &QDBusPendingCallWatcher::finished, this, [this, w] { w->deleteLater(); const QDBusPendingReply<uint> r = *w; if (!r.isError()) m_aviso = r.value(); });
+    }
+    bool m_portal = false; uint m_aviso = 0;
     Quadro m; QVariantMap m_geral; QList<Placa> m_placas; QSet<QString> m_ouvidas; QString m_ponto;
     QDBusServiceWatcher m_vigia; QTimer m_atraso; int m_faltam = 0, m_vez = 0; bool m_aviao = false, m_radio = false;
 };

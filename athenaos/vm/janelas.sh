@@ -34,6 +34,8 @@ else chroot "$R" /usr/libexec/athena/athena-bloqueio; fi
 # app que parou de responder: o KWin chama por este nome
 tirar $L/kwin_killer_helper
 mkdir -p "$R$L"; ln -sfn /usr/libexec/athena/athena-dialogo "$R$L/kwin_killer_helper"
+# senha do Wi-Fi e das VPNs: quem o NetworkManager pergunta é a barra (shell/barra/senharede.h), não a janela do KDE
+tirar /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/networkmanagement.so
 # senha: o agente do polkit
 install -D -m 644 "$S/agente/plasma-polkit-agent.service.d-athena.conf" "$R/etc/systemd/user/plasma-polkit-agent.service.d/athena.conf"
 # cofre dos logins dos apps: nasce pronto, sem o assistente do KDE

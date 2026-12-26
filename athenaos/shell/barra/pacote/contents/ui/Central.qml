@@ -389,6 +389,7 @@ Window {
 
         // ── lista de redes Wi-Fi ──
         // com a lista na tela, procura de novo a cada 10 s (antes procurava uma vez só: rede que demorava a responder não aparecia)
+        Binding { target: Plasmoid.senhaRede; property: "lista"; value: central.visible && central.pagina === "wifi" }
         Timer {
             id: procura
             property bool agora: true          // a primeira busca leva alguns segundos: até lá não diz que não achou nada
@@ -593,10 +594,14 @@ Window {
         readonly property bool salva: !!model.Uuid
         readonly property bool protegida: model.SecurityType > 0
         property bool pedindoSenha: false
+        // o roteador recusou a senha (ou ela falta): o sistema pergunta aqui mesmo, na rede
+        readonly property bool recusada: visible && !!Plasmoid.senhaRede && Plasmoid.senhaRede.nome !== "" && Plasmoid.senhaRede.nome === (model.Ssid || model.Name)
+        readonly property bool aberta: pedindoSenha || recusada
+        onRecusadaChanged: if (recusada) { pedindoSenha = false; senha.text = ""; senha.forceActiveFocus(); Qt.callLater(() => rolagem.contentY = Math.max(0, Math.min(rd.y, rolagem.contentHeight - rolagem.height))) }
         visible: model.Type === PlasmaNM.Enums.Wireless
         width: 324
-        height: pedindoSenha ? 76 : 38
-        Rectangle { anchors.fill: parent; radius: 10; color: area.containsMouse ? central.desl : "transparent" }
+        height: aberta ? form.y + form.height + 12 : 38
+        Rectangle { anchors.fill: parent; radius: rd.aberta ? 12 : 10; color: rd.aberta ? (central.esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)) : area.containsMouse ? central.desl : "transparent" }
         Simbolo {
             readonly property int barras: (rd.model.Signal || 0) <= 25 ? 1 : (rd.model.Signal || 0) <= 60 ? 2 : 3
             x: 10; y: 13; width: 17; height: 12
@@ -606,44 +611,72 @@ Window {
         Text {
             x: 36; y: 10; width: 210; elide: Text.ElideRight
             text: rd.model.Name || rd.model.Ssid || ""
-            color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: rd.conectada ? 600 : 500
+            color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: rd.conectada || rd.aberta ? 600 : 500
         }
         Text {
             anchors.right: parent.right; anchors.rightMargin: 10; y: 11
-            text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 ? "Conectando…" : "")
+            text: rd.conectada ? "Conectada" : (rd.model.ConnectionState === 1 && !rd.recusada ? "Conectando…" : "")
             color: central.tx2; font.family: "Inter"; font.pointSize: 11.5 * central.kPt; font.hintingPreference: Font.PreferNoHinting
         }
-        Traco { visible: rd.protegida && !rd.conectada && rd.model.ConnectionState !== 1; x: parent.width - 26; y: 11; nome: "cadeado"; tamanho: 16; cor: central.tx2 }
+        Traco { visible: rd.protegida && !rd.conectada && (rd.model.ConnectionState !== 1 || rd.recusada); x: parent.width - 26; y: 11; nome: "cadeado"; tamanho: 16; cor: central.tx2 }
         MouseArea {
             id: area
-            anchors.fill: parent; hoverEnabled: true
+            width: parent.width; height: 38; hoverEnabled: true
             onClicked: {
-                if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
+                if (rd.recusada) senha.forceActiveFocus()
+                else if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
                 else if (rd.salva) nm.activateConnection(rd.model.ConnectionPath, rd.model.DevicePath, rd.model.SpecificPath)
                 else if (rd.protegida) { if (!rd.pedindoSenha) { rd.pedindoSenha = true; senha.text = "" } senha.forceActiveFocus() }
                 else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath)
             }
         }
-        Rectangle {
-            visible: rd.pedindoSenha
-            x: 36; y: 40; width: parent.width - 46; height: 28; radius: 8
-            color: central.desl
-            TextInput {
-                id: senha
-                x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter
-                echoMode: TextInput.Password
-                color: central.tx; font.family: "Inter"; font.pixelSize: 13
-                Text { visible: !senha.text; text: "Senha"; color: central.tx2; font: senha.font }
-                Text { id: curta; visible: false; anchors.right: parent.right; text: "Muito curta"; color: central.esc ? "#FF7A6E" : "#B81E15"; font { family: "Inter"; pixelSize: 12; weight: 500 } }
-                function fechar() { senha.text = ""; curta.visible = false; rd.pedindoSenha = false; caixa.forceActiveFocus() }    // (sem devolver o foco, o Esc seguinte não fechava a Central)
-                function conectar() {
-                    if (senha.text.length < (rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8)) { curta.visible = true; return }
-                    nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, senha.text); fechar()
+        // a senha: recado em vermelho quando o roteador não aceitou, campo com o olho, Cancelar e Conectar
+        Column {
+            id: form
+            readonly property color vermelho: central.esc ? "#FF7A6E" : "#B81E15"
+            readonly property string recado: senha.curta ? "Curta demais: são pelo menos " + form.minimo + " letras ou números" : rd.recusada ? (Plasmoid.senhaRede.errada ? "Senha errada. Confira e tente de novo." : "Falta a senha desta rede.") : ""
+            readonly property int minimo: rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8
+            visible: rd.aberta
+            x: 37; y: 36; width: parent.width - 49; spacing: 9
+            Text { visible: form.recado !== ""; width: parent.width; wrapMode: Text.WordWrap; text: form.recado; color: form.vermelho; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 500; Accessible.role: Accessible.AlertMessage; Accessible.name: text }
+            Rectangle {
+                width: parent.width; height: 30; radius: 8
+                color: central.esc ? Qt.rgba(0, 0, 0, 0.28) : "#FFFFFF"
+                Rectangle { anchors { fill: parent; margins: -2 } radius: 10; color: "transparent"; border { width: 2; color: form.recado !== "" ? form.vermelho : central.acento } }
+                TextInput {
+                    id: senha
+                    property bool curta: false
+                    property bool ver: false
+                    anchors { left: parent.left; leftMargin: 11; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    clip: true
+                    echoMode: ver ? TextInput.Normal : TextInput.Password; passwordCharacter: "•"
+                    inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+                    color: central.tx; font.family: "Inter"; font.pixelSize: 13; selectionColor: central.acento; selectedTextColor: "white"
+                    Accessible.name: "Senha de " + (rd.model.Name || "")
+                    Text { visible: !senha.text; text: rd.recusada && Plasmoid.senhaRede.errada ? "Digite a senha de novo" : "Senha"; color: central.tx2; font: senha.font }
+                    function fechar() { const r = rd.recusada; text = ""; curta = false; ver = false; rd.pedindoSenha = false; caixa.forceActiveFocus(); if (r) Plasmoid.senhaRede.cancelar() }    // (sem devolver o foco, o Esc seguinte não fechava a Central)
+                    function conectar() {
+                        if (text.length < form.minimo) { curta = true; return }
+                        const t = text, r = rd.recusada; text = ""; curta = false; ver = false; rd.pedindoSenha = false; caixa.forceActiveFocus()
+                        if (r) Plasmoid.senhaRede.responder(t); else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath, t)
+                    }
+                    onTextEdited: curta = false
+                    Keys.onReturnPressed: conectar()
+                    Keys.onEnterPressed: conectar()
+                    Keys.onEscapePressed: fechar()
                 }
-                onTextEdited: curta.visible = false
-                Keys.onReturnPressed: conectar()
-                Keys.onEnterPressed: conectar()
-                Keys.onEscapePressed: fechar()
+                Traco { id: olho; anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } nome: senha.ver ? "olhonao" : "olho"; tamanho: 18; cor: central.tx2
+                        MouseArea { anchors { fill: parent; margins: -5 } onClicked: { senha.ver = !senha.ver; senha.forceActiveFocus() } } }
+            }
+            Row {
+                anchors.right: parent.right; spacing: 8; topPadding: 1
+                component Bt: Rectangle { id: bt; property string texto; property bool azul: false; signal clicado(); width: Math.ceil(btT.implicitWidth) + 28; height: 28; radius: 7
+                    color: azul ? (btM.pressed ? "#1F57C8" : btM.containsMouse ? "#3B79F2" : "#2A6AE8") : central.esc ? Qt.rgba(1, 1, 1, btM.containsMouse ? 0.17 : 0.11) : Qt.rgba(0, 0, 0, btM.containsMouse ? 0.1 : 0.06)
+                    Accessible.role: Accessible.Button; Accessible.name: texto
+                    Text { id: btT; anchors.centerIn: parent; text: bt.texto; color: bt.azul ? "white" : central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 500 }
+                    MouseArea { id: btM; anchors.fill: parent; hoverEnabled: true; onClicked: bt.clicado() } }
+                Bt { texto: "Cancelar"; onClicado: senha.fechar() }
+                Bt { texto: "Conectar"; azul: true; onClicado: senha.conectar() }
             }
         }
     }

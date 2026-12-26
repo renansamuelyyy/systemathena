@@ -56,11 +56,11 @@ libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf6 libreoff
 # memória: fecha só a aba mais pesada quando a RAM acaba, em vez de congelar
 earlyoom
 # o que faltava no dia a dia (varredura de 21/12): emoji colorido, corretor pt-BR, fone Bluetooth tocando,
-# celular pelo cabo (Android: MTP; iPhone: usbmuxd + libimobiledevice), VPN (OpenVPN, WireGuard, L2TP, de empresa),
+# celular pelo cabo (Android: MTP; iPhone: usbmuxd + libimobiledevice), VPN (OpenVPN, WireGuard, L2TP),
 # pendrive do Mac (HFS+: o próprio kernel lê; o hfsprogs saiu do Debian 13), atualizações de BIOS/firmware (sobe só quando pedem) e Java para os .jar (só roda quando abre um)
 fonts-noto-color-emoji hunspell-pt-br libspa-0.2-bluetooth
 usbmuxd libimobiledevice-utils ifuse libmtp-runtime
-network-manager-openvpn network-manager-openconnect network-manager-l2tp wireguard-tools
+network-manager-openvpn network-manager-l2tp wireguard-tools
 fwupd openjdk-21-jre
 pipewire-bin
 # símbolos, letras enfeitadas, matemática e outros alfabetos (sem elas aparecem retângulos no lugar); medidas do Word

@@ -1,4 +1,4 @@
-// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar|compartilhar|permitir>
+// Janelas do sistema da Athena: athena-dialogo <abrir|salvar|abrircom|senha|existe|pergunta|travou|desligar|compartilhar|permitir|wifi>
 // O pedido chega em JSON pela entrada e a resposta sai em JSON pela saída.
 #include "aplicativos.h"
 #include "base.h"
@@ -169,7 +169,7 @@ int main(int argc, char *argv[])
     c->setContextProperty(QStringLiteral("Partilha"), &partilha);
     qmlRegisterType<Pasta>("Athena.Dialogos.Modelo", 1, 0, "Pasta");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(3); }, Qt::QueuedConnection);
-    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}, {"compartilhar", "Compartilhar"}, {"permitir", "Permitir"}};
+    static const QHash<QString, QString> telas{{"abrir", "Abrir"}, {"salvar", "Salvar"}, {"abrircom", "AbrirCom"}, {"senha", "PedirSenha"}, {"existe", "JaExiste"}, {"pergunta", "Pergunta"}, {"travou", "Travou"}, {"desligar", "Desligar"}, {"compartilhar", "Compartilhar"}, {"permitir", "Permitir"}, {"wifi", "SenhaWifi"}};
     const QString tela = telas.value(d.m_modo);
     if (tela.isEmpty()) { fprintf(stderr, "athena-dialogo: modo desconhecido\n"); return 2; }
     if (d.m_modo == QLatin1String("desligar")) {
