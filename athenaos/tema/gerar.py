@@ -37,6 +37,8 @@ MAPA = {
 LIXEIRAS = {"lixeira", "lixeira-cheia"}   # vêm de icones-fonte/classicos, em qualquer estilo
 TERCEIROS = {"firefox": ["firefox", "firefox-esr", "org.mozilla.firefox"], "discord": ["discord", "com.discordapp.Discord"], "tor": ["torbrowser", "tor-browser", "org.torproject.torbrowser-launcher"]}
 LUGARES = {"lixeira", "lixeira-cheia"}
+# avisos do sistema: no lugar dos desenhos do KDE, em qualquer estilo
+AVISOS = {"bateria-fraca": ["battery-low", "battery-caution", "battery-empty", "battery-low-symbolic", "battery-caution-symbolic"]}
 
 # pastas e arquivos (desenho do app Arquivos): os mesmos no Vidro e no Plano
 PASTAS = {
@@ -95,9 +97,10 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros, escuro=False):
             if os.path.exists(e): fontes[k] = e
     for k in LIXEIRAS:
         fontes[k] = os.path.join(AQUI, "icones-fonte", "classicos", k + ".png")
+    fontes.update({k: os.path.join(AQUI, "icones-fonte", "classicos", k + ".png") for k in AVISOS})
     if incluir_terceiros:
         fontes.update({k: os.path.join(AQUI, "icones-fonte", "terceiros", k + ".png") for k in TERCEIROS})
-    nomes = {**MAPA, **(TERCEIROS if incluir_terceiros else {})}
+    nomes = {**MAPA, **AVISOS, **(TERCEIROS if incluir_terceiros else {})}
     for chave, alvo in nomes.items():
         img = moldar(Image.open(fontes[chave]).convert("RGBA"))
         ctx = "places" if chave in LUGARES else "apps"
