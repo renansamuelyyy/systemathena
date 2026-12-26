@@ -47,7 +47,7 @@ Column {
     Cartao {
         Linha { titulo: "Nextcloud"; sub: "Os arquivos do seu servidor"; icone: "lat-nuvem"; corIcone: "#0369A1"; tamIcone: 34; clicavel: true; onClicado: Tema.abrirFolha("FolhaNextcloud.qml", {})
             Simbolo { nome: "chevron"; tamanho: 15; cor: Tema.tx3; anchors.verticalCenter: parent.verticalCenter } }
-        Linha { titulo: "Google Drive"; sub: "O Google só deixa o Drive entrar no Arquivos em apps que ele aprova, e os de Linux ficaram de fora. No navegador funciona"; icone: "lat-nuvem"; corIcone: "#C2410C"; tamIcone: 34; ultima: true
+        Linha { titulo: "Google Drive"; sub: "O Google não libera o Drive para o Arquivos. No navegador funciona normalmente"; icone: "lat-nuvem"; corIcone: "#C2410C"; tamIcone: 34; ultima: true
             Acao { texto: "Abrir no navegador"; secundario: true; onClicado: Qt.openUrlExternally("https://drive.google.com") } }
     }
     Text { width: parent.width; topPadding: 10; leftPadding: 2; wrapMode: Text.Wrap; lineHeight: 1.15; font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx2

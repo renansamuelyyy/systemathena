@@ -34,7 +34,7 @@ Window {
         [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },
          { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", pagina: "PaginaNotificacoes.qml", kcm: "kcm_notifications", chaves: "avisos não perturbe" },
          { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", pagina: "PaginaBusca.qml", kcm: "kcm_plasmasearch", chaves: "procurar pesquisa" },
-         { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", pagina: "PaginaContas.qml", kcm: "kcm_kaccounts", chaves: "google nextcloud conta" },
+         { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", pagina: "PaginaContas.qml", chaves: "google nextcloud conta" },
          { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", pagina: "PaginaCompartilhamento.qml", kcm: "kcm_kdeconnect", chaves: "celular arquivos rede" },
          { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", kcm: "", chaves: "tempo de uso pausa" }],
         [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", kcm: "kcm_touchpad", chaves: "ponteiro velocidade gestos rolagem" },
