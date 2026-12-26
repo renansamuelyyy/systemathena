@@ -157,10 +157,11 @@ public Q_SLOTS:
     Q_SCRIPTABLE void AuthorizeService(const QDBusObjectPath &a, const QString &)
     {
         if (!doBlueZ()) return;
-        const QString c = a.path(); setDelayedReply(true); const QDBusMessage m = message();
+        const QString c = a.path(); setDelayedReply(true); const QDBusMessage m = message(); const int vez = m_vez;
         if (m_confiar.contains(c)) { Bt::por(this, c, Bt::AP(), QStringLiteral("Trusted"), true); QDBusConnection::systemBus().send(m.createReply()); return; }        // acabou de ser confirmado
         // (logo depois de parear pelas Configurações, a marca de confiança chega um instante depois do pedido)
-        QTimer::singleShot(1200, this, [this, c, m] { Bt::ler(this, Bt::BZ(), c, Bt::AP(), QDBusConnection::systemBus(), [this, c, m](const QVariantMap &p) {
+        QTimer::singleShot(1200, this, [this, c, m, vez] { Bt::ler(this, Bt::BZ(), c, Bt::AP(), QDBusConnection::systemBus(), [this, c, m, vez](const QVariantMap &p) {
+            if (vez != m_vez) return;       // o aparelho desistiu nesse meio-tempo
             if (p.value(QStringLiteral("Trusted")).toBool() || m_deixou.contains(c)) { QDBusConnection::systemBus().send(m.createReply()); return; }
             cartao(c, p, {{QStringLiteral("que"), QStringLiteral("conecta")}}, m, [this, c](const QDBusMessage &m, const QJsonObject &r) {
                 if (r.value(QStringLiteral("sempre")).toBool()) Bt::por(this, c, Bt::AP(), QStringLiteral("Trusted"), true);
@@ -230,6 +231,7 @@ class LembraBt : public QObject
 public:
     explicit LembraBt(QObject *pai) : QObject(pai)
     {
+        static bool ja = false; if (ja) return; ja = true;          // (uma barra por tela: só a primeira cuida disto)
         auto bus = QDBusConnection::systemBus(); const QString l = QStringLiteral("org.freedesktop.login1"), lc = QStringLiteral("/org/freedesktop/login1"), li = QStringLiteral("org.freedesktop.login1.Manager"), om = QStringLiteral("org.freedesktop.DBus.ObjectManager");
         auto *v = new QDBusServiceWatcher(Bt::BZ(), bus, QDBusServiceWatcher::WatchForOwnerChange, this);
         connect(v, &QDBusServiceWatcher::serviceOwnerChanged, this, [this](const QString &, const QString &, const QString &novo) { m_guardar.stop(); m_placas.clear(); m_aparelhos.clear(); if (!novo.isEmpty()) QTimer::singleShot(1000, this, &LembraBt::comecar); });
