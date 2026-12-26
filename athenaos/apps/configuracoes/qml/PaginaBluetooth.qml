@@ -25,7 +25,15 @@ Column {
     Component.onCompleted: { procurar(); SemFio.verSom() }
     Component.onDestruction: { if (adaptador) { adaptador.discoverable = false; if (adaptador.discovering) adaptador.stopDiscovery() } }
     Timer { interval: 120000; repeat: true; running: pag.ligado && pag.visible; onTriggered: { pag.adaptador.discoverable = false; pag.adaptador.discoverable = true } }
-    Timer { interval: 4000; repeat: true; running: pag.ligado && pag.visible; onTriggered: { SemFio.verSom(); if (!pag.adaptador.discoverable || !pag.adaptador.discovering) pag.procurar() } }       // (a placa que acabou de voltar às vezes recusa o primeiro pedido)
+    Timer { interval: 4000; repeat: true; running: pag.ligado && pag.visible; onTriggered: { SemFio.verSom(); pag.conferir() } }
+    // a placa que acabou de voltar às vezes recusa o primeiro pedido. A busca só recomeça depois de 12 segundos parada: enquanto um aparelho
+    // pareia, é o próprio Bluetooth que a interrompe, e insistir atrapalharia
+    property int parada: 0
+    function conferir() {
+        if (!adaptador.discoverable) { adaptador.pairable = true; adaptador.discoverable = true }
+        parada = adaptador.discovering || ocupado !== "" ? 0 : parada + 1
+        if (parada >= 3) { parada = 0; adaptador.startDiscovery() }
+    }
     function procurar() {
         if (!adaptador) return
         const sim = visible && ligado
