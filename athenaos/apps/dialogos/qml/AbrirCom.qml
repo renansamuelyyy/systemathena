@@ -43,7 +43,7 @@ Caixa {
     Column {
         id: col
         width: parent.width
-        Text { width: parent.width; text: j.nome ? "Abrir “" + j.nome + "” com" : "Abrir com"; elide: Text.ElideMiddle; font { family: Tema.fonte; pixelSize: 17; weight: 700; letterSpacing: -.17 } color: Tema.tx }
+        Text { width: parent.width; text: j.p.titulo || (j.nome ? "Abrir “" + j.nome + "” com" : "Abrir com"); elide: Text.ElideMiddle; font { family: Tema.fonte; pixelSize: 17; weight: 700; letterSpacing: -.17 } color: Tema.tx }
         Item { width: 1; height: j.todos ? 12 : 0 }
         Rectangle {
             visible: j.todos
@@ -85,6 +85,6 @@ Caixa {
         Item { width: 1; height: 16 }
         Marca { id: marca; visible: j.mime !== "" && j.app !== null && !j.p.semSempre; width: parent.width; texto: j.app ? "Usar sempre " + (j.app.o.charAt(0).toLowerCase() + j.app.o.slice(1)) + " para " + Aplicativos.nomeDoTipo(j.mime) : ""; marcada: j.sempre; onClicado: j.sempre = !j.sempre }
         Item { width: 1; height: 20 }
-        Dois { width: parent.width; um: "Achar outro na Loja"; dois: "Abrir"; doisLigado: j.app !== null; onPrimeiro: { Aplicativos.acharNaLoja(j.mime); Dialogo.responder({ ok: false }) } onSegundo: j.abrir() }
+        Dois { width: parent.width; um: "Achar outro na Loja"; dois: j.p.botao || "Abrir"; doisLigado: j.app !== null; onPrimeiro: { Aplicativos.acharNaLoja(j.mime); Dialogo.responder({ ok: false }) } onSegundo: j.abrir() }
     }
 }

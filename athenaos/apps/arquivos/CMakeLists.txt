@@ -17,7 +17,7 @@ qt_standard_project_setup(REQUIRES 6.6)
 
 # a janela sem barra de título (sombra do desenho) é a mesma das Configurações
 set(COMUM ${CMAKE_CURRENT_SOURCE_DIR}/../configuracoes)
-qt_add_executable(athena-arquivos main.cpp icone_exe.h pasta.cpp pasta.h sistema.cpp sistema.h etiquetas.cpp etiquetas.h
+qt_add_executable(athena-arquivos main.cpp icone_exe.h pasta.cpp pasta.h sistema.cpp sistema.h etiquetas.cpp etiquetas.h detalhes.cpp detalhes.h ../fotos/exif.cpp
     ${COMUM}/janela.cpp ${COMUM}/janela.h ../comum/abrir_salvar.h)
 target_include_directories(athena-arquivos PRIVATE ${COMUM})
 
@@ -46,6 +46,8 @@ target_link_libraries(athena-arquivos PRIVATE
     KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui KF6::KIOWidgets KF6::Service KF6::Solid KF6::CoreAddons)
 
 include(GNUInstallDirs)
+# tamanho, duração e um quadro dos vídeos: a biblioteca do Fotos, aberta só quando aparece um vídeo
+target_compile_definitions(athena-arquivos PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
 install(TARGETS athena-arquivos RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES athena-arquivos.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES org.athena.Arquivos.FileManager1.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)

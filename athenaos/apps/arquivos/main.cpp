@@ -22,6 +22,7 @@
 #include <QTimer>
 #include <QUrl>
 
+#include "detalhes.h"
 #include "icone_exe.h"
 #include "pasta.h"
 #include "sistema.h"
@@ -88,6 +89,13 @@ public:
     QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_img); }
     void run() override
     {
+        if (m_caminho.startsWith(QLatin1String("video:"))) {       // um quadro do vídeo, também recortado
+            const QSize alvo = m_tamanho.isValid() && !m_tamanho.isEmpty() ? m_tamanho : QSize(152, 112);
+            m_img = Detalhes::quadro(m_caminho.mid(6), qMax(alvo.width(), alvo.height()));
+            if (!m_img.isNull()) { m_img = m_img.scaled(alvo, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation); m_img = m_img.copy((m_img.width() - alvo.width()) / 2, (m_img.height() - alvo.height()) / 2, alvo.width(), alvo.height()); }
+            Q_EMIT finished();
+            return;
+        }
         QImageReader r(m_caminho);
         r.setAutoTransform(true);
         QSize orig = r.size();
@@ -163,7 +171,7 @@ private:
 
 int main(int argc, char *argv[])
 {
-    QApplication app(argc, argv);     // QApplication: as perguntas do KIO e o diálogo de propriedades usam widgets
+    QApplication app(argc, argv);     // QApplication: as perguntas do KIO usam widgets
     aliviarMemoria(app);
     app.setApplicationName(QStringLiteral("athena-arquivos"));
     app.setApplicationDisplayName(QStringLiteral("Arquivos"));
@@ -224,6 +232,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Sistema"), &sistema);
     engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     qmlRegisterType<Pasta>("Athena.Arquivos.Modelo", 1, 0, "Pasta");
+    qmlRegisterType<Detalhes>("Athena.Arquivos.Modelo", 1, 0, "Detalhes");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Athena.Arquivos", "Aplicativo");
 

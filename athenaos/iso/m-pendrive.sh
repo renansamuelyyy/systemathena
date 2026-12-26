@@ -15,6 +15,6 @@ PY
 mke2fs -q -t ext4 -L EXTRA -m 0 -d /tmp/extra /tmp/extra.img 1500M
 SEM_GUARDAR=1 "$A/ao-vivo.sh" "$ISO" "$A/roteiro-guardar-1.py" "$OUT/1-criar"
 export SENHA_PEN=pen/praça-2026 QEMU_EXTRA="-drive file=/tmp/extra.img,format=raw,if=virtio,readonly=on" ESPERA_SENHA=60
-export FREIO="${FREIO_PEN:-throttling.bps-total=24000000,throttling.iops-total=500}"
+export FREIO="${FREIO_PEN:-throttling.bps-total=16000000,throttling.iops-total=400}"
 SEM_GUARDAR= "$A/ao-vivo.sh" "$ISO" "$A/roteiro-m-pendrive.py" "$OUT/2-usar"
 rm -f "$PEN"

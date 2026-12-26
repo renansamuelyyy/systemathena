@@ -35,7 +35,9 @@ struct Aberto {
 extern "C" Q_DECL_EXPORT void athena_video_info(const QString &c, InfoVideo *r)
 {
     Aberto a(c);
-    if (!a.f || a.v < 0) return;
+    if (!a.f) return;
+    r->duracao = a.f->duration > 0 ? a.f->duration / 1000 : 0;      // música: só a duração
+    if (a.v < 0) return;
     const AVCodecParameters *p = a.f->streams[a.v]->codecpar;
     r->w = p->width; r->h = p->height;
     const AVRational sar = a.f->streams[a.v]->sample_aspect_ratio;

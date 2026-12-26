@@ -19,7 +19,6 @@
 #include "../comum/delegado.h"
 #include <KDirNotify>
 #include <KJobTrackerInterface>
-#include <KPropertiesDialog>
 #include <KSharedConfig>
 #include <KTerminalLauncherJob>
 #include <KUrlMimeData>
@@ -490,7 +489,16 @@ QString Sistema::textoDesfazer() const { return KIO::FileUndoManager::self()->un
 
 void Sistema::propriedades(const QList<QUrl> &urls)
 {
-    if (!urls.isEmpty()) KPropertiesDialog::showDialog(urls, nullptr, false);
+    if (!urls.isEmpty()) Q_EMIT informacoes(urls);
+}
+
+QVariantMap Sistema::etiquetasDe(const QList<QUrl> &urls) const
+{
+    QHash<QString, int> n;
+    for (const QUrl &u : urls) if (u.isLocalFile()) for (const QString &e : Etiquetas::doArquivo(u.toLocalFile())) ++n[e];
+    QVariantMap r;
+    for (auto i = n.cbegin(); i != n.cend(); ++i) r[i.key()] = i.value() == urls.size() ? 2 : 1;
+    return r;
 }
 
 void Sistema::abrirTerminal(const QUrl &pasta)
@@ -758,5 +766,5 @@ void Sistema::cancelar(int id)
 
 QString Sistema::tamanhoBonito(qint64 bytes) const
 {
-    return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat);
+    return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
 }

@@ -113,7 +113,7 @@ QVariant Pasta::data(const QModelIndex &indice, int papel) const
         return m.startsWith(QLatin1String("image/")) && !m.contains(QLatin1String("svg")) && !i.localPath().isEmpty();
     }
     case Tipo: return i.isDir() ? QStringLiteral("Pasta") : i.mimeComment();
-    case Tamanho: return i.isDir() ? QStringLiteral("—") : BR.formattedDataSize(qint64(i.size()), 1, QLocale::DataSizeSIFormat);
+    case Tamanho: return i.isDir() ? QStringLiteral("—") : BR.formattedDataSize(qint64(i.size()), 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
     case Modificado: {
         const QDateTime d = i.time(KFileItem::ModificationTime).toLocalTime();
         return d.isValid() ? BR.toString(d, QStringLiteral("d 'de' MMM 'de' yyyy, HH:mm")) : QString();

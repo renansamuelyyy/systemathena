@@ -51,7 +51,9 @@ public:
     Q_INVOKABLE bool renomear(const QUrl &url, const QString &novoNome);
     Q_INVOKABLE void duplicar(const QList<QUrl> &urls);
     Q_INVOKABLE void desfazer();
-    Q_INVOKABLE void propriedades(const QList<QUrl> &urls);
+    Q_INVOKABLE void propriedades(const QList<QUrl> &urls);           // a janela Informações
+    Q_INVOKABLE void mostrarNaPasta(const QList<QUrl> &urls) { pedir(urls, true); }
+    Q_INVOKABLE QVariantMap etiquetasDe(const QList<QUrl> &urls) const; // {etiqueta: 1 alguns têm, 2 todos têm}
     Q_INVOKABLE void abrirTerminal(const QUrl &pasta);
     Q_INVOKABLE void enviarPorEmail(const QList<QUrl> &urls);
     Q_INVOKABLE void copiarCaminho(const QList<QUrl> &urls);
@@ -93,6 +95,7 @@ Q_SIGNALS:
     void montado(const QUrl &url);
     void etiquetasMudaram();
     void novaJanela(const QUrl &url, const QList<QUrl> &selecionar, bool especial);
+    void informacoes(const QList<QUrl> &urls);
     void analisado(const QUrl &url, const QVariantMap &info);
     void programaInfo(const QUrl &url, const QVariantMap &info);
     // tarefa: estado rodando | pronto | erro | senha | senha_errada; resultado = pasta/arquivo/app criado; passo (instalar)

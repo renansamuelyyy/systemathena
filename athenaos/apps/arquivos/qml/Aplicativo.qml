@@ -26,8 +26,22 @@ QtObject {
         j.requestActivate()
     }
 
+    // Informações de um item ou de vários; pedir de novo o que já está aberto só traz a janela para a frente
+    property Component modeloInfo: Component { Informacoes {} }
+    property var infos: []
+    function informar(urls) {
+        const k = urls.map(String).sort().join("\n"), ja = infos.find(j => j.chave === k)
+        if (ja) { ja.janela.show(); ja.janela.raise(); ja.janela.requestActivate(); return }
+        const j = modeloInfo.createObject(null, { itens: urls })
+        if (!j) return
+        infos.push({ chave: k, janela: j })
+        j.closing.connect(() => { infos = infos.filter(x => x.janela !== j); Qt.callLater(() => j.destroy()) })
+        j.show(); j.raise(); j.requestActivate()
+    }
+
     property Connections pedidos: Connections {
         target: Sistema
         function onNovaJanela(url, selecionar, especial) { app.abrir(url, selecionar, especial) }
+        function onInformacoes(urls) { app.informar(urls) }
     }
 }
