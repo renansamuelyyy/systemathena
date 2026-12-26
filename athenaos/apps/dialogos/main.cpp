@@ -4,6 +4,7 @@
 #include "base.h"
 #include "escolher.h"
 #include "janela.h"
+#include "midia.h"
 #include "pasta.h"
 #include "saida.h"
 #include "senha.h"
@@ -33,13 +34,14 @@ public:
     QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_img); }
     void run() override
     {
-        QImageReader r(m_c); r.setAutoTransform(true); QSize o = r.size();
+        const bool video = m_c.startsWith(QLatin1String("video:"));
+        QImageReader r; if (!video) r.setFileName(m_c); r.setAutoTransform(true); QSize o = r.size();
         if (o.isValid()) {
             const bool deitada = r.transformation() & QImageIOHandler::TransformationRotate90;
             if (deitada) o.transpose();
             QSize cheio = o.scaled(m_t, Qt::KeepAspectRatioByExpanding); if (cheio.width() < o.width()) r.setScaledSize(deitada ? cheio.transposed() : cheio);
         }
-        QImage i = r.read();
+        QImage i = video ? Midia::quadro(m_c.mid(6), qMax(m_t.width(), m_t.height())) : r.read();
         if (!i.isNull()) { if (i.size() != m_t) { i = i.scaled(m_t, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation); i = i.copy((i.width() - m_t.width()) / 2, (i.height() - m_t.height()) / 2, m_t.width(), m_t.height()); } }
         if (!i.isNull() && m_raio > 0) {           // cantos redondos já na foto
             QImage r2(i.size(), QImage::Format_ARGB32_Premultiplied); r2.fill(Qt::transparent);

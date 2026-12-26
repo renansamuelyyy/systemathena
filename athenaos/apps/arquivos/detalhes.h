@@ -1,6 +1,5 @@
 #pragma once
 #include <QFileSystemWatcher>
-#include <QImage>
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
@@ -22,7 +21,6 @@ class Detalhes : public QObject
     Q_PROPERTY(QVariantMap dentro READ dentro NOTIFY dentroMudou)      // {estado: ""|rodando|pronto, itens}
     Q_PROPERTY(QVariantMap prova READ prova NOTIFY provaMudou)         // {estado: ""|lendo|pronto|erro, parte, codigo, igual: ""|sim|nao|invalido}
 public:
-    static QImage quadro(const QString &video, int lado);
     explicit Detalhes(QObject *pai = nullptr);
     ~Detalhes() override;
 

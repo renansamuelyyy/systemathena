@@ -18,6 +18,7 @@ class QFileSystemWatcher;
 class Biblioteca : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int zoomGuardado READ zoomGuardado WRITE guardarZoom CONSTANT)
     Q_PROPERTY(int nFotos READ nFotos NOTIFY mudou)
     Q_PROPERTY(int nVideos READ nVideos NOTIFY mudou)
     Q_PROPERTY(bool lendo READ lendo NOTIFY lendoMudou)
@@ -47,6 +48,8 @@ public:
     std::vector<int> ids(const QString &vista, const QString &busca) const;      // na ordem em que aparecem
     bool favorita(int id) const { return m_favoritas.contains(foto(id).caminho); }
 
+    int zoomGuardado() const;                            // athenarc [Fotos] Zoom
+    void guardarZoom(int n);
     Q_INVOKABLE void comecar();                         // lê o índice guardado e procura o que mudou
     Q_INVOKABLE void atualizar();
     Q_INVOKABLE QVariantMap dados(int id) const;

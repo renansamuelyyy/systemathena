@@ -35,7 +35,7 @@ class Pasta : public QAbstractListModel
 public:
     enum Papel {
         Nome = Qt::UserRole + 1, Url, Caminho, Icone, EhPasta, EhImagem, Tipo, Tamanho, Modificado,
-        Selecionado, Oculto, Etiquetas, Link
+        Selecionado, Oculto, Etiquetas, Link, EhVideo
     };
     Q_ENUM(Papel)
 

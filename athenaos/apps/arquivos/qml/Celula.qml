@@ -18,6 +18,10 @@ Item {
     required property bool oculto
     required property var etiquetas
 
+    required property bool ehVideo
+    property real tam: 78             // lado da caixa do ícone (zoom): 78 é o do desenho
+    readonly property real k: tam / 78
+    readonly property bool temMini: ehImagem || ehVideo
     property bool editando: false
     property bool alvoDeSoltura: false
     property bool novo: false        // acabou de ser extraído ou criado (desenho "Uso de verdade", prancha 3)
@@ -35,16 +39,16 @@ Item {
     // caixa do ícone: 78 × 78, 6 px abaixo do topo
     Item {
         id: caixa
-        x: Math.round((c.width - 78) / 2); y: 6
-        width: 78; height: 78
+        x: Math.round((c.width - c.tam) / 2); y: 6
+        width: c.tam; height: c.tam
         opacity: c.oculto ? .55 : 1
 
         Image {
             id: icone
-            visible: !c.ehImagem || foto.status !== Image.Ready
+            visible: !c.temMini || foto.status !== Image.Ready
             anchors.centerIn: parent
-            width: 74; height: 74
-            sourceSize: Qt.size(148, 148)
+            width: Math.round(74 * c.k); height: width
+            sourceSize: Qt.size(width * 2, width * 2)
             source: "image://icone/" + c.icone
             asynchronous: true
             smooth: true
@@ -63,9 +67,9 @@ Item {
 
         // foto: 76 × 56, cantos 6, borda branca de 3 px e sombra 0 2px 6px rgba(0,0,0,.25)
         Item {
-            visible: c.ehImagem && foto.status === Image.Ready
+            visible: c.temMini && foto.status === Image.Ready
             anchors.centerIn: parent
-            width: 76; height: 56
+            width: Math.round(76 * c.k); height: Math.round(56 * c.k)
             Rectangle {
                 id: moldura
                 anchors.fill: parent; anchors.margins: -3
@@ -77,8 +81,8 @@ Item {
             Image {
                 id: foto
                 anchors.fill: parent
-                source: c.ehImagem ? "image://miniatura/" + encodeURIComponent(c.caminho) : ""
-                sourceSize: Qt.size(152, 112)
+                source: c.ehImagem ? "image://miniatura/" + encodeURIComponent(c.caminho) : c.ehVideo ? "image://miniatura/video:" + encodeURIComponent(c.caminho) : ""
+                sourceSize: Qt.size(Math.round(152 * c.k), Math.round(112 * c.k))
                 asynchronous: true
                 cache: true
                 smooth: true
@@ -86,6 +90,14 @@ Item {
             }
             Rectangle { id: recorte; anchors.fill: parent; radius: 6; visible: false; layer.enabled: true }
             MultiEffect { anchors.fill: parent; source: foto; maskEnabled: true; maskSource: recorte; maskThresholdMin: .5; maskSpreadAtMin: 1 }
+            // vídeo: o triângulo de tocar no canto
+            Rectangle {
+                visible: c.ehVideo
+                readonly property int l: Math.round(Math.max(16, Math.min(34, 20 * c.k)))
+                anchors { left: parent.left; bottom: parent.bottom; margins: Math.round(4 * Math.min(2, c.k)) }
+                width: l; height: l; radius: l / 2; color: Qt.rgba(0, 0, 0, .58)
+                Simbolo { anchors.centerIn: parent; anchors.horizontalCenterOffset: parent.l * .04; nome: "play"; tamanho: Math.round(parent.l * .56); cor: "#FFFFFF" }
+            }
         }
     }
 
@@ -110,7 +122,8 @@ Item {
         id: rotulo
         visible: !c.editando
         anchors.horizontalCenter: parent.horizontalCenter
-        y: caixa.y + 78 + 7
+        y: caixa.y + c.tam + 7
+        largura: Math.max(96, Math.min(c.width - 6, Math.max(128, c.tam + 30)))
         texto: c.nome
         escolhido: c.selecionado
         cor: c.oculto ? Tema.tx2 : Tema.tx

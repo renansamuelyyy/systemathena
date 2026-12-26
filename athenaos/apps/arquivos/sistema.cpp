@@ -764,6 +764,9 @@ void Sistema::cancelar(int id)
     if (QProcess *p = m_tarefas.take(id)) p->kill();
 }
 
+QVariant Sistema::lembrado(const QString &chave, const QVariant &padrao) const { return athenarc()->group(QStringLiteral("Arquivos")).readEntry(chave, padrao); }
+void Sistema::lembrar(const QString &chave, const QVariant &valor) { auto c = athenarc(); c->group(QStringLiteral("Arquivos")).writeEntry(chave, valor); c->sync(); }
+
 QString Sistema::tamanhoBonito(qint64 bytes) const
 {
     return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));

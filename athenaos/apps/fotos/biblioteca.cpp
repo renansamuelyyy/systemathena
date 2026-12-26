@@ -26,6 +26,8 @@
 #include <QDesktopServices>
 #include <algorithm>
 #include <cmath>
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include "exif.h"
 #include "imagens.h"
 #include "video.h"
@@ -54,6 +56,9 @@ QImage quadroVideo(const QString &c, int lado)
     if (auto f = reinterpret_cast<FnQuadroVideo>(libVideo().resolve("athena_video_quadro"))) f(c, lado, &i);
     return i;
 }
+
+int Biblioteca::zoomGuardado() const { return KSharedConfig::openConfig(QStringLiteral("athenarc"))->group(QStringLiteral("Fotos")).readEntry("Zoom", 3); }
+void Biblioteca::guardarZoom(int n) { auto c = KSharedConfig::openConfig(QStringLiteral("athenarc")); c->group(QStringLiteral("Fotos")).writeEntry("Zoom", n); c->sync(); }
 
 QString Biblioteca::pastaDados()
 {

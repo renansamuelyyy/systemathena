@@ -6,28 +6,29 @@ import QtQuick
 Item {
     id: r
     property string texto
+    property int largura: 128
     property bool escolhido: false
     property bool aberto: escolhido            // escolhido mostra o nome inteiro (até 4 linhas)
     property color cor: Tema.tx
     readonly property int maxLinhas: aberto ? 4 : 2
     readonly property real alturaLinha: 12.5 * 1.25
 
-    width: 128
+    width: largura
     implicitHeight: fundo.height
 
     Rectangle {
         id: fundo
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(128, Math.round(txt.contentWidth / 2 + 14))
+        width: Math.min(r.largura, Math.round(txt.contentWidth / 2 + 14))
         height: Math.round(txt.lineCount * r.alturaLinha + 2)
         radius: 6
         color: r.escolhido ? Tema.destaque : "transparent"
     }
     Text {
         id: txt
-        x: Math.round((r.width - 114) / 2)
+        x: Math.round((r.width - (r.largura - 14)) / 2)
         y: 1
-        width: 114 * 2
+        width: (r.largura - 14) * 2
         scale: .5
         transformOrigin: Item.TopLeft
         text: r.texto

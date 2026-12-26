@@ -84,6 +84,8 @@ public:
     Q_INVOKABLE void abrirNaLoja(const QString &appId);
     Q_INVOKABLE void cancelar(int id);
     Q_INVOKABLE QUrl pastaDentro(const QUrl &arquivo) const;          // onde o "ver por dentro" extrai
+    Q_INVOKABLE QVariant lembrado(const QString &chave, const QVariant &padrao) const;      // athenarc [Arquivos]
+    Q_INVOKABLE void lembrar(const QString &chave, const QVariant &valor);
     Q_INVOKABLE QString tamanhoBonito(qint64 bytes) const;
 
 Q_SIGNALS:

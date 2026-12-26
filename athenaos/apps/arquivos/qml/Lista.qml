@@ -10,6 +10,8 @@ ListView {
     signal menuVazio(real x, real y)
     signal renomear(int i, string novo)
     signal soltarEm(var urls, url destino, bool copiar)
+    signal zoom(int passo)
+    WheelHandler { acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; property real soma: 0; onWheel: (e) => { soma += e.angleDelta.y; if (Math.abs(soma) >= 120) { l.zoom(soma > 0 ? 1 : -1); soma = 0 } } }
 
     readonly property int larguraData: 172
     readonly property int larguraTamanho: 86

@@ -189,9 +189,15 @@ Item {
         id: grade
         visible: !s.lista
         anchors { left: lat.right; right: parent.right; top: cab.bottom; bottom: pe.top }
-        readonly property int colunas: Math.max(1, Math.floor((width - 44) / 145))
+        // Ctrl + rodinha: figuras maiores ou menores, como no Arquivos
+        property int nivel: 1
+        readonly property real k: [.72, 1, 1.4, 1.9][nivel]
+        readonly property int fw: Math.round(128 * k)
+        readonly property int fh: Math.round(88 * k)
+        WheelHandler { acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; property real soma: 0; onWheel: (e) => { soma += e.angleDelta.y; if (Math.abs(soma) >= 120) { const i = grade.indexAt(grade.contentX + grade.width / 2, grade.contentY + grade.height / 2); grade.nivel = Math.max(0, Math.min(3, grade.nivel + (soma > 0 ? 1 : -1))); soma = 0; if (i >= 0) Qt.callLater(() => grade.positionViewAtIndex(i, GridView.Center)) } } }
+        readonly property int colunas: Math.max(1, Math.floor((width - 44) / Math.max(116, fw + 17)))
         leftMargin: 22; rightMargin: 22; topMargin: 12; bottomMargin: 14
-        cellWidth: (width - 44) / colunas; cellHeight: 138
+        cellWidth: (width - 44) / colunas; cellHeight: fh + 50
         model: s.lista ? null : pasta
         clip: true; reuseItems: true; cacheBuffer: 400; boundsBehavior: Flickable.StopAtBounds; keyNavigationEnabled: false; highlightFollowsCurrentItem: false
         maximumFlickVelocity: 4500; flickDeceleration: 4000
@@ -201,22 +207,24 @@ Item {
             id: d
             required property int index
             required property var model
-            width: grade.cellWidth; height: 138
+            width: grade.cellWidth; height: grade.cellHeight
             readonly property bool esc: model.selecionado
             Item {
                 id: fig
-                width: 128; height: 88; anchors.horizontalCenter: parent.horizontalCenter
+                width: grade.fw; height: grade.fh; anchors.horizontalCenter: parent.horizontalCenter
                 opacity: d.model.oculto ? .55 : 1
                 readonly property bool temFoto: foto.status === Image.Ready
-                Rectangle { visible: d.esc; anchors.centerIn: parent; width: (fig.temFoto ? 128 : 84) + 6; height: (fig.temFoto ? 88 : 84) + (fig.temFoto ? 6 : 4); radius: 13; color: fig.temFoto ? Tema.destaque : (Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .06)) }
-                Image { visible: !fig.temFoto; anchors.centerIn: parent; width: 78; height: 78; sourceSize: Qt.size(156, 156); source: "image://icone/" + (d.model.icone.startsWith("exe:") ? "application-x-ms-dos-executable" : d.model.icone) }
-                FotoRedonda { id: foto; anchors.fill: parent; raio: 10; caminho: d.model.ehImagem ? d.model.caminho : "" }
+                Rectangle { visible: d.esc; anchors.centerIn: parent; width: fig.temFoto ? grade.fw + 6 : Math.round(84 * grade.k) + 6; height: fig.temFoto ? grade.fh + 6 : Math.round(84 * grade.k) + 4; radius: 13; color: fig.temFoto ? Tema.destaque : (Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .06)) }
+                Image { visible: !fig.temFoto; anchors.centerIn: parent; width: Math.round(78 * grade.k); height: width; sourceSize: Qt.size(width * 2, width * 2); source: "image://icone/" + (d.model.icone.startsWith("exe:") ? "application-x-ms-dos-executable" : d.model.icone) }
+                FotoRedonda { id: foto; anchors.fill: parent; raio: 10; caminho: d.model.ehImagem ? d.model.caminho : d.model.ehVideo ? "video:" + d.model.caminho : ""
+                    Rectangle { visible: d.model.ehVideo && fig.temFoto; anchors { left: parent.left; bottom: parent.bottom; margins: 6 } width: 22; height: 22; radius: 11; color: Qt.rgba(0, 0, 0, .58); Simbolo { anchors.centerIn: parent; nome: "play"; tamanho: 12; cor: "#FFFFFF" } }
+                }
             }
             Rectangle {
                 anchors { horizontalCenter: parent.horizontalCenter; top: fig.bottom; topMargin: 9 }
-                width: Math.min(132, Math.ceil(rot.implicitWidth) + 16); height: 19; radius: 6
+                width: Math.min(grade.cellWidth - 8, Math.ceil(rot.implicitWidth) + 16); height: 19; radius: 6
                 color: d.esc ? "#2A6AE8" : "transparent"
-                Texto { id: rot; anchors.centerIn: parent; width: Math.min(implicitWidth, 116); text: d.model.nome; elide: Text.ElideMiddle; tamanho: 12.5; peso: d.esc ? 500 : 400; cor: d.esc ? "#FFFFFF" : Tema.tx }
+                Texto { id: rot; anchors.centerIn: parent; width: Math.min(implicitWidth, grade.cellWidth - 24); text: d.model.nome; elide: Text.ElideMiddle; tamanho: 12.5; peso: d.esc ? 500 : 400; cor: d.esc ? "#FFFFFF" : Tema.tx }
             }
             MouseArea {
                 anchors.fill: parent

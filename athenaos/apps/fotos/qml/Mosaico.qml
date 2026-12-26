@@ -68,6 +68,12 @@ Item {
         onContentYChanged: ver()
         onHeightChanged: ver()
         onMovementStarted: rolar.stop()
+        WheelHandler {
+            acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            property real soma: 0
+            onWheel: (e) => { soma += e.angleDelta.y; while (Math.abs(soma) >= 120) { m.zoom(soma > 0 ? 1 : -1); soma -= soma > 0 ? 120 : -120 } }
+        }
+        PinchHandler { target: null; property real ultima: 1; onActiveChanged: ultima = 1; onActiveScaleChanged: { if (activeScale / ultima > 1.22) { m.zoom(1); ultima = activeScale } else if (activeScale / ultima < .82) { m.zoom(-1); ultima = activeScale } } }
 
         // arrastar no vazio escolhe as fotos dentro do retângulo
         MouseArea {
@@ -107,6 +113,9 @@ Item {
         }
         Rectangle { id: caixa; visible: width > 0; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .16); border { width: 1; color: Tema.destaque } radius: 4 }
     }
+
+    // zoom: Ctrl + rodinha ou dois dedos no touchpad (as teclas e os botões estão no Main)
+    signal zoom(int passo)
 
     // levar fotos arrastando: para um álbum da lateral, para o Arquivos, para uma conversa…
     Item {

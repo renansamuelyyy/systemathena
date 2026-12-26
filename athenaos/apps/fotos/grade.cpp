@@ -64,6 +64,13 @@ QPair<QString, QString> Grade::rotulo(const QDate &d)
     if (n > 1 && n < 7) return {cap(semana), dia};
     return {dia, semana};
 }
+void Grade::setZoom(qreal v)
+{
+    v = std::clamp(v, .3, 3.2);
+    if (qFuzzyCompare(v, m_zoom)) return;
+    m_zoom = v; Q_EMIT zoomMudou();
+    refazer(false);
+}
 
 void Grade::refazer(bool lista)
 {
@@ -102,7 +109,7 @@ void Grade::montar()
     };
     if (m_modo == QLatin1String("tudo")) {
         // quadradinhos, sem títulos
-        const int n = std::max(4, int(std::floor((W + 3) / 111)));
+        const int n = std::max(2, int(std::floor((W + 3) / (108 * m_zoom + 3))));
         const double l = (W - 3.0 * (n - 1)) / n;
         QDate ult;
         for (int k = 0; k < int(m_ids.size()); ++k) {
@@ -113,7 +120,8 @@ void Grade::montar()
         }
         y = std::ceil(double(m_ids.size()) / n) * (l + 3);
     } else {
-        const double alvo = std::clamp(W * .178, 132.0, 250.0);
+        const double alvo = std::min(W * .72, std::clamp(W * .178, 132.0, 250.0) * m_zoom);
+        const int maximo = std::max(14, int(14 / m_zoom) + 2);          // fotos por linha
         const auto prop = [this](int id) { return std::clamp(m_b->foto(id).proporcao(), .56, 2.9); };
         // linhas justificadas: escolhe as quebras que deixam as alturas mais perto do ideal
         const auto linhas = [&](const std::vector<int> &g) {
@@ -123,7 +131,7 @@ void Grade::montar()
             for (int i = 0; i < n; ++i) soma[i + 1] = soma[i] + prop(g[i]);
             custo[0] = 0;
             for (int j = 1; j <= n; ++j)
-                for (int i = j - 1; i >= 0 && i >= j - 14; --i) {
+                for (int i = j - 1; i >= 0 && i >= j - maximo; --i) {
                     const double s = soma[j] - soma[i], h = (W - VAO * (j - i - 1)) / s;
                     double c;
                     if (j == n && h > alvo * 1.25) c = std::pow((h - alvo) / alvo, 2) * .12 + .05;      // última linha solta, sem esticar
@@ -166,7 +174,7 @@ void Grade::montar()
                 // dias com poucas fotos dividem a mesma linha
                 size_t f = k; double x = 0;
                 while (f < ds.size() && ds[f].natural < W * .72) {
-                    const double w = std::max(ds[f].natural, 200.0);
+                    const double w = std::max(ds[f].natural, 300.0);
                     if (f > k && x + w > W) break;
                     x += w + ENTRE; ++f;
                 }
@@ -174,7 +182,7 @@ void Grade::montar()
                 else {
                     x = 0;
                     std::vector<double> xs;
-                    for (size_t c = k; c < f; ++c) { const double w = std::max(ds[c].natural, 200.0); titulo(ds[c].d, x, f == k + 1 ? W : w); xs.push_back(x); x += w + ENTRE; }
+                    for (size_t c = k; c < f; ++c) { const double w = std::max(ds[c].natural, 300.0); titulo(ds[c].d, x, f == k + 1 ? W : w); xs.push_back(x); x += w + ENTRE; }
                     y += TITULO;
                     for (size_t c = k; c < f; ++c) { double px = xs[c - k]; for (int i : ds[c].g) { const double w = prop(i) * alvo; foto(i, px, y, w, alvo); px += w + VAO; } }
                     y += alvo + VAO;

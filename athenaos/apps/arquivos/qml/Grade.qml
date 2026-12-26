@@ -14,12 +14,17 @@ GridView {
     signal renomear(int i, string novo)
     signal soltarEm(var urls, url destino, bool copiar)
 
-    readonly property int colunas: Math.max(1, Math.floor((width - 48) / 126))
+    // zoom: o lado da caixa do ícone. 78 é o tamanho do desenho (seis colunas na janela de abertura)
+    property int tam: 78
+    signal zoom(int passo)              // Ctrl + rodinha ou dois dedos: +1 maior, -1 menor
+    readonly property int minimo: tam <= 78 ? Math.round(96 + (tam - 48)) : tam + 48
+    readonly property int nomeMax: Math.max(96, Math.min(larguraCelula - 6, Math.max(128, tam + 30)))
+    readonly property int colunas: Math.max(1, Math.floor((width - 48) / minimo))
     readonly property real larguraCelula: (width - 48) / colunas
 
     leftMargin: 24; rightMargin: 24; topMargin: 22; bottomMargin: 22
     cellWidth: larguraCelula
-    cellHeight: 142
+    cellHeight: tam + 64
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 4000
     maximumFlickVelocity: 4500
@@ -46,13 +51,15 @@ GridView {
             id: cel
             x: Math.round(d.x) - d.x
             width: Math.round(d.x + g.larguraCelula) - Math.round(d.x)
-            height: 132
+            height: g.tam + 54
+            tam: g.tam
             index: d.index
             nome: d.model.nome
             url: d.model.url
             icone: d.model.icone
             ehPasta: d.model.ehPasta
             ehImagem: d.model.ehImagem
+            ehVideo: d.model.ehVideo
             caminho: d.model.caminho
             selecionado: d.model.selecionado
             oculto: d.model.oculto
@@ -67,7 +74,7 @@ GridView {
             Drag.dragType: Drag.Automatic
             Drag.supportedActions: Qt.MoveAction | Qt.CopyAction | Qt.LinkAction
             Drag.proposedAction: Qt.MoveAction
-            Drag.hotSpot: Qt.point(39, 39)
+            Drag.hotSpot: Qt.point(g.tam / 2, g.tam / 2)
 
             MouseArea {
                 id: area
@@ -167,7 +174,8 @@ GridView {
                 if (i < 0 || i >= n) continue
                 // área útil da célula: 78 px do ícone no meio + nome (até 128 px)
                 const cx = g.leftMargin + c * g.larguraCelula + g.larguraCelula / 2, cy = g.topMargin + l * g.cellHeight
-                if (x1 < cx - 64 || x0 > cx + 64 || y1 < cy + 4 || y0 > cy + 124) continue
+                const mx = Math.max(g.nomeMax, g.tam) / 2
+                if (x1 < cx - mx || x0 > cx + mx || y1 < cy + 4 || y0 > cy + g.tam + 46) continue
                 ids.push(i)
             }
             if (antes.length) { g.pasta.selecionarUrls(antes); g.pasta.selecionarIndices(ids, true) }
@@ -204,6 +212,17 @@ GridView {
 
     Barra { alvo: g }
 
+    // ao mudar o tamanho, o que estava no meio da tela continua no meio
+    property int doMeio: -1
+    function antesDoZoom() { doMeio = pasta.atual >= 0 && pasta.selecionados === 1 && itemAtIndex(pasta.atual) ? pasta.atual : Math.min(count - 1, Math.max(0, Math.floor((contentY + height / 2) / cellHeight)) * colunas) }
+    onTamChanged: if (doMeio >= 0) Qt.callLater(() => { positionViewAtIndex(doMeio, GridView.Center); doMeio = -1 })
+    WheelHandler {
+        acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        property real soma: 0
+        onWheel: (e) => { soma += e.angleDelta.y; while (Math.abs(soma) >= 120) { g.zoom(soma > 0 ? 1 : -1); soma -= soma > 0 ? 120 : -120 } }
+    }
+    PinchHandler { target: null; property real ultima: 1; onActiveChanged: ultima = 1; onActiveScaleChanged: { if (activeScale / ultima > 1.22) { g.zoom(1); ultima = activeScale } else if (activeScale / ultima < .82) { g.zoom(-1); ultima = activeScale } } }
+
     // renomear no lugar: um campo por cima do nome (fica fora da grade para a grade não tirar o foco dele)
     Rectangle {
         id: editor
@@ -211,9 +230,9 @@ GridView {
         z: 30
         visible: g.editando >= 0
         readonly property Item celula: g.editando >= 0 ? g.itemAtIndex(g.editando) : null
-        readonly property point p: celula && g.contentY > -1e9 && g.width > 0 ? celula.mapToItem(g.parent, Math.round((g.larguraCelula - 124) / 2), 6 + 78 + 5) : Qt.point(-1000, -1000)
+        readonly property point p: celula && g.contentY > -1e9 && g.width > 0 ? celula.mapToItem(g.parent, Math.round((g.larguraCelula - (g.nomeMax - 4)) / 2), 6 + g.tam + 5) : Qt.point(-1000, -1000)
         x: p.x; y: p.y
-        width: 124
+        width: g.nomeMax - 4
         height: Math.max(20, Math.round(entrada.contentHeight / 2) + 6)
         radius: 5
         color: Tema.conteudo

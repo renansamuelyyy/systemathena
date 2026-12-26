@@ -91,6 +91,16 @@ Moldura {
         }
     ]
 
+    // zoom das fotos: guardado, e vale para a biblioteca, os álbuns e as outras vistas
+    readonly property var tamanhos: [.42, .58, .78, 1, 1.35, 1.8, 2.5]
+    property int nivel: Math.max(0, Math.min(tamanhos.length - 1, Fotos.zoomGuardado))
+    function irParaNivel(n) {
+        n = Math.max(0, Math.min(tamanhos.length - 1, n))
+        if (vista === "biblioteca" && escala < 2) return
+        if (n === nivel) return
+        mos.ancorar(); nivel = n; Fotos.zoomGuardado = n
+    }
+    Binding { target: Grade; property: "zoom"; value: jan.tamanhos[jan.nivel] }
     function menuAlbum(de, nome) {
         Tema.pedirMenu(de, ["Mudar o nome…", "Apagar o álbum"], -1, (i) => { if (i === 0) novoAlbum.abrir(nome, []); else { if (album === nome) ir("biblioteca"); Fotos.apagarAlbum(nome) } })
     }
@@ -121,7 +131,7 @@ Moldura {
             id: escalas
             visible: jan.vista === "biblioteca" && Fotos.nFotos + Fotos.nVideos > 0
             // no meio da parte branca (os botões da janela ocupam 120 px à direita)
-            x: Math.max(0, Math.min((parent.width + 24 + 120) / 2 - 24 - width / 2, parent.width + 36 - busca.width - 16 - width))
+            x: Math.max(0, Math.min((parent.width + 24 + 120) / 2 - 24 - width / 2, parent.width + 36 - busca.width - 70 - width))
             anchors.verticalCenter: parent.verticalCenter
             width: linhaEsc.width + 6; height: 32; radius: 10; color: Tema.seg
             Rectangle { y: 3; height: 26; radius: 8; color: Tema.segAtivo; border { width: 1; color: Tema.contorno } x: repEsc.count && repEsc.itemAt(jan.escala) ? repEsc.itemAt(jan.escala).x + 3 : 3; width: repEsc.count && repEsc.itemAt(jan.escala) ? repEsc.itemAt(jan.escala).width : 0; Behavior on x { NumberAnimation { duration: Tema.duracao; easing.type: Easing.OutCubic } } Behavior on width { NumberAnimation { duration: Tema.duracao; easing.type: Easing.OutCubic } } }
@@ -147,6 +157,7 @@ Moldura {
             Acao { visible: jan.vista.startsWith("lembranca:"); anchors.verticalCenter: parent.verticalCenter; texto: "Assistir"; implicitHeight: 30; onClicado: assistir.abrir(jan.vista.slice(10)) }
             Acao { visible: jan.vista === "apagadas" && Grade.total > 0; anchors.verticalCenter: parent.verticalCenter; secundario: true; texto: "Restaurar todas"; implicitHeight: 30; onClicado: { Grade.escolherTodas(); Fotos.restaurar(Grade.escolhidas) } }
             Acao { visible: jan.vista === "apagadas" && Grade.total > 0; anchors.verticalCenter: parent.verticalCenter; secundario: true; texto: "Apagar todas de vez…"; implicitHeight: 30; onClicado: { Grade.escolherTodas(); deVez.perguntar(Grade.escolhidas) } }
+            Zoom { visible: mos.visible && Grade.total > 0; anchors.verticalCenter: parent.verticalCenter; trilho: 0; nome: "Tamanho das fotos"; niveis: jan.tamanhos.length; nivel: jan.nivel; onEscolhido: (n) => jan.irParaNivel(n) }
             Busca {
                 id: busca
                 visible: jan.mosaico && jan.vista !== "apagadas" || jan.vista === "biblioteca"
@@ -165,10 +176,14 @@ Moldura {
         trilho: jan.vista !== "apagadas" && jan.vista !== "pasta"
         onAbrir: (id, r) => { visor.lugar = mos.lugarNaTela; visor.abrir(id, r) }
         onMenu: (id, x, y) => jan.menuFoto(id, x, y)
+        onZoom: (p) => jan.irParaNivel(jan.nivel + p)
         Keys.onPressed: (e) => {
             const c = e.modifiers & Qt.ControlModifier
             if (tecla(e)) e.accepted = true
             else if (c && e.key === Qt.Key_A) { Grade.escolherTodas(); e.accepted = true }
+            else if (c && (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal)) { jan.irParaNivel(jan.nivel + 1); e.accepted = true }
+            else if (c && e.key === Qt.Key_Minus) { jan.irParaNivel(jan.nivel - 1); e.accepted = true }
+            else if (c && e.key === Qt.Key_0) { jan.irParaNivel(3); e.accepted = true }
             else if (c && e.key === Qt.Key_F) { busca.focar(); e.accepted = true }
             else if (c && e.key === Qt.Key_C && jan.alvo().length) { Fotos.copiar(jan.alvo()); e.accepted = true }
             else if (c && e.key === Qt.Key_Z) { Fotos.desfazerApagar(); e.accepted = true }

@@ -17,13 +17,14 @@ qt_standard_project_setup(REQUIRES 6.6)
 
 # a janela sem barra de título (sombra do desenho) é a mesma das Configurações
 set(COMUM ${CMAKE_CURRENT_SOURCE_DIR}/../configuracoes)
-qt_add_executable(athena-arquivos main.cpp icone_exe.h pasta.cpp pasta.h sistema.cpp sistema.h etiquetas.cpp etiquetas.h detalhes.cpp detalhes.h ../fotos/exif.cpp
+qt_add_executable(athena-arquivos main.cpp icone_exe.h pasta.cpp pasta.h sistema.cpp sistema.h etiquetas.cpp etiquetas.h detalhes.cpp detalhes.h midia.cpp midia.h ../fotos/exif.cpp
     ${COMUM}/janela.cpp ${COMUM}/janela.h ../comum/abrir_salvar.h)
 target_include_directories(athena-arquivos PRIVATE ${COMUM})
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
 file(GLOB ARQUIVOS_QML CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
+list(APPEND ARQUIVOS_QML ../comum/qml/Zoom.qml)
 foreach(f ${ARQUIVOS_QML})
     get_filename_component(n ${f} NAME)
     set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS ${n})

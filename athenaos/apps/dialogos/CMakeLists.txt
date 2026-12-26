@@ -19,10 +19,12 @@ qt_standard_project_setup(REQUIRES 6.6)
 include(../comum/athena-app.cmake)
 set(ARQ ${CMAKE_CURRENT_SOURCE_DIR}/../arquivos)
 athena_app(athena-dialogo Athena.Dialogos main.cpp nomes.h escolher.h aplicativos.h senha.cpp senha.h saida.h
-    ${ARQ}/pasta.cpp ${ARQ}/pasta.h ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h)
+    ${ARQ}/pasta.cpp ${ARQ}/pasta.h ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h ${ARQ}/midia.cpp ${ARQ}/midia.h)
 target_include_directories(athena-dialogo PRIVATE ${ARQ})
 target_link_libraries(athena-dialogo PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Concurrent
     KF6::ConfigCore KF6::WindowSystem KF6::KIOCore KF6::KIOGui KF6::Service KF6::Solid KF6::CoreAddons LayerShellQt::Interface PkgConfig::POLKIT)
+include(GNUInstallDirs)
+target_compile_definitions(athena-dialogo PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
 # o portal (org.freedesktop.impl.portal.desktop.athena): só Qt Core e D-Bus, atende e sai sozinho
 qt_add_executable(athena-portal portal.cpp ${ARQ}/etiquetas.cpp ${ARQ}/etiquetas.h)
 target_include_directories(athena-portal PRIVATE ${ARQ})

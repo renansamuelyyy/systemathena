@@ -24,7 +24,18 @@ Window {
 
     readonly property bool maximizada: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int raio: maximizada ? 0 : Tema.raioJanela
-    property string modo: "grade"          // grade | lista
+    property string modo: Sistema.lembrado("Ver", "grade") === "lista" ? "lista" : "grade"          // grade | lista
+    onModoChanged: Sistema.lembrar("Ver", modo)
+    // zoom dos ícones: Ctrl + rodinha, Ctrl + mais e menos, dois dedos no touchpad ou o controle do rodapé. Vale para todas as pastas
+    readonly property var tamanhos: [48, 62, 78, 100, 130, 170, 220]
+    property int nivel: Math.max(0, Math.min(tamanhos.length - 1, Number(Sistema.lembrado("Zoom", 2))))
+    function irParaNivel(n) {
+        if (modo === "lista") { if (n > nivel) { modo = "grade"; irParaNivel(0) } return }
+        if (n < 0) { modo = "lista"; return }           // menor que o menor: vira lista, como no Windows
+        n = Math.min(tamanhos.length - 1, n)
+        if (n === nivel) return
+        grade.antesDoZoom(); nivel = n; Sistema.lembrar("Zoom", n)
+    }
     property var voltarLista: []
     property var avancarLista: []
     property var aSelecionar: []           // depois de listar, escolhe estes (voltar sobe com a pasta de onde veio escolhida)
@@ -261,6 +272,7 @@ Window {
             { texto: "Selecionar tudo", icone: "todos", apagado: pasta.contagem === 0, acao: () => pasta.selecionarTudo() },
             { texto: "Organizar por", icone: "ordenar", sub: [ord("Nome", 0), ord("Data de modificação", 1), ord("Tamanho", 2), ord("Tipo", 3)] },
             { texto: jan.modo === "grade" ? "Ver como lista" : "Ver como ícones", icone: jan.modo === "grade" ? "lista" : "grade", acao: () => jan.modo = jan.modo === "grade" ? "lista" : "grade" },
+            { texto: "Tamanho dos ícones", icone: "busca", sub: [["Pequenos", 0], ["Normais", 2], ["Grandes", 4], ["Enormes", 6]].map((x) => ({ texto: x[0], check: jan.modo === "grade" && (jan.nivel === x[1] || (x[1] < 6 && jan.nivel === x[1] + 1)), acao: () => { jan.modo = "grade"; jan.irParaNivel(x[1]) } })) },
             { texto: pasta.ocultos ? "Esconder itens ocultos" : "Mostrar itens ocultos", icone: "olho", acao: () => pasta.ocultos = !pasta.ocultos },
             { separador: true },
             { texto: "Abrir no Terminal", icone: "terminal", apagado: !pasta.local, acao: () => Sistema.abrirTerminal(u) },
@@ -294,6 +306,9 @@ Window {
             else if (k === Qt.Key_N && shift) { if (pasta.local) Sistema.novaPasta(pasta.url) }
             else if (k === Qt.Key_N) jan.novaJanelaPedida(pasta.url)
             else if (k === Qt.Key_H) pasta.ocultos = !pasta.ocultos
+            else if (k === Qt.Key_Plus || k === Qt.Key_Equal) jan.irParaNivel(jan.nivel + 1)
+            else if (k === Qt.Key_Minus) jan.irParaNivel(jan.nivel - 1)
+            else if (k === Qt.Key_0) { jan.modo = "grade"; jan.irParaNivel(2) }
             else if (k === Qt.Key_1) jan.modo = "grade"
             else if (k === Qt.Key_2) jan.modo = "lista"
             else if (k === Qt.Key_F) { busca.forceActiveFocus(); busca.selectAll() }
@@ -628,6 +643,8 @@ Window {
                     model: jan.modo === "grade" ? pasta : null
                     pasta: pasta
                     novos: jan.novos
+                    tam: jan.tamanhos[jan.nivel]
+                    onZoom: (p) => jan.irParaNivel(jan.nivel + p)
                     onAbrirItem: (i) => jan.abrirIndice(i)
                     onMenuItem: (i, x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoItem(i, p.x, p.y) }
                     onMenuVazio: (x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoVazio(p.x, p.y) }
@@ -641,6 +658,7 @@ Window {
                     focus: jan.modo === "lista"
                     model: jan.modo === "lista" ? pasta : null
                     pasta: pasta
+                    onZoom: (p) => jan.irParaNivel(jan.nivel + p)
                     onAbrirItem: (i) => jan.abrirIndice(i)
                     onMenuItem: (i, x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoItem(i, p.x, p.y) }
                     onMenuVazio: (x, y) => { const p = mapToItem(corpo, x, y); jan.menuDoVazio(p.x, p.y) }
@@ -697,8 +715,14 @@ Window {
                         }
                     }
                 }
+                Zoom {
+                    id: controle
+                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    niveis: jan.tamanhos.length; nivel: jan.modo === "lista" ? -1 : jan.nivel
+                    onEscolhido: (n) => { if (jan.modo === "lista") jan.modo = "grade"; jan.irParaNivel(n) }
+                }
                 Texto {
-                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                    anchors { right: controle.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     tamanho: 11.5
                     cor: Tema.tx3
                     text: {

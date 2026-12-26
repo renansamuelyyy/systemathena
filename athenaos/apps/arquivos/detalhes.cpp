@@ -1,7 +1,7 @@
 #include "detalhes.h"
 #include "../comum/delegado.h"
 #include "../fotos/exif.h"
-#include "../fotos/video.h"
+#include "midia.h"
 
 #include <KApplicationTrader>
 #include <KFileItem>
@@ -13,11 +13,9 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
-#include <QLibrary>
 #include <QLocale>
 #include <QElapsedTimer>
 #include <QMimeDatabase>
-#include <QMutex>
 #include <QRegularExpression>
 #include <QPointer>
 #include <QStandardPaths>
@@ -119,21 +117,6 @@ QVariantMap mostrar(const Soma &s, bool pronta, bool partes)
     return r;
 }
 
-// vídeo e música: tamanho e duração, pela mesma biblioteca do Fotos (só entra na memória se precisar)
-QLibrary &biblioteca()
-{
-    static QLibrary l(qEnvironmentVariable("ATHENA_FOTOS_VIDEO", QStringLiteral(ATHENA_LIB "/libathena-fotos-video.so")));
-    static QMutex m; QMutexLocker t(&m);
-    if (!l.isLoaded()) l.load();
-    return l;
-}
-InfoVideo midia(const QString &c)
-{
-    InfoVideo r;
-    if (auto f = reinterpret_cast<FnInfoVideo>(biblioteca().resolve("athena_video_info"))) f(c, &r);
-    return r;
-}
-
 // pendrive formatado como no Windows: não guarda quem pode mexer em cada arquivo
 bool semDono(const QString &c)
 {
@@ -170,12 +153,6 @@ Detalhes::Detalhes(QObject *pai) : QObject(pai)
     const auto mexeram = [this] { m_reler.start(); };
     connect(&m_vigia, &QFileSystemWatcher::fileChanged, this, mexeram);
     connect(&m_vigia, &QFileSystemWatcher::directoryChanged, this, mexeram);
-}
-QImage Detalhes::quadro(const QString &video, int lado)
-{
-    QImage i;
-    if (auto f = reinterpret_cast<FnQuadroVideo>(biblioteca().resolve("athena_video_quadro"))) f(video, lado, &i);
-    return i;
 }
 Detalhes::~Detalhes() { parar(); }
 
@@ -239,7 +216,7 @@ void Detalhes::ler()
             tipo = (f == QLatin1String("SVG") || f == QLatin1String("SVGZ") ? QStringLiteral("Desenho ") : QStringLiteral("Foto ")) + f;
             if (s.isValid()) { tipo += QStringLiteral(", %1 × %2").arg(s.width()).arg(s.height()); d[QStringLiteral("foto")] = c; d[QStringLiteral("proporcao")] = double(s.width()) / s.height(); }
         } else if (cl == Video || cl == Musica) {
-            const InfoVideo v = local ? midia(c) : InfoVideo{};
+            const InfoVideo v = local ? Midia::info(c) : InfoVideo{};
             tipo = (cl == Video ? QStringLiteral("Vídeo ") : QStringLiteral("Música ")) + suf;
             if (cl == Video && v.w) tipo += QStringLiteral(", %1 × %2").arg(v.w).arg(v.h);
             linha("Tipo", tipo); linha("Duração", v.duracao > 0 ? duracao(v.duracao) : QString()); tipo.clear();

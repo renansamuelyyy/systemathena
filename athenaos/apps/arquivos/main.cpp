@@ -24,6 +24,7 @@
 
 #include "detalhes.h"
 #include "icone_exe.h"
+#include "midia.h"
 #include "pasta.h"
 #include "sistema.h"
 
@@ -91,7 +92,7 @@ public:
     {
         if (m_caminho.startsWith(QLatin1String("video:"))) {       // um quadro do vídeo, também recortado
             const QSize alvo = m_tamanho.isValid() && !m_tamanho.isEmpty() ? m_tamanho : QSize(152, 112);
-            m_img = Detalhes::quadro(m_caminho.mid(6), qMax(alvo.width(), alvo.height()));
+            m_img = Midia::quadro(m_caminho.mid(6), qMax(alvo.width(), alvo.height()));
             if (!m_img.isNull()) { m_img = m_img.scaled(alvo, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation); m_img = m_img.copy((m_img.width() - alvo.width()) / 2, (m_img.height() - alvo.height()) / 2, alvo.width(), alvo.height()); }
             Q_EMIT finished();
             return;
@@ -119,14 +120,15 @@ private:
 class Miniaturas : public QQuickAsyncImageProvider
 {
 public:
+    Miniaturas() { m_videos.setMaxThreadCount(2); }
     QQuickImageResponse *requestImageResponse(const QString &id, const QSize &tamanho) override
     {
         auto *r = new RespostaMiniatura(QUrl::fromPercentEncoding(id.toUtf8()), tamanho);
-        m_fila.start(r);
+        (id.startsWith(QLatin1String("video")) ? m_videos : m_fila).start(r);
         return r;
     }
 private:
-    QThreadPool m_fila;
+    QThreadPool m_fila, m_videos;
 };
 
 // org.freedesktop.FileManager1: o "mostrar na pasta" dos outros apps e do sistema abre aqui

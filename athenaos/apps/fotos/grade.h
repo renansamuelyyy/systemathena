@@ -14,6 +14,7 @@ class Grade : public QAbstractListModel
     Q_PROPERTY(QString busca READ busca WRITE setBusca NOTIFY buscaMudou)
     Q_PROPERTY(QString modo READ modo WRITE setModo NOTIFY modoMudou)            // "dias" ou "tudo"
     Q_PROPERTY(qreal largura READ largura WRITE setLargura NOTIFY larguraMudou)
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomMudou)              // 1 = o tamanho do desenho
     Q_PROPERTY(qreal altura READ altura NOTIFY refeita)
     Q_PROPERTY(int total READ total NOTIFY refeita)
     Q_PROPERTY(QVariantList marcas READ marcas NOTIFY refeita)                   // trilho do tempo
@@ -34,6 +35,8 @@ public:
     void setModo(const QString &v);
     qreal largura() const { return m_largura; }
     void setLargura(qreal v);
+    qreal zoom() const { return m_zoom; }
+    void setZoom(qreal v);
     qreal altura() const { return m_altura; }
     int total() const { return int(m_ids.size()); }
     QVariantList marcas() const { return m_marcas; }
@@ -59,6 +62,7 @@ Q_SIGNALS:
     void buscaMudou();
     void modoMudou();
     void larguraMudou();
+    void zoomMudou();
     void refeita();
     void escolhidasMudou();
 
@@ -70,7 +74,7 @@ private:
     static QPair<QString, QString> rotulo(const QDate &d);
     Biblioteca *m_b;
     QString m_vista = QStringLiteral("biblioteca"), m_busca, m_modo = QStringLiteral("dias");
-    qreal m_largura = 0, m_altura = 0;
+    qreal m_largura = 0, m_altura = 0, m_zoom = 1;
     std::vector<int> m_ids;
     QHash<int, int> m_onde, m_peca;       // id → posição na lista; id → peça
     std::vector<Peca> m_pecas;

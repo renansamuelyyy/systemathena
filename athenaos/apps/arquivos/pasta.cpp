@@ -86,7 +86,7 @@ int Pasta::rowCount(const QModelIndex &pai) const { return pai.isValid() ? 0 : i
 QHash<int, QByteArray> Pasta::roleNames() const
 {
     return {{Nome, "nome"}, {Url, "url"}, {Caminho, "caminho"}, {Icone, "icone"}, {EhPasta, "ehPasta"},
-            {EhImagem, "ehImagem"}, {Tipo, "tipo"}, {Tamanho, "tamanho"}, {Modificado, "modificado"},
+            {EhImagem, "ehImagem"}, {EhVideo, "ehVideo"}, {Tipo, "tipo"}, {Tamanho, "tamanho"}, {Modificado, "modificado"},
             {Selecionado, "selecionado"}, {Oculto, "oculto"}, {Etiquetas, "etiquetas"}, {Link, "link"}};
 }
 
@@ -112,6 +112,7 @@ QVariant Pasta::data(const QModelIndex &indice, int papel) const
         const QString m = i.mimetype();
         return m.startsWith(QLatin1String("image/")) && !m.contains(QLatin1String("svg")) && !i.localPath().isEmpty();
     }
+    case EhVideo: return i.mimetype().startsWith(QLatin1String("video/")) && !i.localPath().isEmpty();
     case Tipo: return i.isDir() ? QStringLiteral("Pasta") : i.mimeComment();
     case Tamanho: return i.isDir() ? QStringLiteral("—") : BR.formattedDataSize(qint64(i.size()), 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
     case Modificado: {
