@@ -3,6 +3,7 @@
 #include "../comum/hora.h"
 #include "etiquetas.h"
 
+#include "../comum/nuvens.h"
 #include <KIO/Job>
 #include <QtConcurrent>
 #include <QDir>
@@ -33,7 +34,8 @@ QString nomeDoLugar(const QUrl &u)
         if (p == casa()) return QStringLiteral("Início");
         return p.section(QLatin1Char('/'), -1);
     }
-    const QString f = u.fileName();
+    if (const QVariantMap n = Nuvens::de(u); !n.isEmpty() && QUrl(n.value(QStringLiteral("url")).toUrl()).path().chopped(1) == QDir::cleanPath(u.path())) return n.value(QStringLiteral("nome")).toString();
+    const QString f = u.adjusted(QUrl::StripTrailingSlash).fileName();
     return f.isEmpty() ? u.toDisplayString() : f;
 }
 }
@@ -157,6 +159,11 @@ QVariantList Pasta::migalhas() const
 {
     QVariantList r;
     auto pedaco = [&](const QString &nome, const QUrl &u) { r.append(QVariantMap{{QStringLiteral("nome"), nome}, {QStringLiteral("url"), u}}); };
+    if (const QVariantMap n = Nuvens::de(m_url); !n.isEmpty()) {
+        QUrl u = n.value(QStringLiteral("url")).toUrl(); pedaco(n.value(QStringLiteral("nome")).toString(), u);
+        for (const QString &s : QDir::cleanPath(m_url.path()).mid(u.path().size() - 1).split(QLatin1Char('/'), Qt::SkipEmptyParts)) { u.setPath((u.path().endsWith(QLatin1Char('/')) ? u.path() : u.path() + QLatin1Char('/')) + s); pedaco(s, u); }
+        return r;
+    }
     if (!m_url.isLocalFile()) { pedaco(titulo(), m_url); return r; }
     const QString p = QDir::cleanPath(m_url.toLocalFile());
     pedaco(QStringLiteral("Este computador"), QUrl::fromLocalFile(QStringLiteral("/")));

@@ -5,6 +5,7 @@
 #include <KApplicationTrader>
 #include <KConfigGroup>
 #include <KDesktopFile>
+#include "../comum/nuvens.h"
 #include <KIO/ApplicationLauncherJob>
 #include <KIO/AskUserActionInterface>
 #include <KIO/CopyJob>
@@ -137,6 +138,8 @@ QVariantMap Sistema::lugares() const
         {QStringLiteral("lixeira"), QUrl(QStringLiteral("trash:/"))},
     };
 }
+
+void Sistema::lerNuvens() { const QVariantList l = Nuvens::lista(); if (l != m_nuvens) { m_nuvens = l; Q_EMIT nuvensMudou(); } }
 
 QVariantList Sistema::dispositivos() const { return m_dispositivos; }
 

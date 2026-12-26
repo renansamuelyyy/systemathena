@@ -19,6 +19,7 @@ class Sistema : public QObject
     Q_PROPERTY(bool escuro READ escuro NOTIFY temaMudou)
     Q_PROPERTY(QColor destaque READ destaque NOTIFY temaMudou)
     Q_PROPERTY(QVariantMap lugares READ lugares CONSTANT)
+    Q_PROPERTY(QVariantList nuvens READ nuvens NOTIFY nuvensMudou)          // contas de nuvem: [{id, nome, url}]
     Q_PROPERTY(QVariantList dispositivos READ dispositivos NOTIFY dispositivosMudou)
     Q_PROPERTY(bool podeColar READ podeColar NOTIFY areaMudou)
     Q_PROPERTY(bool podeDesfazer READ podeDesfazer NOTIFY desfazerMudou)
@@ -31,6 +32,8 @@ public:
     bool escuro() const { return m_escuro; }
     QColor destaque() const { return m_destaque; }
     QVariantMap lugares() const;
+    QVariantList nuvens() const { return m_nuvens; }
+    Q_INVOKABLE void lerNuvens();
     QVariantList dispositivos() const;
     bool podeColar() const;
     bool podeDesfazer() const;
@@ -93,6 +96,7 @@ public:
 Q_SIGNALS:
     void temaMudou();
     void dispositivosMudou();
+    void nuvensMudou();
     void areaMudou();
     void desfazerMudou();
     void criado(const QUrl &url);                  // pasta nova pronta (para renomear em seguida)
@@ -116,7 +120,7 @@ private:
 
     bool m_escuro = false;
     QColor m_destaque;
-    QVariantList m_dispositivos;
+    QVariantList m_dispositivos, m_nuvens;
     KConfigWatcher::Ptr m_globais, m_athena;
     QHash<QWindow *, class Janela *> m_janelas;
     int rodar(const QString &tipo, const QString &titulo, const QStringList &args, const QString &senha);

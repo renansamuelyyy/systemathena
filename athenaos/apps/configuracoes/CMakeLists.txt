@@ -13,10 +13,11 @@ find_package(KF6CoreAddons REQUIRED)
 find_package(KF6GuiAddons REQUIRED)
 find_package(KF6NetworkManagerQt REQUIRED)
 find_package(Cups REQUIRED)
+find_package(KF6KIO REQUIRED)
 
 qt_standard_project_setup(REQUIRES 6.6)
 
-qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h atalhos.cpp atalhos.h formatos.cpp formatos.h rede.cpp rede.h semfio.cpp semfio.h impressoras.cpp impressoras.h permissoes.cpp permissoes.h conta.cpp conta.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
+qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cpp energia.h atalhos.cpp atalhos.h formatos.cpp formatos.h rede.cpp rede.h semfio.cpp semfio.h impressoras.cpp impressoras.h permissoes.cpp permissoes.h conta.cpp conta.h contas.cpp contas.h geral.cpp geral.h janela.cpp janela.h ../comum/abrir_salvar.h)
 
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
@@ -36,7 +37,7 @@ qt_add_qml_module(athena-configuracoes
 include(GNUInstallDirs)
 target_link_libraries(athena-configuracoes PRIVATE
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::DBus
-    KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons KF6::GuiAddons KF6::NetworkManagerQt Qt6::Network Cups::Cups)
+    KF6::ConfigCore KF6::WindowSystem KF6::Service KF6::CoreAddons KF6::GuiAddons KF6::NetworkManagerQt Qt6::Network Cups::Cups KF6::KIOCore)
 target_compile_definitions(athena-configuracoes PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
 
 # o primeiro quadro dos vídeos (papéis animados) numa biblioteca à parte: abre sem o Qt Multimedia

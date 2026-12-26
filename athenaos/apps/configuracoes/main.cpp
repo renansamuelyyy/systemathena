@@ -18,6 +18,7 @@
 #include "../comum/abrir_salvar.h"
 #include "ajustes.h"
 #include "conta.h"
+#include "contas.h"
 #include "energia.h"
 #include "atalhos.h"
 #include "formatos.h"
@@ -119,6 +120,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Permissoes"), &permissoes);
     Conta conta;
     engine.rootContext()->setContextProperty(QStringLiteral("Conta"), &conta);
+    Contas contas;
+    engine.rootContext()->setContextProperty(QStringLiteral("Contas"), &contas);
     Geral geral;
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);

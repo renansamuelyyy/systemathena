@@ -13,6 +13,9 @@ Rectangle {
     signal soltarEm(var urls, url destino, bool copiar)
 
     color: Tema.lateral
+    // uma conta ligada ou desligada nas Configurações aparece ao voltar para a janela
+    Component.onCompleted: Sistema.lerNuvens()
+    Connections { target: Qt.application; function onStateChanged() { if (Qt.application.state === Qt.ApplicationActive) Sistema.lerNuvens() } }
 
     readonly property var lug: Sistema.lugares
     readonly property real alturaTitulo: 32      // 14 + linha da Inter de 11 px (14, medido no desenho) + 4
@@ -31,6 +34,7 @@ Rectangle {
         item({ tipo: "lugar", texto: "Vídeos", icone: "videos", url: lug.videos }, 30)
         titulo("Locais")
         item({ tipo: "lugar", texto: "Este computador", icone: "computador", url: lug.computador }, 30)
+        for (const n of Sistema.nuvens) item({ tipo: "lugar", texto: n.nome, icone: "nuvem", url: n.url }, 30)
         for (const d of Sistema.dispositivos)
             item({ tipo: "aparelho", texto: d.nome, icone: d.icone, url: d.url, udi: d.udi, montado: d.montado }, 30)
         titulo("Etiquetas")
@@ -141,7 +145,7 @@ Rectangle {
                 DropArea {
                     id: alvo
                     anchors.fill: parent
-                    enabled: !d.titulo && (d.modelData.tipo === "etiqueta" || (d.modelData.url && String(d.modelData.url).startsWith("file:")))
+                    enabled: !d.titulo && (d.modelData.tipo === "etiqueta" || (d.modelData.url && /^(file|webdavs?):/.test(String(d.modelData.url))))
                     keys: ["text/uri-list"]
                     onDropped: (ev) => {
                         if (d.modelData.tipo === "etiqueta") Sistema.alternarEtiqueta(ev.urls, d.modelData.texto)
