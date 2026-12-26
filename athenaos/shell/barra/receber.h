@@ -79,11 +79,14 @@ public Q_SLOTS:
     Q_SCRIPTABLE QString AuthorizePush(const QDBusObjectPath &transfere)
     {
         if (!doObex()) return {};
+        // depois de "Parar", o que ainda vem na mesma conversa é o resto do arquivo cortado (ou os próximos da leva): recusa na hora
+        if (!m_parada.isEmpty() && transfere.path().startsWith(m_parada)) { sendErrorReply(QStringLiteral("org.bluez.obex.Error.Rejected"), QStringLiteral("parado")); return {}; }
         setDelayedReply(true); const QDBusMessage m = message();
         auto *t = new ChegadaBt(this); t->transfere = transfere.path(); m_chegando << t;
-        connect(t, &ChegadaBt::parar, this, [this, t] { bus().send(QDBusMessage::createMethodCall(OB(), t->transfere, TR(), QStringLiteral("Cancel"))); largar(t); });
+        connect(t, &ChegadaBt::parar, this, [this, t] { m_parada = t->transfere.section(QLatin1Char('/'), 0, -2) + QLatin1Char('/'); bus().send(QDBusMessage::createMethodCall(OB(), t->transfere, TR(), QStringLiteral("Cancel"))); largar(t); });
         Bt::ler(this, OB(), t->transfere, TR(), bus(), [this, t, m](const QVariantMap &p) {
             if (!m_chegando.contains(t)) return;
+            if (p.value(QStringLiteral("Name")).toString().isEmpty()) { recusar(t, m); return; }         // sem nome não é um arquivo novo: é sobra de um envio cortado
             t->nome = limpo(p.value(QStringLiteral("Name")).toString()); t->tamanho = p.value(QStringLiteral("Size")).toULongLong(); t->sessao = qdbus_cast<QDBusObjectPath>(p.value(QStringLiteral("Session"))).path();
             Bt::ler(this, OB(), t->sessao, OB() + QStringLiteral(".Session1"), bus(), [this, t, m](const QVariantMap &s) {
                 t->endereco = s.value(QStringLiteral("Destination")).toString().toUpper(); const QString minha = s.value(QStringLiteral("Source")).toString();
@@ -169,11 +172,12 @@ private:
         m_id = m_cartao->mostrar(QStringLiteral("receber"), {{QStringLiteral("nome"), Bt::nome(a)}, {QStringLiteral("tipo"), Bt::tipo(a)}, {QStringLiteral("oque"), tipo(t->nome).um}, {QStringLiteral("arquivo"), t->nome}, {QStringLiteral("tamanho"), t->tamanho ? medida(t->tamanho) : QString()},
             {QStringLiteral("pasta"), nomeDaPasta(p)}, {QStringLiteral("conhecido"), meu}, {QStringLiteral("cabe"), cabe}, {QStringLiteral("livre"), medida(livre)}}, [this, t, m, p](const QJsonObject &r) {
             if (!m_chegando.contains(t)) return;
-            if (!r.value(QStringLiteral("ok")).toBool()) { bus().send(m.createErrorReply(QStringLiteral("org.bluez.obex.Error.Rejected"), QStringLiteral("recusado"))); m_chegando.removeOne(t); t->deleteLater(); return; }
+            if (!r.value(QStringLiteral("ok")).toBool()) return recusar(t, m);
             if (r.value(QStringLiteral("sempre")).toBool()) { KConfigGroup g = sempre(); QStringList l = g.readEntry("ReceberSempre", QStringList()); if (!l.contains(t->endereco)) { l << t->endereco; g.writeEntry("ReceberSempre", l); g.sync(); } }
             aceitar(t, m, p);
         });
     }
+    void recusar(ChegadaBt *t, const QDBusMessage &m) { bus().send(m.createErrorReply(QStringLiteral("org.bluez.obex.Error.Rejected"), QStringLiteral("recusado"))); m_chegando.removeOne(t); t->deleteLater(); }
     void aceitar(ChegadaBt *t, const QDBusMessage &m, const QString &p)
     {
         QDir().mkpath(cantinho()); do t->parte = cantinho() + QStringLiteral("/athena-%1.parte").arg(++m_n); while (QFileInfo::exists(t->parte));
@@ -214,5 +218,5 @@ private:
         Bt::chamar(this, m, [this, l](const QDBusMessage &r) { if (const uint id = r.arguments().value(0).toUInt()) m_avisos.insert(id, l.arquivos); }, bus());
     }
     struct Leva { QString quem, titulo, pasta; QStringList arquivos; ChegadaBt *ultimo = nullptr; };
-    CartaoBt *m_cartao; QString m_dono; QList<ChegadaBt *> m_chegando; QHash<QString, QDeadlineTimer> m_ultimo; QHash<uint, QStringList> m_avisos; Leva m_leva; QTimer m_espera; int m_id = 0, m_n = 0;
+    CartaoBt *m_cartao; QString m_dono, m_parada; QList<ChegadaBt *> m_chegando; QHash<QString, QDeadlineTimer> m_ultimo; QHash<uint, QStringList> m_avisos; Leva m_leva; QTimer m_espera; int m_id = 0, m_n = 0;
 };

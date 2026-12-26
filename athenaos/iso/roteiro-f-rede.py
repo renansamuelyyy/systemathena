@@ -103,6 +103,6 @@ importar(0, 1); foto("26-wireguard-lido"); clique(1154, 625); espera(.6); foto("
 # ─── modo avião: desliga o Wi-Fi e o Bluetooth; ao sair, os dois voltam (mesmo com as Configurações fechadas no meio)
 fechar_tudo(); diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends bluez-test-tools 2>&1 | tail -1; modprobe hci_vhci; (setsid btvirt -l1 >/dev/null 2>&1 &); sleep 8; ls /sys/class/bluetooth", 200))
 def ares(): return root("nmcli radio wifi; busctl get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered").split()
-diz(ares()); cfg("wifi"); clique(1413, 307); espera(4); r = ares(); foto("30-aviao"); ok(r == ["disabled", "b", "false"], "modo avião: Wi-Fi e Bluetooth desligados " + str(r)); fechar_tudo(); espera(4); foto("30b-barra-no-aviao"); cfg("wifi"); clique(1413, 307); espera(5); r = ares(); foto("31-sem-aviao"); ok(r == ["enabled", "b", "true"], "sem o modo avião, os dois voltam " + str(r)); fechar_tudo()
+diz(ares()); cfg("wifi"); clique(1413, 307); espera(4); r = ares(); foto("30-aviao"); ok(r == ["disabled", "b", "false"], "modo avião: Wi-Fi e Bluetooth desligados " + str(r)); fechar_tudo(); espera(4); foto("30b-barra-no-aviao"); mover(700, 900); cfg("wifi"); mover(1200, 500); espera(.4); clique(1413, 307); espera(5); r = ares(); foto("31-sem-aviao"); ok(r == ["enabled", "b", "true"], "sem o modo avião, os dois voltam " + str(r)); fechar_tudo()
 diz(janelas())
 diz(erros("-30min"))
