@@ -1,0 +1,33 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   65.049343] usb 1-4: Device is not authorized for usage
+[   65.421310] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+-bash: /proc/929/environ: Permissão negada
+b true
+OK    clicar no ícone de um app fechado abre
+qml: athena-doca: miniaturas 1303:athena-calculadora.desktop topo=992
+[['Calculadora', 'athena-calculadora', '796,231,328,560', 'true', 'false']]
+OK    minimizou
+OK    clicar no ícone de um app minimizado traz a janela de volta
+OK    clicar no ícone do app que está na frente minimiza
+OK    clicar no ícone de um app atrás dos outros traz ele para a frente
+qml: athena-doca: miniaturas 1220:athena-calculadora.desktop 1303:athena-terminal.desktop 1386:athena-arquivos.desktop topo=992
+OK    minimizou com outras abertas
+qml: athena-doca: miniaturas 1220:athena-calculadora.desktop 1303:athena-terminal.desktop 1386:athena-arquivos.desktop topo=992
+qml: athena-doca: miniaturas 1262:athena-calculadora.desktop 1345:athena-terminal.desktop topo=992
+[['Início — Terminal', 'athena-terminal', '410,146,1100,730', 'true', 'false'], ['Início — Terminal', 'athena-terminal', '480,170,1100,730', 'false', 'true']]
+OK    duas janelas minimizadas: o ícone traz uma
+['false', 'true'] ['true', 'false']
+OK    e o clique seguinte traz a outra
+OK    arrastar um ícone só muda a ordem
+[['Calculadora', 'athena-calculadora', '796,231,328,560', 'false', 'true']]
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

@@ -1,0 +1,76 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   64.133519] usb 1-4: Device is not authorized for usage
+[   64.505838] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+01-calculadora ['Calculadora|athena-calculadora|796,231,328,560|false|true'] memória: 97 MB
+OK    athena-calculadora abre
+03-notas ['Notas|athena-notas|280,95,1360,832|false|true'] memória: 141 MB
+OK    athena-notas abre
+# Nota do teste
+
+café com pão
+OK    Notas: guardou sozinha
+OK    Notas: acento pela tecla morta do teclado brasileiro
+05-notas-de-novo ['Notas|athena-notas|280,95,1360,832|false|true'] memória: 113 MB
+OK    athena-notas abre
+06-calendario-novo ['Calendário|athena-calendario|280,95,1360,832|false|true'] memória: 147 MB
+OK    athena-calendario abre
+SUMMARY:Dentista do teste
+{"assinados":false,"avisos":[{"ini":1798286400000,"quando":1798284600000,"rid":1798286400000,"texto":"Hoje às 9:00","titulo":"Dentista do teste","uid":"9f4cf3b1-05c7-45d0-8cd1-e69e79e09df9"}],"eventos":[{"cal":"Feriados do Brasil","cor":"#d92d20","diaTodo":true,"fim":1798167600000,"ini":1798167600000,"onde":"","rid":1798167600000,"titulo":"Natal","uid":"feriado:2026-12-25"},{"cal":"Pessoal","cor":"#3478f6","diaTodo":false,"fim":1798290000000,"ini":1798286400000,"onde":"","rid":1798286400000,"titulo":"Dentista do teste","uid":"9f4cf3b1-05c7-45d0-8cd1-e69e79e09df9"},{"cal":"Feriados do Brasil",
+OK    Calendário: o evento ficou no arquivo
+09-ics ['Calendário|athena-calendario|280,95,1360,832|false|true'] memória: 153 MB
+OK    athena-calendario abre
+10-musica-arquivo ['Música|athena-musica|280,95,1360,832|false|true'] memória: 162 MB
+OK    athena-musica abre
+org.mpris.MediaPlayer2.athena-musica
+s "Playing"
+59	35	58	PipeWire	float32le 1ch 44100Hz
+OK    Música: toca o arquivo com dois cliques
+12-biblioteca ['Música|athena-musica|280,95,1360,832|false|true'] memória: 144 MB
+OK    athena-musica abre
+13-editor ['lista.txt — Editor|athena-editor|390,116,1140,790|false|true'] memória: 153 MB
+OK    athena-editor abre
+Lista de casa
+
+leite e pão
+maças e queijo errradissimo
+OK    Editor: Ctrl+S salvou
+16-codigo ['script.py — Editor|athena-editor|390,116,1140,790|false|true'] memória: 103 MB
+OK    athena-editor abre
+17-rascunho-voltou ['● rascunho que volta — Editor|athena-editor|390,116,1140,790|false|true'] memória: 155 MB
+OK    athena-editor abre
+OK    Editor: o que não foi salvo volta depois de uma queda
+19-leitor ['papel.pdf — Leitor|athena-leitor|280,95,1360,832|false|true'] memória: 139 MB
+OK    athena-leitor abre
+texto do pdf: Documento de teste
+Texto em Calibri
+Arial: o rápido lobo marrom 123
+Times New Roman: o rápido lobo marrom 123 Cambria: o rápido lobo marrom 123
+Comic Sans MS: o rápido lobo marrom 123 Courier New: o rápido lobo marrom 123 🅰🅱𝔸𝕓𝕔 𝚖𝚘𝚗𝚘 Ⓐⓑⓒ 🅰 🅱 ａｂｃ ꧁�
+1
+%PDF-
+OK    Leitor: a marca foi salva no PDF
+23a ['Notas|athena-notas|280,95,1360,832|false|true'] memória: 114 MB
+OK    athena-notas abre
+23-monitor ['Monitor|athena-monitor|370,181,1180,660|false|true'] memória: 119 MB
+OK    athena-monitor abre
+27-terminal ['Início — Terminal|athena-terminal|410,146,1100,730|false|true'] memória: 119 MB
+OK    athena-terminal abre
+OK    Ctrl+Alt+T abre o Terminal da Athena
+OK    Ctrl+Shift+Esc abre o Monitor da Athena
+KDE que sobrou: 
+OK    os apps antigos do KDE saíram do sistema
+Mem.:           3411        1282         214         172        2250        2128
+Swap:           3410           0        3410
+quedas: 
+OK    nenhum app novo caiu
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

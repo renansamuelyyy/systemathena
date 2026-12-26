@@ -1,0 +1,57 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+OK    a pasta da área de trabalho tem o nome em português
+○ athena-pastas.service - Athena: as pastas da pessoa (Área de trabalho, Imagens...) antes da área de trabalho abrir
+     Loaded: loaded (/etc/systemd/user/athena-pastas.service; enabled; preset: enabled)
+     Active: inactive (dead) since Sat 2026-12-26 08:35:13 -03; 1min 3s ago
+ Invocation: 0cb7851da51044319101722fdd5c60bd
+    Process: 924 ExecStart=/bin/sh -c . /etc/default/locale; export LANG; exec xdg-user-dirs-update (code=exited, status=0/SUCCESS)
+   Main PID: 924 (code=exited, status=0/SUCCESS)
+   Mem peak: 1.8M
+        CPU: 15ms
+total 6
+drwx------ 1 athena athena  240 dez 26 08:35  .
+drwxr-xr-x 1 root   root     60 dez 26 08:18  ..
+drwxr-xr-x 2 athena athena   60 dez 26 08:35 'Área de trabalho'
+-rw-r--r-- 1 athena athena  220 jul 12 13:58  .bash_logout
+-rw-r--r-- 1 athena athena  225 dez 26 08:18  .bash_profile
+-rw-r--r-- 1 athena athena 3583 dez 26 08:18  .bashrc
+drwxrwxr-x 9 athena athena  240 dez 26 08:36  .cache
+drwxr-xr-x 1 athena athena  480 dez 26 08:36  .config
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Documentos
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Downloads
+drwxr-xr-x 2 athena athena   33 dez 26 08:18  Imagens
+drwx------ 4 athena athena   80 dez 26 08:35  .local
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Modelos
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Músicas
+-rw-r--r-- 1 athena athena  807 jul 12 13:58  .profile
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Público
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  Vídeos
+# This file is written by xdg-user-dirs-update
+# If you want to change or add directories, just edit the line you're
+# interested in. All local changes will be retained on the next run.
+# Format is XDG_xxx_DIR="$HOME/yyy", where yyy is a shell-escaped
+# homedir-relative path, or XDG_xxx_DIR="/yyy", where /yyy is an
+# absolute path. No other format is supported.
+# 
+XDG_DESKTOP_DIR="$HOME/Área de trabalho"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_TEMPLATES_DIR="$HOME/Modelos"
+XDG_PUBLICSHARE_DIR="$HOME/Público"
+XDG_DOCUMENTS_DIR="$HOME/Documentos"
+XDG_MUSIC_DIR="$HOME/Músicas"
+XDG_PICTURES_DIR="$HOME/Imagens"
+XDG_VIDEOS_DIR="$HOME/Vídeos"
+LANG=pt_BR.UTF-8
+LANGUAGE=
+-rw-r--r-- 1 root root 1653 dez 20  2024 /usr/share/locale/pt_BR/LC_MESSAGES/xdg-user-dirs.mo
+OK    o mapa abriu no lugar da foto
+app de e-mail: ls: não foi possível acessar '/home/athena/Desktop': Arquivo ou diretório inexistente
+['Fotos|athena-fotos|280,90,1360,832|false|true']
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

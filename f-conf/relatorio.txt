@@ -1,0 +1,60 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+memória parado: Mem.:           3411        1022         427         102        2224        2388
+Swap:           3410           0        3410
+RSS COMMAND
+608632 /usr/bin/plasmashell --no-respawn
+269900 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --x
+129932 /usr/bin/kded6
+118028 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+58376 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+48324 startplasma-wayland
+43844 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+31768 /lib/x86_64-linux-gnu/libexec/kf6/kioworker /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kio/desktop.so desktop  loca
+21024 /usr/sbin/NetworkManager --no-daemon
+20296 /usr/libexec/xdg-desktop-portal
+17884 /usr/bin/kwin_wayland_wrapper --xwayland
+16416 /usr/lib/systemd/systemd-resolved
+16292 /usr/bin/wireplumber
+14724 /usr/libexec/udisks2/udisksd
+14536 /sbin/init splash
+13208 /usr/lib/systemd/systemd --user
+13052 /usr/bin/plasma_waitforname org.kde.KSplash
+12280 /usr/sbin/usbguard-dbus --system
+11644 /usr/bin/pipewire
+10872 /usr/libexec/upowerd
+10704 /usr/lib/systemd/systemd-journald
+10560 /usr/lib/systemd/systemd-udevd
+ 9976 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+OK    sem krunner
+kded: as 12 "ktimezoned" "desktopnotifier" "mprisservice" "plasma-session-shortcuts" "statusnotifierwatcher" "oom-notifier" "audioshortcutsservice" "appmenu" "devicenotifications" "freespacenotifier" "keyboard" "bluedevil"
+OK    o agente de rede do KDE não carrega
+OK    o NetworkManager registrou o agente da Athena: <info>  [1798284895.8902] agent-manager: agent[d4e88bd6f0b918e0,:1.39/org.athena.redes/1000]: agent registered
+C C.utf8 de_DE.utf8 en_GB.utf8 en_US.utf8 es_AR.utf8 es_ES.utf8 es_MX.utf8 fr_FR.utf8 it_IT.utf8 ja_JP.utf8 POSIX pt_BR.utf8 pt_PT.utf8
+OK    as outras regiões estão no sistema
+[  241.113113] usb 1-4: Device is not authorized for usage
+[  241.485323] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+athena-bloqueio: tela de bloqueio instalada
+/usr/sbin/ippeveprinter
+address = [fe80::d0df:1ff:fe49:bfff]
+   port = [8631]
+   txt = ["UUID=11111111-2222-3333-4444-555555555555" "URF=V1.4,CP1,W8,SRGB24,RS300,DM1" "pdl=application/pdf,image/pwg-raster,image/urf" "ty=HP Sala" "rp=ipp/print"]
+=    vi0 IPv4 HP Sala                                       Internet Printer     local
+   hostname = [impressora.local]
+   address = [10.55.0.1]
+   port = [8631]
+   txt = ["UUID=11111111-2222-3333-4444-555555555555" "URF=V1.4,CP1,W8,SRGB24,RS300,DM1" "pdl=application/pdf,image/pwg-raster,image/urf" "ty=HP Sala" "rp=ipp/print"]
+{'praia.jpg': (1848, 292), 'nota.txt': (1848, 188), 'Projetos': (1560, 500)}
+OK    os ícones aparecem na área de trabalho
+OK    Duplicar pelo menu do ícone: nota.txt  'praia (cópia).jpg'   praia.jpg   Projetos
+OK    Mover para a Lixeira pelo menu do ícone
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

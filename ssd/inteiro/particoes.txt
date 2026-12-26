@@ -1,0 +1,13 @@
+Disk /dev/loop0: 134217728 sectors, 64.0 GiB
+Sector size (logical/physical): 512/512 bytes
+Disk identifier (GUID): 62DDC8B2-8C91-4F98-BFB0-B6ECBF8273B8
+Partition table holds up to 128 entries
+Main partition table begins at sector 2 and ends at sector 33
+First usable sector is 34, last usable sector is 134217694
+Partitions will be aligned on 2048-sector boundaries
+Total free space is 2014 sectors (1007.0 KiB)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1            2048         1050623   512.0 MiB   EF00  EFI
+   2         1050624         3147775   1024.0 MiB  8300  athena-partida
+   3         3147776       134217694   62.5 GiB    8309  athena

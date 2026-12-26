@@ -1,0 +1,5 @@
+athena-raiz UUID=8adcb938-e9b2-4e5a-a1ff-67b7808f5cd7 none luks,discard,initramfs
+# Athena OS
+UUID=38a8f90a-3144-4e66-b976-9e8876f38e4e  /          ext4  errors=remount-ro,noatime  0 1
+UUID=3fcaf567-a7a1-4254-88dc-fac28aa10cd1  /boot      ext4  defaults,noatime           0 2
+UUID=65BA-941A   /boot/efi  vfat  umask=0077                 0 1

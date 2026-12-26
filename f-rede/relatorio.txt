@@ -1,0 +1,191 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+agente do KDE: 1
+0 <info>  [1798285024.2597] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent registered
+OK    o NetworkManager conhece o agente da Athena
+roteadores preparar: placas: wlan0 wlan1 wlan2 wlan3
+cabo: enp0s1
+roteador Casa da Luisa em wlan1
+endereços prontos
+roteadores internet: internet no roteador
+roteadores tirar-cabo: cabo fora
+OK    sem o cabo: athena-barra: rede procurando forca 0 barras 1 internet true temWifi true
+OK    o roteador recusou e a lista avisou: athena-barra: senha de rede: não aceita na lista
+08:38:02.857005 athena NetworkManager[772]: <info>  [1798285082.8569] dhcp4 (enp0s1): activation: beginning transaction (timeout in 45 seconds)
+08:38:02.857016 athena NetworkManager[772]: <info>  [1798285082.8570] dhcp4 (enp0s1): state changed no lease
+08:38:02.920538 athena NetworkManager[772]: <info>  [1798285082.9205] manager: NetworkManager state is now DISCONNECTED
+08:38:02.950535 athena NetworkManager[772]: <info>  [1798285082.9505] device (enp0s1): state change: disconnected -> unmanaged (reason 'unmanaged-link-not-init', managed-type: 'removed')
+08:38:25.597113 athena NetworkManager[772]: <info>  [1798285105.5970] device (wlan0): Activation: starting connection 'Casa da Luisa' (ac4f0481-13bb-4629-b547-9ad73ececd55)
+08:38:25.597174 athena NetworkManager[772]: <info>  [1798285105.5971] audit: op="connection-add-activate" uuid="ac4f0481-13bb-4629-b547-9ad73ececd55" name="Casa da Luisa" pid=1000 uid=1000 result="succes
+08:38:25.597371 athena NetworkManager[772]: <info>  [1798285105.5973] device (wlan0): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+08:38:25.597474 athena NetworkManager[772]: <info>  [1798285105.5974] manager: NetworkManager state is now CONNECTING
+08:38:25.644457 athena NetworkManager[772]: <info>  [1798285105.6444] device (wlan0): set-hw-addr: set-cloned MAC address to 5E:C6:80:7A:16:76 (stable)
+08:38:25.644651 athena NetworkManager[772]: <info>  [1798285105.6446] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:38:25.644870 athena NetworkManager[772]: <info>  [1798285105.6448] device (wlan0): Activation: (wifi) access point 'Casa da Luisa' has security, but secrets are required.
+08:38:25.644887 athena NetworkManager[772]: <info>  [1798285105.6448] device (wlan0): state change: config -> need-auth (reason 'none', managed-type: 'full')
+08:38:25.644985 athena NetworkManager[772]: <info>  [1798285105.6449] sup-iface[ddf9803b9869d686,1,wlan0]: wps: type pbc start...
+08:38:25.645836 athena NetworkManager[772]: <info>  [1798285105.6458] device (wlan0): state change: need-auth -> prepare (reason 'none', managed-type: 'full')
+08:38:25.645985 athena NetworkManager[772]: <info>  [1798285105.6459] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:38:25.646186 athena NetworkManager[772]: <info>  [1798285105.6461] device (wlan0): Activation: (wifi) connection 'Casa da Luisa' has security, and secrets exist.  No new secrets needed.
+08:38:25.646216 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'ssid' value 'Casa da Luisa'
+08:38:25.646227 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'scan_ssid' value '1'
+08:38:25.646236 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'bgscan' value 'simple:30:-70:86400'
+08:38:25.646249 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'key_mgmt' value 'WPA-PSK WPA-PSK-SHA256 FT-PSK SAE FT-SAE'
+08:38:25.646256 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'auth_alg' value 'OPEN'
+08:38:25.646263 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'psk' value '<hidden>'
+08:38:25.659988 athena wpa_supplicant[774]: wlan0: WPS-CANCEL
+08:38:25.666540 athena wpa_supplicant[774]: wlan0: SME: Trying to authenticate with 02:00:00:00:01:00 (SSID='Casa da Luisa' freq=2412 MHz)
+08:38:25.667568 athena wpa_supplicant[774]: wlan0: Trying to associate with 02:00:00:00:01:00 (SSID='Casa da Luisa' freq=2412 MHz)
+08:38:25.667932 athena NetworkManager[772]: <info>  [1798285105.6679] device (wlan0): supplicant interface state: disconnected -> associating
+08:38:25.673233 athena wpa_supplicant[774]: wlan0: Associated with 02:00:00:00:01:00
+08:38:25.673271 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+08:38:25.678699 athena NetworkManager[772]: <info>  [1798285105.6786] device (wlan0): supplicant interface state: associating -> associated
+08:38:25.701486 athena NetworkManager[772]: <info>  [1798285105.7014] device (wlan0): supplicant interface state: associated -> 4way_handshake
+08:38:28.831758 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-DISCONNECTED bssid=02:00:00:00:01:00 reason=15
+08:38:28.831779 athena wpa_supplicant[774]: wlan0: WPA: 4-Way Handshake failed - pre-shared key may be incorrect
+08:38:28.831788 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid="Casa da Luisa" auth_failures=1 duration=10 reason=WRONG_KEY
+08:38:28.837659 athena NetworkManager[772]: <debug> [1798285108.8376] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:38:28.837675 athena NetworkManager[772]: <debug> [1798285108.8376] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent allowed for secrets request [0a21281598206c16/"Casa da Luis
+08:38:28.837686 athena NetworkManager[772]: <debug> [1798285108.8376] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dda99a0) secrets request
+08:38:28.837977 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: ([0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets insufficient, asking agents
+08:38:28.837994 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent getting secrets for request [0a21281598206c16/"Casa da Luis
+08:38:28.838001 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: ([0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security"]) request has system secrets; checking agent :1.36 for M
+08:38:28.840046 athena NetworkManager[772]: <debug> [1798285108.8400] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent [0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security
+OK    errou de novo, avisou de novo: athena-barra: senha de rede: não aceita na lista
+OK    com a senha certa, conectou: athena-barra: rede wifi forca 90 barras 3 internet false temWifi true
+
+tamanho da senha guardada logo ao conectar: 14
+OK    a senha ficou com o NetworkManager: 802-11-wireless-security.psk-flags:     0 (none) 802-11-wireless-security.psk:           (certa)
+08:38:43.297846 athena NetworkManager[772]: <debug> [1798285123.2978] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x7 hints '
+08:38:43.298063 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets insufficient, asking agents
+08:38:43.298082 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent getting secrets for request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:38:43.298091 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) request has system secrets; checking agent :1.36 for MODIFY
+08:38:43.300361 athena NetworkManager[772]: <debug> [1798285123.3003] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"] MODIFY check resu
+08:38:47.581748 athena NetworkManager[772]: <debug> [1798285127.5817] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent returned secrets for request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless
+08:38:47.582004 athena NetworkManager[772]: <debug> [1798285127.5819] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) secrets returned from agent :1.36
+08:38:47.582027 athena NetworkManager[772]: <debug> [1798285127.5820] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) secrets request completed
+08:38:47.582165 athena NetworkManager[772]: <debug> [1798285127.5821] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) saving new secrets to backing stora
+08:38:54.234237 athena NetworkManager[772]: <debug> [1798285134.2342] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:38:54.234260 athena NetworkManager[772]: <debug> [1798285134.2342] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent allowed for secrets request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:38:54.234271 athena NetworkManager[772]: <debug> [1798285134.2342] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x40000004 
+08:38:54.234420 athena NetworkManager[772]: <debug> [1798285134.2344] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:38:54.234427 athena NetworkManager[772]: <debug> [1798285134.2344] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) existing secrets returned
+08:38:54.234433 athena NetworkManager[772]: <debug> [1798285134.2344] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) secrets request completed
+08:38:54.234508 athena NetworkManager[772]: <debug> [1798285134.2345] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) new agent secrets processed
+08:39:01.760724 athena NetworkManager[772]: <debug> [1798285141.7607] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:39:01.760747 athena NetworkManager[772]: <debug> [1798285141.7607] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent ignored for secrets request [8250ffcd0152de79/"Casa da Luisa"/"802-11-wireless-
+08:39:01.760757 athena NetworkManager[772]: <debug> [1798285141.7607] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddddf60) secrets requested flags 0x40000004 
+08:39:01.760886 athena NetworkManager[772]: <debug> [1798285141.7608] agent-manager: ([8250ffcd0152de79/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:39:01.760896 athena NetworkManager[772]: <debug> [1798285141.7608] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) existing secrets returned
+08:39:01.760903 athena NetworkManager[772]: <debug> [1798285141.7608] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) secrets request completed
+08:39:01.761026 athena NetworkManager[772]: <debug> [1798285141.7610] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) new agent secrets processed
+08:39:13.799066 athena NetworkManager[772]: <debug> [1798285153.7990] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:39:13.799090 athena NetworkManager[772]: <debug> [1798285153.7990] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent ignored for secrets request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:39:13.799099 athena NetworkManager[772]: <debug> [1798285153.7990] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x40000004 
+08:39:13.799199 athena NetworkManager[772]: <debug> [1798285153.7991] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:39:13.799206 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) existing secrets returned
+08:39:13.799212 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) secrets request completed
+08:39:13.799281 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) new agent secrets processed
+roteadores trocar-senha: roteador Casa da Luisa em wlan1
+OK    o roteador trocou a senha e a janela perguntou: athena-barra: senha de rede: não aceita em janela
+OK    a janela é a da Athena
+OK    a senha nova funcionou: athena-barra: rede wifi forca 90 barras 3 internet true temWifi true
+OK    com a lista fechada, a janela pergunta: athena-barra: senha de rede: não aceita em janela
+OK    desistiu de uma rede em que nunca entrou: ela não fica guardada
+OK    errada outra vez: athena-barra: senha de rede: não aceita na lista
+Casa da Luisa
+lo
+OK    entrou com a senha certa: athena-barra: rede wifi forca 90 barras 3 internet true temWifi true
+internet limitada: fica para depois
+saiu 1
+Result=exec-condition
+ExecCondition={ path=/usr/libexec/athena/athena-rede-livre ; argv[]=/usr/libexec/athena/athena-rede-livre ; ignore_errors=no ; start_time=[Sat 2026-12-26 08:40:51 -03] ; stop_time=[Sat 2026-12-26 08:4
+ConditionResult=no
+Starting apt-daily.service - Daily apt download activities...
+internet limitada: fica para depois
+apt-daily.service: Skipped due to 'exec-condition'.
+Condition check resulted in apt-daily.service - Daily apt download activities being skipped.
+OK    as correções esperam outra rede
+OK    sem limite, as correções descem
+roteadores mais-redes: roteador Padaria do Ze em wlan2
+roteador Vizinho do 302 em wlan3
+roteadores escondida: roteador Rede Escondida em wlan3
+rede escondida no ar
+redes por perto: 1
+levou 61 s
+command failed: Device or resource busy (-16)
+Device 'wlan0' successfully activated with '29d014d6-f5f0-469a-bb22-fd3a1aba3b52'.
+08:43:01.072203 athena NetworkManager[772]: <info>  [1798285381.0721] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:43:01.072299 athena NetworkManager[772]: <info>  [1798285381.0722] device (wlan0): Activation: (wifi) connection 'Rede Escondida' has security, and secrets exist.  No new secrets needed.
+08:43:01.072308 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'ssid' value 'Rede Escondida'
+08:43:01.072316 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'scan_ssid' value '1'
+08:43:01.072323 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'bgscan' value 'simple:30:-70:86400'
+08:43:01.072334 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'key_mgmt' value 'WPA-PSK WPA-PSK-SHA256 FT-PSK SAE FT-SAE'
+08:43:01.072340 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'auth_alg' value 'OPEN'
+08:43:01.072345 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'psk' value '<hidden>'
+08:43:01.092274 athena NetworkManager[772]: <info>  [1798285381.0922] device (wlan0): supplicant interface state: interface_disabled -> disconnected
+08:43:01.101451 athena NetworkManager[772]: <info>  [1798285381.1014] device (wlan0): supplicant interface state: disconnected -> scanning
+08:43:04.856026 athena wpa_supplicant[774]: wlan0: SME: Trying to authenticate with 02:00:00:00:03:00 (SSID='Rede Escondida' freq=2412 MHz)
+08:43:04.856438 athena wpa_supplicant[774]: wlan0: Trying to associate with 02:00:00:00:03:00 (SSID='Rede Escondida' freq=2412 MHz)
+08:43:04.856921 athena NetworkManager[772]: <info>  [1798285384.8569] device (wlan0): supplicant interface state: scanning -> associating
+08:43:04.859970 athena wpa_supplicant[774]: wlan0: Associated with 02:00:00:00:03:00
+08:43:04.859998 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+08:43:04.865383 athena NetworkManager[772]: <info>  [1798285384.8653] device (wlan0): supplicant interface state: associating -> associated
+08:43:04.903695 athena wpa_supplicant[774]: wlan0: WPA: Key negotiation completed with 02:00:00:00:03:00 [PTK=CCMP GTK=CCMP]
+08:43:04.903731 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-CONNECTED - Connection to 02:00:00:00:03:00 completed [id=0 id_str=]
+08:43:04.905004 athena NetworkManager[772]: <info>  [1798285384.9049] device (wlan0): supplicant interface state: associated -> completed
+08:43:04.905045 athena NetworkManager[772]: <info>  [1798285384.9050] device (wlan0): Activation: (wifi) Stage 2 of 5 (Device Configure) successful. Connected to wireless network "Rede Escondid
+08:43:04.905191 athena NetworkManager[772]: <info>  [1798285384.9051] device (wlan0): state change: config -> ip-config (reason 'none', managed-type: 'full')
+08:43:04.906027 athena NetworkManager[772]: <info>  [1798285384.9060] dhcp4 (wlan0): activation: beginning transaction (timeout in 45 seconds)
+08:43:07.913300 athena NetworkManager[772]: <info>  [1798285387.9132] dhcp4 (wlan0): state changed new lease, address=10.99.3.63, acd pending
+08:43:08.103626 athena NetworkManager[772]: <info>  [1798285388.1035] dhcp4 (wlan0): state changed new lease, address=10.99.3.63
+08:43:08.104439 athena NetworkManager[772]: <info>  [1798285388.1044] policy: set 'Rede Escondida' (wlan0) as default for IPv4 routing and DNS
+08:43:08.109323 athena NetworkManager[772]: <info>  [1798285388.1093] device (wlan0): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+08:43:08.110849 athena NetworkManager[772]: <info>  [1798285388.1108] device (wlan0): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+08:43:08.110950 athena NetworkManager[772]: <info>  [1798285388.1109] device (wlan0): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+08:43:08.111216 athena NetworkManager[772]: <info>  [1798285388.1112] manager: NetworkManager state is now CONNECTED_SITE
+08:43:08.111618 athena NetworkManager[772]: <info>  [1798285388.1115] device (wlan0): Activation: successful, device activated.
+Connection 'Rede Escondida' (29d014d6-f5f0-469a-bb22-fd3a1aba3b52) successfully deleted.
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FALHA entrou na rede escondida
+0 pacotes atualizados, 0 pacotes novos instalados, 0 a serem removidos e 0 não atualizados.
+<info>  [1798285380.8289] manager: logging: level 'INFO' domains 'PLATFORM,RFKILL,ETHER,WIFI,BT,MB,DHCP4,DHCP6,PPP,WIFI_SCAN,IP4,IP6,AUTOIP4,DNS,VPN,SHARING,SUPPLICANT,AGENTS,SETTINGS,SUSPEND,CORE,DEVICE,OLPC,INFINIBAND,
+<info>  [1798285424.6380] audit: op="connection-update" uuid="1019d4ae-4e49-448b-be4a-9a6643a57885" name="Escritorio" args="connection.autoconnect,vpn.data" pid=9291 uid=1000 result="success"
+<info>  [1798285424.9200] audit: op="connection-update" uuid="1019d4ae-4e49-448b-be4a-9a6643a57885" name="Escritorio" args="vpn.secrets,vpn.user-name" pid=9297 uid=1000 result="success"
+<info>  [1798285428.9801] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: starting openvpn
+nm-openvpn[9330] <info>  detected openvpn version 2.6.14
+nm-openvpn[9330] <warn>  Directory '/var/lib/openvpn/chroot' not usable for chroot by 'nm-openvpn', openvpn will not be chrooted.
+nm-openvpn[9330] <info>  openvpn[9335] started
+Note: --cipher is not set. OpenVPN versions before 2.5 defaulted to BF-CBC as fallback when cipher negotiation failed in this case. If you need this fallback please add '--data-ciphers-fallback BF-CBC' to your configurat
+OpenVPN 2.6.14 x86_64-pc-linux-gnu [SSL (OpenSSL)] [LZO] [LZ4] [EPOLL] [PKCS11] [MH/PKTINFO] [AEAD] [DCO]
+nm-openvpn[9330] <warn>  Password verification failed
+nm-openvpn[9330] <info>  openvpn[9335]: send SIGTERM
+<warn>  [1798285429.2309] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: dbus: failure: login-failed (0)
+nm-openvpn[9330] <info>  openvpn[9335] exited with success
+<warn>  [1798285429.2318] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: dbus: failure: connect-failed (1)
+perguntou de novo: False
+Escritorio:vpn:activated
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+tun0:tun:activated2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.375/0.426/0.477/0.051 ms
+2026-12-26 08:44:17 10.99.1.71:50836 peer info: IV_COMP_STUB=1
+2026-12-26 08:44:17 10.99.1.71:50836 peer info: IV_COMP_STUBv2=1
+2026-12-26 08:44:17 10.99.1.71:50836 [ana] Peer Connection Initiated with [AF_INET]10.99.1.71:50836
+2026-12-26 08:44:17 ana/10.99.1.71:50836 MULTI_sva: pool returned IPv4=10.8.0.2, IPv6=(Not enabled)
+OK    OpenVPN ligada de ponta a ponta
+OK    a senha nova ficou guardada: liga de novo sem perguntar
+Casa da Luisa:802-11-wireless:activated
+Casa:wireguard:activated
+lo:loopback:activated2 packets transmitted, 2 received, 0% packet loss, time 1011ms
+rtt min/avg/max/mdev = 0.284/0.534/0.784/0.250 ms
+OK    WireGuard ligado de ponta a ponta
+['Rede — Configurações|athena-configuracoes|430,140,1060,700|false|true']
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 1 falha(s)

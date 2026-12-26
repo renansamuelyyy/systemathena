@@ -1,0 +1,51 @@
+núcleo: boot=live persistence persistence-encryption=luks persistence-media=removable-usb overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+overlay               13022    41      12299   1% /
+2
+OK    guardando: o espaço livre é o do pendrive
+Instalando app/com.discordapp.Discord/x86_64/stable
+Instalando runtime/org.mozilla.firefox.Locale/x86_64/stable
+Instalando app/org.mozilla.firefox/x86_64/stable 23 s
+OK    Loja: Firefox e Discord instalados no pendrive
+lancadores=applications:athena-arquivos.desktop,applications:org.kde.falkon.desktop,applications:athena-musica.desktop,applications:athena-fotos.desktop,applications:org.kde.haruna.desktop,applications:athena-camera-app.desktop,applications:athena-calendario.desktop,applications:athena-notas.desktop,applications:athena-calculadora.desktop,applications:athena-terminal.desktop,applications:athena-loja.desktop,applications:athena-monitor.desktop,applications:athena-configuracoes.desktop,applications:athena-downloads.desktop,applications:athena-lixeira.desktop
+libreoffice-impress.desktop
+/home/athena/Imagens:
+total 713
+drwxr-xr-x 1 athena athena   4096 dez 26 08:40 .
+drwx------ 1 athena athena   4096 dez 26 08:39 ..
+-rw-r--r-- 1 athena athena 329627 dez 26 08:39 1600x900.jpg
+-rw-r--r-- 1 athena athena  74163 dez 26 08:39 1920x1080.jpg
+-rw-r--r-- 1 athena athena 303781 dez 26 08:39 2880x1800.jpg
+-rw-r--r-- 1 athena athena     50 dez 26 08:18 .directory
+
+/home/athena/.local/share/athena/fotos/originais:
+total 320
+drwxrwxr-x 2 athena athena   4096 dez 26 08:40 .
+drwxrwxr-x 4 athena athena   4096 dez 26 08:40 ..
+-rw-r--r-- 1 athena athena 318122 dez 26 08:39 942809c8-5b7f-4c4c-ad90-5acaa74246e8.jpg
+{"albuns":[],"edicoes":{"/home/athena/Imagens/2880x1800.jpg":{"original":"/home/athena/.local/share/athena/fotos/originais/942809c8-5b7f-4c4c-ad90-5acaa74246e8.jpg","receita":{"cont":28,"corte":[0,0,1,1],"espelho":false,"expo":-26,"filtro":0,"giro":0,"nivel":0,"retoques":[],"sat":25,"temp":10,"textos":[]}}},"favoritas":[{"c":"/home/athena/Imagens/2880x1800.jpg","t":303781}],"pastas":[]}
+OK    Fotos: favorita e edição guardadas
+{"app":"libreoffice-calc","ok":true}
+text/csv=libreoffice-calc.desktop;athena-editor.desktop;
+text/csv=libreoffice-calc.desktop;
+/home/athena/.local/share/athena/buscas
+b'Importante' guardar isto
+text/csv=libreoffice-calc.desktop;athena-editor.desktop;
+text/csv=libreoffice-calc.desktop;
+Name_1=casa
+7*8
+OK    busca, etiqueta, app de sempre e nome da área gravados
+# Nota que fica
+SUMMARY:Evento que fica
+1
+Tamanho=17
+1
+{"caminho":"","texto":"rascunho que fica"}athena-calculadora.desktop
+OK    apps novos: tudo gravado antes de desligar
+Connection 'Casa da Luisa' (c026df0f-d1f6-4c8f-8f22-4bb07e181cb0) successfully added.
+cofre: s "login-que-fica"
+OK    cofre dos apps: guarda o login sem perguntar nada
+lpadmin: Printer drivers are deprecated and will stop working in a future version of CUPS.
+OK    bloco 4: impressora, redes e atalho gravados
+ícones: {'libreoffice-impress.desktop': (1656, 708)}
+OK    vai desligar
+fim: 0 falha(s)

@@ -1,0 +1,121 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+athena-area: motion da pasta instalado
+athena-bloqueio: tela de bloqueio instalada
+OK    a pergunta de compartilhar é a da Athena
+sessao 0
+fontes 0
+resposta 0 10.7 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(58), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+quadro 0 105872
+OK    o app recebeu a janela
+OK    a imagem chegou
+OK    a pílula vermelha apareceu: 1607
+sessao 0
+fontes 0
+resposta 0 10.7 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(58), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+quadro 0 105872 
+FECHOU
+OK    Parar avisa o app
+OK    a pílula some
+sessao 0
+fontes 0
+resposta 0 8.9 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(60), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+quadro 0 303768 
+fim
+OK    a tela inteira chegou
+sessao 0
+fontes 0
+resposta 0 13.4 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(59), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+quadro 0 36693 
+fim
+OK    o pedaço chegou
+sessao 0
+fontes 0
+resposta 0 8.3 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(58), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St", dbus.String('restore_token'): '1854ab0e-a0bd-42a3-8991-9800935e27f7'}
+quadro 0 105908
+[Partilha][com.teste.Discord]
+chave=2ulrv3ti4053k
+escolha={"chave":"2ulrv3ti4053k","controle":false,"escolha":[{"app":"athena-fotos","h":832,"rotulo":"Fotos","tipo":"janela","titulo":"Fotos","uuid":"{3155f4ff-0a89-427f-aa09-7337e63123a6}","w":1360,"x":200,"y":90}]}
+OK    o app sumiu: a pílula some junto
+sessao 0
+fontes 0
+resposta 0 0.6 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(58), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St", dbus.String('restore_token'): '1854ab0e-a0bd-42a3-8991-9800935e27f7'}
+quadro 0 105908
+OK    lembrou: não pergunta de novo
+8337 /usr/bin/bash -c python3 /tmp/ct.py tela 3 25 2 > /tmp/ct.log 2>&1
+8338 python3 /tmp/ct.py tela 3 25 2
+8355 /usr/libexec/athena/athena-partilha 2 janela:{3155f4ff-0a89-427f-aa09-7337e63123a6}
+
+Monitoring bus message stream.
+‣ Type=signal  Endian=l  Flags=1  Version=1 Cookie=73  Timestamp="Sat 2026-12-26 11:37:54.375037 UTC"
+  Sender=:1.49  Path=/org/freedesktop/portal/desktop/session/1_69/s8338  Interface=org.freedesktop.impl.portal.Session  Member=Closed
+  UniqueName=:1.49
+  MESSAGE "" {
+  };
+‣ Type=signal  Endian=l  Flags=1  Version=1 Cookie=457  Timestamp="Sat 2026-12-26 11:37:54.377965 UTC"
+  Sender=:1.14  Destination=:1.69  Path=/org/freedesktop/portal/desktop/session/1_69/s8338  Interface=org.freedesktop.portal.Session  Member=Closed
+  UniqueName=:1.14
+  MESSAGE "a{sv}" {
+          ARRAY "{sv}" {
+          };
+  };
+dez 26 08:37:23 athena org.freedesktop.impl.portal.desktop.athena[8295]: libEGL warning: egl: failed to create dri2 screen
+dez 26 08:37:23 athena org.freedesktop.impl.portal.desktop.athena[8295]: libEGL warning: egl: failed to create dri2 screen
+dez 26 08:37:31 athena plasmashell[1005]: qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=1607 rede=1673 busca=1706 central=1738 bateria=-1 topoEscuro=true
+dez 26 08:37:39 athena plasmashell[1005]: qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1673 busca=1706 central=1738 bateria=-1 topoEscuro=true
+dez 26 08:37:42 athena org.freedesktop.impl.portal.desktop.athena[8339]: libEGL warning: egl: failed to create dri2 screen
+dez 26 08:37:42 athena org.freedesktop.impl.portal.desktop.athena[8339]: libEGL warning: egl: failed to create dri2 screen
+dez 26 08:37:43 athena plasmashell[1005]: qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=1607 rede=1673 busca=1706 central=1738 bateria=-1 topoEscuro=true
+dez 26 08:37:52 athena systemd[853]: Started run-p8368-i8668.service - [systemd-run] /usr/bin/bash -c "timeout 20 busctl --user monitor --match \"interface='org.freedesktop.impl.portal.Session'\" --match \"interface='org.freedesktop.portal.Session'\" > /tmp/mon.txt 2>&1".
+dez 26 08:37:54 athena plasmashell[1005]: qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1673 busca=1706 central=1738 bateria=-1 topoEscuro=true
+sessao 0
+fontes 0
+resposta 0 0.6 s {dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(58), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St", dbus.String('restore_token'): '1854ab0e-a0bd-42a3-8991-9800935e27f7'}
+quadro 0 105908 
+FECHOU
+OK    fechar a janela acaba o compartilhamento
+sessao 0
+fontes 0
+resposta 1 5.6 s {}
+OK    Esc não compartilha nada
+sessao 0
+aparelhos 0
+fontes 0
+resposta 1 6.6 s {}
+(Enter caiu no Não permitir, como deve ser)
+sessao 0
+aparelhos 0
+fontes 0
+resposta 0 9.3 s {dbus.String('clipboard_enabled'): '0', dbus.String('devices'): '3', dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(60), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+canal novo (EIS) True
+quadro 0 300044
+OK    deixou mexer
+OK    o canal novo de entrada abriu
+sessao 0
+aparelhos 0
+fontes 0
+resposta 0 9.3 s {dbus.String('clipboard_enabled'): '0', dbus.String('devices'): '3', dbus.String('streams'): "dbus.Array([dbus.Struct((dbus.UInt32(60), dbus.Dictionary({dbus.String('id'): dbus.String('0', variant_level=1), dbus.St"}
+canal novo (EIS) True
+quadro 0 300044 
+FECHOU
+OK    Parar tira o controle
+a pergunta apareceu em 1.5 s
+OK    câmera: a pergunta é a da Athena
+RESPOSTA 0
+OK    câmera: o app recebeu o sim
+sessao
+RESPOSTA 0
+LUGAR True 25000.0
+OK    o app recebeu o sim
+lugar: True 
+OK    o Firefox está vendo a janela: a pílula apareceu
+portal: 9270 /usr/libexec/athena/athena-portal
+9303 /usr/libexec/athena/athena-partilha 4 janela:{81577deb-7859-4fe0-8199-6a38db54e7c4}
+231
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

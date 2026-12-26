@@ -1,0 +1,7 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+OK    espaço trancado criado no pendrive: PASSO 1 PCT 5 PCT 25 PASSO 2 PCT 60 PCT 70 PASSO 3 PCT 100 FIM
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

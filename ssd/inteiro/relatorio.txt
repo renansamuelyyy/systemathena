@@ -1,0 +1,71 @@
+OK   instalação terminou (FIM)
+$ DISCO|/dev/nvme0n1|68719476736|QEMU NVMe Ctrl|nvme|0|0|0||0|0|0|0||0|0
+OK   rEFInd na partição EFI (e no caminho padrão)
+OK   disco trancado: LUKS2, AES-XTS, Argon2id
+OK   código de recuperação destranca
+OK   senha errada não destranca
+OK   "plasmashell" não aparece no disco trancado (primeiros 4 GB)
+OK   "Athena OS" não aparece no disco trancado (primeiros 4 GB)
+OK   "Renan" não aparece no disco trancado (primeiros 4 GB)
+OK   "/home/renan" não aparece no disco trancado (primeiros 4 GB)
+OK   conta renan criada
+OK   a conta do pendrive saiu
+OK   sem a marca de ao vivo
+/usr/share/zoneinfo/America/Sao_Paulo
+OK   senha da conta gravada
+OK   o sistema instalado ligou 2 vezes e guardou tudo entre elas
+Dec 26 11:38:10 athena-renan earlyoom[1903]: Will avoid killing process names that match regex '^(plasmashell|kwin_wayland|Xwayland|ksmserver|kded6|systemd|athena-.*|sddm|pipewire|wireplumber)$'
+Dec 26 11:38:11 athena-renan systemd[2001]: Starting plasma-kwin_wayland.service - KDE Window Manager...
+Dec 26 11:38:11 athena-renan systemd[2001]: Started plasma-kwin_wayland.service - KDE Window Manager.
+OK   SSD: a permissão sem senha do pendrive não veio junto
+OK   SSD: o núcleo ligou com as proteções e o ajuste de memória
+OK   SSD: Firefox e Discord instalados pela Loja, na conta com senha
+OK   SSD: agente de senha e busca são os da Athena
+OK   SSD: visão geral da Athena carregada
+OK   SSD: a entrada não mostra a tela de carregamento do KDE
+OK   SSD: abre athena-notas
+OK   SSD: abre athena-calendario
+OK   SSD: abre athena-musica
+OK   SSD: abre athena-editor
+OK   SSD: abre athena-leitor
+OK   SSD: abre athena-monitor
+OK   SSD: abre athena-terminal
+OK   SSD: abre athena-calculadora
+OK   SSD: abre athena-loja
+OK   SSD: o cofre dos apps guarda um login sem perguntar nada
+lpadmin: Printer drivers are deprecated and will stop working in a future version of CUPS.
+OK   bloco 4: impressora, redes e atalho gravados
+OK   SSD, depois de reiniciar: Firefox e Discord continuam
+OK   SSD, depois de reiniciar: o programa adicionado aos apps continua
+OK   SSD, depois de reiniciar: o atalho e o arquivo continuam na área de trabalho
+OK   SSD, depois de reiniciar: a etiqueta e o nome da área de trabalho continuam
+OK   SSD, depois de reiniciar: as janelas do sistema são as da Athena
+OK   SSD, depois de reiniciar: o Fotos abre com a foto, o álbum e a favorita
+OK   SSD, depois de reiniciar: o app pedido abre ao ligar
+OK   SSD, depois de reiniciar: nota, rascunho, letra do Terminal e app de abrir ao ligar continuam
+OK   SSD, depois de reiniciar: o login continua no cofre dos apps
+OK   SSD, depois de reiniciar: a rede Wi-Fi e a senha dela continuam guardadas
+OK   SSD, depois de reiniciar: abre athena-notas
+OK   SSD, depois de reiniciar: abre athena-calendario
+OK   SSD, depois de reiniciar: abre athena-musica
+OK   SSD, depois de reiniciar: abre athena-editor
+OK   SSD, depois de reiniciar: abre athena-leitor
+OK   SSD, depois de reiniciar: abre athena-monitor
+OK   SSD, depois de reiniciar: abre athena-terminal
+OK   SSD, depois de reiniciar: abre athena-loja
+OK   SSD, depois de reiniciar: a escolha de compartilhar a tela continua lembrada
+OK   SSD, depois de reiniciar: a resposta sobre a localização continua
+OK   SSD, depois de reiniciar: a impressora, o papel A4 e o padrão continuam
+OK   SSD, depois de reiniciar: a VPN e a chave dela continuam
+OK   SSD, depois de reiniciar: IP fixo, DNS e internet limitada continuam: 10.1.2.3/24 1.1.1.1 yes 
+OK   SSD, depois de reiniciar: o atalho novo continua valendo
+OK   SSD, depois de reiniciar: o proxy manual volta com a sessão
+OK   SSD, depois de reiniciar: a região escolhida volta com a sessão
+OK   SSD, depois de reiniciar: quem pode mexer no arquivo continua igual
+OK   SSD, depois de reiniciar: o Firefox abre
+Mem.:           3409        1516         814         111        1336        1893
+Swap:           3408           0        3408
+Instalando app/com.discordapp.Discord/x86_64/stable
+Instalando runtime/org.mozilla.firefox.Locale/x86_64/stable
+Instalando app/org.mozilla.firefox/x86_64/stable
+== fim (inteiro): 0 falha(s)

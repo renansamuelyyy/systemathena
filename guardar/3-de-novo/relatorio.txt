@@ -1,0 +1,38 @@
+núcleo: boot=live persistence persistence-encryption=luks persistence-media=removable-usb overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+OK    depois de reiniciar: Firefox e Discord continuam instalados
+OK    depois de reiniciar: a doca está igual
+OK    depois de reiniciar: o atalho continua na área de trabalho
+ícones: {'libreoffice-impress.desktop': (1656, 708)}
+OK    depois de reiniciar: o ícone está no mesmo lugar
+OK    depois de reiniciar: o programa adicionado e os arquivos continuam
+iguais
+OK    depois de reiniciar: busca, etiqueta, app de sempre e nome da área continuam
+iguais
+OK    depois de reiniciar: nota, evento, marca no PDF, letra do Terminal, rascunho e app de abrir ao ligar continuam
+OK    depois de reiniciar: a rede Wi-Fi e a senha dela continuam guardadas
+OK    depois de reiniciar: a escolha de compartilhar a tela continua lembrada
+OK    depois de reiniciar: a resposta sobre a localização continua
+OK    depois de reiniciar: a impressora, o papel A4 e o padrão continuam
+OK    depois de reiniciar: a VPN e a chave dela continuam
+OK    depois de reiniciar: IP fixo, DNS e internet limitada continuam: 10.1.2.3/24 1.1.1.1 yes
+OK    depois de reiniciar: o atalho novo continua valendo
+OK    depois de reiniciar: o proxy manual volta com a sessão
+OK    depois de reiniciar: a região escolhida volta com a sessão
+OK    depois de reiniciar: quem pode mexer no arquivo continua igual
+cofre: s "login-que-fica"
+OK    depois de reiniciar: o login continua no cofre dos apps
+OK    depois de reiniciar: a Calculadora abriu sozinha, como pedido
+OK    depois de reiniciar: o texto que não tinha sido salvo voltou no Editor
+OK    depois de reiniciar: o agente de senha da Athena sobe
+OK    o Firefox da Loja abre arquivos pela janela da Athena
+OK    depois de reiniciar: o Firefox abre
+Mem.:           3411        1317        1192         161        1221        2093
+Swap:           3410         646        2764
+overlay               13022  1149      11191  10% /
+OK    depois de reiniciar: a foto editada, a original e a favorita continuam iguais
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+      1 dez 26 08:46:35 athena bash[9269]: blackbox: getBlackboxDirectory error ENOENT: no such file or directory, mkdir '/app/discord/modules/crashlogs'
+fim: 0 falha(s)

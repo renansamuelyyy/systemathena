@@ -1,0 +1,263 @@
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: 
+athena login: athena
+Linux athena 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> df -m / | tail -1; grep -c persistence /proc/mounts
+overlay               13022    41      12299   1% /
+2
+FIM_3_0_
+$ 
+>>> df -m --output=avail / | tail -1
+12299
+FIM_4_0_
+$ 
+>>> systemd-run --user --collect --wait --quiet -p StandardOutput=file:/tmp/f.txt -p StandardError=file:/tmp/f.txt flatpak install -y --noninteractive flathub org.mozilla.firefox com.discordapp.Discord
+FIM_5_0_
+$ 
+>>> tail -5 /tmp/f.txt
+Instalando app/com.discordapp.Discord/x86_64/stable
+Instalando runtime/org.mozilla.firefox.Locale/x86_64/stable
+Instalando app/org.mozilla.firefox/x86_64/stable
+FIM_6_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+com.discordapp.Discord
+org.mozilla.firefox
+FIM_7_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+com.discordapp.Discord
+org.mozilla.firefox
+FIM_8_0_
+$ 
+>>> mkdir -p ~/Downloads/meuapp; printf '#!/bin/sh\nexec athena-calculadora\n' > ~/Downloads/meuapp/meuapp; chmod +x ~/Downloads/meuapp/meuapp; athena-programas registrar ~/Downloads/meuapp; echo oi > ~/Downloads/nota.txt
+NOME Meuapp
+PRONTO athena-programa-meuapp
+FIM_9_0_
+$ 
+>>> kwriteconfig6 --file /tmp/x --group a --key b c
+FIM_10_0_
+$ 
+>>> grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 > ~/lancadores.txt; ls $(xdg-user-dir DESKTOP | sed 's/ /?/g') > ~/mesa.txt; sync
+FIM_11_0_
+$ 
+>>> cat ~/lancadores.txt ~/mesa.txt
+lancadores=applications:athena-arquivos.desktop,applications:org.kde.falkon.desktop,applications:athena-musica.desktop,applications:athena-fotos.desktop,applications:org.kde.haruna.desktop,applications:athena-camera-app.desktop,applications:athena-calendario.desktop,applications:athena-notas.desktop,applications:athena-calculadora.desktop,applications:athena-terminal.desktop,applications:athena-loja.desktop,applications:athena-monitor.desktop,applications:athena-configuracoes.desktop,applications:athena-downloads.desktop,applications:athena-lixeira.desktop
+libreoffice-impress.desktop
+FIM_12_0_
+$ 
+>>> cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; cd ~/Imagens; k=0; for f in $(ls | head -20); do k=$((k+1)); [ $k -gt 4 ] && rm -f $f; done; f=$(ls /usr/share/wallpapers/*/contents/images/* | head -1); [ $(ls *.* 2>/dev/null | wc -l) -gt 0 ] || cp $f ~/Imagens/foto.${f##*.}
+FIM_13_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-fotos"
+FIM_14_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285220198.js
+FIM_15_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285220198.js F1798285220198
+i 3
+FIM_16_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_17_0_
+$ 
+>>> ls -la ~/Imagens ~/.local/share/athena/fotos/originais; cat ~/.local/share/athena/fotos/dados.json; md5sum ~/Imagens/*.* ~/.local/share/athena/fotos/originais/* ~/.local/share/athena/fotos/dados.json > ~/fotos.md5
+/home/athena/Imagens:
+total 713
+drwxr-xr-x 1 athena athena   4096 dez 26 08:40 [0m[34m.[0m
+drwx------ 1 athena athena   4096 dez 26 08:39 [34m..[0m
+-rw-r--r-- 1 athena athena 329627 dez 26 08:39 [01;35m1600x900.jpg[0m
+-rw-r--r-- 1 athena athena  74163 dez 26 08:39 [01;35m1920x1080.jpg[0m
+-rw-r--r-- 1 athena athena 303781 dez 26 08:39 [01;35m2880x1800.jpg[0m
+-rw-r--r-- 1 athena athena     50 dez 26 08:18 .directory
+
+/home/athena/.local/share/athena/fotos/originais:
+total 320
+drwxrwxr-x 2 athena athena   4096 dez 26 08:40 [34m.[0m
+drwxrwxr-x 4 athena athena   4096 dez 26 08:40 [34m..[0m
+-rw-r--r-- 1 athena athena 318122 dez 26 08:39 [01;35m942809c8-5b7f-4c4c-ad90-5acaa74246e8.jpg[0m
+{"albuns":[],"edicoes":{"/home/athena/Imagens/2880x1800.jpg":{"original":"/home/athena/.local/share/athena/fotos/originais/942809c8-5b7f-4c4c-ad90-5acaa74246e8.jpg","receita":{"cont":28,"corte":[0,0,1,1],"espelho":false,"expo":-26,"filtro":0,"giro":0,"nivel":0,"retoques":[],"sat":25,"temp":10,"textos":[]}}},"favoritas":[{"c":"/home/athena/Imagens/2880x1800.jpg","t":303781}],"pastas":[]}FIM_18_0_
+$ 
+>>> cat ~/.local/share/athena/fotos/dados.json
+{"albuns":[],"edicoes":{"/home/athena/Imagens/2880x1800.jpg":{"original":"/home/athena/.local/share/athena/fotos/originais/942809c8-5b7f-4c4c-ad90-5acaa74246e8.jpg","receita":{"cont":28,"corte":[0,0,1,1],"espelho":false,"expo":-26,"filtro":0,"giro":0,"nivel":0,"retoques":[],"sat":25,"temp":10,"textos":[]}}},"favoritas":[{"c":"/home/athena/Imagens/2880x1800.jpg","t":303781}],"pastas":[]}FIM_19_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-editor"
+FIM_20_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285244662.js
+FIM_21_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285244662.js F1798285244662
+i 4
+FIM_22_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_23_0_
+$ 
+>>> echo '{"arquivo":"/home/athena/x.csv","mime":"text/csv"}' > /tmp/ped.json
+FIM_24_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo abrircom < /tmp/ped.json > /tmp/resp.json"
+FIM_25_0_
+$ 
+>>> cat /tmp/resp.json; grep -h csv ~/.config/mimeapps.list
+{"app":"libreoffice-calc","ok":true}
+text/csv=libreoffice-calc.desktop;athena-editor.desktop;
+text/csv=libreoffice-calc.desktop;
+FIM_26_0_
+$ 
+>>> f=$(find ~ -name 'lembrar.txt*' -not -path '*/.*' | head -1); { ls ~/.local/share/athena/buscas; python3 -c "import os,sys;print(os.getxattr(sys.argv[1],'user.xdg.tags'),open(sys.argv[1]).read())" "$f"; grep -h 'text/csv' ~/.config/mimeapps.list; grep -h '^Name_' ~/.config/kwinrc; cat ~/.local/share/athena/buscas; } > ~/janelas.txt 2>&1; sync
+FIM_27_0_
+$ 
+>>> cat ~/janelas.txt
+/home/athena/.local/share/athena/buscas
+b'Importante' guardar isto
+text/csv=libreoffice-calc.desktop;athena-editor.desktop;
+text/csv=libreoffice-calc.desktop;
+Name_1=casa
+7*8FIM_28_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-notas --nova"
+FIM_29_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285270492.js
+FIM_30_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285270492.js F1798285270492
+i 5
+FIM_31_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_32_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-calendario --novo"
+FIM_33_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285283489.js
+FIM_34_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285283489.js F1798285283489
+i 6
+FIM_35_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_36_0_
+$ 
+>>> mkdir -p ~/Documentos; cp /usr/local/share/athena-amostras/documento.pdf ~/Documentos/papel.pdf 2>/dev/null || python3 -c "import base64;open('/home/athena/Documentos/papel.pdf','wb').write(b'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>endobj 4 0 obj<</Length 58>>stream\nBT /F 24 Tf 60 760 Td (Contrato de aluguel da casa) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj trailer<</Root 1 0 R>>')"
+FIM_37_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-leitor ~/Documentos/papel.pdf"
+FIM_38_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-leitor')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798285292582.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285292582.js t1798285292582
+i 7
+FIM_39_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_40_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285302390.js
+FIM_41_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285302390.js F1798285302390
+i 8
+FIM_42_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_43_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-terminal"
+FIM_44_0_
+$ 
+>>> mkdir -p ~/.config/autostart; sed 's/^\[Desktop Entry\]/&\nX-Athena-Adicionado=sim/' /usr/share/applications/athena-calculadora.desktop > ~/.config/autostart/athena-calculadora.desktop
+FIM_45_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-editor --nova"
+FIM_46_0_
+$ 
+>>> pkill -9 -x athena-editor
+FIM_47_0_
+$ 
+>>> { cat ~/.local/share/athena/notas/*.md; grep -h SUMMARY ~/.local/share/athena/calendario/*.ics; grep -ac Highlight ~/Documentos/papel.pdf; grep -h Tamanho ~/.config/athena-terminalrc; grep -cx 'echo fica no historico' ~/.bash_history; cat ~/.local/share/athena/editor/rascunhos/*.json; ls ~/.config/autostart; } > ~/novos.txt 2>&1; sync
+FIM_48_0_
+$ 
+>>> cat ~/novos.txt
+# Nota que fica
+SUMMARY:Evento que fica
+1
+Tamanho=17
+1
+{"caminho":"","texto":"rascunho que fica"}athena-calculadora.desktop
+FIM_49_0_
+$ 
+>>> echo | sudo -S -p '' nmcli con add type wifi ifname '*' con-name 'Casa da Luisa' ssid 'Casa da Luisa' wifi-sec.key-mgmt wpa-psk wifi-sec.psk senha-da-casa
+Connection 'Casa da Luisa' (c026df0f-d1f6-4c8f-8f22-4bb07e181cb0) successfully added.
+FIM_50_0_
+$ 
+>>> H=$(busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet open sxs kdewallet 0 teste | cut -d' ' -f2); busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet createFolder iss $H Teste teste; busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet writePassword issss $H Teste login login-que-fica teste; busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet sync is $H teste
+b true
+i 0
+FIM_51_0_
+$ 
+>>> H=$(busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet open sxs kdewallet 0 teste | cut -d' ' -f2); busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet readPassword isss $H Teste login teste
+s "login-que-fica"
+FIM_52_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798285326711|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798285326711.js
+FIM_53_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798285326711.js J1798285326711
+i 9
+FIM_54_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_55_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798285326711|' | tail -40
+FIM_56_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_57_0_
+$ 
+>>> printf %s IyEvYmluL2Jhc2gKUEFUSD0kUEFUSDovdXNyL3NiaW46L3NiaW4gICAgICAjIChvIGxwYWRtaW4gZmljYSBsw6EpCiMgU09NRU5URSBURVNURTogbyBxdWUgbyBibG9jbyA0IG11ZGEgbm8gc2lzdGVtYSB0ZW0gcXVlIGNvbnRpbnVhciBkZXBvaXMgZGUgZGVzbGlnYXIuIGJsb2NvNC5zaCBndWFyZGFyIHwgY29uZmVyaXIgICAobmEgc2Vzc8OjbyBkYSBwZXNzb2EpClM9JHtTOi19OyBvaygpeyBpZiBldmFsICIkMSI7IHRoZW4gZWNobyAiT0sgICAkMiI7IGVsc2UgZWNobyAiRkFMSEEgJDIiOyBmaTsgfSAgICAgICAgIyBTID0gY29tbyB2aXJhciBhZG1pbmlzdHJhZG9yICh2YXppbzogYSBwcsOzcHJpYSBwZXNzb2EgcG9kZSkKUFM9ImJ1c2N0bCAtLXVzZXIgY2FsbCBvcmcuZnJlZWRlc2t0b3AuaW1wbC5wb3J0YWwuUGVybWlzc2lvblN0b3JlIC9vcmcvZnJlZWRlc2t0b3AvaW1wbC9wb3J0YWwvUGVybWlzc2lvblN0b3JlIG9yZy5mcmVlZGVza3RvcC5pbXBsLnBvcnRhbC5QZXJtaXNzaW9uU3RvcmUiCktHPSJidXNjdGwgLS11c2VyIGNhbGwgb3JnLmtkZS5rZ2xvYmFsYWNjZWwgL2tnbG9iYWxhY2NlbCBvcmcua2RlLktHbG9iYWxBY2NlbCIKaWYgWyAiJDEiID0gZ3VhcmRhciBdOyB0aGVuCiAga3dyaXRlY29uZmlnNiAtLWZpbGUgYXRoZW5hcmMgLS1ncm91cCBQYXJ0aWxoYSAtLWdyb3VwIGNvbS50ZXN0ZS5BcHAgLS1rZXkgY2hhdmUgYWJjMTIzCiAgJFBTIFNldFBlcm1pc3Npb24gc2Jzc2FzIGxvY2F0aW9uIHRydWUgbG9jYXRpb24gY29tLnRlc3RlLkFwcCAyIEVYQUNUIDAgPi9kZXYvbnVsbAogICRTIGxwYWRtaW4gLXAgVGVzdGVGaWNhIC1FIC12IGlwcDovLzEwLjEuMS4xL2lwcC9wcmludCAtbSBkcnY6Ly8vc2FtcGxlLmRydi9nZW5lcmljLnBwZCAtbyBQYWdlU2l6ZT1BNDsgJFMgbHBhZG1pbiAtZCBUZXN0ZUZpY2EKICAkUyBubWNsaSBjb24gYWRkIHR5cGUgd2lyZWd1YXJkIGNvbi1uYW1lIFZwbkZpY2EgaWZuYW1lIHdnZmljYSBhdXRvY29ubmVjdCBubyB3aXJlZ3VhcmQucHJpdmF0ZS1rZXkgIiQoaGVhZCAtYyAzMiAvZGV2L3VyYW5kb20gfCBiYXNlNjQpIiBpcHY0Lm1ldGhvZCBtYW51YWwgaXB2NC5hZGRyZXNzZXMgMTAuOS45LjIvMzIgPi9kZXYvbnVsbAogICRTIG5tY2xpIGNvbiBhZGQgdHlwZSBldGhlcm5ldCBjb24tbmFtZSBDYWJvRmljYSBpZm5hbWUgbmFkYTAgYXV0b2Nvbm5lY3Qgbm8gaXB2NC5tZXRob2QgbWFudWFsIGlwdjQuYWRkcmVzc2VzIDEwLjEuMi4zLzI0IGlwdjQuZ2F0ZXdheSAxMC4xLjIuMSBpcHY0LmRucyAxLjEuMS4xIGNvbm5lY3Rpb24ubWV0ZXJlZCB5ZXMgPi9kZXYvbnVsbAogICMgYXRhbGhvIHBlbGEgbWVzbWEgcG9ydGEgZGFzIENvbmZpZ3VyYcOnw7VlcyAoTWV0YStZIGFicmUgYSBMb2phKQogICRLRyBkb1JlZ2lzdGVyIGFzIDQgYXRoZW5hLWxvamEuZGVza3RvcCBfbGF1bmNoIExvamEgTG9qYSA+L2Rldi9udWxsOyAkS0cgc2V0Rm9yZWlnblNob3J0Y3V0S2V5cyAiYXNhKGFpKSIgNCBhdGhlbmEtbG9qYS5kZXNrdG9wIF9sYXVuY2ggTG9qYSBMb2phIDEgNCAyNjg0MzU1NDUgMCAwIDAgPi9kZXYvbnVsbAogIG1rZGlyIC1wIH4vLmNvbmZpZy9lbnZpcm9ubWVudC5kOyBlY2hvICdBVEhFTkFfVEVTVEVfUFJPWFk9ZmljYScgPiB+Ly5jb25maWcvZW52aXJvbm1lbnQuZC82MC1hdGhlbmEtcHJveHkuY29uZgogIGt3cml0ZWNvbmZpZzYgLS1maWxlIHBsYXNtYS1sb2NhbGVyYyAtLWdyb3VwIEZvcm1hdHMgLS1rZXkgTENfTU9ORVRBUlkgZW5fVVMuVVRGLTgKICBlY2hvICdwYXBlbCBkbyB0ZXN0ZScgPiB+L2luZm9ybWFjb2VzLnR4dDsgY2htb2QgNjAwIH4vaW5mb3JtYWNvZXMudHh0OyBzeW5jOyBzbGVlcCAzCiAgb2sgJyRTIGxwc3RhdCAtdiBUZXN0ZUZpY2EgfCBncmVwIC1xIDEwLjEuMS4xICYmICRTIG5tY2xpIC1nIE5BTUUgY29uIHwgZ3JlcCAtYyBGaWNhIHwgZ3JlcCAtcSAyICYmIGdyZXAgLXEgIl5fbGF1bmNoPU1ldGErWSIgfi8uY29uZmlnL2tnbG9iYWxzaG9ydGN1dHNyYycgImJsb2NvIDQ6IGltcHJlc3NvcmEsIHJlZGVzIGUgYXRhbGhvIGdyYXZhZG9zIgplbHNlCiAgVj0iZGVwb2lzIGRlIHJlaW5pY2lhciIKICBvayAnZ3JlcCAtQTEgIlBhcnRpbGhhLi5jb20udGVzdGUuQXBwIiB+Ly5jb25maWcvYXRoZW5hcmMgfCBncmVwIC1xIGFiYzEyMycgIiRWOiBhIGVzY29saGEgZGUgY29tcGFydGlsaGFyIGEgdGVsYSBjb250aW51YSBsZW1icmFkYSIKICBvayAnJFBTIExvb2t1cCBzcyBs >> /tmp/x.b64
+FIM_58_0_
+$ 
+>>> printf %s b2NhdGlvbiBsb2NhdGlvbiB8IGdyZXAgLXEgImNvbS50ZXN0ZS5BcHAuKkVYQUNUIicgIiRWOiBhIHJlc3Bvc3RhIHNvYnJlIGEgbG9jYWxpemHDp8OjbyBjb250aW51YSIKICBvayAnJFMgbHBzdGF0IC12IFRlc3RlRmljYSB8IGdyZXAgLXEgMTAuMS4xLjEgJiYgJFMgbHBzdGF0IC1kIHwgZ3JlcCAtcSBUZXN0ZUZpY2EgJiYgJFMgbHBvcHRpb25zIC1wIFRlc3RlRmljYSAtbCB8IGdyZXAgUGFnZVNpemUgfCBncmVwIC1xICJbKl1BNCInICIkVjogYSBpbXByZXNzb3JhLCBvIHBhcGVsIEE0IGUgbyBwYWRyw6NvIGNvbnRpbnVhbSIKICBvayAnJFMgbm1jbGkgLXMgLWcgd2lyZWd1YXJkLnByaXZhdGUta2V5IGNvbiBzaG93IFZwbkZpY2EgfCBncmVwIC1xID0nICIkVjogYSBWUE4gZSBhIGNoYXZlIGRlbGEgY29udGludWFtIgogIG9rICdbICIkKCRTIG5tY2xpIC1nIGlwdjQuYWRkcmVzc2VzLGlwdjQuZG5zLGNvbm5lY3Rpb24ubWV0ZXJlZCBjb24gc2hvdyBDYWJvRmljYSB8IHRyICJcbiIgIiAiKSIgPSAiMTAuMS4yLjMvMjQgMS4xLjEuMSB5ZXMgIiBdJyAiJFY6IElQIGZpeG8sIEROUyBlIGludGVybmV0IGxpbWl0YWRhIGNvbnRpbnVhbTogJCgkUyBubWNsaSAtZyBpcHY0LmFkZHJlc3NlcyxpcHY0LmRucyxjb25uZWN0aW9uLm1ldGVyZWQgY29uIHNob3cgQ2Fib0ZpY2EgMj4mMSB8IHRyICdcbicgJyAnKSIKICBvayAnZ3JlcCAtcSAiXl9sYXVuY2g9TWV0YStZIiB+Ly5jb25maWcva2dsb2JhbHNob3J0Y3V0c3JjICYmICRLRyBnbG9iYWxTaG9ydGN1dHNCeUtleSAiKGFpKShpKSIgNCAyNjg0MzU1NDUgMCAwIDAgMCB8IGdyZXAgLXEgYXRoZW5hLWxvamEnICIkVjogbyBhdGFsaG8gbm92byBjb250aW51YSB2YWxlbmRvIgogIG9rICdzeXN0ZW1jdGwgLS11c2VyIHNob3ctZW52aXJvbm1lbnQgfCBncmVwIC1xIEFUSEVOQV9URVNURV9QUk9YWT1maWNhJyAiJFY6IG8gcHJveHkgbWFudWFsIHZvbHRhIGNvbSBhIHNlc3PDo28iCiAgb2sgJ3N5c3RlbWN0bCAtLXVzZXIgc2hvdy1lbnZpcm9ubWVudCB8IGdyZXAgLXEgTENfTU9ORVRBUlk9ZW5fVVMnICIkVjogYSByZWdpw6NvIGVzY29saGlkYSB2b2x0YSBjb20gYSBzZXNzw6NvIgogIG9rICdbICIkKHN0YXQgLWMgJWEgfi9pbmZvcm1hY29lcy50eHQpIiA9IDYwMCBdJyAiJFY6IHF1ZW0gcG9kZSBtZXhlciBubyBhcnF1aXZvIGNvbnRpbnVhIGlndWFsIgpmaQo= >> /tmp/x.b64
+FIM_59_0_
+$ 
+>>> base64 -d /tmp/x.b64 > /tmp/b4.sh; printf '#!/bin/sh\necho | exec sudo -S -p "" "$@"\n' > /tmp/adm; chmod +x /tmp/adm
+FIM_60_0_
+$ 
+>>> S=/tmp/adm bash /tmp/b4.sh guardar 2>&1
+lpadmin: Printer drivers are deprecated and will stop working in a future version of CUPS.
+OK   bloco 4: impressora, redes e atalho gravados
+FIM_61_0_
+$ 
+>>> grep -h '^positions=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 | cut -d= -f2-
+{"1829x1029":[],"1920x1080":["3","9","desktop:/libreoffice-impress.desktop","2","6"]}
+FIM_62_0_
+$ 
+>>> echo '{"libreoffice-impress.desktop": [1656, 708]}' > ~/posicoes.txt; sync
+FIM_63_0_
+$ 

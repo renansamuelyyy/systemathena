@@ -1,0 +1,929 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_3_0_
+$ 
+>>> printf %s IyEvYmluL2Jhc2gKIyBTT01FTlRFIFRFU1RFLCBkZW50cm8gZGEgbcOhcXVpbmEgdmlydHVhbDogdHLDqnMgcm90ZWFkb3JlcyBXaS1GaSBkZSBtZW50aXJhIChvIHLDoWRpbyDDqSBzaW11bGFkbyBwZWxvIG7DumNsZW8sIG1hYzgwMjExX2h3c2ltOwojIHByb2N1cmFyLCBzZW5oYSwgZW5kZXJlw6dvIGUgaW50ZXJuZXQgc8OjbyBkZSB2ZXJkYWRlKS4gQSBwbGFjYSBkZSByZWRlIGRvIHRlc3RlIHZhaSBwYXJhIG8gbGFkbyBkb3Mgcm90ZWFkb3JlczogbyBjb21wdXRhZG9yCiMgZmljYSBzw7MgY29tIG8gV2ktRmksIGNvbW8gdW0gbm90ZWJvb2suICAgICAgcm90ZWFkb3Jlcy1mYWxzb3Muc2ggcHJlcGFyYXIgfCBpbnRlcm5ldCB8IHNlbS1pbnRlcm5ldCB8IG1haXMtcmVkZXMgfCBkZXNsaWdhci1yb3RlYWRvciB8IHRyb2Nhci1zZW5oYSB8IGVzY29uZGlkYQpFPSJpcCBuZXRucyBleGVjIGFyIgpyb3QoKXsgIyBpbnRlcmZhY2UsIG7Dum1lcm8sIG5vbWUsIHNlbmhhCiAgeyBlY2hvICJuZXR3b3JrPXsiOyBlY2hvICIgc3NpZD1cIiQzXCIiOyBlY2hvICIgbW9kZT0yIjsgZWNobyAiIGZyZXF1ZW5jeT0yNDEyIjsgaWYgWyAtbiAiJDQiIF07IHRoZW4gcHJpbnRmICcga2V5X21nbXQ9V1BBLVBTS1xuIHByb3RvPVJTTlxuIHBhaXJ3aXNlPUNDTVBcbiBwc2s9IiVzIlxuJyAiJDQiOyBlbHNlIGVjaG8gIiBrZXlfbWdtdD1OT05FIjsgZmk7IGVjaG8gIn0iOyB9ID4gL3RtcC9hciQyLmNvbmYKICAkRSBpcCBhZGRyIGFkZCAxMC45OS4kMi4xLzI0IGRldiAkMTsgJEUgaXAgbGluayBzZXQgJDEgdXA7ICRFIHdwYV9zdXBwbGljYW50IC1CIC1pICQxIC1jIC90bXAvYXIkMi5jb25mIC1QIC9ydW4vYXIkMi5waWQgLWYgL3RtcC9hciQyLmxvZyAmJiBlY2hvICJyb3RlYWRvciAkMyBlbSAkMSIgfHwgdGFpbCAtNSAvdG1wL2FyJDIubG9nCn0KY2FzZSAkMSBpbgpwcmVwYXJhcikKICBjb21tYW5kIC12IG5mdCA+L2Rldi9udWxsICYmIGNvbW1hbmQgLXYgZG5zbWFzcSA+L2Rldi9udWxsIHx8IHsgYXB0LWdldCB1cGRhdGUgLXEgPi9kZXYvbnVsbCAyPiYxOyBERUJJQU5fRlJPTlRFTkQ9bm9uaW50ZXJhY3RpdmUgYXB0LWdldCBpbnN0YWxsIC15IC1xIC0tbm8taW5zdGFsbC1yZWNvbW1lbmRzIG5mdGFibGVzIGRuc21hc3EtYmFzZSAyPiYxIHwgdGFpbCAtMTsgfQogIG1vZHByb2JlIG1hYzgwMjExX2h3c2ltIHJhZGlvcz00IHx8IHsgZWNobyAiU0VNIGh3c2ltIjsgZXhpdCAxOyB9CiAgc2xlZXAgMzsgaXAgbmV0bnMgYWRkIGFyOyAkRSBpcCBsaW5rIHNldCBsbyB1cAogIHNldCAtLSAkKGZvciB3IGluIC9zeXMvY2xhc3MvbmV0LyovcGh5ODAyMTE7IGRvIGJhc2VuYW1lICQoZGlybmFtZSAkdyk7IGRvbmUgfCBzb3J0KTsgZWNobyAicGxhY2FzOiAkKiI7IHNoaWZ0OyBlY2hvICIkKiIgPiAvdG1wL2FyLnBsYWNhcwogIGZvciB3IGluICQqOyBkbyBwPSQoY2F0IC9zeXMvY2xhc3MvbmV0LyR3L3BoeTgwMjExL25hbWUpOyBubWNsaSBkZXYgc2V0ICR3IG1hbmFnZWQgbm87IGlwIGxpbmsgc2V0ICR3IGRvd247IGl3IHBoeSAkcCBzZXQgbmV0bnMgbmFtZSBhcjsgZG9uZQogIEM9JChmb3IgZCBpbiAvc3lzL2NsYXNzL25ldC8qL2RldmljZTsgZG8gbj0kKGJhc2VuYW1lICQoZGlybmFtZSAkZCkpOyBbIC1lIC9zeXMvY2xhc3MvbmV0LyRuL3BoeTgwMjExIF0gfHwgZWNobyAkbjsgZG9uZSB8IGhlYWQgLTEpOyBlY2hvICJjYWJvOiAkQyI7IGVjaG8gJEMgPiAvdG1wL2FyLmNhYm8KICByb3QgJDEgMSAiQ2FzYSBkYSBMdWlzYSIgc2VuaGEtZGEtY2FzYQogIChjZCAvOyAkRSBkbnNtYXNxIC0tY29uZi1maWxlPS9kZXYvbnVsbCAtLXBvcnQ9MCAtLXVzZXI9cm9vdCAtLWRoY3AtYXV0aG9yaXRhdGl2ZSAtLWRoY3AtbGVhc2VmaWxlPS90bXAvYXIubGVhc2VzIC0tcGlkLWZpbGU9L3J1bi9hci1kaGNwLnBpZCAtLWRoY3AtcmFuZ2U9MTAuOTkuMS41MCwxMC45OS4xLjkwLDFoIC0tZGhjcC1yYW5nZT0xMC45OS4yLjUwLDEwLjk5LjIuOTAsMWggLS1kaGNwLXJhbmdlPTEwLjk5LjMuNTAsMTAuOTkuMy45MCwxaCAtLWRoY3Atb3B0aW9uPTYsMTAuMC4yLjMpICYmIGVjaG8gImVuZGVyZcOnb3MgcHJvbnRvcyI7Owp0aXJhci1jYWJvKSBDPSQoY2F0IC90bXAvYXIuY2Fibyk7IG5tY2xpIGRldiBkaXNjb25uZWN0ICRDID4vZGV2L251bGw7IGlwIGxpbmsgc2V0ICRDIG5ldG5zIGFyOyAkRSBpcCBhZGRyIGFkZCAxMC4wLjIuMTUvMjQgZGV2ICRDOyAkRSBpcCBsaW5rIHNldCAk >> /tmp/x.b64
+FIM_4_0_
+$ 
+>>> printf %s QyB1cDsgJEUgaXAgcm91dGUgYWRkIGRlZmF1bHQgdmlhIDEwLjAuMi4yOyBlY2hvICJjYWJvIGZvcmEiOzsKaW50ZXJuZXQpIEM9JChjYXQgL3RtcC9hci5jYWJvKTsgJEUgc3lzY3RsIC1xdyBuZXQuaXB2NC5pcF9mb3J3YXJkPTE7ICRFIG5mdCBhZGQgdGFibGUgaXAgbjsgJEUgbmZ0IGFkZCBjaGFpbiBpcCBuIHAgJ3sgdHlwZSBuYXQgaG9vayBwb3N0cm91dGluZyBwcmlvcml0eSAxMDA7IH0nOyAkRSBuZnQgYWRkIHJ1bGUgaXAgbiBwIG9pZm5hbWUgIiRDIiBtYXNxdWVyYWRlOyBlY2hvICJpbnRlcm5ldCBubyByb3RlYWRvciI7OwpzZW0taW50ZXJuZXQpICRFIHN5c2N0bCAtcXcgbmV0LmlwdjQuaXBfZm9yd2FyZD0wOyAkRSBuZnQgZGVsZXRlIHRhYmxlIGlwIG47IGVjaG8gInJvdGVhZG9yIHNlbSBpbnRlcm5ldCI7OwptYWlzLXJlZGVzKSBzZXQgLS0gJChjYXQgL3RtcC9hci5wbGFjYXMpOyByb3QgJDIgMiAiUGFkYXJpYSBkbyBaZSIgIiI7IHJvdCAkMyAzICJWaXppbmhvIGRvIDMwMiIgc2VuaGEtZG8tdml6aW5obzs7CmRlc3Ryb2Nhci1zZW5oYSkgc2V0IC0tICQoY2F0IC90bXAvYXIucGxhY2FzKTsga2lsbCAkKGNhdCAvcnVuL2FyMS5waWQpOyBzbGVlcCAxOyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkMTsgcm90ICQxIDEgIkNhc2EgZGEgTHVpc2EiICIke1NFTkhBX05PVkE6LXNlbmhhLXRyb2NhZGF9Ijs7CmVzY29uZGlkYSkgc2V0IC0tICQoY2F0IC90bXAvYXIucGxhY2FzKTsga2lsbCAkKGNhdCAvcnVuL2FyMy5waWQpOyBzbGVlcCAxOyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkMzsgcm90ICQzIDMgIlJlZGUgRXNjb25kaWRhIiBzZW5oYS1kby12aXppbmhvOyBraWxsICQoY2F0IC9ydW4vYXIzLnBpZCk7IHNsZWVwIDE7IHNlZCAtaSAncy8gbW9kZT0yLyBtb2RlPTJcbiBpZ25vcmVfYnJvYWRjYXN0X3NzaWQ9MS8nIC90bXAvYXIzLmNvbmY7ICRFIGlwIGFkZHIgZmx1c2ggZGV2ICQzOyAkRSBpcCBhZGRyIGFkZCAxMC45OS4zLjEvMjQgZGV2ICQzOyAkRSBpcCBsaW5rIHNldCAkMyB1cDsgJEUgd3BhX3N1cHBsaWNhbnQgLUIgLWkgJDMgLWMgL3RtcC9hcjMuY29uZiAtUCAvcnVuL2FyMy5waWQgLWYgL3RtcC9hcjMubG9nICYmIGVjaG8gInJlZGUgZXNjb25kaWRhIG5vIGFyIjs7CmxpZ2FyLXJvdGVhZG9yKSBraWxsICQoY2F0IC9ydW4vYXIxLnBpZCk7IGVjaG8gInJvdGVhZG9yIGRlc2xpZ2FkbyI7OwpyZWxpZ2FyKSAjIGRlc2xpZ2FyIG8gV2ktRmkgZG8gY29tcHV0YWRvciAocmZraWxsKSBjYWxhIHRvZG9zIG9zIHLDoWRpb3MgZG8gbsO6Y2xlbywgaW5jbHVzaXZlIG9zIGRvcyByb3RlYWRvcmVzOiBhcXVpIGVsZXMgdm9sdGFtCiAgc2V0IC0tICQoY2F0IC90bXAvYXIucGxhY2FzKTsgZm9yIG4gaW4gMSAyIDM7IGRvIFsgLWYgL3J1bi9hciRuLnBpZCBdICYmIGtpbGwgJChjYXQgL3J1bi9hciRuLnBpZCk7IGRvbmU7IHNsZWVwIDE7IGZvciBpIGluICQxICQyICQzOyBkbyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkaTsgZG9uZQogIHJvdCAkMSAxICJDYXNhIGRhIEx1aXNhIiBzZW5oYS1kYS1jYXNhOyByb3QgJDIgMiAiUGFkYXJpYSBkbyBaZSIgIiI7IHJvdCAkMyAzICJWaXppbmhvIGRvIDMwMiIgc2VuaGEtZG8tdml6aW5obzs7CnRyb2Nhci1zZW5oYSkgc2V0IC0tICQoY2F0IC90bXAvYXIucGxhY2FzKTsga2lsbCAkKGNhdCAvcnVuL2FyMS5waWQpOyBzbGVlcCAxOyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkMTsgcm90ICQxIDEgIkNhc2EgZGEgTHVpc2EiICIke1NFTkhBX05PVkE6LXNlbmhhLXRyb2NhZGF9Ijs7CmVzY29uZGlkYSkgc2V0IC0tICQoY2F0IC90bXAvYXIucGxhY2FzKTsga2lsbCAkKGNhdCAvcnVuL2FyMy5waWQpOyBzbGVlcCAxOyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkMzsgcm90ICQzIDMgIlJlZGUgRXNjb25kaWRhIiBzZW5oYS1kby12aXppbmhvOyBraWxsICQoY2F0IC9ydW4vYXIzLnBpZCk7IHNsZWVwIDE7IHNlZCAtaSAncy8gbW9kZT0yLyBtb2RlPTJcbiBpZ25vcmVfYnJvYWRjYXN0X3NzaWQ9MS8nIC90bXAvYXIzLmNvbmY7ICRFIGlwIGFkZHIgZmx1c2ggZGV2ICQzOyAkRSBpcCBhZGRyIGFkZCAxMC45OS4zLjEvMjQgZGV2ICQzOyAkRSBpcCBsaW5rIHNldCAkMyB1cDsgJEUgd3BhX3N1cHBsaWNhbnQgLUIgLWkgJDMgLWMgL3RtcC9hcjMuY29uZiAtUCAvcnVuL2FyMy5waWQgLWYgL3RtcC9hcjMubG9nICYmIGVjaG8gInJlZGUgZXNjb25kaWRhIG5vIGFyIjs7CmxpZ2FyLXJvdGVhZG9yKSBzZXQgLS0gJChj >> /tmp/x.b64
+FIM_5_0_
+$ 
+>>> printf %s YXQgL3RtcC9hci5wbGFjYXMpOyAkRSBpcCBhZGRyIGZsdXNoIGRldiAkMTsgcm90ICQxIDEgIkNhc2EgZGEgTHVpc2EiIHNlbmhhLWRhLWNhc2E7Owplc2FjCg== >> /tmp/x.b64
+FIM_6_0_
+$ 
+>>> base64 -d /tmp/x.b64 > /tmp/rf.sh; chmod +x /tmp/rf.sh
+FIM_7_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'busctl list | grep -c kded; ls /usr/lib/x86_64-linux-gnu/qt6/plugins/kf6/kded/ | grep -c networkmanagement'
+1
+0
+FIM_8_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b -o cat -u NetworkManager | grep -a agent | tail -4'
+<info>  [1798285024.2597] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent registered
+FIM_9_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b -o cat -u NetworkManager | grep -a agent'
+<info>  [1798285024.2597] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent registered
+FIM_10_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh preparar'
+placas: wlan0 wlan1 wlan2 wlan3
+cabo: enp0s1
+roteador Casa da Luisa em wlan1
+endereços prontos
+FIM_11_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh internet'
+internet no roteador
+FIM_12_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh tirar-cabo'
+cabo fora
+FIM_13_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede procurando forca 0 barras 1 internet true temWifi true
+FIM_14_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+FIM_15_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1673 busca=1706 central=1738 bateria=-1 topoEscuro=true
+FIM_16_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_17_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_18_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_19_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_20_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_21_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+FIM_22_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+Casa da Luisa
+FIM_23_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+0
+FIM_24_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli general logging level DEBUG domains AGENTS,SETTINGS'
+FIM_25_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+0
+FIM_26_1_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_27_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1
+athena-barra: senha de rede: não aceita na lista
+FIM_28_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_29_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant | grep -v '"'"'p2p-dev'"'"' | tail -40 | cut -c8-210'
+08:38:02.857005 athena NetworkManager[772]: <info>  [1798285082.8569] dhcp4 (enp0s1): activation: beginning transaction (timeout in 45 seconds)
+08:38:02.857016 athena NetworkManager[772]: <info>  [1798285082.8570] dhcp4 (enp0s1): state changed no lease
+08:38:02.920538 athena NetworkManager[772]: <info>  [1798285082.9205] manager: NetworkManager state is now DISCONNECTED
+08:38:02.950535 athena NetworkManager[772]: <info>  [1798285082.9505] device (enp0s1): state change: disconnected -> unmanaged (reason 'unmanaged-link-not-init', managed-type: 'removed')
+08:38:25.597113 athena NetworkManager[772]: <info>  [1798285105.5970] device (wlan0): Activation: starting connection 'Casa da Luisa' (ac4f0481-13bb-4629-b547-9ad73ececd55)
+08:38:25.597174 athena NetworkManager[772]: <info>  [1798285105.5971] audit: op="connection-add-activate" uuid="ac4f0481-13bb-4629-b547-9ad73ececd55" name="Casa da Luisa" pid=1000 uid=1000 result="succes
+08:38:25.597371 athena NetworkManager[772]: <info>  [1798285105.5973] device (wlan0): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+08:38:25.597474 athena NetworkManager[772]: <info>  [1798285105.5974] manager: NetworkManager state is now CONNECTING
+08:38:25.644457 athena NetworkManager[772]: <info>  [1798285105.6444] device (wlan0): set-hw-addr: set-cloned MAC address to 5E:C6:80:7A:16:76 (stable)
+08:38:25.644651 athena NetworkManager[772]: <info>  [1798285105.6446] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:38:25.644870 athena NetworkManager[772]: <info>  [1798285105.6448] device (wlan0): Activation: (wifi) access point 'Casa da Luisa' has security, but secrets are required.
+08:38:25.644887 athena NetworkManager[772]: <info>  [1798285105.6448] device (wlan0): state change: config -> need-auth (reason 'none', managed-type: 'full')
+08:38:25.644985 athena NetworkManager[772]: <info>  [1798285105.6449] sup-iface[ddf9803b9869d686,1,wlan0]: wps: type pbc start...
+08:38:25.645836 athena NetworkManager[772]: <info>  [1798285105.6458] device (wlan0): state change: need-auth -> prepare (reason 'none', managed-type: 'full')
+08:38:25.645985 athena NetworkManager[772]: <info>  [1798285105.6459] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:38:25.646186 athena NetworkManager[772]: <info>  [1798285105.6461] device (wlan0): Activation: (wifi) connection 'Casa da Luisa' has security, and secrets exist.  No new secrets needed.
+08:38:25.646216 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'ssid' value 'Casa da Luisa'
+08:38:25.646227 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'scan_ssid' value '1'
+08:38:25.646236 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'bgscan' value 'simple:30:-70:86400'
+08:38:25.646249 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'key_mgmt' value 'WPA-PSK WPA-PSK-SHA256 FT-PSK SAE FT-SAE'
+08:38:25.646256 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'auth_alg' value 'OPEN'
+08:38:25.646263 athena NetworkManager[772]: <info>  [1798285105.6462] Config: added 'psk' value '<hidden>'
+08:38:25.659988 athena wpa_supplicant[774]: wlan0: WPS-CANCEL
+08:38:25.666540 athena wpa_supplicant[774]: wlan0: SME: Trying to authenticate with 02:00:00:00:01:00 (SSID='Casa da Luisa' freq=2412 MHz)
+08:38:25.667568 athena wpa_supplicant[774]: wlan0: Trying to associate with 02:00:00:00:01:00 (SSID='Casa da Luisa' freq=2412 MHz)
+08:38:25.667932 athena NetworkManager[772]: <info>  [1798285105.6679] device (wlan0): supplicant interface state: disconnected -> associating
+08:38:25.673233 athena wpa_supplicant[774]: wlan0: Associated with 02:00:00:00:01:00
+08:38:25.673271 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+08:38:25.678699 athena NetworkManager[772]: <info>  [1798285105.6786] device (wlan0): supplicant interface state: associating -> associated
+08:38:25.701486 athena NetworkManager[772]: <info>  [1798285105.7014] device (wlan0): supplicant interface state: associated -> 4way_handshake
+08:38:28.831758 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-DISCONNECTED bssid=02:00:00:00:01:00 reason=15
+08:38:28.831779 athena wpa_supplicant[774]: wlan0: WPA: 4-Way Handshake failed - pre-shared key may be incorrect
+08:38:28.831788 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid="Casa da Luisa" auth_failures=1 duration=10 reason=WRONG_KEY
+08:38:28.837659 athena NetworkManager[772]: <debug> [1798285108.8376] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:38:28.837675 athena NetworkManager[772]: <debug> [1798285108.8376] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent allowed for secrets request [0a21281598206c16/"Casa da Luis
+08:38:28.837686 athena NetworkManager[772]: <debug> [1798285108.8376] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dda99a0) secrets request
+08:38:28.837977 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: ([0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets insufficient, asking agents
+08:38:28.837994 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent getting secrets for request [0a21281598206c16/"Casa da Luis
+08:38:28.838001 athena NetworkManager[772]: <debug> [1798285108.8379] agent-manager: ([0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security"]) request has system secrets; checking agent :1.36 for M
+08:38:28.840046 athena NetworkManager[772]: <debug> [1798285108.8400] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent [0a21281598206c16/"Casa da Luisa"/"802-11-wireless-security
+FIM_30_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_31_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_32_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_33_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_34_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_35_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_36_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_37_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_38_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_39_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_40_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_41_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+1
+FIM_42_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_43_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1
+athena-barra: senha de rede: não aceita na lista
+FIM_44_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_45_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_46_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_47_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_48_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_49_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_50_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_51_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_52_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_53_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_54_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_55_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_56_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede wifi forca 90 barras 3 internet false temWifi true
+FIM_57_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central aberta
+FIM_58_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_59_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep 'faltava guardar'
+FIM_60_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -s -g 802-11-wireless-security.psk con show '"'"'Casa da Luisa'"'"' | wc -c'
+14
+FIM_61_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -s -f 802-11-wireless-security.psk-flags,802-11-wireless-security.psk con show '"'"'Casa da Luisa'"'"' | sed '"'"'s/senha-da-casa/(certa)/'"'"''
+802-11-wireless-security.psk-flags:     0 (none)
+802-11-wireless-security.psk:           (certa)
+FIM_62_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b --no-pager -o short-precise -u NetworkManager | grep -iE '"'"'secret|agent|new-'"'"' | tail -30 | cut -c8-230'
+08:38:43.297846 athena NetworkManager[772]: <debug> [1798285123.2978] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x7 hints '
+08:38:43.298063 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets insufficient, asking agents
+08:38:43.298082 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent getting secrets for request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:38:43.298091 athena NetworkManager[772]: <debug> [1798285123.2980] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) request has system secrets; checking agent :1.36 for MODIFY
+08:38:43.300361 athena NetworkManager[772]: <debug> [1798285123.3003] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"] MODIFY check resu
+08:38:47.581748 athena NetworkManager[772]: <debug> [1798285127.5817] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent returned secrets for request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless
+08:38:47.582004 athena NetworkManager[772]: <debug> [1798285127.5819] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) secrets returned from agent :1.36
+08:38:47.582027 athena NetworkManager[772]: <debug> [1798285127.5820] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) secrets request completed
+08:38:47.582165 athena NetworkManager[772]: <debug> [1798285127.5821] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd83500) saving new secrets to backing stora
+08:38:54.234237 athena NetworkManager[772]: <debug> [1798285134.2342] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:38:54.234260 athena NetworkManager[772]: <debug> [1798285134.2342] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent allowed for secrets request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:38:54.234271 athena NetworkManager[772]: <debug> [1798285134.2342] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x40000004 
+08:38:54.234420 athena NetworkManager[772]: <debug> [1798285134.2344] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:38:54.234427 athena NetworkManager[772]: <debug> [1798285134.2344] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) existing secrets returned
+08:38:54.234433 athena NetworkManager[772]: <debug> [1798285134.2344] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) secrets request completed
+08:38:54.234508 athena NetworkManager[772]: <debug> [1798285134.2345] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x7f7f5001f0a0) new agent secrets processed
+08:39:01.760724 athena NetworkManager[772]: <debug> [1798285141.7607] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:39:01.760747 athena NetworkManager[772]: <debug> [1798285141.7607] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent ignored for secrets request [8250ffcd0152de79/"Casa da Luisa"/"802-11-wireless-
+08:39:01.760757 athena NetworkManager[772]: <debug> [1798285141.7607] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddddf60) secrets requested flags 0x40000004 
+08:39:01.760886 athena NetworkManager[772]: <debug> [1798285141.7608] agent-manager: ([8250ffcd0152de79/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:39:01.760896 athena NetworkManager[772]: <debug> [1798285141.7608] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) existing secrets returned
+08:39:01.760903 athena NetworkManager[772]: <debug> [1798285141.7608] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) secrets request completed
+08:39:01.761026 athena NetworkManager[772]: <debug> [1798285141.7610] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddd3070) new agent secrets processed
+08:39:13.799066 athena NetworkManager[772]: <debug> [1798285153.7990] Secrets requested for connection /org/freedesktop/NetworkManager/Settings/3 (Casa da Luisa/802-11-wireless-security)
+08:39:13.799090 athena NetworkManager[772]: <debug> [1798285153.7990] agent-manager: agent[95188a99744f75e7,:1.36/org.athena.redes/1000]: agent ignored for secrets request [b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-
+08:39:13.799099 athena NetworkManager[772]: <debug> [1798285153.7990] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75dd4be70) secrets requested flags 0x40000004 
+08:39:13.799199 athena NetworkManager[772]: <debug> [1798285153.7991] agent-manager: ([b4b6cf8a48bb7215/"Casa da Luisa"/"802-11-wireless-security"]) system settings secrets sufficient
+08:39:13.799206 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) existing secrets returned
+08:39:13.799212 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) secrets request completed
+08:39:13.799281 athena NetworkManager[772]: <debug> [1798285153.7992] settings-connection[1ca7580f9cb84397,ac4f0481-13bb-4629-b547-9ad73ececd55]: (802-11-wireless-security:0x55e75ddc8340) new agent secrets processed
+FIM_63_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_64_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh trocar-senha'
+roteador Casa da Luisa em wlan1
+FIM_65_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_66_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_67_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_68_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_69_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_70_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_71_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_72_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_73_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_74_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+2
+FIM_75_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+3
+FIM_76_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1
+athena-barra: senha de rede: não aceita em janela
+FIM_77_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+3
+FIM_78_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+8231 /usr/libexec/athena/athena-dialogo wifi
+FIM_79_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+8231 /usr/libexec/athena/athena-dialogo wifi
+FIM_80_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_81_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_82_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_83_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_84_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede wifi forca 90 barras 3 internet true temWifi true
+FIM_85_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli con delete '"'"'Casa da Luisa'"'"''
+Connection 'Casa da Luisa' (ac4f0481-13bb-4629-b547-9ad73ececd55) successfully deleted.
+FIM_86_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_87_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1677 busca=1710 central=1742 bateria=-1 topoEscuro=true
+FIM_88_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+Casa da Luisa
+FIM_89_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+3
+FIM_90_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central aberta
+FIM_91_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_92_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+3
+FIM_93_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_94_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1
+athena-barra: senha de rede: não aceita em janela
+FIM_95_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_96_0_
+$ 
+>>> nmcli -t -f NAME con
+lo
+FIM_97_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_98_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1677 busca=1710 central=1742 bateria=-1 topoEscuro=true
+FIM_99_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+Casa da Luisa
+FIM_100_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_101_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_102_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_103_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+4
+FIM_104_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_105_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: senha de rede' | tail -1
+athena-barra: senha de rede: não aceita na lista
+FIM_106_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_107_0_
+$ 
+>>> nmcli -t -f NAME con
+Casa da Luisa
+lo
+FIM_108_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central aberta
+FIM_109_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central aberta
+FIM_110_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_111_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1677 busca=1710 central=1742 bateria=-1 topoEscuro=true
+FIM_112_0_
+$ 
+>>> nmcli -t -f SSID dev wifi list --rescan no
+Casa da Luisa
+FIM_113_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_114_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_115_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_116_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede conectando forca 0 barras 1 internet true temWifi true
+FIM_117_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: rede ' | tail -1
+athena-barra: rede wifi forca 90 barras 3 internet true temWifi true
+FIM_118_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central aberta
+FIM_119_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aoE 'athena-barra: Central (aberta|fechada)' | tail -1
+athena-barra: Central fechada
+FIM_120_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina wifi"
+FIM_121_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:760};workspace.activeWindow=j;}})" > /tmp/t1798285236993.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285236993.js t1798285236993
+i 3
+FIM_122_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_123_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285243321.js
+FIM_124_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285243321.js F1798285243321
+i 4
+FIM_125_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_126_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli con mod '"'"'Casa da Luisa'"'"' connection.metered yes; nmcli --wait 20 con up '"'"'Casa da Luisa'"'"''
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/7)
+FIM_127_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '/usr/libexec/athena/athena-rede-livre; echo saiu $?; systemctl start apt-daily.service; systemctl show apt-daily.service -p Result -p ConditionResult -p ExecCondition | cut -c1-200; journalctl -b -o cat -u apt-daily.service | tail -4'
+internet limitada: fica para depois
+saiu 1
+Result=exec-condition
+ExecCondition={ path=/usr/libexec/athena/athena-rede-livre ; argv[]=/usr/libexec/athena/athena-rede-livre ; ignore_errors=no ; start_time=[Sat 2026-12-26 08:40:51 -03] ; stop_time=[Sat 2026-12-26 08:4
+ConditionResult=no
+Starting apt-daily.service - Daily apt download activities...
+internet limitada: fica para depois
+apt-daily.service: Skipped due to 'exec-condition'.
+Condition check resulted in apt-daily.service - Daily apt download activities being skipped.
+FIM_128_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja --atualizacoes"
+FIM_129_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:300,y:120,width:1320,height:820};workspace.activeWindow=j;}})" > /tmp/t1798285266022.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285266022.js t1798285266022
+i 5
+FIM_130_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_131_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli con mod '"'"'Casa da Luisa'"'"' connection.metered no; nmcli --wait 20 con up '"'"'Casa da Luisa'"'"''
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/8)
+FIM_132_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '/usr/libexec/athena/athena-rede-livre; echo saiu $?'
+saiu 0
+FIM_133_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285282704.js
+FIM_134_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285282704.js F1798285282704
+i 6
+FIM_135_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_136_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh mais-redes'
+roteador Padaria do Ze em wlan2
+roteador Vizinho do 302 em wlan3
+FIM_137_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bash /tmp/rf.sh escondida'
+roteador Rede Escondida em wlan3
+rede escondida no ar
+FIM_138_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina wifi"
+FIM_139_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:760};workspace.activeWindow=j;}})" > /tmp/t1798285293043.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285293043.js t1798285293043
+i 7
+FIM_140_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_141_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f SSID dev wifi list'
+
+Padaria do Ze
+Casa da Luisa
+FIM_142_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_143_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_144_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_145_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_146_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_147_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_148_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_149_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Rede Escondida:802-11-wireless:activating
+lo:loopback:activated
+FIM_150_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+lo:loopback:activated
+FIM_151_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_152_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_153_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_154_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_155_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_156_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_157_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_158_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_159_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_160_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_161_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+FIM_162_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cd /; nmcli general logging level INFO domains ALL; iw dev wlan0 scan ssid '"'"'Rede Escondida'"'"' | grep -E '"'"'BSS|SSID|freq'"'"' | head -12; nmcli --wait 25 dev wifi connect '"'"'Rede Escondida'"'"' password senha-do-vizinho hidden yes 2>&1 | tail -2; journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant --since=-30s | grep -v p2p-dev | tail -30 | cut -c8-200; nmcli con delete '"'"'Rede Escondida'"'"''
+command failed: Device or resource busy (-16)
+[2KDevice 'wlan0' successfully activated with '29d014d6-f5f0-469a-bb22-fd3a1aba3b52'.
+08:43:01.072203 athena NetworkManager[772]: <info>  [1798285381.0721] device (wlan0): state change: prepare -> config (reason 'none', managed-type: 'full')
+08:43:01.072299 athena NetworkManager[772]: <info>  [1798285381.0722] device (wlan0): Activation: (wifi) connection 'Rede Escondida' has security, and secrets exist.  No new secrets needed.
+08:43:01.072308 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'ssid' value 'Rede Escondida'
+08:43:01.072316 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'scan_ssid' value '1'
+08:43:01.072323 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'bgscan' value 'simple:30:-70:86400'
+08:43:01.072334 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'key_mgmt' value 'WPA-PSK WPA-PSK-SHA256 FT-PSK SAE FT-SAE'
+08:43:01.072340 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'auth_alg' value 'OPEN'
+08:43:01.072345 athena NetworkManager[772]: <info>  [1798285381.0723] Config: added 'psk' value '<hidden>'
+08:43:01.092274 athena NetworkManager[772]: <info>  [1798285381.0922] device (wlan0): supplicant interface state: interface_disabled -> disconnected
+08:43:01.101451 athena NetworkManager[772]: <info>  [1798285381.1014] device (wlan0): supplicant interface state: disconnected -> scanning
+08:43:04.856026 athena wpa_supplicant[774]: wlan0: SME: Trying to authenticate with 02:00:00:00:03:00 (SSID='Rede Escondida' freq=2412 MHz)
+08:43:04.856438 athena wpa_supplicant[774]: wlan0: Trying to associate with 02:00:00:00:03:00 (SSID='Rede Escondida' freq=2412 MHz)
+08:43:04.856921 athena NetworkManager[772]: <info>  [1798285384.8569] device (wlan0): supplicant interface state: scanning -> associating
+08:43:04.859970 athena wpa_supplicant[774]: wlan0: Associated with 02:00:00:00:03:00
+08:43:04.859998 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-SUBNET-STATUS-UPDATE status=0
+08:43:04.865383 athena NetworkManager[772]: <info>  [1798285384.8653] device (wlan0): supplicant interface state: associating -> associated
+08:43:04.903695 athena wpa_supplicant[774]: wlan0: WPA: Key negotiation completed with 02:00:00:00:03:00 [PTK=CCMP GTK=CCMP]
+08:43:04.903731 athena wpa_supplicant[774]: wlan0: CTRL-EVENT-CONNECTED - Connection to 02:00:00:00:03:00 completed [id=0 id_str=]
+08:43:04.905004 athena NetworkManager[772]: <info>  [1798285384.9049] device (wlan0): supplicant interface state: associated -> completed
+08:43:04.905045 athena NetworkManager[772]: <info>  [1798285384.9050] device (wlan0): Activation: (wifi) Stage 2 of 5 (Device Configure) successful. Connected to wireless network "Rede Escondid
+08:43:04.905191 athena NetworkManager[772]: <info>  [1798285384.9051] device (wlan0): state change: config -> ip-config (reason 'none', managed-type: 'full')
+08:43:04.906027 athena NetworkManager[772]: <info>  [1798285384.9060] dhcp4 (wlan0): activation: beginning transaction (timeout in 45 seconds)
+08:43:07.913300 athena NetworkManager[772]: <info>  [1798285387.9132] dhcp4 (wlan0): state changed new lease, address=10.99.3.63, acd pending
+08:43:08.103626 athena NetworkManager[772]: <info>  [1798285388.1035] dhcp4 (wlan0): state changed new lease, address=10.99.3.63
+08:43:08.104439 athena NetworkManager[772]: <info>  [1798285388.1044] policy: set 'Rede Escondida' (wlan0) as default for IPv4 routing and DNS
+08:43:08.109323 athena NetworkManager[772]: <info>  [1798285388.1093] device (wlan0): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+08:43:08.110849 athena NetworkManager[772]: <info>  [1798285388.1108] device (wlan0): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+08:43:08.110950 athena NetworkManager[772]: <info>  [1798285388.1109] device (wlan0): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+08:43:08.111216 athena NetworkManager[772]: <info>  [1798285388.1112] manager: NetworkManager state is now CONNECTED_SITE
+08:43:08.111618 athena NetworkManager[772]: <info>  [1798285388.1115] device (wlan0): Activation: successful, device activated.
+Connection 'Rede Escondida' (29d014d6-f5f0-469a-bb22-fd3a1aba3b52) successfully deleted.
+FIM_163_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli --wait 20 con up '"'"'Casa da Luisa'"'"''
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/13)
+FIM_164_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends openvpn openssl wireguard-tools 2>&1 | tail -1'
+0 pacotes atualizados, 0 pacotes novos instalados, 0 a serem removidos e 0 não atualizados.
+FIM_165_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'mkdir -p /tmp/ov && cd /tmp/ov && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ca.key -out ca.crt -days 30 -subj /CN=ca 2>/dev/null; openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout s.key -out s.csr -subj /CN=servidor 2>/dev/null; printf '"'"'extendedKeyUsage=serverAuth\nkeyUsage=digitalSignature'"'"' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null; printf '"'"'#!/bin/sh\n[ "$(sed -n 1p $1)" = ana ] && [ "$(sed -n 2p $1)" = segredo99 ]\n'"'"' > v.sh; chmod +x v.sh; ls'
+ca.crt	ca.key	ca.srl	e  s.crt  s.csr  s.key	v.sh
+FIM_166_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cd /tmp/ov; (ip netns exec ar setsid openvpn --port 1194 --proto udp --dev tun9 --dev-type tun --ca ca.crt --cert s.crt --key s.key --dh none --topology subnet --server 10.8.0.0 255.255.255.0 --verify-client-cert none --username-as-common-name --script-security 2 --auth-user-pass-verify /tmp/ov/v.sh via-file --keepalive 10 60 --log /tmp/ov/log >/dev/null 2>&1 &); sleep 2; tail -3 log'
+2026-12-26 08:43:20 UDPv4 link local (bound): [AF_INET][undef]:1194
+2026-12-26 08:43:20 UDPv4 link remote: [AF_UNSPEC]
+2026-12-26 08:43:20 Initialization Sequence Completed
+FIM_167_0_
+$ 
+>>> (echo client; echo dev tun; echo proto udp; echo remote 10.99.1.1 1194; echo nobind; echo auth-user-pass; echo remote-cert-tls server; echo '<ca>'; cat /tmp/ov/ca.crt; echo '</ca>') > ~/Downloads/Escritorio.ovpn; ls -la ~/Downloads
+total 4
+drwxr-xr-x 2 athena athena  60 dez 26 08:43 [0m[34m.[0m
+drwx------ 1 athena athena 260 dez 26 08:37 [34m..[0m
+-rw-rw-r-- 1 athena athena 661 dez 26 08:43 Escritorio.ovpn
+FIM_168_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cd /tmp/ov; wg genkey > a.k; wg genkey > b.k; ip netns exec ar ip link add wg9 type wireguard; ip netns exec ar wg set wg9 listen-port 51820 private-key a.k peer $(wg pubkey < b.k) allowed-ips 10.9.0.2/32; ip netns exec ar ip addr add 10.9.0.1/24 dev wg9; ip netns exec ar ip link set wg9 up; echo "[Interface]
+PrivateKey = $(cat b.k)
+Address = 10.9.0.2/32
+[Peer]
+PublicKey = $(wg pubkey < a.k)
+Endpoint = 10.99.1.1:51820
+AllowedIPs = 10.9.0.0/24" > /home/athena/Downloads/Casa.conf; chown 1000 /home/athena/Downloads/Casa.conf'
+> > > > > > Warning: writing to world accessible file.
+Consider setting the umask to 077 and trying again.
+Warning: writing to world accessible file.
+Consider setting the umask to 077 and trying again.
+FIM_169_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina rede"
+FIM_170_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798285408289.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285408289.js t1798285408289
+i 8
+FIM_171_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_172_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_173_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b --no-pager -o cat -u NetworkManager | grep -ia vpn | tail -14 | cut -c1-220'
+<info>  [1798285380.8289] manager: logging: level 'INFO' domains 'PLATFORM,RFKILL,ETHER,WIFI,BT,MB,DHCP4,DHCP6,PPP,WIFI_SCAN,IP4,IP6,AUTOIP4,DNS,VPN,SHARING,SUPPLICANT,AGENTS,SETTINGS,SUSPEND,CORE,DEVICE,OLPC,INFINIBAND,
+<info>  [1798285424.6380] audit: op="connection-update" uuid="1019d4ae-4e49-448b-be4a-9a6643a57885" name="Escritorio" args="connection.autoconnect,vpn.data" pid=9291 uid=1000 result="success"
+<info>  [1798285424.9200] audit: op="connection-update" uuid="1019d4ae-4e49-448b-be4a-9a6643a57885" name="Escritorio" args="vpn.secrets,vpn.user-name" pid=9297 uid=1000 result="success"
+<info>  [1798285428.9801] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: starting openvpn
+nm-openvpn[9330] <info>  detected openvpn version 2.6.14
+nm-openvpn[9330] <warn>  Directory '/var/lib/openvpn/chroot' not usable for chroot by 'nm-openvpn', openvpn will not be chrooted.
+nm-openvpn[9330] <info>  openvpn[9335] started
+Note: --cipher is not set. OpenVPN versions before 2.5 defaulted to BF-CBC as fallback when cipher negotiation failed in this case. If you need this fallback please add '--data-ciphers-fallback BF-CBC' to your configurat
+OpenVPN 2.6.14 x86_64-pc-linux-gnu [SSL (OpenSSL)] [LZO] [LZ4] [EPOLL] [PKCS11] [MH/PKTINFO] [AEAD] [DCO]
+nm-openvpn[9330] <warn>  Password verification failed
+nm-openvpn[9330] <info>  openvpn[9335]: send SIGTERM
+<warn>  [1798285429.2309] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: dbus: failure: login-failed (0)
+nm-openvpn[9330] <info>  openvpn[9335] exited with success
+<warn>  [1798285429.2318] vpn[0x55e75de001f0,1019d4ae-4e49-448b-be4a-9a6643a57885,"Escritorio"]: dbus: failure: connect-failed (1)
+FIM_174_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_175_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+FIM_176_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli con mod Escritorio vpn.secrets password=segredo99'
+FIM_177_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Escritorio:vpn:activated
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+tun0:tun:activated
+FIM_178_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'ping -c2 -W3 10.8.0.1 | tail -2; tail -4 /tmp/ov/log'
+2 packets transmitted, 2 received, 0% packet loss, time 1010ms
+rtt min/avg/max/mdev = 0.375/0.426/0.477/0.051 ms
+2026-12-26 08:44:17 10.99.1.71:50836 peer info: IV_COMP_STUB=1
+2026-12-26 08:44:17 10.99.1.71:50836 peer info: IV_COMP_STUBv2=1
+2026-12-26 08:44:17 10.99.1.71:50836 [ana] Peer Connection Initiated with [AF_INET]10.99.1.71:50836
+2026-12-26 08:44:17 ana/10.99.1.71:50836 MULTI_sva: pool returned IPv4=10.8.0.2, IPv6=(Not enabled)
+FIM_179_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_180_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Escritorio:vpn:activated
+Casa da Luisa:802-11-wireless:activated
+lo:loopback:activated
+tun0:tun:activated
+FIM_181_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: senha de rede'
+5
+FIM_182_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'nmcli -t -f NAME,TYPE,STATE con show --active'
+Casa da Luisa:802-11-wireless:activated
+Casa:wireguard:activated
+lo:loopback:activated
+FIM_183_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'ping -c2 -W3 10.9.0.1 | tail -2'
+2 packets transmitted, 2 received, 0% packet loss, time 1011ms
+rtt min/avg/max/mdev = 0.284/0.534/0.784/0.250 ms
+FIM_184_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798285511892|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798285511892.js
+FIM_185_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798285511892.js J1798285511892
+i 9
+FIM_186_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_187_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798285511892|' | tail -40
+js: J1798285511892|Rede — Configurações|athena-configuracoes|430,140,1060,700|false|true
+FIM_188_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-30min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_189_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_190_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_191_0_
+$ 

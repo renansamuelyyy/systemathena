@@ -1,0 +1,156 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.122+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> xdg-user-dir DESKTOP; ls ~
+/home/athena/Área de trabalho
+[0m[34m'Área de trabalho'[0m   [34mDocumentos[0m   [34mDownloads[0m   [34mImagens[0m   [34mModelos[0m   [34mMúsicas[0m   [34mPúblico[0m   [34mVídeos[0m
+FIM_3_0_
+$ 
+>>> [ -e ~/Desktop ]
+FIM_4_1_
+$ 
+>>> systemctl --user status athena-pastas --no-pager | head -8
+○ athena-pastas.service - Athena: as pastas da pessoa (Área de trabalho, Imagens...) antes da área de trabalho abrir
+     Loaded: loaded (/etc/systemd/user/athena-pastas.service; enabled; preset: enabled)
+     Active: inactive (dead) since Sat 2026-12-26 08:35:13 -03; 1min 3s ago
+ Invocation: 0cb7851da51044319101722fdd5c60bd
+    Process: 924 ExecStart=/bin/sh -c . /etc/default/locale; export LANG; exec xdg-user-dirs-update (code=exited, status=0/SUCCESS)
+   Main PID: 924 (code=exited, status=0/SUCCESS)
+   Mem peak: 1.8M
+        CPU: 15ms
+FIM_5_0_
+$ 
+>>> ls -la ~; cat ~/.config/user-dirs.dirs; locale | head -2; ls -la /usr/share/locale/pt_BR/LC_MESSAGES/xdg-user-dirs.mo; systemctl --user status xdg-user-dirs* --no-pager | head -12
+total 6
+drwx------ 1 athena athena  240 dez 26 08:35  [0m[34m.[0m
+drwxr-xr-x 1 root   root     60 dez 26 08:18  [34m..[0m
+drwxr-xr-x 2 athena athena   60 dez 26 08:35 [34m'Área de trabalho'[0m
+-rw-r--r-- 1 athena athena  220 jul 12 13:58  .bash_logout
+-rw-r--r-- 1 athena athena  225 dez 26 08:18  .bash_profile
+-rw-r--r-- 1 athena athena 3583 dez 26 08:18  .bashrc
+drwxrwxr-x 9 athena athena  240 dez 26 08:36  [34m.cache[0m
+drwxr-xr-x 1 athena athena  480 dez 26 08:36  [34m.config[0m
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mDocumentos[0m
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mDownloads[0m
+drwxr-xr-x 2 athena athena   33 dez 26 08:18  [34mImagens[0m
+drwx------ 4 athena athena   80 dez 26 08:35  [34m.local[0m
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mModelos[0m
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mMúsicas[0m
+-rw-r--r-- 1 athena athena  807 jul 12 13:58  .profile
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mPúblico[0m
+drwxr-xr-x 2 athena athena   40 dez 26 08:35  [34mVídeos[0m
+# This file is written by xdg-user-dirs-update
+# If you want to change or add directories, just edit the line you're
+# interested in. All local changes will be retained on the next run.
+# Format is XDG_xxx_DIR="$HOME/yyy", where yyy is a shell-escaped
+# homedir-relative path, or XDG_xxx_DIR="/yyy", where /yyy is an
+# absolute path. No other format is supported.
+# 
+XDG_DESKTOP_DIR="$HOME/Área de trabalho"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_TEMPLATES_DIR="$HOME/Modelos"
+XDG_PUBLICSHARE_DIR="$HOME/Público"
+XDG_DOCUMENTS_DIR="$HOME/Documentos"
+XDG_MUSIC_DIR="$HOME/Músicas"
+XDG_PICTURES_DIR="$HOME/Imagens"
+XDG_VIDEOS_DIR="$HOME/Vídeos"
+LANG=pt_BR.UTF-8
+LANGUAGE=
+-rw-r--r-- 1 root root 1653 dez 20  2024 /usr/share/locale/pt_BR/LC_MESSAGES/xdg-user-dirs.mo
+FIM_6_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-mapas geo:-8.047600,-34.877000"
+FIM_7_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798285003877|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798285003877.js
+FIM_8_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798285003877.js J1798285003877
+i 3
+FIM_9_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_10_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798285003877|' | tail -40
+js: J1798285003877|Mapas|athena-mapas|430,140,1060,700|false|true
+FIM_11_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798285004570.js
+FIM_12_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798285004570.js F1798285004570
+i 4
+FIM_13_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_14_0_
+$ 
+>>> mkdir -p ~/Imagens; cp $(find /usr/share/wallpapers -name '*.jpg' -size +200k | head -1) ~/Imagens/praia.jpg
+FIM_15_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos --fazer email file:///home/athena/Imagens/praia.jpg"
+FIM_16_0_
+$ 
+>>> xdg-mime query default x-scheme-handler/mailto; ls -la ~/Desktop 2>&1 | head -5
+ls: não foi possível acessar '/home/athena/Desktop': Arquivo ou diretório inexistente
+FIM_17_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-fotos"
+FIM_18_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-fotos')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:90,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798285021548.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798285021548.js t1798285021548
+i 5
+FIM_19_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_20_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798285027975|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798285027975.js
+FIM_21_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798285027975.js J1798285027975
+i 6
+FIM_22_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_23_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798285027975|' | tail -40
+js: J1798285027975|Fotos|athena-fotos|280,90,1360,832|false|true
+FIM_24_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-10min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_25_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_26_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_27_0_
+$ 

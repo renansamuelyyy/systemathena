@@ -1,0 +1,178 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+variante depois
+
+/dev/sda3 /run/live/medium hfsplus ro,noatime,umask=22,uid=0,gid=0,nls=utf8 0 0
+/dev/loop0 /run/live/rootfs/filesystem.squashfs squashfs ro,noatime,errors=continue 0 0
+tmpfs /run/live/overlay tmpfs rw,noatime,size=2039600k,mode=755,inode64 0 0
+overlay / overlay rw,noatime,lowerdir=/run/live/rootfs/filesystem.squashfs/,upperdir=/run/live/overlay/rw,workdir=/run/live/overlay/work,redirect_dir=on,uuid=on 0 0
+● athena-espaco-vivo.service - Athena: espaço livre de verdade no modo ao vivo (tudo na memória)
+     Loaded: loaded (/etc/systemd/system/athena-espaco-vivo.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-26 08:36:21 -03; 1min 10s ago
+ Invocation: 17dd233cdc5749838a1e2daa2a9d3ca3
+   Main PID: 792 (athena-espaco-v)
+      Tasks: 1 (limit: 3777)
+     Memory: 228K (peak: 2.8M)
+        CPU: 15ms
+-bash: swapon: comando não encontrado
+ao ligar Mem.:           3411         973         473         102        2228        2437
+Swap:           3410           0        3410
+overlay         2,0G   38M  2,0G   2% /
+tmpfs                  1992    38       1955   2% /run/live/overlay
+MemAvailable:    2496716 kB Shmem:            105420 kB
+com navegador e Arquivos Mem.:           3411        1975         160         232        1659        1435
+Swap:           3410           1        3409
+overlay         1,1G  107M  954M  11% /
+tmpfs                  1061   107        954  11% /run/live/overlay
+MemAvailable:    1470160 kB Shmem:            237716 kB
+antes do download kwin_wayland: leituras do disco 1009
+  na memoria 0 de 0 MB
+plasmashell: leituras do disco 199
+  na memoria 0 de 0 MB
+user.slice: usa 2430 MB, protege 955 MB, anon 1393  file 977  shmem 205  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+user@1000.service: usa 2357 MB, protege 955 MB, anon 1381  file 922  shmem 205  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+session.slice: usa 1070 MB, protege 852 MB, anon 506  file 537  shmem 89  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+app.slice: usa 1261 MB, protege 0 MB, anon 857  file 380  shmem 114  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+system.slice: usa 614 MB, protege 0 MB, anon 29  file 566  shmem 18  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+sem carga: RESUMO tela: 123 perguntas, metade em ate 10 ms, 95% em ate 33 ms, pior 0.0 s, 0 travadas, 0.0 s parada no total
+RESUMO barra: 123 perguntas, metade em ate 3 ms, 95% em ate 12 ms, pior 0.0 s, 0 travadas, 0.0 s parada no total
+antes de ver as janelas kwin_wayland: leituras do disco 1012
+  na memoria 0 de 0 MB
+plasmashell: leituras do disco 220
+  na memoria 0 de 0 MB
+user.slice: usa 3057 MB, protege 955 MB, anon 1524  file 1473  shmem 748  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+user@1000.service: usa 3000 MB, protege 955 MB, anon 1512  file 1432  shmem 749  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+session.slice: usa 1077 MB, protege 852 MB, anon 612  file 436  shmem 124  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+app.slice: usa 1909 MB, protege 0 MB, anon 890  file 995  shmem 624  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+system.slice: usa 82 MB, protege 0 MB, anon 16  file 49  shmem 0  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+depois kwin_wayland: leituras do disco 1688
+  na memoria 0 de 0 MB
+plasmashell: leituras do disco 228
+  na memoria 0 de 0 MB
+user.slice: usa 2768 MB, protege 955 MB, anon 1429  file 1279  shmem 610  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+user@1000.service: usa 2704 MB, protege 955 MB, anon 1419  file 1230  shmem 610  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+session.slice: usa 955 MB, protege 852 MB, anon 513  file 415  shmem 123  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+app.slice: usa 1741 MB, protege 0 MB, anon 901  file 816  shmem 488  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+system.slice: usa 55 MB, protege 0 MB, anon 11  file 27  shmem 0  zswapped 0  , low 0 high 0 max 0 oom 0 oom_kill 0 oom_
+baixando Mem.:           3411        2850          75         670        1310         560
+Swap:           3410        1132        2278
+overlay         1,2G  1,1G   91M  93% /
+tmpfs                  1152  1062         91  93% /run/live/overlay
+MemAvailable:     574808 kB Shmem:            686268 kB
+download: inteiro 954 MB em 83 s
+total 977712
+drwxr-xr-x 2 athena athena         60 dez 26 08:38 .
+drwx------ 1 athena athena        280 dez 26 08:37 ..
+-rw-rw-r-- 1 athena athena 1001173767 dez 26 08:40 projeto.zip
+0.0 s  livre 1449 MB  sujo 0 MB  gravando 0 MB  troca livre 3409 MB  fila do disco 0.01%  aperto de memoria 0.00%
+   5.0 s  livre 1391 MB  sujo 0 MB  gravando 0 MB  troca livre 3408 MB  fila do disco 0.01%  aperto de memoria 0.00%
+  10.0 s  livre 1336 MB  sujo 0 MB  gravando 0 MB  troca livre 3408 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  10.4 s  barra parada 0.7 s
+  15.0 s  livre 1137 MB  sujo 0 MB  gravando 0 MB  troca livre 3407 MB  fila do disco 0.15%  aperto de memoria 0.14%
+  20.0 s  livre 1090 MB  sujo 0 MB  gravando 0 MB  troca livre 3406 MB  fila do disco 0.08%  aperto de memoria 0.08%
+  25.0 s  livre 949 MB  sujo 0 MB  gravando 0 MB  troca livre 3388 MB  fila do disco 0.05%  aperto de memoria 0.05%
+  30.1 s  livre 810 MB  sujo 0 MB  gravando 0 MB  troca livre 3358 MB  fila do disco 0.32%  aperto de memoria 0.33%
+  35.2 s  livre 831 MB  sujo 0 MB  gravando 0 MB  troca livre 3317 MB  fila do disco 0.21%  aperto de memoria 0.22%
+  40.2 s  livre 811 MB  sujo 0 MB  gravando 0 MB  troca livre 3274 MB  fila do disco 0.24%  aperto de memoria 0.42%
+  45.2 s  livre 758 MB  sujo 0 MB  gravando 0 MB  troca livre 3257 MB  fila do disco 0.34%  aperto de memoria 0.46%
+  45.2 s  tela parada 1.6 s
+  50.2 s  livre 738 MB  sujo 0 MB  gravando 0 MB  troca livre 2874 MB  fila do disco 3.80%  aperto de memoria 3.70%
+  55.3 s  livre 718 MB  sujo 0 MB  gravando 0 MB  troca livre 2857 MB  fila do disco 2.54%  aperto de memoria 2.63%
+  60.3 s  livre 736 MB  sujo 0 MB  gravando 0 MB  troca livre 2835 MB  fila do disco 1.39%  aperto de memoria 1.44%
+  65.3 s  livre 730 MB  sujo 0 MB  gravando 0 MB  troca livre 2577 MB  fila do disco 1.08%  aperto de memoria 3.91%
+  70.3 s  livre 709 MB  sujo 0 MB  gravando 0 MB  troca livre 2346 MB  fila do disco 0.59%  aperto de memoria 3.22%
+  75.3 s  livre 665 MB  sujo 0 MB  gravando 0 MB  troca livre 2276 MB  fila do disco 0.39%  aperto de memoria 2.90%
+  80.3 s  livre 604 MB  sujo 0 MB  gravando 0 MB  troca livre 2275 MB  fila do disco 0.21%  aperto de memoria 1.71%
+  85.3 s  livre 567 MB  sujo 0 MB  gravando 0 MB  troca livre 2278 MB  fila do disco 0.14%  aperto de memoria 1.15%
+  90.4 s  livre 564 MB  sujo 0 MB  gravando 0 MB  troca livre 2278 MB  fila do disco 0.07%  aperto de memoria 0.63%
+  95.4 s  livre 562 MB  sujo 0 MB  gravando 0 MB  troca livre 2278 MB  fila do disco 0.05%  aperto de memoria 0.42%
+ 100.4 s  livre 562 MB  sujo 0 MB  gravando 0 MB  troca livre 2278 MB  fila do disco 0.02%  aperto de memoria 0.23%
+ 105.4 s  livre 567 MB  sujo 0 MB  gravando 0 MB  troca livre 2278 MB  fila do disco 0.01%  aperto de memoria 0.15%
+ 110.4 s  livre 566 MB  sujo 0 MB  gravando 0 MB  troca livre 2279 MB  fila do disco 0.00%  aperto de memoria 0.08%
+ 115.4 s  livre 566 MB  sujo 0 MB  gravando 0 MB  troca livre 2279 MB  fila do disco 0.00%  aperto de memoria 0.05%
+ 120.4 s  livre 566 MB  sujo 0 MB  gravando 0 MB  troca livre 2279 MB  fila do disco 0.00%  aperto de memoria 0.03%
+ 125.4 s  livre 566 MB  sujo 0 MB  gravando 0 MB  troca livre 2279 MB  fila do disco 0.00%  aperto de memoria 0.01%
+RESUMO tela: 1050 perguntas, metade em ate 16 ms, 95% em ate 47 ms, pior 1.6 s, 1 travadas, 1.6 s parada no total
+RESUMO barra: 1058 perguntas, metade em ate 4 ms, 95% em ate 16 ms, pior 0.7 s, 1 travadas, 0.7 s parada no total
+depois de baixar Mem.:           3411        2853          62         671        1317         557
+Swap:           3410        1130        2280
+overlay         1,2G  1,1G   91M  93% /
+tmpfs                  1152  1062         91  93% /run/live/overlay
+MemAvailable:     570636 kB Shmem:            687408 kB
+descompactando Mem.:           3411        2965          92         226         734         445
+Swap:           3410        1578        1832
+overlay         1,1G  1,1G  8,0M 100% /
+tmpfs                  1070  1062          8 100% /run/live/overlay
+MemAvailable:     455584 kB Shmem:            232304 kB
+descompactar: ERRO Não cabe aqui: precisa de 1 GB e há 94 MB livres. No modo ao vivo tudo fica na memória do PC: para arquivos grandes, use outro disco, guarde no pendrive ou instale a Athena.
+projeto.zip
+0.0 s  livre 570 MB  sujo 0 MB  gravando 0 MB  troca livre 2280 MB  fila do disco 0.00%  aperto de memoria 0.00%
+   5.0 s  livre 553 MB  sujo 0 MB  gravando 0 MB  troca livre 2328 MB  fila do disco 0.18%  aperto de memoria 0.00%
+  10.0 s  livre 515 MB  sujo 0 MB  gravando 0 MB  troca livre 2328 MB  fila do disco 0.09%  aperto de memoria 0.00%
+  15.0 s  livre 531 MB  sujo 0 MB  gravando 0 MB  troca livre 2327 MB  fila do disco 0.06%  aperto de memoria 0.00%
+  20.0 s  livre 558 MB  sujo 0 MB  gravando 0 MB  troca livre 2327 MB  fila do disco 0.03%  aperto de memoria 0.00%
+  25.0 s  livre 434 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.74%  aperto de memoria 1.26%
+  30.1 s  livre 455 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.41%  aperto de memoria 1.91%
+  35.1 s  livre 456 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.27%  aperto de memoria 1.28%
+  40.1 s  livre 452 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.14%  aperto de memoria 0.70%
+  45.1 s  livre 451 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.10%  aperto de memoria 0.47%
+  50.2 s  livre 450 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.05%  aperto de memoria 0.25%
+  55.2 s  livre 447 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.02%  aperto de memoria 0.14%
+  60.2 s  livre 446 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.01%  aperto de memoria 0.09%
+  65.3 s  livre 445 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.00%  aperto de memoria 0.05%
+  70.3 s  livre 445 MB  sujo 0 MB  gravando 0 MB  troca livre 1832 MB  fila do disco 0.00%  aperto de memoria 0.03%
+  75.3 s  livre 428 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.01%
+  80.3 s  livre 428 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.01%
+  85.3 s  livre 429 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  90.3 s  livre 430 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  95.3 s  livre 430 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+ 100.3 s  livre 426 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+ 105.3 s  livre 424 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+ 110.4 s  livre 424 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+ 115.4 s  livre 424 MB  sujo 0 MB  gravando 0 MB  troca livre 1833 MB  fila do disco 0.00%  aperto de memoria 0.00%
+RESUMO tela: 981 perguntas, metade em ate 21 ms, 95% em ate 52 ms, pior 0.1 s, 0 travadas, 0.0 s parada no total
+RESUMO barra: 981 perguntas, metade em ate 4 ms, 95% em ate 13 ms, pior 0.2 s, 0 travadas, 0.0 s parada no total
+depois de descompactar Mem.:           3411        2979          73         221         732         431
+Swap:           3410        1577        1833
+overlay         1,1G  1,1G  8,0M 100% /
+tmpfs                  1070  1062          8 100% /run/live/overlay
+MemAvailable:     441688 kB Shmem:            227204 kB
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	3492860		1615788		100
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+sem o zip grande Mem.:           3411        1747        1272         196         738        1663
+Swap:           3410         630        2780
+overlay         1,3G  107M  1,2G   9% /
+tmpfs                  1293   107       1186   9% /run/live/overlay
+MemAvailable:    1703064 kB Shmem:            201024 kB
+zip menor: PASTA /home/athena/Downloads/pequeno
+pequeno  pequeno.zip
+0.0 s  livre 1660 MB  sujo 0 MB  gravando 0 MB  troca livre 2780 MB  fila do disco 0.00%  aperto de memoria 0.00%
+   5.0 s  livre 1071 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  10.0 s  livre 1072 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  15.1 s  livre 1071 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  20.1 s  livre 1074 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  25.1 s  livre 1073 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  30.1 s  livre 1073 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  35.1 s  livre 1022 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  40.1 s  livre 1039 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  45.1 s  livre 1043 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  50.1 s  livre 1049 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  55.2 s  livre 1049 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  60.2 s  livre 1049 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+  65.2 s  livre 1049 MB  sujo 0 MB  gravando 0 MB  troca livre 2783 MB  fila do disco 0.00%  aperto de memoria 0.00%
+RESUMO tela: 575 perguntas, metade em ate 11 ms, 95% em ate 33 ms, pior 0.1 s, 0 travadas, 0.0 s parada no total
+RESUMO barra: 575 perguntas, metade em ate 4 ms, 95% em ate 13 ms, pior 0.0 s, 0 travadas, 0.0 s parada no total
+fim Mem.:           3411        2359         367         796        1632        1051
+Swap:           3410         627        2783
+overlay         1,3G  682M  557M  56% /
+tmpfs                  1238   682        557  56% /run/live/overlay
+MemAvailable:    1078036 kB Shmem:            815652 kB
+OK    o zip que cabe foi descompactado
+
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

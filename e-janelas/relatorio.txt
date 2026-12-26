@@ -1,0 +1,100 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+OK    agente de senha da Athena rodando
+agente: 454 KB ExecStart={ path=/usr/libexec/athena/athena-agente ; argv[]=/usr/libexec/athena/athena-agente ; ignore_errors=no ; start_time=[Sat 2026-12-26 08:36:32 -03] ; stop_time=[n/a] ; pid=1027 ; code=(null) ; status=0/0 }
+ActiveState=active
+Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+Started plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.
+athena-agente: pronto
+OK    agente do KDE não roda
+OK    KRunner fora
+OK    visão geral da Athena carregada
+as 32 "shakecursor" "screenshot" "outputlocator" "colorpicker" "zoom" "screenedge" "blur" "contrast" "sessionquit" "logout" "login" "slidingpopups" "windowaperture" "slide" "magiclamp" "maximize" "fullscreen" "frozenapp" "fadingpopups" "dimscreen" "athena_janelas" "dialogparent" "athena_visao" "windowview" "tileseditor" "highlightwindow" "blendchanges" "startupfeedback" "kwin4_effect_shapecorners" "systembell" "screentransform" "kscreen"
+OK    apps pedem arquivos pelo portal
+OK    aviso de som só o da Athena e nada da tela de carregamento do KDE
+['Fotos|athena-fotos|60,60,1160,760|false|false', 'Aparência — Configurações|athena-configuracoes|760,110,1060,700|false|false', 'Início — Arquivos|athena-arquivos|120,330,1000,560|false|false', 'Gráfico|athena-grafico|880,300,980,610|false|true']
+OK    Meta+W abre a visão geral
+qml: athena-visao: carregada
+file:///usr/local/share/plasma/plasmoids/org.kde.desktopcontainment/contents/ui/main.qml:178:25: QML FolderViewDropArea (parent or ancestor of QQuickLayoutAttached): Binding loop detected for property "minimumWidth":
+qml: athena-doca: miniaturas 1303:athena-fotos.desktop topo=992
+qml: athena-doca: miniaturas 1262:athena-fotos.desktop 1345:athena-configuracoes.desktop topo=992
+qml: athena-doca: miniaturas 1220:athena-fotos.desktop 1303:athena-configuracoes.desktop 1386:athena-arquivos.desktop topo=992
+qml: athena-doca: miniaturas 1212:athena-fotos.desktop 1295:athena-configuracoes.desktop 1378:athena-arquivos.desktop 1461:athena-grafico.desktop topo=992
+OK    soltar em Nova área cria uma só: u 3
+qml: athena-visao: carregada
+OK    dois cliques no nome mudam o nome da área: a(uss) 3 0 "185211aa-e640-4ed6-846b-4266baff58cd" "casa" 1 "9e270460-e827-4de4-842f-e6d1fb8f7d02" "\303\201rea de trabalho 2" 2 "efc85f4a-e449-43fb-a336-bdd9a85cf4af" "\303\201rea de trabalho 3"
+OK    o nome da área fica guardado no kwinrc
+OK    Esc fecha logo depois de mudar o nome
+OK    Nova área leva para a vazia do fim: u 3
+OK    Esc fecha a visão geral
+['Fotos|athena-fotos|60,60,1160,760|false|false', 'Aparência — Configurações|athena-configuracoes|760,110,1060,700|false|false', 'Início — Arquivos|athena-arquivos|120,330,1000,560|false|true', 'Gráfico|athena-grafico|880,300,980,610|false|false']
+OK    clicar numa janela fecha a visão e vai para ela
+canto: True
+OK    áreas fixas: Nova área cria uma por clique: 2 3 4
+OK    áreas fixas: as vazias ficam
+OK    áreas dinâmicas de novo: as vazias somem: 2
+OK    canto ativo desligado nas Configurações: o canto não abre a visão geral
+OK    canto ativo ligado de novo: o canto abre a visão geral
+OK    o ícone do Calendário com o dia de hoje está pronto para a visão geral
+8159 /usr/libexec/athena/athena-dialogo abrir ['receita.txt — Editor|athena-editor|390,116,1140,790|false|false', 'Abrir — Athena|athena-dialogo|390,161,1140,700|false|true']
+OK    Ctrl+O abre a janela da Athena
+OK    salvou com a etiqueta: bolo Ingredientes
+[('user.xdg.tags', b'Importante')]
+['● bolo.txt — Editor|athena-editor|390,116,1140,790|false|false', '|athena-dialogo|0,0,1920,1080|false|true']
+OK    a tela de desligar é a da Athena
+OK    Esc fecha a tela de desligar
+OK    dá para abrir de novo logo depois do Esc
+OK    Salvar agora gravou o documento
+OK    Esc não permite: negou
+8418 athena-dialogo senha
+OK    a senha certa libera
+OK    a senha não aparece no registro
+string ":1.61"
+   string ":1.61"
+   string "org.freedesktop.policykit.exec"
+   string "A autenticação é necessária para executar `/usr/bin/sh -c id > /tmp/deu-certo' como o superusuário"
+   string ""
+         string "polkit.caller-pid"
+         string "8412"
+         string "polkit.subject-pid"
+         string "843"
+   string "1-d7b178369048f4b45764dc1c8b81e2ed-2-3fde8492e335ab9f753e47c24530dcd6"
+         string "unix-user"
+               string "uid"
+OK    o agente volta quando o polkit reinicia
+8593 /usr/libexec/athena/athena-dialogo -platform wayland --pid 8558 --windowname Início — Terminal --applicationname athena-terminal --wid fd38e4b0-936a-4938-9723-d763a32fde94 --hostname localhost --timestamp ['Início — Terminal (não está respondendo)|athena-terminal|400,200,900,560|false|false', 'Parou de responder — Athena|athena-dialogo|615,393,470,175|false|true']
+OK    aviso de app travado é o da Athena
+OK    o aviso some quando o app volta
+OK    Fechar mesmo assim fecha o app
+8718 /usr/libexec/athena/athena-dialogo abrircom
+OK    arquivo sem app pergunta com a janela da Athena
+8780 /usr/libexec/athena/athena-dialogo existe
+total 322280
+drwxrwxr-x 2 athena athena       120 dez 26 08:43  .
+drwxrwxr-x 4 athena athena        80 dez 26 08:43  ..
+-rw-rw-r-- 1 athena athena       403 dez 26 08:43  coisa.zzz
+-rw-rw-r-- 1 athena athena 330000000 dez 26 08:43  grande.bin
+-rw-rw-r-- 1 athena athena        13 dez 26 08:43 'x 2.txt'
+-rw-rw-r-- 1 athena athena         6 dez 26 08:43  x.txt
+OK    Guardar os dois criou x 2.txt
+OK    o portal sai quando ninguém usa
+agente: 488 KB
+RSS COMMAND
+664836 /usr/bin/plasmashell --no-respawn
+345072 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --xwayland-xauthority /run/user/1000/xauth_MhcABG --xwayland
+130284 /usr/bin/kded6
+118024 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+58312 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+47960 startplasma-wayland
+43804 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+20664 /usr/sbin/NetworkManager --no-daemon
+20448 /usr/libexec/xdg-desktop-portal
+18188 /usr/bin/kwin_wayland_wrapper --xwayland
+16392 /usr/bin/wireplumber
+15880 /usr/lib/systemd/systemd-resolved
+15104 /sbin/init splash
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+o computador já tinha desligado de vez
+OK    Enter desligou o computador
+fim: 0 falha(s)
