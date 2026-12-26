@@ -14,6 +14,13 @@ Rectangle {
     radius: 9
     color: Tema.seg
 
+    // pelo teclado: Tab chega, as setas escolhem
+    activeFocusOnTab: visible && enabled
+    Accessible.role: Accessible.PageTabList; Accessible.name: atual >= 0 && atual < opcoes.length ? String(opcoes[atual]) : ""
+    Keys.onLeftPressed: if (atual > 0) escolhido(atual - 1)
+    Keys.onRightPressed: if (atual < opcoes.length - 1) escolhido(atual + 1)
+    Rectangle { visible: sg.activeFocus; anchors { fill: parent; margins: -2 } radius: sg.radius + 2; color: "transparent"; border { width: 2; color: Tema.destaque } }
+
     Rectangle {
         id: pilula
         y: 3; height: 24; radius: 7

@@ -2,14 +2,12 @@
 def raiz(c, l=120): return sh(f"echo | sudo -S -p '' sh -c {q(c)}", l)[1]
 def estado(nome): diz(nome, sh("free -m | tail -2; df -h / | tail -1; df -B1M /run/live/overlay | tail -1; grep -E 'Shmem:|MemAvail' /proc/meminfo | tr '\\n' ' '")[1])
 def baixar(o, d, mbs): sessao(f"python3 /mnt/e/baixar-devagar.py {o} {d} {mbs} > /tmp/baixou.txt 2>&1")
-# o que o kwin tem de ler do disco para desenhar: páginas lidas (majflt) e quanto dos arquivos dele está na memória
-def kwin(nome): diz(nome, sh("""P=$(pgrep -x kwin_wayland | head -1); echo "leituras do disco: $(awk '{print $12}' /proc/$P/stat)"; S=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/session.slice; echo "tela usa $(( $(cat $S/memory.current) >> 20 )) MB, protege $(( $(cat $S/memory.low) >> 20 )) MB; $(grep -E '^(anon|file|shmem) ' $S/memory.stat | awk '{printf "%s %d MB  ", $1, $2/1048576}')"
-( awk '$6 ~ "^/usr/" {print $6}' /proc/$P/maps; find /usr/share/kwin/effects/athena* /usr/share/kwin/tabbox/athena -type f ) | sort -u | xargs fincore -b -n -r -o RES,SIZE,FILE 2>/dev/null | awk '{r+=$1; s+=$2; f=$2-$1; if (f>300000) print int(f/1024) " KB fora: " $3} END{print "na memoria " int(r/1048576) " de " int(s/1048576) " MB"}' | sort -rn | head -14""")[1])
+def kwin(nome): diz(nome, raiz("bash /mnt/e/na-memoria.sh 10"))
 preparar(); espera(15)
 diz("variante", os.environ.get("VARIANTE")); diz(raiz("mkdir -p /mnt/e; mount -o ro /dev/vda /mnt/e; cp /mnt/e/travadas /tmp/; chmod 755 /tmp/travadas"))
 diz(sh("grep -E ' / | /run/live' /proc/mounts | cut -c1-300; systemctl status athena-espaco-vivo --no-pager | head -8; swapon --show")[1]); estado("ao ligar")
 sessao("falkon https://pt.wikipedia.org/wiki/Brasil https://g1.globo.com https://www.youtube.com"); espera(45); foto("01-navegador")
-sessao("mkdir -p ~/Downloads; athena-arquivos ~/Downloads"); espera(12); foto("02-arquivos"); estado("com navegador e Arquivos")
+sessao("mkdir -p ~/Downloads; athena-arquivos ~/Downloads"); espera(12); foto("02-arquivos"); estado("com navegador e Arquivos"); kwin("antes do download")
 sessao("/tmp/travadas 15 /tmp/parado.txt"); espera(18); diz("sem carga:", sh("tail -2 /tmp/parado.txt")[1])
 
 # ── 1. baixar 1 GB com o PC em uso ──
