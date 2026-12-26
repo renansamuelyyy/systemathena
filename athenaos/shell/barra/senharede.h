@@ -18,6 +18,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QTimer>
+#include <array>
 #include <functional>
 
 using Ajustes = QMap<QString, QVariantMap>;       // a{sa{sv}}, os ajustes de uma conexão
@@ -78,14 +79,17 @@ public Q_SLOTS:
     Q_SCRIPTABLE void SaveSecrets(const Ajustes &connection, const QDBusObjectPath &connection_path)
     {
         if (!doNM()) return;
-        const QString onde = connection_path.path(); QVariantMap seg = connection.value(QStringLiteral("802-11-wireless-security")); const QString chave = seg.contains(QStringLiteral("psk")) ? QStringLiteral("psk") : QString();
-        if (chave.isEmpty()) return;
-        auto m = QDBusMessage::createMethodCall(NM(), onde, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("GetSettings"));
-        chamar(m, [onde, chave, senha = seg.value(chave).toString()](const QDBusMessage &r) {
+        // o que veio com senha: parte dos ajustes, nome da senha, nome da marca que diz quem guarda
+        struct S { QString parte, chave, marca, valor; }; QList<S> l; const QString seg = QStringLiteral("802-11-wireless-security"), emp = QStringLiteral("802-1x");
+        for (const auto &[parte, chave, marca] : {std::array<QString, 3>{seg, QStringLiteral("psk"), QStringLiteral("psk-flags")}, {seg, QStringLiteral("wep-key0"), QStringLiteral("wep-key-flags")}, {emp, QStringLiteral("password"), QStringLiteral("password-flags")}, {emp, QStringLiteral("private-key-password"), QStringLiteral("private-key-password-flags")}})
+            if (const QString v = connection.value(parte).value(chave).toString(); !v.isEmpty()) l << S{parte, chave, marca, v};
+        if (l.isEmpty()) return;
+        const QString onde = connection_path.path(); auto m = QDBusMessage::createMethodCall(NM(), onde, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("GetSettings"));
+        chamar(m, [onde, l](const QDBusMessage &r) {
             if (r.type() != QDBusMessage::ReplyMessage || r.arguments().isEmpty()) return;
-            Ajustes a = qdbus_cast<Ajustes>(r.arguments().at(0).value<QDBusArgument>()); QVariantMap &s = a[QStringLiteral("802-11-wireless-security")];
-            if (s.value(chave + QStringLiteral("-flags")).toUInt() == 0) return;
-            s.remove(chave + QStringLiteral("-flags")); s.insert(chave, senha);
+            Ajustes a = qdbus_cast<Ajustes>(r.arguments().at(0).value<QDBusArgument>()); bool muda = false;
+            for (const S &s : l) { muda |= a[s.parte].value(s.marca).toUInt() != 0; a[s.parte].remove(s.marca); a[s.parte].insert(s.chave, s.valor); }
+            if (!muda) return;
             for (const char *ip : {"ipv4", "ipv6"}) for (const char *velho : {"addresses", "routes", "dns"}) a[QLatin1String(ip)].remove(QLatin1String(velho));       // as formas antigas, repetidas em address-data
             auto u = QDBusMessage::createMethodCall(NM(), onde, NM() + QStringLiteral(".Settings.Connection"), QStringLiteral("Update")); u << QVariant::fromValue(a);
             QDBusConnection::systemBus().asyncCall(u);

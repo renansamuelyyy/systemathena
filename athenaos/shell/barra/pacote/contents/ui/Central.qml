@@ -593,6 +593,8 @@ Window {
         readonly property bool conectada: model.ConnectionState === 2
         readonly property bool salva: !!model.Uuid
         readonly property bool protegida: model.SecurityType > 0
+        // empresa e faculdade (usuário e certificado): uma janela à parte pergunta o resto
+        readonly property bool empresarial: protegida && ![PlasmaNM.Enums.StaticWep, PlasmaNM.Enums.WpaPsk, PlasmaNM.Enums.Wpa2Psk, PlasmaNM.Enums.SAE].includes(model.SecurityType)
         property bool pedindoSenha: false
         // o roteador recusou a senha (ou ela falta): o sistema pergunta aqui mesmo, na rede
         readonly property bool recusada: visible && !!Plasmoid.senhaRede && Plasmoid.senhaRede.nome !== "" && Plasmoid.senhaRede.nome === (model.Ssid || model.Name)
@@ -626,6 +628,7 @@ Window {
                 if (rd.recusada) senha.forceActiveFocus()
                 else if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
                 else if (rd.salva) nm.activateConnection(rd.model.ConnectionPath, rd.model.DevicePath, rd.model.SpecificPath)
+                else if (rd.empresarial) { nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath); central.close() }
                 else if (rd.protegida) { if (!rd.pedindoSenha) { rd.pedindoSenha = true; senha.text = "" } senha.forceActiveFocus() }
                 else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath)
             }

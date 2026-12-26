@@ -880,15 +880,6 @@ void Ajustes::definirDinamicas(bool sim)
     avisarKWin();
 }
 
-bool Ajustes::kcmExiste(const QString &kcm) const
-{
-    if (kcm.isEmpty()) return false;
-    for (const QString &base : QCoreApplication::libraryPaths())
-        for (const char *sub : {"/plasma/kcms/systemsettings/", "/plasma/kcms/systemsettings_qwidgets/"})
-            if (QFile::exists(base + QLatin1String(sub) + kcm + QStringLiteral(".so"))) return true;
-    return false;
-}
-
 void Ajustes::editarAreaDeTrabalho(bool adicionarWidgets)
 {
     const QString svc = QStringLiteral("org.kde.plasmashell"), obj = QStringLiteral("/PlasmaShell");
@@ -899,11 +890,6 @@ void Ajustes::editarAreaDeTrabalho(bool adicionarWidgets)
     auto m = QDBusMessage::createMethodCall(svc, obj, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Set"));
     m << QStringLiteral("org.kde.PlasmaShell") << QStringLiteral("editMode") << QVariant::fromValue(QDBusVariant(true));
     QDBusConnection::sessionBus().asyncCall(m);
-}
-
-void Ajustes::abrirKcm(const QString &kcm)
-{
-    QProcess::startDetached(QStringLiteral("systemsettings"), kcm.isEmpty() ? QStringList() : QStringList{kcm});
 }
 
 void Ajustes::definirLuzNoturna(bool sim)

@@ -18,32 +18,31 @@ Window {
     readonly property bool maximizada: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int raio: maximizada ? 0 : Tema.raioJanela
 
-    // páginas na ordem e nos grupos do desenho. "pagina" = página da Athena pronta; "kcm" = por enquanto abre
-    // o módulo do KDE (Configurações avançadas) até a página da Athena ficar pronta
+    // páginas na ordem e nos grupos do desenho
     readonly property var grupos: [
-        [{ id: "wifi", nome: "Wi-Fi", icone: "lat-wifi", cor: "#0A84FF", pagina: "PaginaWifi.qml", kcm: "kcm_networkmanagement", chaves: "internet rede sem fio senha modo avião" },
-         { id: "rede", nome: "Rede", icone: "lat-rede", cor: "#0A84FF", pagina: "PaginaRede.qml", kcm: "kcm_networkmanagement", chaves: "cabo ethernet vpn proxy internet" },
-         { id: "bluetooth", nome: "Bluetooth", icone: "lat-bt", cor: "#0A84FF", pagina: "PaginaBluetooth.qml", kcm: "kcm_bluetooth", chaves: "fone mouse teclado sem fio parear" }],
+        [{ id: "wifi", nome: "Wi-Fi", icone: "lat-wifi", cor: "#0A84FF", pagina: "PaginaWifi.qml", chaves: "internet rede sem fio senha modo avião" },
+         { id: "rede", nome: "Rede", icone: "lat-rede", cor: "#0A84FF", pagina: "PaginaRede.qml", chaves: "cabo ethernet vpn proxy internet" },
+         { id: "bluetooth", nome: "Bluetooth", icone: "lat-bt", cor: "#0A84FF", pagina: "PaginaBluetooth.qml", chaves: "fone mouse teclado sem fio parear" }],
         [{ id: "telas", nome: "Telas", icone: "lat-mesa", cor: "#0A84FF", pagina: "PaginaTelas.qml", chaves: "monitor resolução escala luz noturna orientação hz" },
          { id: "som", nome: "Som", icone: "lat-som", cor: "#FF2D55", pagina: "PaginaSom.qml", chaves: "volume alto-falante fone microfone saída entrada" },
-         { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", pagina: "PaginaEnergia.qml", kcm: "kcm_powerdevilprofilesconfig", chaves: "bateria suspender economia tela desligar tampa desempenho" },
+         { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", pagina: "PaginaEnergia.qml", chaves: "bateria suspender economia tela desligar tampa desempenho" },
          { id: "multitarefa", nome: "Multitarefa", icone: "lat-multi", cor: "#5E5CE6", pagina: "PaginaMultitarefa.qml", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
          { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano clássico classico" },
          { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
          { id: "doca", nome: "Doca e área de trabalho", icone: "lat-doca", cor: "#636366", pagina: "PaginaDoca.qml", chaves: "ícones animados motion ícone app trocar foto" }],
-        [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", kcm: "kcm_componentchooser", chaves: "padrão navegador abrir com" },
-         { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", pagina: "PaginaNotificacoes.qml", kcm: "kcm_notifications", chaves: "avisos não perturbe" },
-         { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", pagina: "PaginaBusca.qml", kcm: "kcm_plasmasearch", chaves: "procurar pesquisa" },
+        [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", chaves: "padrão navegador abrir com" },
+         { id: "notificacoes", nome: "Notificações", icone: "lat-sino", cor: "#FF3B30", pagina: "PaginaNotificacoes.qml", chaves: "avisos não perturbe" },
+         { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", pagina: "PaginaBusca.qml", chaves: "procurar pesquisa" },
          { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", pagina: "PaginaContas.qml", chaves: "google nextcloud conta" },
-         { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", pagina: "PaginaCompartilhamento.qml", kcm: "kcm_kdeconnect", chaves: "celular arquivos rede" },
-         { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", kcm: "", chaves: "tempo de uso pausa" }],
-        [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", kcm: "kcm_touchpad", chaves: "ponteiro velocidade gestos rolagem" },
-         { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", pagina: "PaginaTeclado.qml", kcm: "kcm_keyboard", chaves: "atalhos layout abnt idioma" },
-         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", pagina: "PaginaCores.qml", kcm: "kcm_colors", chaves: "esquema de cores" },
-         { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", pagina: "PaginaImpressoras.qml", kcm: "kcm_printer_manager", chaves: "imprimir scanner" }],
-        [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", pagina: "PaginaAcessibilidade.qml", kcm: "kcm_access", chaves: "zoom leitor de tela contraste" },
-         { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", pagina: "PaginaPrivacidade.qml", kcm: "kcm_screenlocker", chaves: "bloqueio senha tela" },
-         { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", pagina: "PaginaSistema.qml", kcm: "kcm_about-distro", chaves: "sobre versão atualizações" }]
+         { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", pagina: "PaginaCompartilhamento.qml", chaves: "celular arquivos rede" },
+         { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", chaves: "tempo de uso pausa" }],
+        [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", chaves: "ponteiro velocidade gestos rolagem" },
+         { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", pagina: "PaginaTeclado.qml", chaves: "atalhos layout abnt idioma" },
+         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", pagina: "PaginaCores.qml", chaves: "esquema de cores" },
+         { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", pagina: "PaginaImpressoras.qml", chaves: "imprimir scanner" }],
+        [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", pagina: "PaginaAcessibilidade.qml", chaves: "zoom leitor de tela contraste" },
+         { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", pagina: "PaginaPrivacidade.qml", chaves: "bloqueio senha tela" },
+         { id: "sistema", nome: "Sistema", icone: "lat-info", cor: "#8E8E93", pagina: "PaginaSistema.qml", chaves: "sobre versão atualizações" }]
     ]
     readonly property var todas: grupos.reduce((a, g) => a.concat(g), [])
     // páginas de dentro: abrem a partir de uma página da lateral, com "voltar" no cabeçalho
@@ -104,10 +103,6 @@ Window {
             Plataforma.MenuItem { text: jan.maximizada ? "Restaurar" : "Ampliar"; onTriggered: jan.maximizada ? jan.showNormal() : jan.showMaximized() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Fechar"; shortcut: StandardKey.Close; onTriggered: jan.close() }
-        }
-        Plataforma.Menu {
-            title: "Ajuda"
-            Plataforma.MenuItem { text: "Configurações avançadas (KDE)"; onTriggered: Ajustes.abrirKcm("") }
         }
     }
 
@@ -215,9 +210,9 @@ Window {
                     x: 40
                     y: 6
                     width: rolagem.width - 80
-                    // página da Athena; se um módulo do sistema que ela usa faltar, abre a do KDE (nunca fica em branco)
+                    // se um pedaço do sistema que a página usa faltar, ela diz (nunca fica em branco)
                     property bool falhou: false
-                    source: jan.pagina ? (!falhou && jan.pagina.pagina ? jan.pagina.pagina : "PaginaKde.qml") : ""
+                    source: jan.pagina ? (falhou ? "PaginaFalhou.qml" : jan.pagina.pagina) : ""
                     onStatusChanged: if (status === Loader.Error && !falhou) { console.warn("athena-configuracoes: página", source, "não carregou"); Qt.callLater(() => carregador.falhou = true) }
                     onLoaded: {
                         if (item && item.hasOwnProperty("pedido")) item.pedido = jan.pedidoDaPagina

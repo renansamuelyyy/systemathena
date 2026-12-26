@@ -106,8 +106,6 @@ public:
     Q_INVOKABLE void definirLuz(const QString &modo);
     bool dinamicas() const;                           // áreas de trabalho dinâmicas
     Q_INVOKABLE void definirDinamicas(bool sim);
-    Q_INVOKABLE bool kcmExiste(const QString &kcm) const;
-    Q_INVOKABLE void abrirKcm(const QString &kcm);
     // área de trabalho: entrar no modo de edição (mover/apagar widgets) ou abrir a lista para adicionar
     Q_INVOKABLE void editarAreaDeTrabalho(bool adicionarWidgets);
 

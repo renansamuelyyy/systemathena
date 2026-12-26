@@ -44,8 +44,6 @@ nftables systemd-resolved unattended-upgrades
 nvme-cli hdparm util-linux parted
 # Pendrives e aparelhos USB: só depois de liberar
 usbguard
-# Permissões dos apps da Loja (Flatpak) nas Configurações
-flatpak-kcm
 pci.ids
 # Uso de verdade (revisão de 18/12): abrir .zip/.rar/.7z/.tar/.iso (bsdtar, unar e 7z por trás do Arquivos), AppImage (FUSE 2)
 libarchive-tools unar 7zip libfuse2t64 file desktop-file-utils
