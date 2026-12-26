@@ -8,9 +8,11 @@ Moldura {
     height: Math.min(832, Math.max(minimumHeight, (Screen.height || 4000) - 172))
     minimumWidth: 820
     larguraLateral: width < 960 ? 196 : 220
-    alturaCabecalho: vista === "lembrancas" ? 0 : 56
-    alturaBotoes: vista === "lembrancas" ? 77 : 56
-    margemBotoes: vista === "lembrancas" ? 32 : 18
+    // (sem nenhuma lembrança ainda, a página tem o cabeçalho das outras)
+    readonly property bool fotoNoTopo: vista === "lembrancas" && !lembrancas.vazia
+    alturaCabecalho: fotoNoTopo ? 0 : 56
+    alturaBotoes: fotoNoTopo ? 77 : 56
+    margemBotoes: fotoNoTopo ? 32 : 18
     linhaCabecalho: false
     margemCabecalho: 24
     corConteudo: Tema.conteudo
@@ -21,7 +23,7 @@ Moldura {
     readonly property string album: vista.startsWith("album:") ? vista.slice(6) : ""
     readonly property bool mosaico: vista !== "lembrancas" && vista !== "repetidas" && !(vista === "biblioteca" && escala < 2)
     readonly property bool avulsa: Grade.vista === "pasta"
-    readonly property var nomes: ({ favoritas: "Favoritas", videos: "Vídeos", camera: "Câmera", prints: "Prints", repetidas: "Repetidas", apagadas: "Apagadas" })
+    readonly property var nomes: ({ lembrancas: "Lembranças", favoritas: "Favoritas", videos: "Vídeos", camera: "Câmera", prints: "Prints", repetidas: "Repetidas", apagadas: "Apagadas" })
 
     function ir(v) {
         vista = v
@@ -107,7 +109,7 @@ Moldura {
             Text { anchors.verticalCenter: parent.verticalCenter; visible: jan.vista !== "biblioteca"; text: jan.album || (jan.vista.startsWith("lembranca:") ? jan.tituloLembranca : jan.nomes[jan.vista] || ""); elide: Text.ElideRight; width: Math.min(implicitWidth, 260); font { family: Tema.fonte; pixelSize: 16; weight: 700 } color: Tema.tx }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: jan.vista !== "repetidas" && !(escalas.visible && implicitWidth + 16 > escalas.x)
+                visible: jan.vista !== "repetidas" && jan.vista !== "lembrancas" && !(escalas.visible && implicitWidth + 16 > escalas.x)
                 font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx62
                 function conta(n, um, varios) { return Formato.milhar(n) + " " + (n === 1 ? um : varios) }
                 text: Fotos.lendo && !Fotos.pronta ? "Lendo suas fotos, " + Formato.milhar(Fotos.nFotos + Fotos.nVideos) + " até agora"
@@ -177,7 +179,7 @@ Moldura {
     }
     function alvo() { return Grade.escolhidas.length ? Grade.escolhidas : mos.foco >= 0 ? [mos.foco] : [] }
     VistaMeses { anchors.fill: parent; visible: jan.vista === "biblioteca" && jan.escala < 2; anos: jan.escala === 0; onEscolheu: (ch) => { if (jan.escala === 0) { jan.escala = 1 } else { jan.escala = 2; Grade.modo = "dias"; Grade.vista = "biblioteca"; Qt.callLater(() => mos.irPara(Grade.alturaDe(ch), true)) } } }
-    VistaLembrancas { anchors.fill: parent; visible: jan.vista === "lembrancas"; onAssistir: (c) => assistir.abrir(c); onAbrir: (c, t) => { jan.tituloLembranca = t; jan.ir("lembranca:" + c) } }
+    VistaLembrancas { id: lembrancas; anchors.fill: parent; visible: jan.vista === "lembrancas"; onAssistir: (c) => assistir.abrir(c); onAbrir: (c, t) => { jan.tituloLembranca = t; jan.ir("lembranca:" + c) } }
     VistaRepetidas { anchors.fill: parent; visible: jan.vista === "repetidas"; onAbrir: (id) => { Grade.vista = "biblioteca"; visor.lugar = null; visor.abrir(id, null) } }
     Vazio {
         anchors.centerIn: parent

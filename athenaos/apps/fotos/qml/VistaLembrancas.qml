@@ -7,6 +7,7 @@ Flickable {
     property int atual: 0
     readonly property var hero: lista[atual] || null
     readonly property int versao: Fotos.versao
+    readonly property bool vazia: !lista.length
     signal assistir(string chave)
     signal abrir(string chave, string titulo)
     function encher() { const c = hero ? hero.chave : ""; lista = Fotos.lembrancas(); const i = lista.findIndex(m => m.chave === c); atual = i >= 0 ? i : 0 }
@@ -112,5 +113,6 @@ Flickable {
             }
         }
     }
-    Vazio { visible: !v.lista.length; anchors.centerIn: parent; simbolo: "estrela"; titulo: "Suas lembranças vão aparecer aqui"; texto: "O app junta sozinho as fotos do mesmo passeio, do mesmo álbum e deste dia em outros anos. Precisa de pelo menos quatro fotos tiradas na mesma época." }
+    // (dentro da parte que rola, o "meio" era o do conteúdo vazio: o aviso ia parar no topo, cortado)
+    Vazio { parent: v; visible: !v.lista.length; x: Math.round((v.width - width) / 2); y: Math.round((v.height - height) / 2); simbolo: "estrela"; titulo: "Suas lembranças vão aparecer aqui"; texto: "O app junta sozinho as fotos do mesmo passeio, do mesmo álbum e deste dia em outros anos. Precisa de pelo menos quatro fotos tiradas na mesma época." }
 }
