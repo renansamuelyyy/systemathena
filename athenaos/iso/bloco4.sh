@@ -1,4 +1,5 @@
 #!/bin/bash
+PATH=$PATH:/usr/sbin:/sbin      # (o lpadmin fica lá)
 # SOMENTE TESTE: o que o bloco 4 muda no sistema tem que continuar depois de desligar. bloco4.sh guardar | conferir   (na sessão da pessoa)
 S=${S:-}; ok(){ if eval "$1"; then echo "OK   $2"; else echo "FALHA $2"; fi; }        # S = como virar administrador (vazio: a própria pessoa pode)
 PS="busctl --user call org.freedesktop.impl.portal.PermissionStore /org/freedesktop/impl/portal/PermissionStore org.freedesktop.impl.portal.PermissionStore"

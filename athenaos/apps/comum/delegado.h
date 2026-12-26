@@ -4,6 +4,7 @@
 #include <KConfigGroup>
 #include <KFileUtils>
 #include <KIO/AskUserActionInterface>
+#include <KIO/CopyJob>
 #include <KIO/Global>
 #include <KIO/JobUiDelegate>
 #include <KIO/JobUiDelegateFactory>
@@ -12,6 +13,7 @@
 #include <KService>
 #include <KSharedConfig>
 #include <KWaylandExtras>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJsonArray>
@@ -21,6 +23,8 @@
 #include <QMimeDatabase>
 #include <QPointer>
 #include <QProcess>
+#include <QRegularExpression>
+#include <QStorageInfo>
 #include <QTimer>
 #include <QUrl>
 #include <QWindow>
@@ -155,6 +159,25 @@ public:
     }
 };
 
+// "não cabe": diz quanto precisa, quanto há e a saída (no modo ao vivo sem guardar, o disco é a memória do PC)
+inline QString semEspaco(KJob *job)
+{
+    const auto *c = qobject_cast<KIO::CopyJob *>(job); const QUrl d = c ? c->destUrl() : QUrl(); if (!d.isLocalFile()) return {};
+    QString pasta = d.toLocalFile(); while (!QFileInfo::exists(pasta) && pasta.contains(QLatin1Char('/'))) pasta = pasta.section(QLatin1Char('/'), 0, -2);
+    const QStorageInfo disco(pasta); const QLocale br(QLocale::Portuguese, QLocale::Brazil); const auto t = [&](qint64 b) { return br.formattedDataSize(b, b >= 1000000000 ? 1 : 0, QLocale::DataSizeSIFormat).replace(QStringLiteral(",0 "), QStringLiteral(" ")); };
+    const qint64 precisa = job->totalAmount(KJob::Bytes), ha = disco.bytesAvailable();
+    QString r = precisa > ha ? QStringLiteral("Precisa de %1 e há %2 livres. ").arg(t(precisa), t(ha)) : QStringLiteral("O espaço livre acabou. ");
+    QFile m(QStringLiteral("/proc/mounts")); const bool vivo = QFileInfo::exists(QStringLiteral("/etc/athena/ao-vivo")) && disco.rootPath() == QLatin1String("/") && m.open(QIODevice::ReadOnly) && !m.readAll().contains(" /run/live/persistence");
+    return r + (vivo ? QStringLiteral("No modo ao vivo tudo fica na memória do PC: para arquivos grandes, use outro disco, guarde no pendrive ou instale a Athena") : QStringLiteral("Libere espaço ou escolha outro disco"));
+}
+// o KIO escreve o endereço inteiro (file:///home/…): para a pessoa basta o nome
+inline QString semEnderecos(QString t)
+{
+    static const QRegularExpression re(QStringLiteral("file://(/[^\\s<>\"]*[^\\s<>\".,;:])"));
+    for (QRegularExpressionMatch m; (m = re.match(t)).hasMatch();) { const QString n = QUrl::fromPercentEncoding(m.captured(1).toUtf8()).section(QLatin1Char('/'), -1); t.replace(m.capturedStart(), m.capturedLength(), n.isEmpty() ? QStringLiteral("a pasta") : n); }
+    return t;
+}
+
 class Delegada : public KIO::JobUiDelegate
 {
 public:
@@ -162,7 +185,8 @@ public:
     void showErrorMessage() override
     {
         if (!job() || job()->error() == KJob::KilledJobError || job()->error() == KIO::ERR_USER_CANCELED) return;
-        mostrar(QStringLiteral("Não deu certo"), job()->errorString());
+        if (job()->error() == KIO::ERR_DISK_FULL) if (const QString t = semEspaco(job()); !t.isEmpty()) return mostrar(QStringLiteral("Não cabe aqui"), t);
+        mostrar(QStringLiteral("Não deu certo"), semEnderecos(job()->errorString()));
     }
     static void mostrar(const QString &titulo, const QString &texto)
     {   // o trabalho já terminou (e leva este objeto junto): a janela é do programa

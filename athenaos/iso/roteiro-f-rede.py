@@ -54,7 +54,9 @@ def rede(): return root("nmcli -t -f NAME,TYPE,STATE con show --active")
 rf("mais-redes"); rf("escondida"); cfg("wifi"); espera(14); rolar(20); foto("15-fim-da-pagina-wifi")
 k = len({l for l in root("nmcli -t -f SSID dev wifi list").splitlines() if l.strip() and l.strip() != "Casa da Luisa"}); diz("redes por perto:", k)
 clique(1090, 570 if k == 0 else 525 + 56 * k); espera(1.2); digitar("Rede Escondida"); tecla("tab"); tecla("tab"); digitar("senha-do-vizinho"); espera(.5); foto("16-outra-rede")
-tecla("ret"); espera(16); foto("17-rede-escondida"); r = rede(); diz(r); ok("Rede Escondida:802-11-wireless:activated" in r, "entrou na rede escondida"); root("nmcli --wait 20 con up 'Casa da Luisa'"); espera(3)
+tecla("ret"); t0 = time.time(); r = ""
+while time.time() - t0 < 60 and "Rede Escondida:802-11-wireless:activated" not in r: espera(3); r = rede()
+diz("levou", round(time.time() - t0), "s"); espera(1); foto("17-rede-escondida"); diz(r); ok("Rede Escondida:802-11-wireless:activated" in r, "entrou na rede escondida"); root("nmcli --wait 20 con up 'Casa da Luisa'"); espera(3)
 # ─── VPN de ponta a ponta: um servidor OpenVPN e um WireGuard do lado de lá
 diz(root("apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends openvpn openssl wireguard-tools 2>&1 | tail -1", 300))
 root("mkdir -p /tmp/ov && cd /tmp/ov && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ca.key -out ca.crt -days 30 -subj /CN=ca 2>/dev/null; openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout s.key -out s.csr -subj /CN=servidor 2>/dev/null; printf 'extendedKeyUsage=serverAuth\\nkeyUsage=digitalSignature' > e; openssl x509 -req -in s.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out s.crt -days 30 -extfile e 2>/dev/null; printf '#!/bin/sh\\n[ \"$(sed -n 1p $1)\" = ana ] && [ \"$(sed -n 2p $1)\" = segredo99 ]\\n' > v.sh; chmod +x v.sh; ls")

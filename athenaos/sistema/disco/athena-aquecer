@@ -9,7 +9,10 @@ Q=$(echo /usr/lib/*/qt6)
        "$Q"/qml/QtQuick/Effects "$Q"/qml/QtQuick/Shapes "$Q"/qml/org/athena "$Q"/qml/org/kde/kwin "$Q"/qml/org/kde/kirigami "$Q"/qml/org/kde/pipewire \
        "$Q"/plugins/plasma/applets/org.athena* /usr/libexec/athena -type f -size -9M 2>/dev/null
   for a in arquivos configuracoes notas fotos calendario musica calculadora terminal loja; do echo /usr/bin/athena-$a; done
-  # o que os dois programas da tela têm aberto, inteiro (o que falta ler deles é o que travava)
-  for p in kwin_wayland plasmashell; do i=$(pgrep -u "$(id -u)" -x $p | head -1); [ -n "$i" ] && awk '$6 ~ /^\/usr\/lib\// {print $6}' "/proc/$i/maps" 2>/dev/null; done | sort -u | while read -r f; do [ "$(stat -c %s "$f" 2>/dev/null || echo 99999999)" -lt 12000000 ] && echo "$f"; done
+  # as bibliotecas dos dois programas da tela, inteiras (o que faltava ler delas é o que travava), até a da placa de vídeo, que prepara
+  # cada efeito na 1ª vez que ele aparece. O kwin não deixa ver o que tem aberto: para ele, a lista vem do próprio programa
+  { P=$(pgrep -u "$(id -u)" -x plasmashell | head -1); [ -n "$P" ] && awk '$6 ~ /^\/usr\/lib\// {print $6}' "/proc/$P/maps"
+    ldd /usr/bin/kwin_wayland | awk '$3 ~ /^\// {print $3}'; find "$Q"/plugins/kwin "$Q"/plugins/org.kde.kdecoration* "$Q"/plugins/platforms -type f -name '*.so'; echo /usr/bin/kwin_wayland; echo /usr/bin/plasmashell; } 2>/dev/null |
+    grep -v "libicudata\|BreezeIcons" | while read -r f; do f=$(readlink -f "$f"); [ "$(stat -c %s "$f" 2>/dev/null || echo 99999999)" -lt 64000000 ] && echo "$f"; done
 } | sort -u | tr '\n' '\0' | xargs -0 -n 64 cat > /dev/null 2>&1
 exit 0

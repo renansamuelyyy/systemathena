@@ -9,7 +9,7 @@ def app(c, r): return 435 + 150 * c + 75, 300 + 162 * r + 48
 espera(4); clique(24, 15); espera(3); foto("02-menu"); xa, y = doca(4); arrastar(*app(1, 2), xa, y, meio=[(1300, 700)]); espera(3)
 clique(24, 15); espera(3); arrastar(*app(0, 2), 1650, 760, meio=[(1500, 600)]); espera(3)
 sh("kwriteconfig6 --file /tmp/x --group a --key b c"); foto("03-pronto")
-sh("grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 > ~/lancadores.txt; ls ~/'Área de trabalho' > ~/mesa.txt; sync"); diz(sh("cat ~/lancadores.txt ~/mesa.txt")[1])
+sh("grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 > ~/lancadores.txt; ls $(xdg-user-dir DESKTOP | sed 's/ /?/g') > ~/mesa.txt; sync"); diz(sh("cat ~/lancadores.txt ~/mesa.txt")[1])
 # Fotos: favorita, álbum e uma edição salva também precisam continuar depois de desligar
 sh("cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; cd ~/Imagens; k=0; for f in $(ls | head -20); do k=$((k+1)); [ $k -gt 4 ] && rm -f $f; done; f=$(ls /usr/share/wallpapers/*/contents/images/* | head -1); [ $(ls *.* 2>/dev/null | wc -l) -gt 0 ] || cp $f ~/Imagens/foto.${f##*.}", 60)
 sessao("athena-fotos"); espera(7); tecla("right"); tecla("ctrl-a"); espera(.5); foto("04-fotos"); tecla("esc"); tecla("right"); tecla("ret"); espera(2); tecla("f"); espera(.5); tecla("e"); espera(4); clique(1500, 162); espera(1.5); tecla("ctrl-s"); espera(9); foto("05-foto-editada"); fechar_tudo()

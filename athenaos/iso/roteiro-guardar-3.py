@@ -1,7 +1,7 @@
 espera(45); escala_100(); foto("01-area-de-novo")
 a = sh("flatpak list --app --columns=application")[1]; ok("org.mozilla.firefox" in a and "com.discordapp.Discord" in a, "depois de reiniciar: Firefox e Discord continuam instalados")
 ok(sh("grep -h '^lancadores=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | tail -1 | cmp - ~/lancadores.txt")[0] == 0 and len(sh("cat ~/lancadores.txt")[1]) > 20, "depois de reiniciar: a doca está igual")
-ok(sh("ls ~/'Área de trabalho' | cmp - ~/mesa.txt")[0] == 0 and "desktop" in sh("cat ~/mesa.txt")[1], "depois de reiniciar: o atalho continua na área de trabalho")
+ok(sh("ls $(xdg-user-dir DESKTOP | sed 's/ /?/g') | cmp - ~/mesa.txt")[0] == 0 and "desktop" in sh("cat ~/mesa.txt")[1], "depois de reiniciar: o atalho continua na área de trabalho")
 P = posicoes(); diz("ícones:", P); ok(json.dumps(P) == sh("cat ~/posicoes.txt")[1] and len(P) == 1, "depois de reiniciar: o ícone está no mesmo lugar")
 ok(existe("~/.local/share/applications/athena-programa-meuapp.desktop") and existe("~/Downloads/nota.txt"), "depois de reiniciar: o programa adicionado e os arquivos continuam")
 r = sh(r"""f=$(find ~ -name 'lembrar.txt*' -not -path '*/.*' | head -1); { ls ~/.local/share/athena/buscas; python3 -c "import os,sys;print(os.getxattr(sys.argv[1],'user.xdg.tags'),open(sys.argv[1]).read())" "$f"; grep -h 'text/csv' ~/.config/mimeapps.list; grep -h '^Name_' ~/.config/kwinrc; cat ~/.local/share/athena/buscas; } 2>&1 | diff - ~/janelas.txt && echo iguais""")[1]; diz(r); ok("iguais" in r, "depois de reiniciar: busca, etiqueta, app de sempre e nome da área continuam")
