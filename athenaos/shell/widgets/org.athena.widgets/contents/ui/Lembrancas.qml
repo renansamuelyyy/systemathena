@@ -47,6 +47,7 @@ Item {
         if (escolha < 0) return "Suas fotos aparecem aqui"
         let n = String(fotos.get(escolha, "fileBaseName") || "")
         n = n.replace(/[_-]+/g, " ").trim()
+        if (!/[a-zà-ú]{3}/i.test(n.replace(/\b(img|dsc[nf]?|pxl|vid|mvimg|whatsapp|image|jpeg)\b/gi, ""))) return "Uma foto sua"       // 2880x1800, 20261224 101500: nome de câmera ou de tamanho não é título
         return n.charAt(0).toUpperCase() + n.slice(1)
     }
 
