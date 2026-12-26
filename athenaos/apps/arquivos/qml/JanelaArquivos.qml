@@ -203,7 +203,7 @@ Window {
         }
         function onErroMudou() { if (pasta.erro) { jan.aviso = pasta.erro; tempoAviso.restart() } }
     }
-    Timer { id: tempoAviso; interval: 4500; onTriggered: jan.aviso = "" }
+    Timer { id: tempoAviso; interval: Math.max(4500, 2500 + jan.aviso.length * 60); onTriggered: jan.aviso = "" }
 
     // ─── menus
     function itensEtiquetas(urls) {
@@ -740,8 +740,8 @@ Window {
         Rectangle {
             visible: jan.aviso !== ""
             anchors { horizontalCenter: direita.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
-            width: Math.min(direita.width - 40, avisoTexto.implicitWidth + 28)
-            height: 32; radius: 10
+            width: Math.min(direita.width - 40, 620, avisoTexto.implicitWidth + 28)
+            height: Math.max(32, avisoTexto.height + 14); radius: 10
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
             Text {
@@ -749,7 +749,7 @@ Window {
                 anchors.centerIn: parent
                 width: parent.width - 28
                 horizontalAlignment: Text.AlignHCenter
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight      // o recado inteiro, em mais de uma linha se precisar
                 text: jan.aviso
                 font { family: Tema.fonte; pixelSize: 13 }
                 color: Tema.tx

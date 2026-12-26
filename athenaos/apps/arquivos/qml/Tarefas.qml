@@ -40,8 +40,8 @@ Column {
             required property string resultado
             required property string tipo
             width: 340
-            height: estado === "rodando" ? 70 : 56
-            Timer { running: c.estado !== "rodando"; interval: c.estado === "erro" ? 9000 : 6000; onTriggered: t.remover(c.ident) }
+            height: estado === "rodando" ? 70 : estado === "erro" ? Math.max(56, textos.height + 26) : 56        // o motivo do erro aparece inteiro
+            Timer { running: c.estado !== "rodando"; interval: c.estado === "erro" ? Math.max(9000, 5000 + c.detalhe.length * 70) : 6000; onTriggered: t.remover(c.ident) }
             Rectangle {
                 anchors.fill: parent; radius: 14
                 color: Tema.escuro ? "#2A2C35" : "#FFFFFF"
@@ -58,10 +58,11 @@ Column {
                 Simbolo { anchors.centerIn: parent; tamanho: 16; cor: "#FFFFFF"; nome: c.estado === "pronto" ? "check" : c.estado === "erro" ? "info" : "compactar" }
             }
             Column {
+                id: textos
                 anchors { left: bola.right; leftMargin: 10; right: acao.left; rightMargin: 10; top: parent.top; topMargin: 13 }
                 spacing: 1
-                Text { width: parent.width; elide: Text.ElideMiddle; text: c.titulo; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
-                Texto { width: parent.width; elide: Text.ElideRight; text: c.detalhe; tamanho: 11.5; cor: Tema.tx2 }
+                Text { width: parent.width; elide: c.estado === "erro" ? Text.ElideRight : Text.ElideMiddle; wrapMode: c.estado === "erro" ? Text.Wrap : Text.NoWrap; maximumLineCount: c.estado === "erro" ? 2 : 1; text: c.titulo; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
+                Texto { width: parent.width; elide: c.estado === "erro" ? Text.ElideNone : Text.ElideRight; wrapMode: c.estado === "erro" ? Text.Wrap : Text.NoWrap; text: c.detalhe; tamanho: 11.5; cor: Tema.tx2 }
             }
             Item {
                 id: acao

@@ -27,8 +27,8 @@ if V != "e": sessao("date +%s > /tmp/ini; echo | athena-compactados extrair ~/Do
 def em(s, f): espera(max(0, s - (time.time() - t0))); f()
 # mexendo no sistema como uma pessoa
 em(8, lambda: (foto("10-comecou"), clique(24, 15))); em(12, lambda: foto("11-menu")); em(13, lambda: tecla("esc"))
-em(18, lambda: tecla("meta_l-spc")); em(21, lambda: (digitar("calcu"), foto("12-busca"))); em(24, lambda: tecla("ret")); em(30, lambda: foto("13-calculadora")); em(40, lambda: foto("14-calculadora"))
-em(45, lambda: tecla("meta_l-tab")); em(48, lambda: foto("15-janelas")); em(50, lambda: tecla("esc")); em(55, lambda: clique(700, 500)); em(58, lambda: [tecla("pgdn") for _ in range(6)]); em(62, lambda: foto("16-rolando"))
-em(75, lambda: sessao("athena-fotos")); em(95, lambda: foto("17-fotos")); em(110, lambda: sessao("athena-configuracoes")); em(130, lambda: foto("18-config")); em(150, lambda: tecla("meta_l-spc")); em(154, lambda: foto("19-busca")); em(156, lambda: tecla("esc"))
+em(18, lambda: tecla("alt-spc")); em(21, lambda: (digitar("calcu"), foto("12-busca"))); em(24, lambda: tecla("ret")); em(30, lambda: foto("13-calculadora")); em(40, lambda: foto("14-calculadora"))
+em(45, lambda: tecla("meta_l-w")); em(48, lambda: foto("15-janelas")); em(50, lambda: tecla("esc")); em(55, lambda: clique(700, 500)); em(58, lambda: [tecla("pgdn") for _ in range(6)]); em(62, lambda: foto("16-rolando"))
+em(75, lambda: sessao("athena-fotos")); em(95, lambda: foto("17-fotos")); em(110, lambda: sessao("athena-configuracoes")); em(130, lambda: foto("18-config")); em(150, lambda: tecla("alt-spc")); em(154, lambda: foto("19-busca")); em(156, lambda: tecla("esc"))
 em(250, lambda: foto("20-fim"))
 r = sh("cat /tmp/medida.txt", 60)[1]; diz(r); diz("descompactar levou", sh("echo $(( $(cat /tmp/fim 2>/dev/null || date +%s) - $(cat /tmp/ini) )) s; tail -2 /tmp/ext.log")[1]); diz(sh("free -m; cat /proc/swaps; journalctl -b -k --no-pager -o short | grep -iE 'hung|blocked for|oom|out of memory' | tail; journalctl -b -u earlyoom --no-pager -o cat | tail -4")[1])
