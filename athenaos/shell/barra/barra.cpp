@@ -38,6 +38,7 @@
 #include "../../apps/comum/delegado.h"
 #include "busca.h"
 #include "gravacao.h"
+#include "informacoes.h"
 #include "rede.h"
 #include "removiveis.h"
 #include "teclado.h"
@@ -141,6 +142,7 @@ public:
         // avisa os apps que existe menu global (eles escondem a barra de menus da própria janela)
         registrar(true);
         m_uso = new UsoCameraMic(this);
+        new TrocaPropriedades(this);
         m_temp = new Temperatura(this);
         m_remov = new Removiveis(this);
         m_tecl = new Teclado(this);
