@@ -232,7 +232,7 @@ void Detalhes::ler()
         if (local && c != QLatin1String("/")) linha("Onde", lugar(fi.absolutePath()), true);
         else if (!local) linha("Onde", u.adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash).toDisplayString());
         if (cl == Foto && local) { const Exif e = lerExif(c); if (e.data) linha("Tirada", quando(QDateTime::fromMSecsSinceEpoch(e.data))); linha("Câmera", e.camera); }
-        if (pasta && local) { const QDateTime n = fi.birthTime(); if (n.isValid()) linha("Criada", quando(n).section(QLatin1Char(','), 0, n.date().daysTo(QDate::currentDate()) > 1 ? 0 : -1)); else linha("Mudada", quando(fi.lastModified())); }
+        if (pasta && local) { const QDateTime n = fi.birthTime(); if (n.isValid()) linha(raiz ? "Criado" : "Criada", quando(n).section(QLatin1Char(','), 0, n.date().daysTo(QDate::currentDate()) > 1 ? 0 : -1)); else linha("Mudada", quando(fi.lastModified())); }
         else linha("Mudada", local ? quando(fi.lastModified()) : quando(k.time(KFileItem::ModificationTime)));
     }
     d[QStringLiteral("linhas")] = linhas;

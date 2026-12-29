@@ -8,6 +8,13 @@ Flickable {
     signal soltarEm(var urls, url destino, bool copiar)
     signal menuDe(var disco, Item de, real x, real y)       // botão direito (ou a tecla Menu)
     property string marcado: ""       // um clique escolhe, dois abrem, como no resto do Arquivos
+    // o disco ou a pasta que está escolhido, para o menu do app e o Alt+Enter
+    readonly property var escolhido: {
+        if (!visible || !marcado) return null
+        if (marcado.startsWith("pasta:")) return { url: marcado.slice(6), montado: true }
+        return Sistema.discos.find(d => "disco:" + (d.udi || "athena") === marcado) || null
+    }
+    function seta(e, de, dx, dy) { if (e.modifiers & (Qt.AltModifier | Qt.ControlModifier)) { e.accepted = false; return } andar(de, dx, dy) }
     // as setas andam entre os discos e as pastas, para o mais perto naquele lado
     function andar(de, dx, dy) {
         const l = [], meio = (o) => o.mapToItem(tudo, o.width / 2, o.height / 2), a = meio(de); let melhor = null, dist = 1e9
@@ -56,7 +63,7 @@ Flickable {
                     }
                     readonly property Item alvo: maD
                     Toque {
-                        Keys.onLeftPressed: pc.andar(maD, -1, 0); Keys.onRightPressed: pc.andar(maD, 1, 0); Keys.onUpPressed: pc.andar(maD, 0, -1); Keys.onDownPressed: pc.andar(maD, 0, 1)
+                        Keys.onLeftPressed: (e) => pc.seta(e, maD, -1, 0); Keys.onRightPressed: (e) => pc.seta(e, maD, 1, 0); Keys.onUpPressed: (e) => pc.seta(e, maD, 0, -1); Keys.onDownPressed: (e) => pc.seta(e, maD, 0, 1)
                         id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (m) => { if (!m) { pc.abrirDisco(d.modelData); return } forceActiveFocus(); pc.marcado = d.chave; if (m.button === Qt.RightButton) pc.menuDe(d.modelData, maD, m.x, m.y) }       // (sem mouse: veio do Enter)
                         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.abrirDisco(d.modelData) }
@@ -95,7 +102,7 @@ Flickable {
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 82; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: p.modelData.n; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
                     readonly property Item alvo: maP
                     Toque {
-                        Keys.onLeftPressed: pc.andar(maP, -1, 0); Keys.onRightPressed: pc.andar(maP, 1, 0); Keys.onUpPressed: pc.andar(maP, 0, -1); Keys.onDownPressed: pc.andar(maP, 0, 1)
+                        Keys.onLeftPressed: (e) => pc.seta(e, maP, -1, 0); Keys.onRightPressed: (e) => pc.seta(e, maP, 1, 0); Keys.onUpPressed: (e) => pc.seta(e, maP, 0, -1); Keys.onDownPressed: (e) => pc.seta(e, maP, 0, 1)
                         id: maP; nome: p.modelData.n; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (m) => { if (!m) { pc.ir(p.modelData.u); return } forceActiveFocus(); pc.marcado = p.chave; if (m.button === Qt.RightButton) pc.menuDe({ url: p.modelData.u, montado: true, nome: p.modelData.n }, maP, m.x, m.y) }
                         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.ir(p.modelData.u) }

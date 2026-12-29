@@ -491,25 +491,49 @@ QVariantMap Notas::trazer(const QUrl &de)
     const auto ler1 = [](const QString &c) { QFile f(c); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
     const auto marca = [](const QByteArray &d) { return QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).trimmed().toUtf8(), QCryptographicHash::Sha256); };
     QSet<QByteArray> tenho; for (const NotaInfo &n : std::as_const(m_notas)) tenho << marca(lerArquivo(n.id));
-    QDirIterator it(p, {QStringLiteral("*.md"), QStringLiteral("*.markdown"), QStringLiteral("*.trancada")}, QDir::Files, QDirIterator::Subdirectories);
-    while (it.hasNext()) {
+    // se ali dentro há notas copiadas pela Athena (a pasta com os anexos ou a senha, ou a "Notas" do "Copiar meus arquivos"), vêm só elas:
+    // o leia-me de um programa não é nota. Senão, vale o que a pessoa escolheu.
+    const auto daAthena = [](const QString &c) { return QFileInfo(c + QStringLiteral("/.anexos")).isDir() || QFile::exists(c + QStringLiteral("/.senha")); };
+    QStringList bases; if (daAthena(p)) bases << p; else if (daAthena(p + QStringLiteral("/Notas"))) bases << p + QStringLiteral("/Notas"); else {
+        for (QDirIterator q(p, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories); q.hasNext();) if (const QString c = q.next(); daAthena(c)) bases << c;
+        if (bases.isEmpty()) bases << (QFileInfo(p + QStringLiteral("/Notas")).isDir() ? p + QStringLiteral("/Notas") : p);
+    }
+    m_trazidas.clear(); m_trouxeSenha = false; QStringList anexos;
+    for (const QString &base : std::as_const(bases)) for (QDirIterator it(base, {QStringLiteral("*.md"), QStringLiteral("*.markdown"), QStringLiteral("*.trancada")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
         const QFileInfo f(it.next()); QByteArray d = ler1(f.absoluteFilePath()); if (d.trimmed().isEmpty()) continue;
-        // onde começam as notas daquela cópia: a pasta que tem os anexos ou a senha (a pessoa pode ter escolhido uma acima)
-        QString base = p; for (QDir q(f.absolutePath());; ) { if (q.exists(QStringLiteral(".anexos")) || q.exists(QStringLiteral(".senha"))) { base = QDir::cleanPath(q.absolutePath()); break; } if (QDir::cleanPath(q.absolutePath()) == p || !q.cdUp()) break; }
         const QString pasta = QDir::cleanPath(f.absolutePath()) == base ? QString() : QFileInfo(f.absolutePath()).fileName(); const bool tranca = f.suffix() == QLatin1String("trancada");
         if (!tranca) { const QString corpo = semCabeca(QString::fromUtf8(d)); if (!corpo.trimmed().startsWith(QLatin1String("# "))) d = (QStringLiteral("# ") + f.completeBaseName() + QStringLiteral("\n\n") + corpo).toUtf8(); }
-        if (const QByteArray m = marca(d); tenho.contains(m)) { ++iguais; continue; } else tenho << m;
+        const QByteArray m = marca(d); if (tenho.contains(m)) { ++iguais; continue; } tenho << m;
         if (tranca) {       // com outra senha não abriria aqui: fica de fora, e a pessoa fica sabendo
-            const QByteArray dela = ler1(base + QStringLiteral("/.senha")); if (!dela.isEmpty() && !QFile::exists(arquivoSenha())) gravar(arquivoSenha(), dela);
+            const QByteArray dela = ler1(base + QStringLiteral("/.senha")); if (!dela.isEmpty() && !QFile::exists(arquivoSenha())) m_trouxeSenha = gravar(arquivoSenha(), dela);
             if (dela.isEmpty() || ler1(arquivoSenha()) != dela) { ++trancadas; continue; }
         } else for (const QString &a : anexosDe(QString::fromUtf8(d))) {
             if (a.contains(QLatin1Char('/'))) continue;
-            const QString c = base + QStringLiteral("/.anexos/") + a, aqui = pastaAnexos() + QLatin1Char('/') + a; if (QFile::exists(c) && !QFile::exists(aqui) && !QFile::copy(c, aqui)) ++falhou;
+            const QString c = base + QStringLiteral("/.anexos/") + a, aqui = pastaAnexos() + QLatin1Char('/') + a; if (QFile::exists(c) && !QFile::exists(aqui)) { if (QFile::copy(c, aqui)) anexos << aqui; else ++falhou; }
         }
-        if (!pasta.isEmpty()) QDir(raiz()).mkpath(pasta);
-        if (gravar(raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), tranca ? QStringLiteral(".trancada") : QStringLiteral(".md")), d, f.lastModified().toMSecsSinceEpoch())) ++vieram; else ++falhou;
+        if (!pasta.isEmpty() && !QDir(raiz() + QLatin1Char('/') + pasta).exists()) { QDir(raiz()).mkpath(pasta); m_trazidas.insert(raiz() + QLatin1Char('/') + pasta, {}); }
+        const QString c = raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), tranca ? QStringLiteral(".trancada") : QStringLiteral(".md"));
+        if (gravar(c, d, f.lastModified().toMSecsSinceEpoch())) { ++vieram; m_trazidas.insert(c, m); } else ++falhou;
     }
+    for (const QString &x : std::as_const(anexos)) m_trazidas.insert(x, QByteArrayLiteral("anexo"));
     ler(); return {{QStringLiteral("vieram"), vieram}, {QStringLiteral("iguais"), iguais}, {QStringLiteral("trancadas"), trancadas}, {QStringLiteral("falhou"), falhou}};
+}
+
+// "Desfazer" do aviso: tira o que acabou de chegar. Nota que a pessoa já mudou, e pasta que ganhou outra nota, ficam.
+void Notas::desfazerTrazer()
+{
+    if (m_trazidas.isEmpty()) return;
+    QStringList pastas; bool ficou = false; m_gravei = QDateTime::currentMSecsSinceEpoch();
+    for (auto x = m_trazidas.cbegin(); x != m_trazidas.cend(); ++x) {
+        if (x.value().isEmpty()) { pastas << x.key(); continue; } if (x.value() == "anexo") continue;
+        QFile f(x.key()); if (!f.open(QIODevice::ReadOnly)) continue; const QByteArray d = f.readAll(); f.close();
+        if (QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).trimmed().toUtf8(), QCryptographicHash::Sha256) == x.value()) QFile::remove(x.key()); else ficou = true;
+    }
+    if (!ficou) { for (auto x = m_trazidas.cbegin(); x != m_trazidas.cend(); ++x) if (x.value() == "anexo") QFile::remove(x.key()); if (m_trouxeSenha) QFile::remove(arquivoSenha()); }
+    for (const QString &c : std::as_const(pastas)) QDir().rmdir(c);       // (só sai se estiver vazia)
+    const bool era = !m_aberta.isEmpty() && !QFile::exists(raiz() + QLatin1Char('/') + m_aberta); if (era) { m_aberta.clear(); m_textoAberto.clear(); m_pedeSenha = m_abertaTrancada = false; }
+    m_trazidas.clear(); m_trouxeSenha = false; ler();
+    if (era) { if (m_lista.isEmpty()) { Q_EMIT abertaMudou(); Q_EMIT carregar(QString(), false); } else abrir(m_lista.first().toMap().value(QStringLiteral("id")).toString()); }
 }
 
 // ─── compartilhar

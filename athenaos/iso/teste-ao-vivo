@@ -1,4 +1,4 @@
-origem=montar
-roteiros=j-desenhos j-diretor m-ram2 f-bt f-rede f-conf f-fotos f-tela guardar ssd e-janelas m-vivo m-pendrive-d e-doca e-novos e-loja e-bateria e-cara m-permissao
+origem=guardada
+roteiros=d-captura
 camada=0
-rodada=101
+rodada=102

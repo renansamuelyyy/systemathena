@@ -68,7 +68,11 @@ Window {
     readonly property var filtrados: {
         const q = semAcento(busca.text.trim())
         if (!q) return lista
-        return lista.filter(a => semAcento(a.nome).includes(q) || semAcento(a.desc).includes(q) || semAcento(a.id).includes(q))
+        // primeiro o nome que começa com o que foi escrito, depois a palavra do nome, o meio do nome e, por último, a descrição (só no começo de uma palavra).
+        // O código do app não conta. Dentro de cada grupo fica a ordem da grade: o primeiro é o que o Enter abre
+        const g = [[], [], [], []], palavra = (t) => t.startsWith(q) || t.split(/[\s\-_.,;:()\/]+/).some(p => p.startsWith(q)) || (q.includes(" ") && t.includes(" " + q))
+        for (const a of lista) { const n = semAcento(a.nome); if (n.startsWith(q)) g[0].push(a); else if (palavra(n)) g[1].push(a); else if (q.length > 1 && n.includes(q)) g[2].push(a); else if (q.length > 1 && palavra(semAcento(a.desc))) g[3].push(a) }
+        return g[0].concat(g[1], g[2], g[3])
     }
 
     // ── medidas (desenho a 1920 × 1080; outras telas mantêm as proporções) ──

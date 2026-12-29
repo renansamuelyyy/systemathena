@@ -174,7 +174,7 @@ Window {
                         Rectangle {
                             visible: !jan.d.varios
                             width: parent.width; height: 30; radius: 8
-                            color: Tema.escuro ? Qt.rgba(1, 1, 1, .06) : "#FFFFFF"
+                            color: !jan.d.renomeia ? "transparent" : Tema.escuro ? Qt.rgba(1, 1, 1, .06) : "#FFFFFF"      // (o que não muda de nome não parece um campo)
                             border { width: nome.activeFocus ? 2 : 1; color: nome.activeFocus ? Tema.destaque : jan.d.renomeia ? (Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14)) : "transparent" }
                             TextInput {
                                 id: nome

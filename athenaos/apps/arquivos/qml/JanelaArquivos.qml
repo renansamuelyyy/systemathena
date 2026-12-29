@@ -294,13 +294,17 @@ Window {
         pasta.selecionar(i, shift ? 2 : 0)
         vista.mostrar(i)
     }
+    // em "Este computador" vale o disco ou a pasta escolhida ali (o disco da Athena, e não a pasta da pessoa)
+    readonly property var noPc: noComputador ? computador.escolhido : null
+    function informar() { if (noComputador) { if (noPc && noPc.montado) Sistema.propriedades([noPc.total !== undefined && !noPc.udi ? "file:///" : noPc.url]) } else Sistema.propriedades(pasta.selecionados ? pasta.urlsSelecionadas() : [pasta.url]) }
+    function abrirEscolhido() { if (noComputador) { if (noPc) computador.abrirDisco(noPc) } else if (pasta.atual >= 0) abrirIndice(pasta.atual) }
     function tecla(e) {
         const ctrl = e.modifiers & Qt.ControlModifier, shift = e.modifiers & Qt.ShiftModifier, alt = e.modifiers & Qt.AltModifier
         const cols = jan.modo === "grade" ? grade.colunas : 1
         const sel = pasta.urlsSelecionadas()
         if (ctrl) {      // atalhos (também estão no menu do app; aqui valem mesmo sem o menu global)
             const k = e.key
-            if (k === Qt.Key_C && alt) Sistema.copiarCaminho(sel.length ? sel : [pasta.url])
+            if (k === Qt.Key_C && alt && !jan.noComputador) Sistema.copiarCaminho(sel.length ? sel : [pasta.url])
             else if (k === Qt.Key_C) Sistema.copiar(sel, false)
             else if (k === Qt.Key_X) Sistema.copiar(sel, true)
             else if (k === Qt.Key_V) { if (pasta.local) Sistema.colar(pasta.url) }
@@ -319,13 +323,13 @@ Window {
             else if (k === Qt.Key_W) jan.close()
             else if (k === Qt.Key_M) jan.showMinimized()
             else if (k === Qt.Key_D) { if (pasta.local) Sistema.duplicar(sel) }
-            else if (k === Qt.Key_Down || k === Qt.Key_O) { if (pasta.atual >= 0) abrirIndice(pasta.atual) }
+            else if (k === Qt.Key_Down || k === Qt.Key_O) abrirEscolhido()
             else if (k === Qt.Key_Up) subir()
             else return
             e.accepted = true
             return
         }
-        if (alt && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { Sistema.propriedades(sel.length ? sel : [pasta.url]); e.accepted = true; return }
+        if (alt && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { jan.informar(); e.accepted = true; return }
         if (alt && e.key === Qt.Key_Home) { ir(Sistema.lugares.inicio); e.accepted = true; return }
         switch (e.key) {
         case Qt.Key_Right: if (alt) { avancar(); break } mover(jan.modo === "grade" ? 1 : 0, shift); break
@@ -360,14 +364,14 @@ Window {
             title: "Arquivo"
             Plataforma.MenuItem { text: "Nova janela"; shortcut: "Ctrl+N"; onTriggered: jan.novaJanelaPedida(pasta.url) }
             Plataforma.MenuItem { text: "Nova pasta"; shortcut: "Ctrl+Shift+N"; enabled: pasta.local; onTriggered: Sistema.novaPasta(pasta.url) }
-            Plataforma.MenuItem { text: "Abrir"; shortcut: "Ctrl+O"; enabled: pasta.atual >= 0; onTriggered: jan.abrirIndice(pasta.atual) }
+            Plataforma.MenuItem { text: "Abrir"; shortcut: "Ctrl+O"; enabled: jan.noComputador ? !!jan.noPc : pasta.atual >= 0; onTriggered: jan.abrirEscolhido() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Mostrar informações"; shortcut: "Alt+Return"; enabled: pasta.selecionados > 0; onTriggered: Sistema.propriedades(pasta.urlsSelecionadas()) }
+            Plataforma.MenuItem { text: "Mostrar informações"; shortcut: "Alt+Enter"; enabled: jan.noComputador ? !!jan.noPc && !!jan.noPc.montado : pasta.selecionados > 0; onTriggered: jan.informar() }
             Plataforma.MenuItem { text: "Renomear"; enabled: pasta.selecionados === 1; onTriggered: vista.editando = pasta.atual }
             Plataforma.MenuItem { text: "Duplicar"; shortcut: "Ctrl+D"; enabled: pasta.selecionados > 0 && pasta.local; onTriggered: Sistema.duplicar(pasta.urlsSelecionadas()) }
             Plataforma.MenuItem { text: "Mover para a Lixeira"; enabled: pasta.selecionados > 0 && !pasta.lixeira; onTriggered: Sistema.lixeira(pasta.urlsSelecionadas()) }
             Plataforma.MenuItem { text: "Esvaziar Lixeira…"; onTriggered: Sistema.esvaziarLixeira() }
-            Plataforma.MenuItem { text: "Abrir no Terminal"; enabled: pasta.local; onTriggered: Sistema.abrirTerminal(pasta.url) }
+            Plataforma.MenuItem { text: "Abrir no Terminal"; enabled: jan.noComputador ? !!jan.noPc && !!jan.noPc.montado : pasta.local; onTriggered: Sistema.abrirTerminal(jan.noComputador ? jan.noPc.url : pasta.url) }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Fechar janela"; shortcut: StandardKey.Close; onTriggered: jan.close() }
         }
@@ -378,20 +382,20 @@ Window {
             Plataforma.MenuItem { text: "Recortar"; shortcut: StandardKey.Cut; enabled: pasta.selecionados > 0 && !busca.activeFocus; onTriggered: Sistema.copiar(pasta.urlsSelecionadas(), true) }
             Plataforma.MenuItem { text: "Copiar"; shortcut: StandardKey.Copy; enabled: pasta.selecionados > 0 && !busca.activeFocus; onTriggered: Sistema.copiar(pasta.urlsSelecionadas(), false) }
             Plataforma.MenuItem { text: "Colar"; shortcut: StandardKey.Paste; enabled: Sistema.podeColar && pasta.local && !busca.activeFocus; onTriggered: Sistema.colar(pasta.url) }
-            Plataforma.MenuItem { text: "Selecionar tudo"; shortcut: StandardKey.SelectAll; enabled: !busca.activeFocus; onTriggered: pasta.selecionarTudo() }
+            Plataforma.MenuItem { text: "Selecionar tudo"; shortcut: StandardKey.SelectAll; enabled: !busca.activeFocus && !jan.noComputador; onTriggered: pasta.selecionarTudo() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Buscar"; shortcut: StandardKey.Find; onTriggered: { busca.forceActiveFocus(); busca.selectAll() } }
-            Plataforma.MenuItem { text: "Copiar caminho"; shortcut: "Ctrl+Alt+C"; onTriggered: Sistema.copiarCaminho(pasta.selecionados ? pasta.urlsSelecionadas() : [pasta.url]) }
+            Plataforma.MenuItem { text: "Copiar caminho"; shortcut: "Ctrl+Alt+C"; enabled: !jan.noComputador; onTriggered: Sistema.copiarCaminho(pasta.selecionados ? pasta.urlsSelecionadas() : [pasta.url]) }
         }
         Plataforma.Menu {
             title: "Ver"
-            Plataforma.MenuItem { text: "Como ícones"; shortcut: "Ctrl+1"; checkable: true; checked: jan.modo === "grade"; onTriggered: jan.modo = "grade" }
-            Plataforma.MenuItem { text: "Como lista"; shortcut: "Ctrl+2"; checkable: true; checked: jan.modo === "lista"; onTriggered: jan.modo = "lista" }
+            Plataforma.MenuItem { text: "Como ícones"; shortcut: "Ctrl+1"; enabled: !jan.noComputador; checkable: true; checked: jan.modo === "grade"; onTriggered: jan.modo = "grade" }
+            Plataforma.MenuItem { text: "Como lista"; shortcut: "Ctrl+2"; enabled: !jan.noComputador; checkable: true; checked: jan.modo === "lista"; onTriggered: jan.modo = "lista" }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Ordenar por nome"; checkable: true; checked: pasta.ordem === 0; onTriggered: pasta.ordem = 0 }
-            Plataforma.MenuItem { text: "Ordenar por data"; checkable: true; checked: pasta.ordem === 1; onTriggered: pasta.ordem = 1 }
-            Plataforma.MenuItem { text: "Ordenar por tamanho"; checkable: true; checked: pasta.ordem === 2; onTriggered: pasta.ordem = 2 }
-            Plataforma.MenuItem { text: "Ordenar por tipo"; checkable: true; checked: pasta.ordem === 3; onTriggered: pasta.ordem = 3 }
+            Plataforma.MenuItem { text: "Ordenar por nome"; enabled: !jan.noComputador; checkable: true; checked: pasta.ordem === 0; onTriggered: pasta.ordem = 0 }
+            Plataforma.MenuItem { text: "Ordenar por data"; enabled: !jan.noComputador; checkable: true; checked: pasta.ordem === 1; onTriggered: pasta.ordem = 1 }
+            Plataforma.MenuItem { text: "Ordenar por tamanho"; enabled: !jan.noComputador; checkable: true; checked: pasta.ordem === 2; onTriggered: pasta.ordem = 2 }
+            Plataforma.MenuItem { text: "Ordenar por tipo"; enabled: !jan.noComputador; checkable: true; checked: pasta.ordem === 3; onTriggered: pasta.ordem = 3 }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Mostrar itens ocultos"; shortcut: "Ctrl+H"; checkable: true; checked: pasta.ocultos; onTriggered: pasta.ocultos = !pasta.ocultos }
             Plataforma.MenuItem { text: "Recarregar"; shortcut: "F5"; onTriggered: pasta.recarregar() }
@@ -655,6 +659,7 @@ Window {
                 Keys.onBacktabPressed: portaVista.nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
 
                 Computador {
+                    id: computador
                     anchors.fill: parent
                     visible: jan.noComputador
                     dica: jan.noComputador && !busca.irPara ? busca.text.trim() : ""

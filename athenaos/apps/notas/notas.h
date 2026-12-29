@@ -86,6 +86,7 @@ public:
     Q_INVOKABLE void copiar(const QString &texto) const;
     Q_INVOKABLE QVariantMap areaDeTransferencia();         // { foto: bool, arquivos: [...], texto: "" }
     Q_INVOKABLE QVariantMap trazer(const QUrl &de);     // { vieram, iguais, trancadas, falhou }
+    Q_INVOKABLE void desfazerTrazer();
     Q_INVOKABLE bool exportarPdf(const QUrl &para);
     Q_INVOKABLE QString paraImprimir();                // o PDF da nota aberta, na memória da sessão ("" = não deu)
     Q_INVOKABLE bool exportarMarkdown(const QUrl &para);
@@ -136,4 +137,5 @@ private:
     QTimer m_reler, m_esquecer; QFileSystemWatcher m_vigia; qint64 m_gravei = 0, m_guardadaEm = 0;
     QStringList m_apagadas;                                      // para o desfazer: id, conteúdo
     QByteArray m_apagadaDado; qint64 m_apagadaQuando = 0;
+    QHash<QString, QByteArray> m_trazidas; bool m_trouxeSenha = false;      // caminho → selo do texto ("" = pasta nova)
 };

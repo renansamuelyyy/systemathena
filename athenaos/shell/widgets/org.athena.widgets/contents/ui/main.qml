@@ -61,7 +61,12 @@ PlasmoidItem {
         readonly property string medida: [cantoX, larguraToda, alturaToda].join()
         onMedidaChanged: encaixa.restart()
         Timer { id: encaixa; interval: 60; onTriggered: { cheio.encaixar(); confere.restart() } }
-        Timer { id: confere; interval: 900; running: true; onTriggered: cheio.encaixar() }          // (ao entrar, a área de trabalho ainda está se arrumando)
+        Timer { id: confere; interval: 900; running: true; onTriggered: cheio.encaixar() }
+        // ao entrar, a área de trabalho ainda está se arrumando: a barra chega e empurra tudo depois da primeira medida.
+        // Mede de novo sempre que o lugar das caixas muda, e mais algumas vezes no começo, que num PC lento demora
+        Connections { target: cheio.dela ? cheio.dela.parent : null; function onXChanged() { encaixa.restart() } function onYChanged() { encaixa.restart() } function onWidthChanged() { encaixa.restart() } function onHeightChanged() { encaixa.restart() } }
+        Connections { target: cheio.dela && cheio.dela.parent ? cheio.dela.parent.parent : null; function onXChanged() { encaixa.restart() } function onYChanged() { encaixa.restart() } function onWidthChanged() { encaixa.restart() } function onHeightChanged() { encaixa.restart() } }
+        Timer { property int vez: 0; interval: 4000 * (vez + 1); running: vez < 5; repeat: true; onTriggered: { ++vez; cheio.encaixar() } }
 
         Item {
             x: cheio.dela ? Math.round(cheio.cantoX - cheio.base.x - cheio.dela.x) : Math.max(0, Plasmoid.configuration.dx)

@@ -18,8 +18,9 @@ MouseArea {
         for (const f of o.children || []) if (f !== t) { const r = rotulo(f, n + 1); if (r) return r }
         return ""
     }
-    Keys.onReturnPressed: t.clicked(null)
-    Keys.onEnterPressed: t.clicked(null)
+    // (Alt+Enter não é um clique: segue para a janela, que pode mostrar as informações)
+    Keys.onReturnPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else t.clicked(null) }
+    Keys.onEnterPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else t.clicked(null) }
     Keys.onSpacePressed: t.clicked(null)
     Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - t.folga } radius: t.canto + t.folga; color: "transparent"; border { width: 2; color: t.folga > 2 ? Qt.alpha(Tema.tx, .55) : Tema.destaque } }       // (em volta do que já tem borda azul, o anel é cinza)
 }

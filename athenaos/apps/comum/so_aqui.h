@@ -91,6 +91,7 @@ inline int copiarDosApps(const Conta &c, const QString &para)
     int falhou = 0; static const QRegularExpression ruim(QStringLiteral("[\\\\:*?\"<>|\\x00-\\x1f]"));
     for (const QString &p : c.dosApps) {
         const QString n = p.section(QLatin1Char('/'), -1); const QString raiz = para + (n == QLatin1String("notas") ? QStringLiteral("/Notas") : n == QLatin1String("calendario") ? QStringLiteral("/Calendário") : n == QLatin1String("cofres") ? QStringLiteral("/Cofres") : QStringLiteral("/Dados dos apps/") + n);
+        if (n == QLatin1String("notas")) QDir().mkpath(raiz + QStringLiteral("/.anexos"));      // é por ela que o "Trazer notas…" reconhece as notas da Athena
         QDirIterator d(p, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
         while (d.hasNext()) { d.next(); QString rel = QDir(p).relativeFilePath(d.filePath()); rel.replace(ruim, QStringLiteral("-")); const QString a = raiz + QLatin1Char('/') + rel; if (!QDir().mkpath(QFileInfo(a).path()) || (!QFile::exists(a) && !QFile::copy(d.filePath(), a))) ++falhou; }
     }

@@ -29,7 +29,7 @@ Moldura {
         AbrirSalvar.abrir({ titulo: "De que pasta trazer as notas?", botao: "Trazer desta pasta", pasta: true, em: "casa" }, (l) => {
             nota.salvarJa(); const r = Notas.trazer(l[0]), n = (q, um, varios) => q === 1 ? "1 " + um : q + " " + varios
             const f = r.vieram ? n(r.vieram, "nota veio", "notas vieram") : r.iguais ? "Essas notas já estão aqui" : r.trancadas ? "" : "Não há notas nessa pasta"
-            aviso.mostrar((f + (r.trancadas ? (f ? ". " : "") + n(r.trancadas, "trancada ficou de fora: a senha é outra", "trancadas ficaram de fora: a senha é outra") : "") + (r.falhou ? ". " + n(r.falhou, "arquivo não veio", "arquivos não vieram") : "")))
+            aviso.mostrarCom((f + (r.trancadas ? (f ? ". " : "") + n(r.trancadas, "trancada ficou de fora: a senha é outra", "trancadas ficaram de fora: a senha é outra") : "") + (r.falhou ? ". " + n(r.falhou, "arquivo não veio", "arquivos não vieram") : "")), r.vieram ? "Desfazer" : "", () => Notas.desfazerTrazer())
         })
     }
     function imprimir() { nota.salvarJa(); const c = Notas.paraImprimir(); if (!c) { aviso.mostrar("Não consegui preparar a impressão"); return } folhaImp.pdf = c; folhaImp.abrir() }
@@ -155,12 +155,12 @@ Moldura {
 
     Connections {
         target: Notas
-        function onAviso(t, d) { aviso.mostrar(t, d ? "Desfazer" : "") }
+        function onAviso(t, d) { aviso.mostrarCom(t, d ? "Desfazer" : "", null) }
         function onDestrancou() { senha.pronto() }
         function onSenhaErrada() { senha.errada() }
     }
     sobre: [
-        AvisoBaixo { id: aviso; onApertou: Notas.desfazerApagar() },
+        AvisoBaixo { id: aviso; property var acao: null; function mostrarCom(t, b, f) { mostrar(t, b); acao = f } onApertou: acao ? acao() : Notas.desfazerApagar() },
         FolhaImprimir { id: folhaImp; property string pdf; motor: Impressora; onPronto: (o) => Impressora.mandar(pdf, o, Notas.info.titulo || "Nota") },
         FolhaSenha { id: senha; onProntaPara: (o) => { if (o === "trancar") Notas.trancar(Notas.aberta); else if (o === "tirar") Notas.tirarTranca(Notas.aberta) } },
         Folha {
