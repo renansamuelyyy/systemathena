@@ -362,6 +362,16 @@ bool Sistema::podeColar() const
 // A tela de desligar do pendrive que não guarda: escolhe um disco de verdade e copia para uma pasta nova tudo o que é da pessoa
 void Sistema::copiarTudoMeu()
 {
+    // sem um disco de fora não há para onde copiar: diz isso antes, em vez de abrir uma pasta vazia
+    QStringList fora;
+    for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) if (v.isValid() && v.isReady() && !v.isReadOnly() && (v.rootPath().startsWith(QLatin1String("/media/")) || v.rootPath().startsWith(QLatin1String("/run/media/")) || v.rootPath().startsWith(QLatin1String("/mnt/")))) fora << v.rootPath();
+    if (fora.isEmpty()) {
+        Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Conecte um HD ou outro pendrive")}, {QStringLiteral("texto"), QStringLiteral("Seus arquivos vão para ele. O pendrive da Athena não serve: ele não guarda nada")}, {QStringLiteral("icone"), QStringLiteral("drive-removable-media-usb")},
+                            {QStringLiteral("botoes"), QJsonArray{Delegado::botao("cancelar", QStringLiteral("Cancelar")), Delegado::botao("sim", QStringLiteral("Já conectei"), "azul", true)}}}, [this](const QJsonObject &r) {
+            if (r.value(QStringLiteral("fazer")).toString() == QLatin1String("sim")) QTimer::singleShot(600, this, &Sistema::copiarTudoMeu); else Q_EMIT apagou();
+        });
+        return;
+    }
     auto *p = new QProcess(this); p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
     connect(p, &QProcess::errorOccurred, this, [this](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) Q_EMIT apagou(); });
     connect(p, &QProcess::finished, this, [this, p] {
@@ -388,7 +398,7 @@ void Sistema::copiarTudoMeu()
         });
     });
     p->start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {QStringLiteral("abrir")});
-    p->write(QJsonDocument(QJsonObject{{QStringLiteral("app"), QStringLiteral("athena-arquivos")}, {QStringLiteral("titulo"), QStringLiteral("Onde guardar seus arquivos?")}, {QStringLiteral("soPasta"), true}, {QStringLiteral("aceitar"), QStringLiteral("Copiar aqui")}, {QStringLiteral("filtros"), QJsonArray()}, {QStringLiteral("pasta"), QStringLiteral("/media")}}).toJson(QJsonDocument::Compact)); p->closeWriteChannel();
+    p->write(QJsonDocument(QJsonObject{{QStringLiteral("app"), QStringLiteral("athena-arquivos")}, {QStringLiteral("titulo"), QStringLiteral("Onde guardar seus arquivos?")}, {QStringLiteral("soPasta"), true}, {QStringLiteral("aceitar"), QStringLiteral("Copiar aqui")}, {QStringLiteral("filtros"), QJsonArray()}, {QStringLiteral("pasta"), fora.first()}}).toJson(QJsonDocument::Compact)); p->closeWriteChannel();
 }
 
 void Sistema::colar(const QUrl &destino)

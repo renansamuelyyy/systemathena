@@ -9,7 +9,7 @@ Item {
     property string aviso: ""
     property bool ruim: false
     width: parent ? parent.width : 0
-    height: e.escolhido === undefined ? 200 : e.escolhido ? topo.height + 22 + (lado ? Math.max(esq.height, dir.height) : esq.height + 22 + dir.height) + 24 : comeco.height + 24
+    height: e.escolhido === undefined ? 200 : e.escolhido ? topo.height + 32 + (lado ? Math.max(esq.height, dir.height) : esq.height + 22 + dir.height) + 24 : comeco.height + 34
     Component.onCompleted: { Copia.ler(true); Copia.ler(false); Copia.lerDiscos() }
     Timer { interval: 4000; repeat: true; running: true; onTriggered: { Copia.lerDiscos(); if (pag.e.escolhido && !Copia.copiando) { const a = pag.e.ligado; Copia.ler(true); if (!a && pag.e.ligado) Copia.ler(false) } } }
     Timer { id: some; interval: 7000; onTriggered: pag.aviso = "" }
@@ -20,11 +20,11 @@ Item {
     function hora(d) { return Qt.formatTime(d, Formatos.hora || "HH:mm") }
     function dias(d) { const a = new Date(), x = new Date(a.getFullYear(), a.getMonth(), a.getDate()), y = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return Math.round((x - y) / 86400000) }
     function quando(ms, curto) { const d = new Date(ms), n = dias(d); if (n === 0) return (curto ? "hoje às " : "Hoje, ") + hora(d); if (n === 1) return (curto ? "ontem às " : "Ontem, ") + hora(d); const t = (n < 7 ? sem[d.getDay()] + ", " : "") + d.getDate() + " de " + mes[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? " de " + d.getFullYear() : ""); return curto ? "em " + d.getDate() + " de " + mes[d.getMonth()] : t.charAt(0).toUpperCase() + t.slice(1) + (n < 7 ? "" : ", " + hora(d)) }
-    function tam(b) { b = Number(b); if (!(b >= 0)) return "—"; const u = [" KB", " MB", " GB", " TB"]; let i = 0; b /= 1000; while (b >= 999.5 && i < 3) { b /= 1000; ++i } let t = b.toFixed(i === 0 || b >= 99.95 ? 0 : 1); if (t.endsWith(".0")) t = t.slice(0, -2); return t.replace(".", ",") + u[i] }
+    function tam(b) { b = Number(b); if (!(b >= 0)) return "—"; if (b < 1000) return b === 1 ? "1 byte" : b + " bytes"; const u = [" KB", " MB", " GB", " TB"]; let i = 0; b /= 1000; while (b >= 999.5 && i < 3) { b /= 1000; ++i } let t = b.toFixed(i === 0 || b >= 99.95 ? 0 : 1); if (t.endsWith(".0")) t = t.slice(0, -2); return t.replace(".", ",") + u[i] }
     function n(q, um, varios) { return q === 1 ? "1 " + um : Number(q).toLocaleString(Qt.locale("pt_BR"), "f", 0) + " " + varios }
     readonly property var nomesDasPastas: ({ documentos: "Documentos", imagens: "Imagens", musicas: "Músicas", videos: "Vídeos", mesa: "Área de trabalho", downloads: "Downloads", athena: "Notas e Calendário" })
     function nomeDaPasta(p) { return nomesDasPastas[p] || String(p).split("/").pop() }
-    function juntar(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1] }
+    function juntar(l) { return l.length < 2 || / e /.test(l[l.length - 1]) ? l.join(", ") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1] }
     function usar(d) {
         const comecar = (trancar, senha) => Copia.fazer(["escolher", d.uuid, d.nome].concat(trancar ? ["--trancar"] : []), senha, (r) => {
             if (r.erro) { if (r.pedeSenha) Tema.abrirFolha("FolhaCopiaSenha.qml", { titulo: "Este disco já tem uma cópia", texto: r.erro + ".", botao: "Usar", pronto: (s) => comecar(true, s) }); else dizer(r.erro, true); return }
@@ -43,7 +43,7 @@ Item {
 
     // ─── ainda sem disco
     Column {
-        id: comeco
+        id: comeco; y: 10
         visible: pag.e.escolhido === false
         width: parent.width
         Cartao {
@@ -64,7 +64,7 @@ Item {
                     required property int index
                     icone: modelData.tipo === "Pendrive" ? "seg-usb" : "seg-disco"; corIcone: modelData.tipo === "Pendrive" ? "#FF9500" : modelData.solto ? "#30B0C7" : "#0A84FF"; tamIcone: 34
                     titulo: modelData.nome; sub: modelData.tipo + ", " + (modelData.livre >= 0 ? pag.tam(modelData.livre) + " livres de " : "") + pag.tam(modelData.total) + (modelData.temCopia ? ". Já tem uma cópia" : ""); ultima: index === Copia.discos.length - 1
-                    Acao { texto: "Usar"; ativo: !Copia.ocupada; Accessible.name: "Usar " + modelData.nome; onClicado: pag.usar(modelData) }
+                    Acao { texto: Copia.ocupada ? "Preparando…" : "Usar"; ativo: !Copia.ocupada; Accessible.name: "Usar " + modelData.nome; onClicado: pag.usar(modelData) }
                 }
             }
             Linha { visible: Copia.discos.length === 0; titulo: "Ligue um HD ou um pendrive"; sub: "Ele aparece aqui sozinho. O que já está nele não é apagado"; ultima: true; icone: "seg-usb"; corIcone: "#8E8E93"; tamIcone: 34 }
@@ -74,7 +74,7 @@ Item {
 
     // ─── com o disco escolhido
     Column {
-        id: topo
+        id: topo; y: 10
         visible: pag.e.escolhido === true
         width: parent.width
         Cartao {
@@ -97,7 +97,7 @@ Item {
     }
     Column {
         id: esq
-        visible: topo.visible; y: topo.height + 22; width: pag.lado ? (pag.width - 21) / 2 : pag.width
+        visible: topo.visible; y: topo.y + topo.height + 22; width: pag.lado ? (pag.width - 21) / 2 : pag.width
         Titulo { acima: 0; text: "Como copiar" }
         Cartao {
             Linha { titulo: "Copiar sozinho"; sub: "Quando o disco estiver ligado"
@@ -115,7 +115,9 @@ Item {
     Column {
         id: dir
         visible: topo.visible; x: pag.lado ? esq.width + 21 : 0; y: pag.lado ? esq.y : esq.y + esq.height + 22; width: esq.width
-        readonly property var vs: pag.e.versoes || []
+        property var vs: []                     // só troca quando muda de verdade: o estado é relido a cada 4 segundos, e a lista não pode ser refeita debaixo do clique
+        readonly property string qual: JSON.stringify(pag.e.versoes || [])
+        onQualChanged: vs = JSON.parse(qual)
         Titulo { acima: 0; text: "Voltar uma versão" }
         Cartao {
             Repeater {

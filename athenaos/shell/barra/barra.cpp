@@ -6,6 +6,7 @@
     SPDX-FileCopyrightText: 2026 Athena OS
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
+#include <malloc.h>
 #include <KConfigGroup>
 #include <KConfigWatcher>
 #include <KGlobalAccel>
@@ -227,6 +228,7 @@ public:
     QColor acento() const { return m_acento; }
     QStringList esconder() const { return m_esconder; }
     // bloquear | suspender | reiniciar | desligar | sair | tudo (a tela de desligar, sem nada escolhido)
+    Q_INVOKABLE void aliviar() { QTimer::singleShot(3000, this, [] { malloc_trim(0); }); }       // devolve ao sistema o que um painel fechado deixou
     Q_INVOKABLE void sessao(const QString &o) const { Sair::fazer(o); }
     // o alto da Central: quem está usando, a foto e há quanto tempo o computador está ligado
     Q_INVOKABLE QVariantMap pessoa() const

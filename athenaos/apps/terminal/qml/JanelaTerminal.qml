@@ -70,8 +70,8 @@ Moldura {
             x: 12; y: 9; height: 34; width: Math.min(contentWidth, parent.width - 12 - 36 - 190); orientation: ListView.Horizontal; spacing: 4; clip: contentWidth > width; interactive: false; model: modelo
             move: Transition { NumberAnimation { property: "x"; duration: Tema.duracao; easing.type: Easing.OutCubic } }
             moveDisplaced: Transition { NumberAnimation { property: "x"; duration: Tema.duracao; easing.type: Easing.OutCubic } }
-            delegate: AbaTerminal { required property int index; required property int num; readonly property var fo: { void rep.count; return rep.itemAt(index) } nome: fo && fo.tela ? fo.tela.titulo : "Terminal"; atual: index === jan.atual; ocupada: !!fo && fo.chamou; lugar: index; limite: Math.max(96, Math.min(230, (alto.width - 240) / Math.max(1, modelo.count) - 4)); onEscolheu: jan.atual = index; onFechar: jan.fecharAba(index); onMudar: (p) => jan.mover(index, p)
-                onMenu: { const i = index; Tema.pedirMenu(this, ["Nova aba", "Dividir a tela", "-", "Fechar"], -1, (k) => { if (k === 0) jan.nova(); else if (k === 1) { jan.atual = i; jan.folha.dividir() } else jan.fecharAba(i) }) } }
+            delegate: AbaTerminal { id: umaAba; required property int index; required property int num; readonly property var fo: { void rep.count; return rep.itemAt(index) } nome: fo && fo.tela ? fo.tela.titulo : "Terminal"; atual: index === jan.atual; ocupada: !!fo && fo.chamou; lugar: index; limite: Math.max(96, Math.min(230, (alto.width - 240) / Math.max(1, modelo.count) - 4)); onEscolheu: jan.atual = index; onFechar: jan.fecharAba(index); onMudar: (p) => jan.mover(index, p)
+                onMenu: { const i = index; Tema.pedirMenu(umaAba, ["Nova aba", "Dividir a tela", "-", "Fechar"], -1, (k) => { if (k === 0) jan.nova(); else if (k === 1) { jan.atual = i; jan.folha.dividir() } else jan.fecharAba(i) }) } }
         }
         BotaoTraco { x: abas.x + abas.width + 4; y: 11; traco: "mais"; tamanho: 15; cor: Qt.rgba(1, 1, 1, .8); dica: "Nova aba"; onClicado: jan.nova() }
         Row { anchors { right: parent.right; rightMargin: 89 } y: 11; spacing: 4

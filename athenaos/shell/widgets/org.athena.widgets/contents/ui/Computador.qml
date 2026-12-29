@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import org.athena.vidro
 import org.kde.plasma.plasma5support as P5Support
 
-// Computador (desenho 22): processador e memória em dois anéis, e a temperatura. Lido a cada 3 s, só com o cartão na tela.
+// Computador (desenho 22): processador e memória em dois anéis, e a temperatura. Lido a cada 4 s, só com o cartão na tela.
 Item {
     id: raiz
     property var conf
@@ -31,11 +31,10 @@ Item {
         property real raio
         property real valor
         property color cor
-        property real visto: valor
-        Behavior on visto { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
+        // sem deslizar de um valor ao outro: num PC sem placa de vídeo, 30 quadros a cada leitura custavam 15% do processador
         width: 66; height: 66; preferredRendererType: Shape.CurveRenderer
         ShapePath { fillColor: "transparent"; strokeColor: Qt.alpha(an.cor, .18); strokeWidth: 7; PathAngleArc { centerX: 33; centerY: 33; radiusX: an.raio; radiusY: an.raio; startAngle: 0; sweepAngle: 360 } }
-        ShapePath { fillColor: "transparent"; strokeColor: an.cor; strokeWidth: 7; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 33; centerY: 33; radiusX: an.raio; radiusY: an.raio; startAngle: -90; sweepAngle: 3.6 * Math.max(1, an.visto) } }
+        ShapePath { fillColor: "transparent"; strokeColor: an.cor; strokeWidth: 7; capStyle: ShapePath.RoundCap; PathAngleArc { centerX: 33; centerY: 33; radiusX: an.raio; radiusY: an.raio; startAngle: -90; sweepAngle: 3.6 * Math.max(1, an.valor) } }
     }
     component Linha: Item {
         id: li

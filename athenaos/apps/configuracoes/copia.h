@@ -39,7 +39,7 @@ public:
     Q_INVOKABLE void ler(bool rapido) { pedir(rapido ? QStringList{QStringLiteral("estado"), QStringLiteral("--rapido")} : QStringList{QStringLiteral("estado")}, {}, [this](const QVariantMap &r) { if (r.isEmpty() || r.contains(QStringLiteral("erro"))) return; m_e = r; Q_EMIT mudou(); }, false); }
     Q_INVOKABLE void lerDiscos() { pedir({QStringLiteral("discos")}, {}, [this](const QVariantMap &r) { const QVariantList l = r.value(QStringLiteral("discos")).toList(); if (l != m_d) { m_d = l; Q_EMIT discosMudaram(); } }, false); }
     // comando qualquer do athena-copia; fn recebe a última resposta
-    Q_INVOKABLE void fazer(const QStringList &a, const QString &senha, const QJSValue &fn) { pedir(a, senha, [this, fn](const QVariantMap &r) { QJSValue f = fn; if (auto *e = qjsEngine(this); e && f.isCallable()) f.call({e->toScriptValue(r)}); }, true); }
+    Q_INVOKABLE void fazer(const QStringList &a, const QString &senha, const QJSValue &fn) { pedir(a, senha, [this, fn](const QVariantMap &r) { QJSValue f = fn; if (auto *e = qjsEngine(this); e && f.isCallable()) if (const QJSValue v = f.call({e->toScriptValue(r)}); v.isError()) qWarning("copia: %s, linha %d", qPrintable(v.toString()), v.property(QStringLiteral("lineNumber")).toInt()); }, true); }
     Q_INVOKABLE void definir(const QString &chave, const QVariant &v)
     {
         auto c = KSharedConfig::openConfig(QStringLiteral("athenarc")); KConfigGroup g = c->group(QStringLiteral("Copia"));
@@ -48,10 +48,10 @@ public:
     }
     Q_INVOKABLE void copiar(const QJSValue &fn)
     {
-        if (m_copiando) return; m_copiando = true; m_pct = 0; m_fazendo = QStringLiteral("Vendo o que mudou"); Q_EMIT andou();
+        if (m_copiando) return; m_copiando = true; m_pct = 0; m_fazendo = QStringLiteral("vendo o que mudou"); Q_EMIT andou();
         auto *p = new QProcess; m_p = p; p->setProcessChannelMode(QProcess::ForwardedErrorChannel); auto ultimo = std::make_shared<QVariantMap>();
         connect(p, &QProcess::readyReadStandardOutput, this, [this, p, ultimo] { while (p->canReadLine()) { *ultimo = QJsonDocument::fromJson(p->readLine()).object().toVariantMap(); if (!ultimo->contains(QStringLiteral("pct"))) continue; m_pct = ultimo->value(QStringLiteral("pct")).toDouble();
-            const QString a = ultimo->value(QStringLiteral("arquivo")).toString(); m_fazendo = ultimo->value(QStringLiteral("arrumando")).toBool() ? QStringLiteral("Tirando as versões antigas") : a.isEmpty() ? QStringLiteral("Vendo o que mudou") : a; Q_EMIT andou(); } });
+            const QString a = ultimo->value(QStringLiteral("arquivo")).toString(); m_fazendo = ultimo->value(QStringLiteral("arrumando")).toBool() ? QStringLiteral("tirando as versões antigas") : a.isEmpty() ? QStringLiteral("vendo o que mudou") : a; Q_EMIT andou(); } });
         connect(p, &QProcess::finished, this, [this, p, fn, ultimo] { p->deleteLater(); m_copiando = false; m_pct = 0; Q_EMIT andou(); ler(false); QVariantMap r = *ultimo; if (m_parei) r = {{QStringLiteral("parou"), true}}; m_parei = false; QJSValue f = fn; if (auto *e = qjsEngine(this); e && f.isCallable()) f.call({e->toScriptValue(r)}); });
         p->start(programa(), {QStringLiteral("copiar")});
     }

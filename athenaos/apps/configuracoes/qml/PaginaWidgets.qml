@@ -68,7 +68,7 @@ Item {
                         Keys.onRightPressed: quadro.andar(modelData, 1)
                         Keys.onDownPressed: quadro.andar(modelData, 1)
                         Keys.onDeletePressed: pag.gravar(quadro.ordem.filter((n) => n !== modelData))
-                        Loader { anchors.fill: parent; active: ct.visible; enabled: false; Component.onCompleted: setSource(pag.pasta + Grade.todos[ct.modelData].arquivo, { conf: copia }) }
+                        Loader { anchors.fill: parent; active: ct.visible; Component.onCompleted: setSource(pag.pasta + Grade.todos[ct.modelData].arquivo, { conf: copia }) }
                         Rectangle { visible: ct.activeFocus; anchors { fill: parent; margins: -3 } radius: 25; color: "transparent"; border { width: 2; color: "#FFFFFF" } }
                         MouseArea {
                             id: mao

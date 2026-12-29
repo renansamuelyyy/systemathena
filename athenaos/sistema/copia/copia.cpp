@@ -228,7 +228,7 @@ static int listar(const QString &id, const QString &pasta)
     Restic r; Disco d; QString p; if (!abrirRepo(r, d, &p)) return erro(p); QByteArray s, e; QJsonArray l;
     if (pasta.isEmpty()) {        // o começo: as pastas que estão na cópia
         if (const int c = r.rodar({u"snapshots"_s, u"--json"_s, u"--no-lock"_s, id}, &s, &e); c != 0) return erro(emPortugues(c, e));
-        for (const auto &x : QJsonDocument::fromJson(s).array().at(0).toObject().value("paths"_L1).toArray()) l << QJsonObject{{u"nome"_s, QFileInfo(x.toString()).fileName()}, {u"caminho"_s, x}, {u"pasta"_s, true}};
+        for (const auto &x : QJsonDocument::fromJson(s).array().at(0).toObject().value("paths"_L1).toArray()) l << QJsonObject{{u"nome"_s, QFileInfo(x.toString()).fileName()}, {u"caminho"_s, x}, {u"pasta"_s, !x.toString().endsWith("-appletsrc"_L1) && !QFileInfo(x.toString()).isFile()}};
         sai({{u"itens"_s, l}}); return 0;
     }
     if (const int c = r.rodar({u"ls"_s, u"--json"_s, u"--no-lock"_s, id, pasta}, &s, &e); c != 0) return erro(emPortugues(c, e));

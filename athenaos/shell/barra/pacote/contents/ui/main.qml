@@ -234,6 +234,10 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Relogio não carregou")
         }
 
+        // painel fechado há um minuto: sai da memória (cada um segura de 50 a 150 MB); abrir de novo monta outra vez
+        component Descanso: Timer { required property Loader de; interval: 60000; running: de.status === Loader.Ready && !!de.item && !de.item.visible; onTriggered: { de.active = false; Plasmoid.aliviar() } }
+        Descanso { de: carregaCentral } Descanso { de: carregaRelogio } Descanso { de: carregaPainel } Descanso { de: carregaTelas }
+
         // Temperatura, Conectados e Teclado: uma janela só, carregada na primeira vez
         Loader {
             id: carregaPainel

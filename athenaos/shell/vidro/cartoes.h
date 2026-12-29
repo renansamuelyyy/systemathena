@@ -150,7 +150,7 @@ class Maquina : public QObject
 public:
     explicit Maquina(QObject *pai = nullptr) : QObject(pai)
     {
-        m_relogio.setInterval(3000); connect(&m_relogio, &QTimer::timeout, this, &Maquina::ler);
+        m_relogio.setInterval(4000); connect(&m_relogio, &QTimer::timeout, this, &Maquina::ler);
         connect(this, &Maquina::ativaMudou, this, [this] { if (m_ativa) { ler(); QTimer::singleShot(600, this, &Maquina::ler); m_relogio.start(); } else m_relogio.stop(); });
     }
     int processador() const { return m_cpu; }

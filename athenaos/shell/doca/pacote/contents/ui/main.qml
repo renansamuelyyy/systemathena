@@ -120,6 +120,8 @@ PlasmoidItem {
             onFixar: (id, sim) => sim ? raiz.fixarEm(id, -1) : tarefas.requestRemoveLauncher("applications:" + id + ".desktop") } }
         onLoaded: item.alternar()
     }
+    // fechado há um minuto: o menu (com os ícones grandes e o papel desfocado) sai da memória e é montado de novo quando pedido
+    Timer { interval: 60000; running: carregaApps.status === Loader.Ready && !!carregaApps.item && !carregaApps.item.visible; onTriggered: { carregaApps.active = false; Plasmoid.aliviar() } }
 
     // clique no ícone de um app:
     //   fechado → abre;  minimizado ou atrás das outras → vem para a frente;  já na frente → minimiza;

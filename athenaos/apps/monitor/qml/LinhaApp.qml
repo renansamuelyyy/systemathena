@@ -9,6 +9,8 @@ Rectangle {
     signal clicado()
     signal duplo()
     signal menu()
+    readonly property alias lugar: onde           // onde a pessoa clicou: o menu abre ali
+    Item { id: onde; width: 1; height: 1 }
     height: baixa ? 46 : 54; radius: 14
     color: atual ? Qt.rgba(52 / 255, 120 / 255, 246 / 255, Tema.escuro ? .2 : .1) : m.containsMouse ? Tema.passar : "transparent"
     IconeApp { id: ic; x: 16; anchors.verticalCenter: parent.verticalCenter; icone: l.d.icone || ""; lado: l.baixa ? 26 : 32 }
@@ -18,5 +20,5 @@ Rectangle {
     Rectangle { x: l.width - 16 - 244; width: 170; height: 8; radius: 4; anchors.verticalCenter: parent.verticalCenter; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .08)
         Rectangle { width: Math.max(8, parent.width * Math.min(1, l.d.parte || 0)); height: 8; radius: 4; color: l.d.cor || Tema.destaque; Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } } }
     Texto { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: Formato.memoria(l.d.mem || 0); tamanho: 14; peso: 500; recursos: ({ "tnum": 1 }) }
-    MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (e) => { l.clicado(); if (e.button === Qt.RightButton) l.menu() } onDoubleClicked: l.duplo() }
+    MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: (e) => { l.clicado(); if (e.button === Qt.RightButton) { onde.x = e.x; onde.y = e.y; l.menu() } } onDoubleClicked: l.duplo() }
 }

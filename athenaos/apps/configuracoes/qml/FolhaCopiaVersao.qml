@@ -12,12 +12,13 @@ Folha {
     property var escolhido: null
     property string disse: ""
     property bool tudo: false              // "Voltar tudo": falta confirmar
-    onDadosChanged: entrar(-1)
+    property int vez: 0                    // só vale a resposta do último pedido
+    onDadosChanged: if (dados.id) entrar(-1)
     function nome(i) { return i.nome === "athena" && /\/\.local\/share\/athena$/.test(i.caminho) ? "Notas e Calendário" : /\/plasma-org\.kde\.plasma\.desktop-appletsrc$/.test(i.caminho) ? "Lembretes e área de trabalho" : i.nome }
     function entrar(n, item) {      // n: até que ponto do caminho voltar; item: a pasta em que entrar
         caminho = n < 0 && !item ? [] : item ? caminho.concat([{ nome: nome(item), caminho: item.caminho }]) : caminho.slice(0, n + 1)
-        itens = []; escolhido = null; erro = ""; lendo = true; const c = caminho.length ? caminho[caminho.length - 1].caminho : "", quem = dados.id
-        Copia.fazer(["listar", quem].concat(c ? [c] : []), "", (r) => { lendo = false; if (r.erro) { erro = r.erro; return } itens = (r.itens || []).slice().sort((a, b) => a.pasta !== b.pasta ? (a.pasta ? -1 : 1) : nome(a).localeCompare(nome(b))) })
+        itens = []; escolhido = null; erro = ""; lendo = true; const c = caminho.length ? caminho[caminho.length - 1].caminho : "", quem = dados.id, esta = ++vez
+        Copia.fazer(["listar", quem].concat(c ? [c] : []), "", (r) => { if (esta !== vez) return; lendo = false; if (r.erro) { erro = r.erro; return } itens = (r.itens || []).slice().sort((a, b) => a.pasta !== b.pasta ? (a.pasta ? -1 : 1) : nome(a).localeCompare(nome(b))) })
     }
     function trazerTudo() {
         const l = itens.slice(); tudo = false; ocupada = true; disse = ""; erro = ""; let feitas = 0
@@ -52,10 +53,10 @@ Folha {
                 required property int index
                 readonly property bool sim: f.escolhido && f.escolhido.caminho === modelData.caminho
                 width: ListView.view.width; height: 36; radius: 8; color: sim ? Tema.destaque : ma.containsMouse ? Tema.passar : "transparent"
-                Image { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; sourceSize: Qt.size(48, 48); source: "image://icone/" + (it.modelData.pasta ? "folder" : Geral.iconeDoArquivo(it.modelData.nome)) }
+                Image { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; sourceSize: Qt.size(48, 48); source: "image://icone/" + (it.modelData.pasta ? "folder" : /-appletsrc$/.test(it.modelData.nome) ? "user-desktop" : Geral.iconeDoArquivo(it.modelData.nome)) }
                 Text { x: 40; width: parent.width - x - 250; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: f.nome(it.modelData); font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: it.sim ? "#FFFFFF" : Tema.tx }
                 Text { anchors { right: tm.left; rightMargin: 12; verticalCenter: parent.verticalCenter } visible: !!it.modelData.quando; text: Qt.formatDateTime(new Date(it.modelData.quando || 0), "dd/MM/yyyy HH:mm"); font { family: Tema.fonte; pixelSize: 12; features: { "tnum": 1 } } color: it.sim ? "#FFFFFF" : Tema.tx2 }
-                Text { id: tm; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } width: 64; horizontalAlignment: Text.AlignRight; text: it.modelData.pasta ? "" : f.dados.tam(it.modelData.tamanho); font { family: Tema.fonte; pixelSize: 12 } color: it.sim ? "#FFFFFF" : Tema.tx2 }
+                Text { id: tm; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } width: 64; horizontalAlignment: Text.AlignRight; text: it.modelData.pasta || it.modelData.tamanho === undefined ? "" : f.dados.tam(it.modelData.tamanho); font { family: Tema.fonte; pixelSize: 12 } color: it.sim ? "#FFFFFF" : Tema.tx2 }
                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; onClicked: { lista.currentIndex = it.index; f.escolhido = it.modelData; f.disse = "" } onDoubleClicked: if (it.modelData.pasta) f.entrar(0, it.modelData) }
                 Accessible.role: Accessible.ListItem; Accessible.name: f.nome(modelData)
             }
