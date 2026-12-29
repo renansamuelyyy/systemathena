@@ -1,0 +1,94 @@
+# O que dá para achar buscando nas Configurações e na busca geral (Alt+Espaço).
+# página|nome do ajuste, como está escrito na página|outras palavras que a pessoa pode digitar
+wifi|Wi-Fi|internet sem fio rede wireless conectar senha
+wifi|Modo avião|aviao desligar redes voo
+wifi|Outra rede…|rede escondida oculta ssid
+rede|Cabo|ethernet internet rede com fio ip endereco dhcp
+rede|VPN|rede privada wireguard openvpn
+rede|Proxy|servidor
+bluetooth|Bluetooth|fone caixa de som parear conectar aparelho
+bluetooth|Receber arquivos|mandar celular foto
+telas|Resolução|monitor tamanho da tela pixels definicao
+telas|Escala|tamanho das coisas letra grande maior zoom ampliar tudo
+telas|Taxa de atualização|hz hertz frequencia
+telas|Orientação|girar virar deitar em pe
+telas|Luz noturna|brilho filtro azul amarelo noite cansar a vista
+energia|Escurecer a tela depois de|brilho
+energia|Apagar a tela depois de|desligar a tela descanso
+energia|Suspender depois de|dormir hibernar repouso
+energia|Modo de energia|economia desempenho bateria
+energia|Ligar a economia sozinho|bateria fraca acabando
+energia|Botão de ligar|desligar power
+energia|Ao fechar a tampa|notebook suspender
+energia|Bateria|carga saude porcentagem
+som|Volume|alto altura aumentar abaixar mudo audio
+som|Tocar som pelo|saida caixa de som fone alto-falante audio hdmi
+som|Ouvir pelo|entrada microfone gravar
+som|Volume do microfone|gravar voz
+multitarefa|Áreas de trabalho|desktops virtuais varias telas
+multitarefa|Encaixar nas bordas|dividir a tela lado a lado metade janelas
+multitarefa|Canto ativo|cantos da tela visao geral
+aparencia|Estilo|tema claro escuro automatico modo noturno dark
+aparencia|Cor de destaque|cores azul roxo verde personalizar
+aparencia|Ícones|vidro plano classico
+papel|Papéis de parede da Athena|fundo de tela wallpaper imagem
+papel|Papéis animados|video fundo wallpaper
+papel|Suas fotos|fundo de tela wallpaper imagem
+papel|Usar também na tela de bloqueio|fundo
+doca|Doca|barra de tarefas icones animados
+doca|Ícone de cada app|trocar icone foto
+doca|Área de trabalho|widgets
+apps|Navegador|padrao abrir links internet firefox
+apps|E-mail|padrao correio
+apps|Abrir com|app padrao programa abrir arquivos pdf fotos videos musica
+apps|Abrir ao entrar|iniciar junto ligar inicializacao programas
+notificacoes|Não perturbe|silencio silenciar avisos foco
+notificacoes|Tempo na tela|quanto tempo aviso notificacao
+notificacoes|Avisos de cada app|notificacoes silenciar app
+busca|O que aparece nos resultados|pesquisa procurar
+busca|Buscador|google duckduckgo bing pesquisa internet
+contas|Google Drive|nuvem conta google entrar email agenda
+contas|Nextcloud|nuvem conta
+compartilhamento|Conectar o celular|telefone android iphone kde connect
+compartilhamento|Nome deste computador|rede hostname
+bemestar|Pausa para os olhos|descanso vista
+bemestar|Levantar e alongar|descanso pausa
+mouse|Velocidade|ponteiro mouse rapido devagar sensibilidade
+mouse|Rolagem natural|rolar ao contrario inverter
+mouse|Botão principal|canhoto esquerdo direito
+mouse|Tocar para clicar|touchpad toque
+mouse|Desligar enquanto digita|touchpad
+teclado|Layouts|abnt2 idioma do teclado acentos cedilha
+teclado|Velocidade da repetição|segurar a tecla repetir
+teclado|Atalhos do teclado|teclas combinacao
+teclado|Num Lock ao ligar o computador|teclado numerico
+impressoras|Suas impressoras|imprimir scanner folha tinta
+acessibilidade|Lupa|zoom ampliar aumentar a tela
+acessibilidade|Inverter cores|contraste negativo
+acessibilidade|Tamanho do ponteiro|mouse maior grande
+acessibilidade|Achar o ponteiro|sacudir o mouse perdido
+acessibilidade|Reduzir movimento|animacao animacoes
+acessibilidade|Ajuste para daltonismo|cores filtro vermelho verde azul
+acessibilidade|Teclas de aderência|uma mao shift ctrl
+acessibilidade|Ler a tela em voz alta|leitor de tela cego voz
+acessibilidade|Piscar a tela nos alertas|surdo som
+privacidade|Bloqueio de tela|bloquear sozinho senha tempo
+privacidade|Mudar a senha…|trocar a senha usuario conta entrar login
+privacidade|Câmera e microfone|webcam desligar
+privacidade|Pendrives e aparelhos USB|bloquear usb
+privacidade|Firewall|porta protecao rede
+privacidade|DNS protegido|privado cloudflare quad9
+privacidade|Endereço Wi-Fi privado|mac
+privacidade|Lembrar arquivos usados|recentes historico
+privacidade|Lixeira|esvaziar apagar sozinho
+privacidade|Apagar arquivos de verdade|destruir seguro
+privacidade|Permissões dos apps|acesso pastas camera internet
+privacidade|Instalar correções de segurança sozinho|atualizar atualizacao
+sistema|Este computador|sobre versao memoria processador placa de video disco armazenamento espaco
+sistema|Escolher foto…|foto da conta avatar perfil usuario
+sistema|Data e hora|relogio acertar horario data
+sistema|Fuso horário|horario cidade relogio
+sistema|Procurar atualizações…|atualizar versao nova update
+idioma|Idioma|lingua portugues ingles traduzir
+idioma|Relógio de 24 horas|am pm formato da hora
+idioma|A semana começa em|domingo segunda calendario

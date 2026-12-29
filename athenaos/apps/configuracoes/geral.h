@@ -21,6 +21,10 @@ public:
     Q_INVOKABLE void apagar(const QString &arquivo, const QStringList &grupos, const QString &chave);
     Q_INVOKABLE QStringList subgrupos(const QString &arquivo, const QStringList &grupos) const;
 
+    // ajustes que dá para achar pela busca: {pagina, nome, palavras} de /usr/share/athena/ajustes.txt
+    Q_INVOKABLE QVariantList indice() const;
+    // data e hora à mão (com o acerto pela internet desligado): vazio se deu certo, ou o que dizer
+    Q_INVOKABLE QString acertarRelogio(int ano, int mes, int dia, int hora, int minuto);
     // DBus (sistema = barramento do sistema). gravarDbus converte o valor para o tipo que a propriedade já tem
     Q_INVOKABLE QVariant lerDbus(bool sistema, const QString &servico, const QString &caminho, const QString &interface, const QString &prop) const;
     Q_INVOKABLE bool gravarDbus(bool sistema, const QString &servico, const QString &caminho, const QString &interface, const QString &prop, const QVariant &valor);

@@ -16,20 +16,31 @@ Rectangle {
     topLeftRadius: raio
     bottomLeftRadius: raio
 
-    readonly property string filtro: busca.text.trim().toLowerCase()
-    function bate(p) {
-        if (!filtro) return true
-        const alvo = (p.nome + " " + (p.chaves || "")).toLowerCase()
-        return filtro.split(/\s+/).every(t => alvo.indexOf(t) >= 0)
+    // "wifi" acha Wi-Fi e "resolucao" acha Resolução: sem acento, sem hífen, sem maiúscula
+    function simples(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/-/g, "").replace(/\s+/g, " ").trim() }
+    readonly property string filtro: simples(busca.text)
+    readonly property var indice: Geral.indice().map((a) => ({ pagina: a.pagina, nome: a.nome, alvo: simples(a.nome + " " + a.palavras) }))
+    function casa(alvo) { return filtro.split(" ").every(t => alvo.startsWith(t) || alvo.indexOf(" " + t) >= 0 || (t.length > 3 && alvo.indexOf(t) >= 0)) }
+    // os ajustes de uma página (e das de dentro dela) que batem com o que foi digitado
+    readonly property var deDentro: ({ idioma: "sistema", atalhos: "teclado", permissoes: "privacidade" })
+    function ajustesDe(p) { return filtro ? indice.filter((a) => (deDentro[a.pagina] || a.pagina) === p.id && a.nome !== p.nome && casa(a.alvo)).slice(0, 4) : [] }
+    function bate(p) { return !filtro || casa(simples(p.nome + " " + (p.chaves || ""))) || indice.some((a) => (deDentro[a.pagina] || a.pagina) === p.id && casa(a.alvo)) }
+    // o Enter: a página com esse nome, senão o ajuste com esse nome, senão o primeiro da lista
+    function primeiro() {
+        const ps = grupos.reduce((x, g) => x.concat(g), []).filter(bate); if (!ps.length || !filtro) return ""
+        const p = ps.find((x) => casa(simples(x.nome))); if (p) return p.id
+        const a = indice.find((x) => casa(simples(x.nome))); if (a) return a.pagina + "#" + a.nome
+        const d = ajustesDe(ps[0]); return d.length ? d[0].pagina + "#" + d[0].nome : ps[0].id
     }
     // quantos itens e separadores aparecem (com a busca, os grupos vazios somem)
     readonly property var visiveis: grupos.map(g => g.filter(p => bate(p)).length)
     readonly property int nItens: visiveis.reduce((a, b) => a + b, 0)
+    readonly property int nAjustes: grupos.reduce((n, g) => n + g.reduce((m, p) => m + (bate(p) ? ajustesDe(p).length : 0), 0), 0)
     readonly property int nSeparadores: Math.max(0, visiveis.filter(n => n > 0).length - 1)
     readonly property real k: {
         const filhos = 1 + nItens + nSeparadores
         const fixo = 14 + Math.max(0, filhos - 1)            // margens da busca (2 + 12) e 1 px entre filhos
-        const base = 30 + 30 * nItens + 8 * nSeparadores
+        const base = 30 + 30 * nItens + 8 * nSeparadores + 26 * nAjustes
         return Math.min(1, (height - 28 - fixo) / base)
     }
 
@@ -77,7 +88,7 @@ Rectangle {
                         visible: !busca.text && !busca.activeFocus
                     }
                     Keys.onReturnPressed: {
-                        for (const g of lat.grupos) for (const p of g) if (lat.bate(p)) { lat.escolhido(p.id); return }
+                        const a = lat.primeiro(); if (a) lat.escolhido(a)
                     }
                     Keys.onEscapePressed: text = ""
                 }
@@ -112,6 +123,7 @@ Rectangle {
                     if (!lat.bate(p)) continue
                     r.push({ p: p, y0: Math.round(y), y1: Math.round(y + 30 * lat.k) })
                     y += 30 * lat.k + 1
+                    for (const a of lat.ajustesDe(p)) { r.push({ a: a, y0: Math.round(y), y1: Math.round(y + 25 * lat.k) }); y += 26 * lat.k }
                 }
             }
             return r
@@ -121,14 +133,15 @@ Rectangle {
             model: lista.linhas
             delegate: ItemLateral {
                 required property var modelData
+                readonly property var p: modelData.p
                 width: lista.width
                 y: modelData.y0
                 height: modelData.y1 - modelData.y0
-                nome: modelData.p.nome
-                icone: modelData.p.icone
-                cor: modelData.p.cor
-                selecionado: lat.atual === modelData.p.id
-                onClicado: lat.escolhido(modelData.p.id)
+                nome: p ? p.nome : modelData.a.nome
+                icone: p ? p.icone : ""
+                cor: p ? p.cor : "transparent"
+                selecionado: !!p && lat.atual === p.id
+                onClicado: lat.escolhido(p ? p.id : modelData.a.pagina + "#" + modelData.a.nome)
             }
         }
     }

@@ -8,7 +8,7 @@ Icon=athena-configuracoes
 Categories=Settings;System;
 Keywords=ajustes;preferências;tema;papel de parede;tela;som;doca;ícones;
 StartupNotify=true
-Actions=wifi;rede;bluetooth;telas;som;energia;multitarefa;aparencia;papel;doca;apps;notificacoes;busca;contas;compartilhamento;bemestar;mouse;teclado;cores;impressoras;acessibilidade;privacidade;sistema;
+Actions=wifi;rede;bluetooth;telas;som;energia;multitarefa;aparencia;papel;doca;apps;notificacoes;busca;contas;compartilhamento;bemestar;mouse;teclado;impressoras;acessibilidade;privacidade;sistema;
 
 [Desktop Action wifi]
 Name=Wi-Fi
@@ -98,11 +98,6 @@ Icon=athena-configuracoes
 [Desktop Action teclado]
 Name=Teclado
 Exec=athena-configuracoes --pagina teclado
-Icon=athena-configuracoes
-
-[Desktop Action cores]
-Name=Cores
-Exec=athena-configuracoes --pagina cores
 Icon=athena-configuracoes
 
 [Desktop Action impressoras]

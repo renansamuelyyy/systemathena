@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtCore
 import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
+import org.athena.vidro
 
 // Lembranças (desenho): uma lembrança por dia, escolhida pelo app Fotos (passeios, álbuns, "neste dia" em outros anos);
 // clicar abre a lembrança no app. Enquanto o Fotos ainda não montou nenhuma, uma foto da pasta Imagens por dia.
@@ -42,6 +43,19 @@ Item {
     // a mesma foto o dia todo; muda no dia seguinte
     readonly property int escolha: fotos.count > 0 ? (Math.floor(hoje.getTime() / 86400000) % fotos.count) : -1
     readonly property url foto: chave !== "" ? prontas.get(qual, "fileUrl") : escolha >= 0 ? fotos.get(escolha, "fileUrl") : ""
+    // uma foto que ainda está sendo copiada aparecia pela metade, e ficava: só mostra depois que o arquivo para de mudar,
+    // e mostra de novo quando ele muda
+    property string marca: ""
+    property url mostrada: ""
+    function olhar() {
+        if (foto.toString() === "") { marca = ""; mostrada = ""; return }
+        const m = Formatos.pronto(foto), j = foto + "|" + m
+        if (m === "") { calma.interval = 1500; return }
+        if (j !== marca) { marca = j; mostrada = ""; mostrada = foto }
+        calma.interval = 30000
+    }
+    onFotoChanged: { mostrada = ""; marca = ""; olhar() }
+    Timer { id: calma; interval: 1500; repeat: true; running: raiz.foto.toString() !== ""; onTriggered: raiz.olhar() }
     readonly property string titulo: {
         if (chave !== "") return pronta.slice(2).join("~").replace(/\.jpg$/, "")
         if (escolha < 0) return "Suas fotos aparecem aqui"
@@ -63,7 +77,7 @@ Item {
             layer.effect: MultiEffect { maskEnabled: true; maskSource: mascara }
             Image {
                 anchors.fill: parent
-                source: raiz.foto.toString() !== "" ? raiz.foto : "file:///usr/share/wallpapers/AthenaLamina/contents/images_dark/2880x1800.jpg"
+                source: raiz.mostrada.toString() !== "" ? raiz.mostrada : raiz.foto.toString() !== "" ? "" : "file:///usr/share/wallpapers/AthenaLamina/contents/images_dark/2880x1800.jpg"; cache: false
                 fillMode: Image.PreserveAspectCrop
                 horizontalAlignment: Image.AlignLeft
                 sourceSize: Qt.size(664, 664)

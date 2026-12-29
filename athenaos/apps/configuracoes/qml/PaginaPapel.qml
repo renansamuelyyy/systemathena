@@ -15,7 +15,7 @@ Column {
     readonly property var proprios: Ajustes.papeis.filter(p => !p.daAthena && !p.animado)
     readonly property var videosProprios: Ajustes.papeis.filter(p => !p.daAthena && p.animado)
 
-    Item { width: 1; height: 14 }
+    Item { width: 1; height: 22 }
     // prévia (320 × 200) + nome e ajustes
     Row {
         width: parent.width

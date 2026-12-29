@@ -7,6 +7,7 @@ import org.kde.bluezqt as BluezQt
 // Baterias (desenho): anéis de 54 px (computador em verde, aparelhos Bluetooth no acento), % grande e legenda.
 Item {
     id: raiz
+    P5Support.DataSource { id: abrir; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
 
     P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }
     readonly property bool temBateria: energia.data["Battery"] ? energia.data["Battery"]["Has Battery"] === true : false
@@ -72,5 +73,6 @@ Item {
             color: Qt.rgba(243 / 255, 244 / 255, 247 / 255, 0.62)
             font.family: "Inter"; font.pixelSize: 12
         }
+        MouseArea { anchors { fill: parent; margins: -14 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Abrir os ajustes de energia"; onClicked: abrir.connectSource("athena-configuracoes --pagina energia") }
     }
 }

@@ -30,5 +30,5 @@ Item {
         Rolagem { alvo: l }
     }
     function menu(de, a) { const op = ["Abrir"].concat(a.cat ? ["Ver na Loja"] : [], ["-", "Tirar do computador…"]); Tema.pedirMenu(de, op, -1, (i) => { const t = op[i]; if (t === "Abrir") Motor.abrir(a.id); else if (t === "Ver na Loja") jan.ir("app:" + a.cat); else jan.tirar(a.id, a.nome) }) }
-    Column { visible: p.todos.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -30; spacing: 8; Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Nada instalado ainda"; tamanho: 20; peso: 700 } Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Os apps que o senhor instalar aparecem aqui"; tamanho: 14; cor: Tema.tx62 } }
+    Column { visible: p.todos.length === 0; anchors.centerIn: parent; anchors.verticalCenterOffset: -30; spacing: 8; Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Nada instalado ainda"; tamanho: 20; peso: 700 } Texto { anchors.horizontalCenter: parent.horizontalCenter; text: "Os apps que você instalar aparecem aqui"; tamanho: 14; cor: Tema.tx62 } }
 }

@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
@@ -37,7 +38,7 @@ private:
 
 struct Ficha {
     QString id, nome, nomeOriginal, resumo, descricao, autor, licenca, icone, versao, novidades, sitio, doar, desktop, ref, base, palavras;
-    QStringList cats, tipos; QJsonArray telas; qint64 data = 0; int pt = -1, dinheiro = 0; bool ingles = false, debian = false, verificado = false, adulto = false;
+    QStringList cats, tipos; QJsonArray telas; qint64 data = 0; int pt = -1, dinheiro = 0; int livre = -1; bool ingles = false, debian = false, verificado = false, adulto = false;
 };
 struct Texto { QString nome, resumo, palavras, marcas; };
 
@@ -121,7 +122,7 @@ static QString porIdioma(const QVariant &v, int *q = nullptr) { const QVariantMa
 static bool componenteYaml(const QVariantMap &m, const QString &media, const QString &origem, Ficha &f)
 {
     if (m.value(QStringLiteral("Type")).toString() != QLatin1String("desktop-application")) return false;
-    f.debian = true; f.id = m.value(QStringLiteral("ID")).toString(); f.ref = m.value(QStringLiteral("Package")).toString();
+    f.debian = true; f.livre = origem.endsWith(QLatin1String("-main")) ? 1 : origem.contains(QLatin1String("non-free")) ? 0 : -1; f.id = m.value(QStringLiteral("ID")).toString(); f.ref = m.value(QStringLiteral("Package")).toString();
     f.nome = limpo(porIdioma(m.value(QStringLiteral("Name")))); f.nomeOriginal = m.value(QStringLiteral("Name")).toMap().value(QStringLiteral("C")).toString(); f.resumo = limpo(porIdioma(m.value(QStringLiteral("Summary")))); int pd = 0; f.descricao = paragrafos(porIdioma(m.value(QStringLiteral("Description")), &pd)); f.ingles = pd < 2;
     f.cats = m.value(QStringLiteral("Categories")).toStringList(); f.licenca = m.value(QStringLiteral("ProjectLicense")).toString(); f.sitio = m.value(QStringLiteral("Url")).toMap().value(QStringLiteral("homepage")).toString();
     f.autor = limpo(porIdioma(m.value(QStringLiteral("Developer")).toMap().value(QStringLiteral("name")))); if (f.autor.isEmpty()) f.autor = limpo(porIdioma(m.value(QStringLiteral("DeveloperName"))));
@@ -166,7 +167,12 @@ static std::pair<QString, QString> lugar(const Ficha &f)
     return {F, s("Utilidades")};
 }
 
-static bool livre(const QString &l) { return !l.isEmpty() && !l.contains(QLatin1String("LicenseRef-proprietary"), Qt::CaseInsensitive) && !l.contains(QLatin1String("proprietary"), Qt::CaseInsensitive); }
+// 1 = código aberto, 0 = fechado, -1 = ninguém disse. A parte "main" do Debian só aceita programa livre: vale mesmo sem a licença escrita
+static int livre(const Ficha &f)
+{
+    if (f.licenca.isEmpty()) return f.livre;
+    const auto fechada = [&f](const char *t) { return f.licenca.contains(QLatin1String(t), Qt::CaseInsensitive); }; return !fechada("LicenseRef-proprietary") && !fechada("proprietary");
+}
 static QJsonObject json(const QString &c) { QFile f(c); return f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject(); }
 
 int main(int argc, char **argv)
@@ -184,10 +190,10 @@ int main(int argc, char **argv)
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE")); db.setDatabaseName(tmp); if (!db.open()) { qCritical() << db.lastError().text(); return 1; }
         QSqlQuery q(db); for (const char *s : {"PRAGMA journal_mode=OFF", "PRAGMA synchronous=OFF", "PRAGMA page_size=4096",
             "CREATE TABLE app(n INTEGER PRIMARY KEY, id TEXT, debian INT, nome TEXT, resumo TEXT, ingles INT, descricao TEXT, autor TEXT, livre INT, licenca TEXT, secao TEXT, sub TEXT, icone TEXT, telas TEXT, versao TEXT, data INT, novidades TEXT, sitio TEXT, doar TEXT, pt INT, dinheiro INT, desktop TEXT, ref TEXT, base TEXT, pop INT, nota REAL, votos INT, fora INT, verificado INT)",
-            "CREATE TABLE tipo(mime TEXT, n INT)", "CREATE TABLE meta(chave TEXT PRIMARY KEY, valor TEXT)",
+            "CREATE TABLE tipo(mime TEXT, n INT)", "CREATE TABLE pacote(ref TEXT PRIMARY KEY, baixa INT, ocupa INT)", "CREATE TABLE meta(chave TEXT PRIMARY KEY, valor TEXT)",
             "CREATE VIRTUAL TABLE busca USING fts5(nome, palavras, resumo, descricao, content='', tokenize='unicode61 remove_diacritics 2', prefix='2 3')"}) if (!q.exec(QLatin1String(s))) { qCritical() << s << q.lastError().text(); return 1; }
         db.transaction(); QSqlQuery i(db), b(db), m(db); i.prepare(QStringLiteral("INSERT INTO app VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")); b.prepare(QStringLiteral("INSERT INTO busca(rowid,nome,palavras,resumo,descricao) VALUES(?,?,?,?,?)")); m.prepare(QStringLiteral("INSERT INTO tipo VALUES(?,?)"));
-        QSet<QString> ids, nomes; auto chave = [](QString s) { s = s.toLower(); if (s.endsWith(QLatin1String(".desktop"))) s.chop(8); return s; };
+        QSet<QString> ids, nomes; QHash<QString, std::pair<qint64, qint64>> tamanhos; QStringList doDebian; auto chave = [](QString s) { s = s.toLower(); if (s.endsWith(QLatin1String(".desktop"))) s.chop(8); return s; };
         // o mesmo app tem votos em nomes diferentes (org.mozilla.Firefox e org.mozilla.firefox, com e sem .desktop): somam
         QHash<QString, std::array<int, 5>> votosDe; for (auto x = notas.begin(); x != notas.end(); ++x) { auto &v = votosDe[chave(x.key())]; const QJsonObject o = x.value().toObject(); for (int e = 1; e <= 5; ++e) v[size_t(e - 1)] += o.value(QStringLiteral("star%1").arg(e)).toInt(); }
         auto grava = [&](Ficha &f) {
@@ -195,7 +201,8 @@ int main(int argc, char **argv)
             auto [secao, sub] = lugar(f); int fora = f.debian || f.adulto || f.cats.contains(QStringLiteral("Adult")) ? 1 : 0; if (t.marcas == QLatin1String("fora")) fora = 1; else if (t.marcas.contains(QLatin1Char(':'))) { secao = t.marcas.section(QLatin1Char(':'), 0, 0); sub = t.marcas.section(QLatin1Char(':'), 1); }
             const std::array<int, 5> n = votosDe.value(chave(f.id)); double soma = 0; int votos = 0; for (int e = 1; e <= 5; ++e) { const int v = n[size_t(e - 1)]; soma += v * e; votos += v; }
             const int id = ++total; int k = 0; auto por = [&](const QVariant &v) { i.bindValue(k++, v); };
-            por(id); por(f.id); por(int(f.debian)); por(f.nome); por(f.resumo); por(int(f.ingles)); por(f.descricao); por(f.autor); por(int(livre(f.licenca))); por(f.licenca); por(secao); por(sub); por(f.icone); por(QString::fromUtf8(QJsonDocument(f.telas).toJson(QJsonDocument::Compact))); por(f.versao); por(f.data > 1 ? f.data : 0); por(f.novidades); por(f.sitio); por(f.doar); por(f.pt); por(f.dinheiro); por(f.desktop); por(f.ref); por(f.base); por(pop.value(f.id).toInt()); por(votos ? soma / votos : 0.); por(votos); por(fora); por(int(f.verificado));
+            por(id); por(f.id); por(int(f.debian)); por(f.nome); por(f.resumo); por(int(f.ingles)); por(f.descricao); por(f.autor); por(livre(f)); por(f.licenca); por(secao); por(sub); por(f.icone); por(QString::fromUtf8(QJsonDocument(f.telas).toJson(QJsonDocument::Compact))); por(f.versao); por(f.data > 1 ? f.data : 0); por(f.novidades); por(f.sitio); por(f.doar); por(f.pt); por(f.dinheiro); por(f.desktop); por(f.ref); por(f.base); por(pop.value(f.id).toInt()); por(votos ? soma / votos : 0.); por(votos); por(fora); por(int(f.verificado));
+            if (f.debian && !doDebian.contains(f.ref)) doDebian << f.ref;
             if (!i.exec()) qWarning() << f.id << i.lastError().text();
             b.bindValue(0, id); b.bindValue(1, f.nome == f.nomeOriginal ? f.nome : QString(f.nome + QLatin1Char(' ') + f.nomeOriginal)); b.bindValue(2, QString(t.palavras + QLatin1Char(' ') + (secao == QLatin1String("jogos") ? QStringLiteral("jogo game ") : QString()) + (fora ? QString() : sub) + f.palavras + QLatin1Char(' ') + f.id.section(QLatin1Char('.'), -1))); b.bindValue(3, f.resumo); b.bindValue(4, f.descricao.left(1500)); if (!b.exec()) qWarning() << b.lastError().text();
             for (const QString &x : std::as_const(f.tipos)) { m.bindValue(0, x); m.bindValue(1, id); m.exec(); }
@@ -206,13 +213,20 @@ int main(int argc, char **argv)
         QStringList yml; for (const QString &p : a.value(QStringLiteral("debian")).split(QLatin1Char(':'), Qt::SkipEmptyParts)) { if (QFileInfo(p).isFile()) { yml << p; continue; } const QStringList l = QDir(p).entryList({QStringLiteral("*.yml.gz"), QStringLiteral("*Components-amd64.yml")}, QDir::Files); for (const QString &n : l) yml << p + QLatin1Char('/') + n; if (!yml.isEmpty()) break; }
         // sem a lista do Debian no disco (o sistema recém-instalado ainda não procurou atualizações): valem os do catálogo que veio com ele
         const QString veio = base + QStringLiteral("catalogo.db"); if (yml.isEmpty() && QFile::exists(veio) && QFileInfo(veio) != QFileInfo(saida)) {
-            { QSqlDatabase v = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("veio")); v.setDatabaseName(veio); v.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY")); if (v.open()) { QSqlQuery r(v), t(v); r.exec(QStringLiteral("SELECT id,nome,resumo,ingles,descricao,autor,licenca,icone,telas,versao,data,novidades,sitio,doar,pt,dinheiro,desktop,ref,n FROM app WHERE debian=1")); while (r.next()) { Ficha f; f.debian = true; int c = 0; auto s = [&] { return r.value(c++).toString(); }; f.id = s(); f.nome = s(); f.resumo = s(); f.ingles = r.value(c++).toBool(); f.descricao = s(); f.autor = s(); f.licenca = s(); f.icone = s(); f.telas = QJsonDocument::fromJson(s().toUtf8()).array(); f.versao = s(); f.data = r.value(c++).toLongLong(); f.novidades = s(); f.sitio = s(); f.doar = s(); f.pt = r.value(c++).toInt(); f.dinheiro = r.value(c++).toInt(); f.desktop = s(); f.ref = s(); t.exec(QStringLiteral("SELECT mime FROM tipo WHERE n=%1").arg(r.value(c).toInt())); while (t.next()) f.tipos << t.value(0).toString(); if (!ids.contains(chave(f.id)) && !nomes.contains(f.nome.toLower())) { grava(f); ++deb; } } } } QSqlDatabase::removeDatabase(QStringLiteral("veio"));
+            { QSqlDatabase v = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("veio")); v.setDatabaseName(veio); v.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY")); if (v.open()) { QSqlQuery r(v), t(v); r.exec(QStringLiteral("SELECT id,nome,resumo,ingles,descricao,autor,licenca,icone,telas,versao,data,novidades,sitio,doar,pt,dinheiro,desktop,ref,livre,n FROM app WHERE debian=1")); while (r.next()) { Ficha f; f.debian = true; int c = 0; auto s = [&] { return r.value(c++).toString(); }; f.id = s(); f.nome = s(); f.resumo = s(); f.ingles = r.value(c++).toBool(); f.descricao = s(); f.autor = s(); f.licenca = s(); f.icone = s(); f.telas = QJsonDocument::fromJson(s().toUtf8()).array(); f.versao = s(); f.data = r.value(c++).toLongLong(); f.novidades = s(); f.sitio = s(); f.doar = s(); f.pt = r.value(c++).toInt(); f.dinheiro = r.value(c++).toInt(); f.desktop = s(); f.ref = s(); f.livre = r.value(c++).toInt(); t.exec(QStringLiteral("SELECT mime FROM tipo WHERE n=%1").arg(r.value(c).toInt())); while (t.next()) f.tipos << t.value(0).toString(); if (!ids.contains(chave(f.id)) && !nomes.contains(f.nome.toLower())) { grava(f); ++deb; } } t.exec(QStringLiteral("SELECT ref,baixa,ocupa FROM pacote")); while (t.next()) tamanhos.insert(t.value(0).toString(), {t.value(1).toLongLong(), t.value(2).toLongLong()}); } } QSqlDatabase::removeDatabase(QStringLiteral("veio"));
         }
         for (const QString &c : std::as_const(yml)) {
             gzFile g = gzopen(QFile::encodeName(c).constData(), "rb"); if (!g) continue; yaml_parser_t p; yaml_parser_initialize(&p); yaml_parser_set_input(&p, [](void *d, unsigned char *buf, size_t n, size_t *lidos) { const int l = gzread(static_cast<gzFile>(d), buf, unsigned(n)); *lidos = l > 0 ? size_t(l) : 0; return l >= 0 ? 1 : 0; }, g);
             QString media, origem; yaml_event_t e; bool fim = false; while (!fim && yaml_parser_parse(&p, &e)) { if (e.type == YAML_STREAM_END_EVENT) { fim = true; yaml_event_delete(&e); } else if (e.type == YAML_MAPPING_START_EVENT) { const QVariantMap m = arvore(&p, e).toMap(); if (m.contains(QStringLiteral("MediaBaseUrl"))) { media = m.value(QStringLiteral("MediaBaseUrl")).toString(); origem = m.value(QStringLiteral("Origin")).toString(); continue; } Ficha f; if (componenteYaml(m, media, origem, f) && !ids.contains(chave(f.id)) && !nomes.contains(f.nome.toLower()) && !nomes.contains(f.nomeOriginal.toLower())) { grava(f); ++deb; } } else yaml_event_delete(&e); }
             if (!fim) qWarning() << "Debian:" << c << p.problem; yaml_parser_delete(&p); gzclose(g);
         }
+        // quanto cada pacote do Debian baixa e ocupa: as listas do apt dizem (na ISO elas são apagadas depois, por isso fica no catálogo)
+        for (qsizetype de = 0; de < doDebian.size(); de += 400) {
+            QProcess apt; apt.start(QStringLiteral("apt-cache"), QStringList{QStringLiteral("show"), QStringLiteral("--no-all-versions")} + doDebian.mid(de, 400)); if (!apt.waitForFinished(60000)) { apt.kill(); apt.waitForFinished(2000); break; }
+            QString ref; for (const QByteArray &l : apt.readAllStandardOutput().split('\n')) { if (l.startsWith("Package: ")) ref = QString::fromUtf8(l.mid(9).trimmed()); else if (l.startsWith("Size: ")) tamanhos[ref].first = l.mid(6).trimmed().toLongLong(); else if (l.startsWith("Installed-Size: ")) tamanhos[ref].second = l.mid(16).trimmed().toLongLong() * 1024; }
+        }
+        q.prepare(QStringLiteral("INSERT OR IGNORE INTO pacote VALUES(?,?,?)")); int medidos = 0; for (const QString &x : std::as_const(doDebian)) if (const auto t = tamanhos.value(x); t.second > 0) { q.bindValue(0, x); q.bindValue(1, t.first); q.bindValue(2, t.second); if (q.exec()) ++medidos; }
+        fprintf(stderr, "Tamanho de %d dos %lld pacotes do Debian\n", medidos, static_cast<long long>(doDebian.size()));
         q.prepare(QStringLiteral("INSERT INTO meta VALUES(?,?)")); auto meta = [&](const char *k, const QVariant &v) { q.bindValue(0, QLatin1String(k)); q.bindValue(1, v); q.exec(); };
         meta("versao", 1); meta("flathub", QFileInfo(QFileInfo(fl).canonicalFilePath()).dir().dirName()); meta("feito", QDateTime::currentSecsSinceEpoch()); meta("apps", total - deb); meta("debian", deb);
         for (const char *s : {"CREATE UNIQUE INDEX app_id ON app(id)", "CREATE INDEX app_lista ON app(fora, secao, sub, pop DESC)", "CREATE INDEX app_pop ON app(fora, pop DESC)", "CREATE INDEX app_desktop ON app(desktop)", "CREATE INDEX tipo_mime ON tipo(mime)", "INSERT INTO busca(busca) VALUES('optimize')"}) if (!q.exec(QLatin1String(s))) qWarning() << s << q.lastError().text();

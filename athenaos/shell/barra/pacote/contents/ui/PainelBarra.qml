@@ -279,7 +279,7 @@ Window {
             }
             Text {
                 leftPadding: 10; topPadding: 6; bottomPadding: 2
-                text: "Trocar rápido: Meta + Espaço"; color: painel.tx2
+                text: "Trocar rápido: Windows + Espaço"; color: painel.tx2
                 font { family: "Inter"; pointSize: 11.5 * painel.kPt }
             }
             Separador {}

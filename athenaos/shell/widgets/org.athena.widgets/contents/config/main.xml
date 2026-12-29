@@ -6,6 +6,8 @@
     <!-- cartões mostrados, na ordem (calendario, tempo, lembrancas, baterias, lembretes) -->
     <entry name="cartoes" type="StringList"><default>calendario,tempo,lembrancas,baterias,lembretes</default></entry>
     <entry name="cidade" type="String"><default>Recife</default></entry>
+    <!-- onde fica a cidade escolhida na busca do cartão (vazio = descobre pelo nome) -->
+    <entry name="lugar" type="String"><default></default></entry>
     <entry name="itens" type="StringList"><default></default></entry>
     <!-- onde a grade fica dentro do widget (o Plasma encaixa widgets numa grade própria; isto deixa a posição exata) -->
     <entry name="dx" type="Int"><default>-1</default></entry>

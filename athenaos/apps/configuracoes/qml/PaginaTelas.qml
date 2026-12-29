@@ -173,7 +173,7 @@ Column {
         }
     }
 
-    Item { width: 1; height: 14; visible: Ajustes.telas.length > 0 }
+    Item { width: 1; height: 22; visible: Ajustes.telas.length > 0 }
     Cartao {
         visible: Ajustes.telas.length > 0
         Linha {

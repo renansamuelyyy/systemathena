@@ -30,7 +30,7 @@ Window {
     Shortcut { sequences: [StandardKey.Cancel]; onActivated: menu.close() }
 
     readonly property var opcoes: [
-        { texto: "Parar e salvar", atalho: "Meta+Shift+R", acao: () => g.parar() },
+        { texto: "Parar e salvar", atalho: "Windows+Shift+R", acao: () => g.parar() },
         { texto: g && g.estado === "pausado" ? "Continuar" : "Pausar", atalho: "", acao: () => g.estado === "pausado" ? g.continuar() : g.pausar() },
         { texto: "Com microfone", atalho: g && g.microfone ? "ligado" : "desligado", acao: () => g.microfoneLigado(!g.microfone) },
         { texto: "Cancelar sem salvar", atalho: "", acao: () => g.cancelar() }

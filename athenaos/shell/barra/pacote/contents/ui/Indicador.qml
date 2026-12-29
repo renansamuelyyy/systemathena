@@ -261,7 +261,7 @@ Window {
             Column {
                 x: 60; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - 60 - 16
                 Text { text: "Gravando a tela"; color: ind.tx; font { family: "Inter"; pointSize: 13.5 * ind.kPt; weight: 600 } }
-                Text { width: parent.width; elide: Text.ElideRight; text: "Para parar: clique no ponto vermelho ou Meta+Shift+R"; color: ind.tx2; font { family: "Inter"; pixelSize: 12 } }
+                Text { width: parent.width; elide: Text.ElideRight; text: "Para parar: clique no ponto vermelho ou Windows+Shift+R"; color: ind.tx2; font { family: "Inter"; pixelSize: 12 } }
             }
         }
 

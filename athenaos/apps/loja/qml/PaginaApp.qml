@@ -15,7 +15,7 @@ Flickable {
     Connections { target: Motor; function onOlhou(id, x) { if (id === p.app) { p.o = x; p.olhando = false } } function onTerminou(id) { if (id === p.app) Motor.olhar(id) } }
     readonly property bool rede: Motor.ligado; onRedeChanged: if (rede && p.o.erro) { p.olhando = true; Motor.olhar(app) }      // a internet voltou: confere de novo
     Component.onCompleted: Motor.olhar(app)
-    readonly property real ocupa: e.ocupa || o.doApp || 0
+    readonly property real ocupa: e.ocupa || o.doApp || f.ocupa || 0
     readonly property real extra: e.instalado ? 0 : Math.max(0, (o.ocupa || 0) - (o.doApp || 0))
     function tempo(s) { return s <= 0 ? "Calculando o tempo" : s < 50 ? "Falta menos de 1 minuto" : s < 90 ? "Falta 1 minuto" : s < 3600 ? "Faltam " + Math.round(s / 60) + " minutos" : "Faltam " + Formato.decimal(s / 3600, 1) + " horas" }
 
@@ -63,7 +63,7 @@ Flickable {
                     Item { visible: p.e.estado === ""; width: 1; height: 10 }
                     Item {
                         visible: p.e.estado === ""; width: parent.width; height: Math.max(18, av.implicitHeight)
-                        Texto { id: av; visible: !p.e.instalado || !!p.e.erro; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 18; cor: p.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: p.e.erro ? p.e.erro : p.o.baixa ? "Grátis, baixa " + Formato.memoria(p.o.baixa) : p.olhando ? "Grátis" : p.o.erro ? p.o.erro : "Grátis" }
+                        Texto { id: av; visible: !p.e.instalado || !!p.e.erro; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 18; cor: p.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: p.e.erro ? p.e.erro : p.o.baixa || p.f.baixa ? "Grátis, baixa " + Formato.memoria(p.o.baixa || p.f.baixa) : p.olhando ? "Grátis" : p.o.erro ? p.o.erro : "Grátis" }
                         Row { visible: !!p.e.instalado && !p.e.erro; anchors.horizontalCenter: parent.horizontalCenter; spacing: 22; Elo { visible: !!p.nova; text: "Atualizar"; tamanho: 13; onClicado: Motor.atualizar(p.app) } Elo { text: "Tirar do computador"; tamanho: 13; onClicado: p.jan.tirar(p.app, p.f.nome) } }
                     }
                 }
@@ -75,9 +75,9 @@ Flickable {
             id: contas
             x: -18; columns: c.width > 860 ? 5 : 3; rowSpacing: 16
             Conta { primeira: true; grande: p.f.votos > 2 ? Formato.decimal(p.f.nota, 1) + " de 5" : "Sem notas"; pequeno: p.f.votos > 2 ? Formato.milhar(p.f.votos) + " notas" : "pouca gente avaliou" }
-            Conta { grande: p.ocupa > 0 ? Formato.memoria(p.ocupa) : p.olhando ? "…" : "Não sei"; pequeno: p.ocupa <= 0 && !p.olhando ? (p.f.debian ? "o Debian não diz antes" : "só dá para ver com internet") : p.extra > 5e6 ? "ocupa, mais " + Formato.memoria(p.extra) + " de base" : "ocupa " + Motor.onde }
+            Conta { grande: p.ocupa > 0 ? Formato.memoria(p.ocupa) : p.olhando ? "…" : "Sem tamanho"; pequeno: p.ocupa <= 0 && !p.olhando ? (p.f.debian ? "o Debian não informou" : "só dá para ver com internet") : p.extra > 5e6 ? "ocupa, mais " + Formato.memoria(p.extra) + " de base" : "ocupa " + Motor.onde }
             Conta { readonly property int mb: p.f.memoria || 0;  grande: mb ? (mb < 250 ? "Leve" : mb < 600 ? "Médio" : "Pesado") : p.o.electron ? "Pesado" : p.f.pt >= 40 ? "Em português" : p.f.pt >= 0 ? "Em inglês" : p.f.versao ? "Versão " + p.f.versao.split(/[-~+]/)[0] : "Em inglês"; pequeno: mb ? "usa uns " + (mb >= 1000 ? Formato.decimal(mb / 1024, 1) + " GB" : Math.round(mb / 10) * 10 + " MB") + " de memória" : p.o.electron ? "é um site dentro de um navegador" : p.f.pt >= 40 ? (p.f.pt >= 100 ? "tudo traduzido" : p.f.pt + "% traduzido") : p.f.pt > 0 ? "só " + p.f.pt + "% em português" : p.f.pt === 0 || !p.f.versao ? "sem tradução" : "a mais nova" }
-            Conta { primeira: contas.columns === 3; grande: p.f.livre ? "Grátis" : "Grátis para baixar"; pequeno: p.f.dinheiro & 1 ? "tem compras dentro" : p.f.dinheiro & 2 ? "tem anúncios" : p.f.livre ? "código aberto" : "código fechado, da empresa" }
+            Conta { primeira: contas.columns === 3; grande: p.f.livre > 0 ? "Grátis" : "Grátis para baixar"; pequeno: p.f.dinheiro & 1 ? "tem compras dentro" : p.f.dinheiro & 2 ? "tem anúncios" : p.f.livre > 0 ? "código aberto" : p.f.livre < 0 ? "licença não informada" : "código fechado, da empresa" }
             Conta { grande: p.f.quando || "Sem data"; pequeno: "última atualização" }
         }
         Item { width: 1; height: 24 }
@@ -114,7 +114,11 @@ Flickable {
             columns: c.width > 700 ? 2 : 1; columnSpacing: 44; rowSpacing: 26
             Column {
                 width: c.width > 700 ? (c.width - 44) * 1.25 / 2.25 : c.width
-                Texto { text: "Sobre"; tamanho: 19; peso: 700; espaco: -.4; height: 32 }
+                Row {
+                    height: 32; spacing: 10
+                    Texto { id: tsob; text: "Sobre"; tamanho: 19; peso: 700; espaco: -.4 }
+                    Rectangle { visible: !!p.f.ingles && !!p.f.descricao; anchors.verticalCenter: tsob.verticalCenter; width: tin.implicitWidth + 16; height: 20; radius: 10; color: Tema.seg; Texto { id: tin; anchors.centerIn: parent; text: "em inglês"; tamanho: 11.5; peso: 500; cor: Tema.tx62 } }
+                }
                 Item { width: parent.width; height: Math.min(ds.implicitHeight, p.tudo ? 1e5 : 240); clip: true
                     Texto { id: ds; width: parent.width; text: p.f.descricao || p.f.resumo || ""; wrapMode: Text.WordWrap; tamanho: 14.5; alturaLinha: 24 }
                     Rectangle { visible: !p.tudo && ds.implicitHeight > 240; anchors.bottom: parent.bottom; width: parent.width; height: 60; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(Tema.conteudo.r, Tema.conteudo.g, Tema.conteudo.b, 0) } GradientStop { position: 1; color: Tema.conteudo } } } }

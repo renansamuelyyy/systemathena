@@ -16,7 +16,8 @@ Column {
         function onMudou() { pag.ler() }
         function onAviso(onde, texto) { const n = Object.assign({}, pag.avisos); n[onde] = texto; pag.avisos = n } }
 
-    Cartao { visible: !Rede.ligada; anchors.topMargin: 20
+    Item { visible: !Rede.ligada; width: 1; height: 22 }
+    Cartao { visible: !Rede.ligada
         Linha { titulo: "A rede está desligada"; sub: "Cabo, Wi-Fi e VPN ficam parados"; ultima: true; Acao { texto: "Ligar"; onClicado: Rede.ligarTudo(true) } } }
 
     Titulo { text: "Cabo" }

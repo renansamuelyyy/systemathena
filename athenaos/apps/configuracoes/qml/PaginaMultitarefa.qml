@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Multitarefa — medidas do desenho. A demonstração encosta no fim do cartão (no desenho, a margem de baixo
-// dela "vaza" para fora do cartão) e os 16 px ficam como espaço até o próximo cartão.
+// Multitarefa: medidas do desenho, com a demonstração a 16 px das bordas do cartão, embaixo também
 Column {
     width: parent ? parent.width : 0
 
-    component Demo: Rectangle {
+    component Demo: Item {
         property alias desenho: area.data
-        width: parent.width - 32; x: 16
-        height: 130
-        radius: 10
-        color: Tema.demoFundo
-        Item { id: area; anchors.centerIn: parent; width: 170; height: 102 }
+        width: parent.width; height: 146
+        Rectangle {
+            x: 16; width: parent.width - 32; height: 130; radius: 10
+            color: Tema.demoFundo
+            Item { id: area; anchors.centerIn: parent; width: 170; height: 102 }
+        }
     }
     component Opcao: Item {
         id: o

@@ -87,6 +87,19 @@ Column {
         }
     }
 
+    Item { visible: dalt.modo >= 0; width: 1; height: 10 }
+    Cartao {
+        visible: dalt.modo >= 0
+        Linha {
+            titulo: "Intensidade do ajuste de cores"; ultima: true
+            Deslizante {
+                width: 220
+                valor: pag.v >= 0 ? Number(Geral.ler("kwinrc", ["Effect-colorblindnesscorrection"], "Intensity", 1.0)) : 1
+                onSolto: (x) => { Geral.gravar("kwinrc", ["Effect-colorblindnesscorrection"], "Intensity", Math.max(.1, Math.round(x * 100) / 100)); Geral.chamarDbus(false, "org.kde.KWin", "/Effects", "org.kde.kwin.Effects", "reconfigureEffect", ["colorblindnesscorrection"]) }
+            }
+        }
+    }
+
     Titulo { text: "Teclado e mouse" }
     Cartao {
         Linha {

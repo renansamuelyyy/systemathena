@@ -249,7 +249,7 @@ Window {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: !Copiados.doca() ? "A lista fica na doca, e ela não está aberta"
-                      : jan.busca.length ? "Tente outra palavra" : "O que o senhor copiar (Ctrl+C) aparece aqui"
+                      : jan.busca.length ? "Tente outra palavra" : "O que você copiar (Ctrl+C) aparece aqui"
                 font { family: Tema.fonte; pixelSize: 12 }
                 color: Tema.tx3
             }

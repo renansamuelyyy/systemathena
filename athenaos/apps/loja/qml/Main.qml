@@ -17,11 +17,11 @@ Moldura {
     // cada dia, um; as fotos são os papéis de parede da Athena
     readonly property var destaques: [
         { id: "org.stellarium.Stellarium", foto: "estrelas", olho: "Para ver o céu hoje à noite", texto: "Mostra as estrelas, os planetas e os satélites que estão em cima da sua casa agora, com o nome de cada um." },
-        { id: "org.shotcut.Shotcut", foto: "praia", olho: "Para montar o vídeo da viagem", texto: "Corta, junta e põe música nos vídeos do celular. Cada pedaço continua onde o senhor deixou." },
+        { id: "org.shotcut.Shotcut", foto: "praia", olho: "Para montar o vídeo da viagem", texto: "Corta, junta e põe música nos vídeos do celular. Cada pedaço continua onde você deixou." },
         { id: "org.kiwix.desktop", foto: "passaros", olho: "Para consultar longe do sinal", texto: "Baixe a Wikipédia inteira uma vez e leia em qualquer lugar, mesmo sem internet." },
         { id: "com.rafaelmardojai.Blanket", foto: "floresta", olho: "Para se concentrar", texto: "Chuva, vento, passarinhos ou uma cafeteria: escolha o som de fundo e estude em paz." },
         { id: "org.kde.krita", foto: "aurora", olho: "Para pintar na tela", texto: "Pincéis que respondem à mão, camadas e quadrinhos. Feito por quem desenha, para quem desenha." },
-        { id: "org.gottcode.FocusWriter", foto: "poste", olho: "Para escrever à noite", texto: "Uma folha em branco e mais nada na tela. O texto fica guardado enquanto o senhor escreve." },
+        { id: "org.gottcode.FocusWriter", foto: "poste", olho: "Para escrever à noite", texto: "Uma folha em branco e mais nada na tela. O texto fica guardado enquanto você escreve." },
         { id: "net.supertuxkart.SuperTuxKart", foto: "montanhas", olho: "Para jogar com a família", texto: "Corrida de kart com o pinguim e os amigos dele, na mesma tela ou pela internet." },
         { id: "app.organicmaps.desktop", foto: "arco", olho: "Para viajar sem sinal", texto: "Mapas do mundo todo no seu computador, com rotas e trilhas que funcionam sem internet." }]
     readonly property var leves: ["org.supertuxproject.SuperTux", "org.localsend.localsend_app", "org.gottcode.FocusWriter", "org.videolan.VLC", "com.github.xournalpp.xournalpp", "org.keepassxc.KeePassXC", "com.github.jeromerobert.pdfarranger", "org.atheme.audacious", "org.kde.kpat", "org.geany.Geany", "com.abisource.AbiWord", "org.qbittorrent.qBittorrent", "net.ankiweb.Anki", "org.gimp.GIMP", "org.gnome.Mines", "org.kiwix.desktop", "net.supertuxkart.SuperTuxKart", "org.gnome.Chess", "com.rafaelmardojai.Blanket"]

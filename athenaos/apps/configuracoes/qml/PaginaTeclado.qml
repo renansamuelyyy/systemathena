@@ -1,6 +1,6 @@
 import QtQuick
 
-// Teclado: layouts (troca com Meta + Espaço), repetição de tecla e Num Lock. Layouts ficam no kxkbrc e
+// Teclado: layouts (troca com Windows + Espaço), repetição de tecla e Num Lock. Layouts ficam no kxkbrc e
 // a repetição no kcminputrc, os mesmos arquivos do KDE; o KWin aplica na hora.
 Column {
     id: pag
@@ -55,7 +55,7 @@ Column {
         }
         Linha {
             titulo: "Adicionar layout"
-            sub: pag.layouts.length > 1 ? "Troque entre eles com Meta + Espaço" : ""
+            sub: pag.layouts.length > 1 ? "Troque entre eles com Windows + Espaço" : ""
             ultima: true
             Escolha {
                 readonly property var livres: pag.conhecidos.filter(c => !pag.layouts.some(x => x.layout === c[1] && x.variante === c[2]))

@@ -111,6 +111,20 @@ Column {
             }
         }
         Linha {
+            id: mao
+            visible: !pag.ntp; height: visible ? altura : 0
+            titulo: "Acertar à mão"
+            property string erro: ""
+            sub: erro || "Dia, mês e ano, e a hora em 24 horas"
+            corSub: erro ? "#E5372B" : Tema.tx2
+            function ler() { const d = dia.text.match(/^\s*(\d{1,2})\D(\d{1,2})\D(\d{4})\s*$/), h = hor.text.match(/^\s*(\d{1,2})\D?(\d{2})\s*$/); return d && h && +h[1] < 24 && +h[2] < 60 ? [+d[3], +d[2], +d[1], +h[1], +h[2]] : null }
+            function acertar() { const l = ler(); erro = l ? Geral.acertarRelogio(...l) : "Escreva como 28/12/2026 e 20:15"; if (!erro) pag.agora = new Date() }
+            onVisibleChanged: if (visible) { const a = new Date(); dia.text = Qt.formatDate(a, "dd/MM/yyyy"); hor.text = Qt.formatTime(a, "HH:mm"); erro = "" }
+            CampoTexto { id: dia; width: 104; nome: "Data"; text: Qt.formatDate(new Date(), "dd/MM/yyyy"); entrada.onAccepted: mao.acertar() }
+            CampoTexto { id: hor; width: 62; nome: "Hora"; text: Qt.formatTime(new Date(), "HH:mm"); entrada.onAccepted: mao.acertar() }
+            Acao { texto: "Acertar"; onClicado: mao.acertar() }
+        }
+        Linha {
             titulo: "Fuso horário"
             sub: { const c = Formatos.cidades("", pag.fuso)[0]; return c ? c.cidade + ", " + c.lugar : "" }
             ultima: true

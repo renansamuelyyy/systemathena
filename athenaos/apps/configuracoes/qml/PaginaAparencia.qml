@@ -97,7 +97,11 @@ Column {
     }
 
     // ── Cor de destaque
-    Titulo { text: "Cor de destaque" }
+    Item {
+        width: parent.width; height: tcor.height
+        Titulo { id: tcor; text: "Cor de destaque" }
+        Botao { anchors { right: parent.right; rightMargin: 2 } y: 22 + (17 - height) / 2; texto: "Outra cor…"; onClicado: Tema.escolhendoCor = true }
+    }
     Cartao {
         preenchimento: 16
         Row {

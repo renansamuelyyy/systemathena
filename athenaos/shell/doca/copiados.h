@@ -1,7 +1,7 @@
 #pragma once
 // O que foi copiado (Meta+V, desenho "O que faltava", pranchas 7 e 8): os últimos 30 itens (texto, links e imagens)
 // ficam na memória do Plasma (a doca já está lá e já vigia a área de transferência: nenhum programa novo em
-// segundo plano). Nada vai para o disco, só os fixados (o senhor fixa com a estrela). Senha copiada de um
+// segundo plano). Nada vai para o disco, só os fixados (a pessoa fixa com a estrela). Senha copiada de um
 // gerenciador (marcada pelo app) aparece escondida e some em 30 segundos, como em Privacidade.
 // O Meta+V (athena-copiados) pede a lista e manda colar pelo D-Bus: org.athena.Doca /org/athena/Copiados.
 #include "ultima_copia.h"

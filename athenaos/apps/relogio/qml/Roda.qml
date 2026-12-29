@@ -1,6 +1,6 @@
 import QtQuick
 
-// Escolha de um número (horas, minutos): setas em cima e embaixo, roda do mouse e teclado
+// Escolha de um número (horas, minutos): setas em cima e embaixo, roda do mouse, setas do teclado ou digitando (07)
 Item {
     id: r
     property int valor: 0
@@ -15,7 +15,23 @@ Item {
         valor = minimo + ((valor - minimo + d) % n + n) % n
         mudou(valor)
     }
+    // digitar: "7" vale 07; o segundo número completa, e o foco vai para o campo do lado
+    property string digitado: ""
+    Timer { id: esquece; interval: 1600; onTriggered: r.digitado = "" }
+    onActiveFocusChanged: digitado = ""
+    function digitar(d) {
+        let s = digitado + d; if (Number(s) > maximo) s = d
+        valor = Math.max(minimo, Number(s)); mudou(valor)
+        if (s.length > 1 || Number(s) * 10 > maximo) { digitado = ""; const p = nextItemInFocusChain(true); if (p && p.passo) p.forceActiveFocus(Qt.TabFocusReason) }
+        else { digitado = s; esquece.restart() }
+    }
     activeFocusOnTab: true
+    Accessible.role: Accessible.SpinBox; Accessible.name: String(valor)
+    Keys.onPressed: (e) => {
+        if (/^[0-9]$/.test(e.text)) { digitar(e.text); e.accepted = true }
+        else if (e.key === Qt.Key_Backspace || e.key === Qt.Key_Delete) { digitado = ""; valor = minimo; mudou(valor); e.accepted = true }
+        else if (e.key === Qt.Key_Left || e.key === Qt.Key_Right || e.text === ":") { const p = nextItemInFocusChain(e.key !== Qt.Key_Left); if (p && p.passo) p.forceActiveFocus(Qt.TabFocusReason); e.accepted = true }
+    }
     Keys.onUpPressed: passo(1)
     Keys.onDownPressed: passo(-1)
     Rectangle {

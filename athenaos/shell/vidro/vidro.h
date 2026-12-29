@@ -4,6 +4,8 @@
 #include <KConfigWatcher>
 #include <KSharedConfig>
 #include <KWindowEffects>
+#include <QUrl>
+#include <QFileInfo>
 #include <QQmlEngine>
 #include <QDateTime>
 #include <QPainterPath>
@@ -68,6 +70,8 @@ public:
     }
     bool vinteQuatro() const { return m_rc->config()->group(QStringLiteral("Formatos")).readEntry("Relogio24", true); }
     bool semanaSegunda() const { return m_rc->config()->group(QStringLiteral("Formatos")).readEntry("SemanaSegunda", false); }
+    // "tamanho-data" de um arquivo que já terminou de chegar; vazio enquanto ele ainda está sendo copiado
+    Q_INVOKABLE QString pronto(const QUrl &u) const { const QFileInfo f(u.toLocalFile()); if (!f.isFile() || f.size() == 0) return {}; const qint64 m = f.lastModified().toMSecsSinceEpoch(), i = qMax(m, f.metadataChangeTime().toMSecsSinceEpoch()), ha = QDateTime::currentMSecsSinceEpoch() - i; return ha >= 0 && ha < 2500 ? QString() : QString::number(f.size()) + QLatin1Char('-') + QString::number(m); }
     Q_INVOKABLE QString hora(const QDateTime &d) const { return d.time().toString(vinteQuatro() ? QStringLiteral("HH:mm") : QStringLiteral("h:mm AP")); }
 Q_SIGNALS:
     void mudou();

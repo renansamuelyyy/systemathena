@@ -36,7 +36,7 @@ Column {
         onEscolhido: (i) => mudou(valores[i])
     }
 
-    Item { width: 1; height: 20 }
+    Item { width: 1; height: 22 }
 
     // ─── bateria
     Cartao {

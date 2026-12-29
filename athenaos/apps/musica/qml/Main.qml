@@ -203,7 +203,7 @@ Moldura {
                 GradeAlbuns { x: 28; width: co.width - 56; jan: eu; linhas: 1; albuns: fo.novos }
                 Titulo2 { visible: fo.ouvidos.length > 1; texto: "Ouvidos há pouco" }
                 GradeAlbuns { visible: fo.ouvidos.length > 1; x: 28; width: co.width - 56; jan: eu; linhas: 1; albuns: fo.ouvidos }
-                Titulo2 { visible: ou.count > 2; texto: "As que o senhor mais ouve" }
+                Titulo2 { visible: ou.count > 2; texto: "As que você mais ouve" }
                 Repeater { id: ou; model: Faixas { id: fv; origem: "ouvidas"; limite: 5 } delegate: LinhaFaixa { visible: ou.count > 2; jan: eu; mostraCapa: true; x: 14; width: co.width - 28; onTocar: Tocador.tocar(fv.ids(), index, "ouvidas"); onMenu: (de) => jan.menuDaFaixa(de, fid, "ouvidas", index) } }
             }
             Rolagem { alvo: fo; fundo: 104 }

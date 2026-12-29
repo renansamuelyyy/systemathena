@@ -55,6 +55,8 @@ QVariantMap Catalogo::ficha(const QString &id) const
     QVariantMap m = linhaDe(q); int k = 9; for (const char *c : {"descricao", "autor", "livre", "secao", "sub", "telas", "versao", "data", "novidades", "sitio", "doar", "pt", "dinheiro", "nota", "votos", "verificado", "licenca", "base"}) m[QLatin1String(c)] = q.value(k++);
     m[u"telas"_s] = QJsonDocument::fromJson(m[u"telas"_s].toString().toUtf8()).array().toVariantList();
     const qint64 d = m[u"data"_s].toLongLong(); if (d > 0) { const QDate dia = QDateTime::fromSecsSinceEpoch(d).date(); QString mes = QLocale(QLocale::Portuguese, QLocale::Brazil).monthName(dia.month()); mes[0] = mes[0].toUpper(); m[u"quando"_s] = dia.year() == QDate::currentDate().year() ? mes : u"%1 de %2"_s.arg(mes).arg(dia.year()); }
+    if (m[u"livre"_s].toInt() == 0 && m[u"licenca"_s].toString().isEmpty()) m[u"livre"_s] = -1;      // catálogo antigo: sem licença escrita não quer dizer fechado
+    if (m[u"debian"_s].toBool()) { QSqlQuery t(m_db); t.prepare(u"SELECT baixa, ocupa FROM pacote WHERE ref=?"_s); t.addBindValue(m[u"ref"_s]); if (t.exec() && t.next()) { m[u"baixa"_s] = t.value(0).toDouble(); m[u"ocupa"_s] = t.value(1).toDouble(); } }
     m[u"memoria"_s] = memoriaMedida(id); return m;
 }
 

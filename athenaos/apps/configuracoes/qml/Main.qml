@@ -27,7 +27,7 @@ Window {
          { id: "som", nome: "Som", icone: "lat-som", cor: "#FF2D55", pagina: "PaginaSom.qml", chaves: "volume alto-falante fone microfone saída entrada" },
          { id: "energia", nome: "Energia", icone: "lat-bateria", cor: "#30D158", pagina: "PaginaEnergia.qml", chaves: "bateria suspender economia tela desligar tampa desempenho" },
          { id: "multitarefa", nome: "Multitarefa", icone: "lat-multi", cor: "#5E5CE6", pagina: "PaginaMultitarefa.qml", chaves: "canto ativo encaixar bordas áreas de trabalho janelas" },
-         { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "tema claro escuro automático cor destaque ícones vidro plano clássico classico" },
+         { id: "aparencia", nome: "Aparência", icone: "lat-contraste", cor: "#1C1C1E", pagina: "PaginaAparencia.qml", chaves: "cores tema" },
          { id: "papel", nome: "Papel de parede", icone: "lat-imagem", cor: "#30B0C7", pagina: "PaginaPapel.qml", chaves: "fundo foto imagem bloqueio" },
          { id: "doca", nome: "Doca e área de trabalho", icone: "lat-doca", cor: "#636366", pagina: "PaginaDoca.qml", chaves: "ícones animados motion ícone app trocar foto" }],
         [{ id: "apps", nome: "Apps", icone: "lat-apps", cor: "#5E5CE6", pagina: "PaginaApps.qml", chaves: "padrão navegador abrir com" },
@@ -38,7 +38,6 @@ Window {
          { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", chaves: "tempo de uso pausa" }],
         [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", chaves: "ponteiro velocidade gestos rolagem" },
          { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", pagina: "PaginaTeclado.qml", chaves: "atalhos layout abnt idioma" },
-         { id: "cores", nome: "Cores", icone: "lat-paleta", cor: "#FF9500", pagina: "PaginaCores.qml", chaves: "esquema de cores" },
          { id: "impressoras", nome: "Impressoras", icone: "lat-impressora", cor: "#8E8E93", pagina: "PaginaImpressoras.qml", chaves: "imprimir scanner" }],
         [{ id: "acessibilidade", nome: "Acessibilidade", icone: "lat-pessoa", cor: "#0A84FF", pagina: "PaginaAcessibilidade.qml", chaves: "zoom leitor de tela contraste" },
          { id: "privacidade", nome: "Privacidade e segurança", icone: "lat-mao", cor: "#0A84FF", pagina: "PaginaPrivacidade.qml", chaves: "bloqueio senha tela" },
@@ -55,7 +54,9 @@ Window {
     property string pedidoDaPagina: ""       // "permissoes:org.mozilla.firefox" → o que vem depois dos dois pontos
     property var pagina: null
 
+    property string ajuste: ""               // "privacidade#Mudar a senha…" → o que vem depois do #
     function abrir(id) {
+        const r = String(id).split("#"); id = r[0] === "cores" ? "aparencia" : r[0]; ajuste = r.slice(1).join("#"); if (ajuste) rolagem.procurar()
         const q = String(id).split(":"); id = q[0]; pedidoDaPagina = q.slice(1).join(":")
         for (const p of todas.concat(dentro)) if (p.id === id || p.nome.toLowerCase() === String(id).toLowerCase()) { pagina = p; return }
     }
@@ -205,6 +206,27 @@ Window {
                 flickDeceleration: 4000
                 maximumFlickVelocity: 4500
 
+                // o ajuste achado na busca: rola até o texto dele e pisca um fundo claro atrás da linha
+                function procurar() { procura.restart() }
+                function acharTexto(o, t) {
+                    if (!o || o.visible === false) return null
+                    for (const k of ["titulo", "text", "texto"]) if (o[k] !== undefined && typeof o[k] === "string" && lateral.simples(o[k]).startsWith(t)) return o
+                    for (const f of o.children || []) { const r = acharTexto(f, t); if (r) return r }
+                    return null
+                }
+                function irAte(nome) {
+                    const o = acharTexto(carregador.item, lateral.simples(nome).replace(/…$/, "")); if (!o) return
+                    const q = o.mapToItem(rolagem.contentItem, 0, 0); marca.y = q.y - (o.height < 34 ? 6 : 0); marca.height = o.height + (o.height < 34 ? 12 : 0)
+                    contentY = Math.max(0, Math.min(contentHeight - height, q.y - height * .3)); pisca.restart()
+                }
+                // quem recebe o foco do teclado fica à vista
+                Connections { target: jan; function onActiveFocusItemChanged() {
+                    const f = jan.activeFocusItem; let p = f; while (p && p !== carregador) p = p.parent
+                    if (!p || !f) return
+                    const y = f.mapToItem(rolagem.contentItem, 0, 0).y; if (y < rolagem.contentY + 12) rolagem.contentY = Math.max(0, y - 40); else if (y + f.height > rolagem.contentY + rolagem.height - 12) rolagem.contentY = Math.min(rolagem.contentHeight - rolagem.height, y + f.height + 40 - rolagem.height)
+                } }
+                Rectangle { id: marca; x: 34; width: rolagem.width - 68; radius: 12; z: 2; color: Tema.destaque; opacity: 0; SequentialAnimation on opacity { id: pisca; running: false; NumberAnimation { to: .2; duration: 160 } PauseAnimation { duration: 700 } NumberAnimation { to: 0; duration: 500 } } }
+
                 Loader {
                     id: carregador
                     x: 40
@@ -218,7 +240,9 @@ Window {
                         if (item && item.hasOwnProperty("pedido")) item.pedido = jan.pedidoDaPagina
                         if (item && item.hasOwnProperty("info")) item.info = jan.pagina
                         if (jan.rolarAoFim) fimDaPagina.start()
+                        if (jan.ajuste) rolagem.procurar()
                     }
+                    Timer { id: procura; interval: 60; onTriggered: rolagem.irAte(jan.ajuste) }
                     Timer { id: fimDaPagina; interval: 700; onTriggered: { jan.rolarAoFim = false; rolagem.contentY = Math.max(0, rolagem.contentHeight - rolagem.height) } }
                     onSourceChanged: { rolagem.contentY = 0; entrada.restart() }
                     Connections { target: jan; function onPaginaChanged() { carregador.falhou = false; if (carregador.item && carregador.item.hasOwnProperty("info")) carregador.item.info = jan.pagina } }

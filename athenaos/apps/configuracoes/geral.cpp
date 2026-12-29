@@ -9,6 +9,7 @@
 #include <KService>
 #include <KSharedConfig>
 
+#include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusReply>
@@ -141,6 +142,24 @@ QVariant Geral::chamarDbus(bool sistema, const QString &servico, const QString &
     Q_EMIT mudou();
     if (r.type() == QDBusMessage::ErrorMessage) return QVariant(QStringLiteral("erro:") + r.errorMessage());
     return r.arguments().isEmpty() ? QVariant(true) : r.arguments().first();
+}
+
+QVariantList Geral::indice() const
+{
+    QVariantList r; QFile f(QStringLiteral("/usr/share/athena/ajustes.txt")); if (!f.open(QIODevice::ReadOnly)) return r;
+    while (!f.atEnd()) {
+        const QStringList p = QString::fromUtf8(f.readLine()).trimmed().split(QLatin1Char('|')); if (p.size() < 2 || p[0].startsWith(QLatin1Char('#'))) continue;
+        r << QVariantMap{{QStringLiteral("pagina"), p[0]}, {QStringLiteral("nome"), p[1]}, {QStringLiteral("palavras"), p.value(2)}};
+    }
+    return r;
+}
+
+QString Geral::acertarRelogio(int ano, int mes, int dia, int hora, int minuto)
+{
+    const QDateTime d(QDate(ano, mes, dia), QTime(hora, minuto)); if (!d.isValid() || ano < 2020) return QStringLiteral("Essa data não existe");
+    const QString td = QStringLiteral("org.freedesktop.timedate1");
+    const QVariant r = chamarDbus(true, td, QStringLiteral("/org/freedesktop/timedate1"), td, QStringLiteral("SetTime"), {QVariant::fromValue<qlonglong>(d.toMSecsSinceEpoch() * 1000), false, true}, 60000);
+    return r.toString().startsWith(QLatin1String("erro:")) ? QStringLiteral("Não deu para acertar. Desligue o acerto pela internet e tente de novo") : QString();
 }
 
 void Geral::sinalDbus(const QString &caminho, const QString &interface, const QString &nome)

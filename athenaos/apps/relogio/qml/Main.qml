@@ -179,6 +179,7 @@ Moldura {
                 Item { width: 1; height: 16 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    id: rodas
                     spacing: 6
                     Roda { id: rh; maximo: 23; valor: 0; tamanho: 56 }
                     Text { text: ":"; anchors.verticalCenter: parent.verticalCenter; font { family: Tema.fonte; pixelSize: 56; weight: 300 } color: Tema.tx3 }
@@ -186,10 +187,10 @@ Moldura {
                     Text { text: ":"; anchors.verticalCenter: parent.verticalCenter; font { family: Tema.fonte; pixelSize: 56; weight: 300 } color: Tema.tx3 }
                     Roda { id: rs; maximo: 59; valor: 0; tamanho: 56 }
                 }
-                Row {
+                Item {      // cada nome no meio do seu número
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 64
-                    Repeater { model: ["horas", "minutos", "segundos"]; delegate: Texto { required property var modelData; text: modelData; tamanho: 11.5; cor: Tema.tx3 } }
+                    width: rodas.width; height: 14
+                    Repeater { model: [{ r: rh, n: "horas" }, { r: rm, n: "minutos" }, { r: rs, n: "segundos" }]; delegate: Texto { required property var modelData; x: Math.round(modelData.r.x + (modelData.r.width - implicitWidth) / 2); text: modelData.n; tamanho: 11.5; cor: Tema.tx2 } }
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -363,6 +364,7 @@ Moldura {
                 nomeAlarme.texto = a ? (a.nome || "") : ""
                 dias = a ? (a.dias || []).slice() : []
                 aberta = true
+                Qt.callLater(() => fh.forceActiveFocus())
             }
             function salvar() {
                 const a = { h: fh.valor, m: fm.valor, nome: nomeAlarme.texto.trim(), dias: dias, ligado: true }
