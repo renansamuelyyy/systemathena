@@ -85,6 +85,7 @@ public:
     Q_INVOKABLE void copiarNota(const QString &markdown, const QString &texto);   // texto para qualquer app, e a nota inteira para colar em outra
     Q_INVOKABLE void copiar(const QString &texto) const;
     Q_INVOKABLE QVariantMap areaDeTransferencia();         // { foto: bool, arquivos: [...], texto: "" }
+    Q_INVOKABLE QVariantMap trazer(const QUrl &de);     // { vieram, iguais, trancadas, falhou }
     Q_INVOKABLE bool exportarPdf(const QUrl &para);
     Q_INVOKABLE QString paraImprimir();                // o PDF da nota aberta, na memória da sessão ("" = não deu)
     Q_INVOKABLE bool exportarMarkdown(const QUrl &para);

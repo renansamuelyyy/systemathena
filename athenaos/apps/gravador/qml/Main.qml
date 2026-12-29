@@ -95,7 +95,7 @@ Moldura {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Tema.seg
                     border { width: 2; color: Tema.destaque }
-                    TextInput {
+                    TextInput { activeFocusOnTab: true
                         id: entradaNome
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                         verticalAlignment: TextInput.AlignVCenter

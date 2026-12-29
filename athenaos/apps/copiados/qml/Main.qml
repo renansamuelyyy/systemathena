@@ -115,7 +115,7 @@ Window {
             x: 12; y: cabecalho.y + cabecalho.height; width: parent.width - 24; height: 32; radius: 9
             color: Tema.seg
             Simbolo { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 15; cor: Tema.tx3 }
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: campo
                 x: 33; width: parent.width - 43; anchors.verticalCenter: parent.verticalCenter
                 font { family: Tema.fonte; pixelSize: 14 }

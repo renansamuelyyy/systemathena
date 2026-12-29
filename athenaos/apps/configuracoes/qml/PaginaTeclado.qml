@@ -96,7 +96,7 @@ Column {
                 x: 16; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 32; height: 30; radius: 8
                 color: Tema.seg
-                TextInput {
+                TextInput { activeFocusOnTab: true
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     verticalAlignment: TextInput.AlignVCenter
                     font { family: Tema.fonte; pixelSize: 13 }

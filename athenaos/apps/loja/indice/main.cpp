@@ -197,7 +197,7 @@ int main(int argc, char **argv)
         // o mesmo app tem votos em nomes diferentes (org.mozilla.Firefox e org.mozilla.firefox, com e sem .desktop): somam
         QHash<QString, std::array<int, 5>> votosDe; for (auto x = notas.begin(); x != notas.end(); ++x) { auto &v = votosDe[chave(x.key())]; const QJsonObject o = x.value().toObject(); for (int e = 1; e <= 5; ++e) v[size_t(e - 1)] += o.value(QStringLiteral("star%1").arg(e)).toInt(); }
         auto grava = [&](Ficha &f) {
-            const Texto t = textos.value(f.id); if (!t.nome.isEmpty()) f.nome = t.nome; if (!t.resumo.isEmpty()) { f.resumo = t.resumo; } while (f.resumo.endsWith(QLatin1Char('.')) && !f.resumo.endsWith(QLatin1String(".."))) f.resumo.chop(1);
+            const Texto t = textos.value(f.id); if (!t.nome.isEmpty()) f.nome = t.nome; if (!t.resumo.isEmpty()) { f.resumo = t.resumo; f.resumoIngles = false; } while (f.resumo.endsWith(QLatin1Char('.')) && !f.resumo.endsWith(QLatin1String(".."))) f.resumo.chop(1);
             auto [secao, sub] = lugar(f); int fora = f.debian || f.adulto || f.cats.contains(QStringLiteral("Adult")) ? 1 : 0; if (t.marcas == QLatin1String("fora")) fora = 1; else if (t.marcas.contains(QLatin1Char(':'))) { secao = t.marcas.section(QLatin1Char(':'), 0, 0); sub = t.marcas.section(QLatin1Char(':'), 1); }
             const std::array<int, 5> n = votosDe.value(chave(f.id)); double soma = 0; int votos = 0; for (int e = 1; e <= 5; ++e) { const int v = n[size_t(e - 1)]; soma += v * e; votos += v; }
             const int id = ++total; int k = 0; auto por = [&](const QVariant &v) { i.bindValue(k++, v); };

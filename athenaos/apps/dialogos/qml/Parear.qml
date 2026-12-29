@@ -66,7 +66,7 @@ SobreTudo {
         // o código do aparelho antigo
         Column { visible: j.que === "pin"; anchors.verticalCenter: parent.verticalCenter; width: parent.width; spacing: 10
             Rectangle { width: parent.width; height: 46; radius: 11; color: Tema.escuro ? "#15171D" : "#FFFFFF"; border { width: 2; color: Tema.destaque }
-                TextInput { id: pin; anchors { fill: parent; margins: 6 } horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter; clip: true; maximumLength: j.p.numero ? 6 : 16
+                TextInput { activeFocusOnTab: true; id: pin; anchors { fill: parent; margins: 6 } horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter; clip: true; maximumLength: j.p.numero ? 6 : 16
                     text: j.p.numero ? "" : "0000"; validator: RegularExpressionValidator { regularExpression: j.p.numero ? /[0-9]*/ : /[ -~]*/ }
                     inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | (j.p.numero ? Qt.ImhDigitsOnly : 0)
                     font { family: Tema.fonte; pixelSize: 21; weight: 600; letterSpacing: 6 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"

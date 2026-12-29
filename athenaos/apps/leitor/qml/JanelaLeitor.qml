@@ -217,7 +217,7 @@ Moldura {
             id: comentar; largura: 380; property var m: ({}); onFora: aberta = false; Keys.onEscapePressed: aberta = false
             function abrir(x) { m = x; txc.text = x.texto || ""; aberta = true; txc.forceActiveFocus() }
             Texto { text: "Comentário"; tamanho: 16; peso: 700 }
-            Rectangle { width: parent.width; height: 120; radius: 10; color: Tema.seg; border { width: txc.activeFocus ? 2 : 0; color: Tema.destaque } Flickable { anchors { fill: parent; margins: 10 } clip: true; contentHeight: txc.height; TextEdit { id: txc; width: parent.width; height: Math.max(100, implicitHeight); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF" } } }
+            Rectangle { width: parent.width; height: 120; radius: 10; color: Tema.seg; border { width: txc.activeFocus ? 2 : 0; color: Tema.destaque } Flickable { anchors { fill: parent; margins: 10 } clip: true; contentHeight: txc.height; TextEdit { activeFocusOnTab: true; id: txc; width: parent.width; height: Math.max(100, implicitHeight); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF" } } }
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: comentar.aberta = false } Acao { implicitHeight: 30; texto: "Pronto"; onClicado: { comentar.aberta = false; jan.doc.mudarMarca(comentar.m.pagina, comentar.m.nome, { texto: txc.text.trim() }) } } }
         },
         Folha {

@@ -41,7 +41,7 @@ Pasta comum(const QString &k)
     if (const auto i = x.constFind(base); i != x.cend()) { const QString n = QFileInfo(QStandardPaths::writableLocation(i->first)).fileName(); return {resto.isEmpty() ? n : n + QStringLiteral(" › ") + resto, resto.isEmpty() ? QLatin1String(i->second) : QStringLiteral("folder")}; }
     if (k.startsWith(QLatin1String("xdg-"))) return {};
     if (k.startsWith(QLatin1String("~/"))) return k.mid(2).startsWith(QLatin1Char('.')) ? Pasta{} : Pasta{k.mid(2), QStringLiteral("folder")};
-    if (k.startsWith(QLatin1String("/run/media")) || k.startsWith(QLatin1String("/media")) || k.startsWith(QLatin1String("/mnt"))) return {QString(k).count(QLatin1Char('/')) < 3 ? QStringLiteral("Pendrives e outros discos") : k.section(QLatin1Char('/'), -1), QStringLiteral("drive-removable-media")};
+    if (k.startsWith(QLatin1String("/run/media")) || k.startsWith(QLatin1String("/media")) || k.startsWith(QLatin1String("/mnt"))) return {QString(k).count(QLatin1Char('/')) < 3 ? QStringLiteral("Pendrives e outros discos") : k.section(QLatin1Char('/'), -1), QStringLiteral("athena-pendrive")};
     if (k.startsWith(QDir::homePath() + QLatin1Char('/'))) return k.mid(QDir::homePath().size() + 1).startsWith(QLatin1Char('.')) ? Pasta{} : Pasta{k.mid(QDir::homePath().size() + 1), QStringLiteral("folder")};
     return k.startsWith(QLatin1Char('/')) && !k.startsWith(QLatin1String("/run")) && !k.startsWith(QLatin1String("/sys")) && !k.startsWith(QLatin1String("/proc")) && !k.startsWith(QLatin1String("/tmp")) ? Pasta{k, QStringLiteral("folder")} : Pasta{};
 }

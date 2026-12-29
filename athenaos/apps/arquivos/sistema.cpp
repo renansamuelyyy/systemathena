@@ -378,7 +378,7 @@ void Sistema::copiarTudoMeu()
     if (fora.isEmpty()) {
         const bool denovo = m_pediDisco; m_pediDisco = true;
         Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), denovo ? QStringLiteral("Ainda não achei nenhum disco") : QStringLiteral("Conecte um HD ou outro pendrive")},
-                            {QStringLiteral("texto"), denovo ? QStringLiteral("Confira o encaixe, ou troque de entrada USB. Se aparecer um aviso perguntando se pode liberar o aparelho, aceite") : QStringLiteral("Seus arquivos vão para ele. O pendrive da Athena não serve: ele não guarda nada")}, {QStringLiteral("icone"), QStringLiteral("drive-removable-media-usb")},
+                            {QStringLiteral("texto"), denovo ? QStringLiteral("Confira o encaixe, ou troque de entrada USB. Se aparecer um aviso perguntando se pode liberar o aparelho, aceite") : QStringLiteral("Seus arquivos vão para ele. O pendrive da Athena não serve: ele não guarda nada")}, {QStringLiteral("icone"), QStringLiteral("athena-pendrive")},
                             {QStringLiteral("botoes"), QJsonArray{Delegado::botao("cancelar", QStringLiteral("Cancelar")), Delegado::botao("sim", denovo ? QStringLiteral("Tentar de novo") : QStringLiteral("Já conectei"), "azul", true)}}}, [this](const QJsonObject &r) {
             if (r.value(QStringLiteral("fazer")).toString() == QLatin1String("sim")) { m_tentei.clear(); QTimer::singleShot(600, this, &Sistema::copiarTudoMeu); } else Q_EMIT apagou();
         });
@@ -407,7 +407,7 @@ void Sistema::copiarTudoMeu()
             const QString f = c.frase(false, Tamanho::disco(double(c.bytes))), nome = QFileInfo(pasta).fileName();
             Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), falhou ? QStringLiteral("Quase tudo copiado") : QStringLiteral("Tudo copiado")},
                                 {QStringLiteral("texto"), falhou ? QStringLiteral("%1 não foram. O resto está em “%2”. Veja se há espaço no disco antes de desligar.").arg(falhou == 1 ? QStringLiteral("1 arquivo dos apps") : QStringLiteral("%1 arquivos dos apps").arg(falhou), nome)
-                                                                 : QStringLiteral("Em “%1”: %2. Já pode desligar.").arg(nome, f)}, {QStringLiteral("icone"), falhou ? QStringLiteral("dialog-warning") : QStringLiteral("drive-removable-media-usb")}}, [this](const QJsonObject &) { Q_EMIT apagou(); });
+                                                                 : QStringLiteral("Em “%1”: %2. Já pode desligar.").arg(nome, f)}, {QStringLiteral("icone"), falhou ? QStringLiteral("dialog-warning") : QStringLiteral("athena-pendrive")}}, [this](const QJsonObject &) { Q_EMIT apagou(); });
         };
         if (c.pastas.isEmpty()) { fim(); return; }
         QList<QUrl> l; for (const QString &f : c.pastas) l << QUrl::fromLocalFile(f);

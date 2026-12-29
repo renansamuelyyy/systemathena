@@ -13,7 +13,7 @@ Rectangle {
     radius: 9
     color: Tema.seg
     border { width: entrada.activeFocus ? 2 : 0; color: Tema.destaque }
-    TextInput {
+    TextInput { activeFocusOnTab: true
         id: entrada
         anchors { left: parent.left; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter; verticalCenterOffset: 1 }
         font { family: Tema.fonte; pixelSize: 14 }

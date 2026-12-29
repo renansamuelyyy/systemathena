@@ -69,7 +69,7 @@ Item {
                 Rectangle {
                     width: 104; height: 30; radius: 8; color: Tema.seg
                     border { width: cod.activeFocus ? 1.5 : 0; color: Tema.destaque }
-                    TextInput {
+                    TextInput { activeFocusOnTab: true
                         id: cod
                         anchors { fill: parent; leftMargin: 10; rightMargin: 10 } verticalAlignment: TextInput.AlignVCenter; selectByMouse: true; clip: true
                         font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; maximumLength: 7

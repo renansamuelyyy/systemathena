@@ -40,7 +40,7 @@ Window {
 
     // cores do desenho
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .94)
     readonly property color cc: esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.5) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, 0.5)
     readonly property color mod: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.62)
     readonly property color modBorda: esc ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.425)   // .5 px → 1 px com metade
@@ -564,7 +564,7 @@ Window {
                 color: at.ligado ? central.acento : central.desl
                 Icone { anchors.centerIn: parent; icone: at.icone; traco: at.traco; espessura: 1.7; cor: at.ligado ? "white" : central.tx }
             }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: at.rotulo; color: central.tx; font.family: "Inter"; font.pixelSize: 11; font.weight: 500 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: at.rotulo; color: central.tx; font.family: "Inter"; font.pointSize: 10.2 * central.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 500; font.letterSpacing: -.25 }
         }
         MouseArea { anchors.fill: parent; enabled: at.disponivel; onClicked: at.clicado() }
     }
@@ -646,7 +646,7 @@ Window {
         visible: model.Type === PlasmaNM.Enums.Wireless
         width: 324
         height: aberta ? form.y + form.height + 12 : 38
-        Rectangle { anchors.fill: parent; radius: rd.aberta ? 12 : 10; color: rd.aberta ? (central.esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)) : area.containsMouse ? central.desl : "transparent" }
+        Rectangle { anchors.fill: parent; radius: rd.aberta ? 12 : 10; color: rd.aberta ? (central.esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)) : rd.conectada && !central.esc ? Qt.rgba(1, 1, 1, area.containsMouse ? .5 : .38) : area.containsMouse ? central.desl : "transparent" }       // (clarear em vez de escurecer: "Conectada" precisa se ler)
         Simbolo {
             readonly property int barras: (rd.model.Signal || 0) <= 25 ? 1 : (rd.model.Signal || 0) <= 60 ? 2 : 3
             x: 10; y: 13; width: 17; height: 12
@@ -689,7 +689,7 @@ Window {
                 width: parent.width; height: 30; radius: 8
                 color: central.esc ? Qt.rgba(0, 0, 0, 0.28) : "#FFFFFF"
                 Rectangle { anchors { fill: parent; margins: -2 } radius: 10; color: "transparent"; border { width: 2; color: form.recado !== "" ? form.vermelho : central.acento } }
-                TextInput {
+                TextInput { activeFocusOnTab: true
                     id: senha
                     property bool curta: false
                     property bool ver: false

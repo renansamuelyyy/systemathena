@@ -9,6 +9,7 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
+#include <QCryptographicHash>
 #include <QDirIterator>
 #include <QFile>
 #include <QGuiApplication>
@@ -480,6 +481,35 @@ void Notas::importar()
             gravar(raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), QStringLiteral(".md")), t.toUtf8(), f.lastModified().toMSecsSinceEpoch());
         }
     }
+}
+
+// "Trazer notas…": as de uma pasta copiada por "Copiar meus arquivos", da Cópia de segurança ou de qualquer app que use Markdown.
+// Nada é trocado: nota igual é pulada, e nome repetido ganha um número.
+QVariantMap Notas::trazer(const QUrl &de)
+{
+    const QString p = QDir::cleanPath(de.toLocalFile()); int vieram = 0, iguais = 0, trancadas = 0, falhou = 0; if (de.isEmpty() || !QDir(p).exists() || p == QDir::cleanPath(raiz())) return {{QStringLiteral("vieram"), 0}};
+    const auto ler1 = [](const QString &c) { QFile f(c); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
+    const auto marca = [](const QByteArray &d) { return QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).trimmed().toUtf8(), QCryptographicHash::Sha256); };
+    QSet<QByteArray> tenho; for (const NotaInfo &n : std::as_const(m_notas)) tenho << marca(lerArquivo(n.id));
+    QDirIterator it(p, {QStringLiteral("*.md"), QStringLiteral("*.markdown"), QStringLiteral("*.trancada")}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QFileInfo f(it.next()); QByteArray d = ler1(f.absoluteFilePath()); if (d.trimmed().isEmpty()) continue;
+        // onde começam as notas daquela cópia: a pasta que tem os anexos ou a senha (a pessoa pode ter escolhido uma acima)
+        QString base = p; for (QDir q(f.absolutePath());; ) { if (q.exists(QStringLiteral(".anexos")) || q.exists(QStringLiteral(".senha"))) { base = QDir::cleanPath(q.absolutePath()); break; } if (QDir::cleanPath(q.absolutePath()) == p || !q.cdUp()) break; }
+        const QString pasta = QDir::cleanPath(f.absolutePath()) == base ? QString() : QFileInfo(f.absolutePath()).fileName(); const bool tranca = f.suffix() == QLatin1String("trancada");
+        if (!tranca) { const QString corpo = semCabeca(QString::fromUtf8(d)); if (!corpo.trimmed().startsWith(QLatin1String("# "))) d = (QStringLiteral("# ") + f.completeBaseName() + QStringLiteral("\n\n") + corpo).toUtf8(); }
+        if (const QByteArray m = marca(d); tenho.contains(m)) { ++iguais; continue; } else tenho << m;
+        if (tranca) {       // com outra senha não abriria aqui: fica de fora, e a pessoa fica sabendo
+            const QByteArray dela = ler1(base + QStringLiteral("/.senha")); if (!dela.isEmpty() && !QFile::exists(arquivoSenha())) gravar(arquivoSenha(), dela);
+            if (dela.isEmpty() || ler1(arquivoSenha()) != dela) { ++trancadas; continue; }
+        } else for (const QString &a : anexosDe(QString::fromUtf8(d))) {
+            if (a.contains(QLatin1Char('/'))) continue;
+            const QString c = base + QStringLiteral("/.anexos/") + a, aqui = pastaAnexos() + QLatin1Char('/') + a; if (QFile::exists(c) && !QFile::exists(aqui) && !QFile::copy(c, aqui)) ++falhou;
+        }
+        if (!pasta.isEmpty()) QDir(raiz()).mkpath(pasta);
+        if (gravar(raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), tranca ? QStringLiteral(".trancada") : QStringLiteral(".md")), d, f.lastModified().toMSecsSinceEpoch())) ++vieram; else ++falhou;
+    }
+    ler(); return {{QStringLiteral("vieram"), vieram}, {QStringLiteral("iguais"), iguais}, {QStringLiteral("trancadas"), trancadas}, {QStringLiteral("falhou"), falhou}};
 }
 
 // ─── compartilhar

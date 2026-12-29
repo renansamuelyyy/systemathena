@@ -10,6 +10,10 @@ Window {
     property bool recolhida: false          // botão verde: só o essencial
     property string aviso: ""
     readonly property var d: det.d
+    // a raiz de um disco: o nome e o cartão que ele tem no "Este computador"
+    readonly property var disco: { if (!d.disco || det.urls.length !== 1) return null; const u = String(det.urls[0]).replace(/\/$/, ""); return Sistema.discos.find(x => x.udi ? String(x.url).replace(/\/$/, "") === u : u === "file://") || null }
+    onDiscoChanged: porNome()
+    function porNome() { if (!nome.activeFocus) nome.text = disco && !d.renomeia ? disco.nome : d.nome || "" }
     readonly property bool grande: !!d.foto || !!d.video   // a foto larga em cima; senão, ícone de 72 ao lado do nome
     readonly property int maximo: (Screen.height || 4000) - 60
 
@@ -18,7 +22,7 @@ Window {
     height: altura; minimumHeight: altura; maximumHeight: altura
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: d.nome ? "Informações de " + d.nome : "Informações"
+    title: disco ? "Informações de " + disco.nome : d.nome ? "Informações de " + d.nome : "Informações"
     Component.onCompleted: { det.urls = itens; Sistema.preparar(jan) }
     onVisibleChanged: if (visible) Qt.callLater(() => Sistema.preparar(jan))
 
@@ -26,7 +30,7 @@ Window {
         id: det
         onErro: (t) => { jan.aviso = t; tempo.restart() }
         onSumiu: jan.close()
-        onMudou: { nome.text = d.nome || ""; etiquetas.ler() }
+        onMudou: { jan.porNome(); etiquetas.ler() }
     }
     Timer { id: tempo; interval: 5000; onTriggered: jan.aviso = "" }
     Connections { target: Sistema; function onEtiquetasMudaram() { etiquetas.ler() } }
@@ -142,7 +146,8 @@ Window {
                         id: esquerda
                         visible: !jan.grande
                         y: 4; width: 72; height: 72
-                        Image { anchors.fill: parent; visible: !jan.d.varios; sourceSize: Qt.size(144, 144); source: jan.d.icone ? "image://icone/" + jan.d.icone : "" }
+                        Rectangle { anchors { fill: parent; margins: 4 } visible: !!jan.disco; radius: 15; color: jan.disco ? jan.disco.cor : "transparent"; Simbolo { anchors.centerIn: parent; nome: jan.disco ? jan.disco.icone : "disco"; tamanho: 36; cor: "#FFFFFF" } }
+                        Image { anchors.fill: parent; visible: !jan.d.varios && !jan.disco; sourceSize: Qt.size(144, 144); source: jan.d.icone ? "image://icone/" + jan.d.icone : "" }
                         // vários: as três primeiras, empilhadas
                         Repeater {
                             model: jan.d.pilha || []
@@ -184,7 +189,7 @@ Window {
                                 // seleciona só o nome, sem o ".jpg", para ninguém apagar o tipo sem querer
                                 onActiveFocusChanged: {
                                     if (activeFocus) { if (readOnly) return; const p = jan.d.pasta ? -1 : text.lastIndexOf("."); p > 0 ? select(0, p) : selectAll() }
-                                    else { deselect(); if (text !== jan.d.nome) det.renomear(text); cursorPosition = 0 }
+                                    else { deselect(); if (!readOnly && text !== jan.d.nome) det.renomear(text); cursorPosition = 0 }
                                 }
                                 onAccepted: focus = false
                                 Keys.onEscapePressed: { text = jan.d.nome; focus = false }
@@ -264,7 +269,7 @@ Window {
 
                 // ── etiquetas
                 Column {
-                    visible: !jan.recolhida && !!jan.d.local
+                    visible: !jan.recolhida && !!jan.d.local && !(jan.disco && !jan.disco.udi)
                     width: parent.width
                     Risco {}
                     Secao { text: "Etiquetas" }
@@ -321,7 +326,7 @@ Window {
 
                 // ── quem pode mexer
                 Column {
-                    visible: !jan.recolhida && !!det.acesso.mostra
+                    visible: !jan.recolhida && !!det.acesso.mostra && !(jan.disco && !jan.disco.udi)        // (o disco da Athena é do sistema: nada para marcar nem mudar)
                     width: parent.width
                     Risco {}
                     Secao { text: "Quem pode mexer" }

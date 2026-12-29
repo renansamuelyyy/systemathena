@@ -37,7 +37,7 @@ Caixa {
             width: parent.width; height: 36; radius: 9
             color: Tema.escuro ? "#15171D" : "#FFFFFF"
             border { width: 2; color: j.erro ? "#D92D20" : Tema.destaque }
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: senha
                 anchors { left: parent.left; leftMargin: 13; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 clip: true; focus: true

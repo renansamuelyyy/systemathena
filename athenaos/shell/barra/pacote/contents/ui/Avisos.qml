@@ -24,7 +24,7 @@ Window {
 
     property bool esc: false
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .94)
     readonly property color vidro: esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.62) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, 0.66)
     readonly property color botao: esc ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06)
 

@@ -72,7 +72,7 @@ private:
         if (nome.isEmpty()) nome = QStringLiteral("Aparelho USB");
         QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
                                                         QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
-        m << QStringLiteral("Pendrives e aparelhos USB") << uint(0) << QStringLiteral("drive-removable-media")
+        m << QStringLiteral("Pendrives e aparelhos USB") << uint(0) << QStringLiteral("athena-pendrive")
           << QStringLiteral("Liberar %1?").arg(nome)
           << QStringLiteral("Este aparelho é novo neste computador e está bloqueado até você deixar.")
           << QStringList{QStringLiteral("liberar"), QStringLiteral("Liberar"), QStringLiteral("bloquear"), QStringLiteral("Manter bloqueado")}

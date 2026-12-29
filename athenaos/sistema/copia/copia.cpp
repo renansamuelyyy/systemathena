@@ -192,7 +192,7 @@ static int escolher(const QString &uuid, const QString &nome, bool trancar)
 static void avisar(const QString &titulo, const QString &texto)
 {
     auto m = QDBusMessage::createMethodCall(u"org.freedesktop.Notifications"_s, u"/org/freedesktop/Notifications"_s, u"org.freedesktop.Notifications"_s, u"Notify"_s);
-    m << u"Cópia de segurança"_s << 0u << u"drive-harddisk"_s << titulo << texto << QStringList() << QVariantMap{{u"desktop-entry"_s, u"athena-configuracoes"_s}, {u"x-athena-pagina"_s, u"copia"_s}} << 10000; QDBusConnection::sessionBus().call(m, QDBus::Block, 3000);
+    m << u"Cópia de segurança"_s << 0u << u"athena-copia"_s << titulo << texto << QStringList() << QVariantMap{{u"desktop-entry"_s, u"athena-configuracoes"_s}, {u"x-athena-pagina"_s, u"copia"_s}} << 10000; QDBusConnection::sessionBus().call(m, QDBus::Block, 3000);
 }
 static int copiar(bool sozinho)
 {

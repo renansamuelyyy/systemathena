@@ -124,7 +124,7 @@ Window {
             color: Tema.seg
             border { width: 2; color: jan.azul }
             Simbolo { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 15; cor: Tema.tx3 }
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: campo
                 x: 33; width: parent.width - 43; anchors.verticalCenter: parent.verticalCenter
                 font { family: Tema.fonte; pixelSize: 14 }

@@ -25,6 +25,13 @@ Moldura {
     }
     onClosing: (e) => { if (!nota.fechar()) e.accepted = false }
 
+    function trazer() {
+        AbrirSalvar.abrir({ titulo: "De que pasta trazer as notas?", botao: "Trazer desta pasta", pasta: true, em: "casa" }, (l) => {
+            nota.salvarJa(); const r = Notas.trazer(l[0]), n = (q, um, varios) => q === 1 ? "1 " + um : q + " " + varios
+            const f = r.vieram ? n(r.vieram, "nota veio", "notas vieram") : r.iguais ? "Essas notas já estão aqui" : r.trancadas ? "" : "Não há notas nessa pasta"
+            aviso.mostrar((f + (r.trancadas ? (f ? ". " : "") + n(r.trancadas, "trancada ficou de fora: a senha é outra", "trancadas ficaram de fora: a senha é outra") : "") + (r.falhou ? ". " + n(r.falhou, "arquivo não veio", "arquivos não vieram") : "")))
+        })
+    }
     function imprimir() { nota.salvarJa(); const c = Notas.paraImprimir(); if (!c) { aviso.mostrar("Não consegui preparar a impressão"); return } folhaImp.pdf = c; folhaImp.abrir() }
     Connections { target: Impressora; function onFoi(ok, m) { aviso.mostrar(m) } }
 
@@ -32,6 +39,7 @@ Moldura {
         Plataforma.Menu { title: "Arquivo"
             Plataforma.MenuItem { text: "Nova nota"; shortcut: "Ctrl+N"; onTriggered: jan.pedido(["nova"]) }
             Plataforma.MenuItem { text: "Nova pasta…"; shortcut: "Ctrl+Shift+N"; onTriggered: nomePasta.abrir("") }
+            Plataforma.MenuItem { text: "Trazer notas…"; onTriggered: jan.trazer() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Imprimir…"; shortcut: "Ctrl+P"; enabled: Notas.aberta !== "" && !Notas.pedeSenha; onTriggered: jan.imprimir() }
             Plataforma.MenuItem { text: "Exportar em PDF…"; enabled: Notas.aberta !== "" && !Notas.pedeSenha; onTriggered: nota.exportar("pdf") }

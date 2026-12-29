@@ -238,7 +238,7 @@ Window {
                     }
                 }
             }
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: busca
                 x: 34; width: parent.width - 46
                 anchors.verticalCenter: parent.verticalCenter

@@ -16,7 +16,7 @@ Rectangle {
     Column {
         id: col
         x: 18; y: 18; width: parent.width - 36
-        TextInput {
+        TextInput { activeFocusOnTab: true
             id: nome
             width: parent.width
             text: p.d.titulo || ""

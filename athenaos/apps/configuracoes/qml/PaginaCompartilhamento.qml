@@ -41,7 +41,7 @@ Column {
                 width: 180; height: 28; radius: 7
                 color: Tema.seg
                 border { width: nome.activeFocus ? 1.5 : 0; color: Tema.destaque }
-                TextInput {
+                TextInput { activeFocusOnTab: true
                     id: nome
                     anchors { fill: parent; leftMargin: 9; rightMargin: 9 }
                     verticalAlignment: TextInput.AlignVCenter

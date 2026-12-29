@@ -8,6 +8,13 @@ Flickable {
     signal soltarEm(var urls, url destino, bool copiar)
     signal menuDe(var disco, Item de, real x, real y)       // botão direito (ou a tecla Menu)
     property string marcado: ""       // um clique escolhe, dois abrem, como no resto do Arquivos
+    // as setas andam entre os discos e as pastas, para o mais perto naquele lado
+    function andar(de, dx, dy) {
+        const l = [], meio = (o) => o.mapToItem(tudo, o.width / 2, o.height / 2), a = meio(de); let melhor = null, dist = 1e9
+        for (const r of [repDiscos, repPastas]) for (let i = 0; i < r.count; ++i) if (r.itemAt(i)) l.push(r.itemAt(i).alvo)
+        for (const o of l) { if (o === de) continue; const b = meio(o), ex = (b.x - a.x) * dx + (b.y - a.y) * dy, lado = Math.abs((b.x - a.x) * dy) + Math.abs((b.y - a.y) * dx); if (ex > 4 && ex + lado * 2 < dist) { dist = ex + lado * 2; melhor = o } }
+        if (melhor) melhor.forceActiveFocus(Qt.TabFocusReason)
+    }
     function abrirDisco(d) { d.montado ? ir(d.url) : d.trancado ? trancado(d) : Sistema.montar(d.udi) }
     onVisibleChanged: { marcado = ""; if (visible) Sistema.lerDiscos() }
     property string dica: ""          // o que foi digitado na busca (Enter procura)
@@ -29,6 +36,7 @@ Flickable {
             id: grade
             width: parent.width; columns: width >= 560 ? 2 : 1; spacing: 14
             Repeater {
+                id: repDiscos
                 model: Sistema.discos
                 delegate: Rectangle {
                     id: d
@@ -46,7 +54,9 @@ Flickable {
                         x: 16; y: 79; width: parent.width - 32; height: 7; radius: 3.5; color: Tema.escuro ? Qt.rgba(1, 1, 1, .12) : "#E9E9ED"
                         Rectangle { width: Math.max(7, parent.width * d.cheio); height: 7; radius: 3.5; color: d.cheio > .9 ? "#E5484D" : Tema.destaque; Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
                     }
+                    readonly property Item alvo: maD
                     Toque {
+                        Keys.onLeftPressed: pc.andar(maD, -1, 0); Keys.onRightPressed: pc.andar(maD, 1, 0); Keys.onUpPressed: pc.andar(maD, 0, -1); Keys.onDownPressed: pc.andar(maD, 0, 1)
                         id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (m) => { if (!m) { pc.abrirDisco(d.modelData); return } forceActiveFocus(); pc.marcado = d.chave; if (m.button === Qt.RightButton) pc.menuDe(d.modelData, maD, m.x, m.y) }       // (sem mouse: veio do Enter)
                         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.abrirDisco(d.modelData) }
@@ -72,6 +82,7 @@ Flickable {
             readonly property int cabem: Math.max(3, Math.min(6, Math.floor(width / 118)))
             width: parent.width; columns: cabem; rowSpacing: 18
             Repeater {
+                id: repPastas
                 model: [{ n: "Área de trabalho", u: pastas.l.mesa, i: "user-desktop" }, { n: "Documentos", u: pastas.l.documentos, i: "folder-documents" }, { n: "Downloads", u: pastas.l.downloads, i: "folder-download" },
                         { n: "Imagens", u: pastas.l.imagens, i: "folder-pictures" }, { n: "Músicas", u: pastas.l.musicas, i: "folder-music" }, { n: "Vídeos", u: pastas.l.videos, i: "folder-videos" }]
                 delegate: Item {
@@ -82,7 +93,9 @@ Flickable {
                     Rectangle { anchors { fill: parent; leftMargin: 4; rightMargin: 4 } radius: 12; color: soltaP.containsDrag || pc.marcado === p.chave ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .18) : maP.containsMouse ? Tema.passar : "transparent" }
                     Image { anchors.horizontalCenter: parent.horizontalCenter; y: 4; width: 76; height: 76; sourceSize: Qt.size(152, 152); source: "image://icone/" + p.modelData.i }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 82; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: p.modelData.n; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
+                    readonly property Item alvo: maP
                     Toque {
+                        Keys.onLeftPressed: pc.andar(maP, -1, 0); Keys.onRightPressed: pc.andar(maP, 1, 0); Keys.onUpPressed: pc.andar(maP, 0, -1); Keys.onDownPressed: pc.andar(maP, 0, 1)
                         id: maP; nome: p.modelData.n; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (m) => { if (!m) { pc.ir(p.modelData.u); return } forceActiveFocus(); pc.marcado = p.chave; if (m.button === Qt.RightButton) pc.menuDe({ url: p.modelData.u, montado: true, nome: p.modelData.n }, maP, m.x, m.y) }
                         onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.ir(p.modelData.u) }

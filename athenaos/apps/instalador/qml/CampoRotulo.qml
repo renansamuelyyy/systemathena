@@ -20,7 +20,7 @@ Column {
         border { width: entrada.activeFocus ? 1 : 0; color: Tema.destaque }
         Rectangle { visible: entrada.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: 11; color: "transparent"
                     border { width: 3; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .3) } }
-        TextInput {
+        TextInput { activeFocusOnTab: true
             id: entrada
             anchors { left: parent.left; leftMargin: 10; right: olho.visible ? olho.left : parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             font { family: Tema.fonte; pixelSize: 13; weight: 500; letterSpacing: c.segredo && !c.mostrar ? 2 : 0.3 }
@@ -37,7 +37,7 @@ Column {
             visible: c.segredo
             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             nome: c.mostrar ? "inst-olho-fechado" : "inst-olho"; tamanho: 16; cor: Tema.tx3
-            Toque { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: c.mostrar = !c.mostrar }
+            Toque { anchors.fill: parent; anchors.margins: -6; activeFocusOnTab: false; cursorShape: Qt.PointingHandCursor; onClicked: c.mostrar = !c.mostrar }
         }
     }
 }

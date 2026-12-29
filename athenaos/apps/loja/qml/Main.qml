@@ -109,7 +109,7 @@ Moldura {
             x: vt.visible ? vt.x + vt.width + 14 : 28; y: 11; width: Math.min(460, parent.width - x - 110); height: 36; radius: 12
             color: Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .055); border { width: campo.activeFocus ? 2 : 0; color: Tema.destaque }
             Traco { id: lu; x: 13; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 16; grossura: 1.8; cor: Tema.tx62 }
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: campo
                 anchors { left: lu.right; leftMargin: 9; right: x1.left; rightMargin: 6; verticalCenter: parent.verticalCenter } font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; clip: true
                 Accessible.name: "Buscar apps e jogos"

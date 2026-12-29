@@ -21,7 +21,7 @@ Item {
         anchors.fill: parent; active: false
         sourceComponent: Rectangle {
             color: "#FFFFFF"; border { width: 2; color: Tema.destaque }
-            TextEdit {
+            TextEdit { activeFocusOnTab: true
                 id: te
                 anchors { fill: parent; leftMargin: 4; rightMargin: 4 } clip: true
                 verticalAlignment: c.d.linhas ? TextEdit.AlignTop : TextEdit.AlignVCenter; horizontalAlignment: c.d.alinha === 2 ? TextEdit.AlignRight : c.d.alinha === 4 ? TextEdit.AlignHCenter : TextEdit.AlignLeft

@@ -45,7 +45,7 @@ Item {
         Column {
             y: topo.height + 2
             width: parent.width
-            TextInput {
+            TextInput { activeFocusOnTab: true
                 id: novo
                 visible: false; clip: true
                 width: parent.width; height: 26

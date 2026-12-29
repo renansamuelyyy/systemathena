@@ -49,7 +49,7 @@ Caixa {
             visible: j.todos
             width: parent.width; height: 34; radius: 10; color: Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .055); border { width: filtro.activeFocus ? 2 : 0; color: Tema.destaque }
             Traco { x: 11; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 14; grossura: 1.8; cor: Tema.tx62 }
-            TextInput { id: filtro; anchors { left: parent.left; leftMargin: 33; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onAccepted: j.abrir()
+            TextInput { activeFocusOnTab: true; id: filtro; anchors { left: parent.left; leftMargin: 33; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onAccepted: j.abrir()
                 Keys.onDownPressed: teclas.forceActiveFocus()
                 Text { visible: !filtro.text; anchors.verticalCenter: parent.verticalCenter; text: "Buscar um app"; font: filtro.font; color: Tema.tx50 } }
         }

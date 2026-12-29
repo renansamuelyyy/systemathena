@@ -319,7 +319,7 @@ Item {
     }
 
     // ── entrada da senha (o campo visível só desenha as bolinhas)
-    TextInput {
+    TextInput { activeFocusOnTab: true
         id: senha
         width: 0; height: 0
         opacity: 0

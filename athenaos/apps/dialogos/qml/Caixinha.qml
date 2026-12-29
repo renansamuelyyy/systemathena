@@ -25,7 +25,7 @@ Rectangle {
             Text { width: parent.width; text: c.titulo; elide: Text.ElideRight; font { family: Tema.fonte; pixelSize: 15; weight: 700 } color: Tema.tx }
             Rectangle {
                 width: parent.width; height: 36; radius: 10; color: Tema.conteudo; border { width: 2; color: c.erro ? "#D92D20" : Tema.destaque }
-                TextInput { id: campo; anchors { left: parent.left; right: parent.right; margins: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onTextEdited: c.erro = ""; onAccepted: if (text.trim()) c.feito(text.trim()); Keys.onEscapePressed: (e) => { e.accepted = true; c.fechar() }
+                TextInput { activeFocusOnTab: true; id: campo; anchors { left: parent.left; right: parent.right; margins: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onTextEdited: c.erro = ""; onAccepted: if (text.trim()) c.feito(text.trim()); Keys.onEscapePressed: (e) => { e.accepted = true; c.fechar() }
                     Text { anchors.verticalCenter: parent.verticalCenter; visible: !campo.text; text: c.dica; font: campo.font; color: Tema.tx50 } }
             }
             Texto { visible: c.erro !== ""; text: c.erro; tamanho: 12.5; cor: Tema.escuro ? "#FF8A80" : "#B42318" }

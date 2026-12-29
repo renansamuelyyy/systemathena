@@ -54,7 +54,7 @@ Window {
                 color: Tema.escuro ? "#15171D" : "#FFFFFF"
                 border { width: 2; color: Senha.erro ? "#D92D20" : Tema.destaque }
                 Rectangle { id: bola; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: 12; color: Tema.escuro ? "#33363F" : "#E7EAF1"; Traco { visible: fotoEu.status !== Image.Ready; anchors.centerIn: parent; nome: "pessoa"; tamanho: 15; cor: Tema.tx62 } FotoRedonda { id: fotoEu; anchors.fill: parent; raio: 12; caminho: Senha.foto().replace(/^file:\/\//, "") } }
-                TextInput {
+                TextInput { activeFocusOnTab: true
                     id: senha
                     anchors { left: bola.right; leftMargin: 10; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     clip: true; focus: true

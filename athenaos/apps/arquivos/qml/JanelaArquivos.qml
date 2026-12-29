@@ -665,7 +665,7 @@ Window {
                         const l = [{ texto: d.trancado ? "Destrancar…" : "Abrir", icone: "abrir", acao: () => abrirDisco(d) }]
                         if (d.montado) l.push({ texto: "Abrir em nova janela", icone: "janela", acao: () => jan.novaJanelaPedida(d.url) }, { separador: true }, { texto: "Abrir no Terminal", icone: "terminal", acao: () => Sistema.abrirTerminal(d.url) })
                         if (d.montado && d.ejetavel) l.push({ texto: "Ejetar", icone: "disco", acao: () => Sistema.ejetar(d.udi) })
-                        if (d.montado) l.push({ separador: true }, { texto: "Mostrar informações", icone: "info", acao: () => Sistema.propriedades([d.url]) })
+                        if (d.montado) l.push({ separador: true }, { texto: "Mostrar informações", icone: "info", acao: () => Sistema.propriedades([d.total !== undefined && !d.udi ? "file:///" : d.url]) })        // (o disco da Athena, e não a pasta da pessoa)
                         const p = de.mapToItem(corpo, x, y); Tema.pedirMenu(jan, p.x, p.y, l)
                     }
                 }

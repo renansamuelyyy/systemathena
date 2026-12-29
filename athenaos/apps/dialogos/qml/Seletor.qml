@@ -164,7 +164,7 @@ Item {
                 color: Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .055)
                 border { width: campoBusca.activeFocus ? 2 : 0; color: Tema.destaque }
                 Traco { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 14; grossura: 1.8; cor: Tema.tx62 }
-                TextInput {
+                TextInput { activeFocusOnTab: true
                     id: campoBusca
                     anchors { left: parent.left; leftMargin: 31; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     clip: true; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"

@@ -28,7 +28,7 @@ Item {
     Timer { id: sai; interval: 400; onTriggered: if (!campo.activeFocus) tc.fechar() }        // clicou fora (o clique numa cidade da lista chega antes)
     Rectangle {
         x: -5; width: parent.width + 10; height: 28; radius: 8; color: Qt.rgba(1, 1, 1, .2); clip: true
-        TextInput {
+        TextInput { activeFocusOnTab: true
             id: campo
             anchors { fill: parent; leftMargin: 9; rightMargin: 9 } verticalAlignment: TextInput.AlignVCenter; clip: true
             color: "white"; selectionColor: "white"; selectedTextColor: tc.papel; font.family: "Inter"; font.pixelSize: 13

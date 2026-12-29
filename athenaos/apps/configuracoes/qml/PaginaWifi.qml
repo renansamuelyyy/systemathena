@@ -194,7 +194,7 @@ Column {
                         height: 30; radius: 8
                         color: Tema.seg
                         border { width: senha.activeFocus ? 1.5 : 0; color: Tema.destaque }
-                        TextInput {
+                        TextInput { activeFocusOnTab: true
                             id: senha
                             anchors { left: parent.left; leftMargin: 10; right: olho.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             echoMode: campo.mostrar ? TextInput.Normal : TextInput.Password
@@ -220,7 +220,7 @@ Column {
                             id: olho
                             anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
                             nome: campo.mostrar ? "olho-fechado" : "olho"; tamanho: 15; cor: Tema.tx2
-                            Toque { anchors.fill: parent; anchors.margins: -6; onClicked: campo.mostrar = !campo.mostrar }
+                            Toque { activeFocusOnTab: false; anchors.fill: parent; anchors.margins: -6; onClicked: campo.mostrar = !campo.mostrar }
                         }
                     }
                     Row {
