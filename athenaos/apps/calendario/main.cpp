@@ -19,11 +19,12 @@ int main(int argc, char *argv[])
     }
     QGuiApplication app(argc, argv);
     QCommandLineParser args; args.addHelpOption();
-    QCommandLineOption mostrar(QStringLiteral("mostrar"), QStringLiteral("Mostra este compromisso."), QStringLiteral("uid")), quando(QStringLiteral("quando"), QStringLiteral("Qual das vezes, se ele se repete."), QStringLiteral("ms")), novo(QStringLiteral("novo"), QStringLiteral("Começa um compromisso."));
-    args.addOptions({mostrar, quando, novo}); args.addPositionalArgument(QStringLiteral("arquivo"), QStringLiteral("Arquivo .ics para pôr no calendário.")); args.process(app);
+    QCommandLineOption mostrar(QStringLiteral("mostrar"), QStringLiteral("Mostra este compromisso."), QStringLiteral("uid")), quando(QStringLiteral("quando"), QStringLiteral("Qual das vezes, se ele se repete."), QStringLiteral("ms")), novo(QStringLiteral("novo"), QStringLiteral("Começa um compromisso.")), dia(QStringLiteral("dia"), QStringLiteral("Mostra este dia."), QStringLiteral("aaaa-mm-dd"));
+    args.addOptions({mostrar, quando, novo, dia}); args.addPositionalArgument(QStringLiteral("arquivo"), QStringLiteral("Arquivo .ics para pôr no calendário.")); args.process(app);
     QStringList pedido;
     if (args.isSet(mostrar)) pedido = {QStringLiteral("mostrar"), args.value(mostrar), args.value(quando)};
     else if (args.isSet(novo)) pedido = {QStringLiteral("novo")};
+    else if (args.isSet(dia)) pedido = {QStringLiteral("dia"), args.value(dia)};
     else if (const QString a = args.positionalArguments().value(0); !a.isEmpty()) pedido = a.startsWith(QLatin1String("webcal:")) ? QStringList{QStringLiteral("assinar"), a} : QStringList{QStringLiteral("arquivo"), a.contains(QLatin1String("://")) ? a : QUrl::fromLocalFile(QFileInfo(a).absoluteFilePath()).toString()};
     Unica unica(QStringLiteral("org.athena.Calendario")); if (!unica.primeira(pedido)) return 0;
     Aparencia aparencia; Janela janela; Agenda agenda;

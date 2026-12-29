@@ -37,7 +37,7 @@ const Pronta PRONTAS[] = {
     {"kwin", "Window Quick Tile Left", "Janela na metade esquerda", "", "Janelas"}, {"kwin", "Window Quick Tile Right", "Janela na metade direita", "", "Janelas"},
     {"kwin", "Switch One Desktop to the Right", "Próxima área de trabalho", "", "Janelas"}, {"kwin", "Switch One Desktop to the Left", "Área de trabalho anterior", "", "Janelas"},
     {"kwin", "Kill Window", "Fechar à força uma janela travada", "", "Janelas"},
-    {"plasmashell", "athena-busca", "Buscar", "", "Tela e textos"}, {"athena-print.desktop", "_launch", "Print", "", "Tela e textos"}, {"athena-gravar-tela.desktop", "_launch", "Gravar a tela", "", "Tela e textos"},
+    {"plasmashell", "athena-busca", "Buscar", "", "Tela e textos"}, {"athena-print.desktop", "_launch", "Print da tela inteira", "", "Tela e textos"}, {"athena-captura.desktop", "_launch", "Capturar uma parte da tela", "", "Tela e textos"}, {"athena-gravar-tela.desktop", "_launch", "Gravar a tela", "", "Tela e textos"},
     {"athena-copiados.desktop", "_launch", "O que copiei antes", "", "Tela e textos"}, {"athena-emoji.desktop", "_launch", "Emojis", "", "Tela e textos"}, {"athena-telas.desktop", "_launch", "Escolher a tela (TV ou projetor)", "", "Tela e textos"},
     {"KDE Keyboard Layout Switcher", "Switch to Next Keyboard Layout", "Trocar o layout do teclado", "", "Tela e textos"},
     {"kwin", "view_zoom_in", "Aproximar a tela (Lupa)", "", "Tela e textos"}, {"kwin", "view_zoom_out", "Afastar a tela (Lupa)", "", "Tela e textos"}, {"kwin", "Invert", "Inverter as cores", "", "Tela e textos"},

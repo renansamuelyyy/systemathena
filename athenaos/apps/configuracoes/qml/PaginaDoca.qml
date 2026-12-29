@@ -1,6 +1,9 @@
 import QtQuick
 
 Column {
+    id: pagina
+    readonly property var escondidos: (Geral.versao, String(Geral.ler("athenarc", ["Barra"], "Esconder", "")).split(",").filter((x) => x))
+    function mostrar(q, sim) { Geral.gravar("athenarc", ["Barra"], "Esconder", sim ? escondidos.filter((x) => x !== q) : escondidos.concat([q])) }
     width: parent ? parent.width : 0
 
     Titulo { text: "Doca" }
@@ -31,16 +34,20 @@ Column {
 
     Titulo { text: "Área de trabalho" }
     Cartao {
-        Linha {
-            titulo: "Widgets"
-            sub: "Mover, mudar o tamanho ou tirar os widgets. Também abre com Shift + botão direito na área de trabalho."
-            Botao { texto: "Editar"; onClicado: Ajustes.editarAreaDeTrabalho(false) }
-        }
-        Linha {
-            titulo: "Adicionar widgets"
-            sub: "Relógio, calendário, notas, monitor do sistema e outros"
-            ultima: true
-            Botao { texto: "Adicionar…"; onClicado: Ajustes.editarAreaDeTrabalho(true) }
+        Linha { titulo: "Widgets"; sub: "Pôr, tirar, trocar de lugar e escolher o lado da tela"; ultima: true; clicavel: true; onClicado: Tema.irPara("widgets"); Simbolo { nome: "seta"; tamanho: 14; cor: Tema.tx3 } }
+    }
+
+    Titulo { text: "O que mostrar na barra" }
+    Cartao {
+        Repeater {
+            model: [{ id: "data", nome: "Dia e data", sub: "Sem ela, só a hora" }, { id: "temperatura", nome: "Temperatura", sub: "Do processador e da placa de vídeo" }, { id: "busca", nome: "Buscar", sub: "A lupa. Alt + Espaço continua abrindo a busca" },
+                    { id: "ejetar", nome: "Ejetar", sub: "Aparece com um pendrive, HD ou cartão conectado" }, { id: "teclado", nome: "Teclado", sub: "Aparece com mais de um idioma de teclado" }]
+            delegate: Linha {
+                required property var modelData
+                required property int index
+                titulo: modelData.nome; sub: modelData.sub; ultima: index === 4
+                Chave { ligada: pagina.escondidos.indexOf(modelData.id) < 0; onAlternada: (l) => pagina.mostrar(modelData.id, l) }
+            }
         }
     }
     Item { width: 1; height: 22 }

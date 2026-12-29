@@ -12,6 +12,7 @@
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #include <QStorageInfo>
 #include <algorithm>
 
@@ -25,6 +26,7 @@ QString nomeDoLugar(const QUrl &u)
 {
     const QString s = u.scheme();
     if (s == QLatin1String("trash")) return QStringLiteral("Lixeira");
+    if (s == QLatin1String("computador")) return QStringLiteral("Este computador");
     if (s == QLatin1String("recentlyused")) return QStringLiteral("Recentes");
     if (s == QLatin1String("desktop")) return QStringLiteral("Área de trabalho");
     if (s == QLatin1String("filenamesearch") || s == QLatin1String("baloosearch")) return QStringLiteral("Resultados da busca");
@@ -32,7 +34,7 @@ QString nomeDoLugar(const QUrl &u)
     if (s == QLatin1String("tags")) return u.path().section(QLatin1Char('/'), -1, -1, QString::SectionSkipEmpty);
     if (u.isLocalFile()) {
         const QString p = QDir::cleanPath(u.toLocalFile());
-        if (p == QLatin1String("/")) return QStringLiteral("Este computador");
+        if (p == QLatin1String("/")) return QStringLiteral("Arquivos do sistema");
         if (p == casa()) return QStringLiteral("Pasta pessoal");
         return p.section(QLatin1Char('/'), -1);
     }
@@ -161,6 +163,10 @@ void Pasta::setUrl(const QUrl &url)
     m_itens.clear();
     endResetModel();
     Q_EMIT contagemMudou();
+    if (m_url.scheme() == QLatin1String("computador")) {          // a página dos discos: não há o que listar
+        m_lister.stop(); if (m_carregando) { m_carregando = false; Q_EMIT carregandoMudou(); }
+        atualizarEspaco(); QTimer::singleShot(0, this, &Pasta::listado); return;
+    }
     m_lister.openUrl(m_url);
 }
 
@@ -177,14 +183,18 @@ QVariantList Pasta::migalhas() const
     }
     if (!m_url.isLocalFile()) { pedaco(titulo(), m_url); return r; }
     const QString p = QDir::cleanPath(m_url.toLocalFile());
-    pedaco(QStringLiteral("Este computador"), QUrl::fromLocalFile(QStringLiteral("/")));
+    pedaco(QStringLiteral("Este computador"), QUrl(QStringLiteral("computador:/")));
     QString base = QStringLiteral("/");
     QString resto = p.mid(1);
+    static const QRegularExpression volume(QStringLiteral("^(/run)?/media/[^/]+/[^/]+"));        // um pendrive ou HD: começa no nome dele
     if (p == casa() || p.startsWith(casa() + QLatin1Char('/'))) {
         pedaco(QStringLiteral("Pasta pessoal"), QUrl::fromLocalFile(casa()));
         base = casa();
         resto = p.mid(casa().size() + 1);
-    }
+    } else if (const auto v = volume.match(p); v.hasMatch()) {
+        base = v.captured(0); resto = p.mid(base.size() + 1);
+        pedaco(base.section(QLatin1Char('/'), -1), QUrl::fromLocalFile(base));
+    } else pedaco(QStringLiteral("Arquivos do sistema"), QUrl::fromLocalFile(QStringLiteral("/")));
     for (const QString &s : resto.split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
         base = base.endsWith(QLatin1Char('/')) ? base + s : base + QLatin1Char('/') + s;
         pedaco(s, QUrl::fromLocalFile(base));

@@ -55,6 +55,7 @@ Window {
         pagina = pag || ""
         diretoNaLista = pagina !== ""
         atualizarVpn()
+        pessoa = Plasmoid.pessoa()
         forma()
         visible = true
         requestActivate()
@@ -62,6 +63,7 @@ Window {
     function forma() { Plasmoid.forma(central, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), 26, 1.9) }
     onHeightChanged: forma()
 
+    property var pessoa: ({})
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
     function executar(cmd) { rodar.connectSource(cmd) }
 
@@ -187,9 +189,30 @@ Window {
             x: 12; y: 12
             width: 324
             visible: central.pagina === ""
-            height: 162 + 10 + moduloTela.height + 10 + moduloSom.height + 10 + moduloMidia.height + 10 + 76
+            height: 70 + 162 + 10 + moduloTela.height + 10 + moduloSom.height + 10 + moduloMidia.height + 10 + 76
             readonly property real col: (width - 30) / 4
 
+            // a pessoa, há quanto tempo está ligado, bloquear e desligar
+            Modulo {
+                id: moduloPessoa
+                width: parent.width; height: 60
+                Item {
+                    id: fotoPessoa
+                    x: 12; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36
+                    Rectangle { anchors.fill: parent; radius: 18; color: central.esc ? "#3A3D48" : "#FFFFFF"; visible: !imgPessoa.visible
+                        Icone { anchors.centerIn: parent; width: 21; height: 21; espessura: 1.9; cor: central.esc ? "#C9CDD8" : "#8A8F9C"; traco: "M12 4.500a3.700 3.700 0 1 0 0 7.400a3.700 3.700 0 1 0 0-7.400zM5 20c.6-3.600 3.500-5.600 7-5.600s6.400 2 7 5.600" } }
+                    Image { id: imgPessoa; anchors.fill: parent; visible: status === Image.Ready; source: central.pessoa.foto || ""; sourceSize: Qt.size(108, 108); fillMode: Image.PreserveAspectCrop; layer.enabled: visible; layer.effect: MultiEffect { maskEnabled: true; maskSource: moldePessoa; maskThresholdMin: .5; maskSpreadAtMin: 1 } }
+                    Item { id: moldePessoa; anchors.fill: parent; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: 18; color: "black" } }
+                }
+                Text { x: 59; y: 13; width: parent.width - 59 - 104; elide: Text.ElideRight; textFormat: Text.PlainText; text: central.pessoa.nome || ""; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 650 }
+                Text { x: 59; y: 30; width: parent.width - 59 - 104; elide: Text.ElideRight; text: central.pessoa.ligado || ""; color: central.tx2; font.family: "Inter"; font.pixelSize: 12 }
+                BotaoRedondo { x: parent.width - 12 - 34 - 11 - 34; nome: "Bloquear"; traco: "M7 10.500h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.500V8a4 4 0 0 1 8 0v2.500"; onClicado: { central.close(); Plasmoid.sessao("bloquear") } }
+                BotaoRedondo { x: parent.width - 12 - 34; nome: "Desligar"; forte: true; traco: "M12 3.500v8M7.200 6.600a7.500 7.500 0 1 0 9.600 0"; onClicado: { central.close(); Plasmoid.sessao("tudo") } }
+            }
+
+            Item {
+            id: resto
+            y: 70; width: parent.width; height: parent.height - 70
             // Rede / Bluetooth / VPN (2 × 2)
             Modulo {
                 x: 0; y: 0; width: grade.col * 2 + 10; height: 162
@@ -376,7 +399,7 @@ Window {
                     rotulo: "Captura"
                     traco: "M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"
                     icone: "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"
-                    onClicado: { central.close(); central.executar("spectacle --region --launchonly") }
+                    onClicado: { central.close(); central.executar("athena-captura") }
                 }
                 Atalho {
                     rotulo: central.temBateria ? central.pct + "%" : "Na tomada"
@@ -384,6 +407,7 @@ Window {
                     icone: central.temBateria ? "M6 9h" + (11 * central.pct / 100).toFixed(1) + "a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 6 9z" : ""
                     onClicado: { central.executar("athena-configuracoes --pagina energia"); central.close() }
                 }
+            }
             }
         }
 
@@ -455,6 +479,20 @@ Window {
     }
 
     // ── peças ──
+    component BotaoRedondo: Rectangle {
+        id: br
+        property string nome
+        property string traco
+        property bool forte: false
+        signal clicado()
+        readonly property color vermelho: central.esc ? "#FF6B5E" : "#D92D20"
+        anchors.verticalCenter: parent.verticalCenter
+        width: 34; height: 34; radius: 17
+        color: forte ? Qt.rgba(217 / 255, 45 / 255, 32 / 255, maR.pressed ? .34 : maR.containsMouse ? .26 : .17) : maR.containsMouse ? Qt.darker(central.desl, 1.5) : central.desl
+        Icone { anchors.centerIn: parent; width: 17; height: 17; traco: br.traco; espessura: 2; cor: br.forte ? br.vermelho : central.tx }
+        Accessible.role: Accessible.Button; Accessible.name: nome
+        MouseArea { id: maR; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: br.clicado() }
+    }
     component Modulo: Rectangle {
         radius: 20
         color: central.mod

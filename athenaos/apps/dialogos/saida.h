@@ -1,6 +1,8 @@
 #pragma once
 // Tela de desligar: responde no lugar da do KDE (org.kde.LogoutPrompt). Quem fecha os apps e desliga é o mesmo de sempre
 // (org.kde.Shutdown, que pergunta antes de fechar o que não foi salvo).
+#include "../comum/so_aqui.h"
+#include "../comum/tamanho.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -10,12 +12,16 @@
 #include <QObject>
 #include <QProcess>
 #include <QTimer>
+#include <thread>
 
 class Saida : public QObject
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.LogoutPrompt")
     Q_PROPERTY(QString qual READ qual NOTIFY mudou)            // o que veio pedido: tudo | desligar | reiniciar | sair
+    // no pendrive que não guarda, com algo a perder: "14 arquivos novos (212 MB) e 2 apps" (vazio = nada, ou não é o caso)
+    Q_PROPERTY(QString some READ some NOTIFY someMudou)
+    Q_PROPERTY(bool contando READ contando NOTIFY someMudou)
     Q_PROPERTY(bool podeSuspender READ podeSuspender CONSTANT)
 public:
     explicit Saida(QObject *p = nullptr) : QObject(p) {}
@@ -47,6 +53,22 @@ public:
                  o == QLatin1String("desligar") ? QStringLiteral("logoutAndShutdown") : o == QLatin1String("reiniciar") ? QStringLiteral("logoutAndReboot") : QStringLiteral("logout")), QDBus::NoBlock);
         QTimer::singleShot(150, qApp, [] { QCoreApplication::exit(0); });
     }
+    QString some() const { return m_some; }
+    bool contando() const { return m_contando; }
+    Q_INVOKABLE void contar()
+    {
+        if (m_contando || !SoAqui::vivoSemGuardar()) return;
+        m_contando = true; Q_EMIT someMudou();
+        std::thread([this] {
+            const SoAqui::Conta c = SoAqui::contar(); QStringList p;
+            if (c.arquivos) p << (c.arquivos == 1 ? QStringLiteral("1 arquivo novo") : QStringLiteral("%1 arquivos novos").arg(c.arquivos)) + QStringLiteral(" (%1)").arg(Tamanho::disco(double(c.bytes)));
+            if (c.apps) p << (c.apps == 1 ? QStringLiteral("1 app") : QStringLiteral("%1 apps").arg(c.apps));
+            QMetaObject::invokeMethod(this, [this, t = p.join(QStringLiteral(" e "))] { m_some = t; m_contando = false; Q_EMIT someMudou(); }, Qt::QueuedConnection);
+        }).detach();
+    }
+    // escolher um disco e copiar tudo o que é da pessoa (quem copia, com o andamento e as perguntas, é o Arquivos)
+    Q_INVOKABLE void copiarTudo() { QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("--copiar-tudo")}); }
+    Q_INVOKABLE void fazerGuardar() { QProcess::startDetached(QStringLiteral("athena-instalador"), {QStringLiteral("--pendrive")}); }
     // Ctrl+S no app da frente (o mesmo caminho do Meta+V), para o "Salvar agora"
     Q_INVOKABLE void mandarSalvar() { QProcess::startDetached(QStringLiteral("/usr/libexec/athena/athena-colar"), {QStringLiteral("250"), QStringLiteral("s")}); }
 public Q_SLOTS:
@@ -58,6 +80,7 @@ private Q_SLOTS:
     void chegou(const QString &lista) { Q_EMIT semSalvar(QJsonDocument::fromJson(lista.toUtf8()).toVariant().toList()); }
 Q_SIGNALS:
     void semSalvar(const QVariantList &lista);
+    void someMudou();
     void mudou();
     void abrir();
 private:
@@ -67,5 +90,5 @@ private:
         if (QDBusConnection::sessionBus().interface()->isServiceRegistered(QStringLiteral("org.kde.Shutdown"))) { QCoreApplication::exit(0); return; }   // já está desligando
         m_qual = q; Q_EMIT mudou(); Q_EMIT abrir();
     }
-    QString m_qual;
+    QString m_qual, m_some; bool m_contando = false;
 };

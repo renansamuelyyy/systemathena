@@ -78,6 +78,7 @@ PlasmoidItem {
     readonly property var remov: Plasmoid.removiveis
     readonly property var tecl: Plasmoid.teclado
 
+    function semItem(q) { return Plasmoid.esconder.indexOf(q) >= 0 }      // escondido em Configurações › Doca e área de trabalho
     readonly property color acento: Plasmoid.acento   // cor de destaque (Configurações › Aparência)
 
     fullRepresentation: Item {
@@ -214,6 +215,25 @@ PlasmoidItem {
             onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Central não carregou")
         }
 
+        // o painel da data e da hora: o mês, os compromissos de hoje e os últimos avisos
+        Loader {
+            id: carregaRelogio
+            active: false
+            source: "Relogio.qml"
+            function alternar() {
+                if (!active) { active = true; return }
+                if (!item) return
+                if (item.visible) item.close(); else if (Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela)
+            }
+            onLoaded: {
+                item.transientParent = cheio.Window.window
+                item.esc = Qt.binding(() => raiz.esc)
+                item.acento = Qt.binding(() => raiz.acento)
+                item.abrir(cheio.larguraJanela)
+            }
+            onStatusChanged: if (status === Loader.Error) console.log("athena-barra: Relogio não carregou")
+        }
+
         // Temperatura, Conectados e Teclado: uma janela só, carregada na primeira vez
         Loader {
             id: carregaPainel
@@ -251,6 +271,20 @@ PlasmoidItem {
                 color: raiz.esc ? Qt.rgba(16 / 255, 18 / 255, 24 / 255, 0.42) : Qt.rgba(1, 1, 1, 0.08)
             }
 
+            // botão direito: na marca, desligar e companhia; no resto da barra, o que mostrar nela
+            MenuCurto {
+                id: menuBarra
+                onEscolhido: (id) => {
+                    if (id === "mostrar") rodar.connectSource("athena-configuracoes --pagina 'doca#O que mostrar na barra'")
+                    else if (id === "doca" || id === "sistema") rodar.connectSource("athena-configuracoes --pagina " + id)
+                    else Plasmoid.sessao(id)
+                }
+            }
+            MouseArea {
+                anchors.fill: parent; acceptedButtons: Qt.RightButton
+                onClicked: (m) => menuBarra.abrirEm(faixa, Math.min(m.x, faixa.width - 240), 34, [{ id: "mostrar", texto: "O que mostrar na barra…", desenho: "ajustes" }, { id: "doca", texto: "Doca e área de trabalho…", desenho: "cartoes" }])
+            }
+
             // ── esquerda: marca, app, menus ──
             Row {
                 id: esquerda
@@ -265,7 +299,12 @@ PlasmoidItem {
                     // a esfera abre o menu de apps (o mesmo da tecla Meta)
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -6
-                        onClicked: rodar.connectSource("busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu")
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (m) => {
+                            if (m.button === Qt.LeftButton) { rodar.connectSource("busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"); return }
+                            menuBarra.abrirEm(faixa, 14, 34, [{ id: "bloquear", texto: "Bloquear", desenho: "cadeado" }, { id: "suspender", texto: "Suspender", desenho: "lua" }, { id: "reiniciar", texto: "Reiniciar…", desenho: "reinicia" }, { id: "desligar", texto: "Desligar…", desenho: "forca" },
+                                                              { id: "sair", texto: "Sair da conta…", desenho: "sair" }, "-", { id: "sistema", texto: "Sobre este computador", desenho: "info" }])
+                        }
                     }
                     Repeater {
                         model: [[93.9,573.2,44.8],[903.3,372.9,44.8],[191.0,746.6,52.9],[892.0,573.2,59.1],[349.1,172.5,62.5],[370.6,846.7,67.1],[611.3,172.5,70.0],[775.3,746.6,70.4],[584.5,846.7,73.1],[206.1,385.1,75.9],[730.4,385.1,89.7],[325.2,597.6,95.0],[456.5,350.9,98.0],[587.4,597.6,101.4]]
@@ -361,7 +400,7 @@ PlasmoidItem {
                 function anotar() {
                     const c = (it) => it.visible ? Math.round(it.mapToItem(null, it.width / 2, 0).x) : -1
                     console.warn("athena-barra: itens temp=" + c(itemTemp) + " ejetar=" + c(itemEjetar) + " teclado=" + c(itemTeclado) + " gravar=" + c(pontoGravar) + " partilha=" + c(pilulaPartilha)
-                                + " rede=" + c(itemRede) + " busca=" + c(itemBusca) + " central=" + c(itemCentral) + " bateria=" + c(itemBateria)
+                                + " rede=" + c(itemRede) + " busca=" + c(itemBusca) + " central=" + c(itemCentral) + " hora=" + c(itemHora) + " bateria=" + c(itemBateria)
                                 + " topoEscuro=" + Plasmoid.topoEscuro)
                 }
                 onWidthChanged: Qt.callLater(anotar)
@@ -461,7 +500,7 @@ PlasmoidItem {
                     readonly property int gpu: raiz.temp ? raiz.temp.gpu : -1
                     readonly property bool dois: cpu >= 0 && gpu >= 0
                     function cor(g) { return g >= 95 ? "#FF453A" : g >= 85 ? "#FF9F0A" : raiz.tx }
-                    visible: cpu >= 0 || gpu >= 0
+                    visible: (cpu >= 0 || gpu >= 0) && !raiz.semItem("temperatura")
                     width: termo.width + 3 + Math.ceil(numeros.width); height: 30
                     Accessible.name: "Temperatura: processador " + cpu + " graus" + (gpu >= 0 ? ", placa de vídeo " + gpu + " graus" : "")
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "temp" }
@@ -533,6 +572,7 @@ PlasmoidItem {
                 }
                 Item {
                     id: itemBusca
+                    visible: !raiz.semItem("busca")
                     width: 13; height: 30
                     Accessible.name: "Buscar"
                     Simbolo { y: 9; width: 13; height: 13; cor: raiz.tx; partes: [["lupa", 1]] }
@@ -541,7 +581,7 @@ PlasmoidItem {
                 // ejetar: só com pendrive, HD ou cartão conectado
                 Item {
                     id: itemEjetar
-                    visible: !!raiz.remov && raiz.remov.lista.length > 0
+                    visible: !!raiz.remov && raiz.remov.lista.length > 0 && !raiz.semItem("ejetar")
                     width: 13; height: 30
                     Accessible.name: "Ejetar"
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "ejetar" }
@@ -551,7 +591,7 @@ PlasmoidItem {
                 // layout do teclado (BR, US…): some quando há um só
                 Item {
                     id: itemTeclado
-                    visible: !!raiz.tecl && raiz.tecl.lista.length > 1
+                    visible: !!raiz.tecl && raiz.tecl.lista.length > 1 && !raiz.semItem("teclado")
                     width: 21; height: 30
                     Accessible.name: "Teclado: " + (raiz.tecl ? raiz.tecl.sigla : "")
                     Destaque { escuro: raiz.esc; ligado: cheio.painelAberto === "teclado" }
@@ -576,14 +616,23 @@ PlasmoidItem {
                     Simbolo { y: 9; width: 15; height: 13; cor: raiz.tx; partes: [["central", 1]] }
                     MouseArea { anchors.fill: parent; anchors.leftMargin: -8; anchors.rightMargin: -8; onClicked: carregaCentral.alternar("") }
                 }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: raiz.dias[raiz.agora.getDay()] + " " + raiz.agora.getDate() + " de " + raiz.meses[raiz.agora.getMonth()]
-                          + "\u2002" + (Formatos.vinteQuatro, Formatos.hora(raiz.agora))
-                    color: raiz.tx
-                    font.family: "Inter"; font.pixelSize: 13; font.weight: 500
-                    font.features: { "tnum": 1, "cv11": 1 }
-                    renderType: Text.QtRendering
+                Item {
+                    id: itemHora
+                    width: Math.ceil(textoHora.implicitWidth); height: 30
+                    Accessible.role: Accessible.Button; Accessible.name: textoHora.text
+                    Destaque { escuro: raiz.esc; ligado: !!carregaRelogio.item && carregaRelogio.item.visible }
+                    Text {
+                        id: textoHora
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (raiz.semItem("data") ? "" : raiz.dias[raiz.agora.getDay()] + " " + raiz.agora.getDate() + " de " + raiz.meses[raiz.agora.getMonth()] + "\u2002")
+                              + (Formatos.vinteQuatro, Formatos.hora(raiz.agora))
+                        color: raiz.tx
+                        font.family: "Inter"; font.pixelSize: 13; font.weight: 500
+                        font.features: { "tnum": 1, "cv11": 1 }
+                        renderType: Text.QtRendering
+                    }
+                    // até o canto da tela: dá para clicar sem mirar
+                    MouseArea { anchors.fill: parent; anchors.leftMargin: -8; anchors.rightMargin: -16; onClicked: carregaRelogio.alternar() }
                 }
             }
         }

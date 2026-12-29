@@ -15,8 +15,10 @@ int main(int argc, char *argv[])
     QCommandLineParser args;
     args.addHelpOption();
     QCommandLineOption filtro(QStringLiteral("filtro"), QStringLiteral("Abre neste filtro (todas, naolidas, hoje ou a chave de um app)."), QStringLiteral("filtro"));
-    args.addOption(filtro);
+    QCommandLineOption abrir(QStringLiteral("abrir"), QStringLiteral("Vai ao arquivo, à página ou ao app deste aviso, sem abrir janela."), QStringLiteral("id"));
+    args.addOptions({filtro, abrir});
     args.process(app);
+    if (args.isSet(abrir)) { Historico h; h.abrir(args.value(abrir)); return 0; }        // pedido pelo relógio da barra ou pelo widget
 
     Aparencia aparencia;
     Janela janela;

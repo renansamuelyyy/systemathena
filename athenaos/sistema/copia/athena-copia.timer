@@ -1,0 +1,7 @@
+[Unit]
+Description=De meia em meia hora vê se está na hora da cópia e se o HD está ligado
+[Timer]
+OnStartupSec=8min
+OnUnitInactiveSec=30min
+[Install]
+WantedBy=timers.target

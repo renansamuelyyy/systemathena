@@ -251,6 +251,8 @@ int main(int argc, char *argv[])
     args.addOption(fazer);
     QCommandLineOption esvaziar(QStringLiteral("esvaziar"), QStringLiteral("Pergunta e esvazia a Lixeira (menu da Lixeira na doca)."));
     args.addOption(esvaziar);
+    QCommandLineOption copiarTudo(QStringLiteral("copiar-tudo"), QStringLiteral("Escolhe um disco e copia para ele tudo o que é da pessoa (tela de desligar, no pendrive que não guarda)."));
+    args.addOption(copiarTudo);
     args.addPositionalArgument(QStringLiteral("enderecos"), QStringLiteral("Pastas ou arquivos para abrir."), QStringLiteral("[endereço…]"));
     args.process(app);
 
@@ -268,6 +270,12 @@ int main(int argc, char *argv[])
         QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
         QObject::connect(&sistema, &Sistema::erro, &app, [](const QString &t) { Delegado::Delegada::mostrar(QStringLiteral("Não deu certo"), t); });
         QTimer::singleShot(0, &sistema, [&sistema] { sistema.esvaziarLixeira(); });
+        return app.exec();
+    }
+    if (args.isSet(copiarTudo)) {       // sem janela: pergunta para onde, copia e sai
+        app.setQuitOnLastWindowClosed(false); Sistema sistema;
+        QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
+        QTimer::singleShot(0, &sistema, &Sistema::copiarTudoMeu);
         return app.exec();
     }
     if (args.isSet(apagar)) {           // sem janela: pergunta, apaga e sai

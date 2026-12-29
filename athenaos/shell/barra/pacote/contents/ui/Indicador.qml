@@ -128,6 +128,8 @@ Window {
             "input-touchpad-on": ["touch", azul, "Touchpad ligado", "Aperte F6 para desligar"],
             "camera-desligada": ["camOff", "#FF3B30", "Câmera desligada", "Nenhum app consegue usar · F10 liga"],
             "camera-ligada": ["cam", "#34C759", "Câmera ligada", "Os apps podem usar de novo · F10 desliga"],
+            "captura-copiada": ["info", "#34C759", "Captura copiada", t + ". Cole com Ctrl+V"],
+            "captura-erro": ["info", "#FF3B30", "Captura de tela", t],
             "keyboard-layout": ["teclado", "#8E8E93", "Teclado", t],
             "network-wireless-on": ["wifi", azul, "Wi-Fi ligado", ""],
             "network-wireless-off": ["wifiOff", "#8E8E93", "Wi-Fi desligado", ""],

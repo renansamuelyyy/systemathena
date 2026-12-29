@@ -1,18 +1,18 @@
 import QtQuick
-import org.kde.plasma.plasmoid
 
 // Lembretes (desenho): quantos são, em azul, e a lista com um círculo para marcar como feito (cabem três; o resto rola).
 // Marcar risca e espera alguns segundos: clicar de novo desfaz. Clicar no título adiciona um lembrete; tudo fica salvo.
 Item {
     id: raiz
+    property var conf
     // tamanhos fracionados do desenho (11,5 e 12,5 px): o Qt só aceita pixel inteiro, então convertemos para pontos
     // medindo a fonte de verdade (o DPI de fonte do sistema pode não ser 96)
     FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
     FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }
     readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
 
-    readonly property var itens: Plasmoid.configuration.itens || []
-    function salvar(l) { Plasmoid.configuration.itens = l }
+    readonly property var itens: conf.itens || []
+    function salvar(l) { conf.itens = l }
     // marcados: saem da lista depois de 5 segundos sem mexer
     property var feitos: []
     property string aberto: ""        // um texto que não cabe: clicar nele mostra tudo

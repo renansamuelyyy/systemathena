@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Captura
+GenericName=Captura de tela
+Comment=Tira um print da área, da janela ou da tela, com setas e textos por cima
+Exec=/usr/bin/athena-captura
+Icon=preferences-system
+NoDisplay=true
+Keywords=print;captura;screenshot;recorte;
+X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2
+X-KDE-GlobalAccel-CommandShortcut=true

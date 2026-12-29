@@ -40,6 +40,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include "miniaturas.h"
+#include "../barra/sair.h"
 #include <QStandardPaths>
 #include <QUrl>
 #include <QGuiApplication>
@@ -555,6 +556,8 @@ public:
     }
     // depois de fechar o menu de apps: a memória das páginas dele volta para o sistema
     // o que foi digitado no menu de apps vai para a busca do computador inteiro (arquivos, ajustes, contas, ações)
+    // desligar, reiniciar, suspender, bloquear e sair, achados pela busca do menu de apps
+    Q_INVOKABLE void sessao(const QString &o) const { Sair::fazer(o); }
     Q_INVOKABLE void esvaziarLixeira() const { QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("--esvaziar")}); }      // pergunta antes, como no Arquivos
     Q_INVOKABLE void buscarTudo(const QString &t) const { QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.krunner"), QStringLiteral("/App"), QStringLiteral("org.kde.krunner.App"), QStringLiteral("query")); m << t; QDBusConnection::sessionBus().send(m); }
     Q_INVOKABLE void aliviar() { QTimer::singleShot(3000, this, [] { malloc_trim(0); }); }

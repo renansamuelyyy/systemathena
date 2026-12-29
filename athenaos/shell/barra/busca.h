@@ -5,6 +5,7 @@
 // na hora. Nada fica rodando nem guardado: a lista de nomes dos arquivos é lida ao abrir e solta 2 minutos depois de fechar.
 #include "../../apps/comum/contas.h"
 #include "../../apps/comum/hora.h"
+#include "sair.h"
 #include "../../apps/comum/contas_feitas.h"
 #include "../../apps/comum/resumo_nota.h"
 #include <KApplicationTrader>
@@ -379,10 +380,6 @@ private:
     {
         QDBusConnection::sessionBus().send(QDBusMessage::createMethodCall(QStringLiteral("org.kde.kglobalaccel"), QStringLiteral("/component/") + QLatin1String(componente), QStringLiteral("org.kde.kglobalaccel.Component"), QStringLiteral("invokeShortcut")) << QString::fromLatin1(nome));
     }
-    static void perguntarSaida(const char *metodo)
-    {
-        QDBusConnection::sessionBus().send(QDBusMessage::createMethodCall(QStringLiteral("org.kde.LogoutPrompt"), QStringLiteral("/LogoutPrompt"), QStringLiteral("org.kde.LogoutPrompt"), QLatin1String(metodo)));
-    }
     static void rodarSh(const QString &c) { QProcess::startDetached(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), c}); }
     bool agir(const QString &a)
     {
@@ -392,14 +389,11 @@ private:
         if (a == QLatin1String("som-")) { atalho("kmix", "decrease_volume"); return false; }
         if (a == QLatin1String("mudo")) { atalho("kmix", "mute"); return false; }
         if (a == QLatin1String("tema") || a == QLatin1String("noturna") || a == QLatin1String("perturbe")) { Q_EMIT pedirAcao(a); return true; }
-        if (a == QLatin1String("bloquear")) QDBusConnection::sessionBus().send(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/ScreenSaver"), QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("Lock")));
-        else if (a == QLatin1String("suspender")) QDBusConnection::systemBus().send(QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"), QStringLiteral("org.freedesktop.login1.Manager"), QStringLiteral("Suspend")) << true);
-        else if (a == QLatin1String("reiniciar")) perguntarSaida("promptReboot");
-        else if (a == QLatin1String("desligar")) perguntarSaida("promptShutDown");
-        else if (a == QLatin1String("sair")) perguntarSaida("promptLogout");
-        else if (a == QLatin1String("print")) QTimer::singleShot(350, qApp, [] { QProcess::startDetached(QStringLiteral("athena-print"), {}); });
+        static const QStringList saida{QStringLiteral("bloquear"), QStringLiteral("suspender"), QStringLiteral("reiniciar"), QStringLiteral("desligar"), QStringLiteral("sair")};
+        if (saida.contains(a)) Sair::fazer(a);
+        else if (a == QLatin1String("print")) QTimer::singleShot(350, qApp, [] { QProcess::startDetached(QStringLiteral("athena-captura"), {}); });
         else if (a == QLatin1String("gravar")) QTimer::singleShot(350, qApp, [] { KService::Ptr s = KService::serviceByDesktopName(QStringLiteral("athena-gravar-tela")); if (s) (new KIO::ApplicationLauncherJob(s))->start(); });
-        else if (a == QLatin1String("lixeira")) QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("trash:/")});
+        else if (a == QLatin1String("lixeira")) QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("--esvaziar")});
         else if (a == QLatin1String("wifi")) rodarSh(QStringLiteral("[ \"$(LC_ALL=C nmcli radio wifi)\" = enabled ] && nmcli radio wifi off || nmcli radio wifi on"));
         else if (a == QLatin1String("bluetooth")) rodarSh(QStringLiteral("LC_ALL=C timeout 5 bluetoothctl show | grep -q 'Powered: yes' && timeout 5 bluetoothctl power off || timeout 5 bluetoothctl power on"));
         return true;
@@ -452,6 +446,14 @@ private:
         }
         const auto ordena = [](QList<Achado> &l, int max) { std::stable_sort(l.begin(), l.end(), [](const Achado &a, const Achado &b) { return a.nota > b.nota; }); if (l.size() > max) l.resize(max); };
         ordena(apps, 6); ordena(paginas, 4); ordena(fazer, 4); ordena(seus, 5);
+        // "desligar" traz junto o resto da família (reiniciar, suspender, bloquear e sair), na ordem do menu da marca
+        static const QStringList familia{QStringLiteral("desligar"), QStringLiteral("reiniciar"), QStringLiteral("suspender"), QStringLiteral("bloquear"), QStringLiteral("sair")};
+        if (!fazer.isEmpty() && fazer[0].nota >= 80 && familia.contains(fazer[0].item.value(QStringLiteral("chave")).toString())) {
+            for (const QString &f : familia) {
+                if (std::any_of(fazer.cbegin(), fazer.cend(), [&f](const Achado &x) { return x.item.value(QStringLiteral("chave")).toString() == f; })) continue;
+                for (const Acao &a : acoes()) if (f == QLatin1String(a.id)) { QVariantMap i = item("acao", f, QString::fromUtf8(a.titulo), QStringLiteral("Ação"), QStringLiteral("simbolo:") + QString::fromUtf8(a.icone)); i[QStringLiteral("sub")] = QString::fromUtf8(a.sub); i[QStringLiteral("botao")] = QString::fromUtf8(a.botao); fazer.append({i, 1}); }
+            }
+        }
 
         const auto lista = m_arquivos;
         const QByteArray nb = n.toUtf8(); const QList<QByteArray> pb = nb.split(' ');

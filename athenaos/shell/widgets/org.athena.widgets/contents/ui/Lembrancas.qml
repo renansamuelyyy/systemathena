@@ -2,13 +2,13 @@ import QtQuick
 import QtQuick.Effects
 import QtCore
 import Qt.labs.folderlistmodel
-import org.kde.plasma.plasmoid
 import org.athena.vidro
 
 // Lembranças (desenho): uma lembrança por dia, escolhida pelo app Fotos (passeios, álbuns, "neste dia" em outros anos);
 // clicar abre a lembrança no app. Enquanto o Fotos ainda não montou nenhuma, uma foto da pasta Imagens por dia.
 Item {
     id: raiz
+    property var conf
 
     // o app Fotos deixa aqui as capas, com nome "ordem~chave~título.jpg"
     FolderListModel {

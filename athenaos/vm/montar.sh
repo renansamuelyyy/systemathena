@@ -101,7 +101,7 @@ DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/gravartela-build"
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkf6calendarcore-dev libmpv-dev libtag-dev libkf6syntaxhighlighting-dev libkf6sonnet-dev libpoppler-qt6-dev libvterm-dev file >/dev/null
 # Loja
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libflatpak-dev libpackagekitqt6-dev libyaml-dev zlib1g-dev >/dev/null
-for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos calculadora notas calendario musica editor leitor monitor terminal loja; do
+for app in mensagens grafico relogio gravador unidades criptografia mapas instalador camera emoji copiados fotos dialogos calculadora notas calendario musica editor leitor monitor terminal loja captura; do
   cmake -S "$AQUI/apps/$app" -B "$SAIDA/$app-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
   cmake --build "$SAIDA/$app-build" -j"$(nproc)"
   DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/$app-build"

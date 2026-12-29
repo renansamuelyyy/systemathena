@@ -110,6 +110,7 @@ Window {
         }
     }
 
+    readonly property bool noComputador: /^computador:/.test(String(pasta.url)) && etiquetaAtual === ""      // a página dos discos
     // ─── navegação
     function ir(u, semHistorico) {
         if (!u || String(u) === "") return
@@ -496,6 +497,7 @@ Window {
                     spacing: 4
                     // grade / lista: 2 px por dentro, cantos 9; botões de 32 × 24 (o ativo com fundo e sombra)
                     Rectangle {
+                        visible: !jan.noComputador
                         anchors.verticalCenter: parent.verticalCenter
                         width: 68; height: 28; radius: 9
                         color: Tema.seg
@@ -518,6 +520,7 @@ Window {
                     }
                     BotaoBarra {
                         id: botaoCompartilhar
+                        visible: !jan.noComputador
                         anchors.verticalCenter: parent.verticalCenter
                         icone: "compartilhar"
                         ativo: pasta.selecionados > 0 && pasta.local
@@ -639,10 +642,17 @@ Window {
                 Item { id: portaVista; activeFocusOnTab: true; onActiveFocusChanged: if (activeFocus) { vista.forceActiveFocus(); if (pasta.atual < 0 && pasta.contagem > 0) pasta.selecionar(0, 0) } }
                 Keys.onBacktabPressed: portaVista.nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
 
+                Computador {
+                    anchors.fill: parent
+                    visible: jan.noComputador
+                    dica: jan.noComputador && !busca.irPara ? busca.text.trim() : ""
+                    onIr: (u) => jan.ir(u)
+                    onSoltarEm: (urls, destino, copiar) => Sistema.soltar(urls, destino, copiar)
+                }
                 Grade {
                     id: grade
                     anchors.fill: parent
-                    visible: jan.modo === "grade"
+                    visible: jan.modo === "grade" && !jan.noComputador
                     focus: jan.modo === "grade"
                     model: jan.modo === "grade" ? pasta : null
                     pasta: pasta
@@ -658,7 +668,7 @@ Window {
                 Lista {
                     id: lista
                     anchors.fill: parent
-                    visible: jan.modo === "lista"
+                    visible: jan.modo === "lista" && !jan.noComputador
                     focus: jan.modo === "lista"
                     model: jan.modo === "lista" ? pasta : null
                     pasta: pasta
@@ -673,7 +683,7 @@ Window {
                 // pasta vazia / sem resultado / carregando
                 Text {
                     anchors.centerIn: parent
-                    visible: pasta.contagem === 0 && !pasta.carregando
+                    visible: pasta.contagem === 0 && !pasta.carregando && !jan.noComputador
                     text: pasta.erro ? pasta.erro : (pasta.filtro ? "Nada com “" + pasta.filtro + "” aqui" : (pasta.lixeira ? "A Lixeira está vazia" : "Pasta vazia"))
                     font { family: Tema.fonte; pixelSize: 13 }
                     color: Tema.tx3
@@ -721,6 +731,7 @@ Window {
                 }
                 Zoom {
                     id: controle
+                    visible: !jan.noComputador
                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     niveis: jan.tamanhos.length; nivel: jan.modo === "lista" ? -1 : jan.nivel
                     onEscolhido: (n) => { if (jan.modo === "lista") jan.modo = "grade"; jan.irParaNivel(n) }
@@ -729,6 +740,7 @@ Window {
                     anchors { right: controle.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     tamanho: 11.5
                     cor: Tema.tx3
+                    visible: !jan.noComputador
                     text: {
                         const n = pasta.contagem
                         let t = n + (n === 1 ? " item" : " itens")      // como no desenho (mesmo com item escolhido)

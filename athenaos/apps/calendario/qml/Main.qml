@@ -47,6 +47,7 @@ Moldura {
     Timer { id: mostrarDepois; property var e; interval: 120; onTriggered: { const it = vistaAtual.item ? vistaAtual.item.etiqueta(e.uid, e.rid) : null; if (!it && jan.vista !== "dia") { jan.vista = "dia"; restart(); return } jan.fecharCartao(); jan.abrirCartao(e, it) } }
     function pedido(p) {
         if (p[0] === "mostrar") mostrarEvento(p[1], p[2]); else if (p[0] === "novo") novo()
+        else if (p[0] === "dia") { const d = String(p[1]).split("-").map(Number); if (d.length === 3 && !d.some(isNaN)) irPara("dia", new Date(d[0], d[1] - 1, d[2])) }
         else if (p[0] === "assinar") folhaCal.abrir(null, true, p[1]); else if (p[0] === "arquivo") folhaArquivo.abrir(p[1])
     }
     Connections { target: Unica; function onPediu(p) { jan.pedido(p); Unica.trazer(jan) } }

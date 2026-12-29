@@ -16,7 +16,8 @@ qt_add_qml_module(athena_vidro
     VERSION 1.0
     PLUGIN_TARGET athena_vidro
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/org/athena/vidro
-    SOURCES vidro.h
+    SOURCES vidro.h cartoes.h
+    QML_FILES MenuCurto.qml
 )
 target_link_libraries(athena_vidro PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::WindowSystem KF6::ConfigCore)
 include(GNUInstallDirs)

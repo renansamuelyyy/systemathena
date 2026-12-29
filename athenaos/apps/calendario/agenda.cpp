@@ -427,9 +427,11 @@ void Agenda::baixar(const QString &id)
 void Agenda::gravarIndice() const
 {
     const QDateTime agora = QDateTime::currentDateTime(); QJsonArray ev, av;
-    // do último ano, só a última vez de cada um (a Busca acha "dentista" mesmo depois da consulta)
-    { QHash<QString, QJsonObject> velhos; for (const Ocorrencia &o : ocorrencias(agora.addDays(-365), agora.addDays(-1))) if (o.ev) velhos[o.uid] = QJsonObject{{q("uid"), o.uid}, {q("rid"), double(o.rid.toMSecsSinceEpoch())}, {q("ini"), double(o.ini.toMSecsSinceEpoch())}, {q("fim"), double(o.fim.toMSecsSinceEpoch())}, {q("diaTodo"), o.diaTodo}, {q("titulo"), o.titulo}, {q("onde"), o.onde}, {q("cor"), o.cor.name()}}; for (const QJsonObject &o : std::as_const(velhos)) if (ev.size() < 1000) ev << o; }
-    for (const Ocorrencia &o : ocorrencias(agora.addDays(-1), agora.addDays(400), true)) {
+    // (a Busca acha "dentista" mesmo depois da consulta)
+    const QDateTime desde(QDate(agora.date().year(), agora.date().month(), 1).addMonths(-1), QTime(0, 0));      // do começo do mês passado em diante vai tudo (o relógio da barra mostra o mês)
+    // de antes disso, no último ano, só a última vez de cada um
+    { QHash<QString, QJsonObject> velhos; for (const Ocorrencia &o : ocorrencias(agora.addDays(-365), desde)) if (o.ev) velhos[o.uid] = QJsonObject{{q("uid"), o.uid}, {q("rid"), double(o.rid.toMSecsSinceEpoch())}, {q("ini"), double(o.ini.toMSecsSinceEpoch())}, {q("fim"), double(o.fim.toMSecsSinceEpoch())}, {q("diaTodo"), o.diaTodo}, {q("titulo"), o.titulo}, {q("onde"), o.onde}, {q("cor"), o.cor.name()}}; for (const QJsonObject &o : std::as_const(velhos)) if (ev.size() < 1000) ev << o; }
+    for (const Ocorrencia &o : ocorrencias(desde, agora.addDays(400), true)) {
         const Calend *c = cal(o.cal);
         if (c && c->visivel && ev.size() < 4000) ev << QJsonObject{{q("uid"), o.uid}, {q("rid"), double(o.rid.toMSecsSinceEpoch())}, {q("ini"), double(o.ini.toMSecsSinceEpoch())}, {q("fim"), double(o.fim.toMSecsSinceEpoch())}, {q("diaTodo"), o.diaTodo}, {q("titulo"), o.titulo}, {q("onde"), o.onde}, {q("cor"), o.cor.name()}, {q("cal"), c->nome}};
         if (!o.ev) continue;

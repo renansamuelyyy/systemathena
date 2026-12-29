@@ -1,7 +1,8 @@
 #pragma once
 // Um menu só no sistema: os menus da barra de cima (os de cada app) e os da doca são QMenu, desenhados pelo Breeze (cantos quase
 // retos e caixinha de marcar do KDE). Aqui eles ganham a mesma caixa do menu da área de trabalho: cantos 14, itens de 30 px,
-// o item escolhido na cor de destaque e um sinal de certo no lugar da caixinha.
+// o item escolhido na cor de destaque e um sinal de certo no lugar da caixinha. O item cuja ação se chama "desenho:nome" ganha
+// o traço /usr/share/athena/menus/acoes/nome.svg, na cor do texto e branco quando escolhido, como no menu da área de trabalho.
 #include <KAcceleratorManager>
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -11,6 +12,8 @@
 #include <QRegularExpression>
 #include <QStyle>
 #include <QMenu>
+#include <QIcon>
+#include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
 #include <QWindow>
@@ -28,7 +31,7 @@ protected:
         auto *m = qobject_cast<QMenu *>(o); if (!m) return false;
         if (e->type() == QEvent::Polish) { KAcceleratorManager::setNoAccel(m); vestir(m); return false; }
         if (e->type() == QEvent::Show && m->style()->styleHint(QStyle::SH_UnderlineShortcut, nullptr, m)) semSublinhado(m);
-        if (e->type() == QEvent::Show && m->property("_athena_folha").toString() != chave()) vestir(m);
+        if (e->type() == QEvent::Show && m->property("_athena_folha").toString() != chave() + (comDesenho(m) ? QLatin1Char('d') : QLatin1Char('-'))) vestir(m);
         if (m->isVisible() || e->type() == QEvent::Show) if (QWindow *w = m->windowHandle()) { QPainterPath p; p.addRoundedRect(QRectF(m->rect()).adjusted(1, 1, -1, -1), 14, 14); KWindowEffects::enableBlurBehind(w, true, QRegion(p.toFillPolygon().toPolygon())); }
         return false;
     }
@@ -38,9 +41,20 @@ private:
     static bool escuro() { return qApp->palette().color(QPalette::Window).lightnessF() < .5; }
     static QString destaque() { const auto c = KSharedConfig::openConfig(QStringLiteral("athenarc")); c->reparseConfiguration(); const QColor d(c->group(QStringLiteral("Aparencia")).readEntry("Destaque", QStringLiteral("#3478F6"))); return d.isValid() ? d.name() : QStringLiteral("#3478F6"); }
     static QString chave() { return destaque() + (escuro() ? QLatin1Char('e') : QLatin1Char('c')); }
+    static bool comDesenho(const QMenu *m) { for (const QAction *a : m->actions()) if (a->isVisible() && a->objectName().startsWith(QLatin1String("desenho:"))) return true; return false; }
+    static QPixmap tracado(const QString &nome, const QColor &cor)
+    {
+        QPixmap p = QIcon(QStringLiteral("/usr/share/athena/menus/acoes/%1.svg").arg(nome)).pixmap(QSize(32, 32)); if (p.isNull()) return {};
+        p.setDevicePixelRatio(1); QPainter t(&p); t.setCompositionMode(QPainter::CompositionMode_SourceIn); t.fillRect(p.rect(), cor); t.end(); p.setDevicePixelRatio(p.width() / 16.0); return p;
+    }
     static void vestir(QMenu *m)
     {
-        const bool e = escuro(); const QString q = chave(); if (m->property("_athena_folha").toString() == q) return; m->setProperty("_athena_folha", q);
+        const bool e = escuro(), d = comDesenho(m); const QString q = chave() + (d ? QLatin1Char('d') : QLatin1Char('-')); if (m->property("_athena_folha").toString() == q) return; m->setProperty("_athena_folha", q);
+        if (d) for (QAction *a : m->actions()) if (a->objectName().startsWith(QLatin1String("desenho:"))) {
+            const QString n = a->objectName().mid(8); const QColor tx = e ? QColor(242, 244, 248) : QColor(28, 31, 38); QColor fraco = tx; fraco.setAlphaF(.45f);
+            QIcon ic; ic.addPixmap(tracado(n, tx), QIcon::Normal); ic.addPixmap(tracado(n, fraco), QIcon::Disabled); for (auto modo : {QIcon::Active, QIcon::Selected}) ic.addPixmap(tracado(n, Qt::white), modo);
+            a->setIcon(ic); a->setIconVisibleInMenu(true);
+        }
         m->setAttribute(Qt::WA_TranslucentBackground);
         m->setStyleSheet(QStringLiteral(
             "QMenu { background: %1; border: 1px solid %2; border-radius: 14px; padding: 6px; font: 500 13px 'Inter'; color: %3; }"
@@ -55,6 +69,7 @@ private:
             "QMenu::right-arrow { image: url(/usr/share/athena/menus/seta-%7.svg); width: 13px; height: 13px; right: 8px; }"
             "QMenu::right-arrow:selected { image: url(/usr/share/athena/menus/seta-escuro.svg); }")
             .arg(e ? QStringLiteral("rgba(38,40,50,235)") : QStringLiteral("rgba(248,248,251,238)"), e ? QStringLiteral("rgba(255,255,255,26)") : QStringLiteral("rgba(0,0,0,26)"), e ? QStringLiteral("#F2F4F8") : QStringLiteral("#1C1F26"), destaque(),
-                 e ? QStringLiteral("rgba(242,244,248,110)") : QStringLiteral("rgba(28,31,38,115)"), e ? QStringLiteral("rgba(255,255,255,26)") : QStringLiteral("rgba(28,31,38,26)"), e ? QStringLiteral("escuro") : QStringLiteral("claro")));
+                 e ? QStringLiteral("rgba(242,244,248,110)") : QStringLiteral("rgba(28,31,38,115)"), e ? QStringLiteral("rgba(255,255,255,26)") : QStringLiteral("rgba(28,31,38,26)"), e ? QStringLiteral("escuro") : QStringLiteral("claro"))
+            + (d ? QStringLiteral("QMenu { icon-size: 16px; } QMenu::icon { left: 10px; } QMenu::item { padding-left: 36px; } QMenu::indicator { left: 11px; }") : QString()));
     }
 };

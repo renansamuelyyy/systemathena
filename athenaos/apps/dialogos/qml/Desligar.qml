@@ -11,16 +11,18 @@ Item {
     readonly property var acoes: [{ id: "suspender", traco: "lua", nome: "Suspender", frase: "Suspende" }, { id: "reiniciar", traco: "reinicia", nome: "Reiniciar", frase: "Reinicia" }, { id: "desligar", traco: "forca", nome: "Desligar", frase: "Desliga" }, { id: "sair", traco: "sair", nome: "Sair da conta", frase: "Sai" }].filter((a) => a.id !== "suspender" || Saida.podeSuspender)
     property var semSalvar: []
     property bool salvando: false
+    // no pendrive que não guarda nada, com algo a perder: a tela avisa e não desliga sozinha
+    readonly property bool avisa: Saida.some !== ""
 
     Connections { target: Saida; function onAbrir() { raiz.mostrar(Saida.qual === "tudo" ? "desligar" : Saida.qual) } }
     function mostrar(q) { at = Math.max(0, acoes.findIndex((a) => a.id === q)); faltam = 30; salvando = false; desiste.stop(); sairDepois.stop(); aberta = true }
     function fechar() { if (!aberta) return; aberta = false; Saida.soltar(); sairDepois.start() }
     function fazer(i) { if (!aberta) return; conta.stop(); at = i; aberta = false; Saida.fazer(acoes[i].id) }
     Timer { id: sairDepois; interval: 220; onTriggered: Qt.exit(0) }
-    Timer { id: conta; interval: 1000; repeat: true; running: raiz.aberta; onTriggered: { raiz.faltam--; if (raiz.faltam <= 0) raiz.fazer(raiz.at) } }
+    Timer { id: conta; interval: 1000; repeat: true; running: raiz.aberta && !raiz.avisa && !Saida.contando; onTriggered: { raiz.faltam--; if (raiz.faltam <= 0) raiz.fazer(raiz.at) } }
 
     // documentos com mudanças sem salvar (quem olha as janelas é a barra)
-    onAbertaChanged: if (aberta) Saida.vigiar()
+    onAbertaChanged: if (aberta) { Saida.vigiar(); Saida.contar() }
     Connections { target: Saida; function onSemSalvar(l) { raiz.semSalvar = l; if (raiz.salvando && !l.some((x) => x.chave === raiz.esperando)) raiz.voltar() } }
     property string esperando: ""
     function salvarAgora() { const d = semSalvar[0]; esperando = d.chave; salvando = true; aberta = false; Saida.ativar(d.chave); mandar.start(); desiste.restart() }
@@ -108,9 +110,33 @@ Item {
                             }
                         }
                     }
+                    // desenho 23: o que some, e as duas saídas
+                    Rectangle {
+                        id: some
+                        visible: raiz.avisa
+                        anchors { horizontalCenter: parent.horizontalCenter; top: linha.bottom; topMargin: 44 }
+                        width: 700; height: 98; radius: 24
+                        color: Qt.rgba(18 / 255, 18 / 255, 30 / 255, .5); border { width: 1; color: Qt.rgba(1, 171 / 255, 64 / 255, .55) }
+                        MouseArea { anchors.fill: parent }
+                        Rectangle { x: 20; anchors.verticalCenter: parent.verticalCenter; width: 46; height: 46; radius: 12; color: "#FF9F0A"; Traco { anchors.centerIn: parent; nome: "usb"; tamanho: 26; cor: "#FFFFFF" } }
+                        Column {
+                            x: 82; anchors.verticalCenter: parent.verticalCenter; width: copiar.x - x - 20; spacing: 3
+                            Text { width: parent.width; wrapMode: Text.Wrap; text: "Ao desligar, o que você fez some"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 15; weight: 650 } color: "#FFFFFF" }
+                            Text { width: parent.width; wrapMode: Text.Wrap; text: "Este pendrive não guarda nada: " + Saida.some; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .88) }
+                        }
+                        Botao { id: copiar; tipo: "branco"; texto: "Copiar meus arquivos…"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } onClicado: { Saida.copiarTudo(); raiz.fechar() } }
+                    }
+                    Text {
+                        id: guardar
+                        visible: raiz.avisa
+                        anchors { horizontalCenter: parent.horizontalCenter; top: some.bottom; topMargin: 10 }
+                        text: "Fazer este pendrive guardar da próxima vez"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14; weight: 600; underline: mg.containsMouse } color: "#A9C4FF"
+                        Accessible.role: Accessible.Button; Accessible.name: text
+                        MouseArea { id: mg; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Saida.fazerGuardar(); raiz.fechar() } }
+                    }
                     Rectangle {
                         visible: raiz.semSalvar.length > 0
-                        anchors { horizontalCenter: parent.horizontalCenter; top: linha.bottom; topMargin: 54 }
+                        anchors { horizontalCenter: parent.horizontalCenter; top: raiz.avisa ? guardar.bottom : linha.bottom; topMargin: raiz.avisa ? 22 : 54 }
                         width: 38 + 12 + 14 + textos.width + 24 + salvar.width + 14; height: 62; radius: 20
                         color: Qt.rgba(18 / 255, 18 / 255, 30 / 255, .5)
                         MouseArea { anchors.fill: parent }
@@ -124,7 +150,7 @@ Item {
                         }
                         Botao { id: salvar; tipo: "branco"; texto: "Salvar agora"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } onClicado: raiz.salvarAgora() }
                     }
-                    Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 } renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: (raiz.acoes[raiz.at] || {}).frase + (raiz.faltam === 1 ? " sozinho em 1 segundo" : " sozinho em " + Math.max(0, raiz.faltam) + " segundos") + ". Aperte Esc para voltar" }
+                    Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 } renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: raiz.avisa ? "Não desliga sozinho. Escolha uma opção ou aperte Esc para voltar" : (raiz.acoes[raiz.at] || {}).frase + (raiz.faltam === 1 ? " sozinho em 1 segundo" : " sozinho em " + Math.max(0, raiz.faltam) + " segundos") + ". Aperte Esc para voltar" }
                 }
             }
         }

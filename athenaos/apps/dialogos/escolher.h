@@ -64,7 +64,7 @@ public:
     {
         const QString c = QDir::cleanPath(p);
         if (c == QDir::homePath()) return QStringLiteral("Pasta pessoal");
-        if (c == QLatin1String("/")) return QStringLiteral("Este computador");
+        if (c == QLatin1String("/")) return QStringLiteral("Arquivos do sistema");
         return QFileInfo(c).fileName();
     }
     Q_INVOKABLE QString iconeDaPasta(const QString &p) const

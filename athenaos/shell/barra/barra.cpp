@@ -41,6 +41,7 @@
 #include "economia.h"
 #include "gravacao.h"
 #include "partilha.h"
+#include "sair.h"
 #include "senharede.h"
 #include "receber.h"
 #include "informacoes.h"
@@ -60,6 +61,8 @@
 #include <QFileInfo>
 #include <QImageReader>
 #include <QUrl>
+#include <pwd.h>
+#include <unistd.h>
 
 // pelo D-Bus da sessão (org.athena.Barra /org/athena/Barra): as Configurações avisam na hora que o papel de parede mudou
 // (o Plasma só grava a configuração alguns segundos depois; sem o aviso a cor do texto da barra mudaria com atraso)
@@ -139,6 +142,8 @@ class Barra : public Plasma::Applet
     Q_PROPERTY(bool topoEscuro READ topoEscuro NOTIFY topoMudou)
     // cor de destaque escolhida em Configurações › Aparência
     Q_PROPERTY(QColor acento READ acento NOTIFY acentoMudou)
+    // o que a pessoa não quer ver na barra (Configurações › Doca e área de trabalho): temperatura busca ejetar teclado data
+    Q_PROPERTY(QStringList esconder READ esconder NOTIFY esconderMudou)
     Q_PROPERTY(bool dialogoAberto MEMBER m_dialogo NOTIFY dialogoMudou)
     Q_PROPERTY(bool vigiarJanelas MEMBER m_olhar NOTIFY olharMudou)
 
@@ -196,13 +201,13 @@ public:
             connect(atalho, &QAction::triggered, this, &Barra::alternarBusca);
         }
         Delegado::instalar();           // já existe, abrir com, deu erro: na área de trabalho também são as janelas da Athena
-        lerAcento(); lerAviao();
+        lerAcento(); lerAviao(); lerEsconder();
         connect(m_rede, &Rede::aviaoAcabou, this, [] {
             KConfigGroup g(KSharedConfig::openConfig(QStringLiteral("athenarc")), QStringLiteral("Rede"));
             g.writeEntry("Aviao", false, KConfig::Persistent | KConfig::Notify); g.sync();
         });
         m_rc = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("athenarc")));
-        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); else if (g.name() == QLatin1String("Rede")) lerAviao(); });
+        connect(m_rc.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &g) { if (g.name() == QLatin1String("Aparencia")) lerAcento(); else if (g.name() == QLatin1String("Rede")) lerAviao(); else if (g.name() == QLatin1String("Barra")) lerEsconder(); });
         QTimer::singleShot(0, this, &Barra::ligarAoPapel);
         QTimer::singleShot(3000, this, &Barra::ligarAoPapel);   // as áreas de trabalho podem chegar depois da barra
         connect(this, &Applet::destroyedChanged, this, [](bool destruido) { registrar(!destruido); });
@@ -220,6 +225,18 @@ public:
     QObject *rede() const { return m_rede; }
     bool topoEscuro() const { return m_topoEscuro; }
     QColor acento() const { return m_acento; }
+    QStringList esconder() const { return m_esconder; }
+    // bloquear | suspender | reiniciar | desligar | sair | tudo (a tela de desligar, sem nada escolhido)
+    Q_INVOKABLE void sessao(const QString &o) const { Sair::fazer(o); }
+    // o alto da Central: quem está usando, a foto e há quanto tempo o computador está ligado
+    Q_INVOKABLE QVariantMap pessoa() const
+    {
+        QString nome; if (const passwd *u = getpwuid(getuid())) { nome = QString::fromUtf8(u->pw_gecos).section(QLatin1Char(','), 0, 0).trimmed(); if (nome.isEmpty()) nome = QString::fromUtf8(u->pw_name); }
+        QString foto; for (const QString &f : {QDir::homePath() + QStringLiteral("/.face.icon"), QDir::homePath() + QStringLiteral("/.face"), QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/athena/foto-conta.png")}) if (QFileInfo(f).size() > 0) { foto = QUrl::fromLocalFile(QFileInfo(f).canonicalFilePath()).toString() + QLatin1Char('#') + QString::number(QFileInfo(f).lastModified().toSecsSinceEpoch()); break; }
+        QFile f(QStringLiteral("/proc/uptime")); const int min = f.open(QIODevice::ReadOnly) ? int(f.readAll().split(' ').value(0).toDouble() / 60) : 0; const int d = min / 1440, h = min / 60 % 24, m = min % 60;
+        const QString ha = d > 0 ? QStringLiteral("%1 %2").arg(d).arg(d == 1 ? QStringLiteral("dia") : QStringLiteral("dias")) + (h ? QStringLiteral(" e %1 h").arg(h) : QString()) : h > 0 ? QStringLiteral("%1 h").arg(h) + (m ? QStringLiteral(" %1 min").arg(m) : QString()) : m > 0 ? QStringLiteral("%1 min").arg(m) : QString();
+        return {{QStringLiteral("nome"), nome}, {QStringLiteral("foto"), foto}, {QStringLiteral("ligado"), ha.isEmpty() ? QStringLiteral("Ligado agora há pouco") : QStringLiteral("Ligado há ") + ha}};
+    }
     // o motor da busca: criado quando ela é aberta pela primeira vez
     Q_INVOKABLE QObject *motorDaBusca() { if (!m_busca) m_busca = new Busca(this); return m_busca; }
 
@@ -471,6 +488,7 @@ Q_SIGNALS:
     void pedirBusca(const QString &texto);
     void alternarBusca();
     void acentoMudou();
+    void esconderMudou();
     void dialogoMudou();
     void olharMudou();
     void ativarJanela(const QString &chave);
@@ -511,6 +529,11 @@ protected:
     }
 
 private:
+    void lerEsconder()
+    {
+        KSharedConfig::Ptr a = KSharedConfig::openConfig(QStringLiteral("athenarc")); a->reparseConfiguration();
+        const QStringList l = a->group(QStringLiteral("Barra")).readEntry("Esconder", QStringList()); if (l != m_esconder) { m_esconder = l; Q_EMIT esconderMudou(); }
+    }
     void lerAviao()
     {
         KSharedConfig::Ptr a = KSharedConfig::openConfig(QStringLiteral("athenarc"));
@@ -527,7 +550,7 @@ private:
     }
     KConfigWatcher::Ptr m_rc;
     bool m_dialogo = false, m_olhar = false; QColor m_acento{0x34, 0x78, 0xF6};
-    Busca *m_busca = nullptr;
+    Busca *m_busca = nullptr; QStringList m_esconder;
     void ligarAoPapel()
     {
         if (!containment() || !containment()->corona()) return;

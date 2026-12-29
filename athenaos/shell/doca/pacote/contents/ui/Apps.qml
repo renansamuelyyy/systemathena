@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.kirigami as Kirigami
@@ -127,6 +128,18 @@ Window {
         aberto = false
         saida.start()
     }
+    // "desligar", "reiniciar", "sair"… também se acham aqui: os cinco jeitos de encerrar, com o pedido na frente
+    readonly property var sessoes: [{ id: "desligar", nome: "Desligar", frases: "desligar|encerrar|power off", traco: "M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0" }, { id: "reiniciar", nome: "Reiniciar", frases: "reiniciar|ligar de novo|reboot", traco: "M19 12a7 7 0 1 1-2.2-5.1M19 4v4.5h-4.5" },
+        { id: "suspender", nome: "Suspender", frases: "suspender|dormir|hibernar", traco: "M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" }, { id: "bloquear", nome: "Bloquear", frases: "bloquear|trancar a tela|travar a tela", traco: "M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V8a4 4 0 0 1 8 0v2.5" },
+        { id: "sair", nome: "Sair da conta", frases: "sair|sair da conta|trocar de usuario|logout", traco: "M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10M10 12h10M16.5 8.5L20 12l-3.5 3.5" }]
+    readonly property var encerrar: {
+        const q = semAcento(busca.text.trim()); if (q.length < 3 || ordenados.length) return []
+        const i = sessoes.findIndex((s) => s.frases.split("|").some((f) => f.startsWith(q))); return i < 0 ? [] : [sessoes[i]].concat(sessoes.filter((s, k) => k !== i))
+    }
+    property int naSessao: 0
+    onEncerrarChanged: naSessao = 0
+    function encerrarCom(s) { fechar(); Plasmoid.sessao(s.id) }
+    function entrar() { const t = busca.text.trim(); if (encerrar.length) encerrarCom(encerrar[naSessao]); else if (ordenados.length === 0 && t) tudo(); else iniciar(ordenados[Math.max(0, selecionado)]) }
     function tudo() { const t = busca.text.trim(); fechar(); Plasmoid.buscarTudo(t) }
     // Esc fecha de qualquer lugar da janela (não só com o foco na busca)
     Shortcut {
@@ -241,12 +254,18 @@ Window {
                     font: busca.font
                 }
                 Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
-                Keys.onReturnPressed: menuApps.ordenados.length === 0 && text.trim() ? menuApps.tudo() : menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
-                Keys.onEnterPressed: menuApps.ordenados.length === 0 && text.trim() ? menuApps.tudo() : menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
+                Keys.onReturnPressed: menuApps.entrar()
+                Keys.onEnterPressed: menuApps.entrar()
                 Keys.onPressed: (e) => {
                     e.accepted = false
                     const n = menuApps.ordenados.length
                     let s = menuApps.selecionado
+                    if (menuApps.encerrar.length) {
+                        if (e.key === Qt.Key_Down || e.key === Qt.Key_Tab) menuApps.naSessao = (menuApps.naSessao + 1) % 5
+                        else if (e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) menuApps.naSessao = (menuApps.naSessao + 4) % 5
+                        else return
+                        e.accepted = true; return
+                    }
                     if (e.key === Qt.Key_Right && (!busca.text || busca.cursorPosition === busca.text.length)) s = Math.min(n - 1, s + 1)
                     else if (e.key === Qt.Key_Left && (!busca.text || busca.cursorPosition === 0)) s = Math.max(0, s - 1)
                     else if (e.key === Qt.Key_Down) s = Math.min(n - 1, s < 0 ? 0 : s + menuApps.colunas)
@@ -399,11 +418,38 @@ Window {
         }
 
         Text {
-            visible: busca.text && menuApps.ordenados.length === 0
+            visible: busca.text && menuApps.ordenados.length === 0 && !menuApps.encerrar.length
             anchors.centerIn: parent
             text: "Nenhum app com esse nome"
             color: "white"
             font.family: "Inter"; font.pixelSize: 15; font.weight: 500
+        }
+        // desligar e companhia
+        Rectangle {
+            visible: menuApps.encerrar.length > 0
+            anchors.horizontalCenter: parent.horizontalCenter; y: 96
+            width: 300; height: 5 * 48 + 12; radius: 18
+            color: Qt.rgba(1, 1, 1, .14); border { width: 1; color: Qt.rgba(1, 1, 1, .16) }
+            Repeater {
+                model: menuApps.encerrar
+                delegate: Rectangle {
+                    id: ss
+                    required property var modelData
+                    required property int index
+                    readonly property bool sim: index === menuApps.naSessao
+                    x: 6; y: 6 + index * 48; width: 288; height: 48; radius: 12
+                    color: sim ? Qt.rgba(1, 1, 1, .26) : "transparent"
+                    Rectangle {
+                        x: 10; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 16
+                        color: ss.sim && ss.modelData.id === "desligar" ? "#D92D20" : Qt.rgba(1, 1, 1, .24)
+                        Shape { anchors.centerIn: parent; width: 24; height: 24; scale: .72; preferredRendererType: Shape.CurveRenderer
+                            ShapePath { fillColor: "transparent"; strokeColor: "white"; strokeWidth: 2.2; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin; PathSvg { path: ss.modelData.traco } } }
+                    }
+                    Text { x: 54; anchors.verticalCenter: parent.verticalCenter; text: ss.modelData.nome; color: "white"; font { family: "Inter"; pixelSize: 15; weight: 600 } }
+                    MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: menuApps.naSessao = ss.index; onClicked: menuApps.encerrarCom(ss.modelData) }
+                    Accessible.role: Accessible.Button; Accessible.name: modelData.nome
+                }
+            }
         }
         // o menu só conhece apps: daqui a busca segue para arquivos, ajustes, contas e ações
         Rectangle {
@@ -411,7 +457,7 @@ Window {
             visible: busca.text.trim() !== ""
             readonly property bool nada: menuApps.ordenados.length === 0
             anchors.horizontalCenter: parent.horizontalCenter
-            y: nada ? parent.height / 2 + 26 : menuApps.yPontos - 14
+            y: nada && !menuApps.encerrar.length ? parent.height / 2 + 26 : menuApps.yPontos - 14
             width: Math.min(parent.width - 80, tMais.implicitWidth + 64); height: 36; radius: 18
             color: Qt.rgba(1, 1, 1, mMais.containsMouse ? .3 : nada ? .24 : .16); border { width: 1; color: Qt.rgba(1, 1, 1, .3) }
             Canvas {

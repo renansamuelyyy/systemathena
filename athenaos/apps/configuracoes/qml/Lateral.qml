@@ -22,7 +22,7 @@ Rectangle {
     readonly property var indice: Geral.indice().map((a) => ({ pagina: a.pagina, nome: a.nome, alvo: simples(a.nome + " " + a.palavras) }))
     function casa(alvo) { return filtro.split(" ").every(t => alvo.startsWith(t) || alvo.indexOf(" " + t) >= 0 || (t.length > 3 && alvo.indexOf(t) >= 0)) }
     // os ajustes de uma página (e das de dentro dela) que batem com o que foi digitado
-    readonly property var deDentro: ({ idioma: "sistema", atalhos: "teclado", permissoes: "privacidade" })
+    readonly property var deDentro: ({ idioma: "sistema", widgets: "doca", atalhos: "teclado", permissoes: "privacidade" })
     function ajustesDe(p) { return filtro ? indice.filter((a) => (deDentro[a.pagina] || a.pagina) === p.id && a.nome !== p.nome && casa(a.alvo)).slice(0, 4) : [] }
     function bate(p) { return !filtro || casa(simples(p.nome + " " + (p.chaves || ""))) || indice.some((a) => (deDentro[a.pagina] || a.pagina) === p.id && casa(a.alvo)) }
     // o Enter: a página com esse nome, senão o ajuste com esse nome, senão o primeiro da lista

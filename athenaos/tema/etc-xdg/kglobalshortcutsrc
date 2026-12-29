@@ -2,7 +2,10 @@
 Switch to Next Keyboard Layout=Meta+Space\tMeta+Alt+K,Meta+Alt+K,Trocar para o próximo layout de teclado
 
 [services][athena-print.desktop]
-_launch=Print\tMeta+Shift+S
+_launch=Print
+
+[services][athena-captura.desktop]
+_launch=Meta+Shift+S
 
 [services][athena-camera.desktop]
 _launch=WebCam
@@ -21,13 +24,6 @@ _launch=Calculator
 
 [services][athena-monitor.desktop]
 _launch=Ctrl+Shift+Esc\tMeta+Esc
-
-[services][org.kde.spectacle.desktop]
-_launch=none
-RectangularRegionScreenShot=none
-RecordRegion=none
-RecordScreen=none
-RecordWindow=none
 
 [services][athena-telas.desktop]
 _launch=Meta+P\tDisplay

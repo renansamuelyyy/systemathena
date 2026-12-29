@@ -2,6 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5Support
+import org.athena.vidro
+import "Grade.js" as Grade
 
 // Widgets da Athena (desenho): grade de 2 colunas, cartões de 158 px, 16 px entre eles; a foto ocupa as 2 colunas.
 // Quais cartões aparecem e em que ordem fica nas configurações do widget.
@@ -10,18 +13,25 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
-    readonly property var cartoes: Plasmoid.configuration.cartoes.length ? Plasmoid.configuration.cartoes : ["calendario", "tempo", "lembrancas", "baterias", "lembretes"]
-    readonly property var largos: ["lembrancas"]
-    // posição de cada cartão na grade
-    readonly property var posicoes: {
-        let p = [], col = 0, lin = 0
-        for (const n of cartoes) {
-            const largo = largos.indexOf(n) >= 0
-            if (largo && col === 1) { col = 0; lin++ }
-            p.push({ nome: n, x: col * 174, y: lin * 174, w: largo ? 332 : 158 })
-            if (largo || col === 1) { col = 0; lin++ } else col = 1
+    readonly property var cartoes: Grade.lista(Plasmoid.configuration.cartoes)
+    // quantas linhas cabem entre o alto (50 px) e a doca (100 px)
+    readonly property int linhas: Math.floor((Math.max(600, Screen.height) - 150 + 16) / 174)
+    readonly property var posicoes: Grade.posicoes(cartoes, linhas)
+
+    // o botão direito num cartão: só opções da Athena (o menu do Plasma tinha "Modo de edição" e "Remover")
+    P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
+    property var clicado: null         // o cartão do menu
+    readonly property var proprias: ({ tempo: { id: "cidade", texto: "Mudar a cidade…", desenho: "lugar" }, relogio: { id: "cidade", texto: "Mudar a cidade…", desenho: "lugar" },
+                                       calendario: { id: "compromisso", texto: "Novo compromisso…", desenho: "calendario" }, avisos: { id: "mensagens", texto: "Ver todos os avisos", desenho: "sino" } })
+    MenuCurto {
+        id: menuCartao
+        onEscolhido: (id) => {
+            const l = raiz.clicado
+            if (id === "cidade" && l && l.item) l.item.abrirTroca()
+            else if (id === "tirar" && l) { const r = raiz.cartoes.filter((n) => n !== l.modelData.nome); Plasmoid.configuration.cartoes = r.length ? r : ["nenhum"] }
+            else if (id === "hora") Plasmoid.configuration.relogio = ""
+            else rodar.connectSource(id === "compromisso" ? "athena-calendario --novo" : id === "mensagens" ? "athena-mensagens" : "athena-configuracoes --pagina widgets")
         }
-        return p
     }
 
     fullRepresentation: Item {
@@ -48,8 +58,16 @@ PlasmoidItem {
                     required property var modelData
                     x: modelData.x; y: modelData.y
                     width: modelData.w; height: 158
-                    source: ({ calendario: "Calendario.qml", tempo: "Tempo.qml", lembrancas: "Lembrancas.qml",
-                               baterias: "Baterias.qml", lembretes: "Lembretes.qml" })[modelData.nome] || ""
+                    id: lugarDoCartao
+                    Component.onCompleted: setSource(Grade.todos[modelData.nome].arquivo, { conf: Plasmoid.configuration })
+                    MouseArea {
+                        anchors.fill: parent; acceptedButtons: Qt.RightButton; z: 10
+                        onClicked: (e) => {
+                            raiz.clicado = lugarDoCartao; const n = lugarDoCartao.modelData.nome, dela = raiz.proprias[n]
+                            menuCartao.abrirEm(lugarDoCartao, e.x, e.y, (dela ? [dela] : []).concat(n === "relogio" && Plasmoid.configuration.relogio ? [{ id: "hora", texto: "Hora daqui", desenho: "reinicia" }] : [])
+                                               .concat([{ id: "tirar", texto: "Tirar este widget", desenho: "tirar" }, "-", { id: "widgets", texto: "Widgets…", desenho: "cartoes" }]))
+                        }
+                    }
                 }
             }
         }

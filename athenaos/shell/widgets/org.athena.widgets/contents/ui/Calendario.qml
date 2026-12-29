@@ -1,10 +1,10 @@
 import QtQuick
 import org.athena.vidro
-import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 
 Item {
     id: raiz
+    property var conf
     P5Support.DataSource { id: abrir; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
     // tamanhos fracionados do desenho (11,5 e 12,5 px): o Qt só aceita pixel inteiro, então convertemos para pontos
     // medindo a fonte de verdade (o DPI de fonte do sistema pode não ser 96)

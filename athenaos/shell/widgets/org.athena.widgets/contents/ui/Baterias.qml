@@ -1,12 +1,12 @@
 import QtQuick
 import QtQuick.Shapes
-import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.bluezqt as BluezQt
 
 // Baterias (desenho): anéis de 54 px (computador em verde, aparelhos Bluetooth no acento), % grande e legenda.
 Item {
     id: raiz
+    property var conf
     P5Support.DataSource { id: abrir; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }
 
     P5Support.DataSource { id: energia; engine: "powermanagement"; connectedSources: ["Battery", "AC Adapter"] }

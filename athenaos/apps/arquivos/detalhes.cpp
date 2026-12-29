@@ -48,7 +48,7 @@ QString quando(const QDateTime &t)
 }
 QString lugar(const QString &p)
 {
-    if (p == QLatin1String("/")) return QStringLiteral("Este computador");
+    if (p == QLatin1String("/")) return QStringLiteral("Arquivos do sistema");
     if (p == QDir::homePath()) return QStringLiteral("Pasta pessoal");
     return p.section(QLatin1Char('/'), -1);
 }

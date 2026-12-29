@@ -47,6 +47,7 @@ Window {
     // páginas de dentro: abrem a partir de uma página da lateral, com "voltar" no cabeçalho
     readonly property var dentro: [
         { id: "atalhos", nome: "Atalhos", pai: "teclado", pagina: "PaginaAtalhos.qml" },
+        { id: "widgets", nome: "Widgets", pai: "doca", pagina: "PaginaWidgets.qml" },
         { id: "permissoes", nome: "Permissões dos apps", pai: "privacidade", pagina: "PaginaPermissoes.qml" },
         { id: "idioma", nome: "Idioma, formatos e fuso", pai: "sistema", pagina: "PaginaIdioma.qml" }
     ]

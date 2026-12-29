@@ -21,6 +21,7 @@ class Sistema : public QObject
     Q_PROPERTY(QVariantMap lugares READ lugares CONSTANT)
     Q_PROPERTY(QVariantList nuvens READ nuvens NOTIFY nuvensMudou)          // contas de nuvem: [{id, nome, url}]
     Q_PROPERTY(QVariantList dispositivos READ dispositivos NOTIFY dispositivosMudou)
+    Q_PROPERTY(QVariantList discos READ discos NOTIFY discosMudou)          // "Este computador": [{udi, nome, sub, total, livre, montado, url, cor, icone, ejetavel}]
     Q_PROPERTY(bool podeColar READ podeColar NOTIFY areaMudou)
     Q_PROPERTY(bool podeDesfazer READ podeDesfazer NOTIFY desfazerMudou)
     Q_PROPERTY(QString textoDesfazer READ textoDesfazer NOTIFY desfazerMudou)
@@ -32,6 +33,8 @@ public:
     bool escuro() const { return m_escuro; }
     QColor destaque() const { return m_destaque; }
     QVariantMap lugares() const;
+    QVariantList discos() const { return m_discos; }
+    Q_INVOKABLE void lerDiscos();
     QVariantList nuvens() const { return m_nuvens; }
     Q_INVOKABLE void lerNuvens();
     QVariantList dispositivos() const;
@@ -49,6 +52,7 @@ public:
     Q_INVOKABLE void lixeira(const QList<QUrl> &urls);
     Q_INVOKABLE void apagar(const QList<QUrl> &urls);                 // de vez (pergunta antes)
     Q_INVOKABLE void esvaziarLixeira();
+    void copiarTudoMeu();                            // escolhe um disco e copia as pastas da pessoa (sai por apagou())
     Q_INVOKABLE void restaurar(const QList<QUrl> &urls);
     Q_INVOKABLE void novaPasta(const QUrl &dentro);
     Q_INVOKABLE void novoDocumento(const QUrl &dentro, const QString &tipo);   // texto | documento | planilha | apresentacao
@@ -96,6 +100,7 @@ public:
 Q_SIGNALS:
     void temaMudou();
     void dispositivosMudou();
+    void discosMudou();
     void nuvensMudou();
     void areaMudou();
     void desfazerMudou();
@@ -120,7 +125,7 @@ private:
 
     bool m_escuro = false;
     QColor m_destaque;
-    QVariantList m_dispositivos, m_nuvens;
+    QVariantList m_dispositivos, m_nuvens; QVariantList m_discos;
     KConfigWatcher::Ptr m_globais, m_athena;
     QHash<QWindow *, class Janela *> m_janelas;
     int rodar(const QString &tipo, const QString &titulo, const QStringList &args, const QString &senha);

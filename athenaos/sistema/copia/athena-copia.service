@@ -1,0 +1,8 @@
+[Unit]
+Description=Cópia de segurança da Athena
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/athena/athena-copia copiar --sozinho
+Nice=15
+IOSchedulingClass=idle
+CPUWeight=20

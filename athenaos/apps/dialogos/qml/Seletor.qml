@@ -125,7 +125,7 @@ Item {
                 Repeater { model: Escolher.lugares; delegate: Lugar { required property var modelData; nome: modelData.nome; traco: modelData.icone; visible: !(s.soPasta && modelData.nome === "Recentes"); at: s.recentes ? modelData.nome === "Recentes" : pasta.url.toString() === modelData.url.toString(); onClicado: s.ir(modelData.url) } }
                 Texto { leftPadding: 20; topPadding: 18; height: 38; text: "Locais"; tamanho: 11.5; peso: 600; cor: Tema.tx62 }
                 Lugar { nome: "Pasta pessoal"; traco: "casa"; at: s.aqui === Escolher.casa(); onClicado: s.ir(Escolher.pasta(Escolher.casa())) }
-                Lugar { nome: "Este computador"; traco: "pc"; at: s.aqui === "/"; onClicado: s.ir(Escolher.pasta("/")) }
+                Lugar { nome: "Arquivos do sistema"; traco: "pc"; at: s.aqui === "/"; onClicado: s.ir(Escolher.pasta("/")) }
                 Repeater { model: Escolher.aparelhos; delegate: Lugar { required property var modelData; nome: modelData.nome; traco: modelData.icone; at: modelData.url.toString() !== "" && s.pasta.url.toString() === modelData.url.toString(); onClicado: modelData.url.toString() !== "" ? s.ir(modelData.url) : Escolher.montar(modelData.udi) } }
             }
         }
