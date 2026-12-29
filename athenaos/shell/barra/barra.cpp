@@ -21,6 +21,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QProcess>
+#include "../../apps/comum/menus.h"
 #include <QStandardPaths>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -149,6 +150,7 @@ public:
         registrar(true);
         m_uso = new UsoCameraMic(this);
         new TrocaPropriedades(this);
+        EstiloMenus::ligar();
         new EconomiaSozinha(this);
         m_temp = new Temperatura(this);
         m_remov = new Removiveis(this);

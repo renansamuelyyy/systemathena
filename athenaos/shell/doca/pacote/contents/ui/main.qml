@@ -6,7 +6,6 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import org.kde.taskmanager as TaskManager
-import org.kde.pipewire as PipeWire
 import org.athena.motions as Motions
 
 // Doca da Athena: a janela é criada aqui e presa embaixo da tela; o widget em si não ocupa espaço na barra.
@@ -635,20 +634,19 @@ PlasmoidItem {
                     return !a || t.indexOf(a) >= 0 ? t : a + " — " + t
                 }
 
-                // ao vivo ↔ imagem parada
-                readonly property bool querVivo: ehJanela && model.IsMinimized !== true && (raiz.sobreDoca || pulso.running)
-                property bool ligado: false
-                readonly property bool pronto: fonte.nodeId > 0 && (fonte.ready === undefined || fonte.ready)
-                onQuerVivoChanged: {
-                    if (querVivo) { ligado = true; return }
-                    if (!ligado) return
-                    if (pronto) recorte.grabToImage((r) => { parada.source = r.url; mini.ligado = false }, Qt.size(janela.miniL2 * 2, janela.miniA2 * 2))
-                    else ligado = false
-                }
-                Timer { id: pulso; interval: 1500 }
-                Component.onCompleted: Qt.callLater(() => pulso.start())
+                // a foto: quando a janela abre, quando deixa de ser a da frente e, com o mouse na doca, uma vez (na miniatura
+                // que está embaixo dele, a cada segundo). Minimizada, fica a última
+                property int vez: 0
+                readonly property bool minimizada: model.IsMinimized === true
+                function fotografar() { if (ehJanela && !minimizada && uuid !== "") Plasmoid.miniaturas.fotografar(uuid, Math.round(Math.max(janela.miniL2 * Math.max(1, geo.width / geo.height * janela.miniA2 / janela.miniL2), janela.miniA2) * 2 * Screen.devicePixelRatio)) }
+                Connections { target: Plasmoid.miniaturas; function onFotografada(j) { if (j === mini.uuid) mini.vez++ } }
+                Connections { target: raiz; function onSobreDocaChanged() { if (raiz.sobreDoca) mini.fotografar() } }
+                Timer { id: abriu; property int n: 0; interval: 500; repeat: true; onTriggered: { mini.fotografar(); interval = 1400; if (++n > 1) stop() } }       // a abertura tem animação e muitos apps ainda estão montando a tela
+                Timer { interval: 1000; repeat: true; running: mini.grande && !mini.minimizada; onTriggered: mini.fotografar() }
+                Component.onCompleted: Qt.callLater(() => abriu.start())
+                Component.onDestruction: if (uuid) Plasmoid.miniaturas.esquecer(uuid)
                 readonly property bool ativa: model.IsActive === true
-                onAtivaChanged: if (!ativa && model.IsMinimized !== true) pulso.restart()
+                onAtivaChanged: if (!ativa) fotografar()
 
                 // sombra (0 2px 6px rgba(0,0,0,.18))
                 Rectangle {
@@ -683,47 +681,17 @@ PlasmoidItem {
                             width: Math.round(parent.height * 0.55); height: width
                             source: raiz.comImagens ? "image://athena-app/" + raiz.semDesktop(mini.model.AppId) + "#" + raiz.versaoArte : ""
                             sourceSize: Qt.size(width * 2, height * 2)
-                            visible: parada.status !== Image.Ready && !mini.pronto
+                            visible: parada.status !== Image.Ready
                         }
                     }
                     Image {
                         id: parada
                         anchors.fill: parent
                         fillMode: Image.PreserveAspectCrop
-                        visible: status === Image.Ready && !(mini.ligado && mini.pronto)
-                        smooth: true
-                    }
-                    Item {
-                        id: recorte
-                        anchors.fill: parent
-                        visible: mini.ligado
-                        clip: true
-                        // "cover": a janela preenche a miniatura e o que sobra é cortado no centro
-                        readonly property real esc: Math.max(width / Math.max(1, mini.geo.width), height / Math.max(1, mini.geo.height))
-                        // a janela (1000 px ou mais) vira uma miniatura de ~70 px: desenhada 6× maior numa camada com
-                        // mipmap e reduzida, para sair lisa (reduzir direto 15× deixa só pontinhos do texto)
-                        readonly property int k: 6
-                        Item {
-                            id: camadaGrande
-                            width: Math.round(mini.geo.width * recorte.esc * recorte.k)
-                            height: Math.round(mini.geo.height * recorte.esc * recorte.k)
-                            anchors.centerIn: parent
-                            scale: 1 / recorte.k
-                            layer.enabled: fonte.visible
-                            layer.mipmap: true
-                            layer.smooth: true
-                            PipeWire.PipeWireSourceItem {
-                                id: fonte
-                                anchors.fill: parent
-                                nodeId: pedido.nodeId
-                                // visível assim que o KWin abre o fluxo (o primeiro quadro só chega com ele visível)
-                                visible: nodeId > 0
-                                TaskManager.ScreencastingRequest {
-                                    id: pedido
-                                    uuid: mini.ligado ? mini.uuid : ""
-                                }
-                            }
-                        }
+                        source: mini.vez > 0 ? "image://athena-janela/" + encodeURIComponent(mini.uuid) + "?" + mini.vez : ""
+                        cache: false; asynchronous: false
+                        visible: status === Image.Ready
+                        smooth: true; mipmap: true
                     }
                 }
                 Item {
@@ -843,6 +811,7 @@ PlasmoidItem {
                 fixar.text = it.fixo ? "Remover da doca" : "Manter na doca"
                 fixar.visible = it.lancador.toString() !== ""
                 fechar.visible = it.aberto
+                esvaziar.visible = String(it.lancador).indexOf("athena-lixeira") >= 0; esvaziar.enabled = Plasmoid.lixeiraCheia
                 visualParent = it
                 openRelative()
             }
@@ -866,6 +835,10 @@ PlasmoidItem {
             PlasmaExtras.MenuItem {
                 id: fechar; text: "Fechar"
                 onClicked: tarefas.requestClose(tarefas.makeModelIndex(menu.alvo.index))
+            }
+            PlasmaExtras.MenuItem {
+                id: esvaziar; text: "Esvaziar Lixeira…"
+                onClicked: Plasmoid.esvaziarLixeira()
             }
             PlasmaExtras.MenuItem { separator: true }
             PlasmaExtras.MenuItem {

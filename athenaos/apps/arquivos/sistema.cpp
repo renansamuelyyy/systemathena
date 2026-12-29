@@ -405,9 +405,9 @@ void Sistema::esvaziarLixeira()
     auto *pergunta = new Delegado::Perguntas(this);
     connect(pergunta, &KIO::AskUserActionInterface::askUserDeleteResult, this, [this, pergunta](bool pode) {
         pergunta->deleteLater();
-        if (!pode) return;
+        if (!pode) { Q_EMIT apagou(); return; }
         if (apagarDeVerdade()) apagarDeVez({}, {}, true);
-        else preparado(KIO::emptyTrash());
+        else connect(preparado(KIO::emptyTrash()), &KJob::result, this, [this] { Q_EMIT apagou(); });
     });
     pergunta->askUserDelete({}, KIO::AskUserActionInterface::EmptyTrash, KIO::AskUserActionInterface::DefaultConfirmation, nullptr);
 }

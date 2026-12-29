@@ -39,6 +39,7 @@
 #include <QFileSystemWatcher>
 #include <QFileInfo>
 #include <QProcess>
+#include "miniaturas.h"
 #include <QStandardPaths>
 #include <QUrl>
 #include <QGuiApplication>
@@ -287,6 +288,7 @@ class Doca : public Plasma::Applet
     // estilo de ícones Clássico (Configurações › Aparência): só os apps com ícone clássico ficam na doca e na
     // primeira parte do menu de apps; os outros vão para uma parte separada e só aparecem na doca abertos
     Q_PROPERTY(bool classico READ classico NOTIFY classicoMudou)
+    Q_PROPERTY(QObject *miniaturas READ miniaturas CONSTANT)      // fotos das janelas abertas
     Q_PROPERTY(bool lixeiraCheia READ lixeiraEstaCheia NOTIFY lixeiraMudou)
 
 public:
@@ -553,6 +555,7 @@ public:
     }
     // depois de fechar o menu de apps: a memória das páginas dele volta para o sistema
     // o que foi digitado no menu de apps vai para a busca do computador inteiro (arquivos, ajustes, contas, ações)
+    Q_INVOKABLE void esvaziarLixeira() const { QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("--esvaziar")}); }      // pergunta antes, como no Arquivos
     Q_INVOKABLE void buscarTudo(const QString &t) const { QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.krunner"), QStringLiteral("/App"), QStringLiteral("org.kde.krunner.App"), QStringLiteral("query")); m << t; QDBusConnection::sessionBus().send(m); }
     Q_INVOKABLE void aliviar() { QTimer::singleShot(3000, this, [] { malloc_trim(0); }); }
     Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Grafite")); }
@@ -563,6 +566,7 @@ public:
         if (!w) return;
         if (auto *e = qmlEngine(w); e && !e->imageProvider(QStringLiteral("athena-app"))) {
             e->addImageProvider(QStringLiteral("athena-app"), new IconeApp);
+            e->addImageProvider(QStringLiteral("athena-janela"), new ImagemJanela);
             e->addImageProvider(QStringLiteral("athena-fundo"), new FundoApps);
             e->addImageProvider(QStringLiteral("athena-data"), new DataMotion);
         }
@@ -627,7 +631,10 @@ public:
         KWindowEffects::enableBackgroundContrast(w, true, 1.0, 1.0, 1.8, r);
     }
 
+    QObject *miniaturas() const { return m_miniaturas; }
+
 private:
+    Miniaturas *m_miniaturas = new Miniaturas(this);
     bool m_classico = false;
     QSet<QString> m_nomesClassicos;
     KConfigWatcher::Ptr m_vigia;

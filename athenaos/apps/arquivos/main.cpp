@@ -249,6 +249,8 @@ int main(int argc, char *argv[])
     args.addOption(apagar);
     QCommandLineOption fazer(QStringLiteral("fazer"), QStringLiteral("Menu dos ícones da área de trabalho: menu, informacoes, duplicar, compactar, email, caminho, papel, abrircom:<app>, etiqueta:<nome>."), QStringLiteral("o quê"));
     args.addOption(fazer);
+    QCommandLineOption esvaziar(QStringLiteral("esvaziar"), QStringLiteral("Pergunta e esvazia a Lixeira (menu da Lixeira na doca)."));
+    args.addOption(esvaziar);
     args.addPositionalArgument(QStringLiteral("enderecos"), QStringLiteral("Pastas ou arquivos para abrir."), QStringLiteral("[endereço…]"));
     args.process(app);
 
@@ -261,6 +263,13 @@ int main(int argc, char *argv[])
     // os ícones da área de trabalho chegam como desktop:/nome: vale o arquivo de verdade
     if (args.isSet(fazer)) for (QString &u : uris) if (const QUrl d(u); d.scheme() == QLatin1String("desktop")) u = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + d.path()).toString(QUrl::FullyEncoded);
     if (args.isSet(fazer) && args.value(fazer) != QLatin1String("compactar")) return daArea(app, args.value(fazer), uris);
+    if (args.isSet(esvaziar)) {         // sem janela: pergunta, esvazia e sai
+        app.setQuitOnLastWindowClosed(false); Sistema sistema;
+        QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
+        QObject::connect(&sistema, &Sistema::erro, &app, [](const QString &t) { Delegado::Delegada::mostrar(QStringLiteral("Não deu certo"), t); });
+        QTimer::singleShot(0, &sistema, [&sistema] { sistema.esvaziarLixeira(); });
+        return app.exec();
+    }
     if (args.isSet(apagar)) {           // sem janela: pergunta, apaga e sai
         app.setQuitOnLastWindowClosed(false);
         Sistema sistema;
