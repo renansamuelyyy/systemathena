@@ -338,7 +338,7 @@ bool Acervo::corrigir(int id, const QVariantMap &d)
     if (!r.save()) { Q_EMIT aviso(q("Não consegui mudar o arquivo. Ele pode estar protegido"), false); return false; }
     ler(); return true;
 }
-void Acervo::paraLixeira(int id) { const Faixa *f = faixa(id); if (!f) return; const QString c = f->caminho; if (!QFile::moveToTrash(c)) { Q_EMIT aviso(q("Não consegui mandar para a Lixeira"), false); return; } Q_EMIT aviso(q("Mandada para a Lixeira"), false); ler(); }
+void Acervo::paraLixeira(int id) { const Faixa *f = faixa(id); if (!f) return; const QString c = f->caminho; if (!QFile::moveToTrash(c)) { Q_EMIT aviso(q("Não consegui mover para a Lixeira"), false); return; } Q_EMIT aviso(q("Foi para a Lixeira"), false); ler(); }
 
 // ─── linhas
 Acervo *Faixas::acervo = nullptr; Tocador *Faixas::tocador = nullptr;

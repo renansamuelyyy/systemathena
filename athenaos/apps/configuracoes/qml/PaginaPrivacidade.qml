@@ -281,7 +281,7 @@ Column {
         readonly property var grupo: [pag.dados + "/Trash"]
         id: lixo
         Linha {
-            titulo: "Apagar o que está na lixeira há mais de 30 dias"
+            titulo: "Apagar o que está na Lixeira há mais de 30 dias"
             ultima: true
             Chave {
                 ligada: pag.v >= 0 && !!Geral.ler("ktrashrc", lixo.grupo, "UseTimeLimit", false)

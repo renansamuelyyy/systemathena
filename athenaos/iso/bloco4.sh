@@ -7,6 +7,8 @@ KG="busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel"
 # Bluetooth de verdade, com dois rádios de mentira (celular-falso.py): o aparelho pareado e o "desligado" têm que ficar
 C=${CELULAR:-$HOME/.celular-falso.py}; A=$S; [ -n "$A" ] || { A=/tmp/adm; printf '#!/bin/sh\necho conta-2026 | exec sudo -S -p "" "$@"\n' > $A; chmod +x $A; }
 radios(){ command -v btvirt >/dev/null || { $A apt-get update -q; $A env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends bluez-test-tools python3-dbus python3-gi; } >/dev/null 2>&1; $A modprobe hci_vhci; $A sh -c 'setsid btvirt -l2 >/dev/null 2>&1 &'; sleep 14; }
+# os cartões da área de trabalho: a cidade escolhida e os lembretes (lidos e gravados pela própria área de trabalho)
+cartao(){ busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "const w = desktops().map((d) => d.widgets('org.athena.widgets')[0]).find((x) => x); w.currentConfigGroup = ['General']; $1"; }
 if [ "$1" = guardar ]; then
   radios; $A python3 "$C" nome 'Galaxy do Renan'; $A python3 "$C" os-dois; busctl set-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 Powered b false; sleep 6; $A python3 "$C" estado
   ok '$A python3 "$C" estado | grep -q "hci0/dev.*Paired Trusted" && grep -q "_powered=false" ~/.config/bluedevilglobalrc' "Bluetooth: aparelho pareado e desligado gravados"
@@ -21,6 +23,8 @@ if [ "$1" = guardar ]; then
   $KG doRegister as 4 athena-loja.desktop _launch Loja Loja >/dev/null; $KG setForeignShortcutKeys "asa(ai)" 4 athena-loja.desktop _launch Loja Loja 1 4 268435545 0 0 0 >/dev/null
   mkdir -p ~/.config/environment.d; echo 'ATHENA_TESTE_PROXY=fica' > ~/.config/environment.d/60-athena-proxy.conf
   kwriteconfig6 --file plasma-localerc --group Formats --key LC_MONETARY en_US.UTF-8
+  cartao "w.writeConfig('cidade', 'Olinda'); w.writeConfig('lugar', '-8.01;-34.85'); w.writeConfig('itens', ['pagar a luz', 'ligar para a oficina'])" >/dev/null; sleep 2
+  ok 'cartao "print(w.readConfig(\"cidade\") + w.readConfig(\"itens\"))" | grep -q "Olinda.*oficina"' "cartões: a cidade e os lembretes gravados"
   echo 'papel do teste' > ~/informacoes.txt; chmod 600 ~/informacoes.txt; sync; sleep 3
   ok '$S lpstat -v TesteFica | grep -q 10.1.1.1 && $S nmcli -g NAME con | grep -c Fica | grep -q 3 && grep -q "^_launch=Meta+Y" ~/.config/kglobalshortcutsrc' "bloco 4: impressora, redes e atalho gravados"
 else
@@ -36,5 +40,6 @@ else
   ok 'grep -q "^_launch=Meta+Y" ~/.config/kglobalshortcutsrc && $KG globalShortcutsByKey "(ai)(i)" 4 268435545 0 0 0 0 | grep -q athena-loja' "$V: o atalho novo continua valendo"
   ok 'systemctl --user show-environment | grep -q ATHENA_TESTE_PROXY=fica' "$V: o proxy manual volta com a sessão"
   ok 'systemctl --user show-environment | grep -q LC_MONETARY=en_US' "$V: a região escolhida volta com a sessão"
+  ok 'cartao "print(w.readConfig(\"cidade\") + w.readConfig(\"lugar\") + w.readConfig(\"itens\"))" | grep -q "Olinda.*-34.85.*pagar a luz.*oficina"' "$V: a cidade da previsão e os lembretes continuam"
   ok '[ "$(stat -c %a ~/informacoes.txt)" = 600 ]' "$V: quem pode mexer no arquivo continua igual"
 fi

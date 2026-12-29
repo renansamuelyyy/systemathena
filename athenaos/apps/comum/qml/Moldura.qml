@@ -128,8 +128,8 @@ Window {
         property int atual: -1
         property var escolhido: null
         // o mesmo menu da área de trabalho: cada ação com o seu desenho (numa lista de escolha, no lugar deles vai o certo)
-        readonly property var desenhos: [[/^(Abrir|Ver)( |$)/, "abrir"], [/papel de parede/, "imagem"], [/^(Editar|Corrigir|Escrever)|nome/, "renomear"], [/^Copiar/, "copiar"], [/^Colar/, "colar"], [/^Recortar/, "recortar"], [/^Duplicar/, "duplicar"],
-            [/^Apagar|Lixeira/, "lixeira"], [/^(Tirar|Não)/, "tirar"], [/^(Compartilhar|Enviar)/, "compartilhar"], [/^Imprimir/, "imprimir"], [/^(Restaurar|Voltar|Girar)/, "restaurar"], [/avorita/, "coracao"], [/^(Fixar|Desafixar)/, "pino"],
+        readonly property var desenhos: [[/Arquivos$|na pasta$/, "pasta"], [/^Abrir( |$)/, "abrir"], [/^Ver( |$)/, "ver"], [/papel de parede/, "imagem"], [/^(Editar|Corrigir|Escrever)|nome/, "renomear"], [/^Copiar/, "copiar"], [/^Colar/, "colar"], [/^Recortar/, "recortar"], [/^Duplicar/, "duplicar"],
+            [/^Apagar|Lixeira/, "lixeira"], [/^(Tirar|Não)/, "tirar"], [/^(Compartilhar|Enviar)/, "compartilhar"], [/^Imprimir/, "imprimir"], [/^(Restaurar|Voltar|Girar)/, "restaurar"], [/avorita|urtir/, "coracao"], [/^(Fixar|Desafixar)/, "pino"],
             [/^(Pôr|Nov|Adicionar)/, "mais"], [/^Mover|pasta|Arquivos/, "pasta"], [/^(Selecionar|Marcar)/, "todos"], [/^(Tocar|Misturar)/, "tocar"], [/^Salvar/, "salvar"]]
         function desenho(t) { const d = desenhos.find((x) => x[0].test(t)); return d ? "menu-" + d[1] : "" }
         readonly property bool comDesenho: { if (atual >= 0) return false; const l = opcoes.filter((o) => o !== "-"); return l.length > 0 && l.filter((o) => desenho(String(o))).length >= l.length * .7 }

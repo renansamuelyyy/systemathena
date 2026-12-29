@@ -106,7 +106,7 @@ public:
         switch (tipo) {
         case EmptyTrash: titulo = QStringLiteral("Esvaziar a Lixeira?"); texto = QStringLiteral("Tudo que está nela é apagado de vez. Não dá para desfazer"); sim = QStringLiteral("Esvaziar"); break;
         case Trash: titulo = QStringLiteral("Mover %1 para a Lixeira?").arg(um); texto = QStringLiteral("Dá para trazer de volta depois"); sim = QStringLiteral("Mover"); break;
-        case DeleteInsteadOfTrash: titulo = QStringLiteral("Apagar %1 de vez?").arg(um); texto = QStringLiteral("Aqui não dá para mandar para a Lixeira. Não dá para desfazer"); break;
+        case DeleteInsteadOfTrash: titulo = QStringLiteral("Apagar %1 de vez?").arg(um); texto = QStringLiteral("Aqui não dá para mover para a Lixeira. Não dá para desfazer"); break;
         default: titulo = QStringLiteral("Apagar %1 de vez?").arg(um); texto = QStringLiteral("Não dá para desfazer"); break;
         }
         QJsonObject j{{QStringLiteral("titulo"), titulo}, {QStringLiteral("texto"), texto}, {QStringLiteral("icone"), tipo == EmptyTrash || tipo == Trash ? QStringLiteral("user-trash-full") : QStringLiteral("dialog-warning")}, {QStringLiteral("botoes"), QJsonArray{botao("cancelar", QStringLiteral("Cancelar"), "claro", true), botao("sim", sim, tipo == Trash ? "azul" : "vermelho")}}};

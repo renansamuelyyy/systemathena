@@ -36,7 +36,7 @@ Moldura {
         por("Mostrar na pasta", () => Acervo.mostrarNaPasta(id)); if (!f.fora) por("Corrigir os dados…", () => corrigir.abrir(f))
         por("-", null)
         if (o === "fila") por("Tirar da fila", () => Tocador.tirarDaFila(linha)); else if (o.startsWith("lista:")) por("Tirar desta lista", () => Acervo.tirarDaLista(o.slice(6), linha))
-        por("Mandar para a Lixeira", () => apagar.perguntar(f))
+        por("Mover para a Lixeira", () => apagar.perguntar(f))
         Tema.pedirMenu(de, op, -1, (i) => faz[i]())
     }
     function menuDoAlbum(de, o) { Tema.pedirMenu(de, ["Tocar", "Misturar", "Tocar em seguida", "Pôr no fim da fila", "Pôr numa lista…"], -1, (i) => { if (i === 0) tocarOrigem(o); else if (i === 1) misturarOrigem(o); else if (i === 2) Tocador.emSeguida(idsDe(o)); else if (i === 3) Tocador.porNoFim(idsDe(o)); else porNumaLista(de, idsDe(o)) }) }
@@ -387,7 +387,7 @@ Moldura {
             onFora: aberta = false
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Mandar “" + (apagar.f.titulo || "") + "” para a Lixeira?"; tamanho: 16; peso: 700 }
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: "O arquivo sai da sua pasta de músicas. Dá para trazer de volta pela Lixeira."; tamanho: 12.5; cor: Tema.tx62 }
-            Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: apagar.aberta = false } Acao { texto: "Mandar para a Lixeira"; onClicado: { apagar.aberta = false; Acervo.paraLixeira(apagar.f.id) } } }
+            Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: apagar.aberta = false } Acao { texto: "Mover para a Lixeira"; onClicado: { apagar.aberta = false; Acervo.paraLixeira(apagar.f.id) } } }
         }
     ]
 }
