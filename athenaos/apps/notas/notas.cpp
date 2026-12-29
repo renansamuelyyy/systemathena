@@ -516,14 +516,19 @@ bool Notas::exportarMarkdown(const QUrl &u)
     if (!an.isEmpty()) { const QString p = f.completeBaseName() + QStringLiteral(" (anexos)"); QDir(f.absolutePath()).mkpath(p); for (const QString &a : an) { QFile::copy(caminhoDoAnexo(a), f.absolutePath() + QLatin1Char('/') + p + QLatin1Char('/') + a); t.replace(QStringLiteral(".anexos/") + QString::fromLatin1(QUrl::toPercentEncoding(a)), QString::fromLatin1(QUrl::toPercentEncoding(p + QLatin1Char('/') + a, "/"))); } }
     QSaveFile a(c); if (!a.open(QIODevice::WriteOnly)) return false; a.write(t.toUtf8()); const bool ok = a.commit(); Q_EMIT aviso(ok ? QStringLiteral("Guardada em ") + f.dir().dirName() : QStringLiteral("Não consegui guardar ali"), false); return ok;
 }
-bool Notas::exportarPdf(const QUrl &u)
+bool Notas::escreverPdf(const QString &c)
 {
-    const QString c = u.toLocalFile(); QPdfWriter w(c); w.setPageSize(QPageSize(QPageSize::A4)); w.setPageMargins(QMarginsF(20, 18, 20, 18), QPageLayout::Millimeter); w.setResolution(144); w.setCreator(QStringLiteral("Notas")); w.setTitle(info().value(QStringLiteral("titulo")).toString());
+    QPdfWriter w(c); w.setPageSize(QPageSize(QPageSize::A4)); w.setPageMargins(QMarginsF(20, 18, 20, 18), QPageLayout::Millimeter); w.setResolution(144); w.setCreator(QStringLiteral("Notas")); w.setTitle(info().value(QStringLiteral("titulo")).toString());
     QTextDocument d; QFont fo(QStringLiteral("Inter")); fo.setPointSizeF(11); d.setDefaultFont(fo); d.documentLayout()->setPaintDevice(&w);
     const QSizeF pag(w.width(), w.height()); QString h = Documento::html(m_textoAberto);
     for (const QString &a : anexosDe(m_textoAberto)) { QImage i = foto(a, QSize(int(pag.width()) * 2, int(pag.width()) * 2)); if (i.isNull()) continue; const double k = qMin(1., qMin(pag.width() / i.width(), pag.height() * .55 / i.height())); d.addResource(QTextDocument::ImageResource, QUrl(a), i); h.replace(QStringLiteral("<img src='%1'>").arg(a.toHtmlEscaped()), QStringLiteral("<img src='%1' width='%2' height='%3'>").arg(a.toHtmlEscaped()).arg(int(i.width() * k)).arg(int(i.height() * k))); }
     d.setHtml(h); d.setPageSize(pag); d.print(&w);
-    const bool ok = QFileInfo(c).size() > 500; Q_EMIT aviso(ok ? QStringLiteral("PDF guardado em ") + QFileInfo(c).dir().dirName() : QStringLiteral("Não consegui guardar o PDF ali"), false); return ok;
+    return QFileInfo(c).size() > 500;
+}
+QString Notas::paraImprimir() { const QString c = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/athena-notas-impressao.pdf"); QFile::remove(c); return escreverPdf(c) ? c : QString(); }
+bool Notas::exportarPdf(const QUrl &u)
+{
+    const QString c = u.toLocalFile(); const bool ok = escreverPdf(c); Q_EMIT aviso(ok ? QStringLiteral("PDF guardado em ") + QFileInfo(c).dir().dirName() : QStringLiteral("Não consegui guardar o PDF ali"), false); return ok;
 }
 bool Notas::temCelular() const { return !QStandardPaths::findExecutable(QStringLiteral("kdeconnect-cli")).isEmpty(); }
 void Notas::enviarAoCelular(const QString &texto)

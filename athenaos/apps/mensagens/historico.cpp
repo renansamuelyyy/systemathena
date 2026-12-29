@@ -299,6 +299,12 @@ void Historico::abrir(const QString &id)
         if (a.value(QStringLiteral("id")).toString() != id) continue;
         marcar(id, true);
         const QString cat = a.value(QStringLiteral("cat")).toString();
+        // o aviso fala de arquivos que ainda estão lá: mostra eles, escolhidos, na pasta
+        QStringList arqs; for (const QString &f : a.value(QStringLiteral("arquivos")).toStringList()) if (QFileInfo::exists(f)) arqs << f;
+        if (!arqs.isEmpty()) { QProcess::startDetached(QStringLiteral("athena-arquivos"), QStringList{QStringLiteral("--selecionar"), QStringLiteral("--")} + arqs); return; }
+        // aviso antigo de arquivo recebido (sem a lista): a pasta onde eles ficam
+        if (a.value(QStringLiteral("entrada")).toString() == QLatin1String("athena-bluetooth") && a.value(QStringLiteral("titulo")).toString().contains(QLatin1String("recebid"))) { QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)}); return; }
+        if (const QString p = a.value(QStringLiteral("abre")).toString(); !p.isEmpty()) { QProcess::startDetached(QStringLiteral("athena-configuracoes"), {QStringLiteral("--pagina"), p}); return; }
         if (cat == QLatin1String("site")) {
             QDesktopServices::openUrl(QUrl(QStringLiteral("https://") + a.value(QStringLiteral("chave")).toString().mid(5)));
         } else if (cat == QLatin1String("app")) {

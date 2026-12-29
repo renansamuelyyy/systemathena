@@ -365,6 +365,7 @@ Window {
             Plataforma.MenuItem { text: "Duplicar"; shortcut: "Ctrl+D"; enabled: pasta.selecionados > 0 && pasta.local; onTriggered: Sistema.duplicar(pasta.urlsSelecionadas()) }
             Plataforma.MenuItem { text: "Mover para a Lixeira"; enabled: pasta.selecionados > 0 && !pasta.lixeira; onTriggered: Sistema.lixeira(pasta.urlsSelecionadas()) }
             Plataforma.MenuItem { text: "Esvaziar Lixeira…"; onTriggered: Sistema.esvaziarLixeira() }
+            Plataforma.MenuItem { text: "Abrir no Terminal"; enabled: pasta.local; onTriggered: Sistema.abrirTerminal(pasta.url) }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Fechar janela"; shortcut: StandardKey.Close; onTriggered: jan.close() }
         }
@@ -413,10 +414,6 @@ Window {
             title: "Janela"
             Plataforma.MenuItem { text: "Minimizar"; shortcut: "Ctrl+M"; onTriggered: jan.showMinimized() }
             Plataforma.MenuItem { text: jan.maximizada ? "Restaurar" : "Ampliar"; onTriggered: jan.maximizada ? jan.showNormal() : jan.showMaximized() }
-        }
-        Plataforma.Menu {
-            title: "Ajuda"
-            Plataforma.MenuItem { text: "Abrir no Terminal"; enabled: pasta.local; onTriggered: Sistema.abrirTerminal(pasta.url) }
         }
     }
 
@@ -578,7 +575,7 @@ Window {
                             delegate: Rectangle {
                                 required property var modelData
                                 width: 13; height: 13; radius: 6.5
-                                color: modelData.cor
+                                color: jan.active || mb.containsMouse ? modelData.cor : Tema.escuro ? "#4B4E59" : "#D2D4DA"
                                 border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
                                 Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: mb.containsMouse ? (mb.pressed ? .22 : .1) : 0 }
                                 MouseArea {

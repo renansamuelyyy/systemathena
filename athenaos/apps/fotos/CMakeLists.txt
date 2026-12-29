@@ -15,7 +15,7 @@ include(GNUInstallDirs)
 qt_standard_project_setup(REQUIRES 6.6)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../comum/athena-app.cmake)
 athena_app(athena-fotos Athena.Fotos main.cpp foto.h exif.cpp exif.h biblioteca.cpp biblioteca.h grade.cpp grade.h
-    imagens.cpp imagens.h receita.cpp receita.h editor.cpp editor.h video.h)
+    imagens.cpp imagens.h receita.cpp receita.h editor.cpp editor.h video.h ../comum/imprimir.h)
 target_compile_definitions(athena-fotos PRIVATE ATHENA_LIB="${CMAKE_INSTALL_FULL_LIBDIR}/athena")
 target_compile_options(athena-fotos PRIVATE -O3)
 target_link_libraries(athena-fotos PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus Qt6::Concurrent KF6::ConfigCore KF6::WindowSystem)

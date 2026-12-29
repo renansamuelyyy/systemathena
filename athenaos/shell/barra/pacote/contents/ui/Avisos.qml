@@ -271,7 +271,7 @@ Window {
                             width: parent.width; height: 15
                             Text {
                                 width: parent.width - quando.implicitWidth - 10; elide: Text.ElideRight
-                                text: cartao.model.applicationName || ""
+                                text: { const n = cartao.model.applicationName || ""; return cartao.model.notifyRcName === "powerdevil" || n === "Gerenciamento de energia" ? "Bateria" : n }
                                 color: avisos.tx2; font.family: "Inter"; font.pointSize: 11.5 * avisos.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 500
                             }
                             Text {

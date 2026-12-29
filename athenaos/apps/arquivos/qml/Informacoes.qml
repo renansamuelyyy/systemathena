@@ -107,7 +107,7 @@ Window {
                     delegate: Rectangle {
                         required property var modelData
                         width: 13; height: 13; radius: 6.5
-                        color: modelData.cor
+                        color: jan.active || mb.containsMouse ? modelData.cor : Tema.escuro ? "#4B4E59" : "#D2D4DA"
                         border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
                         Accessible.role: Accessible.Button; Accessible.name: modelData.nome
                         Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: mb.containsMouse ? (mb.pressed ? .22 : .1) : 0 }

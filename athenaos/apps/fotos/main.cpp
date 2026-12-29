@@ -9,6 +9,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QWindow>
+#include "../comum/imprimir.h"
 #include "base.h"
 #include "biblioteca.h"
 #include "editor.h"
@@ -91,6 +92,7 @@ int main(int argc, char *argv[])
     auto *c = engine.rootContext();
     c->setContextProperty(QStringLiteral("Janela"), &janela);
     c->setContextProperty(QStringLiteral("Fotos"), &fotos);
+    c->setContextProperty(QStringLiteral("Impressora"), new Imprimir(&app));
     c->setContextProperty(QStringLiteral("Grade"), &grade);
     c->setContextProperty(QStringLiteral("Edicao"), &editor);
 

@@ -98,6 +98,10 @@ QVariantMap Registro::classificar(const QVariantMap &a) const
     const QString e = entrada.toLower();
 
     QVariantMap r;
+    // os avisos de bateria chegam com o nome do serviço do KDE ("Gerenciamento de energia")
+    if (rc == QLatin1String("powerdevil") || e.contains(QLatin1String("powerdevil")) || app == QLatin1String("Gerenciamento de energia") || app == QLatin1String("Power Management"))
+        return {{QStringLiteral("cat"), QStringLiteral("app")}, {QStringLiteral("chave"), QStringLiteral("app:bateria")}, {QStringLiteral("nome"), QStringLiteral("Bateria")}, {QStringLiteral("icone"), icone.isEmpty() ? QStringLiteral("battery-low") : icone},
+                {QStringLiteral("titulo"), titulo}, {QStringLiteral("texto"), texto}, {QStringLiteral("entrada"), QString()}, {QStringLiteral("abre"), QStringLiteral("energia")}};
     // celular (KDE Connect): o título é o app do celular; o texto vem "Quem: mensagem"
     if (e.contains(QLatin1String("kdeconnect")) || rc == QLatin1String("kdeconnect")) {
         const QString nome = titulo.isEmpty() ? QStringLiteral("Celular") : titulo;
@@ -149,6 +153,9 @@ void Registro::registrar(const QVariantMap &aviso)
     m_ultimo = t;
     c.insert(QStringLiteral("id"), QStringLiteral("%1-%2").arg(t).arg(m_seq));
     c.insert(QStringLiteral("t"), double(t));
+    // arquivos de que o aviso fala (recebidos, baixados, capturados): clicar no Mensagens leva até eles
+    QStringList arqs; for (const QVariant &u : aviso.value(QStringLiteral("arquivos")).toList()) if (const QUrl q(u.toString()); q.isLocalFile()) arqs << q.toLocalFile();
+    if (!arqs.isEmpty()) c.insert(QStringLiteral("arquivos"), arqs.mid(0, 50));
     const int urg = aviso.value(QStringLiteral("urgencia"), 1).toInt();
     if (urg != 1) c.insert(QStringLiteral("urgencia"), urg);
 

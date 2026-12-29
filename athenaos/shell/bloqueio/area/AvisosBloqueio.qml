@@ -39,6 +39,7 @@ Item {
                     "icone": papel(NotificationManager.Notifications.ApplicationIconNameRole) || papel(NotificationManager.Notifications.IconNameRole),
                     "titulo": papel(NotificationManager.Notifications.SummaryRole),
                     "texto": String(papel(NotificationManager.Notifications.BodyRole)),
+                    "arquivos": (avisos.data(i, NotificationManager.Notifications.UrlsRole) || []).map((u) => String(u)),
                     "urgencia": avisos.data(i, NotificationManager.Notifications.UrgencyRole)
                 }
                 Registro.registrar(bruto)

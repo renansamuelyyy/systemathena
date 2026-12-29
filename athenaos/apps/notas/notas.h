@@ -86,6 +86,7 @@ public:
     Q_INVOKABLE void copiar(const QString &texto) const;
     Q_INVOKABLE QVariantMap areaDeTransferencia();         // { foto: bool, arquivos: [...], texto: "" }
     Q_INVOKABLE bool exportarPdf(const QUrl &para);
+    Q_INVOKABLE QString paraImprimir();                // o PDF da nota aberta, na memória da sessão ("" = não deu)
     Q_INVOKABLE bool exportarMarkdown(const QUrl &para);
     Q_INVOKABLE void enviarAoCelular(const QString &texto);
     Q_INVOKABLE void enviarPorEmail(const QString &titulo, const QString &texto);
@@ -105,6 +106,7 @@ Q_SIGNALS:
     void mudouPorFora();
 
 private:
+    bool escreverPdf(const QString &c);
     void ler();
     NotaInfo lerNota(const QString &caminho, const QString &pasta) const;
     static NotaInfo resumir(const QString &markdown, NotaInfo n);

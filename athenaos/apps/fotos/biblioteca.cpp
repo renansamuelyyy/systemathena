@@ -20,6 +20,9 @@
 #include <QLocale>
 #include <QMimeData>
 #include <QMutex>
+#include <QPageSize>
+#include <QPainter>
+#include <QPdfWriter>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -632,6 +635,20 @@ QVariantMap Biblioteca::detalhes(int id) const
     return m;
 }
 
+QString Biblioteca::paraImprimir(const QList<int> &ids)
+{
+    const QString c = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/athena-fotos-impressao.pdf"); QFile::remove(c); int n = 0;
+    {
+        QPdfWriter w(c); w.setCreator(QStringLiteral("Fotos")); w.setResolution(300); w.setPageSize(QPageSize(QPageSize::A4)); w.setPageMargins(QMarginsF(8, 8, 8, 8), QPageLayout::Millimeter); QPainter p;
+        for (const QString &f : caminhos(ids)) {
+            QImageReader l(f); l.setAutoTransform(true); QSize t = l.size(); if (t.isValid() && qMax(t.width(), t.height()) > 3400) l.setScaledSize(t.scaled(3400, 3400, Qt::KeepAspectRatio)); const QImage i = l.read(); if (i.isNull()) continue;      // vídeo ou arquivo estragado
+            w.setPageOrientation(i.width() > i.height() ? QPageLayout::Landscape : QPageLayout::Portrait); if (n++ ? !w.newPage() : !p.begin(&w)) break;
+            const QSize q = i.size().scaled(w.width(), w.height(), Qt::KeepAspectRatio); p.setRenderHint(QPainter::SmoothPixmapTransform); p.drawImage(QRect(QPoint((w.width() - q.width()) / 2, (w.height() - q.height()) / 2), q), i);
+        }
+        if (p.isActive()) p.end();
+    }
+    if (!n) { QFile::remove(c); return {}; } return c;
+}
 QStringList Biblioteca::caminhos(const QList<int> &ids) const { QStringList r; for (int i : ids) if (!foto(i).caminho.isEmpty()) r << foto(i).caminho; return r; }
 QVariantList Biblioteca::enderecos(const QList<int> &ids) const { QVariantList r; for (const QString &c : caminhos(ids)) r << QUrl::fromLocalFile(c); return r; }
 QVariantList Biblioteca::enderecosDe(const std::vector<int> &ids) const { QVariantList r; for (int i : ids) r << enderecoMini(foto(i)); return r; }

@@ -177,7 +177,7 @@ Window {
                         delegate: Rectangle {
                             required property var modelData
                             width: 13; height: 13; radius: 6.5
-                            color: modelData.cor
+                            color: jan.active || ma.containsMouse ? modelData.cor : Tema.escuro ? "#4B4E59" : "#D2D4DA"
                             border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
                             Rectangle {   // escurece de leve ao passar
                                 anchors.fill: parent; radius: width / 2

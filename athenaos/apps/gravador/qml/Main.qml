@@ -1,8 +1,29 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 
 Moldura {
     id: jan
     title: "Gravador"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Arquivo"
+            Plataforma.MenuItem { text: Gravador.gravando ? "Parar de gravar" : "Gravar"; shortcut: "Ctrl+R"; onTriggered: Gravador.gravando ? Gravador.pararGravacao() : Gravador.gravar() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Mostrar no Arquivos"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.mostrarNoArquivos(Gravador.atual) }
+            Plataforma.MenuItem { text: "Copiar o arquivo"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.copiar(Gravador.atual) }
+            Plataforma.MenuItem { text: "Enviar para o celular"; enabled: !!jan.atual && !Gravador.gravando && Gravador.temCelular; onTriggered: Gravador.enviarAoCelular(Gravador.atual) }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Apagar"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.apagar(Gravador.atual) }
+        }
+        Plataforma.Menu { title: "Controles"
+            Plataforma.MenuItem { text: "Tocar ou pausar"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.tocarOuPausar() }
+            Plataforma.MenuItem { text: "Voltar 15 segundos"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.pular(-15000) }
+            Plataforma.MenuItem { text: "Avançar 15 segundos"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.pular(15000) }
+            Plataforma.MenuItem { text: "Mudar a velocidade"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.trocarVelocidade() }
+        }
+        MenuJanela { janela: jan }
+    }
     readonly property var atual: Gravador.gravacoes.find(g => g.caminho === Gravador.atual) || null
     property string filtro: ""
     readonly property var lista: Gravador.gravacoes.filter(g => !filtro || g.nome.toLowerCase().indexOf(filtro.toLowerCase()) >= 0)

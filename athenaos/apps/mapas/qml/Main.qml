@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 import QtWebEngine
 import QtQuick.Window
 
@@ -6,6 +7,19 @@ Moldura {
     id: jan
     title: "Mapas"
     comLateral: false
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Mapa"
+            Plataforma.MenuItem { text: "Atualizar"; shortcut: "Ctrl+R"; onTriggered: web.reload() }
+            Plataforma.MenuItem { text: "Abrir no navegador"; onTriggered: Qt.openUrlExternally(web.url) }
+        }
+        Plataforma.Menu { title: "Ir"
+            Plataforma.MenuItem { text: "Voltar"; shortcut: "Alt+Left"; enabled: web.canGoBack; onTriggered: web.goBack() }
+            Plataforma.MenuItem { text: "Avançar"; shortcut: "Alt+Right"; enabled: web.canGoForward; onTriggered: web.goForward() }
+        }
+        MenuJanela { janela: jan }
+    }
     // em tela pequena (ou com escala alta) a janela nasce menor, para caber entre a barra (30) e a doca (131)
     width: Math.min(1060, Math.max(minimumWidth, (Screen.width || 4000) - 40))
     height: Math.min(700, Math.max(minimumHeight, (Screen.height || 4000) - 172))

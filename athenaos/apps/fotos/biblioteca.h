@@ -74,6 +74,7 @@ public:
     Q_INVOKABLE void enviarAoCelular(const QList<int> &ids);
     Q_INVOKABLE void enviarPorEmail(const QList<int> &ids);
     Q_INVOKABLE void mostrarNoArquivos(int id);
+    Q_INVOKABLE QString paraImprimir(const QList<int> &ids);       // um PDF com uma foto por folha, virado conforme a foto ("" = não deu)
     Q_INVOKABLE void papelDeParede(int id);
     Q_INVOKABLE void verNoMapa(double lat, double lon);
     Q_INVOKABLE void abrirVideo(int id);

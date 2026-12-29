@@ -20,8 +20,9 @@ Item {
     signal aviso(string texto)
     visible: false
 
+    property double abriuEm: 0
     function abrir(id, r) {
-        foto = id; zoom = 1; mx = my = 0
+        foto = id; zoom = 1; mx = my = 0; abriuEm = Date.now()
         de = r && r.width > 0 ? r : Qt.rect(width / 2 - 60, height / 2 - 40, 120, 80)
         visible = true
         if (r && r.width > 0) { entrada.voltar = false; entrada.restart() } else { entrada.stop(); vai = 1 }
@@ -229,6 +230,7 @@ Item {
         }
         onClicked: if (!mexeu && v.d.video) tocador.active = true
         onDoubleClicked: (e) => {
+            if (Date.now() - v.abriuEm < 700) return           // o segundo clique de quem abriu a foto com dois cliques
             if (e.y < 64 && v.zoom === 1) { v.cheia ? v.janela.showNormal() : v.janela.maximizada ? v.janela.showNormal() : v.janela.showMaximized(); return }
             if (v.zoom > 1.01) { v.zoom = 1; v.mx = v.my = 0 } else v.aproximar(Math.max(2, Math.min(v.cem, 6)), e.x, e.y)
         }

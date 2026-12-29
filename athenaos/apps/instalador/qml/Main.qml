@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 import QtQuick.Effects
 
 // Instalador da Athena OS — desenho "Athena OS · Instalador" (pranchas 1 a 10, claro e escuro).
@@ -6,6 +7,11 @@ import QtQuick.Effects
 Moldura {
     id: jan
     title: "Instalar a Athena OS"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        MenuJanela { janela: jan }
+    }
 
     // ── escolhas ──
     property string tela: "boas"

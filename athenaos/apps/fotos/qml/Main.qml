@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 import QtQuick.Window
 
 Moldura {
@@ -16,6 +17,36 @@ Moldura {
     linhaCabecalho: false
     margemCabecalho: 24
     corConteudo: Tema.conteudo
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Arquivo"
+            Plataforma.MenuItem { text: "Escolher uma pasta de fotos…"; onTriggered: jan.escolherPastaDeFotos() }
+            Plataforma.MenuItem { text: "Novo álbum…"; onTriggered: novoAlbum.abrir("", jan.alvo()) }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Imprimir…"; shortcut: "Ctrl+P"; onTriggered: jan.imprimir() }
+            Plataforma.MenuItem { text: "Salvar uma cópia em…"; enabled: jan.paraFazer().length > 0; onTriggered: { jan.idsParaSalvar = jan.paraFazer(); Fotos.pedirPasta("Salvar uma cópia em", "Salvar aqui", "copia") } }
+            Plataforma.MenuItem { text: "Mostrar no Arquivos"; enabled: jan.paraFazer().length === 1; onTriggered: Fotos.mostrarNoArquivos(jan.paraFazer()[0]) }
+        }
+        Plataforma.Menu { title: "Editar"
+            Plataforma.MenuItem { text: "Desfazer o apagar"; onTriggered: Fotos.desfazerApagar() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Copiar"; enabled: jan.paraFazer().length > 0; onTriggered: Fotos.copiar(jan.paraFazer()) }
+            Plataforma.MenuItem { text: "Selecionar tudo"; enabled: mos.visible; onTriggered: Grade.escolherTodas() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Buscar"; enabled: busca.visible; onTriggered: busca.focar() }
+        }
+        Plataforma.Menu { title: "Ver"
+            Plataforma.MenuItem { text: "Biblioteca"; shortcut: "Ctrl+1"; checkable: true; checked: jan.vista === "biblioteca"; onTriggered: jan.ir("biblioteca") }
+            Plataforma.MenuItem { text: "Lembranças"; shortcut: "Ctrl+2"; checkable: true; checked: jan.vista === "lembrancas"; onTriggered: jan.ir("lembrancas") }
+            Plataforma.MenuItem { text: "Favoritas"; shortcut: "Ctrl+3"; checkable: true; checked: jan.vista === "favoritas"; onTriggered: jan.ir("favoritas") }
+            Plataforma.MenuItem { text: "Vídeos"; shortcut: "Ctrl+4"; checkable: true; checked: jan.vista === "videos"; onTriggered: jan.ir("videos") }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Fotos maiores"; enabled: mos.visible; onTriggered: jan.irParaNivel(jan.nivel + 1) }
+            Plataforma.MenuItem { text: "Fotos menores"; enabled: mos.visible; onTriggered: jan.irParaNivel(jan.nivel - 1) }
+        }
+        MenuJanela { janela: jan }
+    }
 
     property string vista: "biblioteca"        // biblioteca, lembrancas, favoritas, videos, camera, prints, album:X, lembranca:X, repetidas, apagadas
     property int escala: 2                     // Anos, Meses, Dias, Tudo
@@ -192,6 +223,10 @@ Moldura {
             else if (/^[\p{L}\p{N}]/u.test(e.text) && !c && busca.visible) { busca.focar(); busca.texto = e.text; e.accepted = true }
         }
     }
+    // o que os menus da barra usam: a foto aberta, ou as escolhidas
+    function paraFazer() { return visor.visible && visor.foto >= 0 ? [visor.foto] : Grade.escolhidas.length ? Grade.escolhidas : mos.foco >= 0 ? [mos.foco] : [] }
+    function imprimir(ids) { const c = Fotos.paraImprimir(ids || paraFazer()); if (!c) { aviso.mostrar("Escolha uma foto para imprimir", false); return } folhaImp.pdf = c; folhaImp.abrir() }
+    Connections { target: Impressora; function onFoi(ok, m) { aviso.mostrar(m, false) } }
     function alvo() { return Grade.escolhidas.length ? Grade.escolhidas : mos.foco >= 0 ? [mos.foco] : [] }
     VistaMeses { anchors.fill: parent; visible: jan.vista === "biblioteca" && jan.escala < 2; anos: jan.escala === 0; onEscolheu: (ch) => { if (jan.escala === 0) { jan.escala = 1 } else { jan.escala = 2; Grade.modo = "dias"; Grade.vista = "biblioteca"; Qt.callLater(() => mos.irPara(Grade.alturaDe(ch), true)) } } }
     VistaLembrancas { id: lembrancas; anchors.fill: parent; visible: jan.vista === "lembrancas"; onAssistir: (c) => assistir.abrir(c); onAbrir: (c, t) => { jan.tituloLembranca = t; jan.ir("lembranca:" + c) } }
@@ -233,6 +268,7 @@ Moldura {
             por("Pôr no álbum…", () => Qt.callLater(() => menuPorNoAlbum(ancora, ids)))
             if (album) por("Tirar deste álbum", () => { Fotos.tirarDoAlbum(album, ids); Grade.largar() })
             por("Compartilhar…", () => Qt.callLater(() => menuCompartilhar(ancora, ids)))
+            if (ids.some(i => !Fotos.dados(i).video)) por("Imprimir…", () => jan.imprimir(ids))
             por("-")
             if (um) por("Ver no Arquivos", () => Fotos.mostrarNoArquivos(id))
             if (um && !d.video) por("Usar como papel de parede", () => Fotos.papelDeParede(id))
@@ -271,6 +307,7 @@ Moldura {
         Assistir { id: assistir; anchors.fill: parent; janela: jan },
         Aviso { id: aviso; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - (barra.visible ? 116 : visor.visible ? 142 : 62); onDesfazer: Fotos.desfazerApagar() },
 
+        FolhaImprimir { id: folhaImp; property string pdf; motor: Impressora; onPronto: (o) => Impressora.mandar(pdf, o, "Fotos") },
         Folha {
             id: novoAlbum
             property string antigo: ""

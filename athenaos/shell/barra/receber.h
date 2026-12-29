@@ -214,7 +214,7 @@ private:
         QString titulo = l.titulo, texto = QStringLiteral("%1 está em %2").arg(QFileInfo(l.arquivos.first()).fileName(), nomeDaPasta(l.pasta));
         if (n > 1) { QStringList p = titulo.toLower().split(QLatin1Char(' ')); titulo = QString::number(n); for (const QString &x : p) titulo += QLatin1Char(' ') + x + QLatin1Char('s'); texto = QStringLiteral("Estão em %1").arg(nomeDaPasta(l.pasta)); }
         auto m = QDBusMessage::createMethodCall(AV(), QStringLiteral("/org/freedesktop/Notifications"), AV(), QStringLiteral("Notify"));
-        m << QStringLiteral("Bluetooth") << uint(0) << QStringLiteral("athena-bluetooth") << titulo << texto.toHtmlEscaped() << QStringList{QStringLiteral("default"), QStringLiteral("Abrir"), QStringLiteral("mostrar"), QStringLiteral("Mostrar")} << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("athena-bluetooth")}} << 9000;
+        m << QStringLiteral("Bluetooth") << uint(0) << QStringLiteral("athena-bluetooth") << titulo << texto.toHtmlEscaped() << QStringList{QStringLiteral("default"), QStringLiteral("Abrir"), QStringLiteral("mostrar"), QStringLiteral("Mostrar")} << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral("athena-bluetooth")}, {QStringLiteral("x-kde-urls"), [&l] { QStringList u; for (const QString &a : l.arquivos) u << QUrl::fromLocalFile(a).toString(QUrl::FullyEncoded); return u; }()}} << 9000;
         Bt::chamar(this, m, [this, l](const QDBusMessage &r) { if (const uint id = r.arguments().value(0).toUInt()) m_avisos.insert(id, l.arquivos); }, bus());
     }
     struct Leva { QString quem, titulo, pasta; QStringList arquivos; ChegadaBt *ultimo = nullptr; };

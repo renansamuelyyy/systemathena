@@ -25,11 +25,15 @@ Moldura {
     }
     onClosing: (e) => { if (!nota.fechar()) e.accepted = false }
 
+    function imprimir() { nota.salvarJa(); const c = Notas.paraImprimir(); if (!c) { aviso.mostrar("Não consegui preparar a impressão"); return } folhaImp.pdf = c; folhaImp.abrir() }
+    Connections { target: Impressora; function onFoi(ok, m) { aviso.mostrar(m) } }
+
     Plataforma.MenuBar {
         Plataforma.Menu { title: "Arquivo"
             Plataforma.MenuItem { text: "Nova nota"; shortcut: "Ctrl+N"; onTriggered: jan.pedido(["nova"]) }
             Plataforma.MenuItem { text: "Nova pasta…"; shortcut: "Ctrl+Shift+N"; onTriggered: nomePasta.abrir("") }
             Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Imprimir…"; shortcut: "Ctrl+P"; enabled: Notas.aberta !== "" && !Notas.pedeSenha; onTriggered: jan.imprimir() }
             Plataforma.MenuItem { text: "Exportar em PDF…"; enabled: Notas.aberta !== "" && !Notas.pedeSenha; onTriggered: nota.exportar("pdf") }
             Plataforma.MenuItem { text: "Exportar em Markdown…"; enabled: Notas.aberta !== "" && !Notas.pedeSenha; onTriggered: nota.exportar("md") }
             Plataforma.MenuSeparator {}
@@ -149,6 +153,7 @@ Moldura {
     }
     sobre: [
         AvisoBaixo { id: aviso; onApertou: Notas.desfazerApagar() },
+        FolhaImprimir { id: folhaImp; property string pdf; motor: Impressora; onPronto: (o) => Impressora.mandar(pdf, o, Notas.info.titulo || "Nota") },
         FolhaSenha { id: senha; onProntaPara: (o) => { if (o === "trancar") Notas.trancar(Notas.aberta); else if (o === "tirar") Notas.tirarTranca(Notas.aberta) } },
         Folha {
             id: nomePasta

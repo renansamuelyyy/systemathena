@@ -1,8 +1,23 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 
 Moldura {
     id: jan
     title: "Criptografia"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Arquivo"
+            Plataforma.MenuItem { text: "Novo cofre…"; shortcut: "Ctrl+N"; onTriggered: folhaTipo.abrir() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Destrancar…"; enabled: !!jan.c && !jan.c.aberto && !Cofres.ocupado; onTriggered: folhaSenha.abrir() }
+            Plataforma.MenuItem { text: "Abrir no Arquivos"; enabled: !!jan.c && jan.c.aberto; onTriggered: Cofres.abrir(jan.c.id) }
+            Plataforma.MenuItem { text: "Trancar"; shortcut: "Ctrl+L"; enabled: !!jan.c && jan.c.aberto && !Cofres.ocupado && !Fortes.ocupado; onTriggered: jan.forte ? Fortes.trancar(jan.c.id, false) : Cofres.trancar(jan.c.id) }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Apagar o cofre…"; enabled: !!jan.c; onTriggered: folhaApagar.aberta = true }
+        }
+        MenuJanela { janela: jan }
+    }
     property string escolhido: ""
     property string filtro: ""
     property bool ajustes: false
@@ -82,6 +97,7 @@ Moldura {
             }
         },
         Acao {
+            visible: Cofres.lista.length > 0
             x: 12; y: parent.height - 14 - height
             texto: "Novo cofre…"
             onClicado: folhaTipo.abrir()
@@ -206,9 +222,11 @@ Moldura {
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Nenhum cofre ainda"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
             Texto {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Um cofre guarda arquivos trancados. Crie um em “Novo cofre…”."
+                text: "Um cofre guarda arquivos trancados com senha"
                 tamanho: 12.5; cor: Tema.tx2
             }
+            Item { width: 1; height: 4 }
+            Acao { anchors.horizontalCenter: parent.horizontalCenter; texto: "Novo cofre…"; onClicado: folhaTipo.abrir() }
         }
     }
 

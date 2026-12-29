@@ -9,12 +9,14 @@ Row {
     signal ampliou()
     readonly property bool cheia: !!janela && (janela.visibility === Window.Maximized || janela.visibility === Window.FullScreen)
     spacing: 8
+    readonly property bool acesa: !janela || janela.active || passando.hovered
+    HoverHandler { id: passando }
     Repeater {
         model: [{ cor: "#FEBC2E", acao: "min" }, { cor: "#28C840", acao: "max" }, { cor: "#FF5F57", acao: "fechar" }]
         delegate: Rectangle {
             required property var modelData
             width: 13; height: 13; radius: 6.5
-            color: modelData.cor
+            color: bj.acesa ? modelData.cor : Tema.escuro ? "#4B4E59" : "#D2D4DA"
             border { width: 1; color: Qt.rgba(0, 0, 0, .06) }
             Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: ma.containsMouse ? (ma.pressed ? .22 : .1) : 0 }
             MouseArea {

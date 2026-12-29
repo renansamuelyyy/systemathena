@@ -1,10 +1,26 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 import QtQuick.Shapes
 
 Moldura {
     id: jan
     title: "Relógio"
     comLateral: false
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Arquivo"
+            Plataforma.MenuItem { text: "Novo alarme…"; shortcut: "Ctrl+N"; onTriggered: { jan.aba = 1; folhaAlarme.abrir(null) } }
+            Plataforma.MenuItem { text: "Adicionar cidade…"; onTriggered: { jan.aba = 0; folhaCidade.aberta = true } }
+        }
+        Plataforma.Menu { title: "Ver"
+            Plataforma.MenuItem { text: "Relógio mundial"; shortcut: "Ctrl+1"; checkable: true; checked: jan.aba === 0; onTriggered: jan.aba = 0 }
+            Plataforma.MenuItem { text: "Alarmes"; shortcut: "Ctrl+2"; checkable: true; checked: jan.aba === 1; onTriggered: jan.aba = 1 }
+            Plataforma.MenuItem { text: "Timer"; shortcut: "Ctrl+3"; checkable: true; checked: jan.aba === 2; onTriggered: jan.aba = 2 }
+            Plataforma.MenuItem { text: "Cronômetro"; shortcut: "Ctrl+4"; checkable: true; checked: jan.aba === 3; onTriggered: jan.aba = 3 }
+        }
+        MenuJanela { janela: jan }
+    }
     readonly property var abas: ["mundial", "alarmes", "timer", "cronometro"]
     property int aba: Math.max(0, abas.indexOf(abaInicial || "alarmes"))
     Binding { target: Relogio; property: "verMundo"; value: jan.aba === 0 }

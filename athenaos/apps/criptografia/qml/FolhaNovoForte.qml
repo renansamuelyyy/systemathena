@@ -4,7 +4,7 @@ import QtQuick
 Folha {
     id: f
     property int passo: 0
-    property bool forte: true
+    property bool forte: false           // o comum serve para quase todo mundo; o forte depende de uma chave física
     property string erro: ""
     property string codigo: ""
     property int tamanhoGB: 20
@@ -12,7 +12,7 @@ Folha {
     signal escolheuComum()
     largura: passo === 2 ? 560 : 640
     function abrir() {
-        passo = 0; forte = true; erro = ""; codigo = ""; tamanhoGB = 20
+        passo = 0; forte = false; erro = ""; codigo = ""; tamanhoGB = 20
         nome.texto = ""; s1.texto = ""; s2.texto = ""; outro.texto = ""
         chaves.limpar(); chip.ligada = Fortes.temChip; cod.limpar()
         aberta = true

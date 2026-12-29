@@ -5,6 +5,7 @@
 #include <QQmlContext>
 #include <QTextStream>
 #include "../comum/unica.h"
+#include "../comum/imprimir.h"
 #include "base.h"
 #include "desenho.h"
 #include "documento.h"
@@ -48,6 +49,7 @@ int main(int argc, char *argv[])
     engine.addImageProvider(QStringLiteral("nota"), new FotosDaNota(&notas));
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("Notas"), &notas);
+    engine.rootContext()->setContextProperty(QStringLiteral("Impressora"), new Imprimir(&app));
     engine.rootContext()->setContextProperty(QStringLiteral("Voz"), &voz);
     engine.rootContext()->setContextProperty(QStringLiteral("Unica"), &unica);
     engine.rootContext()->setContextProperty(QStringLiteral("pedidoInicial"), args.isSet(mostrar) ? QStringList{QStringLiteral("mostrar"), args.value(mostrar)} : args.isSet(nova) ? QStringList{QStringLiteral("nova")} : args.isSet(volta) ? QStringList{QStringLiteral("volta"), [&] { QFile f(args.value(volta)); return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString(); }()} : QStringList());

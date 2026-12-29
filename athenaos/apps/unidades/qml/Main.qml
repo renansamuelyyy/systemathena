@@ -1,8 +1,24 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 
 Moldura {
     id: jan
     title: "Unidades"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Disco"
+            Plataforma.MenuItem { text: "Abrir no Arquivos"; shortcut: "Ctrl+O"; enabled: !!jan.d && !Discos.ocupado; onTriggered: Discos.abrir(jan.d.id) }
+            Plataforma.MenuItem { text: "Ver o que ocupa espaço"; enabled: !!jan.d && jan.raizEspaco !== ""; onTriggered: jan.verEspaco() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Ejetar"; shortcut: "Ctrl+E"; enabled: !!jan.d && jan.d.conectado && !Discos.ocupado; onTriggered: Discos.ejetar(jan.d.id) }
+            Plataforma.MenuItem { text: "Formatar…"; enabled: !!jan.d && jan.d.conectado && !Discos.ocupado; onTriggered: folha.abrir() }
+            Plataforma.MenuItem { text: "Partições…"; enabled: !!jan.d && !jan.d.conectado && !jan.d.daAthena; onTriggered: Discos.particoes() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Apagar com segurança…"; enabled: !!jan.d && !jan.d.daAthena && !Discos.ocupado && !Apagamento.trabalhando; onTriggered: folhaApagar.abrir(jan.d) }
+        }
+        MenuJanela { janela: jan }
+    }
     property string escolhido: ""
     readonly property var d: Discos.lista.find(x => x.id === escolhido) || Discos.lista[0] || null
     readonly property var internos: Discos.lista.filter(x => !x.conectado)

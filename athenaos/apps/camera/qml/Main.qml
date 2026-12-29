@@ -1,6 +1,8 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 import QtQuick.Window
 import QtMultimedia
+import QtQuick.Effects
 
 // Câmera (desenho "O que faltava", pranchas 1 a 3): janela escura de cantos 20, a imagem da câmera ocupando tudo,
 // em cima a câmera escolhida (e o tempo, gravando) e os três botões; embaixo a miniatura da última foto, o botão
@@ -55,6 +57,27 @@ Window {
     }
     AudioInput { id: entradaSom }
 
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Arquivo"
+            Plataforma.MenuItem { text: jan.video ? (jan.gravando ? "Parar de gravar" : "Gravar") : "Tirar foto"; enabled: jan.temCamera; onTriggered: jan.disparar() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Abrir a última"; enabled: jan.ultima !== ""; onTriggered: Pastas.abrir(jan.ultima) }
+        }
+        Plataforma.Menu { title: "Modo"
+            Plataforma.MenuItem { text: "Foto"; shortcut: "Ctrl+1"; checkable: true; checked: !jan.video; enabled: !jan.gravando; onTriggered: jan.video = false }
+            Plataforma.MenuItem { text: "Vídeo"; shortcut: "Ctrl+2"; checkable: true; checked: jan.video; enabled: !jan.gravando; onTriggered: jan.video = true }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Sem contagem"; checkable: true; checked: jan.contagem === 0; onTriggered: jan.contagem = 0 }
+            Plataforma.MenuItem { text: "Contar 3 segundos"; checkable: true; checked: jan.contagem === 3; onTriggered: jan.contagem = 3 }
+            Plataforma.MenuItem { text: "Contar 10 segundos"; checkable: true; checked: jan.contagem === 10; onTriggered: jan.contagem = 10 }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Espelhar"; checkable: true; checked: jan.espelhar; onTriggered: jan.espelhar = !jan.espelhar }
+            Plataforma.MenuItem { text: "Trocar de câmera"; enabled: dispositivos.videoInputs.length > 1; onTriggered: jan.cameraIndice = (jan.cameraIndice + 1) % dispositivos.videoInputs.length }
+        }
+        MenuJanela { janela: jan }
+    }
+
     function disparar() {
         if (!temCamera) return
         if (video && gravando) { gravador.stop(); return }
@@ -67,14 +90,17 @@ Window {
     }
     Timer { id: relogio; interval: 1000; repeat: true; onTriggered: { jan.faltam--; if (jan.faltam <= 0) { stop(); jan.agir() } } }
 
+    Rectangle { id: cantos; anchors.fill: parent; radius: jan.maximizada ? 0 : 20; visible: false; layer.enabled: true }
     Rectangle {
         id: corpo
         anchors.fill: parent
         radius: jan.maximizada ? 0 : 20
         color: "#16171C"
         clip: true
+        // "clip" corta em retângulo: é a máscara que faz os cantos redondos (sem ela, o escurecido de cima e de baixo sobrava nas quinas)
         layer.enabled: !jan.maximizada
         layer.smooth: true
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: cantos; maskThresholdMin: .5; maskSpreadAtMin: 1 }
 
         VideoOutput {
             id: saida
@@ -153,7 +179,7 @@ Window {
                     model: [{ c: "#FEBC2E", a: "min" }, { c: "#28C840", a: "max" }, { c: "#FF5F57", a: "fechar" }]
                     delegate: Rectangle {
                         required property var modelData
-                        width: 13; height: 13; radius: 6.5; color: modelData.c
+                        width: 13; height: 13; radius: 6.5; color: jan.active ? modelData.c : "#5A5D68"
                         MouseArea { anchors.fill: parent; anchors.margins: -4
                             onClicked: modelData.a === "min" ? jan.showMinimized() : modelData.a === "max" ? (jan.maximizada ? jan.showNormal() : jan.showMaximized()) : jan.close() }
                     }

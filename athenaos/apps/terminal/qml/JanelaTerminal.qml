@@ -29,7 +29,7 @@ Moldura {
     function mover(de, para) { modelo.move(de, para, 1); atual = para }
 
     Plataforma.MenuBar {
-        Plataforma.Menu { title: "Terminal"
+        Plataforma.Menu { title: "Arquivo"
             Plataforma.MenuItem { text: "Nova janela"; shortcut: "Ctrl+Shift+N"; onTriggered: jan.outra(jan.tela ? jan.tela.pasta : "") }
             Plataforma.MenuItem { text: "Nova aba"; shortcut: "Ctrl+Shift+T"; onTriggered: jan.nova() }
             Plataforma.MenuItem { text: "Dividir a tela"; shortcut: "Ctrl+Shift+D"; onTriggered: jan.folha.dividir() }

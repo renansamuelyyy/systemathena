@@ -52,7 +52,7 @@ Moldura {
     Timer { id: depois; interval: 6000; onTriggered: { Motor.renovarCatalogo(false); if (jan.raiz !== "atualizacoes") Motor.procurarAtualizacoes(false) } }
 
     Plataforma.MenuBar {
-        Plataforma.Menu { title: "Loja"
+        Plataforma.Menu { title: "Apps"
             Plataforma.MenuItem { text: "Procurar atualizações"; enabled: !Motor.procurando; onTriggered: { jan.daLateral("atualizacoes"); Motor.procurarAtualizacoes(true) } }
             Plataforma.MenuItem { text: Motor.atualizandoCatalogo ? "Buscando apps novos…" : "Buscar apps novos"; enabled: !Motor.atualizandoCatalogo; onTriggered: Motor.renovarCatalogo(true) }
             Plataforma.MenuSeparator {}

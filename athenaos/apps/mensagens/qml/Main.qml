@@ -1,8 +1,26 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 
 Moldura {
     id: jan
     title: "Mensagens"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Editar"
+            Plataforma.MenuItem { text: "Marcar tudo como lido"; enabled: jan.lat.naoLidas > 0; onTriggered: Historico.marcarTudoComoLido() }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Buscar"; shortcut: "Ctrl+F"; onTriggered: busca.focar() }
+        }
+        Plataforma.Menu { title: "Ver"
+            Plataforma.MenuItem { text: "Todas"; shortcut: "Ctrl+1"; checkable: true; checked: Historico.filtro === "todas"; onTriggered: Historico.filtro = "todas" }
+            Plataforma.MenuItem { text: "Não lidas"; shortcut: "Ctrl+2"; checkable: true; checked: Historico.filtro === "naolidas"; onTriggered: Historico.filtro = "naolidas" }
+            Plataforma.MenuItem { text: "Hoje"; shortcut: "Ctrl+3"; checkable: true; checked: Historico.filtro === "hoje"; onTriggered: Historico.filtro = "hoje" }
+            Plataforma.MenuSeparator {}
+            Plataforma.MenuItem { text: "Não perturbe"; checkable: true; checked: Historico.naoPerturbe; onTriggered: Historico.definirNaoPerturbe(!Historico.naoPerturbe) }
+        }
+        MenuJanela { janela: jan }
+    }
 
     readonly property var lat: Historico.lateral
     readonly property var atual: Historico.atual

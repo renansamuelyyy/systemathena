@@ -1,8 +1,23 @@
 import QtQuick
+import Qt.labs.platform as Plataforma
 
 Moldura {
     id: jan
     title: "Gráfico"
+
+    // ── barra de cima
+    Plataforma.MenuBar {
+        Plataforma.Menu { title: "Ver"
+            Plataforma.MenuItem { text: "Visão geral"; shortcut: "Ctrl+1"; checkable: true; checked: jan.pagina === "geral"; onTriggered: jan.pagina = "geral" }
+            Plataforma.MenuItem { text: "Processador"; shortcut: "Ctrl+2"; checkable: true; checked: jan.pagina === "processador"; onTriggered: jan.pagina = "processador" }
+            Plataforma.MenuItem { text: "Memória"; shortcut: "Ctrl+3"; checkable: true; checked: jan.pagina === "memoria"; onTriggered: jan.pagina = "memoria" }
+            Plataforma.MenuItem { text: "Temperatura"; shortcut: "Ctrl+4"; checkable: true; checked: jan.pagina === "temperatura"; onTriggered: jan.pagina = "temperatura" }
+            Plataforma.MenuItem { text: "Disco"; shortcut: "Ctrl+5"; checkable: true; checked: jan.pagina === "disco"; onTriggered: jan.pagina = "disco" }
+            Plataforma.MenuItem { text: "Rede"; shortcut: "Ctrl+6"; checkable: true; checked: jan.pagina === "rede"; onTriggered: jan.pagina = "rede" }
+            Plataforma.MenuItem { text: "Bateria"; shortcut: "Ctrl+7"; checkable: true; checked: jan.pagina === "bateria"; onTriggered: jan.pagina = "bateria" }
+        }
+        MenuJanela { janela: jan }
+    }
 
     readonly property var paginas: [
         { id: "geral", nome: "Visão geral", s: "geral", cor: "#5E5CE6" },

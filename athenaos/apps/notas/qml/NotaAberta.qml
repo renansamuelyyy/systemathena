@@ -77,7 +77,7 @@ Item {
             onClicado: {
                 n.salvarJa(); const op = ["Copiar o texto", "Enviar por e-mail"], faz = [() => { Notas.copiar(doc.textoPuro()); n.avisar("Texto copiado") }, () => Notas.enviarPorEmail(doc.titulo(), doc.textoPuro())]
                 if (Notas.temCelular()) { op.push("Enviar para o celular"); faz.push(() => Notas.enviarAoCelular(doc.textoPuro())) }
-                op.push("-", "Exportar em PDF…", "Exportar em Markdown…"); faz.push(null, () => n.exportar("pdf"), () => n.exportar("md"))
+                op.push("-", "Imprimir…", "Exportar em PDF…", "Exportar em Markdown…"); faz.push(null, () => n.janela.imprimir(), () => n.exportar("pdf"), () => n.exportar("md"))
                 Tema.pedirMenu(bc, op, -1, (i) => faz[i]())
             }
         }
