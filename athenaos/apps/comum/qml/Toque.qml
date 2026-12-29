@@ -21,5 +21,5 @@ MouseArea {
     Keys.onReturnPressed: t.clicked(null)
     Keys.onEnterPressed: t.clicked(null)
     Keys.onSpacePressed: t.clicked(null)
-    Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - t.folga } radius: t.canto + t.folga; color: "transparent"; border { width: 2; color: Tema.destaque } }
+    Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - t.folga } radius: t.canto + t.folga; color: "transparent"; border { width: 2; color: t.folga > 2 ? Qt.alpha(Tema.tx, .55) : Tema.destaque } }       // (em volta do que já tem borda azul, o anel é cinza)
 }

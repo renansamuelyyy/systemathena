@@ -98,7 +98,7 @@ Column {
                 }
             }
         }
-        Linha { visible: pag.brilhos.length === 0; titulo: "Brilho"; sub: "Este monitor não deixa mudar o brilho pelo computador. Use os botões dele"; ultima: true }
+        Linha { visible: pag.brilhos.length === 0; titulo: "Só nos botões do monitor"; sub: "Ele não deixa o computador mudar o brilho"; ultima: true }
     }
 
     Repeater {
@@ -127,7 +127,7 @@ Column {
             }
             function modoAtualId() { return modoPara(modelData.larg, modelData.alt, modelData.hz) }
 
-            Item { width: 1; height: tela.index === 0 ? 8 : 22 }
+            Item { width: 1; height: 20 }
             Cartao {
                 preenchimento: 22
                 Column {

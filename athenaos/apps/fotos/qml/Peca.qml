@@ -32,7 +32,7 @@ Item {
         visible: p.tipo === 1
         width: parent.width
         spacing: 10
-        Text { id: tt; text: p.titulo; font { family: Tema.fonte; pixelSize: p.width < 330 ? 20 : 25; weight: 700; letterSpacing: -.5 } color: Tema.tx; anchors.bottom: parent.bottom }
+        Text { id: tt; text: p.titulo; font { family: Tema.fonte; pixelSize: p.width < 230 ? 20 : 25; weight: 700; letterSpacing: -.5 } color: Tema.tx; anchors.bottom: parent.bottom }
         Text { text: p.sub; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx62; anchors { bottom: parent.bottom; bottomMargin: 3 } visible: tt.width + 10 + implicitWidth <= p.width + 14 }
         height: 33
     }
