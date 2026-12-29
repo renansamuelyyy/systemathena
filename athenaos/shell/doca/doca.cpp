@@ -552,6 +552,8 @@ public:
         g.sync();
     }
     // depois de fechar o menu de apps: a memória das páginas dele volta para o sistema
+    // o que foi digitado no menu de apps vai para a busca do computador inteiro (arquivos, ajustes, contas, ações)
+    Q_INVOKABLE void buscarTudo(const QString &t) const { QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.krunner"), QStringLiteral("/App"), QStringLiteral("org.kde.krunner.App"), QStringLiteral("query")); m << t; QDBusConnection::sessionBus().send(m); }
     Q_INVOKABLE void aliviar() { QTimer::singleShot(3000, this, [] { malloc_trim(0); }); }
     Q_INVOKABLE bool iconesEscuros() const { return QIcon::themeName().contains(QLatin1String("Grafite")); }
 

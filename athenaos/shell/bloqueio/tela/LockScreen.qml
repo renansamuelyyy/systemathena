@@ -42,14 +42,46 @@ Item {
     property bool saindo: false
     property string erro: ""
 
-    // véu do desenho: preto 10% no alto (some até 32%) e 16% embaixo (a partir de 72%)
+    // ── a hora se lê com qualquer papel: se o meio é claro demais (a lâmpada do Poste) e um dos lados é escuro, a coluna
+    // da hora e da pessoa vai para esse lado; onde ela ficar, o véu escurece só o que falta para o branco aparecer
+    property real desvio: 0
+    property real veuAlto: .10
+    property real veuBaixo: .16
+    property bool medida: !papel
+    function medirPapel() {
+        if (!papel || width < 10) return
+        const w = 600 / width, topo = 108 / height, alto = 220 / height, baixo = 1 - 190 / height, l = [], wb = 300 / width
+        for (const c of [.5, .26, .74]) l.push(Qt.rect(c - w / 2, topo, w, alto), Qt.rect(c - wb / 2, baixo, wb, 150 / height))
+        Sessao.medirFundo(papel, l)
+    }
+    // quanto de preto falta para o texto branco ter contraste de 3 (hora, grande) ou 4,5 (nome e dica)
+    function veu(luz, alvo) { return luz <= alvo ? 0 : 1 - Math.pow(alvo / luz, 1 / 2.2) }
+    Connections {
+        target: Sessao
+        function onFundoMedido(l) {
+            if (l.length < 6) return
+            let c = 0; const alvo = .22
+            if (l[0] > alvo && root.width > root.height * 1.4) { const m = l[2] <= l[4] ? 1 : 2; if (l[m * 2] < l[0] * .6) c = m }
+            root.desvio = [0, -.24, .24][c]
+            root.veuAlto = Math.max(.10, root.veu(l[c * 2], alvo)); root.veuBaixo = Math.max(.16, root.veu(l[c * 2 + 1], .14))
+            root.medida = true
+        }
+    }
+    onWidthChanged: Qt.callLater(medirPapel)
+    onHeightChanged: Qt.callLater(medirPapel)
+    Timer { interval: 60; running: true; onTriggered: root.medirPapel() }
+    Timer { interval: 700; running: true; onTriggered: root.medida = true }        // sem resposta: fica no meio, como no desenho
+
+    // véu do desenho: preto 10% no alto (some até 32%) e 16% embaixo (a partir de 72%); mais forte se o papel for claro
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, .10) }
-            GradientStop { position: .32; color: Qt.rgba(0, 0, 0, 0) }
+            GradientStop { position: 0; color: Qt.rgba(0, 0, 0, root.veuAlto) }
+            GradientStop { position: root.veuAlto > .11 ? .26 : 0; color: Qt.rgba(0, 0, 0, root.veuAlto) }
+            GradientStop { position: root.veuAlto > .11 ? .5 : .32; color: Qt.rgba(0, 0, 0, 0) }
             GradientStop { position: .72; color: Qt.rgba(0, 0, 0, 0) }
-            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, .16) }
+            GradientStop { position: root.veuBaixo > .17 ? .86 : 1; color: Qt.rgba(0, 0, 0, root.veuBaixo) }
+            GradientStop { position: 1; color: Qt.rgba(0, 0, 0, root.veuBaixo) }
         }
     }
 
@@ -59,13 +91,18 @@ Item {
         opacity: root.saindo ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
+        Item {
+        id: coluna
+        x: Math.round(root.desvio * parent.width); width: parent.width; height: parent.height
+        opacity: root.medida ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
         // ── data e hora: luz somada ao papel (desenho: rgba(255,255,255,.66) com mix-blend-mode: plus-lighter)
         FontMetrics { id: mHora; font: hora.font }
         Somado {
             id: dataLuz
             visible: !!root.papel
             y: 108; width: parent.width; height: 44
-            intensidade: .66
+            intensidade: .86
             Text {
                 renderType: Text.CurveRendering
                 id: data
@@ -81,7 +118,7 @@ Item {
             visible: !!root.papel
             // desenho: topo 136 px, line-height 1,05 (a linha tem 186,9 px e o texto fica centrado nela)
             y: 136; width: parent.width; height: Math.ceil(178 * 1.05) + 4
-            intensidade: .66
+            intensidade: .8
             Text {
                 renderType: Text.CurveRendering
                 id: hora
@@ -113,6 +150,8 @@ Item {
             Component.onCompleted: setSource("Avisos.qml", { "fundo": root.papel })
         }
 
+        }
+
         // ── canto de cima: teclado, bateria e Wi-Fi
         Row {
             id: estado
@@ -128,6 +167,7 @@ Item {
         // ── pessoa: foto, nome e o pedido de senha
         Item {
             id: pessoa
+            x: coluna.x; opacity: coluna.opacity
             width: parent.width
             y: parent.height - 184
             height: 140
@@ -184,8 +224,8 @@ Item {
             Somado {
                 id: dica
                 y: nomeTexto.y + 18.15 + 8 - 2
-                width: parent.width; height: 20
-                intensidade: .66
+                width: parent.width; height: 24
+                intensidade: .94
                 opacity: root.digitando ? 0 : 1
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -194,9 +234,9 @@ Item {
                     y: 2
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.erro || (root.aoVivo ? "Athena ao vivo · aperte Enter para entrar" : "Digite a senha")
+                    text: root.erro || (root.aoVivo ? "Aperte Enter para entrar" : "Digite a senha")
                     color: "white"
-                    font { family: "Inter"; pixelSize: 12; weight: 600 }
+                    font { family: "Inter"; pixelSize: 14; weight: 600 }
                 }
             }
             // campo de senha (vidro): aparece no lugar da dica quando a pessoa começa a digitar

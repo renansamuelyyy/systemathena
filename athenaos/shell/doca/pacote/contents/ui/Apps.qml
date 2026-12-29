@@ -127,6 +127,7 @@ Window {
         aberto = false
         saida.start()
     }
+    function tudo() { const t = busca.text.trim(); fechar(); Plasmoid.buscarTudo(t) }
     // Esc fecha de qualquer lugar da janela (não só com o foco na busca)
     Shortcut {
         sequences: ["Escape"]
@@ -240,8 +241,8 @@ Window {
                     font: busca.font
                 }
                 Keys.onEscapePressed: busca.text ? busca.text = "" : menuApps.fechar()
-                Keys.onReturnPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
-                Keys.onEnterPressed: menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
+                Keys.onReturnPressed: menuApps.ordenados.length === 0 && text.trim() ? menuApps.tudo() : menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
+                Keys.onEnterPressed: menuApps.ordenados.length === 0 && text.trim() ? menuApps.tudo() : menuApps.iniciar(menuApps.ordenados[Math.max(0, menuApps.selecionado)])
                 Keys.onPressed: (e) => {
                     e.accepted = false
                     const n = menuApps.ordenados.length
@@ -400,9 +401,25 @@ Window {
         Text {
             visible: busca.text && menuApps.ordenados.length === 0
             anchors.centerIn: parent
-            text: "Nenhum app encontrado"
-            color: Qt.rgba(1, 1, 1, 0.75)
+            text: "Nenhum app com esse nome"
+            color: "white"
             font.family: "Inter"; font.pixelSize: 15; font.weight: 500
+        }
+        // o menu só conhece apps: daqui a busca segue para arquivos, ajustes, contas e ações
+        Rectangle {
+            id: tudoMais
+            visible: busca.text.trim() !== ""
+            readonly property bool nada: menuApps.ordenados.length === 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: nada ? parent.height / 2 + 26 : menuApps.yPontos - 14
+            width: Math.min(parent.width - 80, tMais.implicitWidth + 64); height: 36; radius: 18
+            color: Qt.rgba(1, 1, 1, mMais.containsMouse ? .3 : nada ? .24 : .16); border { width: 1; color: Qt.rgba(1, 1, 1, .3) }
+            Canvas {
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14
+                onPaint: { const c = getContext("2d"), k = 14 / 24; c.reset(); c.scale(k, k); c.strokeStyle = "white"; c.lineCap = "round"; c.lineWidth = 2; c.beginPath(); c.arc(10.5, 10.5, 6.5, 0, 2 * Math.PI); c.stroke(); c.beginPath(); c.moveTo(15.5, 15.5); c.lineTo(20.5, 20.5); c.stroke() }
+            }
+            Text { id: tMais; x: 40; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: "Buscar “" + busca.text.trim() + "” no computador inteiro"; color: "white"; font.family: "Inter"; font.pixelSize: 13; font.weight: 500 }
+            MouseArea { id: mMais; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: tMais.text; onClicked: menuApps.tudo() }
         }
     }
 

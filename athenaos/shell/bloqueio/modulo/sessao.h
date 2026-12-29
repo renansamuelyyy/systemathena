@@ -39,6 +39,8 @@ public:
     Q_INVOKABLE void apagarGrupo(const QString &grupo);
     // guarda o quadro que o vídeo mostra agora (PNG, sem perda) — vira a imagem de partida da próxima vez
     Q_INVOKABLE void guardarQuadro(QObject *saidaDeVideo, const QString &caminho, const QString &grupo, const QVariantMap &valores);
+    // quão claro é o papel de parede em cada pedaço (retângulos em fração da tela). Responde em fundoMedido, de 0 a 1
+    Q_INVOKABLE void medirFundo(QObject *papel, const QVariantList &pedacos);
     Q_INVOKABLE bool existe(const QString &caminho) const;
     // pergunta agora ao sistema (sem depender do aviso de mudança ter chegado)
     Q_INVOKABLE bool consultarBloqueio();
@@ -48,6 +50,7 @@ Q_SIGNALS:
     void bloqueadaMudou();
     void telaLigadaMudou();
     void mudou(const QString &grupo);
+    void fundoMedido(const QVariantList &claridade);
     void quadroGuardado(const QString &caminho);
 
 private Q_SLOTS:

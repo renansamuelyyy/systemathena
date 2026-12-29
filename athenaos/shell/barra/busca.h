@@ -146,6 +146,7 @@ public Q_SLOTS:
             const KService::Ptr s = KService::serviceByStorageId(ch.section(QLatin1Char('|'), 0, 0));
             if (!s) return false;
             if (tipo == QLatin1String("pagina")) {
+                if (const QString x = ch.section(QLatin1Char('|'), 1); x.contains(QLatin1Char('#'))) { QProcess::startDetached(QStringLiteral("athena-configuracoes"), {QStringLiteral("--pagina"), x}); return true; }
                 for (const KServiceAction &a : s->actions()) if (a.name() == ch.section(QLatin1Char('|'), 1)) { (new KIO::ApplicationLauncherJob(a))->start(); return true; }
                 return false;
             }
@@ -202,7 +203,7 @@ public Q_SLOTS:
         } else if (tipo == QLatin1String("app")) {
             const KService::Ptr s = KService::serviceByStorageId(ch);
             if (s) d[QStringLiteral("texto")] = !s->comment().isEmpty() ? s->comment() : s->genericName();
-        } else if (tipo == QLatin1String("pagina")) d[QStringLiteral("texto")] = QStringLiteral("Página das Configurações");
+        } else if (tipo == QLatin1String("pagina")) d[QStringLiteral("texto")] = i.value(QStringLiteral("dentro")).toString().isEmpty() ? QStringLiteral("Página das Configurações") : QStringLiteral("Em Configurações, %1").arg(i.value(QStringLiteral("dentro")).toString());
         else if (tipo == QLatin1String("nota")) { d[QStringLiteral("texto")] = QStringLiteral("Nota de %1").arg(dia(QFileInfo(ch).lastModified().date())); d[QStringLiteral("trecho")] = i.value(QStringLiteral("trecho")); }
         else if (tipo == QLatin1String("evento")) d[QStringLiteral("texto")] = i.value(QStringLiteral("quando"));
         else if (tipo == QLatin1String("resposta")) { d[QStringLiteral("texto")] = i.value(QStringLiteral("sub")); d[QStringLiteral("botao")] = QStringLiteral("Copiar"); d[QStringLiteral("grande")] = true; }
@@ -275,6 +276,7 @@ private:
         return QStringLiteral("Arquivo");
     }
 
+    static QString semTraco(const QString &t) { return Contas::semAcento(t).remove(QLatin1Char('-')); }      // "wifi" acha Wi-Fi
     struct App { KService::Ptr s; QString nome, resto; };
     void lerApps()
     {
@@ -287,7 +289,14 @@ private:
             }
         if (vale("configuracoes"))
             if (const KService::Ptr c = KService::serviceByDesktopName(QStringLiteral("athena-configuracoes")))
-                for (const KServiceAction &a : c->actions()) m_paginas.append({a.name(), a.text(), Contas::semAcento(a.text())});
+                { QHash<QString, QString> nomes;
+                  for (const KServiceAction &a : c->actions()) { m_paginas.append({a.name(), a.text(), semTraco(a.text()), {}}); nomes.insert(a.name(), a.text()); }
+                  // cada ajuste, não só o nome da página (a mesma lista da busca das Configurações)
+                  nomes.insert(QStringLiteral("idioma"), nomes.value(QStringLiteral("sistema")));
+                  if (QFile f(QStringLiteral("/usr/share/athena/ajustes.txt")); f.open(QIODevice::ReadOnly)) while (!f.atEnd()) {
+                      const QStringList p = QString::fromUtf8(f.readLine()).trimmed().split(QLatin1Char('|')); if (p.size() < 2 || p[0].startsWith(QLatin1Char('#')) || p[1] == nomes.value(p[0])) continue;
+                      m_paginas.append({p[0] + QLatin1Char('#') + p[1], p[1], semTraco(p[1]), semTraco(p.value(2)), nomes.value(p[0])});
+                  } }
     }
     struct Nota { QString caminho, titulo, compara, trecho; };
     void lerNotas()
@@ -427,7 +436,8 @@ private:
             if (p < 40) p = qMin(38, pontos(a.resto, partes, n) >= 70 ? 38 : 0);
             if (p > 0) apps.append({item("app", a.s->storageId(), a.s->name(), QStringLiteral("App"), a.s->icon(), a.s->desktopEntryName()), p});
         }
-        for (const Pagina &a : std::as_const(m_paginas)) if (const int p = pontos(a.compara, partes, n); p >= 70) paginas.append({item("pagina", QStringLiteral("athena-configuracoes.desktop|") + a.id, a.nome, QStringLiteral("Configurações"), QString(), QStringLiteral("athena-configuracoes")), p});
+        const QString nt = QString(n).remove(QLatin1Char('-')); const QStringList pt = nt.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        for (const Pagina &a : std::as_const(m_paginas)) if (int p = pontos(a.compara, pt, nt); p >= 70 || (n.size() >= 3 && !a.palavras.isEmpty() && pontos(a.compara + QLatin1Char(' ') + a.palavras, pt, nt) >= 70 && (p = 50))) { QVariantMap i = item("pagina", QStringLiteral("athena-configuracoes.desktop|") + a.id, a.nome, a.dentro.isEmpty() ? QStringLiteral("Configurações") : a.dentro, QString(), QStringLiteral("athena-configuracoes")); i[QStringLiteral("dentro")] = a.dentro; paginas.append({i, p}); }
         if (vale("acoes") && n.size() >= 3)
             for (const Acao &a : acoes()) {
                 int p = 0;
@@ -565,7 +575,7 @@ private:
         });
     }
 
-    struct Pagina { QString id, nome, compara; };
+    struct Pagina { QString id, nome, compara, palavras, dentro; };
     QList<App> m_apps; QList<Pagina> m_paginas; QList<Nota> m_notas; QList<Evento> m_agenda;
     std::shared_ptr<ListaDeArquivos> m_arquivos;
     std::atomic<int> m_vale{0}, m_geracao{0};

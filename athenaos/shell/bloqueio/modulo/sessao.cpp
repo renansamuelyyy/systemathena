@@ -10,6 +10,11 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QPointer>
+#include <QQuickItem>
+#include <QQuickItemGrabResult>
+#include <QRectF>
+#include <algorithm>
+#include <cmath>
 #include <QSaveFile>
 #include <QScreen>
 #include <QStandardPaths>
@@ -166,4 +171,22 @@ QString Sessao::primeiroArquivo(const QString &pasta, const QStringList &filtros
     while (it.hasNext()) achados << it.next();
     achados.sort();
     return achados.isEmpty() ? QString() : achados.first();
+}
+
+// a luz (0 a 1) que 92% do pedaço não passa: um poste aceso no meio conta, um pontinho de estrela não
+void Sessao::medirFundo(QObject *papel, const QVariantList &pedacos)
+{
+    auto *item = qobject_cast<QQuickItem *>(papel); if (!item) return;
+    const auto foto = item->grabToImage(QSize(240, 135)); if (!foto) return;
+    connect(foto.data(), &QQuickItemGrabResult::ready, this, [this, foto, pedacos] {
+        const QImage im = foto->image().convertToFormat(QImage::Format_RGB32); if (im.isNull()) return;
+        const auto luz = [](int v) { const double c = v / 255.; return c <= .04045 ? c / 12.92 : std::pow((c + .055) / 1.055, 2.4); };
+        QVariantList r;
+        for (const QVariant &p : pedacos) {
+            const QRectF q = p.toRectF(); QList<double> l; const QRect a = QRect(int(q.x() * im.width()), int(q.y() * im.height()), qMax(1, int(q.width() * im.width())), qMax(1, int(q.height() * im.height()))).intersected(im.rect());
+            for (int y = a.top(); y <= a.bottom(); ++y) for (int x = a.left(); x <= a.right(); ++x) { const QRgb c = im.pixel(x, y); l << .2126 * luz(qRed(c)) + .7152 * luz(qGreen(c)) + .0722 * luz(qBlue(c)); }
+            std::sort(l.begin(), l.end()); r << (l.isEmpty() ? 0. : l[qsizetype(double(l.size() - 1) * .92)]);
+        }
+        Q_EMIT fundoMedido(r);
+    });
 }
