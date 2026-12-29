@@ -17,6 +17,8 @@ diz(sh("ls -la /usr/share/athena/loja; wc -l /usr/share/athena/loja/de-fabrica.t
 ok(sh("which plasma-disco""ver")[0] != 0, "a loja do KDE saiu do sistema")
 clique(*doca(9)); espera(7); diz(janelas()); foto("01-loja-pela-doca"); janela("athena-loja", *LJ); espera(3); foto("02-inicio"); diz("memória da Loja:", pss("athena-loja"))
 ok(any("athena-loja" in j for j in janelas()), "a Loja abre")
+m = sh("""python3 -c 'import sqlite3; d=sqlite3.connect("file:/usr/share/athena/loja/catalogo.db?mode=ro",uri=True); q=lambda s,*a: d.execute(s,a).fetchone()[0]; print("CAT", sum(q("select count(*) from app where id=? and (ingles&2)",x) for x in ("com.google.Chrome","org.mozilla.firefox","org.supertuxproject.SuperTux")), q("select count(*) from app where ingles&2"), q("select count(*) from app"))'""")[1].split("CAT")[-1].split()
+diz("resumos marcados como 'Em inglês':", m); ok(len(m) == 3 and m[0] == "0" and int(m[1]) > 0, "a marca 'Em inglês' só aparece no que está em inglês")
 espera(8); foto("03-inicio-com-numeros"); mover(1100, 700); [ev({"type": "btn", "data": {"button": "wheel-down", "down": d}}) for _ in range(12) for d in (True, False)]; espera(1); foto("04-inicio-embaixo")
 for y, n in ((197, "05-jogos"), (229, "06-criar"), (261, "07-trabalho"), (293, "08-musica"), (325, "09-ferramentas"), (395, "10-instalados")): clique(380, y); espera(1.6); foto(n)
 # procurar e instalar pelo teclado e pelo mouse
