@@ -1,3 +1,4 @@
+#include "../comum/tamanho.h"
 #include "motor.h"
 #include "catalogo.h"
 #include "pacotes.h"
@@ -34,7 +35,7 @@ static const QString CASA_FP = u"/var/lib/flatpak"_s;
 static QString conf() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/athena-lojarc"_s; }
 static QString cache() { return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + u"/athena/loja"_s; }
 static double livreEm(const QString &p, double *cabe = nullptr) { struct statvfs s; if (statvfs(QFile::encodeName(p).constData(), &s)) return 0; if (cabe) *cabe = double(s.f_blocks) * s.f_frsize; return double(s.f_bavail) * s.f_frsize; }
-static QString tamanho(double b) { const double m = b / 1048576; return m >= 1000 ? QString::number(m / 1024, 'f', 1).replace(u'.', u',') + u" GB"_s : QString::number(qRound(m)) + u" MB"_s; }
+static QString tamanho(double b) { return Tamanho::disco(b); }
 
 namespace {      // ── GLib com dono ──
 struct Contexto { GMainContext *c = g_main_context_new(); Contexto() { g_main_context_push_thread_default(c); } ~Contexto() { g_main_context_pop_thread_default(c); g_main_context_unref(c); } };

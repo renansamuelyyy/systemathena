@@ -7,6 +7,12 @@ Item {
     property bool ultima: false
     width: parent ? parent.width : 0
     height: Math.max(64, col.implicitHeight + 24)
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button; Accessible.name: (dados.titulo || "") + ". " + (dados.texto || "")
+    Keys.onReturnPressed: Historico.abrir(dados.id)
+    Keys.onSpacePressed: Historico.abrir(dados.id)
+    Keys.onDeletePressed: Historico.apagar(dados.id)
+    Rectangle { visible: l.activeFocus; z: 5; anchors { fill: parent; margins: 3 } radius: 11; color: "transparent"; border { width: 2; color: Tema.destaque } }
 
     Realce { visible: ma.containsMouse }
     Rectangle {

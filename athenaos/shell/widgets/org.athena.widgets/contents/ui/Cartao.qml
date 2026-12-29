@@ -14,7 +14,7 @@ Item {
     property bool padding: true
     default property alias conteudo: dentro.data
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .7) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .66)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.08)
     readonly property color acento: "#3478F6"
 

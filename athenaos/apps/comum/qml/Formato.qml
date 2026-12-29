@@ -6,13 +6,16 @@ QtObject {
     function decimal(v, casas) {
         return Number(v).toFixed(casas).replace(".", ",")
     }
-    function bytes(v) {
+    // arquivo, disco e download: 1 GB = 1000³, igual ao comum/tamanho.h
+    function disco(v) {
         if (!(v >= 0)) return "—"
-        const u = ["B", "KB", "MB", "GB", "TB"]
-        let i = 0
-        while (v >= 1000 && i < u.length - 1) { v /= 1024; i++ }
-        return (i === 0 ? Math.round(v) : decimal(v, v >= 100 || i === 1 ? 0 : 1)) + " " + u[i]
+        if (v < 1000) return Math.round(v) + (Math.round(v) === 1 ? " byte" : " bytes")
+        const u = [" KB", " MB", " GB", " TB"]; let i = 0; v /= 1000
+        while (v >= 999.5 && i < 3) { v /= 1000; i++ }
+        return decimal(v, i === 0 || v >= 99.95 ? 0 : 1).replace(/,0$/, "") + u[i]
     }
+    function bytes(v) { return disco(v) }
+    // memória do computador (1 GB = 1024³, como ela é vendida)
     function memoria(v) { const m = Number(v) / 1048576; return m >= 1000 ? decimal(m / 1024, 1) + " GB" : m >= 1 || m <= 0 ? Math.round(Math.max(0, m)) + " MB" : Math.round(m * 1024) + " KB" }      // sem casas nos MB
     function taxa(v) { return bytes(v) + "/s" }
     function por(v) { return Math.round(v) + "%" }

@@ -101,7 +101,7 @@ Item {
                         Simbolo { id: sta; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                                   nome: "chevron"; tamanho: 12; cor: Tema.tx3; opacity: li.modelData.pasta ? 1 : 0 }
                         Rectangle { visible: li.index < p.itens.length - 1; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha }
-                        MouseArea { id: maL; anchors.fill: parent; hoverEnabled: true; enabled: li.modelData.pasta; cursorShape: Qt.PointingHandCursor; onClicked: p.entrar(li.modelData.caminho) }
+                        Toque { id: maL; anchors.fill: parent; hoverEnabled: true; enabled: li.modelData.pasta; cursorShape: Qt.PointingHandCursor; onClicked: p.entrar(li.modelData.caminho) }
                     }
                 }
             }

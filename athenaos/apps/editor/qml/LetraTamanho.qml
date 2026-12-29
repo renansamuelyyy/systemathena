@@ -23,11 +23,11 @@ Item {
                     delegate: Rectangle { required property var modelData; readonly property bool esta: Editor.letra === modelData[0]; width: 89; height: 68; radius: 11; color: mo.containsMouse && !esta ? Tema.seg : Tema.fundoSuave; border { width: esta ? 2 : 0; color: Tema.destaque }
                         Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 } text: "Ag"; font { family: modelData[1]; pixelSize: 23 } color: Tema.tx }
                         Texto { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 } text: modelData[2]; tamanho: 12; cor: parent.esta ? Tema.tx : Tema.tx62; peso: parent.esta ? 600 : 400 }
-                        MouseArea { id: mo; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.letra = modelData[0] } } } }
+                        Toque { id: mo; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.letra = modelData[0] } } } }
             Item { width: parent.width; height: 30
                 Texto { anchors.verticalCenter: parent.verticalCenter; text: "Tamanho"; tamanho: 13 }
                 Rectangle { anchors.right: parent.right; width: 118; height: 30; radius: 9; color: Tema.seg
-                    component Passo: Rectangle { property string sinal; property int n; width: 34; height: 24; radius: 7; anchors.verticalCenter: parent.verticalCenter; color: mp.containsMouse ? Tema.segAtivo : "transparent"; Rectangle { anchors.centerIn: parent; width: 10; height: 1.6; radius: 1; color: Tema.tx } Rectangle { visible: parent.n > 0; anchors.centerIn: parent; width: 1.6; height: 10; radius: 1; color: Tema.tx } MouseArea { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.tamanho += parent.n } }
+                    component Passo: Rectangle { property string sinal; property int n; width: 34; height: 24; radius: 7; anchors.verticalCenter: parent.verticalCenter; color: mp.containsMouse ? Tema.segAtivo : "transparent"; Rectangle { anchors.centerIn: parent; width: 10; height: 1.6; radius: 1; color: Tema.tx } Rectangle { visible: parent.n > 0; anchors.centerIn: parent; width: 1.6; height: 10; radius: 1; color: Tema.tx } Toque { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.tamanho += parent.n } }
                     Passo { x: 3; n: -1 }
                     Texto { anchors.centerIn: parent; text: Editor.tamanho; tamanho: 13; peso: 600; MouseArea { anchors { fill: parent; margins: -8 } onDoubleClicked: Editor.tamanho = 18 } }
                     Passo { x: 81; n: 1 } } }

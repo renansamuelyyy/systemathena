@@ -16,7 +16,7 @@ Column {
                 required property var modelData
                 required property int index
                 titulo: modelData.nome
-                valor: lp.por === "cpu" ? Formato.decimal(modelData.cpu, 1) + "%" : Formato.bytes(modelData.mem)
+                valor: lp.por === "cpu" ? Formato.decimal(modelData.cpu, 1) + "%" : Formato.memoria(modelData.mem)
                 ultima: index === lp.lista.length - 1
             }
         }

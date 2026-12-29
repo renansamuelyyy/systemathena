@@ -1,3 +1,5 @@
+#include "../comum/tamanho.h"
+#include "tipos.h"
 #include "detalhes.h"
 #include "../comum/hora.h"
 #include "../comum/delegado.h"
@@ -32,7 +34,7 @@
 namespace
 {
 const QLocale BR(QLocale::Portuguese, QLocale::Brazil);
-QString tam(qint64 b) { return BR.formattedDataSize(b, b < 1000000 ? 0 : 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB")); }
+QString tam(qint64 b) { return Tamanho::disco(double(b)); }
 QString cap(QString s) { if (!s.isEmpty()) s[0] = s[0].toUpper(); return s; }
 
 QString quando(const QDateTime &t)
@@ -47,7 +49,7 @@ QString quando(const QDateTime &t)
 QString lugar(const QString &p)
 {
     if (p == QLatin1String("/")) return QStringLiteral("Este computador");
-    if (p == QDir::homePath()) return QStringLiteral("Início");
+    if (p == QDir::homePath()) return QStringLiteral("Pasta pessoal");
     return p.section(QLatin1Char('/'), -1);
 }
 QString duracao(qint64 ms)
@@ -214,15 +216,15 @@ void Detalhes::ler()
         else if (cl == Foto) {
             QImageReader r(c); r.setAutoTransform(true); QSize s = r.size(); if (r.transformation() & QImageIOHandler::TransformationRotate90) s.transpose();
             const QString f = r.format().isEmpty() ? suf : QString::fromLatin1(r.format()).toUpper();
-            tipo = (f == QLatin1String("SVG") || f == QLatin1String("SVGZ") ? QStringLiteral("Desenho ") : QStringLiteral("Foto ")) + f;
+            tipo = Tipos::nome(m_mime, m.comment(), f);
             if (s.isValid()) { tipo += QStringLiteral(", %1 × %2").arg(s.width()).arg(s.height()); d[QStringLiteral("foto")] = c; d[QStringLiteral("proporcao")] = double(s.width()) / s.height(); }
         } else if (cl == Video || cl == Musica) {
             const InfoVideo v = local ? Midia::info(c) : InfoVideo{};
-            tipo = (cl == Video ? QStringLiteral("Vídeo ") : QStringLiteral("Música ")) + suf;
+            tipo = Tipos::nome(m_mime, m.comment(), suf);
             if (cl == Video && v.w) tipo += QStringLiteral(", %1 × %2").arg(v.w).arg(v.h);
             linha("Tipo", tipo); linha("Duração", v.duracao > 0 ? duracao(v.duracao) : QString()); tipo.clear();
             if (cl == Video && v.w) d[QStringLiteral("video")] = c;
-        } else tipo = cap(m.comment()) + (suf.isEmpty() || suf.size() > 8 || m.comment().contains(suf, Qt::CaseInsensitive) ? QString() : QStringLiteral(" (%1)").arg(suf.toLower().prepend(QLatin1Char('.'))));
+        } else tipo = Tipos::nome(m_mime, m.comment(), suf) + (m_mime == QLatin1String("application/pdf") || suf.isEmpty() || suf.size() > 8 || m.comment().contains(suf, Qt::CaseInsensitive) ? QString() : QStringLiteral(" (%1)").arg(suf.toLower().prepend(QLatin1Char('.'))));
         linha("Tipo", tipo);
         if (!(raiz && c != QDir::homePath())) linha("Tamanho", pasta ? QStringLiteral("…") : tam(local ? fi.size() : qint64(k.size())));
         if (raiz) { linha("Em uso", tam(disco.bytesTotal() - disco.bytesFree())); linha("Livre", QStringLiteral("%1 de %2").arg(tam(disco.bytesAvailable()), tam(disco.bytesTotal()))); d[QStringLiteral("disco")] = true; }

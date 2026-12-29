@@ -22,7 +22,7 @@ Item {
         Rectangle { anchors.fill: parent; gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: Qt.rgba(10/255, 10/255, 30/255, .82) } GradientStop { position: .7; color: Qt.rgba(10/255, 10/255, 30/255, .1) } GradientStop { position: 1; color: Qt.rgba(10/255, 10/255, 30/255, .1) } } }
     }
     Rectangle { id: molde; anchors.fill: parent; radius: 24; visible: false; layer.enabled: true; layer.smooth: true }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: d.jan.ir("app:" + d.hoje.id) }
+    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: d.jan.ir("app:" + d.hoje.id) }
     Column {
         x: 40; y: 40; width: Math.min(520, parent.width - 80)
         Texto { text: d.hoje.olho || ""; tamanho: 14; peso: 500; cor: Qt.rgba(1, 1, 1, .88) }
@@ -34,7 +34,7 @@ Item {
         Row {
             spacing: 16
             BotaoLoja { app: d.hoje.id || ""; destaque: true; onPediu: d.jan.ir("app:" + d.hoje.id) }
-            Texto { anchors.verticalCenter: parent.verticalCenter; tamanho: 13.5; cor: d.e.erro ? "#FFC2BA" : Qt.rgba(1, 1, 1, .88); text: d.e.erro ? d.e.erro : d.e.estado === "baixando" && d.e.total > 0 ? Formato.memoria(d.e.baixado) + " de " + Formato.memoria(d.e.total) : d.e.instalado ? "Já está no seu computador" : d.olhado.baixa ? "Grátis, " + Formato.memoria(d.olhado.baixa) : "Grátis" }
+            Texto { anchors.verticalCenter: parent.verticalCenter; tamanho: 13.5; cor: d.e.erro ? "#FFC2BA" : Qt.rgba(1, 1, 1, .88); text: d.e.erro ? d.e.erro : d.e.estado === "baixando" && d.e.total > 0 ? Formato.disco(d.e.baixado) + " de " + Formato.disco(d.e.total) : d.e.instalado ? "Já está no seu computador" : d.olhado.baixa ? "Grátis, " + Formato.disco(d.olhado.baixa) : "Grátis" }
         }
     }
 }

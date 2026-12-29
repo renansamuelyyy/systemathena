@@ -99,7 +99,7 @@ Moldura {
     Item {
         id: cols
         x: 26; y: mem.y + mem.height + (jan.aba === 2 ? 4 : 0); width: parent.width - 52; height: 34
-        component Coluna: Item { id: co; property string nome; property string chave; readonly property bool usa: Monitor.ordem === chave && jan.aba !== 2; width: tc.implicitWidth + 18; height: 34; Texto { id: tc; anchors.verticalCenter: parent.verticalCenter; text: co.nome; tamanho: 12.5; peso: co.usa ? 600 : 500; cor: co.usa ? Tema.tx : Tema.tx62 } Traco { visible: co.usa; anchors { left: tc.right; leftMargin: 5; verticalCenter: parent.verticalCenter } nome: "baixo"; tamanho: 12; grossura: 2.2 } MouseArea { anchors.fill: parent; enabled: jan.aba !== 2; cursorShape: Qt.PointingHandCursor; onClicked: Monitor.ordem = co.chave } }
+        component Coluna: Item { id: co; property string nome; property string chave; readonly property bool usa: Monitor.ordem === chave && jan.aba !== 2; width: tc.implicitWidth + 18; height: 34; Texto { id: tc; anchors.verticalCenter: parent.verticalCenter; text: co.nome; tamanho: 12.5; peso: co.usa ? 600 : 500; cor: co.usa ? Tema.tx : Tema.tx62 } Traco { visible: co.usa; anchors { left: tc.right; leftMargin: 5; verticalCenter: parent.verticalCenter } nome: "baixo"; tamanho: 12; grossura: 2.2 } Toque { anchors.fill: parent; enabled: jan.aba !== 2; cursorShape: Qt.PointingHandCursor; onClicked: Monitor.ordem = co.chave } }
         Coluna { x: 16; nome: "App"; chave: "nome" }
         Coluna { visible: jan.aba !== 2; x: parent.width - 306 - (Monitor.ordem === "cpu" ? width : width - 18); nome: "Processador"; chave: "cpu" }
         Coluna { visible: jan.aba !== 2; x: parent.width - 260; nome: "Memória"; chave: "mem" }
@@ -146,7 +146,7 @@ Moldura {
     Item {
         id: pe
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 26; rightMargin: 26 } height: 74
-        component Botao: Rectangle { id: bt; property string texto; property color fundo: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .06); property color letra: Tema.tx; property bool ativo: true; signal clicado(); width: tb.implicitWidth + 32; height: 34; radius: 10; color: fundo; opacity: !ativo ? .4 : mb.pressed ? .75 : mb.containsMouse ? .9 : 1; Texto { id: tb; anchors.centerIn: parent; text: bt.texto; tamanho: 13; peso: 600; cor: bt.letra } MouseArea { id: mb; anchors.fill: parent; hoverEnabled: true; enabled: bt.ativo; cursorShape: Qt.PointingHandCursor; onClicked: bt.clicado() } }
+        component Botao: Rectangle { id: bt; property string texto; property color fundo: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .06); property color letra: Tema.tx; property bool ativo: true; signal clicado(); width: tb.implicitWidth + 32; height: 34; radius: 10; color: fundo; opacity: !ativo ? .4 : mb.pressed ? .75 : mb.containsMouse ? .9 : 1; Texto { id: tb; anchors.centerIn: parent; text: bt.texto; tamanho: 13; peso: 600; cor: bt.letra } Toque { id: mb; anchors.fill: parent; hoverEnabled: true; enabled: bt.ativo; cursorShape: Qt.PointingHandCursor; onClicked: bt.clicado() } }
         Texto { anchors { left: parent.left; right: bts.left; rightMargin: 16; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; tamanho: 13.5; cor: Tema.tx62; text: jan.dica }
         Row { id: bts; anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 10
             Botao { visible: jan.aba !== 2; texto: jan.atual.id ? "Mais detalhes" : "Gráficos do computador"; onClicado: jan.atual.id ? det.abrir(jan.atual.id) : Monitor.abrirGrafico() }
@@ -184,7 +184,7 @@ Moldura {
             function abrir(d) { id = d.id; o = d.o; aberta = true; forceActiveFocus() }
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; text: "Fechar " + forcar.o + " à força?"; tamanho: 16; peso: 700 }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: "Use só se travou. O que não foi salvo nele se perde" }
-            Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: forcar.aberta = false } Rectangle { width: tf.implicitWidth + 24; height: 30; radius: 7; color: "#D92D20"; Texto { id: tf; anchors.centerIn: parent; text: "Fechar à força"; tamanho: 13; peso: 500; cor: "#FFFFFF" } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { forcar.aberta = false; Monitor.terminar(forcar.id, true) } } } }
+            Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: forcar.aberta = false } Rectangle { width: tf.implicitWidth + 24; height: 30; radius: 7; color: "#D92D20"; Texto { id: tf; anchors.centerIn: parent; text: "Fechar à força"; tamanho: 13; peso: 500; cor: "#FFFFFF" } Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { forcar.aberta = false; Monitor.terminar(forcar.id, true) } } } }
         },
         Folha {
             id: novo; largura: 380; property var l: []; onFora: aberta = false; Keys.onEscapePressed: aberta = false
@@ -192,7 +192,7 @@ Moldura {
             Texto { text: "Abrir ao ligar"; tamanho: 16; peso: 700 }
             CampoBusca { id: bn; width: parent.width; dica: "Buscar app"; onTextoChanged: if (novo.aberta) novo.l = Monitor.instalados(texto); onConfirmado: if (novo.l.length) { Monitor.porAoLigar(novo.l[0].id); novo.aberta = false } }
             ListView { id: ln; width: parent.width; height: 264; clip: true; boundsBehavior: Flickable.StopAtBounds; model: novo.l
-                delegate: Rectangle { id: ap; required property var modelData; width: ln.width; height: 40; radius: 10; color: map.containsMouse ? Tema.seg : "transparent"; IconeApp { x: 8; anchors.verticalCenter: parent.verticalCenter; icone: ap.modelData.icone; lado: 26 } Texto { x: 44; anchors.verticalCenter: parent.verticalCenter; text: ap.modelData.nome; tamanho: 13.5 } MouseArea { id: map; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Monitor.porAoLigar(ap.modelData.id); novo.aberta = false } } }
+                delegate: Rectangle { id: ap; required property var modelData; width: ln.width; height: 40; radius: 10; color: map.containsMouse ? Tema.seg : "transparent"; IconeApp { x: 8; anchors.verticalCenter: parent.verticalCenter; icone: ap.modelData.icone; lado: 26 } Texto { x: 44; anchors.verticalCenter: parent.verticalCenter; text: ap.modelData.nome; tamanho: 13.5 } Toque { id: map; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Monitor.porAoLigar(ap.modelData.id); novo.aberta = false } } }
                 Rolagem { alvo: ln } }
             Row { anchors.right: parent.right; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: novo.aberta = false } }
         },

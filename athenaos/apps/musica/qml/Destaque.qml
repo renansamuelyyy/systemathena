@@ -27,7 +27,7 @@ Item {
         anchors { left: parent.left; leftMargin: d.lado + 28; right: parent.right; bottom: parent.bottom; bottomMargin: 4 }
         Texto { visible: d.olho !== ""; height: visible ? implicitHeight + 6 : 0; text: d.olho; tamanho: 14; peso: 500; cor: Tema.tx62 }
         Text { width: parent.width; text: d.nome; textFormat: Text.PlainText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; font { family: Tema.fonte; pixelSize: d.lado < 200 ? 30 : d.nome.length > 34 ? 34 : 46; weight: 700; letterSpacing: d.lado < 200 ? -.9 : -1.6 } color: Tema.tx; lineHeight: .92 }
-        Item { width: parent.width; height: sb.height + 8; Texto { id: sb; y: 4; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: d.sub; tamanho: 16; peso: 500; cor: Tema.tx62; sublinhado: ms.containsMouse; MouseArea { id: ms; anchors.fill: parent; enabled: d.subClicavel; hoverEnabled: enabled; cursorShape: Qt.PointingHandCursor; onClicked: d.clicouSub() } } }
+        Item { width: parent.width; height: sb.height + 8; Texto { id: sb; y: 4; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; text: d.sub; tamanho: 16; peso: 500; cor: Tema.tx62; sublinhado: ms.containsMouse; Toque { id: ms; anchors.fill: parent; enabled: d.subClicavel; hoverEnabled: enabled; cursorShape: Qt.PointingHandCursor; onClicked: d.clicouSub() } } }
         Item { width: 1; height: 16 }
         Row { spacing: 10; BotaoGrande { visible: !d.vazia; texto: "Tocar"; traco: "play"; onClicado: d.tocar() } BotaoGrande { visible: !d.vazia; texto: "Misturar"; traco: "embaralha"; forte: false; onClicado: d.misturar() } Row { id: ex; spacing: 4; height: 42 } }
     }

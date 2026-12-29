@@ -106,7 +106,7 @@ Moldura {
                     Rectangle { visible: !mi.esta; anchors.fill: parent; radius: 5; color: "transparent"; border { width: 1; color: Qt.rgba(0, 0, 0, .12) } } }
                 Connections { target: jan.doc; function onPaginaMudou(p) { if (p === mi.index) im.versao = jan.doc.rev(p) } }
                 Texto { anchors { horizontalCenter: parent.horizontalCenter; top: caixa.bottom; topMargin: 7 } text: mi.index + 1; tamanho: 12; peso: mi.esta ? 600 : 400; cor: mi.esta ? Tema.tx : Tema.tx62 }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { vista.irPara(mi.index, 0); vista.forceActiveFocus() } }
+                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { vista.irPara(mi.index, 0); vista.forceActiveFocus() } }
             }
         },
         ListView {
@@ -117,7 +117,7 @@ Moldura {
             delegate: Item { id: ls; required property var modelData; required property int index; width: 178; height: 32
                 Rectangle { anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 } radius: 8; color: suma.onde === ls.index ? Tema.selecao : ms.containsMouse ? Tema.passar : "transparent" }
                 Texto { anchors { left: parent.left; leftMargin: 16 + Math.min(4, ls.modelData.nivel) * 10; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: ls.modelData.nome; tamanho: ls.modelData.nivel ? 12.5 : 13; peso: ls.modelData.nivel ? 400 : 500; cor: ls.modelData.nivel ? Tema.tx62 : Tema.tx }
-                MouseArea { id: ms; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (ls.modelData.pagina >= 0) { vista.irPara(ls.modelData.pagina, ls.modelData.y); vista.forceActiveFocus() } } }
+                Toque { id: ms; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (ls.modelData.pagina >= 0) { vista.irPara(ls.modelData.pagina, ls.modelData.y); vista.forceActiveFocus() } } }
         },
         Item { id: pes; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: jan.doc.sumario.length ? 52 : 0; visible: height > 0; Rectangle { width: parent.width; height: 1; color: Tema.linha6 } Segmentos { anchors.centerIn: parent; tamanho: 12; folga: 11; opcoes: ["Páginas", "Sumário"]; atual: jan.verSumario ? 1 : 0; onEscolhido: (i) => jan.verSumario = i === 1 } }
     ]
@@ -137,7 +137,7 @@ Moldura {
         Arrasta { janela: jan; anchors.fill: parent }
         Texto { id: tn; x: 20; y: 12; width: Math.min(implicitWidth, res.x - 40); elide: Text.ElideMiddle; text: jan.doc.nome; tamanho: 14; peso: 600 }
         Rectangle { visible: jan.doc.mudado; x: tn.x + tn.width + 8; y: tn.y + 6; width: 7; height: 7; radius: 3.5; color: Tema.destaque }
-        Texto { x: 20; y: 31; text: "Página " + (vista.atual + 1) + " de " + jan.doc.paginas; tamanho: 12; cor: mp.containsMouse ? Tema.tx : Tema.tx62; MouseArea { id: mp; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: irPag.abrir() } }
+        Texto { x: 20; y: 31; text: "Página " + (vista.atual + 1) + " de " + jan.doc.paginas; tamanho: 12; cor: mp.containsMouse ? Tema.tx : Tema.tx62; Toque { id: mp; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: irPag.abrir() } }
         Row { id: res; visible: jan.doc.procurado !== ""; anchors { right: bc.left; rightMargin: 14; verticalCenter: alto.verticalCenter }
             Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.doc.achados ? (jan.doc.achado >= 0 ? (jan.doc.achado + 1) + " de " : "") + Formato.milhar(jan.doc.achados) + "  " : jan.doc.procurando ? "Procurando  " : "Nada encontrado"; tamanho: 12.5; cor: Tema.tx62 }
             BotaoTraco { visible: jan.doc.achados > 0; traco: "cima"; tamanho: 15; dica: "Anterior"; onClicado: jan.achar(true) }
@@ -189,7 +189,7 @@ Moldura {
             Rectangle { id: fp; anchors.fill: parent; radius: 14; color: Tema.escuro ? "#2C2E38" : "#FFFFFF"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .08) } MouseArea { anchors.fill: parent } }
             Texto { id: tc; visible: !!pop.m.texto; x: 14; y: 12; width: parent.width - 28; wrapMode: Text.WordWrap; text: pop.m.texto || ""; tamanho: 13; alturaLinha: 19 }
             Row { id: lp; x: 10; anchors { bottom: parent.bottom; bottomMargin: 7 } height: 30; spacing: 8
-                Repeater { model: barra.cores; delegate: Rectangle { required property var modelData; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: modelData[0]; Rectangle { visible: Qt.colorEqual(pop.m.cor || "#000", modelData[1]); anchors { fill: parent; margins: -3 } radius: 13; color: "transparent"; border { width: 2; color: Tema.tx } } MouseArea { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: { jan.doc.mudarMarca(pop.m.pagina, pop.m.nome, { cor: modelData[1] }); pop.aberta = false } } } }
+                Repeater { model: barra.cores; delegate: Rectangle { required property var modelData; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: modelData[0]; Rectangle { visible: Qt.colorEqual(pop.m.cor || "#000", modelData[1]); anchors { fill: parent; margins: -3 } radius: 13; color: "transparent"; border { width: 2; color: Tema.tx } } Toque { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: { jan.doc.mudarMarca(pop.m.pagina, pop.m.nome, { cor: modelData[1] }); pop.aberta = false } } } }
                 Item { width: 1; height: 1 }
                 BotaoTraco { traco: "legenda"; dica: "Comentário"; onClicado: { pop.aberta = false; comentar.abrir(pop.m) } }
                 BotaoTraco { traco: "lixo"; dica: "Tirar a marca"; onClicado: { jan.doc.apagarMarca(pop.m.pagina, pop.m.nome); pop.aberta = false } }
@@ -207,9 +207,9 @@ Moldura {
                 Repeater { model: Leitor.assinaturas
                     delegate: Rectangle { id: ra; required property var modelData; required property int index; width: ca.width; height: 64; radius: 10; color: "#FFFFFF"; border { width: mra.containsMouse ? 2 : 1; color: mra.containsMouse ? Tema.destaque : Qt.rgba(0, 0, 0, .1) }
                         DesenhoAssinatura { anchors.centerIn: parent; a: ra.modelData; readonly property real k: Math.min(170 / ra.modelData.prop, 44); height: k; width: k * ra.modelData.prop }
-                        MouseArea { id: mra; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { assinaturas.aberta = false; vista.porAssinatura(ra.modelData) } }
+                        Toque { id: mra; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { assinaturas.aberta = false; vista.porAssinatura(ra.modelData) } }
                         Rectangle { visible: mra.containsMouse || mx.containsMouse; anchors { right: parent.right; top: parent.top; margins: 5 } width: 20; height: 20; radius: 10; color: mx.containsMouse ? "#E5E7EC" : "#F1F2F6"; Traco { anchors.centerIn: parent; nome: "x"; tamanho: 10; grossura: 2; cor: "#5D6067" } MouseArea { id: mx; anchors.fill: parent; hoverEnabled: true; onClicked: Leitor.apagarAssinatura(ra.index) } } } }
-                Rectangle { width: ca.width; height: 34; radius: 9; color: mna.containsMouse ? Tema.seg : "transparent"; Traco { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "mais"; tamanho: 15; cor: Tema.tx62 } Texto { x: 34; anchors.verticalCenter: parent.verticalCenter; text: "Nova assinatura"; tamanho: 13 } MouseArea { id: mna; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { assinaturas.aberta = false; assinar.abrir() } } }
+                Rectangle { width: ca.width; height: 34; radius: 9; color: mna.containsMouse ? Tema.seg : "transparent"; Traco { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "mais"; tamanho: 15; cor: Tema.tx62 } Texto { x: 34; anchors.verticalCenter: parent.verticalCenter; text: "Nova assinatura"; tamanho: 13 } Toque { id: mna; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { assinaturas.aberta = false; assinar.abrir() } } }
             }
         },
         FolhaAssinar { id: assinar; onPronta: (a) => { Leitor.guardarAssinatura(a); vista.porAssinatura(a) } },

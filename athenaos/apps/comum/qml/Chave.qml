@@ -17,5 +17,5 @@ Rectangle {
         color: "#fff"
         Behavior on x { NumberAnimation { duration: Tema.duracao; easing.type: Easing.OutCubic } }
     }
-    MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: ch.alternada(!ch.ligada) }
+    Toque { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: ch.alternada(!ch.ligada) }
 }

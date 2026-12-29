@@ -74,6 +74,7 @@ Rectangle {
                 Simbolo { id: lupa; anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter } nome: "busca"; tamanho: 13; cor: Tema.tx3 }
                 TextInput {
                     id: busca
+                    activeFocusOnTab: true
                     anchors { left: lupa.right; leftMargin: 7; right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
                     font { family: Tema.fonte; pixelSize: 13 }
                     color: Tema.tx

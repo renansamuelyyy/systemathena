@@ -1,4 +1,5 @@
 #pragma once
+#include "tamanho.h"
 // As perguntas que o KIO faz (já existe, apagar de vez, deu erro, abrir com qual app) nas janelas da Athena
 // (athena-dialogo) no lugar das do KDE. Uma chamada, Delegado::instalar(), vale para o programa inteiro.
 #include <KConfigGroup>
@@ -63,7 +64,7 @@ public:
     void askUserRename(KJob *job, const QString &, const QUrl &src, const QUrl &dest, KIO::RenameDialog_Options op, KIO::filesize_t tam, KIO::filesize_t, const QDateTime &, const QDateTime &, const QDateTime &quando, const QDateTime &) override
     {
         QString extra;
-        if (!src.isLocalFile()) { if (tam != KIO::filesize_t(-1)) extra = QLocale().formattedDataSize(qint64(tam), 1, QLocale::DataSizeSIFormat); if (quando.isValid()) extra += (extra.isEmpty() ? QString() : QStringLiteral(", ")) + QLocale().toString(quando.date(), QLocale::ShortFormat); }
+        if (!src.isLocalFile()) { if (tam != KIO::filesize_t(-1)) extra = Tamanho::disco(double(tam)); if (quando.isValid()) extra += (extra.isEmpty() ? QString() : QStringLiteral(", ")) + QLocale().toString(quando.date(), QLocale::ShortFormat); }
         const bool pastas = (op & KIO::RenameDialog_SourceIsDirectory) && (op & KIO::RenameDialog_DestIsDirectory);
         const bool trocar = (op & KIO::RenameDialog_Overwrite) && !(op & KIO::RenameDialog_OverwriteItself);
         const QJsonObject j{{QStringLiteral("origem"), src.isLocalFile() ? src.toLocalFile() : QString()}, {QStringLiteral("destino"), dest.isLocalFile() ? dest.toLocalFile() : dest.path()}, {QStringLiteral("varios"), bool(op & KIO::RenameDialog_MultipleItems)},
@@ -164,7 +165,7 @@ inline QString semEspaco(KJob *job)
 {
     const auto *c = qobject_cast<KIO::CopyJob *>(job); const QUrl d = c ? c->destUrl() : QUrl(); if (!d.isLocalFile()) return {};
     QString pasta = d.toLocalFile(); while (!QFileInfo::exists(pasta) && pasta.contains(QLatin1Char('/'))) pasta = pasta.section(QLatin1Char('/'), 0, -2);
-    const QStorageInfo disco(pasta); const QLocale br(QLocale::Portuguese, QLocale::Brazil); const auto t = [&](qint64 b) { return br.formattedDataSize(b, b >= 1000000000 ? 1 : 0, QLocale::DataSizeSIFormat).replace(QStringLiteral(",0 "), QStringLiteral(" ")); };
+    const QStorageInfo disco(pasta); const auto t = [](qint64 b) { return Tamanho::disco(double(b)); };
     const qint64 precisa = job->totalAmount(KJob::Bytes), ha = disco.bytesAvailable();
     QString r = precisa > ha ? QStringLiteral("Precisa de %1 e há %2 livres. ").arg(t(precisa), t(ha)) : QStringLiteral("O espaço livre acabou. ");
     QFile m(QStringLiteral("/proc/mounts")); const bool vivo = QFileInfo::exists(QStringLiteral("/etc/athena/ao-vivo")) && disco.rootPath() == QLatin1String("/") && m.open(QIODevice::ReadOnly) && !m.readAll().contains(" /run/live/persistence");

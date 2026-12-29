@@ -8,10 +8,10 @@ QtObject {
     property color destaque: "#3478F6"
 
     readonly property color tx: escuro ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: escuro ? Qt.rgba(242/255, 244/255, 248/255, .6) : Qt.rgba(28/255, 31/255, 38/255, .55)
-    readonly property color tx3: escuro ? Qt.rgba(242/255, 244/255, 248/255, .42) : Qt.rgba(28/255, 31/255, 38/255, .42)
-    readonly property color tx62: escuro ? Qt.rgba(242/255, 244/255, 248/255, .66) : Qt.rgba(28/255, 31/255, 38/255, .62)
-    readonly property color tx50: escuro ? Qt.rgba(242/255, 244/255, 248/255, .5) : Qt.rgba(28/255, 31/255, 38/255, .5)
+    readonly property color tx2: escuro ? Qt.rgba(242/255, 244/255, 248/255, .68) : Qt.rgba(28/255, 31/255, 38/255, .68)
+    readonly property color tx3: escuro ? Qt.rgba(242/255, 244/255, 248/255, .56) : Qt.rgba(28/255, 31/255, 38/255, .63)
+    readonly property color tx62: escuro ? Qt.rgba(242/255, 244/255, 248/255, .7) : Qt.rgba(28/255, 31/255, 38/255, .68)
+    readonly property color tx50: escuro ? Qt.rgba(242/255, 244/255, 248/255, .56) : Qt.rgba(28/255, 31/255, 38/255, .63)
     readonly property color lateral: escuro ? "#232530" : "#F9F9FC"
     readonly property color conteudo: escuro ? "#1D1F26" : "#FFFFFF"
     readonly property color conteudo2: escuro ? "#1D1F26" : "#F5F5F7"

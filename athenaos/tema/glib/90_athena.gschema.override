@@ -1,0 +1,3 @@
+# Botões da janela à direita, os três, nos programas GTK do Debian (os da Loja perguntam ao portal da Athena)
+[org.gnome.desktop.wm.preferences]
+button-layout=':minimize,maximize,close'

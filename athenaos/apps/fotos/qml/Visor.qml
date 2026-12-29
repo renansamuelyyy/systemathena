@@ -200,7 +200,7 @@ Item {
                 anchors.centerIn: parent; width: 76; height: 76; radius: 38
                 color: mp.containsMouse ? Qt.rgba(0, 0, 0, .68) : Qt.rgba(0, 0, 0, .52)
                 Simbolo { anchors.centerIn: parent; nome: "play"; tamanho: 34; cor: "#FFFFFF" }
-                MouseArea { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tocador.active = true }
+                Toque { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tocador.active = true }
             }
             Column {
                 visible: grande.status === Image.Error && !v.d.animada && !v.d.video

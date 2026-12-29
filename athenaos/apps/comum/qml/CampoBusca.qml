@@ -15,6 +15,7 @@ Rectangle {
     Traco { id: lupa; x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 14; grossura: 1.8; cor: Tema.tx62 }
     TextInput {
         id: campo
+        activeFocusOnTab: true
         anchors { left: lupa.right; leftMargin: 7; right: x1.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
         font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; clip: true
         Accessible.name: b.dica

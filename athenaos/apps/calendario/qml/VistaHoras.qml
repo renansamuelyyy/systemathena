@@ -35,7 +35,7 @@ Item {
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 21; width: 32; height: 32; radius: 16; color: cb.modelData.hoje ? Tema.destaque : mh.containsMouse ? Tema.passar : "transparent"
                 Texto { anchors.centerIn: parent; text: cb.modelData.dia; tamanho: 17; peso: cb.modelData.hoje ? 700 : 500; cor: cb.modelData.hoje ? "#FFFFFF" : Tema.tx }
-                MouseArea { id: mh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", new Date(cb.modelData.data)) }
+                Toque { id: mh; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", new Date(cb.modelData.data)) }
             }
         }
     }

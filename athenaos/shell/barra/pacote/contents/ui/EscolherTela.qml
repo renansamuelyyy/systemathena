@@ -12,8 +12,8 @@ Window {
 
     property bool esc: false
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
-    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.42) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.42)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
+    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .62) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .68)
     readonly property color vidro: esc ? Qt.rgba(44 / 255, 46 / 255, 56 / 255, 0.82) : Qt.rgba(252 / 255, 252 / 255, 254 / 255, 0.82)
     readonly property color contorno: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
     readonly property color azul: "#3478F6"

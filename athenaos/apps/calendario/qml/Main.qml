@@ -120,7 +120,7 @@ Moldura {
                 Texto { width: parent.width; elide: Text.ElideRight; text: jan.seguinte.titulo || ""; tamanho: 13.5; peso: 600 }
                 Texto { width: parent.width; wrapMode: Text.WordWrap; text: jan.seguinte.texto || ""; tamanho: 12.5; alturaLinha: 18; cor: Tema.tx62 }
             }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.mostrarEvento(jan.seguinte.uid, jan.seguinte.rid) }
+            Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.mostrarEvento(jan.seguinte.uid, jan.seguinte.rid) }
         }
     }
     readonly property var seguinte: { Agenda.versao; return Agenda.aSeguir }
@@ -128,22 +128,42 @@ Moldura {
     // ─── cabeçalho (70 px)
     Arrasta { janela: jan; width: parent.width; height: 70 }
     Row {
+        id: tituloMes
+        // o título nunca passa por baixo dos botões: mês curto e letra menor quando a janela é estreita
+        readonly property real cabe: acoes.x - x - 14
+        readonly property bool curto: cabe < 250
+        readonly property int letra: cabe < 250 ? 22 : 27
+        clip: true; width: Math.min(implicitWidth, Math.max(60, cabe))
         x: 24; y: 35 - height / 2; spacing: 8
         readonly property var dom: Datas.domingo(jan.data)
         readonly property var sab: Datas.mais(dom, 6)
         Texto {
-            text: jan.vista === "ano" ? jan.data.getFullYear() : jan.vista === "dia" ? jan.data.getDate() + " de " + Datas.meses[jan.data.getMonth()] : jan.vista === "semana" && parent.dom.getMonth() !== parent.sab.getMonth() ? Datas.maiuscula(Datas.curtos[parent.dom.getMonth()]) + " e " + Datas.curtos[parent.sab.getMonth()] : Datas.maiuscula(Datas.meses[(jan.vista === "semana" ? parent.dom : jan.visto).getMonth()])
-            tamanho: 27; peso: 700; espaco: -.68
+            text: jan.vista === "ano" ? jan.data.getFullYear() : jan.vista === "dia" ? jan.data.getDate() + " de " + Datas.meses[jan.data.getMonth()] : jan.vista === "semana" && parent.dom.getMonth() !== parent.sab.getMonth() ? Datas.maiuscula(Datas.curtos[parent.dom.getMonth()]) + " e " + Datas.curtos[parent.sab.getMonth()] : Datas.maiuscula((parent.curto && parent.cabe < 215 ? Datas.curtos : Datas.meses)[(jan.vista === "semana" ? parent.dom : jan.visto).getMonth()])
+            tamanho: parent.letra; peso: 700; espaco: -.68
         }
-        Texto { visible: jan.vista !== "ano"; text: jan.vista === "dia" && jan.width > 1120 ? Datas.semana[jan.data.getDay()] : (jan.vista === "semana" ? parent.sab : jan.visto).getFullYear(); tamanho: 27; peso: 400; espaco: -.68; cor: Tema.tx62 }
+        Texto { visible: jan.vista !== "ano"; text: jan.vista === "dia" && jan.width > 1120 ? Datas.semana[jan.data.getDay()] : (jan.vista === "semana" ? parent.sab : jan.visto).getFullYear(); tamanho: parent.letra; peso: 400; espaco: -.68; cor: Tema.tx62 }
     }
     Row {
-        anchors { right: parent.right; rightMargin: 18 + 55 + 18 } height: 70; spacing: 10
+        id: acoes
+        anchors { right: parent.right; rightMargin: 18 + 55 + 18 } height: 70; spacing: jan.width < 1000 ? 6 : 10
         BotaoTraco { anchors.verticalCenter: parent.verticalCenter; traco: "volta"; dica: "Voltar"; onClicado: jan.andar(-1) }
-        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: th.implicitWidth + 32; height: 30; radius: 10; color: mhj.containsMouse ? Tema.selecao : Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .06); Texto { id: th; anchors.centerIn: parent; text: "Hoje"; tamanho: 13; peso: 600 } MouseArea { id: mhj; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.irPara(jan.vista, Datas.dia(new Date())) } }
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: th.implicitWidth + 32; height: 30; radius: 10; color: mhj.containsMouse ? Tema.selecao : Tema.escuro ? Qt.rgba(1, 1, 1, .08) : Qt.rgba(0, 0, 0, .06); Texto { id: th; anchors.centerIn: parent; text: "Hoje"; tamanho: 13; peso: 600 } Toque { id: mhj; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.irPara(jan.vista, Datas.dia(new Date())) } }
         BotaoTraco { anchors.verticalCenter: parent.verticalCenter; traco: "vai"; dica: "Avançar"; onClicado: jan.andar(1) }
-        Segmentos { anchors.verticalCenter: parent.verticalCenter; opcoes: ["Dia", "Semana", "Mês", "Ano"]; tamanho: 13; atual: ["dia", "semana", "mes", "ano"].indexOf(jan.vista); onEscolhido: (i) => { jan.vista = ["dia", "semana", "mes", "ano"][i] } }
-        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: tn.implicitWidth + 32; height: 32; radius: 10; color: mno.pressed ? Qt.darker(Tema.destaque, 1.15) : mno.containsMouse ? Qt.darker(Tema.destaque, 1.06) : Tema.destaque; Accessible.role: Accessible.Button; Accessible.name: tn.text; Texto { id: tn; anchors.centerIn: parent; text: jan.width < 1000 ? "Novo" : "Novo evento"; tamanho: 13; peso: 600; cor: "#FFFFFF" } MouseArea { id: mno; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.novo() } }
+        // sem lugar para os quatro lado a lado: um botão com a lista
+        Rectangle {
+            id: qualVista
+            visible: jan.width < 1000
+            readonly property var nomes: ["Dia", "Semana", "Mês", "Ano"]
+            readonly property int i: ["dia", "semana", "mes", "ano"].indexOf(jan.vista)
+            function abrir() { Tema.pedirMenu(qualVista, nomes, i, (k) => { jan.vista = ["dia", "semana", "mes", "ano"][k] }) }
+            anchors.verticalCenter: parent.verticalCenter; width: tqv.implicitWidth + 44; height: 30; radius: 10; color: mqv.containsMouse ? Tema.selecao : Tema.seg
+            activeFocusOnTab: visible; Accessible.role: Accessible.Button; Accessible.name: "Ver: " + nomes[i]; Keys.onSpacePressed: abrir(); Keys.onReturnPressed: abrir()
+            Texto { id: tqv; x: 14; anchors.verticalCenter: parent.verticalCenter; text: qualVista.nomes[qualVista.i] || ""; tamanho: 13; peso: 600 }
+            Traco { anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } nome: "vai"; rotation: 90; tamanho: 13; cor: Tema.tx62 }
+            MouseArea { id: mqv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: qualVista.abrir() }
+        }
+        Segmentos { visible: !qualVista.visible; anchors.verticalCenter: parent.verticalCenter; opcoes: ["Dia", "Semana", "Mês", "Ano"]; tamanho: 13; atual: ["dia", "semana", "mes", "ano"].indexOf(jan.vista); onEscolhido: (i) => { jan.vista = ["dia", "semana", "mes", "ano"][i] } }
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: tn.implicitWidth + 32; height: 32; radius: 10; color: mno.pressed ? Qt.darker(Tema.destaque, 1.15) : mno.containsMouse ? Qt.darker(Tema.destaque, 1.06) : Tema.destaque; Accessible.role: Accessible.Button; Accessible.name: tn.text; Texto { id: tn; anchors.centerIn: parent; text: jan.width < 1000 ? "Novo" : "Novo evento"; tamanho: 13; peso: 600; cor: "#FFFFFF" } Toque { id: mno; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.novo() } }
     }
 
     // ─── a vista

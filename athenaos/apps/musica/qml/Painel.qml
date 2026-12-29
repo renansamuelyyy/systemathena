@@ -25,7 +25,7 @@ Item {
             width: le.width - 10; topPadding: 5; bottomPadding: 5; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: modelData.texto || (le.tempo ? "♪" : " ")
             font { family: Tema.fonte; pixelSize: le.tempo ? 18 : 15; weight: le.tempo ? 600 : 400 } color: !le.tempo || agora ? Tema.tx : Tema.tx3
             Behavior on color { ColorAnimation { duration: 200 } }
-            MouseArea { anchors.fill: parent; enabled: le.tempo; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { le.mexeu = false; Tocador.buscar(parent.modelData.t + .02) } }
+            Toque { anchors.fill: parent; enabled: le.tempo; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: { le.mexeu = false; Tocador.buscar(parent.modelData.t + .02) } }
         }
         Rolagem { alvo: le }
     }
@@ -39,7 +39,7 @@ Item {
             BotaoTraco { traco: "embaralha"; dica: Tocador.misturar ? "Não misturar" : "Misturar"; cor: Tocador.misturar ? Tema.destaque : Tema.tx; ligado: Tocador.misturar; onClicado: Tocador.misturar = !Tocador.misturar }
             BotaoTraco { traco: "repete"; dica: ["Repetir a fila", "Repetir esta música", "Não repetir"][Tocador.repetir]; cor: Tocador.repetir ? Tema.destaque : Tema.tx; ligado: Tocador.repetir > 0; onClicado: Tocador.repetir = Tocador.repetir + 1; Rectangle { visible: Tocador.repetir === 2; x: 20; y: 3; width: 12; height: 12; radius: 6; color: Tema.destaque; Texto { anchors.centerIn: parent; text: "1"; tamanho: 9; peso: 700; cor: "#FFFFFF" } } }
         }
-        Texto { anchors { right: parent.right; rightMargin: 20 } y: 11; visible: Tocador.naFila > 1; text: "Limpar"; tamanho: 13; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: Tocador.limparFila() } }
+        Texto { anchors { right: parent.right; rightMargin: 20 } y: 11; visible: Tocador.naFila > 1; text: "Limpar"; tamanho: 13; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: Tocador.limparFila() } }
         ListView {
             id: fi
             property real sobreY: -1
@@ -61,7 +61,7 @@ Item {
                 Texto { x: 56; y: 10; width: parent.width - 56 - 34; elide: Text.ElideRight; text: it.titulo; tamanho: 13; peso: it.esta ? 600 : 500 }
                 Texto { x: 56; y: 28; width: parent.width - 56 - 34; elide: Text.ElideRight; text: it.artista; tamanho: 12; cor: Tema.tx62 }
                 MouseArea { id: mi; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: puxa; property bool puxa: false; property real y0; onPressed: (m) => { y0 = m.y } onPositionChanged: (m) => { if (pressedButtons & Qt.LeftButton) { if (!puxa && Math.abs(m.y - y0) > 8) puxa = true; if (puxa) fi.sobreY = mapToItem(fi.contentItem, 0, m.y).y } } onReleased: { if (puxa) { puxa = false; const y = fi.sobreY; fi.sobreY = -1; fi.arrumar(it.index, y) } } onCanceled: { puxa = false; fi.sobreY = -1 } onClicked: (m) => { if (m.button === Qt.RightButton) { cq.x = m.x; cq.y = m.y; p.jan.menuDaFaixa(cq, it.fid, "fila", it.index) } } onDoubleClicked: Tocador.irPara(it.index); Item { id: cq; width: 1; height: 1 } }
-                Traco { visible: mi.containsMouse || mx.containsMouse; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; MouseArea { id: mx; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tocador.tirarDaFila(it.index) } }
+                Traco { visible: mi.containsMouse || mx.containsMouse; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; Toque { id: mx; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Tocador.tirarDaFila(it.index) } }
             }
             Rectangle { visible: fi.sobreY >= 0; parent: fi.contentItem; x: 10; width: fi.width - 20; height: 2; radius: 1; color: Tema.destaque; z: 20; y: Math.max(0, Math.min(fi.count, Math.round(fi.sobreY / 52))) * 52 - 1 }
             Rolagem { alvo: fi }

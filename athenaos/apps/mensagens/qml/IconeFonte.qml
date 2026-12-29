@@ -7,8 +7,11 @@ Item {
     property int lado: 40
     width: lado; height: lado
     readonly property int raio: lado >= 40 ? 10 : (lado >= 24 ? 6 : 5)
+    // avisos do próprio sistema chegam com um símbolo preto (some no escuro): viram o quadradinho das Configurações
+    readonly property var doSistema: { const i = String(f.dados.icone || ""); return /wireless|wifi/.test(i) ? ["wifi", "#0A84FF"] : /^network|^nm-/.test(i) ? ["rede", "#0A84FF"] : /^battery|^ac-adapter/.test(i) ? ["bat", "#30D158"] : /^audio-|^microphone/.test(i) ? ["mic", "#FF2D55"] : null }
+    Quadradinho { visible: !!f.doSistema; anchors.fill: parent; lado: f.lado; radius: f.raio; proporcao: .62; simbolo: f.doSistema ? f.doSistema[0] : ""; color: f.doSistema ? f.doSistema[1] : "transparent" }
     Image {
-        visible: !!f.dados.icone
+        visible: !!f.dados.icone && !f.doSistema
         anchors.fill: parent
         sourceSize: Qt.size(f.lado * 2, f.lado * 2)
         source: f.dados.icone ? "image://icone/" + f.dados.icone : ""

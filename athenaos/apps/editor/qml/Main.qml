@@ -163,8 +163,8 @@ Moldura {
                     Traco { id: ic; x: 11; anchors.verticalCenter: parent.verticalCenter; nome: "doc"; cor: Tema.tx62 }
                     Texto { id: rn; anchors { left: ic.right; leftMargin: 11; verticalCenter: parent.verticalCenter } text: rec.modelData.split("/").pop(); tamanho: 13.5; width: Math.min(implicitWidth, parent.width * .6); elide: Text.ElideRight }
                     Texto { anchors { left: rn.right; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: { const p = rec.modelData.split("/"); return p.length > 2 ? p[p.length - 2] : "" } tamanho: 12.5; cor: Tema.tx3; elide: Text.ElideRight }
-                    MouseArea { id: mr; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.abrir([rec.modelData]) } } }
-            Rectangle { width: ultimos.width; height: 34; radius: 9; color: ma2.containsMouse ? Tema.seg : "transparent"; Traco { x: 11; anchors.verticalCenter: parent.verticalCenter; nome: "pasta"; cor: Tema.tx62 } Texto { x: 40; anchors.verticalCenter: parent.verticalCenter; text: "Abrir outro arquivo"; tamanho: 13.5 } MouseArea { id: ma2; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.abrirArquivo() } }
+                    Toque { id: mr; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Editor.abrir([rec.modelData]) } } }
+            Rectangle { width: ultimos.width; height: 34; radius: 9; color: ma2.containsMouse ? Tema.seg : "transparent"; Traco { x: 11; anchors.verticalCenter: parent.verticalCenter; nome: "pasta"; cor: Tema.tx62 } Texto { x: 40; anchors.verticalCenter: parent.verticalCenter; text: "Abrir outro arquivo"; tamanho: 13.5 } Toque { id: ma2; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.abrirArquivo() } }
         }
         BarraProcurar { id: procurar; anchors { right: parent.right; rightMargin: 16 } pg: jan.pg; onFechou: if (jan.pg) { jan.pg.marcado = -1; jan.pg.focar() } onTrocou: (n) => aviso.mostrar(n === 1 ? "1 palavra trocada" : n + " palavras trocadas", "Desfazer") }
     }
@@ -188,7 +188,7 @@ Moldura {
             Texto { visible: text !== ""; text: { if (!jan.t || !jan.pg) return ""; const s = jan.t.procurar, n = jan.t.achados, c = s.length > 24 ? s.slice(0, 23) + "…" : s; return !s || (n < 2 && !procurar.aberta) ? "" : "“" + c + "”" + (n === 0 ? " não aparece" : n === 1 ? " aparece 1 vez" : " aparece " + Formato.milhar(n) + " vezes") } tamanho: 12.5; cor: Tema.tx62 }
             Texto { visible: text !== ""; text: { if (!jan.pg) return ""; const n = Math.abs(jan.pg.edicao.selectionEnd - jan.pg.edicao.selectionStart); return n > 0 && !(jan.t && jan.t.procurar) ? Formato.milhar(n) + (n === 1 ? " letra escolhida" : " letras escolhidas") : "" } tamanho: 12.5; cor: Tema.tx62 }
             Texto { visible: text !== ""; text: jan.t ? jan.t.formato : ""; tamanho: 12.5; cor: Tema.tx62 }
-            Texto { text: "Linha " + Formato.milhar(jan.linhaAtual) + (jan.t && jan.t.codigo && jan.pg ? ", coluna " + jan.t.colunaDe(jan.pg.edicao.cursorPosition) : ""); tamanho: 12.5; cor: ml.containsMouse ? Tema.tx : Tema.tx62; MouseArea { id: ml; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: irLinha.abrir() } }
+            Texto { text: "Linha " + Formato.milhar(jan.linhaAtual) + (jan.t && jan.t.codigo && jan.pg ? ", coluna " + jan.t.colunaDe(jan.pg.edicao.cursorPosition) : ""); tamanho: 12.5; cor: ml.containsMouse ? Tema.tx : Tema.tx62; Toque { id: ml; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: irLinha.abrir() } }
         }
     }
 

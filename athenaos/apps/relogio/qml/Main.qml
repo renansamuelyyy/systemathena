@@ -135,7 +135,7 @@ Moldura {
                         width: parent.width
                         height: 14 + 48 + 2 + 16 + 14
                         Realce { visible: maAl.containsMouse }
-                        MouseArea { id: maAl; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: folhaAlarme.abrir(modelData) }
+                        Toque { id: maAl; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: folhaAlarme.abrir(modelData) }
                         Column {
                             anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
                             spacing: 2
@@ -410,7 +410,7 @@ Moldura {
                         width: 36; height: 36; radius: 18
                         color: marcado ? Tema.destaque : Tema.seg
                         Text { anchors.centerIn: parent; text: modelData.l; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: parent.marcado ? "#fff" : Tema.tx }
-                        MouseArea {
+                        Toque {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {

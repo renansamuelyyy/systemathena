@@ -54,7 +54,7 @@ ListView {
                         Text { text: Formato.milhar(c.modelData.n) + (c.modelData.n === 1 ? " foto" : " fotos"); font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: "#FFFFFF" }
                     }
                     BorderImage { anchors.fill: parent; source: "image://cantos/" + String(Tema.conteudo).slice(-6) + "/18"; border { left: 18; right: 18; top: 18; bottom: 18 } }
-                    MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.escolheu(c.modelData.chave) }
+                    Toque { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.escolheu(c.modelData.chave) }
                 }
             }
         }

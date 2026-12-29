@@ -46,7 +46,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: modelData
-                        color: c.esc ? Qt.rgba(235 / 255, 238 / 255, 245 / 255, 0.42) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.38)
+                        color: c.esc ? Qt.rgba(235 / 255, 238 / 255, 245 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.62)
                         font.family: "Inter"; font.pointSize: 9.5 * raiz.kPt; font.hintingPreference: Font.PreferNoHinting; font.weight: 600
                     }
                 }

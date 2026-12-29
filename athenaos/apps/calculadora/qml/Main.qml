@@ -79,7 +79,7 @@ Moldura {
             color: maLado.containsMouse ? Qt.rgba(1, 1, 1, maLado.pressed ? .16 : .08) : "transparent"
             Accessible.role: Accessible.Button; Accessible.name: jan.expandida ? "Menos funções" : "Mais funções"
             Traco { anchors.centerIn: parent; nome: "lado"; cor: Qt.rgba(1, 1, 1, .8) }
-            MouseArea { id: maLado; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.ampliou() }
+            Toque { id: maLado; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.ampliou() }
         }
 
         Item {

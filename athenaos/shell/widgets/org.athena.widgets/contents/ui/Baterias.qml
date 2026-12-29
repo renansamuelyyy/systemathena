@@ -70,7 +70,7 @@ Item {
             width: parent.width; elide: Text.ElideRight
             text: (raiz.temBateria ? "Notebook" : "Sem bateria")
                   + (raiz.aparelhos.length ? " · " + raiz.aparelhos[0].nome.toLowerCase() + " " + raiz.aparelhos[0].pct + "%" : "")
-            color: Qt.rgba(243 / 255, 244 / 255, 247 / 255, 0.62)
+            color: Qt.rgba(243 / 255, 244 / 255, 247 / 255, 0.74)
             font.family: "Inter"; font.pixelSize: 12
         }
         MouseArea { anchors { fill: parent; margins: -14 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Abrir os ajustes de energia"; onClicked: abrir.connectSource("athena-configuracoes --pagina energia") }

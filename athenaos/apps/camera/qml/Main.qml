@@ -160,7 +160,7 @@ Window {
                     Simbolo { visible: dispositivos.videoInputs.length > 1; anchors.verticalCenter: parent.verticalCenter; nome: "chevron"; tamanho: 11; cor: "white"; rotation: 90 }
                 }
                 // várias câmeras: cada clique passa para a próxima
-                MouseArea { anchors.fill: parent; enabled: dispositivos.videoInputs.length > 1; cursorShape: Qt.PointingHandCursor
+                Toque { anchors.fill: parent; enabled: dispositivos.videoInputs.length > 1; cursorShape: Qt.PointingHandCursor
                             onClicked: jan.cameraIndice = (jan.cameraIndice + 1) % dispositivos.videoInputs.length }
             }
             Rectangle {
@@ -206,7 +206,7 @@ Window {
                 Component.onCompleted: recarregar()
                 Image { id: img; anchors.fill: parent; anchors.margins: 2; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(96, 96); asynchronous: true }
                 Simbolo { visible: /\.mp4$/i.test(jan.ultima); anchors.centerIn: parent; nome: "play"; tamanho: 16; cor: "white" }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Pastas.abrir(jan.ultima) }
+                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Pastas.abrir(jan.ultima) }
             }
 
             Column {
@@ -228,7 +228,7 @@ Window {
                         Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         Behavior on radius { NumberAnimation { duration: 160 } }
                     }
-                    MouseArea { id: maF; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.disparar() }
+                    Toque { id: maF; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.disparar() }
                 }
                 // Foto | Vídeo
                 Rectangle {
@@ -262,13 +262,13 @@ Window {
                     color: jan.contagem > 0 ? Qt.rgba(1, 214 / 255, 10 / 255, .95) : Qt.rgba(1, 1, 1, .16)
                     Texto { visible: jan.contagem > 0; anchors.centerIn: parent; text: jan.contagem + "s"; tamanho: 12.5; peso: 700; cor: "#1C1F26" }
                     Simbolo { visible: jan.contagem === 0; anchors.centerIn: parent; nome: "relogio"; tamanho: 18; cor: "white" }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.contagem = jan.contagem === 0 ? 3 : jan.contagem === 3 ? 10 : 0 }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.contagem = jan.contagem === 0 ? 3 : jan.contagem === 3 ? 10 : 0 }
                 }
                 Rectangle {   // espelhar
                     width: 40; height: 40; radius: 20
                     color: jan.espelhar ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(1, 1, 1, .06)
                     Simbolo { anchors.centerIn: parent; nome: "espelhar"; tamanho: 18; cor: jan.espelhar ? "white" : Qt.rgba(1, 1, 1, .5) }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.espelhar = !jan.espelhar }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.espelhar = !jan.espelhar }
                 }
             }
         }

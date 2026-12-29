@@ -13,6 +13,11 @@ Rectangle {
     signal clicado()
     signal menu()
     signal recebeu()
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button; Accessible.name: nome
+    Keys.onReturnPressed: clicado()
+    Keys.onSpacePressed: clicado()
+    Rectangle { visible: it.activeFocus; z: 5; anchors { fill: parent; margins: -1 } radius: 9; color: "transparent"; border { width: 2; color: Tema.destaque } }
     width: parent ? parent.width - 20 : 0
     x: 10
     height: 32; radius: 8

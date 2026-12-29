@@ -21,7 +21,7 @@ Cartao {
             nome: modelData.nome
             sub: index === 0 ? "principal" : "reserva · guarde em outro lugar"
             Text { anchors.verticalCenter: parent.verticalCenter; text: "Remover"; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: "#FF3B30"
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ec.escolhidas = ec.escolhidas.filter((x, i) => i !== index) } }
+                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ec.escolhidas = ec.escolhidas.filter((x, i) => i !== index) } }
         }
     }
     Item {
@@ -34,7 +34,7 @@ Cartao {
             font { family: Tema.fonte; pixelSize: 13; weight: 500 }
             color: ec.disponiveis.length ? "#3478F6" : Tema.tx3
         }
-        MouseArea {
+        Toque {
             anchors.fill: parent
             enabled: ec.disponiveis.length > 0
             cursorShape: Qt.PointingHandCursor

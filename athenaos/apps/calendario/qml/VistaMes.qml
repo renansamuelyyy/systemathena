@@ -48,7 +48,7 @@ Item {
                     x: 8; y: 8; width: Math.max(27, tn.implicitWidth + 10); height: 27; radius: 13.5
                     color: c.modelData.hoje ? Tema.destaque : Datas.igual(c.dia, v.jan.data) ? Tema.selecao : mn.containsMouse ? Tema.passar : "transparent"
                     Texto { id: tn; anchors.centerIn: parent; text: c.modelData.dia; tamanho: 14; peso: c.modelData.hoje ? 700 : 500; cor: c.modelData.hoje ? "#FFFFFF" : c.modelData.fora ? Tema.tx3 : Tema.tx }
-                    MouseArea { id: mn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", c.dia) }
+                    Toque { id: mn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", c.dia) }
                 }
                 Repeater {
                     id: et
@@ -68,7 +68,7 @@ Item {
                 Texto {
                     visible: c.ev.length > c.mostra
                     x: 10; y: 39 + c.mostra * 27 + 3; text: (c.mostra ? "e mais " : "") + (c.ev.length - c.mostra) + (c.mostra ? "" : c.ev.length > 1 ? " eventos" : " evento"); tamanho: 12; peso: 500; cor: mm.containsMouse ? Tema.tx : Tema.tx62
-                    MouseArea { id: mm; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", c.dia) }
+                    Toque { id: mm; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", c.dia) }
                 }
             }
         }

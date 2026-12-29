@@ -1,4 +1,5 @@
 #pragma once
+#include "../comum/tamanho.h"
 // Janelas de Abrir e Salvar: lugares e aparelhos da lateral, nomes, checagem do que já existe e pasta nova.
 #include "etiquetas.h"
 #include "nomes.h"
@@ -92,7 +93,7 @@ public:
         const QString dia = d == h ? QStringLiteral("hoje") : d == h.addDays(-1) ? QStringLiteral("ontem") : br.toString(d, d.year() == h.year() ? QStringLiteral("d 'de' MMMM") : QStringLiteral("d 'de' MMMM 'de' yyyy"));
         const QMimeType m = QMimeDatabase().mimeTypeForFile(f);
         const bool foto = m.name().startsWith(QLatin1String("image/")) && QImageReader(c).canRead();
-        return {{QStringLiteral("texto"), f.isDir() ? QStringLiteral("Pasta, %1").arg(dia) : br.formattedDataSize(f.size(), 1, QLocale::DataSizeSIFormat) + QStringLiteral(", ") + dia}, {QStringLiteral("foto"), foto}, {QStringLiteral("icone"), f.isDir() ? iconeDaPasta(c) : m.iconName()}, {QStringLiteral("quando"), f.lastModified()}, {QStringLiteral("tamanho"), f.size()}};
+        return {{QStringLiteral("texto"), f.isDir() ? QStringLiteral("Pasta, %1").arg(dia) : Tamanho::disco(double(f.size())) + QStringLiteral(", ") + dia}, {QStringLiteral("foto"), foto}, {QStringLiteral("icone"), f.isDir() ? iconeDaPasta(c) : m.iconName()}, {QStringLiteral("quando"), f.lastModified()}, {QStringLiteral("tamanho"), f.size()}};
     }
     Q_INVOKABLE QString nomeLivre(const QString &c) const
     {

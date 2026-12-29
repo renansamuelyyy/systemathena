@@ -83,7 +83,7 @@ Moldura {
                                 width: 24; height: 24; radius: 6
                                 color: maEj.containsMouse ? Tema.selecao : "transparent"
                                 Simbolo { anchors.centerIn: parent; nome: "ejetar"; tamanho: 13; cor: Tema.tx3 }
-                                MouseArea { id: maEj; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Discos.ejetar(modelData.id) }
+                                Toque { id: maEj; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Discos.ejetar(modelData.id) }
                             }
                         }
                     }
@@ -100,7 +100,7 @@ Moldura {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "‹"; font { family: Tema.fonte; pixelSize: 22 } color: Tema.destaque
-                MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: paginaEspaco.voltar() }
+                Toque { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: paginaEspaco.voltar() }
             }
             Text { anchors.verticalCenter: parent.verticalCenter; text: paginaEspaco.pilha.length > 1 ? paginaEspaco.pasta.split("/").pop() : "O que ocupa espaço"
                    font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }

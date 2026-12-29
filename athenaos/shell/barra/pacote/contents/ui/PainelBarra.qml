@@ -26,8 +26,8 @@ Window {
     height: mT + caixa.height + mB
 
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
-    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.42) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.42)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
+    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .62) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .68)
     readonly property color sel: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.06)
     readonly property color trilho: esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)

@@ -15,7 +15,8 @@ Item {
         Grid {
             anchors.horizontalCenter: parent.horizontalCenter; columns: Math.max(1, Math.min(c.lista.length, Math.floor(parent.width / 172))); columnSpacing: 12; rowSpacing: 12
             Repeater { model: c.lista.slice(0, c.height > 720 ? 10 : 5)
-                delegate: Item { id: it; required property var modelData; width: 160; height: 214
+                delegate: Item { id: it; required property var modelData; width: 160; height: 214; activeFocusOnTab: true; Accessible.role: Accessible.Button; Accessible.name: modelData.nome; Keys.onReturnPressed: Leitor.abrir([modelData.caminho]); Keys.onSpacePressed: Leitor.abrir([modelData.caminho])
+                    Rectangle { visible: it.activeFocus; z: 5; anchors.fill: parent; radius: 14; color: "transparent"; border { width: 2; color: Tema.destaque } }
                     Rectangle { anchors.fill: parent; radius: 14; color: m.containsMouse ? Tema.seg : "transparent" }
                     Sombra { de: fo; raio: 3; desce: 3; borrao: 10; forca: .16 }
                     Rectangle { id: fo; anchors.horizontalCenter: parent.horizontalCenter; y: 158 - height; width: capa.status === Image.Ready ? Math.min(112, 144 * capa.implicitWidth / capa.implicitHeight) : 102; height: capa.status === Image.Ready ? width * capa.implicitHeight / capa.implicitWidth : 144; color: "#FFFFFF"; radius: 2

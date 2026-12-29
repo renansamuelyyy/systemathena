@@ -13,9 +13,10 @@ ListView {
     signal zoom(int passo)
     WheelHandler { acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; property real soma: 0; onWheel: (e) => { soma += e.angleDelta.y; if (Math.abs(soma) >= 120) { l.zoom(soma > 0 ? 1 : -1); soma = 0 } } }
 
-    readonly property int larguraData: 172
-    readonly property int larguraTamanho: 86
-    readonly property int larguraTipo: Math.min(170, Math.max(110, width * .18))
+    // janela estreita: o nome é o último a encolher; saem primeiro o tipo, depois o tamanho, depois a data
+    readonly property int larguraData: width - 48 - 172 >= 190 ? 172 : 0
+    readonly property int larguraTamanho: width - 48 - 172 - 86 >= 220 ? 86 : 0
+    readonly property int larguraTipo: width - 48 - 172 - 86 - 110 >= 220 ? Math.min(170, Math.max(110, width * .18)) : 0
     readonly property int larguraNome: width - 24 - larguraData - larguraTamanho - larguraTipo - 24
 
     function mostrar(i) { if (i >= 0) positionViewAtIndex(i, ListView.Contain) }
@@ -41,7 +42,7 @@ ListView {
                         { t: "Tamanho", o: 2, w: l.larguraTamanho }, { t: "Tipo", o: 3, w: l.larguraTipo }]
                 delegate: Item {
                     required property var modelData
-                    width: modelData.w; height: 28
+                    width: modelData.w; height: 28; visible: width > 0
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         text: parent.modelData.t

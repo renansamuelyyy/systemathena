@@ -40,7 +40,7 @@ Window {
 
     // cores do desenho
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
     readonly property color cc: esc ? Qt.rgba(30 / 255, 32 / 255, 42 / 255, 0.5) : Qt.rgba(250 / 255, 250 / 255, 252 / 255, 0.5)
     readonly property color mod: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.62)
     readonly property color modBorda: esc ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.425)   // .5 px → 1 px com metade
@@ -261,7 +261,7 @@ Window {
                 id: moduloTela
                 x: 0; y: 172; width: parent.width; height: 12 + 16 + 9 + 28 + 14
                 readonly property bool ok: brilho.isBrightnessAvailable && central.tela !== null
-                opacity: ok ? 1 : 0.55
+                opacity: ok ? 1 : 0.8
                 Text { x: 14; y: 12; text: "Tela"; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600 }
                 Text { anchors.right: parent.right; anchors.rightMargin: 14; y: 13; visible: !moduloTela.ok
                        text: "Sem controle de brilho"; color: central.tx2; font.family: "Inter"; font.pixelSize: 12; font.weight: 500 }
@@ -329,7 +329,7 @@ Window {
                     Text { width: parent.width; elide: Text.ElideRight; color: central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 600
                            text: moduloMidia.p ? (moduloMidia.p.track || moduloMidia.p.identity) : "Nada tocando" }
                     Text { width: parent.width; elide: Text.ElideRight; color: central.tx2; font.family: "Inter"; font.pixelSize: 12
-                           text: moduloMidia.p ? (moduloMidia.p.artist || moduloMidia.p.identity) : "Música e vídeos aparecem aqui" }
+                           text: moduloMidia.p ? (moduloMidia.p.artist || moduloMidia.p.identity) : "Músicas e vídeos" }
                     Item { width: 1; height: 7 }
                     Rectangle {
                         width: parent.width; height: 3; radius: 2; color: central.trilho
@@ -342,7 +342,7 @@ Window {
                 Row {
                     anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
                     spacing: 6
-                    opacity: moduloMidia.p ? 1 : 0.4
+                    opacity: moduloMidia.p ? 1 : 0.6
                     Botao { lado: 18; caminho: "M11 12l8-6v12zM4 12l7-6v12z"; onClicado: if (moduloMidia.p) moduloMidia.p.Previous() }
                     Botao {
                         lado: 22
@@ -490,7 +490,7 @@ Window {
         signal detalhes()
         width: parent ? parent.width : 140
         height: 32
-        opacity: disponivel ? 1 : 0.55
+        opacity: disponivel ? 1 : 0.8
         Rectangle {
             id: bola
             width: 32; height: 32; radius: 16
@@ -516,7 +516,7 @@ Window {
         property string traco: ""
         signal clicado()
         width: grade.col; height: 76
-        opacity: disponivel ? 1 : 0.55
+        opacity: disponivel ? 1 : 0.8
         Column {
             anchors.centerIn: parent
             spacing: 6

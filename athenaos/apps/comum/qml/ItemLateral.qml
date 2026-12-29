@@ -13,6 +13,12 @@ Rectangle {
     property int ladoIcone: sub ? 30 : 20
     signal clicado()
     signal clicadoDireito(real x, real y)
+    activeFocusOnTab: true
+    Accessible.name: nome
+    Accessible.role: Accessible.Button
+    Keys.onReturnPressed: clicado()
+    Keys.onSpacePressed: clicado()
+    Rectangle { visible: it.activeFocus; z: 5; anchors { fill: parent; margins: -1 } radius: it.radius + 1; color: "transparent"; border { width: 2; color: Tema.destaque } }
 
     width: parent ? parent.width : 0
     height: sub ? 44 : 26

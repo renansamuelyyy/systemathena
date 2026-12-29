@@ -24,7 +24,7 @@ Column {
             Simbolo {
                 anchors.verticalCenter: parent.verticalCenter
                 nome: Ajustes.mudo || Ajustes.volume === 0 ? "mudo" : "volume"; tamanho: 18; cor: Tema.tx2
-                MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: Ajustes.definirMudo(!Ajustes.mudo) }
+                Toque { anchors.fill: parent; anchors.margins: -6; onClicked: Ajustes.definirMudo(!Ajustes.mudo) }
             }
             Deslizante {
                 anchors.verticalCenter: parent.verticalCenter

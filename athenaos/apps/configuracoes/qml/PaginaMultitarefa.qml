@@ -37,7 +37,7 @@ Column {
             Texto { text: o.sub; tamanho: 11.5; cor: Tema.tx2 }
         }
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Tema.linha }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: o.clicada() }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: o.clicada() }
     }
 
     Titulo { text: "Bordas da tela" }

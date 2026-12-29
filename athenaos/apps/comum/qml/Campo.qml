@@ -14,6 +14,7 @@ Rectangle {
     border { width: entrada.activeFocus ? 2 : 0; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .6) }
     TextInput {
         id: entrada
+        activeFocusOnTab: true
         anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
         font { family: Tema.fonte; pixelSize: 13 }
         color: Tema.tx

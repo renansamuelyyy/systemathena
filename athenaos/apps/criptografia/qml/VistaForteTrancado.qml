@@ -86,7 +86,7 @@ Column {
                 anchors.right: parent.right
                 text: "Usar código de recuperação"
                 tamanho: 12.5; peso: 500; cor: "#3478F6"
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { v.erro = ""; v.comCodigo = true; repetidor.itemAt(0).focar() } }
+                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { v.erro = ""; v.comCodigo = true; repetidor.itemAt(0).focar() } }
             }
         }
         Erro { text: v.erro }

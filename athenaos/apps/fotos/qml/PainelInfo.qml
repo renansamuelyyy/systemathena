@@ -41,7 +41,7 @@ Rectangle {
                 visible: (p.d.cores || []).length > 0
                 readonly property real soma: (p.d.cores || []).reduce((s, c) => s + c.peso, 0)
                 Repeater { model: p.d.cores || []; delegate: Rectangle { required property var modelData; width: 260 * modelData.peso / cores.soma; height: 34; color: modelData.cor
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { copia.text = parent.modelData.cor; copia.selectAll(); copia.copy(); p.aviso("Cor " + parent.modelData.cor + " copiada") } } } }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { copia.text = parent.modelData.cor; copia.selectAll(); copia.copy(); p.aviso("Cor " + parent.modelData.cor + " copiada") } } } }
             }
             TextInput { id: copia; visible: false }
         }

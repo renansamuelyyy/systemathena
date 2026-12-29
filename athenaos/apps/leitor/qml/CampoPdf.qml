@@ -11,7 +11,7 @@ Item {
     readonly property bool livre: !d.trava
     Rectangle { anchors.fill: parent; visible: c.livre && !carrega.active; color: ma.containsMouse ? Qt.rgba(52 / 255, 120 / 255, 246 / 255, .2) : Qt.rgba(52 / 255, 120 / 255, 246 / 255, .09); radius: 2 }
     function editar() { if (d.tipo === "texto") { carrega.active = true } }
-    MouseArea {
+    Toque {
         id: ma
         anchors.fill: parent; enabled: c.livre && !carrega.active; hoverEnabled: true; cursorShape: c.d.tipo === "texto" ? Qt.IBeamCursor : Qt.PointingHandCursor
         onClicked: { if (c.d.tipo === "texto") c.editar(); else if (c.d.tipo === "caixa") c.doc.preencher(c.pagina, c.d.id, !c.valor); else if (c.d.tipo === "bola") c.doc.preencher(c.pagina, c.d.id, true); else { const k = c.d, doc = c.doc, p = c.pagina; Tema.pedirMenu(c, k.opcoes, c.valor, (i) => doc.preencher(p, k.id, i)) } }

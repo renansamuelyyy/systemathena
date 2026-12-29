@@ -102,7 +102,7 @@ Moldura {
         visible: roda || pronto.running; x: 20; width: parent.width - 40; height: 46; anchors { bottom: parent.bottom; bottomMargin: 20 } radius: 15; color: Qt.rgba(1, 1, 1, .07)
         Texto { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 150; elide: Text.ElideRight; tamanho: 13; cor: Qt.rgba(1, 1, 1, .8); text: { if (!pe.roda) return pronto.texto; const s = jan.tela.ha; return jan.tela.rodando + " rodando há " + (s < 60 ? s + (s === 1 ? " segundo" : " segundos") : s < 3600 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min") } }
         Rectangle { visible: pe.roda; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } width: tp.implicitWidth + 32; height: 30; radius: 10; color: Qt.rgba(1, 1, 1, mp.pressed ? .28 : mp.containsMouse ? .22 : .16); property bool forca: false; property string de; Texto { id: tp; anchors.centerIn: parent; text: parent.forca ? "Parar à força" : "Parar"; tamanho: 13; peso: 600; cor: "#FFFFFF" }
-            MouseArea { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { jan.tela.parar(parent.forca); parent.de = jan.tela.rodando; teimoso.restart(); jan.tela.forceActiveFocus() } }
+            Toque { id: mp; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { jan.tela.parar(parent.forca); parent.de = jan.tela.rodando; teimoso.restart(); jan.tela.forceActiveFocus() } }
             Timer { id: teimoso; interval: 3000; onTriggered: parent.forca = pe.roda && jan.tela.rodando === parent.de }
             onVisibleChanged: if (!visible) forca = false }
     }

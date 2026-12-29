@@ -19,7 +19,7 @@ Rectangle {
         Text { text: r.texto; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: "#FFFFFF" }
         Text {
             visible: r.desfaz; text: "Desfazer"; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: "#8DB4FF"
-            MouseArea { anchors.fill: parent; anchors.margins: -9; cursorShape: Qt.PointingHandCursor; onClicked: { r.aberto = false; r.desfazer() } }
+            Toque { anchors.fill: parent; anchors.margins: -9; cursorShape: Qt.PointingHandCursor; onClicked: { r.aberto = false; r.desfazer() } }
         }
     }
     Timer { id: sumir; onTriggered: r.aberto = false }

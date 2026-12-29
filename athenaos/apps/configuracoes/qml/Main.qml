@@ -288,7 +288,7 @@ Window {
             // abre com o item atual em cima do botão (como os menus de escolha do sistema), sem sair da janela
             x: Math.max(8, Math.min(camadaMenu.px - width + 10, jan.width - width - 8))
             y: Math.max(8, Math.min(camadaMenu.py - 21 - Math.max(0, camadaMenu.atual) * 30, jan.height - height - 8))
-            radius: 12
+            radius: 14
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
             Column {
@@ -314,7 +314,7 @@ Window {
                             id: txt
                             anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
                             text: modelData
-                            font { family: Tema.fonte; pixelSize: 13 }
+                            font { family: Tema.fonte; pixelSize: 13; weight: 500 }
                             color: maOp.containsMouse ? "#fff" : Tema.tx
                         }
                         MouseArea {

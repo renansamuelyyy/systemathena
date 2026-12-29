@@ -194,7 +194,7 @@ Moldura {
                     color: Tema.tx
                     opacity: maPlay.pressed ? .8 : 1
                     Simbolo { anchors.centerIn: parent; anchors.horizontalCenterOffset: Gravador.tocando ? 0 : 2; nome: Gravador.tocando ? "pausa" : "play"; tamanho: 20; cor: Tema.conteudo }
-                    MouseArea { id: maPlay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Gravador.tocarOuPausar() }
+                    Toque { id: maPlay; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Gravador.tocarOuPausar() }
                 }
                 Botaozinho { anchors.verticalCenter: parent.verticalCenter; texto: "+15 s"; cor: Tema.tx; onClicado: Gravador.pular(15000) }
                 Rectangle {
@@ -202,7 +202,7 @@ Moldura {
                     width: vel.implicitWidth + 16; height: 22; radius: 6
                     color: Tema.seg
                     Texto { id: vel; anchors.centerIn: parent; text: String(Gravador.velocidade).replace(".", ",") + "×"; tamanho: 12.5; peso: 500; cor: Tema.tx2 }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Gravador.trocarVelocidade() }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Gravador.trocarVelocidade() }
                 }
             }
         }
@@ -276,7 +276,7 @@ Moldura {
                     Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     scale: maGravar.pressed ? .92 : 1
                 }
-                MouseArea {
+                Toque {
                     id: maGravar
                     anchors.fill: parent
                     enabled: Gravador.temMicrofone || Gravador.gravando

@@ -7,7 +7,7 @@ Item {
     readonly property alias vista: l
     readonly property var todos: Motor.instalados
     readonly property real soma: todos.reduce((s, a) => s + a.tamanho, 0)
-    Item { id: cab; x: 28; width: parent.width - 56; height: 84; Text { y: 2; text: "Instalados"; font { family: Tema.fonte; pixelSize: 32; weight: 700; letterSpacing: -.9 } color: Tema.tx } Texto { y: 45; text: p.todos.length === 0 ? "" : (p.todos.length === 1 ? "1 app" : p.todos.length + " apps") + (p.soma > 0 ? ", " + Formato.memoria(p.soma) : ""); tamanho: 14; cor: Tema.tx62 } }
+    Item { id: cab; x: 28; width: parent.width - 56; height: 84; Text { y: 2; text: "Instalados"; font { family: Tema.fonte; pixelSize: 32; weight: 700; letterSpacing: -.9 } color: Tema.tx } Texto { y: 45; text: p.todos.length === 0 ? "" : (p.todos.length === 1 ? "1 app" : p.todos.length + " apps") + (p.soma > 0 ? ", " + Formato.disco(p.soma) : ""); tamanho: 14; cor: Tema.tx62 } }
     ListView {
         id: l
         anchors { left: parent.left; right: parent.right; top: cab.bottom; bottom: parent.bottom } leftMargin: 28; bottomMargin: 20; clip: true; boundsBehavior: Flickable.StopAtBounds; model: p.todos
@@ -23,7 +23,7 @@ Item {
             Column { anchors { left: ic.right; leftMargin: 14; right: tm.left; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 3
                 Texto { width: parent.width; text: li.modelData.nome; tamanho: 14.5; peso: 600; elide: Text.ElideRight }
                 Texto { width: parent.width; tamanho: 13; elide: Text.ElideRight; cor: li.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: li.e.erro ? li.e.erro : (li.modelData.versao ? "Versão " + li.modelData.versao : "") + (li.modelData.de === "flathub" ? "" : (li.modelData.versao ? ", " : "") + (li.modelData.de === "programa" ? "Baixado por você, na pasta Programas" : "Pacote do sistema")) || li.modelData.resumo } }
-            Texto { id: tm; anchors { right: bt.left; rightMargin: 24; verticalCenter: parent.verticalCenter } text: li.modelData.tamanho > 0 ? Formato.memoria(li.modelData.tamanho) : ""; tamanho: 13; cor: Tema.tx62; recursos: ({ "tnum": 1 }) }
+            Texto { id: tm; anchors { right: bt.left; rightMargin: 24; verticalCenter: parent.verticalCenter } text: li.modelData.tamanho > 0 ? Formato.disco(li.modelData.tamanho) : ""; tamanho: 13; cor: Tema.tx62; recursos: ({ "tnum": 1 }) }
             BotaoLoja { id: bt; anchors { right: mp.left; rightMargin: 8; verticalCenter: parent.verticalCenter } app: li.modelData.id }
             BotaoTraco { id: mp; anchors { right: parent.right; verticalCenter: parent.verticalCenter } traco: "pontos"; dica: "Mais"; onClicado: p.menu(mp, li.modelData) }
         }

@@ -1,3 +1,4 @@
+#include "../comum/tamanho.h"
 #include "biblioteca.h"
 #include "../comum/hora.h"
 #include <QCryptographicHash>
@@ -579,9 +580,7 @@ static QString nomeBonito(const QString &arquivo)
 }
 static QString tamanhoTexto(qint64 b)
 {
-    if (b >= 1024LL * 1024 * 1024) return PT.toString(b / 1073741824.0, 'f', 1) + QStringLiteral(" GB");
-    if (b >= 1024 * 1024) return PT.toString(b / 1048576.0, 'f', b >= 10485760 ? 0 : 1) + QStringLiteral(" MB");
-    return PT.toString(qMax<qint64>(1, b / 1024)) + QStringLiteral(" KB");
+    return Tamanho::disco(double(b));
 }
 
 QVariantMap Biblioteca::dados(int id) const

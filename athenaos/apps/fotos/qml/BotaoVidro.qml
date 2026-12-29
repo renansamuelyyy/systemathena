@@ -11,6 +11,10 @@ Rectangle {
     property bool claro: false          // branco com letra escura (a ação principal)
     property int tamanhoSimbolo: 18
     signal clicado()
+    activeFocusOnTab: ativo && visible
+    Keys.onReturnPressed: clicado()
+    Keys.onSpacePressed: clicado()
+    Rectangle { visible: b.activeFocus; z: 5; anchors { fill: parent; margins: -3 } radius: 14; color: "transparent"; border { width: 2; color: "#FFFFFF" } }
     width: texto ? tx.width + 34 : 36; height: 36; radius: 11
     opacity: ativo ? 1 : .4
     color: claro ? (ma.pressed ? "#DDDFE6" : ma.containsMouse ? "#F0F1F5" : "#FFFFFF") : Qt.rgba(1, 1, 1, ma.pressed ? .34 : ligado ? .27 : ma.containsMouse ? .2 : .12)

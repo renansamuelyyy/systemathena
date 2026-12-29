@@ -37,7 +37,7 @@ Column {
             visible: c.segredo
             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             nome: c.mostrar ? "inst-olho-fechado" : "inst-olho"; tamanho: 16; cor: Tema.tx3
-            MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: c.mostrar = !c.mostrar }
+            Toque { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: c.mostrar = !c.mostrar }
         }
     }
 }

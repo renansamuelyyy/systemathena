@@ -56,6 +56,8 @@ ln -sf /etc/systemd/system/athena-diagnostico.service "$R/etc/systemd/system/mul
 cp -a "${TEMA_RAIZ:-/w/.vm/tema-raiz}"/. "$R"/
 # ícones novos no hicolor (Mensagens, Gráfico, Relógio, Gravador): o índice do tema precisa saber deles
 [ -x "$R/usr/bin/gtk-update-icon-cache" ] && chroot "$R" gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
+# botões da janela nos programas GTK do Debian (tema/glib)
+for g in "$R"/usr/lib/*/glib-2.0/glib-compile-schemas; do [ -x "$g" ] && chroot "$R" "${g#"$R"}" /usr/share/glib-2.0/schemas 2>/dev/null; done; true
 
 # medição
 # nada de app rodando escondido ao entrar: lembretes da Agenda, aviso de atualizações da Loja, Notas e Akonadi

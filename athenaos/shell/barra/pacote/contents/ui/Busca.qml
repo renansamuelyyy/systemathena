@@ -39,7 +39,7 @@ Window {
     readonly property real kPt: _fmPt.height > 0 ? 0.75 * _fmPx.height / _fmPt.height : 0.75
 
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .64) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .64)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .1)
     readonly property color vidro: esc ? Qt.rgba(34 / 255, 36 / 255, 46 / 255, .84) : Qt.rgba(250 / 255, 250 / 255, 253 / 255, .88)
     readonly property color cheio: Qt.darker(acento, 1.09)          // o azul dos botões do desenho (#2A6AE8 a partir de #3478F6)

@@ -30,5 +30,5 @@ Rectangle {
         color: k.tipo === "o" ? "#1C1206" : k.tipo === "f" ? Qt.rgba(1, 1, 1, .92) : "#FFFFFF"
     }
     Traco { visible: k.traco !== ""; anchors.centerIn: parent; nome: k.traco; tamanho: 26; cor: "#FFFFFF" }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: k.apertou(); onPressAndHold: k.segurou() }
+    Toque { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: k.apertou(); onPressAndHold: k.segurou() }
 }

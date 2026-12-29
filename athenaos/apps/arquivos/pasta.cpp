@@ -1,3 +1,5 @@
+#include "../comum/tamanho.h"
+#include "tipos.h"
 #include <QUrl>
 #include "pasta.h"
 #include "../comum/hora.h"
@@ -31,7 +33,7 @@ QString nomeDoLugar(const QUrl &u)
     if (u.isLocalFile()) {
         const QString p = QDir::cleanPath(u.toLocalFile());
         if (p == QLatin1String("/")) return QStringLiteral("Este computador");
-        if (p == casa()) return QStringLiteral("Início");
+        if (p == casa()) return QStringLiteral("Pasta pessoal");
         return p.section(QLatin1Char('/'), -1);
     }
     if (const QVariantMap n = Nuvens::de(u); !n.isEmpty() && QUrl(n.value(QStringLiteral("url")).toUrl()).path().chopped(1) == QDir::cleanPath(u.path())) return n.value(QStringLiteral("nome")).toString();
@@ -80,7 +82,16 @@ Pasta::Pasta(QObject *pai) : QAbstractListModel(pai)
         m_url = novo; Q_EMIT urlMudou();
     });
     connect(&m_lister, &KCoreDirLister::jobError, this, [this](KIO::Job *j) {
-        m_erro = j ? j->errorString() : QString(); Q_EMIT erroMudou();
+        // em português de gente: o texto do KIO fala de "KIO worker" e "protocolo"
+        const int c = j ? j->error() : 0;
+        m_erro = !c ? QString()
+            : c == KIO::ERR_CANNOT_CREATE_WORKER || c == KIO::ERR_UNSUPPORTED_PROTOCOL || c == KIO::ERR_UNSUPPORTED_ACTION || c == KIO::ERR_MALFORMED_URL ? QStringLiteral("Este lugar não abre neste computador")
+            : c == KIO::ERR_DOES_NOT_EXIST ? QStringLiteral("Esta pasta não existe mais")
+            : c == KIO::ERR_ACCESS_DENIED || c == KIO::ERR_CANNOT_ENTER_DIRECTORY || c == KIO::ERR_CANNOT_OPEN_FOR_READING ? QStringLiteral("Você não tem permissão para ver esta pasta")
+            : c == KIO::ERR_CANNOT_CONNECT || c == KIO::ERR_UNKNOWN_HOST || c == KIO::ERR_CONNECTION_BROKEN || c == KIO::ERR_SERVER_TIMEOUT ? QStringLiteral("Sem resposta. Veja a internet e se o outro computador está ligado")
+            : c == KIO::ERR_CANNOT_AUTHENTICATE || c == KIO::ERR_CANNOT_LOGIN ? QStringLiteral("O usuário ou a senha não foram aceitos")
+            : QStringLiteral("Não consegui abrir esta pasta");
+        Q_EMIT erroMudou();
     });
 }
 
@@ -116,8 +127,8 @@ QVariant Pasta::data(const QModelIndex &indice, int papel) const
         return m.startsWith(QLatin1String("image/")) && !m.contains(QLatin1String("svg")) && !i.localPath().isEmpty();
     }
     case EhVideo: return i.mimetype().startsWith(QLatin1String("video/")) && !i.localPath().isEmpty();
-    case Tipo: return i.isDir() ? QStringLiteral("Pasta") : i.mimeComment();
-    case Tamanho: return i.isDir() ? QStringLiteral("—") : BR.formattedDataSize(qint64(i.size()), 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
+    case Tipo: return i.isDir() ? QStringLiteral("Pasta") : Tipos::nome(i.mimetype(), i.mimeComment(), QFileInfo(i.name()).suffix());
+    case Tamanho: return i.isDir() ? QStringLiteral("—") : Tamanho::disco(double(i.size()));
     case Modificado: {
         const QDateTime d = i.time(KFileItem::ModificationTime).toLocalTime();
         return d.isValid() ? BR.toString(d, QStringLiteral("d 'de' MMM 'de' yyyy, ") + Hora::formato()) : QString();
@@ -170,7 +181,7 @@ QVariantList Pasta::migalhas() const
     QString base = QStringLiteral("/");
     QString resto = p.mid(1);
     if (p == casa() || p.startsWith(casa() + QLatin1Char('/'))) {
-        pedaco(QStringLiteral("Início"), QUrl::fromLocalFile(casa()));
+        pedaco(QStringLiteral("Pasta pessoal"), QUrl::fromLocalFile(casa()));
         base = casa();
         resto = p.mid(casa().size() + 1);
     }
@@ -332,7 +343,7 @@ void Pasta::atualizarEspaco()
         const QStorageInfo s(m_url.toLocalFile());
         if (s.isValid() && s.bytesAvailable() >= 0) {
             const qint64 b = s.bytesAvailable();
-            t = BR.formattedDataSize(b, b >= 10'000'000'000LL ? 0 : 1, QLocale::DataSizeSIFormat) + QStringLiteral(" disponíveis");
+            t = Tamanho::disco(double(b)) + QStringLiteral(" livres");
         }
     }
     if (t != m_espaco) { m_espaco = t; Q_EMIT espacoMudou(); }

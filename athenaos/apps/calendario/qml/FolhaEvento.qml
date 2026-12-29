@@ -61,7 +61,7 @@ Folha {
                     readonly property bool esta: String(f.cor).toUpperCase() === modelData
                     width: 17; height: 17; radius: 8.5; color: modelData
                     Traco { visible: parent.esta; anchors.centerIn: parent; nome: "ok"; tamanho: 11; grossura: 3; cor: "#FFFFFF" }
-                    MouseArea { anchors { fill: parent; margins: -2 } cursorShape: Qt.PointingHandCursor; onClicked: { f.cor = parent.modelData; f.corPropria = String(f.este.cor).toUpperCase() !== parent.modelData } }
+                    Toque { anchors { fill: parent; margins: -2 } cursorShape: Qt.PointingHandCursor; onClicked: { f.cor = parent.modelData; f.corPropria = String(f.este.cor).toUpperCase() !== parent.modelData } }
                 }
             }
         }
@@ -89,7 +89,7 @@ Folha {
                     width: 30; height: 30; radius: 15; color: sim ? Tema.destaque : md.containsMouse ? Tema.selecao : Tema.seg
                     Accessible.role: Accessible.CheckBox; Accessible.name: Datas.semana[index]; Accessible.checked: sim
                     Texto { anchors.centerIn: parent; text: parent.modelData; tamanho: 13; peso: 600; cor: parent.sim ? "#FFFFFF" : Tema.tx }
-                    MouseArea { id: md; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { const l = f.dias.filter((x) => x !== parent.index); if (!parent.sim) l.push(parent.index); if (l.length) f.dias = l.sort() } }
+                    Toque { id: md; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { const l = f.dias.filter((x) => x !== parent.index); if (!parent.sim) l.push(parent.index); if (l.length) f.dias = l.sort() } }
                 }
             }
         }

@@ -12,6 +12,6 @@ Rectangle {
     color: ma.containsMouse ? Qt.darker(Tema.seg, 1.05) : Tema.seg
     Text { id: t; x: 12; anchors.verticalCenter: parent.verticalCenter; text: e.opcoes[e.atual] || ""; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
     Simbolo { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } nome: "inst-seta-baixo"; tamanho: 14; cor: Tema.tx2 }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+    Toque { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
         onClicked: if (e.opcoes.length > 1) Tema.pedirMenu(e, e.opcoes, e.atual, (i) => e.escolhido(i)) }
 }

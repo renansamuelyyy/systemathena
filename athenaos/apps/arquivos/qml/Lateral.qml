@@ -26,6 +26,7 @@ Rectangle {
         const item = (o, h) => { o.y0 = Math.round(y); o.y1 = Math.round(y + h); r.push(o); y += h }
         titulo("Favoritos")
         item({ tipo: "lugar", texto: "Recentes", icone: "recentes", url: lug.recentes }, 30)
+        item({ tipo: "lugar", texto: "Pasta pessoal", icone: "inicio", url: lug.inicio }, 30)
         item({ tipo: "lugar", texto: "Área de trabalho", icone: "mesa", url: lug.mesa }, 30)
         item({ tipo: "lugar", texto: "Documentos", icone: "documentos", url: lug.documentos }, 30)
         item({ tipo: "lugar", texto: "Downloads", icone: "downloads", url: lug.downloads }, 30)
@@ -126,10 +127,11 @@ Rectangle {
                     visible: d.modelData.tipo === "aparelho" && d.modelData.montado
                     x: parent.width - 10 - 13; y: Math.round((d.height - 13) / 2)
                     nome: "ejetar"; tamanho: 13; cor: maEjetar.containsMouse ? Tema.tx : Tema.tx3
-                    MouseArea { id: maEjetar; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: Sistema.ejetar(d.modelData.udi) }
+                    Toque { id: maEjetar; nome: "Ejetar " + d.modelData.texto; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; onClicked: Sistema.ejetar(d.modelData.udi) }
                 }
-                MouseArea {
+                Toque {
                     id: ma
+                    nome: d.modelData.texto || ""; cursorShape: Qt.ArrowCursor
                     visible: !d.titulo
                     anchors.fill: parent
                     anchors.rightMargin: ejetar.visible ? 28 : 0

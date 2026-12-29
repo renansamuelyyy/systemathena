@@ -28,7 +28,7 @@ Flickable {
         Texto { x: 18; width: parent.width - 28; text: parent.grande; tamanho: 19; peso: 700; espaco: -.4; elide: Text.ElideRight }
         Texto { x: 18; y: 26; width: parent.width - 28; text: parent.pequeno; tamanho: 12.5; cor: Tema.tx62; elide: Text.ElideRight }
     }
-    component Elo: Texto { id: el; signal clicado(); tamanho: 13.5; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; opacity: me.pressed ? .6 : 1; MouseArea { id: me; anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Link; Accessible.name: el.text; onClicked: el.clicado() } }
+    component Elo: Texto { id: el; signal clicado(); tamanho: 13.5; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; opacity: me.pressed ? .6 : 1; Toque { id: me; anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Link; Accessible.name: el.text; onClicked: el.clicado() } }
 
     Column {
         id: c
@@ -52,7 +52,7 @@ Flickable {
                     // andamento (desenho)
                     Column {
                         visible: p.e.estado !== ""; width: parent.width
-                        Item { width: parent.width; height: 18; Texto { text: ({ fila: "Na fila", preparando: "Preparando", baixando: "Baixando", instalando: "Instalando", tirando: "Tirando", parando: "Parando" })[p.e.estado] || ""; tamanho: 13; peso: 500 } Texto { visible: p.e.estado === "baixando"; anchors.right: parent.right; text: p.e.total > 0 ? Formato.memoria(p.e.baixado).replace(Formato.memoria(p.e.total).slice(-3), "") + " de " + Formato.memoria(p.e.total) : Math.round((p.e.parte || 0) * 100) + "%"; tamanho: 13; peso: 500; cor: Tema.tx62; recursos: ({ "tnum": 1 }) } }
+                        Item { width: parent.width; height: 18; Texto { text: ({ fila: "Na fila", preparando: "Preparando", baixando: "Baixando", instalando: "Instalando", tirando: "Tirando", parando: "Parando" })[p.e.estado] || ""; tamanho: 13; peso: 500 } Texto { visible: p.e.estado === "baixando"; anchors.right: parent.right; text: p.e.total > 0 ? Formato.disco(p.e.baixado).replace(Formato.disco(p.e.total).slice(-3), "") + " de " + Formato.disco(p.e.total) : Math.round((p.e.parte || 0) * 100) + "%"; tamanho: 13; peso: 500; cor: Tema.tx62; recursos: ({ "tnum": 1 }) } }
                         Rectangle { y: 28; width: parent.width; height: 8; radius: 4; color: Tema.escuro ? Qt.rgba(1, 1, 1, .12) : Qt.rgba(28/255, 31/255, 38/255, .09); clip: true
                             Rectangle { visible: !anda.running; width: parent.width * (p.e.parte || 0); height: 8; radius: 4; color: Tema.destaque; Behavior on width { NumberAnimation { duration: 240 } } }
                             Rectangle { id: vai; visible: anda.running; width: parent.width * .3; height: 8; radius: 4; color: Tema.destaque; SequentialAnimation on x { id: anda; running: p.e.estado === "preparando" || p.e.estado === "fila" || p.e.estado === "tirando" || p.e.estado === "parando"; loops: Animation.Infinite; NumberAnimation { from: -75; to: acao.width; duration: 1300; easing.type: Easing.InOutQuad } } } }
@@ -63,7 +63,7 @@ Flickable {
                     Item { visible: p.e.estado === ""; width: 1; height: 10 }
                     Item {
                         visible: p.e.estado === ""; width: parent.width; height: Math.max(18, av.implicitHeight)
-                        Texto { id: av; visible: !p.e.instalado || !!p.e.erro; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 18; cor: p.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: p.e.erro ? p.e.erro : p.o.baixa || p.f.baixa ? "Grátis, baixa " + Formato.memoria(p.o.baixa || p.f.baixa) : p.olhando ? "Grátis" : p.o.erro ? p.o.erro : "Grátis" }
+                        Texto { id: av; visible: !p.e.instalado || !!p.e.erro; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 18; cor: p.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; text: p.e.erro ? p.e.erro : p.o.baixa || p.f.baixa ? "Grátis, baixa " + Formato.disco(p.o.baixa || p.f.baixa) : p.olhando ? "Grátis" : p.o.erro ? p.o.erro : "Grátis" }
                         Row { visible: !!p.e.instalado && !p.e.erro; anchors.horizontalCenter: parent.horizontalCenter; spacing: 22; Elo { visible: !!p.nova; text: "Atualizar"; tamanho: 13; onClicado: Motor.atualizar(p.app) } Elo { text: "Tirar do computador"; tamanho: 13; onClicado: p.jan.tirar(p.app, p.f.nome) } }
                     }
                 }
@@ -75,7 +75,7 @@ Flickable {
             id: contas
             x: -18; columns: c.width > 860 ? 5 : 3; rowSpacing: 16
             Conta { primeira: true; grande: p.f.votos > 2 ? Formato.decimal(p.f.nota, 1) + " de 5" : "Sem notas"; pequeno: p.f.votos > 2 ? Formato.milhar(p.f.votos) + " notas" : "pouca gente avaliou" }
-            Conta { grande: p.ocupa > 0 ? Formato.memoria(p.ocupa) : p.olhando ? "…" : "Sem tamanho"; pequeno: p.ocupa <= 0 && !p.olhando ? (p.f.debian ? "o Debian não informou" : "só dá para ver com internet") : p.extra > 5e6 ? "ocupa, mais " + Formato.memoria(p.extra) + " de base" : "ocupa " + Motor.onde }
+            Conta { grande: p.ocupa > 0 ? Formato.disco(p.ocupa) : p.olhando ? "…" : "Sem tamanho"; pequeno: p.ocupa <= 0 && !p.olhando ? (p.f.debian ? "o Debian não informou" : "só dá para ver com internet") : p.extra > 5e6 ? "ocupa, mais " + Formato.disco(p.extra) + " de base" : "ocupa " + Motor.onde }
             Conta { readonly property int mb: p.f.memoria || 0;  grande: mb ? (mb < 250 ? "Leve" : mb < 600 ? "Médio" : "Pesado") : p.o.electron ? "Pesado" : p.f.pt >= 40 ? "Em português" : p.f.pt >= 0 ? "Em inglês" : p.f.versao ? "Versão " + p.f.versao.split(/[-~+]/)[0] : "Em inglês"; pequeno: mb ? "usa uns " + (mb >= 1000 ? Formato.decimal(mb / 1024, 1) + " GB" : Math.round(mb / 10) * 10 + " MB") + " de memória" : p.o.electron ? "é um site dentro de um navegador" : p.f.pt >= 40 ? (p.f.pt >= 100 ? "tudo traduzido" : p.f.pt + "% traduzido") : p.f.pt > 0 ? "só " + p.f.pt + "% em português" : p.f.pt === 0 || !p.f.versao ? "sem tradução" : "a mais nova" }
             Conta { primeira: contas.columns === 3; grande: p.f.livre > 0 ? "Grátis" : "Grátis para baixar"; pequeno: p.f.dinheiro & 1 ? "tem compras dentro" : p.f.dinheiro & 2 ? "tem anúncios" : p.f.livre > 0 ? "código aberto" : p.f.livre < 0 ? "licença não informada" : "código fechado, da empresa" }
             Conta { grande: p.f.quando || "Sem data"; pequeno: "última atualização" }
@@ -100,10 +100,10 @@ Flickable {
                     Traco { visible: im.status !== Image.Ready; anchors.centerIn: parent; nome: "foto"; tamanho: 26; cor: Tema.tx3 }
                     Rectangle { anchors { fill: parent; margins: -8 } radius: 26; color: "transparent"; border { width: 8; color: Tema.conteudo } }      // cantos redondos sem camada na memória
                     Rectangle { anchors.fill: parent; radius: 18; color: "transparent"; border { width: 1; color: Tema.contorno } }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Ampliar a tela " + (q.index + 1); onClicked: p.jan.ampliar(tl.telas, q.index) }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Ampliar a tela " + (q.index + 1); onClicked: p.jan.ampliar(tl.telas, q.index) }
                 }
             }
-            component Seta: Rectangle { id: st; property string traco; signal clicado(); width: 38; height: 38; radius: 19; anchors.verticalCenter: parent.verticalCenter; color: Tema.escuro ? "#3A3D49" : "#FFFFFF"; border { width: 1; color: Tema.contorno } Sombra { raio: 19; desce: 3; borrao: 10; forca: .18 } Traco { anchors.centerIn: parent; nome: st.traco; tamanho: 18 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.clicado() } }
+            component Seta: Rectangle { id: st; property string traco; signal clicado(); width: 38; height: 38; radius: 19; anchors.verticalCenter: parent.verticalCenter; color: Tema.escuro ? "#3A3D49" : "#FFFFFF"; border { width: 1; color: Tema.contorno } Sombra { raio: 19; desce: 3; borrao: 10; forca: .18 } Traco { anchors.centerIn: parent; nome: st.traco; tamanho: 18 } Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: st.clicado() } }
             NumberAnimation { id: corre; target: lt; property: "contentX"; duration: 260; easing.type: Easing.OutCubic; function ir(d) { to = Math.max(0, Math.min(lt.contentWidth - lt.width, lt.contentX + d)); restart() } }
             Seta { visible: lt.contentX > 4; x: 10; traco: "volta"; onClicado: corre.ir(-lt.width * .7) }
             Seta { visible: lt.contentX < lt.contentWidth - lt.width - 4; anchors { right: parent.right; rightMargin: 10 } traco: "vai"; onClicado: corre.ir(lt.width * .7) }

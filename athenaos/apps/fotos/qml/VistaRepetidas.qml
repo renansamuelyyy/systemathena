@@ -49,7 +49,7 @@ Item {
                     Rectangle { visible: f.index === 0; x: 8; y: 8; width: tf.width + 16; height: 22; radius: 8; color: "#1F7A3D"; Text { id: tf; anchors.centerIn: parent; text: "Fica"; font { family: Tema.fonte; pixelSize: 12; weight: 600 } color: "#FFFFFF" } }
                     Text { y: 123; width: parent.width; elide: Text.ElideMiddle; text: f.modelData.nome; font { family: Tema.fonte; pixelSize: 12; weight: 500 } color: Tema.tx }
                     Text { y: 140; width: parent.width; elide: Text.ElideRight; text: f.modelData.sub; font { family: Tema.fonte; pixelSize: 11 } color: Tema.tx62 }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: v.abrir(f.modelData.id) }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: v.abrir(f.modelData.id) }
                 }
             }
             Text { x: 16; y: 190; text: g.modelData.fotos.length + " iguais, sobram " + g.modelData.sobraTexto; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx62 }

@@ -23,7 +23,7 @@ Window {
     width: mE + larg + mE
     height: mT + col.height + mB
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.6)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
     readonly property var lista: Plasmoid.partilha ? Plasmoid.partilha.lista : []
 
     function abrir() {

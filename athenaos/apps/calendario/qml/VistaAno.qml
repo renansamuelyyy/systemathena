@@ -21,7 +21,7 @@ Flickable {
                 required property int index
                 readonly property bool este: index === Agenda.hoje.getMonth() && v.jan.data.getFullYear() === Agenda.hoje.getFullYear()
                 width: v.lar; height: 30 + 22 + 6 * 27
-                Texto { x: v.lar / 14 - 4; text: Datas.maiuscula(Datas.meses[me.index]); tamanho: 16; peso: 700; cor: me.este ? Tema.destaque : Tema.tx; sublinhado: mt.containsMouse; MouseArea { id: mt; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("mes", new Date(v.jan.data.getFullYear(), me.index, 1)) } }
+                Texto { x: v.lar / 14 - 4; text: Datas.maiuscula(Datas.meses[me.index]); tamanho: 16; peso: 700; cor: me.este ? Tema.destaque : Tema.tx; sublinhado: mt.containsMouse; Toque { id: mt; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("mes", new Date(v.jan.data.getFullYear(), me.index, 1)) } }
                 MiniMes { y: 30; width: parent.width; mes: new Date(v.jan.data.getFullYear(), me.index, 1); escolhido: v.jan.data; cheios: v.cheios; alto: 27; corpo: 12.5; onClicado: (d) => v.jan.irPara("dia", d) }
             }
         }

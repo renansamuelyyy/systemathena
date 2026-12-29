@@ -164,7 +164,7 @@ Item {
                                 border { width: feita ? 0 : 2; color: Tema.escuro ? Qt.rgba(1, 1, 1, mc.containsMouse ? .6 : .36) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, mc.containsMouse ? .5 : .3) }
                                 Traco { visible: feita; anchors.centerIn: parent; nome: "ok"; tamanho: 13; grossura: 3; cor: "#FFFFFF" }
                                 Accessible.role: Accessible.CheckBox; Accessible.checked: feita
-                                MouseArea { id: mc; anchors { fill: parent; margins: -5 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: doc.marcar(marca.modelData.bloco) }
+                                Toque { id: mc; anchors { fill: parent; margins: -5 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: doc.marcar(marca.modelData.bloco) }
                             }
                         }
                     }
@@ -201,7 +201,7 @@ Item {
                                 x: 10; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 18; color: "#E8A600"
                                 Traco { anchors.centerIn: parent; anchors.horizontalCenterOffset: tocando ? 0 : 1; readonly property bool tocando: gr.esta && Voz.tocando; nome: tocando ? "pausa" : "play"; tamanho: 17; cor: "#FFFFFF" }
                                 Row { visible: gr.esta && Voz.tocando; anchors.centerIn: parent; spacing: 4; Repeater { model: 2; delegate: Rectangle { width: 4; height: 13; radius: 1.5; color: "#FFFFFF" } } }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Voz.tocar(marca.modelData.arquivo, Notas.caminhoDoAnexo(marca.modelData.arquivo)) }
+                                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Voz.tocar(marca.modelData.arquivo, Notas.caminhoDoAnexo(marca.modelData.arquivo)) }
                             }
                             Texto { x: 58; y: 11; text: gr.leg.split(",")[0]; tamanho: 13.5; peso: 600 }
                             Texto { anchors { right: parent.right; rightMargin: 40 } y: 12; text: gr.esta && Voz.duracao > 0 ? gr.tempo(Voz.posicao) : (gr.leg.split(",")[1] || "").trim(); tamanho: 12; cor: Tema.tx62 }
@@ -211,7 +211,7 @@ Item {
                                 Rectangle { width: gr.esta && Voz.duracao > 0 ? parent.width * Math.min(1, Voz.posicao / Voz.duracao) : 0; height: 5; radius: 2.5; color: "#E8A600" }
                                 MouseArea { anchors { fill: parent; margins: -7 } onPressed: (m) => { if (gr.esta && Voz.duracao > 0) Voz.buscar(Voz.duracao * Math.max(0, Math.min(1, (m.x - 7) / parent.width))) } }
                             }
-                            Traco { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { if (gr.esta) Voz.parar(); doc.tirarAnexo(marca.modelData.bloco) } } }
+                            Traco { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { if (gr.esta) Voz.parar(); doc.tirarAnexo(marca.modelData.bloco) } } }
                         } }
                     }
                 }
@@ -261,12 +261,12 @@ Item {
                 property bool ligado: false
                 default property alias c: dentro.data
                 signal clicado()
-                width: 40; height: 36; radius: 12
+                width: Math.max(28, Math.min(40, Math.floor((n.width - 24 - 12 - 16) / 9))); height: 36; radius: 12
                 color: ligado ? (Tema.escuro ? "#5C4C17" : "#FFF0B8") : mb2.containsMouse ? Tema.seg : "transparent"
                 Accessible.role: Accessible.Button; Accessible.name: dica
                 Item { id: dentro; anchors.fill: parent }
                 Traco { visible: bt.traco !== ""; anchors.centerIn: parent; nome: bt.traco; tamanho: 18; cor: Tema.tx }
-                MouseArea { id: mb2; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bt.clicado(); onContainsMouseChanged: containsMouse ? et.restart() : (et.stop(), bal.visible = false) }
+                Toque { id: mb2; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: bt.clicado(); onContainsMouseChanged: containsMouse ? et.restart() : (et.stop(), bal.visible = false) }
                 Timer { id: et; interval: 600; onTriggered: bal.visible = true }
                 Rectangle { id: bal; visible: false; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: 12 } width: tb.implicitWidth + 16; height: 24; radius: 7; color: Tema.escuro ? "#3A3D49" : "#2B2E38"; Texto { id: tb; anchors.centerIn: parent; text: bt.dica; tamanho: 12; cor: "#FFFFFF" } }
             }

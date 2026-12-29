@@ -46,7 +46,7 @@ Column {
                         tamanho: 11.5; peso: tile.sel ? 600 : 400
                         cor: Tema.tx
                     }
-                    MouseArea { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    Toque { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                 onClicked: raiz.aberto = raiz.aberto === tile.modelData.id ? "" : tile.modelData.id }
                 }
             }
@@ -91,7 +91,7 @@ Column {
                             smooth: true
                             asynchronous: false
                         }
-                        MouseArea { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        Toque { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: Ajustes.definirIconeApp(raiz.appAberto.id, v.modelData.arquivo) }
                     }
                     Texto {
@@ -118,7 +118,7 @@ Column {
                         border { width: 1.5; color: Tema.tx3 }
                         Simbolo { anchors.centerIn: parent; nome: "imagem"; tamanho: 24; cor: Tema.tx2 }
                     }
-                    MouseArea { id: mf; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: foto.open() }
+                    Toque { id: mf; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: foto.open() }
                 }
                 Texto {
                     width: parent.width

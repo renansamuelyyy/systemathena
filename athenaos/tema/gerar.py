@@ -2,7 +2,7 @@
 """Gera os arquivos do tema da Athena OS numa raiz de instalação (argumento 1).
 Ícones Vidro/Plano em todos os tamanhos, papéis de parede (claro/escuro), cores e aparência."""
 import json, os, shutil, sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from molde import moldar   # proporções da grade de ícones (corpo 824/1024 + sombra)
 
@@ -62,7 +62,7 @@ PASTAS = {
 ARQUIVOS = {
     "documento": ["text-x-generic", "text-plain", "x-office-document", "application-vnd.oasis.opendocument.text",
                   "application-msword", "application-vnd.openxmlformats-officedocument.wordprocessingml.document",
-                  "application-rtf", "text-markdown", "text-x-readme", "application-vnd.oasis.opendocument.text-template"],
+                  "application-rtf", "message-rfc822", "message", "application-x-subrip", "text-x-subrip", "text-vtt", "text-x-ssa", "text-markdown", "text-x-readme", "application-vnd.oasis.opendocument.text-template"],
     "pdf": ["application-pdf", "application-x-pdf"],
     "audio": ["audio-x-generic", "audio-mpeg", "audio-mp3", "audio-flac", "audio-x-flac", "audio-x-wav", "audio-wav", "audio-ogg",
               "audio-x-vorbis+ogg", "audio-aac", "audio-mp4", "audio-x-m4a", "audio-x-ms-wma", "audio-x-opus+ogg"],
@@ -81,6 +81,16 @@ ARQUIVOS = {
                    "application-x-sharedlib", "application-x-appimage"],
     "generico": ["unknown", "application-octet-stream", "empty"],
 }
+
+
+def com_borda(r):
+    """as folhas são brancas: pequenas, sobre a lista branca, sumiam. Até 48 px ganham um fio cinza-azulado na beirada"""
+    t = r.width
+    if t > 48: return r
+    a = r.getchannel("A").point(lambda v: 0 if v < 90 else v)
+    fio = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(3))).point(lambda v: int(v * (.42 if t <= 24 else .36)))
+    cor = Image.new("RGBA", r.size, (62, 74, 104, 0)); cor.putalpha(fio)
+    return Image.alpha_composite(r, cor)
 
 
 def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros, escuro=False):
@@ -121,11 +131,15 @@ def tema_icones(nome, rotulo, pasta, herda, incluir_terceiros, escuro=False):
             for t in TAMANHOS:
                 if t > img.width:
                     continue
-                img.resize((t, t), Image.LANCZOS).save(os.path.join(base, f"{t}x{t}", ctx, alvo[0] + ".png"), optimize=True)
+                r = img.resize((t, t), Image.LANCZOS)
+                (com_borda(r) if ctx == "mimetypes" else r).save(os.path.join(base, f"{t}x{t}", ctx, alvo[0] + ".png"), optimize=True)
                 for extra in alvo[1:]:
                     l = os.path.join(base, f"{t}x{t}", ctx, extra + ".png")
                     if not os.path.lexists(l):
                         os.symlink(alvo[0] + ".png", l)
+    # atalho na área de trabalho: sem a correntinha do KDE por cima do ícone (Informações continua dizendo "Atalho de")
+    for t in TAMANHOS:
+        Image.new("RGBA", (t, t), (0, 0, 0, 0)).save(os.path.join(base, f"{t}x{t}", "mimetypes", "emblem-symbolic-link.png"), optimize=True)
     linhas = [f"[Icon Theme]\nName={rotulo}\nComment=Ícones da Athena OS\nInherits={herda}\nDirectories=" + ",".join(d for d, _, _ in dirs) + "\n"]
     for d, t, c in dirs:
         linhas.append(f"[{d}]\nSize={t}\nContext={c}\nType=Fixed\n")

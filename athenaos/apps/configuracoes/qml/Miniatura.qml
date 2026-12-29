@@ -38,5 +38,5 @@ Item {
         sourceComponent: PreviaVideo { video: m.video; tocando: m.tocando; mascara: masc }
     }
     HoverHandler { id: sobre }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: m.clicada() }
+    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: m.clicada() }
 }

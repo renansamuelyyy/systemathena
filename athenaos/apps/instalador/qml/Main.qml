@@ -217,7 +217,7 @@ Moldura {
                                 Texto { text: modelData.t; tamanho: 13.5; peso: 650; cor: Tema.tx }
                                 Texto { width: parent.width; text: modelData.x; tamanho: 12; cor: Tema.tx2; wrapMode: Text.WordWrap; alturaLinha: 16 }
                             }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.inicio = modelData.id }
+                            Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.inicio = modelData.id }
                         }
                     }
                 }
@@ -268,7 +268,7 @@ Moldura {
                                 color: modelData.windows && !modelData.pendrive ? Qt.rgba(10 / 255, 132 / 255, 1, .14) : Tema.seg
                                 corTexto: modelData.windows && !modelData.pendrive ? (Tema.escuro ? "#64A8FF" : "#0A84FF") : modelData.pendrive ? Tema.tx3 : Tema.tx2
                             }
-                            MouseArea { anchors.fill: parent; enabled: !modelData.pendrive; cursorShape: Qt.PointingHandCursor; onClicked: jan.discoSel = modelData.caminho }
+                            Toque { anchors.fill: parent; enabled: !modelData.pendrive; cursorShape: Qt.PointingHandCursor; onClicked: jan.discoSel = modelData.caminho }
                         }
                     }
                 }
@@ -374,7 +374,7 @@ Moldura {
                                     text: jan.d ? (jan.d.windows ? "Apaga o Windows e tudo o que está no " + jan.d.modelo + ". Só a Athena fica, com o disco todo para ela."
                                                                  : "Apaga tudo o que está no " + jan.d.modelo + ". Só a Athena fica, com o disco todo para ela.") : "" }
                         }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.modo = "inteiro" }
+                        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.modo = "inteiro" }
                     }
                 }
                 Item { width: 1; height: 14 }
@@ -461,7 +461,7 @@ Moldura {
                 Item { width: 1; height: 18 }
                 Item {
                   width: guardRow.implicitWidth; height: guardRow.implicitHeight
-                  MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.guardou = !jan.guardou }
+                  Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.guardou = !jan.guardou }
                   Row {
                     id: guardRow
                     spacing: 10
@@ -502,12 +502,12 @@ Moldura {
                             }
                             Item { id: mascaraFoto; anchors.fill: parent; visible: false; layer.enabled: true; layer.smooth: true
                                 Rectangle { anchors.fill: parent; radius: 46; color: "black" } }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+                            Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
                         }
                         Texto {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: "Escolher foto…"; cor: Tema.destaque; tamanho: 12.5; peso: 500
-                            MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+                            Toque { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
                         }
                     }
                     Column {

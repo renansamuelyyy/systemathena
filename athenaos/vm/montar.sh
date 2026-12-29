@@ -159,6 +159,7 @@ marca motions
 marca compilado
 python3 "$AQUI/tema/gerar.py" "$TEMA_RAIZ"
 mkdir -p "$TEMA_RAIZ/etc/xdg" && cp -r "$AQUI"/tema/etc-xdg/* "$TEMA_RAIZ/etc/xdg/"
+install -D -m 644 "$AQUI/tema/glib/90_athena.gschema.override" "$TEMA_RAIZ/usr/share/glib-2.0/schemas/90_athena.gschema.override"
 export TEMA_RAIZ
 
 PACOTES=$(grep -v '^#' "$AQUI/vm/pacotes.txt" | tr -s ' \n' ',' | sed 's/^,//;s/,$//')

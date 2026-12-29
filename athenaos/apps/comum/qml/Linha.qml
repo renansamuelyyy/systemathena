@@ -35,5 +35,5 @@ Item {
         spacing: 8
     }
     Rectangle { visible: !l.ultima; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha }
-    MouseArea { id: ma; anchors.fill: parent; enabled: l.clicavel; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.clicado(); z: -1 }
+    Toque { id: ma; anchors.fill: parent; enabled: l.clicavel; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.clicado(); z: -1 }
 }

@@ -201,7 +201,8 @@ Window {
             jan.novaPendente = ""
             pasta.selecionar(i, 0); vista.mostrar(i); vista.editando = i
         }
-        function onErroMudou() { if (pasta.erro) { jan.aviso = pasta.erro; tempoAviso.restart() } }
+        function onErroMudou() { if (pasta.erro && pasta.contagem > 0) {      // com a pasta vazia, o erro já está escrito no meio dela
+ jan.aviso = pasta.erro; tempoAviso.restart() } }
     }
     Timer { id: tempoAviso; interval: Math.max(4500, 2500 + jan.aviso.length * 60); onTriggered: jan.aviso = "" }
 
@@ -401,7 +402,7 @@ Window {
             Plataforma.MenuItem { text: "Pasta de cima"; shortcut: "Alt+Up"; enabled: pasta.migalhas.length > 1; onTriggered: jan.subir() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Recentes"; onTriggered: jan.ir(Sistema.lugares.recentes) }
-            Plataforma.MenuItem { text: "Início"; shortcut: "Alt+Home"; onTriggered: jan.ir(Sistema.lugares.inicio) }
+            Plataforma.MenuItem { text: "Pasta pessoal"; shortcut: "Alt+Home"; onTriggered: jan.ir(Sistema.lugares.inicio) }
             Plataforma.MenuItem { text: "Área de trabalho"; onTriggered: jan.ir(Sistema.lugares.mesa) }
             Plataforma.MenuItem { text: "Documentos"; onTriggered: jan.ir(Sistema.lugares.documentos) }
             Plataforma.MenuItem { text: "Downloads"; onTriggered: jan.ir(Sistema.lugares.downloads) }
@@ -421,13 +422,14 @@ Window {
     component BotaoBarra: Rectangle {
         id: bb
         property string icone
+        property string dica: ({ voltar: "Voltar", avancar: "Avançar", grade: "Como ícones", lista: "Como lista", compartilhar: "Compartilhar", organizar: "Organizar", ordenar: "Ordenar" })[icone] || ""
         property bool ativo: true
         signal clicado()
         width: 30; height: 28; radius: 8
         color: mbb.containsMouse && ativo ? Tema.passar : "transparent"
         opacity: ativo ? 1 : .4
         Simbolo { x: Math.round((parent.width - 17) / 2); y: Math.ceil((parent.height - 17) / 2); nome: bb.icone; tamanho: 17; cor: Tema.tx2 }
-        MouseArea { id: mbb; anchors.fill: parent; hoverEnabled: true; onClicked: if (bb.ativo) bb.clicado() }
+        Toque { id: mbb; anchors.fill: parent; hoverEnabled: true; enabled: bb.ativo; cursorShape: Qt.ArrowCursor; onClicked: bb.clicado() }
     }
 
 
@@ -536,6 +538,7 @@ Window {
                         Simbolo { id: lupa; x: 9; y: Math.ceil((parent.height - 13) / 2); nome: "busca"; tamanho: 13; cor: Tema.tx3 }
                         TextInput {
                             id: busca
+                            activeFocusOnTab: true
                             property bool irPara: false
                             anchors { left: lupa.right; leftMargin: 7; right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter; verticalCenterOffset: 1 }
                             font { family: Tema.fonte; pixelSize: 13 }
@@ -632,6 +635,9 @@ Window {
                 id: area
                 anchors { left: parent.left; right: parent.right; top: faixaDentro.bottom; bottom: rodape.top }
                 Keys.onPressed: (e) => jan.tecla(e)
+                // chegando pelo Tab, o primeiro item já fica escolhido (dá para ver onde o teclado está)
+                Item { id: portaVista; activeFocusOnTab: true; onActiveFocusChanged: if (activeFocus) { vista.forceActiveFocus(); if (pasta.atual < 0 && pasta.contagem > 0) pasta.selecionar(0, 0) } }
+                Keys.onBacktabPressed: portaVista.nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
 
                 Grade {
                     id: grade

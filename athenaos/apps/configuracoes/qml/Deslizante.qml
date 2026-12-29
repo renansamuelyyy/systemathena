@@ -8,6 +8,12 @@ Item {
     signal solto(real valor)
     width: 220; height: 22
     readonly property real _v: ma.pressed ? ma.v : valor
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Slider
+    function andar(n) { const x = Math.max(0, Math.min(1, valor + n)); movendo(x); solto(x) }
+    Keys.onLeftPressed: andar(-.05)
+    Keys.onRightPressed: andar(.05)
+    Rectangle { visible: d.activeFocus; anchors { fill: parent; margins: -3 } radius: 14; color: "transparent"; border { width: 2; color: Tema.destaque } }
 
     Rectangle {
         id: trilho

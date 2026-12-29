@@ -28,7 +28,7 @@ Rectangle {
         signal clicado()
         width: parent.width; spacing: 14; visible: texto !== ""
         Traco { y: 1; nome: parent.traco; tamanho: 17; cor: Tema.tx62 }
-        Text { id: tl; width: parent.width - 31; wrapMode: Text.Wrap; maximumLineCount: 6; elide: Text.ElideRight; textFormat: Text.PlainText; font { family: Tema.fonte; pixelSize: 13; underline: parent.link && ml.containsMouse } color: Tema.tx; lineHeightMode: Text.FixedHeight; lineHeight: 19; MouseArea { id: ml; anchors.fill: parent; enabled: parent.parent.link; hoverEnabled: enabled; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: parent.parent.clicado() } }
+        Text { id: tl; width: parent.width - 31; wrapMode: Text.Wrap; maximumLineCount: 6; elide: Text.ElideRight; textFormat: Text.PlainText; font { family: Tema.fonte; pixelSize: 13; underline: parent.link && ml.containsMouse } color: Tema.tx; lineHeightMode: Text.FixedHeight; lineHeight: 19; Toque { id: ml; anchors.fill: parent; enabled: parent.parent.link; hoverEnabled: enabled; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: parent.parent.clicado() } }
     }
     Column {
         id: col

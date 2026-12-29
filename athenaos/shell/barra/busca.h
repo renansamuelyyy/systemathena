@@ -1,4 +1,5 @@
 #pragma once
+#include "../../apps/comum/tamanho.h"
 // Busca da Athena (Alt+Espaço, a lupa da barra e digitar na área de trabalho): apps, páginas das Configurações, arquivos,
 // notas, compromissos, contas, conversões, datas, ações do sistema e internet. Mora na barra (dentro do plasmashell) para abrir
 // na hora. Nada fica rodando nem guardado: a lista de nomes dos arquivos é lida ao abrir e solta 2 minutos depois de fechar.
@@ -240,14 +241,7 @@ private:
         j->setRunExecutables(false);
         j->start();
     }
-    static QString tamanho(qint64 b)
-    {
-        const QLocale l = Contas::br();
-        if (b < 1000) return QStringLiteral("%1 bytes").arg(b);
-        const double k = b / 1000.; if (k < 1000) return l.toString(k, 'f', k < 10 ? 1 : 0) + QStringLiteral(" KB");
-        const double m = k / 1000; if (m < 1000) return l.toString(m, 'f', m < 100 ? 1 : 0) + QStringLiteral(" MB");
-        return l.toString(m / 1000, 'f', 1) + QStringLiteral(" GB");
-    }
+    static QString tamanho(qint64 b) { return Tamanho::disco(double(b)); }
     static QString dia(const QDate &d)
     {
         const QDate h = QDate::currentDate();

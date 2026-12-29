@@ -13,7 +13,7 @@ Flickable {
         property string ver
         property var apps: []
         width: f.duas ? (f.width - 56 - 36) / 2 : f.width - 56
-        Item { width: parent.width; height: 34; Texto { text: bl.titulo; tamanho: 20; peso: 700; espaco: -.4 } Texto { visible: bl.ver !== ""; anchors { right: parent.right } y: 5; text: "Ver todos"; tamanho: 13; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Ver todos: " + bl.titulo; onClicked: f.jan.ir(bl.ver) } } }
+        Item { width: parent.width; height: 34; Texto { text: bl.titulo; tamanho: 20; peso: 700; espaco: -.4 } Texto { visible: bl.ver !== ""; anchors { right: parent.right } y: 5; text: "Ver todos"; tamanho: 13; peso: 500; cor: Tema.escuro ? "#8FB6FF" : "#1F5FD6"; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Ver todos: " + bl.titulo; onClicked: f.jan.ir(bl.ver) } } }
         Repeater { model: bl.apps; delegate: LinhaApp { required property var modelData; width: bl.width; app: modelData; onAbrir: f.jan.ir("app:" + modelData.id) } }
     }
     Column {

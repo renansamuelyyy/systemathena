@@ -1,3 +1,4 @@
+#include "../comum/tamanho.h"
 #include "geral.h"
 
 #include "../comum/ao_ligar.h"
@@ -311,8 +312,8 @@ QVariantMap Geral::sobre() const
     const auto mm = QRegularExpression(QStringLiteral("^MemTotal:\\s*(\\d+)"), QRegularExpression::MultilineOption).match(lerArquivo(QStringLiteral("/proc/meminfo")));
     if (mm.hasMatch()) r[QStringLiteral("memoria")] = br.formattedDataSize(mm.captured(1).toLongLong() * 1024, 1, QLocale::DataSizeTraditionalFormat);
     const QStorageInfo d(QDir::rootPath());
-    r[QStringLiteral("disco")] = QStringLiteral("%1 livres de %2").arg(br.formattedDataSize(d.bytesAvailable(), 0, QLocale::DataSizeSIFormat),
-                                                                       br.formattedDataSize(d.bytesTotal(), 0, QLocale::DataSizeSIFormat));
+    r[QStringLiteral("disco")] = QStringLiteral("%1 livres de %2").arg(Tamanho::disco(double(d.bytesAvailable())),
+                                                                       Tamanho::disco(double(d.bytesTotal())));
     // todas as placas de vídeo, com o modelo
     const QStringList placas = placasDeVideo();
     r[QStringLiteral("placas")] = placas.isEmpty() ? QStringList{QStringLiteral("—")} : placas;

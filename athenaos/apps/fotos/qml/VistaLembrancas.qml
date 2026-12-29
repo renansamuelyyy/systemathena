@@ -46,7 +46,7 @@ Flickable {
             Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 110; gradient: Gradient { GradientStop { position: 0; color: Qt.rgba(10 / 255, 16 / 255, 26 / 255, .36) } GradientStop { position: 1; color: "transparent" } } }
             Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: parent.height * .58; gradient: Gradient { GradientStop { position: 0; color: "transparent" } GradientStop { position: 1; color: Qt.rgba(10 / 255, 16 / 255, 26 / 255, .78) } } }
             BorderImage { anchors.fill: parent; source: "image://cantos/" + String(Tema.conteudo).slice(-6) + "/18"; border { left: 18; right: 18; top: 18; bottom: 18 } }
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (v.hero) v.abrir(v.hero.chave, v.hero.titulo) }
+            Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (v.hero) v.abrir(v.hero.chave, v.hero.titulo) }
             Column {
                 anchors { left: parent.left; leftMargin: 34; right: bot.left; rightMargin: 24; bottom: parent.bottom; bottomMargin: 34 }
                 Text { text: v.hero ? v.hero.quando : ""; font { family: Tema.fonte; pixelSize: 14; weight: 600 } color: "#FFFFFF" }
@@ -61,7 +61,7 @@ Flickable {
                 Row { id: lb; x: 20; anchors.verticalCenter: parent.verticalCenter; spacing: 8
                     Simbolo { nome: "play"; tamanho: 20; cor: "#1C1F26"; anchors.verticalCenter: parent.verticalCenter }
                     Text { text: "Assistir"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: "#1C1F26"; anchors.verticalCenter: parent.verticalCenter } }
-                MouseArea { id: mb; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.assistir(v.hero.chave) }
+                Toque { id: mb; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.assistir(v.hero.chave) }
             }
             // qual das primeiras seis está aparecendo (clicar troca)
             Row {
@@ -76,7 +76,7 @@ Flickable {
                         required property int index
                         width: (pontos.width - 5 * (pontos.n - 1)) / pontos.n; height: 3; radius: 1.5
                         color: index === v.atual ? "#FFFFFF" : Qt.rgba(1, 1, 1, .4)
-                        MouseArea { anchors.fill: parent; anchors.margins: -7; cursorShape: Qt.PointingHandCursor; onClicked: { v.atual = index; troca.restart() } }
+                        Toque { anchors.fill: parent; anchors.margins: -7; cursorShape: Qt.PointingHandCursor; onClicked: { v.atual = index; troca.restart() } }
                     }
                 }
             }
@@ -108,7 +108,7 @@ Flickable {
                         Text { width: parent.width; elide: Text.ElideRight; text: c.modelData.sub; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: "#FFFFFF" }
                     }
                     BorderImage { anchors.fill: parent; source: "image://cantos/" + String(Tema.conteudo).slice(-6) + "/16"; border { left: 16; right: 16; top: 16; bottom: 16 } }
-                    MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.abrir(c.modelData.chave, c.modelData.titulo) }
+                    Toque { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.abrir(c.modelData.chave, c.modelData.titulo) }
                 }
             }
         }

@@ -43,7 +43,7 @@ Column {
         Row { id: rImp; anchors.centerIn: parent; spacing: 6
             Simbolo { anchors.verticalCenter: parent.verticalCenter; nome: "impressora"; tamanho: 15; cor: Tema.tx }
             Text { anchors.verticalCenter: parent.verticalCenter; text: "Imprimir"; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx } }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
             onClicked: cr.recado = Fortes.imprimir(cr.codigo, cr.nomeCofre) ? "Mandado para a impressora. A cópia da impressão é apagada logo depois." : "Nenhuma impressora configurada." }
     }
     Item { width: 1; height: cr.recado ? 6 : 0 }
@@ -89,6 +89,6 @@ Column {
             }
             Text { anchors.verticalCenter: parent.verticalCenter; text: "Anotei e guardei num lugar seguro, longe do computador"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx }
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: anotei.marcado = !anotei.marcado }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: anotei.marcado = !anotei.marcado }
     }
 }

@@ -220,7 +220,7 @@ Column {
                             id: olho
                             anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }
                             nome: campo.mostrar ? "olho-fechado" : "olho"; tamanho: 15; cor: Tema.tx2
-                            MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: campo.mostrar = !campo.mostrar }
+                            Toque { anchors.fill: parent; anchors.margins: -6; onClicked: campo.mostrar = !campo.mostrar }
                         }
                     }
                     Row {

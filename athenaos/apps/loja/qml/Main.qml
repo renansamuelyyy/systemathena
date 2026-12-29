@@ -87,7 +87,7 @@ Moldura {
             width: parent.width; height: 74
             Rectangle {
                 x: 14; width: parent.width - 28; height: 57; radius: 14; color: Tema.card; border { width: 1; color: Tema.linha6 }
-                Texto { x: 14; y: 12; width: parent.width - 28; elide: Text.ElideRight; text: Motor.aoVivo ? Formato.memoria(Motor.livre) + " " + Motor.onde : Formato.memoria(Motor.livre) + " livres " + Motor.onde; tamanho: 13; peso: 500 }
+                Texto { x: 14; y: 12; width: parent.width - 28; elide: Text.ElideRight; text: Motor.aoVivo ? Formato.disco(Motor.livre) + " " + Motor.onde : Formato.disco(Motor.livre) + " livres " + Motor.onde; tamanho: 13; peso: 500 }
                 Rectangle { x: 14; y: 37; width: parent.width - 28; height: 6; radius: 3; color: Tema.escuro ? Qt.rgba(1, 1, 1, .12) : Qt.rgba(28/255, 31/255, 38/255, .08); Rectangle { readonly property real usado: Motor.cabe > 0 ? 1 - Motor.livre / Motor.cabe : 0; width: Math.max(6, parent.width * usado); height: 6; radius: 3; color: usado > .92 ? "#E5484D" : Tema.destaque } }
             }
         }
@@ -120,7 +120,7 @@ Moldura {
                 onActiveFocusChanged: if (!activeFocus && !text) busca.visivel = false
                 Text { anchors.fill: parent; text: "Buscar apps e jogos"; font: campo.font; color: Tema.tx62; visible: !campo.text && !campo.preeditText }
             }
-            Traco { id: x1; visible: campo.text !== ""; width: visible ? 14 : 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; MouseArea { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: { campo.text = ""; campo.forceActiveFocus() } } }
+            Traco { id: x1; visible: campo.text !== ""; width: visible ? 14 : 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; Toque { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: { campo.text = ""; campo.forceActiveFocus() } } }
             MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.IBeamCursor; onClicked: campo.forceActiveFocus() }
         }
         Item {
@@ -128,7 +128,7 @@ Moldura {
             visible: jan.antes.length > 0 && !busca.texto; x: 26; y: 14; width: lv.width + 14; height: 30
             Rectangle { anchors { fill: parent; leftMargin: -6 } radius: 9; color: mv.containsMouse ? Tema.seg : "transparent" }
             Row { id: lv; anchors.verticalCenter: parent.verticalCenter; spacing: 6; Traco { anchors.verticalCenter: parent.verticalCenter; nome: "volta"; tamanho: 16; grossura: 1.7 } Texto { anchors.verticalCenter: parent.verticalCenter; text: jan.antes.length ? jan.nomeDe(jan.antes[jan.antes.length - 1][0]) : ""; tamanho: 13.5; peso: 500 } }
-            MouseArea { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Voltar"; onClicked: jan.voltar() }
+            Toque { id: mv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Voltar"; onClicked: jan.voltar() }
         }
         BotaoTraco { visible: !busca.cabe; anchors { right: parent.right; rightMargin: 100 } y: 14; traco: "busca"; dica: "Buscar"; onClicado: busca.focar() }
         Timer { id: espera; interval: 140; onTriggered: { if (campo.text && !jan.procurado) jan.voltarPara = -1; jan.procurado = campo.text } }

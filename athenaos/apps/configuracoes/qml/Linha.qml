@@ -20,6 +20,11 @@ Item {
     default property alias direita: dir.data
     property alias esquerda: esq.data    // no lugar do título (um botão de texto, por exemplo)
     signal clicado()
+    activeFocusOnTab: clicavel
+    Accessible.role: clicavel ? Accessible.Button : Accessible.StaticText; Accessible.name: titulo
+    Keys.onReturnPressed: if (clicavel) clicado()
+    Keys.onSpacePressed: if (clicavel) clicado()
+    Rectangle { visible: l.activeFocus; z: 5; anchors { fill: parent; margins: 3 } radius: 11; color: "transparent"; border { width: 2; color: Tema.destaque } }
 
     width: parent ? parent.width : 0
     height: altura

@@ -10,10 +10,10 @@ Fosco {
     required property var dados
     property real agora: Sessao.agora()
     width: 380
-    height: 58
+    height: Math.max(58, textos.implicitHeight + 24)
     raio: 18
     desfoque: 30; saturacao: 1.8
-    tinta: Qt.rgba(1, 1, 1, .26)
+    tinta: Qt.rgba(1, 1, 1, .62)
     contorno: Qt.rgba(1, 1, 1, .3)
     sombra: .10; sombraY: 8; sombraRaio: 24
 
@@ -42,6 +42,7 @@ Fosco {
         Rectangle { id: cantos; anchors.fill: parent; radius: 8; visible: false; layer.enabled: true }
     }
     Column {
+        id: textos
         anchors { left: ic.right; leftMargin: 11; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         Text {
             renderType: Text.CurveRendering
@@ -57,8 +58,8 @@ Fosco {
                                        ? aviso.dados.titulo + " — " + aviso.dados.texto : (aviso.dados.texto || aviso.dados.titulo))
                                   : (aviso.dados.texto || "")
             elide: Text.ElideRight
-            maximumLineCount: 1
-            cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .72)
+            maximumLineCount: 2; wrapMode: Text.Wrap
+            cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .84)
             tamanho: 12.5
         }
     }
@@ -70,7 +71,7 @@ Fosco {
             const min = Math.floor((aviso.agora - aviso.dados.quando) / 60000)
             return min < 1 ? "agora" : (min < 60 ? "há " + min + " min" : "há " + Math.floor(min / 60) + " h")
         }
-        cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .5)
+        cor: Qt.rgba(28 / 255, 31 / 255, 38 / 255, .74)
         tamanho: 11.5
     }
 }

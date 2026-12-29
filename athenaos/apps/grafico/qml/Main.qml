@@ -129,8 +129,8 @@ Moldura {
                 CartaoMetrica {
                     width: grade.col
                     nome: "Memória"
-                    detalhe: "de " + Formato.bytes(jan.a.memTotal) + " · " + Math.round(100 * jan.a.memUsada / Math.max(1, jan.a.memTotal)) + "%"
-                    valor: Formato.bytes(jan.a.memUsada)
+                    detalhe: "de " + Formato.memoria(jan.a.memTotal) + " · " + Math.round(100 * jan.a.memUsada / Math.max(1, jan.a.memTotal)) + "%"
+                    valor: Formato.memoria(jan.a.memUsada)
                     cor: "#30B0C7"
                     valores: jan.s.mem || []; inicio: jan.s.inicio; maximo: jan.a.memTotal || 1
                     onClicado: jan.pagina = "memoria"
@@ -227,8 +227,8 @@ Moldura {
         Column {
             Item { width: 1; height: 20 }
             CartaoMetrica {
-                nome: "Memória em uso"; detalhe: "de " + Formato.bytes(jan.a.memTotal)
-                valor: Formato.bytes(jan.a.memUsada); cor: "#30B0C7"; alturaCurva: 170
+                nome: "Memória em uso"; detalhe: "de " + Formato.memoria(jan.a.memTotal)
+                valor: Formato.memoria(jan.a.memUsada); cor: "#30B0C7"; alturaCurva: 170
                 valores: jan.s.mem || []; inicio: jan.s.inicio; maximo: jan.a.memTotal || 1
             }
             Titulo { text: "Como a memória está sendo usada" }
@@ -241,10 +241,10 @@ Moldura {
                                  { fracao: Math.min(jan.a.memCache || 0, (jan.a.memTotal || 0) - (jan.a.memUsada || 0)) / Math.max(1, jan.a.memTotal), cor: Qt.rgba(48/255, 176/255, 199/255, .35) }]
                     }
                 }
-                Linha { titulo: "Em uso pelos programas"; valor: Formato.bytes(jan.a.memUsada) }
-                Linha { titulo: "Guardada para abrir rápido (cache)"; valor: Formato.bytes(jan.a.memCache) }
-                Linha { titulo: "Livre"; valor: Formato.bytes(Math.max(0, (jan.a.memTotal || 0) - (jan.a.memUsada || 0))) }
-                Linha { titulo: "Memória de troca (swap)"; valor: jan.a.swapTotal > 0 ? Formato.bytes(jan.a.swapUsada) + " de " + Formato.bytes(jan.a.swapTotal) : "desligada"; ultima: true }
+                Linha { titulo: "Em uso pelos programas"; valor: Formato.memoria(jan.a.memUsada) }
+                Linha { titulo: "Guardada para abrir rápido (cache)"; valor: Formato.memoria(jan.a.memCache) }
+                Linha { titulo: "Livre"; valor: Formato.memoria(Math.max(0, (jan.a.memTotal || 0) - (jan.a.memUsada || 0))) }
+                Linha { titulo: "Memória de troca (swap)"; valor: jan.a.swapTotal > 0 ? Formato.memoria(jan.a.swapUsada) + " de " + Formato.memoria(jan.a.swapTotal) : "desligada"; ultima: true }
             }
             ListaProcessos { por: "mem" }
         }

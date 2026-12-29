@@ -19,8 +19,8 @@ Folha {
     Item {
         visible: f.dados > 0; width: parent.width; height: 40
         Rectangle { id: cx; y: 11; width: 18; height: 18; radius: 5; color: f.junto ? Tema.destaque : "transparent"; border { width: f.junto ? 0 : 1.5; color: Tema.tx3 } Traco { visible: f.junto; anchors.centerIn: parent; nome: "check"; tamanho: 14; grossura: 2.2; cor: "#FFFFFF" } }
-        Texto { x: 28; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 28; elide: Text.ElideRight; tamanho: 13.5; text: "Apagar também as contas e ajustes dele (" + Formato.memoria(f.dados) + ")" }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.CheckBox; Accessible.name: "Apagar também as contas e ajustes dele"; Accessible.checked: f.junto; onClicked: f.junto = !f.junto }
+        Texto { x: 28; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 28; elide: Text.ElideRight; tamanho: 13.5; text: "Apagar também as contas e ajustes dele (" + Formato.disco(f.dados) + ")" }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.CheckBox; Accessible.name: "Apagar também as contas e ajustes dele"; Accessible.checked: f.junto; onClicked: f.junto = !f.junto }
     }
     Item { width: parent.width; height: 38; Row { anchors { right: parent.right; bottom: parent.bottom } spacing: 10; Pilula { texto: "Cancelar"; onClicado: f.aberta = false } Pilula { texto: "Tirar"; perigo: true; onClicado: f.vai() } } }
 }

@@ -1,3 +1,4 @@
+#include "../comum/tamanho.h"
 #include "sistema.h"
 #include "etiquetas.h"
 #include "janela.h"
@@ -773,5 +774,5 @@ void Sistema::lembrar(const QString &chave, const QVariant &valor) { auto c = at
 
 QString Sistema::tamanhoBonito(qint64 bytes) const
 {
-    return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(bytes, 1, QLocale::DataSizeSIFormat).replace(QLatin1String("kB"), QLatin1String("KB"));
+    return Tamanho::disco(double(bytes));
 }

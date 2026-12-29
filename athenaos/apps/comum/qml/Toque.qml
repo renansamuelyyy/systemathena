@@ -1,0 +1,24 @@
+import QtQuick
+
+// Área de clique que também funciona pelo teclado: Tab chega nela (com o anel azul em volta), Enter ou Espaço clicam
+MouseArea {
+    id: t
+    property string nome: ""
+    property int canto: parent && parent.radius > 0 ? parent.radius : 8
+    cursorShape: Qt.PointingHandCursor
+    activeFocusOnTab: visible && enabled
+    Accessible.role: Accessible.Button
+    Accessible.name: nome || rotulo(parent, 0)
+    Accessible.onPressAction: t.clicked(null)
+    // o nome para o leitor de tela: o do controle, ou o primeiro texto dentro dele
+    function rotulo(o, n) {
+        if (!o || n > 3) return ""
+        for (const k of ["dica", "nome", "texto", "titulo", "text"]) if (typeof o[k] === "string" && o[k]) return o[k]
+        for (const f of o.children || []) if (f !== t) { const r = rotulo(f, n + 1); if (r) return r }
+        return ""
+    }
+    Keys.onReturnPressed: t.clicked(null)
+    Keys.onEnterPressed: t.clicked(null)
+    Keys.onSpacePressed: t.clicked(null)
+    Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - 2 } radius: t.canto + 2; color: "transparent"; border { width: 2; color: Tema.destaque } }
+}

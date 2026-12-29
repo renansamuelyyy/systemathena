@@ -46,6 +46,6 @@ Item {
             RotationAnimation on rotation { running: anel.visible && anel.semConta; from: 0; to: 360; duration: 1100; loops: Animation.Infinite; onRunningChanged: if (!running) anel.children[0].rotation = 0 }
         }
         Rectangle { visible: !!b.e.cancela; anchors.centerIn: parent; width: 9; height: 9; radius: 2; color: Tema.destaque }
-        MouseArea { anchors.fill: parent; enabled: !!b.e.cancela; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Parar"; onClicked: Motor.cancelar(b.app) }
+        Toque { anchors.fill: parent; enabled: !!b.e.cancela; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Parar"; onClicked: Motor.cancelar(b.app) }
     }
 }

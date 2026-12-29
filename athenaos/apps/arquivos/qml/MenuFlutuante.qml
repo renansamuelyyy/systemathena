@@ -128,7 +128,7 @@ Item {
                         visible: !it.modelData.separador
                         y: Math.round(it.y) - it.y
                         width: parent.width; height: 30
-                        radius: 7
+                        radius: 8
                         color: it.aceso ? Tema.destaque : "transparent"
                         opacity: it.apagado ? .4 : 1
                         Simbolo {

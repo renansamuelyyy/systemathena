@@ -15,6 +15,6 @@ Rectangle {
     opacity: !ativo ? .45 : (ma.pressed ? .75 : (ma.containsMouse ? .9 : 1))
     Text { id: t; anchors.centerIn: parent; text: b.texto; font { family: Tema.fonte; pixelSize: 13; weight: 500 }
            color: b.tipo === "pri" || b.tipo === "perigo" ? "#FFFFFF" : Tema.tx }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
+    Toque { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
     Accessible.role: Accessible.Button; Accessible.name: texto
 }

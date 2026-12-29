@@ -46,7 +46,7 @@ Column {
                 }
                 Rectangle { id: mascaraFoto; anchors.fill: parent; radius: 32; visible: false; layer.enabled: true }
                 Rectangle { anchors.fill: parent; radius: 32; color: "transparent"; border { width: 1; color: Qt.rgba(0, 0, 0, .06) } }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
+                Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: escolherFoto.open() }
             }
             Column {
                 anchors { left: fotoCaixa.right; leftMargin: 16; right: botoesFoto.left; rightMargin: 16; verticalCenter: parent.verticalCenter }

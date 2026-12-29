@@ -16,6 +16,6 @@ Rectangle {
         id: lin
         anchors.centerIn: parent; spacing: 14
         Texto { anchors.verticalCenter: parent.verticalCenter; text: a.texto; tamanho: 13; cor: "#FFFFFF" }
-        Texto { visible: a.botao !== ""; anchors.verticalCenter: parent.verticalCenter; text: a.botao; tamanho: 13; peso: 600; cor: "#8FB6FF"; MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { a.opacity = 0; a.apertou() } } }
+        Texto { visible: a.botao !== ""; anchors.verticalCenter: parent.verticalCenter; text: a.botao; tamanho: 13; peso: 600; cor: "#8FB6FF"; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { a.opacity = 0; a.apertou() } } }
     }
 }

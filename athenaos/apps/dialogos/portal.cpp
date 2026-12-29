@@ -151,6 +151,34 @@ public Q_SLOTS:
     void UpdateChoices(const QDBusObjectPath &, const QStringList &) {}     // a janela já mostra todos os apps do tipo
 };
 
+using MapaDeMapas = QMap<QString, QVariantMap>;
+Q_DECLARE_METATYPE(MapaDeMapas)
+// Botões da janela nos apps GTK (Firefox, GIMP…), que desenham a própria barra: sem esta resposta eles mostram só o "X".
+// Quem pergunta é o portal, que junta o que o KDE e a Athena dizem.
+class Ajustes : public QDBusAbstractAdaptor
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.impl.portal.Settings")
+    Q_PROPERTY(uint version READ version CONSTANT)
+public:
+    explicit Ajustes(QObject *p) : QDBusAbstractAdaptor(p) {}
+    uint version() const { return 1; }
+public Q_SLOTS:
+    MapaDeMapas ReadAll(const QStringList &espacos)
+    {
+        if (!emAndamento) descanso->start(); const QString n = QStringLiteral("org.gnome.desktop.wm.preferences"); MapaDeMapas r;
+        for (const QString &e : espacos.isEmpty() ? QStringList{QString()} : espacos) if (e.isEmpty() || e == n || (e.endsWith(QLatin1Char('*')) && n.startsWith(e.chopped(1)))) r[n] = {{QStringLiteral("button-layout"), QStringLiteral(":minimize,maximize,close")}};
+        return r;
+    }
+    QDBusVariant Read(const QString &espaco, const QString &chave, const QDBusMessage &msg)
+    {
+        if (!emAndamento) descanso->start(); if (espaco == QLatin1String("org.gnome.desktop.wm.preferences") && chave == QLatin1String("button-layout")) return QDBusVariant(QStringLiteral(":minimize,maximize,close"));
+        msg.setDelayedReply(true); QDBusConnection::sessionBus().send(msg.createErrorReply(QStringLiteral("org.freedesktop.portal.Error.NotFound"), QStringLiteral("Requested setting not found"))); return QDBusVariant();
+    }
+Q_SIGNALS:
+    void SettingChanged(const QString &espaco, const QString &chave, const QDBusVariant &valor);
+};
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
@@ -158,8 +186,8 @@ int main(int argc, char **argv)
     QObject::connect(&t, &QTimer::timeout, &app, &QCoreApplication::quit);
     qDBusRegisterMetaType<Regra>(); qDBusRegisterMetaType<QList<Regra>>(); qDBusRegisterMetaType<Filtro>(); qDBusRegisterMetaType<QList<Filtro>>();
     qDBusRegisterMetaType<Opcao>(); qDBusRegisterMetaType<QList<Opcao>>(); qDBusRegisterMetaType<Escolha>(); qDBusRegisterMetaType<QList<Escolha>>(); qDBusRegisterMetaType<QList<QByteArray>>();
-    qDBusRegisterMetaType<Fluxo>(); qDBusRegisterMetaType<QList<Fluxo>>(); qDBusRegisterMetaType<Par>(); qDBusRegisterMetaType<Guardado>();
-    QObject raiz; new EscolherArquivo(&raiz); new EscolherApp(&raiz); new CompartilharTela(&raiz); new MexerDeLonge(&raiz); new Perguntar(&raiz);
+    qDBusRegisterMetaType<Fluxo>(); qDBusRegisterMetaType<QList<Fluxo>>(); qDBusRegisterMetaType<Par>(); qDBusRegisterMetaType<Guardado>(); qDBusRegisterMetaType<MapaDeMapas>();
+    QObject raiz; new EscolherArquivo(&raiz); new EscolherApp(&raiz); new CompartilharTela(&raiz); new MexerDeLonge(&raiz); new Perguntar(&raiz); new Ajustes(&raiz);
     Partilhas p; partilhas = &p;
     auto s = QDBusConnection::sessionBus();
     s.registerObject(QStringLiteral("/org/athena/Partilha"), &p, QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableSignals);

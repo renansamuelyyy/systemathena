@@ -19,8 +19,8 @@ Window {
 
     property bool esc: false
     readonly property color tx: esc ? "#F2F4F8" : "#1C1F26"
-    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.6) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.55)
-    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, 0.42) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, 0.42)
+    readonly property color tx2: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .78) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .8)
+    readonly property color tx3: esc ? Qt.rgba(242 / 255, 244 / 255, 248 / 255, .62) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .68)
     readonly property color vidro: esc ? Qt.rgba(44 / 255, 46 / 255, 56 / 255, 0.82) : Qt.rgba(252 / 255, 252 / 255, 254 / 255, 0.82)
     readonly property color contorno: esc ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
     readonly property color trilho: esc ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.09)
@@ -270,7 +270,7 @@ Window {
             anchors.fill: parent
             visible: ind.modo === "gravacao"
             function duracao(s) { s = Math.round(s || 0); const m = Math.floor(s / 60); return m > 0 ? m + " min " + (s % 60) + " s" : s + " s" }
-            function tamanho(b) { b = b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(1, Math.round(b / 1e3)) + " kB" }
+            function tamanho(b) { b = b || 0; return b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB" }
             MouseArea {
                 anchors.fill: parent
                 onClicked: { if (ind.gravacao.caminho) abrir.connectSource("athena-arquivos --selecionar '" + String(ind.gravacao.caminho).replace(/'/g, "") + "'"); some.interval = 1; some.restart() }

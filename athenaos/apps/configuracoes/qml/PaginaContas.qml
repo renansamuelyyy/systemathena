@@ -31,7 +31,7 @@ Column {
                         Text { width: parent.width; elide: Text.ElideRight; text: c.modelData.nome; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
                         Text { width: parent.width; elide: Text.ElideRight; text: "Nextcloud, " + c.modelData.texto; font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx2 } }
                     Acao { id: dc; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } texto: c.abre ? "Fechar" : "Ajustar"; secundario: true; onClicado: pag.aberta = c.abre ? "" : c.modelData.id }
-                    MouseArea { id: mc; anchors { fill: parent; rightMargin: 100 } hoverEnabled: true; onClicked: pag.aberta = c.abre ? "" : c.modelData.id }
+                    Toque { id: mc; anchors { fill: parent; rightMargin: 100 } hoverEnabled: true; onClicked: pag.aberta = c.abre ? "" : c.modelData.id }
                     Rectangle { visible: !c.fim || c.abre; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha }
                 }
                 Column { visible: c.abre; width: parent.width

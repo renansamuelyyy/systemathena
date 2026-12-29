@@ -19,7 +19,7 @@ Cartao {
     Item {
         width: c.width
         height: 14 + 16 + 6 + 32 + 6 + c.alturaCurva + 12
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.clicado() }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: c.clicado() }
         Text {
             x: 16; y: 14
             text: c.nome

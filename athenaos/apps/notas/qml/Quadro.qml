@@ -43,7 +43,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: 12; color: modelData
                     border { width: Tema.escuro && modelData === "#1C1F26" ? 1 : 0; color: Qt.rgba(1, 1, 1, .4) }
                     Rectangle { visible: !papel.borracha && String(papel.cor) === parent.modelData.toLowerCase(); anchors { fill: parent; margins: -4 } radius: 16; color: "transparent"; border { width: 2; color: Tema.tx } }
-                    MouseArea { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: { papel.cor = parent.modelData; papel.borracha = false } }
+                    Toque { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: { papel.cor = parent.modelData; papel.borracha = false } }
                 }
             }
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 22; color: Tema.linha6 }

@@ -42,14 +42,14 @@ Item {
         Rectangle { visible: l.mostraCapa && (l.desta || l.sobre); anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 7; color: Qt.rgba(0, 0, 0, .45) }
         Texto { visible: !l.mostraCapa && !l.desta && !l.sobre; anchors.verticalCenter: parent.verticalCenter; text: l.pelaPosicao ? l.index + 1 : l.numero || ""; tamanho: 13.5; cor: Tema.tx62; recursos: ({ "tnum": 1 }) }
         Traco { id: ic; visible: l.desta || l.sobre; anchors.verticalCenter: parent.verticalCenter; x: l.mostraCapa ? 8 : 0; nome: l.sobre ? (l.desta && Tocador.tocando ? "pausa" : "play") : "som"; tamanho: l.mostraCapa ? 16 : 15; grossura: 1.7; cor: l.mostraCapa ? "#FFFFFF" : l.desta ? Tema.destaque : Tema.tx }
-        MouseArea { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.desta ? Tocador.tocarOuPausar() : l.tocar() }
+        Toque { id: mt; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.desta ? Tocador.tocarOuPausar() : l.tocar() }
     }
     Texto { x: 14 + n.width; anchors.verticalCenter: parent.verticalCenter; width: ar.x - x - 14 - (co.visible ? 26 : 0); elide: Text.ElideRight; text: l.titulo; tamanho: 13.5; peso: l.desta ? 600 : 400 }
-    Traco { id: co; visible: l.curtida || l.sobre; x: ar.x - 32; anchors.verticalCenter: parent.verticalCenter; nome: "coracao"; tamanho: 16; cheio: l.curtida; cor: l.curtida ? "#E0245E" : Tema.tx62; z: 3; MouseArea { id: mc; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Acervo.curtir(l.fid) } }
+    Traco { id: co; visible: l.curtida || l.sobre; x: ar.x - 32; anchors.verticalCenter: parent.verticalCenter; nome: "coracao"; tamanho: 16; cheio: l.curtida; cor: l.curtida ? "#E0245E" : Tema.tx62; z: 3; Toque { id: mc; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Acervo.curtir(l.fid) } }
     Texto { id: ar; x: cx.width - 14 - 46 - (l.cabeAlbum ? 2 : 1) * width - (l.cabeAlbum ? 16 : 0); anchors.verticalCenter: parent.verticalCenter; width: cx.width < 560 ? 120 : l.cabeAlbum ? Math.min(240, (cx.width - 100) * .24) : 170; elide: Text.ElideRight; text: l.artista; tamanho: 13.5; cor: Tema.tx62 }
     Texto { visible: l.cabeAlbum; x: ar.x + ar.width + 16; anchors.verticalCenter: parent.verticalCenter; width: ar.width; elide: Text.ElideRight; text: l.album; tamanho: 13.5; cor: Tema.tx62 }
     Texto { visible: !(l.sobre); anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: l.tempo; tamanho: 13.5; cor: Tema.tx62; recursos: ({ "tnum": 1 }) }
-    Traco { id: ps; visible: l.sobre; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } nome: "pontos"; tamanho: 18; cor: Tema.tx62; z: 3; MouseArea { id: mp; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.menu(ps) } }
+    Traco { id: ps; visible: l.sobre; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } nome: "pontos"; tamanho: 18; cor: Tema.tx62; z: 3; Toque { id: mp; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: l.menu(ps) } }
     Rectangle {   // o que anda com o mouse
         id: leva
         parent: l.Window.contentItem; visible: ma.puxando; z: 400; width: Math.min(260, le.implicitWidth + 44); height: 32; radius: 10; color: Tema.destaque

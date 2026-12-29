@@ -95,7 +95,7 @@ Item {
         color: tipo === "pri" ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, ativo ? 1 : .45) : tipo === "perigo" ? Qt.rgba(1, .231, .188, ativo ? 1 : .45) : Tema.seg
         Text { id: t; anchors.centerIn: parent; text: b.texto; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: b.tipo === "sec" ? Tema.tx : Qt.rgba(1, 1, 1, b.ativo ? 1 : .85) }
         Rectangle { anchors.fill: parent; radius: 7; color: "#000"; opacity: ma.pressed ? .12 : ma.containsMouse && b.ativo ? .05 : 0 }
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
+        Toque { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
     }
     component Radio: Item {
         property bool ligado
@@ -134,7 +134,7 @@ Item {
             }
             Texto { width: parent.width; text: o.sub; tamanho: 12; cor: Tema.tx2; wrapMode: Text.Wrap }
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.metodo = o.id_ }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.metodo = o.id_ }
     }
     component LinhaDupla: Item {
         id: ld
@@ -363,9 +363,9 @@ Item {
                     Rectangle { width: 16; height: 16; radius: 4; anchors.verticalCenter: parent.verticalCenter
                         color: f.entendi ? Tema.destaque : "transparent"; border { width: f.entendi ? 0 : 1.5; color: Tema.tx3 }
                         Simbolo { anchors.centerIn: parent; visible: f.entendi; nome: "check"; tamanho: 11; cor: "#fff" }
-                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: f.entendi = !f.entendi } }
+                        Toque { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: f.entendi = !f.entendi } }
                     Texto { text: "Entendi que tudo neste disco vai sumir, inclusive a própria Athena"; tamanho: 12.5
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.entendi = !f.entendi } }
+                        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.entendi = !f.entendi } }
                 }
                 Texto { visible: f.erro !== ""; width: parent.width; wrapMode: Text.Wrap; text: f.erro; tamanho: 12.5; cor: "#FF3B30" }
                 Item { width: parent.width; height: 28

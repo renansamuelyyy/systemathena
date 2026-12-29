@@ -26,7 +26,7 @@ Item {
         color: Tema.seg
         Text { id: tc; x: 12; anchors.verticalCenter: parent.verticalCenter; text: cb.texto; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
         Simbolo { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } nome: "chevron"; tamanho: 14; cor: Tema.tx2; rotation: 90 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cb.clicado() }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cb.clicado() }
     }
     component Rotulo: Texto { tamanho: 11; peso: 600; cor: Tema.tx3; leftPadding: 14 }
     component LinhaIcone: Item {
@@ -55,7 +55,7 @@ Item {
         signal clicado()
         font { family: Tema.fonte; pixelSize: 13; weight: 500 }
         color: c
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: lk.clicado() }
+        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: lk.clicado() }
     }
 
     Row {

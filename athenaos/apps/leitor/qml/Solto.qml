@@ -28,7 +28,7 @@ Item {
         if (texto && novo) { ed.forceActiveFocus() } else forceActiveFocus()
     }
     property bool novoTexto: false
-    component Letrona: Rectangle { id: le; property int tam; signal clicado(); width: 28; height: 28; radius: 8; color: ml.containsMouse ? Tema.seg : "transparent"; Texto { anchors.centerIn: parent; text: "A"; tamanho: le.tam; peso: 600 } MouseArea { id: ml; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: le.clicado() } }
+    component Letrona: Rectangle { id: le; property int tam; signal clicado(); width: 28; height: 28; radius: 8; color: ml.containsMouse ? Tema.seg : "transparent"; Texto { anchors.centerIn: parent; text: "A"; tamanho: le.tam; peso: 600 } Toque { id: ml; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: le.clicado() } }
     function dados(some) { return { pagina: pagina, nome: nome, tipo: tipo, texto: ed.text.replace(/\s+$/, ""), tam: tam, cor: cor, grossura: grossura, tracos: tracos, x: rx, y: ry, w: texto ? Math.min(1 - rx, (ed.width * 1.06 + 4 * v.esc) / pw) : rw, h: texto ? ed.height / ph : rh, apagar: some } }
     function largar() { if (!ativo) return; const d = dados(false); if (texto) { ultimoTam = tam; ultimaCor = cor } ativo = false; esperando = !texto || d.texto !== ""; some.restart(); v.forceActiveFocus(); v.doc.soltar(d) }
     function apagar() { if (!ativo) return; const d = dados(true); ativo = false; v.forceActiveFocus(); v.doc.soltar(d) }
@@ -59,7 +59,7 @@ Item {
         x: Math.max(8 - s.x + s.v.rolo.contentX, Math.min(-8, s.v.rolo.contentX + s.v.width - width - 12 - s.x)); y: s.y - s.v.rolo.contentY > 58 ? -54 : s.height + 16
         MouseArea { anchors.fill: parent }
         Row { id: l; x: 8; anchors.verticalCenter: parent.verticalCenter; spacing: 6
-            Repeater { model: ["#1C1F26", "#1F3C88", "#C62828"]; delegate: Rectangle { required property string modelData; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: modelData; border { width: Qt.colorEqual(s.cor, modelData) ? 0 : 0 } Rectangle { anchors { fill: parent; margins: -3 } radius: 13; color: "transparent"; border { width: 2; color: Tema.destaque } visible: Qt.colorEqual(s.cor, modelData) } MouseArea { anchors { fill: parent; margins: -3 } cursorShape: Qt.PointingHandCursor; onClicked: s.cor = modelData } } }
+            Repeater { model: ["#1C1F26", "#1F3C88", "#C62828"]; delegate: Rectangle { required property string modelData; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: modelData; border { width: Qt.colorEqual(s.cor, modelData) ? 0 : 0 } Rectangle { anchors { fill: parent; margins: -3 } radius: 13; color: "transparent"; border { width: 2; color: Tema.destaque } visible: Qt.colorEqual(s.cor, modelData) } Toque { anchors { fill: parent; margins: -3 } cursorShape: Qt.PointingHandCursor; onClicked: s.cor = modelData } } }
             Item { width: 2; height: 1 }
             Letrona { visible: s.texto; tam: 12; onClicado: s.tam = Math.max(6, s.tam - 1) }
             Letrona { visible: s.texto; tam: 18; onClicado: s.tam = Math.min(72, s.tam + 1) }

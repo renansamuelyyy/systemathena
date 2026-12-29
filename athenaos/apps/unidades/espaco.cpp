@@ -1,3 +1,4 @@
+#include "../comum/tamanho.h"
 #include "espaco.h"
 #include <QDir>
 #include <QDirIterator>
@@ -101,7 +102,7 @@ void Espaco::paraLixeira(const QString &caminho)
 
 QString Espaco::tamanho(double bytes) const
 {
-    return QLocale(QLocale::Portuguese, QLocale::Brazil).formattedDataSize(qint64(bytes), 1, QLocale::DataSizeSIFormat);
+    return Tamanho::disco(bytes);
 }
 
 QString Espaco::pastaPessoal() const { return QDir::homePath(); }

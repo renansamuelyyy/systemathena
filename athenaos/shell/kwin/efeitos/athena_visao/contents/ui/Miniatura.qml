@@ -67,11 +67,12 @@ Item {
         Text { id: rot; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, Math.max(60, m.width - 35 * m.k)); elide: Text.ElideRight; textFormat: Text.PlainText; text: m.nome; font { family: "Inter"; pixelSize: Math.round(14 * m.k); weight: 600 } color: "#FFFFFF"; style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, .35) }
     }
     // "Documento — App": uma janela só mostra o nome do app; com mais de uma, o que muda entre elas
+    readonly property var nomes: ({ "Falkon": "Navegador", "Haruna": "Vídeos", "LibreOffice Writer": "Documentos", "LibreOffice Calc": "Planilhas", "LibreOffice Impress": "Apresentações" })      // os nomes do menu de apps (athena-nomes)
     readonly property string nome: {
         const c = String(window.caption || ""), i = Math.max(c.lastIndexOf(" — "), c.lastIndexOf(" – ")), j = i > 0 ? i : c.lastIndexOf(" - ")
-        if (j <= 0) return c || String(window.resourceClass || "")
+        if (j <= 0) return nomes[c] || c || String(window.resourceClass || "")
         const irmas = visao.lista().filter((o) => o.window.resourceClass === window.resourceClass).length
-        return irmas > 1 ? c.slice(0, j) : c.slice(j + 3)
+        const a = c.slice(j + 3); return irmas > 1 ? c.slice(0, j) : (nomes[a] || a)
     }
 
     HoverHandler { id: passa; onHoveredChanged: if (hovered) m.visao.escolhida = null }

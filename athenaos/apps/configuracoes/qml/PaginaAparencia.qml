@@ -75,7 +75,7 @@ Column {
                         }
                         Rectangle { id: mascara; anchors.fill: parent; radius: 10; visible: false; layer.enabled: true }
                         MultiEffect { anchors.fill: parent; source: mini; maskEnabled: true; maskSource: mascara; maskThresholdMin: .5; maskSpreadAtMin: 1 }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirModo(op.modelData.id) }
+                        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirModo(op.modelData.id) }
                     }
                     Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -131,7 +131,7 @@ Column {
                         color: pag.cores[parent.index]
                         border { width: parent.sel ? 0 : 1; color: Qt.rgba(0, 0, 0, .075) }
                     }
-                    MouseArea { anchors.fill: parent; anchors.margins: -5; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirDestaque(pag.aplicar[parent.index]) }
+                    Toque { anchors.fill: parent; anchors.margins: -5; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirDestaque(pag.aplicar[parent.index]) }
                 }
             }
         }
@@ -170,7 +170,7 @@ Column {
                         Text { text: est.modelData.rot; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
                         Texto { text: est.modelData.sub; tamanho: 11.5; cor: Tema.tx2; topPadding: -1; width: est.width - 12 - 44 - 12 - 10; wrapMode: Text.WordWrap }
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ajustes.definirEstiloIcones(est.modelData.id) }
                 }
             }
         }

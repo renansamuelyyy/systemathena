@@ -42,8 +42,14 @@ Window {
     onVisibleChanged: if (visible) Qt.callLater(preparar)
     Connections { target: Aparencia; function onMudou() { Qt.callLater(jan.preparar) } }
 
+    // com uma folha aberta por cima, o Tab e os cliques ficam nela
+    readonly property bool coberta: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true) return true; return false }
+    property Item ultimoFoco: null
+    onActiveFocusItemChanged: { let i = activeFocusItem; while (i && i !== corpo) i = i.parent; if (i) ultimoFoco = activeFocusItem }
+    onCobertaChanged: if (!coberta) Qt.callLater(() => { let i = jan.activeFocusItem; while (i && i !== corpo && i !== camadaSobre) i = i.parent; if (!i && ultimoFoco && ultimoFoco.visible) ultimoFoco.forceActiveFocus() })
     Item {
         id: corpo
+        enabled: !jan.coberta
         anchors.fill: parent
 
         Rectangle {
@@ -121,6 +127,12 @@ Window {
         property var opcoes: []
         property int atual: -1
         property var escolhido: null
+        // o mesmo menu da área de trabalho: cada ação com o seu desenho (numa lista de escolha, no lugar deles vai o certo)
+        readonly property var desenhos: [[/^(Abrir|Ver)( |$)/, "abrir"], [/papel de parede/, "imagem"], [/^(Editar|Corrigir|Escrever)|nome/, "renomear"], [/^Copiar/, "copiar"], [/^Colar/, "colar"], [/^Recortar/, "recortar"], [/^Duplicar/, "duplicar"],
+            [/^Apagar|Lixeira/, "lixeira"], [/^(Tirar|Não)/, "tirar"], [/^(Compartilhar|Enviar)/, "compartilhar"], [/^Imprimir/, "imprimir"], [/^(Restaurar|Voltar|Girar)/, "restaurar"], [/avorita/, "coracao"], [/^(Fixar|Desafixar)/, "pino"],
+            [/^(Pôr|Nov|Adicionar)/, "mais"], [/^Mover|pasta|Arquivos/, "pasta"], [/^(Selecionar|Marcar)/, "todos"], [/^(Tocar|Misturar)/, "tocar"], [/^Salvar/, "salvar"]]
+        function desenho(t) { const d = desenhos.find((x) => x[0].test(t)); return d ? "menu-" + d[1] : "" }
+        readonly property bool comDesenho: { if (atual >= 0) return false; const l = opcoes.filter((o) => o !== "-"); return l.length > 0 && l.filter((o) => desenho(String(o))).length >= l.length * .7 }
         // teclado: setas, Enter e Esc; ao fechar, o foco volta para onde estava
         property int marcada: -1
         property var focoAntes: null
@@ -144,7 +156,7 @@ Window {
             x: Math.max(8, Math.min(ancora, jan.width - width - 8))
             width: maior + 12
             height: Math.min(coluna.implicitHeight + 12, jan.height - 16)
-            radius: 12
+            radius: 14
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
             Flickable {
@@ -159,11 +171,11 @@ Window {
                         required property var modelData
                         required property int index
                         readonly property bool separador: modelData === "-"
-                        readonly property real quer: separador ? 0 : txt.implicitWidth + 44
+                        readonly property real quer: separador ? 0 : txt.implicitWidth + (camadaMenu.comDesenho ? 52 : 44)
                         onQuerChanged: if (quer > caixaMenu.maior) caixaMenu.maior = quer
                         width: caixaMenu.maior
                         height: separador ? 9 : 30
-                        radius: 7
+                        radius: 8
                         readonly property bool acesa: !separador && (maOp.containsMouse || camadaMenu.marcada === index)
                         color: acesa ? Tema.destaque : "transparent"
                         Rectangle { visible: parent.separador; anchors.centerIn: parent; width: parent.width - 16; height: 1; color: Tema.linha6 }
@@ -173,12 +185,18 @@ Window {
                             cor: parent.acesa ? "#fff" : Tema.tx
                             visible: index === camadaMenu.atual
                         }
+                        Simbolo {
+                            visible: camadaMenu.comDesenho && nome !== ""
+                            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                            nome: parent.separador ? "" : camadaMenu.desenho(String(modelData)); tamanho: 15
+                            cor: parent.acesa ? "#fff" : Tema.tx
+                        }
                         Text {
                             id: txt
                             visible: !parent.separador
-                            anchors { left: parent.left; leftMargin: 28; verticalCenter: parent.verticalCenter }
+                            anchors { left: parent.left; leftMargin: camadaMenu.comDesenho ? 35 : camadaMenu.atual >= 0 ? 28 : 12; verticalCenter: parent.verticalCenter }
                             text: parent.separador ? "" : modelData
-                            font { family: Tema.fonte; pixelSize: 13 }
+                            font { family: Tema.fonte; pixelSize: 13; weight: 500 }
                             color: parent.acesa ? "#fff" : Tema.tx
                         }
                         MouseArea {

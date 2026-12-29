@@ -177,7 +177,7 @@ Moldura {
                         required property int index
                         width: te.implicitWidth + 30; height: 26
                         Text { id: te; anchors.centerIn: parent; text: modelData; font { family: Tema.fonte; pixelSize: 13; weight: index === jan.escala ? 600 : 500 } color: Tema.tx }
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.mudarEscala(index) }
+                        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.mudarEscala(index) }
                     }
                 }
             }

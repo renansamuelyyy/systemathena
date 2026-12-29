@@ -104,7 +104,7 @@ Folha {
                             Repeater { model: modelData.pontos; delegate: Ponto { required property var modelData; text: modelData } }
                         }
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.forte = modelData.forte; onDoubleClicked: { f.forte = modelData.forte; f.proximo() } }
+                    Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: f.forte = modelData.forte; onDoubleClicked: { f.forte = modelData.forte; f.proximo() } }
                 }
             }
         }

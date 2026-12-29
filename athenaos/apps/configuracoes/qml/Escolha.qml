@@ -17,7 +17,7 @@ Item {
         Text { text: e.texto; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -1 }
         Simbolo { nome: e.seta; tamanho: 13; cor: Tema.tx2; anchors.verticalCenter: parent.verticalCenter }
     }
-    MouseArea {
+    Toque {
         anchors.fill: parent; anchors.margins: -8
         enabled: e.opcoes.length > 0
         cursorShape: Qt.PointingHandCursor
