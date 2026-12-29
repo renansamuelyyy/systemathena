@@ -127,7 +127,7 @@ private:
 
     bool m_escuro = false;
     QColor m_destaque;
-    QVariantList m_dispositivos, m_nuvens; QVariantList m_discos;
+    QVariantList m_dispositivos, m_nuvens; QVariantList m_discos; QStringList m_tentei; bool m_pediDisco = false;
     KConfigWatcher::Ptr m_globais, m_athena;
     QHash<QWindow *, class Janela *> m_janelas;
     int rodar(const QString &tipo, const QString &titulo, const QStringList &args, const QString &senha);

@@ -651,7 +651,7 @@ Window {
                 anchors { left: parent.left; right: parent.right; top: faixaDentro.bottom; bottom: rodape.top }
                 Keys.onPressed: (e) => jan.tecla(e)
                 // chegando pelo Tab, o primeiro item já fica escolhido (dá para ver onde o teclado está)
-                Item { id: portaVista; activeFocusOnTab: true; onActiveFocusChanged: if (activeFocus) { vista.forceActiveFocus(); if (pasta.atual < 0 && pasta.contagem > 0) pasta.selecionar(0, 0) } }
+                Item { id: portaVista; activeFocusOnTab: !jan.noComputador; onActiveFocusChanged: if (activeFocus) { vista.forceActiveFocus(); if (pasta.atual < 0 && pasta.contagem > 0) pasta.selecionar(0, 0) } }
                 Keys.onBacktabPressed: portaVista.nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
 
                 Computador {
@@ -661,6 +661,13 @@ Window {
                     onIr: (u) => jan.ir(u)
                     onTrancado: (d) => folhaDisco.pedir({ arquivo: d.nome, udi: d.udi }, false)
                     onSoltarEm: (urls, destino, copiar) => Sistema.soltar(urls, destino, copiar)
+                    onMenuDe: (d, de, x, y) => {
+                        const l = [{ texto: d.trancado ? "Destrancar…" : "Abrir", icone: "abrir", acao: () => abrirDisco(d) }]
+                        if (d.montado) l.push({ texto: "Abrir em nova janela", icone: "janela", acao: () => jan.novaJanelaPedida(d.url) }, { separador: true }, { texto: "Abrir no Terminal", icone: "terminal", acao: () => Sistema.abrirTerminal(d.url) })
+                        if (d.montado && d.ejetavel) l.push({ texto: "Ejetar", icone: "disco", acao: () => Sistema.ejetar(d.udi) })
+                        if (d.montado) l.push({ separador: true }, { texto: "Mostrar informações", icone: "info", acao: () => Sistema.propriedades([d.url]) })
+                        const p = de.mapToItem(corpo, x, y); Tema.pedirMenu(jan, p.x, p.y, l)
+                    }
                 }
                 Grade {
                     id: grade
@@ -718,9 +725,17 @@ Window {
                     text: jan.dentroAtual ? "Este computador › " + decodeURIComponent(jan.pastaDe(jan.dentroAtual.arquivo)).replace(/^file:\/\//, "").split("/").filter(x => x).slice(-2).join(" › ")
                                             + " › " + jan.nomeDe(jan.dentroAtual.arquivo) : ""
                 }
-                Row {
-                    x: 16
+                // sem lugar para o caminho todo, some o começo dele
+                Texto { x: 16; anchors.verticalCenter: parent.verticalCenter; visible: caminhoPe.visible && caminhoPe.corta; text: "…"; tamanho: 11.5; cor: Tema.tx3 }
+                Item {
+                    id: caminhoPe
+                    readonly property real cabe: (jan.noComputador ? rodape.width : quantosPe.x) - 16 - 16
+                    readonly property bool corta: migas.width > cabe
+                    x: corta ? 28 : 16; width: Math.max(0, corta ? cabe - 12 : migas.width); height: parent.height; clip: true
                     visible: jan.dentroAtual === null
+                Row {
+                    id: migas
+                    x: caminhoPe.corta ? caminhoPe.width - width : 0
                     anchors.verticalCenter: parent.verticalCenter
                     Repeater {
                         model: pasta.migalhas
@@ -742,6 +757,7 @@ Window {
                         }
                     }
                 }
+                }
                 Zoom {
                     id: controle
                     visible: !jan.noComputador
@@ -750,6 +766,7 @@ Window {
                     onEscolhido: (n) => { if (jan.modo === "lista") jan.modo = "grade"; jan.irParaNivel(n) }
                 }
                 Texto {
+                    id: quantosPe
                     anchors { right: controle.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     tamanho: 11.5
                     cor: Tema.tx3

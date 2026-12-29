@@ -10,6 +10,7 @@
 #include <KService>
 #include <KSharedConfig>
 
+#include <QJSValue>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -80,8 +81,10 @@ QVariant Geral::ler(const QString &arquivo, const QStringList &grupos, const QSt
     }
 }
 
-void Geral::gravar(const QString &arquivo, const QStringList &grupos, const QString &chave, const QVariant &valor)
+void Geral::gravar(const QString &arquivo, const QStringList &grupos, const QString &chave, const QVariant &veio)
 {
+    // uma lista feita no QML ([…].concat) chega embrulhada: sem abrir o embrulho ela era gravada vazia
+    const QVariant valor = veio.userType() == qMetaTypeId<QJSValue>() ? veio.value<QJSValue>().toVariant() : veio;
     auto c = abrir(arquivo);
     KConfigGroup g = grupoDe(c, grupos);
     const auto flags = KConfig::Persistent | KConfig::Notify;

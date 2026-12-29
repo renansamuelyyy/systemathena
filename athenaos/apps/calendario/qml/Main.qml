@@ -40,7 +40,7 @@ Moldura {
         Tema.pedirMenu(de, ["Ver", "Editar…", "Duplicar…", "-", "Apagar"], -1, (i) => { if (i === 0) abrirCartao(d, item); else if (i === 1) editar(d); else if (i === 2) { const e = Agenda.evento(d.uid, d.rid); e.uid = ""; e.rid = 0; fecharCartao(); folha.abrir(e) } else apagar(d) })
     }
     function mostrarEvento(uid, rid) {
-        const e = Number(rid) ? Agenda.evento(uid, Number(rid)) : Agenda.achar(uid); if (!e.uid) { aviso.mostrar("Esse evento não existe mais"); return }
+        const e = Number(rid) ? Agenda.evento(uid, Number(rid)) : Agenda.achar(uid); if (!e.uid) { aviso.mostrar("Esse compromisso não existe mais"); return }
         vai(Datas.dia(new Date(e.ini))); if (vista === "ano") vista = "mes"
         mostrarDepois.e = e; mostrarDepois.restart()
     }
@@ -56,16 +56,16 @@ Moldura {
 
     Plataforma.MenuBar {
         Plataforma.Menu { title: "Arquivo"
-            Plataforma.MenuItem { text: "Novo evento…"; shortcut: "Ctrl+N"; onTriggered: jan.novo() }
+            Plataforma.MenuItem { text: "Novo compromisso…"; shortcut: "Ctrl+N"; onTriggered: jan.novo() }
             Plataforma.MenuItem { text: "Novo calendário…"; onTriggered: folhaCal.abrir(null, false) }
             Plataforma.MenuItem { text: "Seguir um calendário da internet…"; onTriggered: folhaCal.abrir(null, true) }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Trazer de um arquivo…"; onTriggered: AbrirSalvar.abrir({ titulo: "Trazer eventos de um arquivo", em: "documentos", filtros: [["Calendários", ["*.ics", "*.ical", "*.ifb"]]] }, (l) => folhaArquivo.abrir(l[0])) }
+            Plataforma.MenuItem { text: "Trazer de um arquivo…"; onTriggered: AbrirSalvar.abrir({ titulo: "Trazer compromissos de um arquivo", em: "documentos", filtros: [["Calendários", ["*.ics", "*.ical", "*.ifb"]]] }, (l) => folhaArquivo.abrir(l[0])) }
         }
         Plataforma.Menu { title: "Editar"
             Plataforma.MenuItem { text: "Desfazer"; shortcut: "Ctrl+Z"; enabled: Agenda.temDesfazer && !jan.folhaAberta; onTriggered: Agenda.desfazer() }
-            Plataforma.MenuItem { text: "Editar o evento…"; enabled: !!jan.aberto; onTriggered: jan.editar(jan.aberto) }
-            Plataforma.MenuItem { text: "Apagar o evento"; enabled: !!jan.aberto; onTriggered: if (cartao.d && !cartao.d.fixo) jan.apagar(cartao.d) }
+            Plataforma.MenuItem { text: "Editar o compromisso…"; enabled: !!jan.aberto; onTriggered: jan.editar(jan.aberto) }
+            Plataforma.MenuItem { text: "Apagar o compromisso"; enabled: !!jan.aberto; onTriggered: if (cartao.d && !cartao.d.fixo) jan.apagar(cartao.d) }
         }
         Plataforma.Menu { title: "Ver"
             Plataforma.MenuItem { text: "Dia"; shortcut: "Ctrl+1"; onTriggered: jan.vista = "dia" }
@@ -164,7 +164,7 @@ Moldura {
             MouseArea { id: mqv; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: qualVista.abrir() }
         }
         Segmentos { visible: !qualVista.visible; anchors.verticalCenter: parent.verticalCenter; opcoes: ["Dia", "Semana", "Mês", "Ano"]; tamanho: 13; atual: ["dia", "semana", "mes", "ano"].indexOf(jan.vista); onEscolhido: (i) => { jan.vista = ["dia", "semana", "mes", "ano"][i] } }
-        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: tn.implicitWidth + 32; height: 32; radius: 10; color: mno.pressed ? Qt.darker(Tema.destaque, 1.15) : mno.containsMouse ? Qt.darker(Tema.destaque, 1.06) : Tema.destaque; Accessible.role: Accessible.Button; Accessible.name: tn.text; Texto { id: tn; anchors.centerIn: parent; text: jan.width < 1000 ? "Novo" : "Novo evento"; tamanho: 13; peso: 600; cor: "#FFFFFF" } Toque { id: mno; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.novo() } }
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: tn.implicitWidth + 32; height: 32; radius: 10; color: mno.pressed ? Qt.darker(Tema.destaque, 1.15) : mno.containsMouse ? Qt.darker(Tema.destaque, 1.06) : Tema.destaque; Accessible.role: Accessible.Button; Accessible.name: tn.text; Texto { id: tn; anchors.centerIn: parent; text: jan.width < 1000 ? "Novo" : "Novo compromisso"; tamanho: 13; peso: 600; cor: "#FFFFFF" } Toque { id: mno; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: jan.novo() } }
     }
 
     // ─── a vista
@@ -214,7 +214,7 @@ Moldura {
             onFora: aberta = false
             Keys.onEscapePressed: aberta = false
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: escolhaVez.verbo + " qual?"; tamanho: 16; peso: 700 }
-            Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Este evento se repete."; tamanho: 12.5; cor: Tema.tx62 }
+            Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Este compromisso se repete."; tamanho: 12.5; cor: Tema.tx62 }
             Acao { width: parent.width; implicitHeight: 34; texto: "Só este dia"; onClicado: escolhaVez.ir("este") }
             Acao { width: parent.width; implicitHeight: 34; texto: "Este e os próximos"; secundario: true; onClicado: escolhaVez.ir("seguintes") }
             Acao { width: parent.width; implicitHeight: 34; texto: "Todos"; secundario: true; onClicado: escolhaVez.ir("todos") }
@@ -226,10 +226,10 @@ Moldura {
             property var info: ({})
             property string para: ""
             readonly property var locais: Agenda.calendarios.filter((c) => c.tipo === "local")
-            function abrir(u) { arquivo = u; info = Agenda.olharArquivo(u); if (!info.quantos) { aviso.mostrar(info.quantos === 0 ? "Não há eventos nesse arquivo" : "Esse arquivo não é de um calendário"); return } para = jan.ultimoCal || (locais[0] ? locais[0].id : ""); aberta = true }
-            function ir(id) { aberta = false; const n = Agenda.importar(arquivo, id); if (n > 0) { aviso.mostrar(n === 1 ? "1 evento no calendário" : n + " eventos no calendário", "Desfazer") } else aviso.mostrar("Não consegui ler esse arquivo") }
+            function abrir(u) { arquivo = u; info = Agenda.olharArquivo(u); if (!info.quantos) { aviso.mostrar(info.quantos === 0 ? "Não há compromissos nesse arquivo" : "Esse arquivo não é de um calendário"); return } para = jan.ultimoCal || (locais[0] ? locais[0].id : ""); aberta = true }
+            function ir(id) { aberta = false; const n = Agenda.importar(arquivo, id); if (n > 0) { aviso.mostrar(n === 1 ? "1 compromisso no calendário" : n + " compromissos no calendário", "Desfazer") } else aviso.mostrar("Não consegui ler esse arquivo") }
             onFora: aberta = false
-            Texto { width: parent.width; wrapMode: Text.WordWrap; text: folhaArquivo.info.quantos === 1 ? "Pôr “" + folhaArquivo.info.primeiro + "” no calendário?" : "Pôr " + folhaArquivo.info.quantos + " eventos no calendário?"; tamanho: 16; peso: 700 }
+            Texto { width: parent.width; wrapMode: Text.WordWrap; text: folhaArquivo.info.quantos === 1 ? "Pôr “" + folhaArquivo.info.primeiro + "” no calendário?" : "Pôr " + folhaArquivo.info.quantos + " compromissos no calendário?"; tamanho: 16; peso: 700 }
             Dropa { id: dp; width: parent.width; texto: (folhaArquivo.locais.find((c) => c.id === folhaArquivo.para) || { nome: "Um calendário novo" }).nome; bola: (folhaArquivo.locais.find((c) => c.id === folhaArquivo.para) || { cor: "transparent" }).cor; onClicado: Tema.pedirMenu(dp, folhaArquivo.locais.map((c) => c.nome).concat(["-", "Um calendário novo, “" + folhaArquivo.info.nome + "”"]), folhaArquivo.locais.findIndex((c) => c.id === folhaArquivo.para), (i) => { folhaArquivo.para = i < folhaArquivo.locais.length ? folhaArquivo.locais[i].id : "" }) }
             Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: folhaArquivo.aberta = false } Acao { texto: "Pôr no calendário"; onClicado: folhaArquivo.ir(folhaArquivo.para || Agenda.novoCalendario(folhaArquivo.info.nome, Datas.cores[Agenda.calendarios.length % 8])) } }
         },
@@ -239,7 +239,7 @@ Moldura {
             function perguntar(x) { c = x; aberta = true }
             onFora: aberta = false
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Apagar o calendário “" + (apagarCal.c.nome || "") + "”?"; tamanho: 16; peso: 700 }
-            Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Os eventos dele somem daqui. Uma cópia fica na Lixeira."; tamanho: 12.5; cor: Tema.tx62 }
+            Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Os compromissos dele somem daqui. Uma cópia fica na Lixeira."; tamanho: 12.5; cor: Tema.tx62 }
             Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: apagarCal.aberta = false } Acao { texto: "Apagar"; onClicado: { apagarCal.aberta = false; Agenda.apagarCalendario(apagarCal.c.id) } } }
         }
     ]

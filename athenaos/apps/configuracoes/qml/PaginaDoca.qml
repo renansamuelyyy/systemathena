@@ -46,7 +46,7 @@ Column {
 
     Titulo { text: "Área de trabalho" }
     Cartao {
-        Linha { titulo: "Widgets"; sub: "Pôr, tirar, trocar de lugar e escolher o lado da tela"; ultima: true; clicavel: true; onClicado: Tema.irPara("widgets"); Simbolo { nome: "seta"; tamanho: 14; cor: Tema.tx3 } }
+        Linha { titulo: "Widgets"; sub: "Pôr, tirar, trocar de lugar e escolher o lado da tela"; ultima: true; clicavel: true; onClicado: Tema.irPara("widgets"); Simbolo { nome: "chevron"; tamanho: 14; cor: Tema.tx3 } }
     }
 
     Titulo { text: "O que mostrar na barra" }

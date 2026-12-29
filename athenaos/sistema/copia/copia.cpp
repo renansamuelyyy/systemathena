@@ -67,7 +67,7 @@ static QList<Disco> discos()
     const auto num = [](const QJsonValue &v) { return v.isString() ? v.toString().toLongLong() : qint64(v.toDouble()); }; const auto sim = [](const QJsonValue &v) { return v.toBool() || v.toString() == "1"_L1; };
     const std::function<void(const QJsonObject &, const QJsonObject &, bool)> anda = [&](const QJsonObject &o, const QJsonObject &pai, bool vivo) {
         const QString fs = o.value("fstype"_L1).toString(), uuid = o.value("uuid"_L1).toString(), rot = o.value("label"_L1).toString().trimmed(); const qint64 tam = num(o.value("size"_L1));
-        if (!uuid.isEmpty() && serve.contains(fs) && tam > 1500000000LL && !doSistema(o) && !vivo && !escondido.match(rot).hasMatch()) {
+        if (!uuid.isEmpty() && serve.contains(fs) && tam > 250000000LL && !doSistema(o) && !vivo && !escondido.match(rot).hasMatch()) {
             Disco d; d.uuid = uuid; d.dev = o.value("path"_L1).toString(); d.total = tam; const bool rm = sim(pai.value("rm"_L1)) || sim(o.value("rm"_L1)); d.solto = rm || sim(pai.value("hotplug"_L1)) || pai.value("tran"_L1).toString() == "usb"_L1;
             const bool cartao = o.value("name"_L1).toString().startsWith("mmc"_L1); d.tipo = !d.solto ? u"Disco do computador"_s : cartao ? u"Cartão de memória"_s : rm && tam < 300000000000LL ? u"Pendrive"_s : u"HD externo"_s;
             const QString mod = pai.value("model"_L1).toString().trimmed(); d.nome = !rot.isEmpty() ? rot : d.solto && !mod.isEmpty() ? mod : fs == "ntfs"_L1 && !d.solto ? u"Windows"_s : d.tipo;
@@ -210,7 +210,11 @@ static int copiar(bool sozinho)
     const QStringList c = caminhos(); if (c.isEmpty()) return falha(d, u"Nenhuma pasta escolhida para copiar"_s);
     r.rodar({u"unlock"_s});       // uma cópia interrompida (tiraram o HD) deixa a tranca para trás
     sai({{u"pct"_s, 0.0}, {u"arquivo"_s, QString()}}); QByteArray e; QJsonObject fim; double antes = -1;
-    QStringList a{u"backup"_s, u"--json"_s, u"--one-file-system"_s, u"--exclude-caches"_s, u"--tag"_s, u"athena"_s}; for (const char *x : {"*.part", "*.crdownload", ".Trash-*", "lost+found", "node_modules/.cache"}) a << u"--exclude"_s << QLatin1String(x); a << u"--"_s << c;
+    QStringList a{u"backup"_s, u"--json"_s, u"--exclude-caches"_s, u"--tag"_s, u"athena"_s}; for (const char *x : {"*.part", "*.crdownload", ".Trash-*", "lost+found", "node_modules/.cache"}) a << u"--exclude"_s << QLatin1String(x);
+    // outro disco aberto dentro de uma das pastas fica de fora. Pela lista do sistema, e não por --one-file-system: no pendrive que guarda, os
+    // arquivos têm outro número de disco que a pasta onde estão, e a cópia pulava quase todos
+    if (QFile m(u"/proc/self/mountinfo"_s); m.open(QIODevice::ReadOnly)) for (const QByteArray &x : m.readAll().split('\n')) { QString onde = QString::fromUtf8(x.split(' ').value(4)); onde.replace(u"\\040"_s, u" "_s); for (const QString &q : c) if (onde.startsWith(q + '/'_L1)) a << u"--exclude"_s << onde; }
+    a << u"--"_s << c;
     const int cod = r.rodar(a, nullptr, &e, [&](const QByteArray &l) {
         const QJsonObject o = QJsonDocument::fromJson(l).object(); const QString t = o.value("message_type"_L1).toString();
         if (t == "status"_L1) { const double p = o.value("percent_done"_L1).toDouble(); if (p - antes < .002) return; antes = p; sai({{u"pct"_s, p}, {u"arquivo"_s, QFileInfo(o.value("current_files"_L1).toArray().at(0).toString()).fileName()}, {u"feitos"_s, o.value("files_done"_L1)}, {u"total"_s, o.value("total_files"_L1)}}); }

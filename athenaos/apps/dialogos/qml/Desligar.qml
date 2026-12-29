@@ -13,6 +13,15 @@ Item {
     property bool salvando: false
     // no pendrive que não guarda nada, com algo a perder: a tela avisa e não desliga sozinha
     readonly property bool avisa: Saida.some !== ""
+    // o Tab passa pelas ações e depois pelos outros botões da tela
+    property string extra: ""
+    readonly property var extras: (avisa ? ["copiar", "guardar"] : []).concat(semSalvar.length ? ["salvar"] : [], ["cancelar"])
+    function andar(p) {
+        faltam = 30; const n = acoes.length, i = extra ? n + extras.indexOf(extra) : at, k = (i + p + n + extras.length) % (n + extras.length)
+        if (k < n) { extra = ""; at = k } else extra = extras[k - n]
+    }
+    function apertar() { if (!extra) fazer(at); else if (extra === "copiar") { Saida.copiarTudo(); fechar() } else if (extra === "guardar") { Saida.fazerGuardar(); fechar() } else if (extra === "salvar") salvarAgora(); else fechar() }
+    component Anel: Rectangle { property bool sim; visible: sim; anchors { fill: parent; margins: -4 } radius: (parent.radius || 8) + 4; color: "transparent"; border { width: 2; color: "#FFFFFF" } }
 
     Connections { target: Saida; function onAbrir() { raiz.mostrar(Saida.qual === "tudo" ? "desligar" : Saida.qual) } }
     function mostrar(q) { at = Math.max(0, acoes.findIndex((a) => a.id === q)); faltam = 30; salvando = false; desiste.stop(); sairDepois.stop(); aberta = true }
@@ -68,9 +77,11 @@ Item {
                         const n = raiz.acoes.length
                         e.accepted = true
                         if (e.key === Qt.Key_Escape) raiz.fechar()
-                        else if (e.key === Qt.Key_Left || e.key === Qt.Key_Backtab) { raiz.at = (raiz.at + n - 1) % n; raiz.faltam = 30 }
-                        else if (e.key === Qt.Key_Right || e.key === Qt.Key_Tab) { raiz.at = (raiz.at + 1) % n; raiz.faltam = 30 }
-                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) raiz.fazer(raiz.at)
+                        else if (e.key === Qt.Key_Backtab || e.key === Qt.Key_Up) raiz.andar(-1)
+                        else if (e.key === Qt.Key_Tab || e.key === Qt.Key_Down) raiz.andar(1)
+                        else if (e.key === Qt.Key_Left) { raiz.extra = ""; raiz.at = (raiz.at + n - 1) % n; raiz.faltam = 30 }
+                        else if (e.key === Qt.Key_Right) { raiz.extra = ""; raiz.at = (raiz.at + 1) % n; raiz.faltam = 30 }
+                        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) raiz.apertar()
                         else e.accepted = false
                     }
                     Item {
@@ -92,7 +103,7 @@ Item {
                                 id: a
                                 required property var modelData
                                 required property int index
-                                readonly property bool sim: index === raiz.at
+                                readonly property bool sim: index === raiz.at && !raiz.extra
                                 width: 132; height: 118
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -124,7 +135,7 @@ Item {
                             Text { width: parent.width; wrapMode: Text.Wrap; text: "Ao desligar, o que você fez some"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 15; weight: 650 } color: "#FFFFFF" }
                             Text { width: parent.width; wrapMode: Text.Wrap; text: "Este pendrive não guarda nada: " + Saida.some; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .88) }
                         }
-                        Botao { id: copiar; tipo: "branco"; texto: "Copiar meus arquivos…"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } onClicado: { Saida.copiarTudo(); raiz.fechar() } }
+                        Botao { id: copiar; tipo: "branco"; texto: "Copiar meus arquivos…"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } onClicado: { Saida.copiarTudo(); raiz.fechar() } Anel { sim: raiz.extra === "copiar" } }
                     }
                     Text {
                         id: guardar
@@ -133,6 +144,7 @@ Item {
                         text: "Fazer este pendrive guardar da próxima vez"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14; weight: 600; underline: mg.containsMouse } color: "#A9C4FF"
                         Accessible.role: Accessible.Button; Accessible.name: text
                         MouseArea { id: mg; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Saida.fazerGuardar(); raiz.fechar() } }
+                        Anel { sim: raiz.extra === "guardar"; anchors.margins: -8 }
                     }
                     Rectangle {
                         visible: raiz.semSalvar.length > 0
@@ -148,7 +160,7 @@ Item {
                             Text { id: l1; textFormat: Text.StyledText; width: Math.min(implicitWidth, 420); elide: Text.ElideRight; lineHeight: 19.6; lineHeightMode: Text.FixedHeight; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: raiz.semSalvar.length ? "<b>" + raiz.semSalvar[0].nome.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b> " + (raiz.semSalvar.length > 1 ? "e mais " + (raiz.semSalvar.length - 1) + " têm mudanças sem salvar" : "tem mudanças sem salvar") : "" }
                             Text { id: l2; lineHeight: 19.6; lineHeightMode: Text.FixedHeight; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: "A Athena pergunta antes de fechar" }
                         }
-                        Botao { id: salvar; tipo: "branco"; texto: "Salvar agora"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } onClicado: raiz.salvarAgora() }
+                        Botao { id: salvar; tipo: "branco"; texto: "Salvar agora"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } onClicado: raiz.salvarAgora(); Anel { sim: raiz.extra === "salvar" } }
                     }
                     Text { id: rodape; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 } renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: raiz.avisa ? "Não desliga sozinho. Escolha uma opção ou cancele" : (raiz.acoes[raiz.at] || {}).frase + (raiz.faltam === 1 ? " sozinho em 1 segundo" : " sozinho em " + Math.max(0, raiz.faltam) + " segundos") }
                     Rectangle {
@@ -156,6 +168,7 @@ Item {
                         width: tVolta.implicitWidth + 36; height: 34; radius: 17; color: Qt.rgba(1, 1, 1, mVolta.containsMouse ? .24 : .13); border { width: 1; color: Qt.rgba(1, 1, 1, .2) }
                         Text { id: tVolta; anchors.centerIn: parent; text: "Cancelar"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14; weight: 600 } color: "#FFFFFF" }
                         MouseArea { id: mVolta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.fechar() }
+                        Anel { sim: raiz.extra === "cancelar" }
                         Accessible.role: Accessible.Button; Accessible.name: "Cancelar"
                     }
                 }

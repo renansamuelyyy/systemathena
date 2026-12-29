@@ -60,10 +60,8 @@ public:
         if (m_contando || !SoAqui::vivoSemGuardar()) return;
         m_contando = true; Q_EMIT someMudou();
         std::thread([this] {
-            const SoAqui::Conta c = SoAqui::contar(); QStringList p;
-            if (c.arquivos) p << (c.arquivos == 1 ? QStringLiteral("1 arquivo novo") : QStringLiteral("%1 arquivos novos").arg(c.arquivos)) + QStringLiteral(" (%1)").arg(Tamanho::disco(double(c.bytes)));
-            if (c.apps) p << (c.apps == 1 ? QStringLiteral("1 app") : QStringLiteral("%1 apps").arg(c.apps));
-            QMetaObject::invokeMethod(this, [this, t = p.join(QStringLiteral(" e "))] { m_some = t; m_contando = false; Q_EMIT someMudou(); }, Qt::QueuedConnection);
+            const SoAqui::Conta c = SoAqui::contar(); const QString t = c.frase(true, Tamanho::disco(double(c.bytes)));
+            QMetaObject::invokeMethod(this, [this, t] { m_some = t; m_contando = false; Q_EMIT someMudou(); }, Qt::QueuedConnection);
         }).detach();
     }
     // escolher um disco e copiar tudo o que é da pessoa (quem copia, com o andamento e as perguntas, é o Arquivos)

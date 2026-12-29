@@ -41,7 +41,7 @@ FocusScope {
         cursorShape: est.ferramenta === "texto" && dentro ? Qt.IBeamCursor : est.ferramenta !== "" && dentro ? Qt.CrossCursor : dentro && est.modo === "area" ? Qt.SizeAllCursor : est.modo === "area" ? Qt.CrossCursor : est.modo === "janela" ? Qt.PointingHandCursor : Qt.ArrowCursor
         function achar(x, y) { const gx = x + t.onde.virtualX, gy = y + t.onde.virtualY; return est.janelas.find((j) => gx >= j.x && gx < j.x + j.w && gy >= j.y && gy < j.y + j.h) || null }
         onPressed: (m) => {
-            escrita.fechar(true); t.forceActiveFocus()
+            escrita.fechar(true); volta.forceActiveFocus(); cores.visible = false; tempos.visible = false
             if (m.button === Qt.RightButton) { if (est.tem && est.modo !== "tela") { est.sel = Qt.rect(0, 0, 0, 0); est.janela = ""; Captura.limpar() } else est.sair(); return }      // como no Windows: desfaz a escolha, e de novo sai
             de = Qt.point(m.x, m.y); antes = est.sel
             if (dentro && est.ferramenta === "texto") { fazendo = ""; escrita.abrir(m.x, m.y); return }
@@ -103,7 +103,7 @@ FocusScope {
         width: Math.max(40, contentWidth + 6)
         Rectangle { anchors { fill: parent; margins: -4 } z: -1; radius: 5; color: Qt.rgba(1, 1, 1, .16); border { width: 1.5; color: Tema.destaque } }
         function abrir(x, y) { text = ""; px = x; py = y - 14; visible = true; forceActiveFocus() }
-        function fechar(vale) { if (!visible) return; visible = false; if (vale) Captura.escrever(text, est.cor, px, py); t.forceActiveFocus() }
+        function fechar(vale) { if (!visible) return; visible = false; focus = false; if (vale) Captura.escrever(text, est.cor, px, py); volta.forceActiveFocus() }
         Keys.onReturnPressed: fechar(true)
         Keys.onEnterPressed: fechar(true)
         Keys.onEscapePressed: fechar(false)
@@ -113,13 +113,13 @@ FocusScope {
     Item {
         id: baixo
         visible: t.comBarra && !t.puxando && area.fazendo !== "marca"
-        readonly property real k: Math.min(1, (t.width - 24) / 852)
-        width: 852; height: 96; scale: k; transformOrigin: Item.Bottom
+        readonly property real k: Math.min(1, (t.width - 24) / 898)
+        width: 898; height: 96; scale: k; transformOrigin: Item.Bottom
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
-        Rectangle { x: 3; y: 6; width: 846; height: 62; radius: 21; color: "black"; opacity: .22 }
+        Rectangle { x: 3; y: 6; width: 892; height: 62; radius: 21; color: "black"; opacity: .22 }
         Rectangle {
             id: barra
-            width: 852; height: 62; radius: 21; color: Tema.escuro ? "#F22C2E38" : "#F5F1F1F5"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .14) : Qt.rgba(1, 1, 1, .9) }
+            width: 898; height: 62; radius: 21; color: Tema.escuro ? "#F22C2E38" : "#F5F1F1F5"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .14) : Qt.rgba(1, 1, 1, .9) }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             Rectangle {     // Área | Janela | Tela inteira
                 id: seg
@@ -160,7 +160,7 @@ FocusScope {
                     width: 40; height: 34
                     Rectangle { anchors.centerIn: parent; width: 28; height: 28; radius: 14; color: "transparent"; border { width: 1.5; color: Tema.escuro ? Qt.rgba(1, 1, 1, .35) : Qt.rgba(0, 0, 0, .2) } }
                     Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: est.cor; border { width: 1; color: Qt.rgba(0, 0, 0, .12) } }
-                    MouseArea { id: maC; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cores.visible = !cores.visible }
+                    MouseArea { id: maC; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { tempos.visible = false; cores.visible = !cores.visible } }
                     Accessible.role: Accessible.Button; Accessible.name: "Cor"
                     Dica { visible: maC.containsMouse && !cores.visible; texto: "Cor" }
                     Rectangle {
@@ -182,7 +182,14 @@ FocusScope {
                 }
             }
             Rectangle {
-                id: guarda; anchors { right: parent.right; rightMargin: 14 } y: 14; width: 90; height: 34; radius: 11; color: maG.pressed ? Qt.darker(Tema.destaque, 1.15) : Tema.destaque; opacity: est.tem ? 1 : .5
+                id: desiste; anchors { right: parent.right; rightMargin: 14 } y: 14; width: 34; height: 34; radius: 11; color: maX.containsMouse ? Tema.passar : "transparent"
+                Simbolo { anchors.centerIn: parent; nome: "cap-fechar"; tamanho: 15; cor: Tema.tx }
+                MouseArea { id: maX; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: est.sair() }
+                Accessible.role: Accessible.Button; Accessible.name: "Desistir"
+                Dica { visible: maX.containsMouse; texto: "Desistir" }
+            }
+            Rectangle {
+                id: guarda; anchors { right: desiste.left; rightMargin: 12 } y: 14; width: 90; height: 34; radius: 11; color: maG.pressed ? Qt.darker(Tema.destaque, 1.15) : Tema.destaque; opacity: est.tem ? 1 : .5
                 Text { anchors.centerIn: parent; text: "Guardar"; color: "white"; font { family: "Inter"; pixelSize: 13; weight: 600 } }
                 MouseArea { id: maG; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { escrita.fechar(true); est.guardar() } }
                 Accessible.role: Accessible.Button; Accessible.name: "Guardar"
@@ -198,7 +205,7 @@ FocusScope {
                 Row { id: linhaQ; anchors.verticalCenter: parent.verticalCenter; spacing: 6
                     Text { text: "Já"; color: Tema.tx2; font { family: "Inter"; pixelSize: 13; weight: 500 } }
                     Simbolo { anchors.verticalCenter: parent.verticalCenter; nome: "cap-baixo"; tamanho: 13; cor: Tema.tx2 } }
-                MouseArea { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: tempos.visible = !tempos.visible }
+                MouseArea { anchors { fill: parent; margins: -6 } cursorShape: Qt.PointingHandCursor; onClicked: { cores.visible = false; tempos.visible = !tempos.visible } }
                 Accessible.role: Accessible.Button; Accessible.name: "Quando fotografar"
                 Rectangle {
                     id: tempos
@@ -213,6 +220,7 @@ FocusScope {
         Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: est.recado || "Enter copia. Ctrl+S guarda em Imagens. Esc desiste. Para gravar vídeo, Windows + Shift + R"; color: "white"; style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, .4); font { family: "Inter"; pixelSize: 13; weight: 500 } }
     }
 
+    Item { id: volta; focus: true }        // quem fica com o teclado quando não há texto sendo escrito
     // ── teclado
     Keys.onPressed: (e) => {
         const ctrl = e.modifiers & Qt.ControlModifier, passo = e.modifiers & Qt.ShiftModifier ? 10 : 1

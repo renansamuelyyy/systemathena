@@ -40,8 +40,9 @@ public:
     Q_INVOKABLE void lerDiscos() { pedir({QStringLiteral("discos")}, {}, [this](const QVariantMap &r) { const QVariantList l = r.value(QStringLiteral("discos")).toList(); if (l != m_d) { m_d = l; Q_EMIT discosMudaram(); } }, false); }
     // comando qualquer do athena-copia; fn recebe a última resposta
     Q_INVOKABLE void fazer(const QStringList &a, const QString &senha, const QJSValue &fn) { pedir(a, senha, [this, fn](const QVariantMap &r) { QJSValue f = fn; if (auto *e = qjsEngine(this); e && f.isCallable()) if (const QJSValue v = f.call({e->toScriptValue(r)}); v.isError()) qWarning("copia: %s, linha %d", qPrintable(v.toString()), v.property(QStringLiteral("lineNumber")).toInt()); }, true); }
-    Q_INVOKABLE void definir(const QString &chave, const QVariant &v)
+    Q_INVOKABLE void definir(const QString &chave, const QVariant &veio)
     {
+        const QVariant v = veio.userType() == qMetaTypeId<QJSValue>() ? veio.value<QJSValue>().toVariant() : veio;       // (uma lista do QML chega embrulhada)
         auto c = KSharedConfig::openConfig(QStringLiteral("athenarc")); KConfigGroup g = c->group(QStringLiteral("Copia"));
         if (v.typeId() == QMetaType::QVariantList || v.typeId() == QMetaType::QStringList) g.writeEntry(chave, v.toStringList()); else g.writeEntry(chave, v.toString()); g.sync();
         if (chave == QLatin1String("Quando")) QProcess::startDetached(programa(), {QStringLiteral("relogio"), v.toString()}); ler(true);

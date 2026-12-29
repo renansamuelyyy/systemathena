@@ -38,7 +38,6 @@ papel|Suas fotos|fundo de tela wallpaper imagem
 papel|Usar também na tela de bloqueio|fundo
 doca|Doca|barra de tarefas icones animados
 doca|Ícone de cada app|trocar icone foto
-doca|Widgets|area de trabalho cartoes
 doca|O que mostrar na barra|barra do topo relogio data temperatura lupa
 widgets|Lado da tela|widgets direita esquerda icones
 widgets|Cidade da previsão|tempo clima previsao cidade
@@ -101,3 +100,5 @@ copia|Copiar sozinho|backup automatico todo dia
 copia|Pastas|backup escolher pastas
 copia|Trancar com senha|backup criptografar senha
 copia|Voltar uma versão|restaurar recuperar arquivo apagado versao antiga
+doca|Downloads na doca|baixados pasta mostrar
+doca|Lixeira na doca|lixo mostrar voltar

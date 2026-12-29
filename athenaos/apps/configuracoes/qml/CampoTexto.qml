@@ -40,6 +40,6 @@ Rectangle {
         width: 26; height: 26
         Simbolo { anchors.centerIn: parent; nome: olho.vendo ? "olho-fechado" : "olho"; tamanho: 15; cor: Tema.tx2 }
         Accessible.role: Accessible.Button; Accessible.name: vendo ? "Esconder a senha" : "Mostrar a senha"
-        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: olho.vendo = !olho.vendo }
+        Toque { anchors.fill: parent; activeFocusOnTab: false; cursorShape: Qt.PointingHandCursor; onClicked: olho.vendo = !olho.vendo }        // (Tab vai direto para o próximo campo)
     }
 }

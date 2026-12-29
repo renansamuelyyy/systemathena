@@ -20,8 +20,11 @@ Item {
         for (let i = 0; i < ri.count; ++i) { const c = ri.itemAt(i); if (!c) continue; for (let j = 0; j < c.eti.count; ++j) { const b = c.eti.itemAt(j); if (b && b.d.uid === uid && (!rid || b.d.rid === rid)) return b } }
         return null
     }
+    // se o primeiro compromisso ficaria escondido acima, a vista começa nele
+    function verPrimeiro() { let m = 99; for (const d of dias) for (const e of d.eventos) m = Math.min(m, e.de); if (m < 99 && m * hora - 10 < rolo.contentY) rolo.contentY = Math.max(0, m * hora - 10) }
     function verHora(h) { rolo.contentY = Math.max(0, Math.min(rolo.contentHeight - rolo.height, h * hora - rolo.height / 3)) }
-    Component.onCompleted: Qt.callLater(() => verHora(quantos === 7 || !Datas.igual(jan.data, Agenda.hoje) ? 9.5 : new Date().getHours()))
+    Component.onCompleted: Qt.callLater(() => { verHora(quantos === 7 || !Datas.igual(jan.data, Agenda.hoje) ? 9.5 : new Date().getHours()); verPrimeiro() })
+    onInicioChanged: Qt.callLater(verPrimeiro)
 
     // cabeça: dia da semana e número (na semana)
     Repeater {

@@ -42,11 +42,11 @@ Folha {
     TextInput {
         id: ti
         width: parent.width; font { family: Tema.fonte; pixelSize: 21; weight: 700 } color: Tema.tx; selectByMouse: true; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; clip: true
-        Accessible.name: "Nome do evento"
+        Accessible.name: "Nome do compromisso"
         activeFocusOnTab: true
         onAccepted: f.pronto()
         Keys.onEscapePressed: f.aberta = false
-        Text { anchors.fill: parent; visible: !ti.text && !ti.preeditText; text: "Nome do evento"; font: ti.font; color: Tema.tx3 }
+        Text { anchors.fill: parent; visible: !ti.text && !ti.preeditText; text: "Nome do compromisso"; font: ti.font; color: Tema.tx3 }
     }
     Row {
         spacing: 12; height: 30

@@ -14,7 +14,9 @@ Folha {
     property bool tudo: false              // "Voltar tudo": falta confirmar
     property int vez: 0                    // só vale a resposta do último pedido
     onDadosChanged: if (dados.id) entrar(-1)
-    function nome(i) { return i.nome === "athena" && /\/\.local\/share\/athena$/.test(i.caminho) ? "Notas e Calendário" : /\/plasma-org\.kde\.plasma\.desktop-appletsrc$/.test(i.caminho) ? "Lembretes e área de trabalho" : i.nome }
+    readonly property var deGente: ({ notas: "Notas", calendario: "Calendário", cofres: "Cofres", fotos: "Álbuns e edições do Fotos", musica: "Listas do Música", editor: "Rascunhos do Editor de texto", leitor: "Assinaturas do Leitor de PDF", copiados: "Copiados fixados",
+        icones: "Ícones escolhidos", certificados: "Certificados do Wi-Fi", buscas: "Buscas feitas", "avisos.jsonl": "Avisos antigos", "avisos-lidos.json": "Avisos já lidos", "contas.jsonl": "Contas da Calculadora", "uso-camera-microfone.json": "Quem usou a câmera e o microfone", "emoji-recentes": "Emojis recentes", "dados.json": "Dados", ".anexos": "Anexos" })
+    function nome(i) { return /\/\.local\/share\/athena\/[^/]+$/.test(i.caminho) || i.nome === "dados.json" || i.nome === ".anexos" ? deGente[i.nome] || i.nome : i.nome === "athena" && /\/\.local\/share\/athena$/.test(i.caminho) ? "Notas e Calendário" : /\/plasma-org\.kde\.plasma\.desktop-appletsrc$/.test(i.caminho) ? "Lembretes e área de trabalho" : i.nome }
     function entrar(n, item) {      // n: até que ponto do caminho voltar; item: a pasta em que entrar
         caminho = n < 0 && !item ? [] : item ? caminho.concat([{ nome: nome(item), caminho: item.caminho }]) : caminho.slice(0, n + 1)
         itens = []; escolhido = null; erro = ""; lendo = true; const c = caminho.length ? caminho[caminho.length - 1].caminho : "", quem = dados.id, esta = ++vez

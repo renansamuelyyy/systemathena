@@ -158,8 +158,12 @@ PlasmoidItem {
         const u = "applications:" + id + ".desktop"
         if (tarefas.launcherPosition(u) < 0) tarefas.requestAddLauncher(u)
         console.warn("athena-doca: fixado", id, posicao)
-        if (posicao < 0) return
+        // Downloads volta para antes da Lixeira, que fica sempre no fim
+        const antesDaLixeira = posicao < 0 && id === "athena-downloads"
+        if (posicao < 0 && !antesDaLixeira) return
         Qt.callLater(() => {
+            if (antesDaLixeira) for (let i = 0; i < repetidor.count; ++i) { const o = repetidor.itemAt(i); if (o && semDesktop(o.appId) === "athena-lixeira") posicao = i }
+            if (posicao < 0) return
             for (let i = 0; i < repetidor.count; ++i) {
                 const o = repetidor.itemAt(i)
                 if (!o || semDesktop(o.appId) !== id) continue

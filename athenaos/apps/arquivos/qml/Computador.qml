@@ -6,15 +6,18 @@ Flickable {
     signal ir(url url)
     signal trancado(var disco)
     signal soltarEm(var urls, url destino, bool copiar)
+    signal menuDe(var disco, Item de, real x, real y)       // botão direito (ou a tecla Menu)
+    property string marcado: ""       // um clique escolhe, dois abrem, como no resto do Arquivos
+    function abrirDisco(d) { d.montado ? ir(d.url) : d.trancado ? trancado(d) : Sistema.montar(d.udi) }
+    onVisibleChanged: { marcado = ""; if (visible) Sistema.lerDiscos() }
     property string dica: ""          // o que foi digitado na busca (Enter procura)
     contentHeight: tudo.height + 24
     boundsBehavior: Flickable.StopAtBounds
     clip: true
-    onVisibleChanged: if (visible) Sistema.lerDiscos()
     Component.onCompleted: Sistema.lerDiscos()
     Timer { interval: 5000; repeat: true; running: pc.visible; onTriggered: Sistema.lerDiscos() }        // copiar ou apagar muda o que sobra
 
-    Rectangle { width: pc.width; height: Math.max(pc.height, pc.contentHeight); color: Tema.escuro ? "#1E2027" : "#F4F4F7"; z: -1 }
+    Rectangle { width: pc.width; height: Math.max(pc.height, pc.contentHeight); color: Tema.escuro ? "#1E2027" : "#F4F4F7"; z: -1; MouseArea { anchors.fill: parent; onClicked: pc.marcado = "" } }
 
     component Rotulo: Text { font { family: Tema.fonte; pixelSize: 13; weight: 650 } color: Tema.tx }
 
@@ -33,7 +36,8 @@ Flickable {
                     readonly property real cheio: modelData.total > 0 ? 1 - modelData.livre / modelData.total : 0
                     width: (grade.width - (grade.columns - 1) * 14) / grade.columns; height: 100; radius: 18
                     color: maD.pressed ? Tema.sel : Tema.escuro ? (maD.containsMouse ? "#2E3039" : "#282A32") : (maD.containsMouse ? "#FBFBFD" : "#FFFFFF")
-                    border { width: soltaD.containsDrag ? 2 : 1; color: soltaD.containsDrag ? Tema.destaque : Tema.contorno }
+                    readonly property string chave: "disco:" + (modelData.udi || "athena")
+                    border { width: soltaD.containsDrag || pc.marcado === chave ? 2 : 1; color: soltaD.containsDrag || pc.marcado === chave ? Tema.destaque : Tema.contorno }
                     Rectangle { x: 16; y: 16; width: 46; height: 46; radius: 11; color: d.modelData.cor; Simbolo { anchors.centerIn: parent; nome: d.modelData.icone; tamanho: 25; cor: "#FFFFFF" } }
                     Text { x: 75; y: 23; width: (ej.visible ? ej.x - 10 : parent.width - 16) - x; elide: Text.ElideRight; text: d.modelData.nome; font { family: Tema.fonte; pixelSize: 14; weight: 600 } color: Tema.tx }
                     Texto { x: 75; y: 42; width: (ej.visible ? ej.x - 10 : parent.width - 16) - x; elide: Text.ElideRight; tamanho: 12.5; cor: Tema.tx2; text: d.modelData.sub }
@@ -42,7 +46,13 @@ Flickable {
                         x: 16; y: 79; width: parent.width - 32; height: 7; radius: 3.5; color: Tema.escuro ? Qt.rgba(1, 1, 1, .12) : "#E9E9ED"
                         Rectangle { width: Math.max(7, parent.width * d.cheio); height: 7; radius: 3.5; color: d.cheio > .9 ? "#E5484D" : Tema.destaque; Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
                     }
-                    Toque { id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: d.modelData.montado ? pc.ir(d.modelData.url) : d.modelData.trancado ? pc.trancado(d.modelData) : Sistema.montar(d.modelData.udi) }
+                    Toque {
+                        id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (m) => { if (!m) { pc.abrirDisco(d.modelData); return } forceActiveFocus(); pc.marcado = d.chave; if (m.button === Qt.RightButton) pc.menuDe(d.modelData, maD, m.x, m.y) }       // (sem mouse: veio do Enter)
+                        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.abrirDisco(d.modelData) }
+                        onActiveFocusChanged: if (activeFocus) pc.marcado = d.chave
+                        Keys.onMenuPressed: pc.menuDe(d.modelData, maD, 30, 70)
+                    }
                     DropArea { id: soltaD; anchors.fill: parent; enabled: d.modelData.montado; keys: ["text/uri-list"]; onDropped: (ev) => { pc.soltarEm(ev.urls, d.modelData.url, true); ev.acceptProposedAction() } }
                     Rectangle {
                         id: ej
@@ -68,10 +78,17 @@ Flickable {
                     id: p
                     required property var modelData
                     width: pastas.width / pastas.columns; height: 106
-                    Rectangle { anchors { fill: parent; leftMargin: 4; rightMargin: 4 } radius: 12; color: soltaP.containsDrag ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .18) : maP.containsMouse ? Tema.passar : "transparent" }
+                    readonly property string chave: "pasta:" + modelData.u
+                    Rectangle { anchors { fill: parent; leftMargin: 4; rightMargin: 4 } radius: 12; color: soltaP.containsDrag || pc.marcado === p.chave ? Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .18) : maP.containsMouse ? Tema.passar : "transparent" }
                     Image { anchors.horizontalCenter: parent.horizontalCenter; y: 4; width: 76; height: 76; sourceSize: Qt.size(152, 152); source: "image://icone/" + p.modelData.i }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; y: 82; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: p.modelData.n; font { family: Tema.fonte; pixelSize: 13; weight: 500 } color: Tema.tx }
-                    Toque { id: maP; nome: p.modelData.n; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pc.ir(p.modelData.u) }
+                    Toque {
+                        id: maP; nome: p.modelData.n; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.ArrowCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (m) => { if (!m) { pc.ir(p.modelData.u); return } forceActiveFocus(); pc.marcado = p.chave; if (m.button === Qt.RightButton) pc.menuDe({ url: p.modelData.u, montado: true, nome: p.modelData.n }, maP, m.x, m.y) }
+                        onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) pc.ir(p.modelData.u) }
+                        onActiveFocusChanged: if (activeFocus) pc.marcado = p.chave
+                        Keys.onMenuPressed: pc.menuDe({ url: p.modelData.u, montado: true, nome: p.modelData.n }, maP, 30, 70)
+                    }
                     DropArea { id: soltaP; anchors.fill: parent; keys: ["text/uri-list"]; onDropped: (ev) => { pc.soltarEm(ev.urls, p.modelData.u, ev.proposedAction === Qt.CopyAction); ev.acceptProposedAction() } }
                 }
             }

@@ -203,14 +203,14 @@ void Sistema::lerDiscos()
 {
     QVariantList r;
     const auto por = [&r](const QString &udi, const QString &nome, const QString &tipo, qint64 total, qint64 livre, const QString &onde, const char *cor, const char *icone, bool ejetavel, const QString &nota = {}) {
-        const bool m = !onde.isEmpty(); QString sub = m ? QStringLiteral("%1 livres de %2").arg(Tamanho::disco(double(livre)), Tamanho::disco(double(total))) : total > 0 ? QStringLiteral("%1. Clique para abrir").arg(Tamanho::disco(double(total))) : QStringLiteral("Clique para abrir");
-        if (!tipo.isEmpty()) sub = tipo + QStringLiteral(", ") + (m || total > 0 ? sub : QStringLiteral("clique para abrir")); if (!nota.isEmpty()) sub = nota;
+        const bool m = !onde.isEmpty(); QString sub = m ? QStringLiteral("%1 livres de %2").arg(Tamanho::disco(double(livre)), Tamanho::disco(double(total))) : total > 0 ? Tamanho::disco(double(total)) : QString();
+        if (!tipo.isEmpty()) sub = sub.isEmpty() ? tipo : tipo + QStringLiteral(", ") + sub; if (!nota.isEmpty()) sub = nota;
         r << QVariantMap{{QStringLiteral("udi"), udi}, {QStringLiteral("nome"), nome}, {QStringLiteral("sub"), sub}, {QStringLiteral("total"), double(total)}, {QStringLiteral("livre"), double(livre)}, {QStringLiteral("montado"), m}, {QStringLiteral("url"), m ? QUrl::fromLocalFile(onde) : QUrl()},
                          {QStringLiteral("cor"), QString::fromLatin1(cor)}, {QStringLiteral("icone"), QString::fromLatin1(icone)}, {QStringLiteral("ejetavel"), ejetavel}};
     };
     const QStorageInfo raiz(QStringLiteral("/"));
     por({}, QStringLiteral("Athena"), {}, raiz.bytesTotal(), raiz.bytesAvailable(), QStringLiteral("/"), "#5E5CE6", "disco", false,
-        SoAqui::vivoSemGuardar() ? QStringLiteral("%1 livres, na memória. O que for salvo aqui some ao desligar").arg(Tamanho::disco(double(raiz.bytesAvailable()))) : QString());
+        SoAqui::vivoSemGuardar() ? QStringLiteral("%1 livres. Some tudo ao desligar").arg(Tamanho::disco(double(raiz.bytesAvailable()))) : QString());
     if (!r.isEmpty()) { QVariantMap m = r[0].toMap(); m[QStringLiteral("url")] = QUrl::fromLocalFile(QDir::homePath()); r[0] = m; }       // o disco da Athena abre onde estão as coisas da pessoa
     QVariantList fora;
     for (const Solid::Device &d : Solid::Device::listFromType(Solid::DeviceInterface::StorageAccess)) {
@@ -363,12 +363,24 @@ bool Sistema::podeColar() const
 void Sistema::copiarTudoMeu()
 {
     // sem um disco de fora não há para onde copiar: diz isso antes, em vez de abrir uma pasta vazia
-    QStringList fora;
-    for (const QStorageInfo &v : QStorageInfo::mountedVolumes()) if (v.isValid() && v.isReady() && !v.isReadOnly() && (v.rootPath().startsWith(QLatin1String("/media/")) || v.rootPath().startsWith(QLatin1String("/run/media/")) || v.rootPath().startsWith(QLatin1String("/mnt/")))) fora << v.rootPath();
+    lerDiscos(); QStringList fora; QString fechado;
+    for (const QVariant &x : std::as_const(m_discos)) {
+        const QVariantMap m = x.toMap(); const QString udi = m.value(QStringLiteral("udi")).toString(); if (udi.isEmpty() || m.value(QStringLiteral("trancado")).toBool()) continue;
+        if (m.value(QStringLiteral("montado")).toBool()) { const QString q = m.value(QStringLiteral("url")).toUrl().toLocalFile(); if (!QStorageInfo(q).isReadOnly()) { if (m.value(QStringLiteral("ejetavel")).toBool()) fora.prepend(q); else fora << q; } }
+        else if (m.value(QStringLiteral("ejetavel")).toBool() && !m_tentei.contains(udi)) fechado = udi;
+    }
+    if (const QString t = qEnvironmentVariable("ATHENA_TESTE_DISCO"); !t.isEmpty()) fora << t;       // SOMENTE TESTE: uma pasta faz de conta que é o pendrive
+    // o pendrive está ligado, mas ainda não foi aberto: abre
+    if (!fechado.isEmpty()) {
+        m_tentei << fechado; Solid::Device d(fechado);
+        if (auto *a = d.as<Solid::StorageAccess>()) { connect(a, &Solid::StorageAccess::setupDone, this, [this] { QTimer::singleShot(200, this, &Sistema::copiarTudoMeu); }, Qt::SingleShotConnection); a->setup(); return; }
+    }
     if (fora.isEmpty()) {
-        Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Conecte um HD ou outro pendrive")}, {QStringLiteral("texto"), QStringLiteral("Seus arquivos vão para ele. O pendrive da Athena não serve: ele não guarda nada")}, {QStringLiteral("icone"), QStringLiteral("drive-removable-media-usb")},
-                            {QStringLiteral("botoes"), QJsonArray{Delegado::botao("cancelar", QStringLiteral("Cancelar")), Delegado::botao("sim", QStringLiteral("Já conectei"), "azul", true)}}}, [this](const QJsonObject &r) {
-            if (r.value(QStringLiteral("fazer")).toString() == QLatin1String("sim")) QTimer::singleShot(600, this, &Sistema::copiarTudoMeu); else Q_EMIT apagou();
+        const bool denovo = m_pediDisco; m_pediDisco = true;
+        Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), denovo ? QStringLiteral("Ainda não achei nenhum disco") : QStringLiteral("Conecte um HD ou outro pendrive")},
+                            {QStringLiteral("texto"), denovo ? QStringLiteral("Confira o encaixe, ou troque de entrada USB. Se aparecer um aviso perguntando se pode liberar o aparelho, aceite") : QStringLiteral("Seus arquivos vão para ele. O pendrive da Athena não serve: ele não guarda nada")}, {QStringLiteral("icone"), QStringLiteral("drive-removable-media-usb")},
+                            {QStringLiteral("botoes"), QJsonArray{Delegado::botao("cancelar", QStringLiteral("Cancelar")), Delegado::botao("sim", denovo ? QStringLiteral("Tentar de novo") : QStringLiteral("Já conectei"), "azul", true)}}}, [this](const QJsonObject &r) {
+            if (r.value(QStringLiteral("fazer")).toString() == QLatin1String("sim")) { m_tentei.clear(); QTimer::singleShot(600, this, &Sistema::copiarTudoMeu); } else Q_EMIT apagou();
         });
         return;
     }
@@ -384,18 +396,23 @@ void Sistema::copiarTudoMeu()
             Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Essa pasta também some ao desligar")}, {QStringLiteral("texto"), QStringLiteral("Escolha um lugar num HD, em outro pendrive ou no disco do computador. Eles ficam na lateral, em Locais.")}, {QStringLiteral("icone"), QStringLiteral("dialog-warning")}}, [this](const QJsonObject &) { copiarTudoMeu(); });
             return;
         }
-        const SoAqui::Conta c = SoAqui::contar(); if (c.pastas.isEmpty()) { Q_EMIT apagou(); return; }
+        const SoAqui::Conta c = SoAqui::contar(); if (c.vazia()) { Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Não há nada novo para copiar")}, {QStringLiteral("texto"), QStringLiteral("Você ainda não criou nem baixou arquivos nesta sessão")}, {QStringLiteral("icone"), QStringLiteral("folder")}}, [this](const QJsonObject &) { Q_EMIT apagou(); }); return; }
         if (disco.isValid() && disco.bytesAvailable() < c.bytes) { Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Não cabe aí")}, {QStringLiteral("texto"), QStringLiteral("Seus arquivos ocupam %1 e esse disco tem %2 livres.").arg(Tamanho::disco(double(c.bytes)), Tamanho::disco(double(disco.bytesAvailable())))}, {QStringLiteral("icone"), QStringLiteral("dialog-warning")}}, [this](const QJsonObject &) { copiarTudoMeu(); }); return; }
         const QString base = onde + QStringLiteral("/Arquivos da Athena ") + QDate::currentDate().toString(QStringLiteral("dd-MM-yyyy")); QString pasta = base;
         for (int i = 2; QFileInfo::exists(pasta); ++i) pasta = base + QStringLiteral(" (%1)").arg(i);
         if (!QDir().mkpath(pasta)) { Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Não consegui gravar aí")}, {QStringLiteral("texto"), QStringLiteral("Esse disco não deixa gravar. Escolha outro lugar.")}, {QStringLiteral("icone"), QStringLiteral("dialog-warning")}}, [this](const QJsonObject &) { copiarTudoMeu(); }); return; }
+        const int falhou = SoAqui::copiarDosApps(c, pasta);         // Notas, Calendário, Cofres, Lembretes: poucos e pequenos
+        const auto fim = [this, pasta, c, falhou] {
+            QProcess::execute(QStringLiteral("sync"), {QStringLiteral("-f"), pasta});                      // no pendrive de verdade, não só na memória
+            const QString f = c.frase(false, Tamanho::disco(double(c.bytes))), nome = QFileInfo(pasta).fileName();
+            Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), falhou ? QStringLiteral("Quase tudo copiado") : QStringLiteral("Tudo copiado")},
+                                {QStringLiteral("texto"), falhou ? QStringLiteral("%1 não foram. O resto está em “%2”. Veja se há espaço no disco antes de desligar.").arg(falhou == 1 ? QStringLiteral("1 arquivo dos apps") : QStringLiteral("%1 arquivos dos apps").arg(falhou), nome)
+                                                                 : QStringLiteral("Em “%1”: %2. Já pode desligar.").arg(nome, f)}, {QStringLiteral("icone"), falhou ? QStringLiteral("dialog-warning") : QStringLiteral("drive-removable-media-usb")}}, [this](const QJsonObject &) { Q_EMIT apagou(); });
+        };
+        if (c.pastas.isEmpty()) { fim(); return; }
         QList<QUrl> l; for (const QString &f : c.pastas) l << QUrl::fromLocalFile(f);
         KIO::CopyJob *job = preparado(KIO::copy(l, QUrl::fromLocalFile(pasta)));
-        connect(job, &KJob::result, this, [this, job, pasta, n = c.arquivos] {
-            if (job->error()) { QTimer::singleShot(0, this, [this] { Q_EMIT apagou(); }); return; }       // a pergunta do erro já apareceu
-            QProcess::execute(QStringLiteral("sync"), {QStringLiteral("-f"), pasta});                      // no pendrive de verdade, não só na memória
-            Delegado::perguntar(this, QStringLiteral("pergunta"), {{QStringLiteral("titulo"), QStringLiteral("Tudo copiado")}, {QStringLiteral("texto"), (n == 1 ? QStringLiteral("1 arquivo está") : QStringLiteral("%1 arquivos estão").arg(n)) + QStringLiteral(" em “%1”. Já pode desligar.").arg(QFileInfo(pasta).fileName())}, {QStringLiteral("icone"), QStringLiteral("dialog-ok")}}, [this](const QJsonObject &) { Q_EMIT apagou(); });
-        });
+        connect(job, &KJob::result, this, [this, job, fim] { if (job->error()) { QTimer::singleShot(0, this, [this] { Q_EMIT apagou(); }); return; } fim(); });       // (no erro, a pergunta já apareceu)
     });
     p->start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {QStringLiteral("abrir")});
     p->write(QJsonDocument(QJsonObject{{QStringLiteral("app"), QStringLiteral("athena-arquivos")}, {QStringLiteral("titulo"), QStringLiteral("Onde guardar seus arquivos?")}, {QStringLiteral("soPasta"), true}, {QStringLiteral("aceitar"), QStringLiteral("Copiar aqui")}, {QStringLiteral("filtros"), QJsonArray()}, {QStringLiteral("pasta"), fora.first()}}).toJson(QJsonDocument::Compact)); p->closeWriteChannel();

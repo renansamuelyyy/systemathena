@@ -42,14 +42,18 @@ Item {
     Timer { id: relampago; interval: 220; onTriggered: Captura.fotografar() }      // a contagem some antes da foto
     Timer { running: est.recado !== ""; interval: 3500; onTriggered: est.recado = "" }
 
-    Window {
-        id: contagem
-        visible: est.contando > 0; color: "transparent"; flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus; width: 236; height: 46; title: "Captura"
-        Component.onCompleted: Camada.contagem(contagem)
-        Rectangle {
-            anchors.fill: parent; radius: 23; color: Qt.rgba(20 / 255, 21 / 255, 28 / 255, .92); border { width: 1; color: Qt.rgba(1, 1, 1, .16) }
-            Text { x: 20; anchors.verticalCenter: parent.verticalCenter; text: "Captura em " + est.contando; color: "white"; font { family: "Inter"; pixelSize: 14; weight: 600; features: { "tnum": 1 } } }
-            Text { anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } text: "Desistir"; color: "#A9C4FF"; font { family: "Inter"; pixelSize: 14; weight: 600 } MouseArea { anchors { fill: parent; margins: -12 } cursorShape: Qt.PointingHandCursor; onClicked: Qt.exit(0) } }
+    // (dentro de um Instantiator: uma janela solta dentro de um Item fica esperando a janela dele, que não existe, e nunca aparece)
+    Instantiator {
+        model: 1
+        delegate: Window {
+            id: contagem
+            visible: est.contando > 0; color: "transparent"; flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus; width: 236; height: 46; title: "Captura"
+            Component.onCompleted: Camada.contagem(contagem)
+            Rectangle {
+                anchors.fill: parent; radius: 23; color: Qt.rgba(20 / 255, 21 / 255, 28 / 255, .92); border { width: 1; color: Qt.rgba(1, 1, 1, .16) }
+                Text { x: 20; anchors.verticalCenter: parent.verticalCenter; text: "Captura em " + est.contando; color: "white"; font { family: "Inter"; pixelSize: 14; weight: 600; features: { "tnum": 1 } } }
+                Text { anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter } text: "Desistir"; color: "#A9C4FF"; font { family: "Inter"; pixelSize: 14; weight: 600 } MouseArea { anchors { fill: parent; margins: -12 } cursorShape: Qt.PointingHandCursor; onClicked: Qt.exit(0) } }
+            }
         }
     }
 

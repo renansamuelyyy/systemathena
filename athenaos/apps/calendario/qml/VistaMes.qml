@@ -39,7 +39,7 @@ Item {
                 Rectangle { visible: c.index % 7 > 0; width: 1; height: parent.height; color: v.risco }
                 MouseArea {
                     anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onClicked: (m) => { v.jan.fecharCartao(); v.jan.data = c.dia; if (m.button === Qt.RightButton) { cq.x = m.x; cq.y = m.y; Tema.pedirMenu(cq, ["Novo evento neste dia", "Ver o dia"], -1, (i) => i === 0 ? v.jan.novo(c.dia, true) : v.jan.irPara("dia", c.dia)) } }
+                    onClicked: (m) => { v.jan.fecharCartao(); v.jan.data = c.dia; if (m.button === Qt.RightButton) { cq.x = m.x; cq.y = m.y; Tema.pedirMenu(cq, ["Novo compromisso neste dia", "Ver o dia"], -1, (i) => i === 0 ? v.jan.novo(c.dia, true) : v.jan.irPara("dia", c.dia)) } }
                     onDoubleClicked: v.jan.novo(c.dia, true)
                     Item { id: cq; width: 1; height: 1 }
                 }
@@ -67,7 +67,7 @@ Item {
                 }
                 Texto {
                     visible: c.ev.length > c.mostra
-                    x: 10; y: 39 + c.mostra * 27 + 3; text: (c.mostra ? "e mais " : "") + (c.ev.length - c.mostra) + (c.mostra ? "" : c.ev.length > 1 ? " eventos" : " evento"); tamanho: 12; peso: 500; cor: mm.containsMouse ? Tema.tx : Tema.tx62
+                    x: 10; y: 39 + c.mostra * 27 + 3; text: (c.mostra ? "e mais " : "") + (c.ev.length - c.mostra) + (c.mostra ? "" : c.ev.length > 1 ? " compromissos" : " compromisso"); tamanho: 12; peso: 500; cor: mm.containsMouse ? Tema.tx : Tema.tx62
                     Toque { id: mm; anchors { fill: parent; margins: -4 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.jan.irPara("dia", c.dia) }
                 }
             }

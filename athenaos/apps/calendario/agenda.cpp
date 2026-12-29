@@ -356,7 +356,7 @@ void Agenda::apagar(const QString &uid, qint64 r, const QString &alcance)
     if (m->recurs() && alcance == q("este")) { if (const Ev ex = c->cal->event(uid, m->allDay() ? rid : rid.toTimeZone(m->dtStart().timeZone()))) c->cal->deleteEvent(ex); m->startUpdates(); if (m->allDay()) m->recurrence()->addExDate(rid.date()); else m->recurrence()->addExDateTime(rid.toTimeZone(m->dtStart().timeZone())); m->endUpdates(); }
     else if (m->recurs() && alcance == q("seguintes") && rid > primeira) { m->startUpdates(); if (m->allDay()) m->recurrence()->setEndDate(rid.date().addDays(-1)); else m->recurrence()->setEndDateTime(rid.addSecs(-1)); m->endUpdates(); for (const Incidence::Ptr &x : c->cal->instances(m)) if (x->recurrenceId() >= rid) c->cal->deleteIncidence(x); }
     else { c->cal->deleteEventInstances(m); c->cal->deleteEvent(m); }
-    gravar(*c); depois(); Q_EMIT aviso(q("Evento apagado"), true);
+    gravar(*c); depois(); Q_EMIT aviso(q("Compromisso apagado"), true);
 }
 
 // ─── calendários

@@ -13,5 +13,5 @@ StartupWMClass=athena-calendario
 Actions=novo;
 
 [Desktop Action novo]
-Name=Novo evento
+Name=Novo compromisso
 Exec=athena-calendario --novo

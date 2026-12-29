@@ -265,21 +265,22 @@ int main(int argc, char *argv[])
     // os ícones da área de trabalho chegam como desktop:/nome: vale o arquivo de verdade
     if (args.isSet(fazer)) for (QString &u : uris) if (const QUrl d(u); d.scheme() == QLatin1String("desktop")) u = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + d.path()).toString(QUrl::FullyEncoded);
     if (args.isSet(fazer) && args.value(fazer) != QLatin1String("compactar")) return daArea(app, args.value(fazer), uris);
+    // (setQuitLockEnabled: quando uma cópia do KIO termina, o Qt encerrava o programa antes da última mensagem)
     if (args.isSet(esvaziar)) {         // sem janela: pergunta, esvazia e sai
-        app.setQuitOnLastWindowClosed(false); Sistema sistema;
+        app.setQuitOnLastWindowClosed(false); app.setQuitLockEnabled(false); Sistema sistema;
         QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
         QObject::connect(&sistema, &Sistema::erro, &app, [](const QString &t) { Delegado::Delegada::mostrar(QStringLiteral("Não deu certo"), t); });
         QTimer::singleShot(0, &sistema, [&sistema] { sistema.esvaziarLixeira(); });
         return app.exec();
     }
     if (args.isSet(copiarTudo)) {       // sem janela: pergunta para onde, copia e sai
-        app.setQuitOnLastWindowClosed(false); Sistema sistema;
+        app.setQuitOnLastWindowClosed(false); app.setQuitLockEnabled(false); Sistema sistema;
         QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
         QTimer::singleShot(0, &sistema, &Sistema::copiarTudoMeu);
         return app.exec();
     }
     if (args.isSet(apagar)) {           // sem janela: pergunta, apaga e sai
-        app.setQuitOnLastWindowClosed(false);
+        app.setQuitOnLastWindowClosed(false); app.setQuitLockEnabled(false);
         Sistema sistema;
         QObject::connect(&sistema, &Sistema::apagou, &app, &QCoreApplication::quit, Qt::QueuedConnection);
         QObject::connect(&sistema, &Sistema::erro, &app, [](const QString &t) { Delegado::Delegada::mostrar(QStringLiteral("Não deu certo"), t); });
