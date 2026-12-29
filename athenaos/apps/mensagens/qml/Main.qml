@@ -190,7 +190,7 @@ Moldura {
                     }
                     Linha {
                         height: 44
-                        titulo: "Mostrar na tela de descanso"
+                        titulo: "Mostrar na tela de bloqueio"
                         Chave { ligada: !!jan.atual.naTela; onAlternada: (l) => Historico.definirEscolha(jan.atual.chave, "semTela", !l) }
                     }
                     Linha {

@@ -217,7 +217,7 @@ Moldura {
                                 Texto { text: modelData.t; tamanho: 13.5; peso: 650; cor: Tema.tx }
                                 Texto { width: parent.width; text: modelData.x; tamanho: 12; cor: Tema.tx2; wrapMode: Text.WordWrap; alturaLinha: 16 }
                             }
-                            Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.inicio = modelData.id }
+                            Toque { folga: 5; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.inicio = modelData.id }
                         }
                     }
                 }
@@ -268,7 +268,7 @@ Moldura {
                                 color: modelData.windows && !modelData.pendrive ? Qt.rgba(10 / 255, 132 / 255, 1, .14) : Tema.seg
                                 corTexto: modelData.windows && !modelData.pendrive ? (Tema.escuro ? "#64A8FF" : "#0A84FF") : modelData.pendrive ? Tema.tx3 : Tema.tx2
                             }
-                            Toque { anchors.fill: parent; enabled: !modelData.pendrive; cursorShape: Qt.PointingHandCursor; onClicked: jan.discoSel = modelData.caminho }
+                            Toque { folga: 5; anchors.fill: parent; enabled: !modelData.pendrive; cursorShape: Qt.PointingHandCursor; onClicked: jan.discoSel = modelData.caminho }
                         }
                     }
                 }
@@ -374,7 +374,7 @@ Moldura {
                                     text: jan.d ? (jan.d.windows ? "Apaga o Windows e tudo o que está no " + jan.d.modelo + ". Só a Athena fica, com o disco todo para ela."
                                                                  : "Apaga tudo o que está no " + jan.d.modelo + ". Só a Athena fica, com o disco todo para ela.") : "" }
                         }
-                        Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.modo = "inteiro" }
+                        Toque { folga: 5; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.modo = "inteiro" }
                     }
                 }
                 Item { width: 1; height: 14 }
@@ -461,7 +461,7 @@ Moldura {
                 Item { width: 1; height: 18 }
                 Item {
                   width: guardRow.implicitWidth; height: guardRow.implicitHeight
-                  Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.guardou = !jan.guardou }
+                  Toque { folga: 5; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: jan.guardou = !jan.guardou }
                   Row {
                     id: guardRow
                     spacing: 10

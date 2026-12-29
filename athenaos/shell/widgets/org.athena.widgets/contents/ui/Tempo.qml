@@ -104,6 +104,7 @@ Item {
         }
         Shape {
             id: icone
+            visible: raiz.codigo >= 0          // sem a previsão, nenhum sol de enfeite
             y: 78; width: 18; height: 18
             preferredRendererType: Shape.CurveRenderer
             transform: Scale { xScale: 18 / 24; yScale: 18 / 24 }

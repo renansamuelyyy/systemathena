@@ -79,7 +79,7 @@ QVariantList Catalogo::procurar(const QString &texto, int limite) const
     QVariantList l; QSet<QString> ja; const bool soIguais = !parecidoCom(texto).isEmpty();      // "photoshop": só os que fazem mesmo o trabalho dele
     auto busca = [&](const QString &liga) {
         QStringList t; for (const QString &w : std::as_const(uteis)) t << termo(w); QSqlQuery q(m_db); q.setForwardOnly(true);
-        q.prepare(u"SELECT "_s + LINHA + u", bm25(busca, 12, 6, 4, 1) b, a.fora FROM busca JOIN app a ON a.n=busca.rowid WHERE busca MATCH ? ORDER BY b - 1.5*ln(1+a.pop) - 8*(lower(a.nome)=?) + 5*(a.fora AND NOT a.debian) LIMIT ?"_s); q.addBindValue(t.join(liga)); q.addBindValue(texto.trimmed().toLower()); q.addBindValue(limite);
+        q.prepare(u"SELECT "_s + LINHA + u", bm25(busca, 12, 6, 4, 1) b, a.fora FROM busca JOIN app a ON a.n=busca.rowid WHERE busca MATCH ? ORDER BY b - 1.5*ln(1+a.pop) - 100*(lower(a.nome)=?) - 6*(lower(a.nome) LIKE ? || ' %') + 5*(a.fora AND NOT a.debian) LIMIT ?"_s); q.addBindValue(t.join(liga)); q.addBindValue(texto.trimmed().toLower()); q.addBindValue(texto.trimmed().toLower()); q.addBindValue(limite);
         if (!q.exec()) { q.prepare(u"SELECT "_s + LINHA + u" FROM busca JOIN app a ON a.n=busca.rowid WHERE busca MATCH ? ORDER BY bm25(busca, 12, 6, 4, 1) LIMIT ?"_s); q.addBindValue(t.join(liga)); q.addBindValue(limite); q.exec(); }
         double melhor = 0; while (q.next() && l.size() < limite) { const double b = q.value(9).toDouble(); melhor = qMin(melhor, b); if (soIguais && b > melhor * .65) continue; const QString i = q.value(0).toString(); if (!ja.contains(i)) { ja.insert(i); l << linhaDe(q); } }
     };

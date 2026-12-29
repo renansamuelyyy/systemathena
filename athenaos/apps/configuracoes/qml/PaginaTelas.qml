@@ -72,6 +72,35 @@ Column {
         }
     }
 
+    // brilho de cada tela que deixa mudar (a do notebook, e os monitores que obedecem pelo cabo)
+    property var brilhos: []
+    property int movendo: 0
+    function lerBrilho() {
+        const S = "org.kde.ScreenBrightness", O = "/org/kde/ScreenBrightness", l = []
+        for (const n of (Geral.lerDbus(false, S, O, S, "DisplaysDBusNames") || [])) { const de = (p) => Geral.lerDbus(false, S, O + "/" + n, S + ".Display", p), max = Number(de("MaxBrightness")); if (max > 0) l.push({ id: n, nome: String(de("Label") || ""), interna: de("IsInternal") === true, max: max, valor: Number(de("Brightness")) / max }) }
+        if (movendo === 0) brilhos = l
+    }
+    Timer { interval: 2500; repeat: true; triggeredOnStart: true; running: true; onTriggered: pag.lerBrilho() }     // as teclas do teclado também mudam
+    Titulo { text: "Brilho" }
+    Cartao {
+        Repeater {
+            model: pag.brilhos.length
+            delegate: Linha {
+                id: lb
+                required property int index
+                readonly property var d: pag.brilhos[index] || ({})
+                titulo: d.interna ? "Tela do notebook" : d.nome || "Monitor"; sub: Math.round((d.valor || 0) * 100) + "%"; ultima: index === pag.brilhos.length - 1
+                Deslizante {
+                    width: 220; valor: lb.d.valor || 0
+                    function por(v) { Geral.rodar("brilho", "busctl", ["--user", "call", "org.kde.ScreenBrightness", "/org/kde/ScreenBrightness/" + lb.d.id, "org.kde.ScreenBrightness.Display", "SetBrightness", "iu", String(Math.max(1, Math.round(v * lb.d.max))), "1"]) }
+                    onMovendo: (v) => { pag.movendo = 1; por(v) }
+                    onSolto: (v) => { por(v); pag.movendo = 0 }
+                }
+            }
+        }
+        Linha { visible: pag.brilhos.length === 0; titulo: "Brilho"; sub: "Este monitor não deixa mudar o brilho pelo computador. Use os botões dele"; ultima: true }
+    }
+
     Repeater {
         model: Ajustes.telas
         delegate: Column {

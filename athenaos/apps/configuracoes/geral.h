@@ -39,6 +39,7 @@ public:
     Q_INVOKABLE QString lerArquivo(const QString &caminho) const;
     Q_INVOKABLE bool escreverArquivo(const QString &caminho, const QString &texto);
     Q_INVOKABLE bool apagarArquivo(const QString &caminho);
+    Q_INVOKABLE QString iconeDoArquivo(const QString &nome) const;      // pelo nome, sem abrir
     Q_INVOKABLE QString pastaConfig() const;   // ~/.config
     Q_INVOKABLE QString pastaDados() const;    // ~/.local/share
 

@@ -35,6 +35,7 @@ Window {
          { id: "busca", nome: "Busca", icone: "lat-busca", cor: "#8E8E93", pagina: "PaginaBusca.qml", chaves: "procurar pesquisa" },
          { id: "contas", nome: "Contas online", icone: "lat-nuvem", cor: "#0A84FF", pagina: "PaginaContas.qml", chaves: "google nextcloud conta" },
          { id: "compartilhamento", nome: "Compartilhamento", icone: "lat-compartilhar", cor: "#0A84FF", pagina: "PaginaCompartilhamento.qml", chaves: "celular arquivos rede" },
+         { id: "copia", nome: "Cópia de segurança", icone: "seg-caixa", cor: "#5E5CE6", pagina: "PaginaCopia.qml", chaves: "backup restaurar versão versões hd pendrive salvar arquivos" },
          { id: "bemestar", nome: "Bem-estar", icone: "lat-coracao", cor: "#FF2D55", pagina: "PaginaBemEstar.qml", chaves: "tempo de uso pausa" }],
         [{ id: "mouse", nome: "Mouse e touchpad", icone: "lat-mouse", cor: "#8E8E93", pagina: "PaginaMouse.qml", chaves: "ponteiro velocidade gestos rolagem" },
          { id: "teclado", nome: "Teclado", icone: "lat-teclado", cor: "#8E8E93", pagina: "PaginaTeclado.qml", chaves: "atalhos layout abnt idioma" },
@@ -292,6 +293,8 @@ Window {
             radius: 14
             color: Tema.menuFundo
             border { width: 1; color: Tema.contorno }
+            layer.enabled: true
+            layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, Tema.escuro ? .5 : .24); shadowVerticalOffset: 10; shadowBlur: 1; blurMax: 32; autoPaddingEnabled: true }
             Column {
                 id: coluna
                 x: 6; y: 6

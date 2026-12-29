@@ -2,6 +2,10 @@ import QtQuick
 
 Column {
     id: pagina
+    property var naDoca: []
+    function lerDoca() { const r = Geral.chamarDbus(false, "org.athena.Doca", "/org/athena/Doca", "org.athena.Doca", "Fixados", []); naDoca = r && typeof r !== "string" ? Array.from(r) : [] }
+    Component.onCompleted: lerDoca()
+    Timer { id: reler; interval: 250; onTriggered: pagina.lerDoca() }
     readonly property var escondidos: (Geral.versao, String(Geral.ler("athenarc", ["Barra"], "Esconder", "")).split(",").filter((x) => x))
     function mostrar(q, sim) { Geral.gravar("athenarc", ["Barra"], "Esconder", sim ? escondidos.filter((x) => x !== q) : escondidos.concat([q])) }
     width: parent ? parent.width : 0
@@ -17,8 +21,16 @@ Column {
         Linha {
             titulo: "Ícones escuros no modo escuro"
             sub: "Fotos, Navegador, Calendário, Notas, Configurações e Lixeira ficam com fundo grafite"
-            ultima: true
             Chave { ligada: Ajustes.iconesGrafite; onAlternada: (l) => Ajustes.definirIconesGrafite(l) }
+        }
+        Repeater {
+            model: [{ id: "athena-downloads", nome: "Downloads na doca" }, { id: "athena-lixeira", nome: "Lixeira na doca" }]
+            delegate: Linha {
+                required property var modelData
+                required property int index
+                titulo: modelData.nome; ultima: index === 1
+                Chave { ligada: pagina.naDoca.some((x) => String(x).indexOf(modelData.id) >= 0); onAlternada: (l) => { Geral.chamarDbus(false, "org.athena.Doca", "/org/athena/Doca", "org.athena.Doca", "Fixar", [modelData.id, l]); reler.restart() } }
+            }
         }
     }
 

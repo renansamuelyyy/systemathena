@@ -167,7 +167,8 @@ PlasmoidItem {
             }
         })
     }
-    Connections { target: Plasmoid; function onFixarPedido(id, posicao) { raiz.fixarEm(id, posicao) } }
+    Connections { target: Plasmoid; function onFixarPedido(id, posicao) { raiz.fixarEm(id, posicao) } function onTirarPedido(id) { tarefas.requestRemoveLauncher("applications:" + id + ".desktop") } }
+    Binding { target: Plasmoid; property: "fixados"; value: tarefas.launcherList }
 
     TaskManager.TasksModel {
         id: tarefas
@@ -789,11 +790,13 @@ PlasmoidItem {
             placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
             PlasmaExtras.MenuItem {
                 id: minimizar
+                Component.onCompleted: if (action) action.objectName = "desenho:minimizar"
                 onClicked: janelasModel.requestToggleMinimized(janelasModel.makeModelIndex(menuJanela.alvo.index))
             }
             PlasmaExtras.MenuItem { separator: true }
             PlasmaExtras.MenuItem {
                 text: "Fechar janela"
+                Component.onCompleted: if (action) action.objectName = "desenho:fechar"
                 onClicked: janelasModel.requestClose(janelasModel.makeModelIndex(menuJanela.alvo.index))
             }
         }
@@ -817,14 +820,17 @@ PlasmoidItem {
             }
             placement: PlasmaExtras.Menu.TopPosedLeftAlignedPopup
             PlasmaExtras.MenuItem {
+                Component.onCompleted: if (action) action.objectName = "desenho:abrir"
                 id: abrirApp; text: "Abrir"
                 onClicked: tarefas.requestActivate(tarefas.makeModelIndex(menu.alvo.index))
             }
             PlasmaExtras.MenuItem {
+                Component.onCompleted: if (action) action.objectName = "desenho:janela"
                 id: novaJanela; text: "Nova janela"
                 onClicked: tarefas.requestNewInstance(tarefas.makeModelIndex(menu.alvo.index))
             }
             PlasmaExtras.MenuItem {
+                Component.onCompleted: if (action) action.objectName = "desenho:pino"
                 id: fixar
                 onClicked: {
                     if (menu.alvo.fixo) tarefas.requestRemoveLauncher(menu.alvo.lancador)
@@ -833,10 +839,12 @@ PlasmoidItem {
             }
             PlasmaExtras.MenuItem { separator: true; visible: fechar.visible }
             PlasmaExtras.MenuItem {
+                Component.onCompleted: if (action) action.objectName = "desenho:fechar"
                 id: fechar; text: "Fechar"
                 onClicked: tarefas.requestClose(tarefas.makeModelIndex(menu.alvo.index))
             }
             PlasmaExtras.MenuItem {
+                Component.onCompleted: if (action) action.objectName = "desenho:lixeira"
                 id: esvaziar; text: "Esvaziar Lixeira…"
                 onClicked: Plasmoid.esvaziarLixeira()
             }

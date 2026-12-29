@@ -56,13 +56,13 @@ Moldura {
             Plataforma.MenuItem { text: "Fechar a aba"; shortcut: "Ctrl+W"; onTriggered: jan.fecharAba(Editor.atual) }
         }
         Plataforma.Menu { title: "Editar"
-            Plataforma.MenuItem { text: "Desfazer"; enabled: !!jan.pg && jan.pg.edicao.canUndo; onTriggered: jan.pg.edicao.undo() }
-            Plataforma.MenuItem { text: "Refazer"; enabled: !!jan.pg && jan.pg.edicao.canRedo; onTriggered: jan.pg.edicao.redo() }
+            Plataforma.MenuItem { text: "Desfazer\tCtrl+Z"; enabled: !!jan.pg && jan.pg.edicao.canUndo; onTriggered: jan.pg.edicao.undo() }
+            Plataforma.MenuItem { text: "Refazer\tCtrl+Shift+Z"; enabled: !!jan.pg && jan.pg.edicao.canRedo; onTriggered: jan.pg.edicao.redo() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Recortar"; onTriggered: jan.pg.edicao.cut() }
-            Plataforma.MenuItem { text: "Copiar"; onTriggered: jan.pg.edicao.copy() }
-            Plataforma.MenuItem { text: "Colar"; onTriggered: jan.pg.edicao.paste() }
-            Plataforma.MenuItem { text: "Selecionar tudo"; onTriggered: jan.pg.edicao.selectAll() }
+            Plataforma.MenuItem { text: "Recortar\tCtrl+X"; onTriggered: jan.pg.edicao.cut() }
+            Plataforma.MenuItem { text: "Copiar\tCtrl+C"; onTriggered: jan.pg.edicao.copy() }
+            Plataforma.MenuItem { text: "Colar\tCtrl+V"; onTriggered: jan.pg.edicao.paste() }
+            Plataforma.MenuItem { text: "Selecionar tudo\tCtrl+A"; onTriggered: jan.pg.edicao.selectAll() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Procurar…"; shortcut: "Ctrl+F"; onTriggered: jan.abrirBusca(false) }
             Plataforma.MenuItem { text: "Procurar e trocar…"; shortcut: "Ctrl+H"; onTriggered: jan.abrirBusca(true) }

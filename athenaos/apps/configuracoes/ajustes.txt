@@ -8,6 +8,7 @@ rede|VPN|rede privada wireguard openvpn
 rede|Proxy|servidor
 bluetooth|Bluetooth|fone caixa de som parear conectar aparelho
 bluetooth|Receber arquivos|mandar celular foto
+telas|Brilho|claridade escurecer clarear tela
 telas|Resolução|monitor tamanho da tela pixels definicao
 telas|Escala|tamanho das coisas letra grande maior zoom ampliar tudo
 telas|Taxa de atualização|hz hertz frequencia
@@ -95,3 +96,8 @@ sistema|Procurar atualizações…|atualizar versao nova update
 idioma|Idioma|lingua portugues ingles traduzir
 idioma|Relógio de 24 horas|am pm formato da hora
 idioma|A semana começa em|domingo segunda calendario
+copia|Copiar agora|backup copia de seguranca
+copia|Copiar sozinho|backup automatico todo dia
+copia|Pastas|backup escolher pastas
+copia|Trancar com senha|backup criptografar senha
+copia|Voltar uma versão|restaurar recuperar arquivo apagado versao antiga

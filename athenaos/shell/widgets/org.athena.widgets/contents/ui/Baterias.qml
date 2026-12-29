@@ -65,13 +65,13 @@ Item {
             font.family: "Inter"; font.pixelSize: raiz.temBateria ? 28 : 22; font.weight: 600
             font.features: { "tnum": 1, "cv11": 1 }
         }
-        Text {
-            y: 54 + 14 + 34
-            width: parent.width; elide: Text.ElideRight
-            text: (raiz.temBateria ? "Notebook" : "Sem bateria")
-                  + (raiz.aparelhos.length ? " · " + raiz.aparelhos[0].nome.toLowerCase() + " " + raiz.aparelhos[0].pct + "%" : "")
-            color: Qt.rgba(243 / 255, 244 / 255, 247 / 255, 0.74)
-            font.family: "Inter"; font.pixelSize: 12
+        // a porcentagem do fone nunca é cortada: quem encolhe é o nome dele
+        Row {
+            y: 54 + 14 + 34; width: parent.width; spacing: 4
+            readonly property color cor: Qt.rgba(243 / 255, 244 / 255, 247 / 255, 0.74)
+            readonly property var ap: raiz.aparelhos.length ? raiz.aparelhos[0] : null
+            Text { width: parent.ap ? Math.min(implicitWidth, parent.width - pctFone.implicitWidth - 4) : parent.width; elide: Text.ElideRight; text: parent.ap ? parent.ap.nome : raiz.temBateria ? "Notebook" : "Sem bateria"; color: parent.cor; font.family: "Inter"; font.pixelSize: 12 }
+            Text { id: pctFone; visible: !!parent.ap; text: parent.ap ? parent.ap.pct + "%" : ""; color: "#F3F4F7"; font.family: "Inter"; font.pixelSize: 12; font.weight: 600 }
         }
         MouseArea { anchors { fill: parent; margins: -14 } cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.Button; Accessible.name: "Abrir os ajustes de energia"; onClicked: abrir.connectSource("athena-configuracoes --pagina energia") }
     }

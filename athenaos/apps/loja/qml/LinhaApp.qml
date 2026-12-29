@@ -19,7 +19,7 @@ Item {
     Column {
         anchors { left: ic.right; leftMargin: 14; right: bt.left; rightMargin: 16; verticalCenter: parent.verticalCenter } spacing: 3
         Texto { width: parent.width; text: (l.posicao ? l.posicao + ". " : "") + (l.app.nome || ""); tamanho: 14.5; peso: 600; elide: Text.ElideRight }
-        Texto { width: parent.width; text: l.e.erro ? l.e.erro : l.app.resumo || ""; tamanho: 13; cor: l.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; elide: Text.ElideRight }
+        Texto { width: parent.width; text: l.e.erro ? l.e.erro : (l.app.ingles && l.app.resumo ? "Em inglês: " : "") + (l.app.resumo || ""); tamanho: 13; cor: l.e.erro ? (Tema.escuro ? "#FF9A8F" : "#C2341F") : Tema.tx62; elide: Text.ElideRight }
     }
     BotaoLoja { id: bt; anchors { right: parent.right; verticalCenter: parent.verticalCenter } app: l.app.id || "" }
 }

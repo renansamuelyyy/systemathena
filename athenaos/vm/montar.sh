@@ -94,6 +94,10 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends lib
 # gravar a tela (Meta+Shift+R): a tela vem do KWin pelo PipeWire (KPipeWire grava a imagem), o som pelo pw-record,
 # e as bibliotecas do FFmpeg juntam tudo num MP4 em Vídeos
 DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends libkpipewire-dev libavformat-dev libavcodec-dev libavutil-dev libswscale-dev >/dev/null
+# cópia de segurança (o motor; por baixo, o restic)
+cmake -S "$AQUI/sistema/copia" -B "$SAIDA/copia-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build "$SAIDA/copia-build" -j"$(nproc)"
+DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/copia-build"
 cmake -S "$AQUI/sistema/gravartela" -B "$SAIDA/gravartela-build" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
 cmake --build "$SAIDA/gravartela-build" -j"$(nproc)"
 DESTDIR="$TEMA_RAIZ" cmake --install "$SAIDA/gravartela-build"

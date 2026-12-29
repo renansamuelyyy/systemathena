@@ -116,7 +116,7 @@ Window {
         if (!u || String(u) === "") return
         if (String(u) === String(pasta.url) && etiquetaAtual === "") return
         if (!semHistorico) { voltarLista = voltarLista.concat([{ url: pasta.url, etiqueta: etiquetaAtual }]); avancarLista = [] }
-        etiquetaAtual = ""
+        etiquetaAtual = ""; aviso = ""
         busca.text = ""
         vista.editando = -1
         pasta.url = u
@@ -452,6 +452,17 @@ Window {
             etiquetaAtual: jan.etiquetaAtual
             onIr: (u) => jan.ir(u)
             onIrEtiqueta: (e) => jan.irEtiqueta(e)
+            onMenuDe: (o, x, y) => {
+                const l = []
+                if (o.tipo === "etiqueta") l.push({ texto: "Ver os arquivos", icone: "abrir", acao: () => jan.irEtiqueta(o.texto) })
+                else if (o.tipo === "aparelho" && !o.montado) l.push({ texto: "Abrir", icone: "abrir", acao: () => Sistema.montar(o.udi) })
+                else {
+                    l.push({ texto: "Abrir", icone: "abrir", acao: () => jan.ir(o.url) }, { texto: "Abrir em nova janela", icone: "janela", acao: () => jan.novaJanelaPedida(o.url) })
+                    if (/^file:/.test(String(o.url))) l.push({ separador: true }, { texto: "Abrir no Terminal", icone: "terminal", acao: () => Sistema.abrirTerminal(o.url) }, { texto: "Mostrar informações", icone: "info", acao: () => Sistema.propriedades([o.url]) })
+                    if (o.tipo === "aparelho") l.push({ separador: true }, { texto: "Ejetar", icone: "disco", acao: () => Sistema.ejetar(o.udi) })
+                }
+                const p = mapToItem(corpo, x, y); Tema.pedirMenu(jan, p.x, p.y, l)
+            }
             onSoltarEm: (urls, destino, copiar) => Sistema.soltar(urls, destino, copiar)
         }
 
@@ -484,7 +495,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: 1   // o navegador põe a linha da Inter 1 px abaixo da conta do Qt
                         leftPadding: 6
-                        width: Math.min(implicitWidth, direita.width - 520)
+                        width: Math.min(implicitWidth, Math.max(90, direita.width - (jan.noComputador ? 360 : 340 + caixaBusca.width)))
                         text: pasta.titulo
                         elide: Text.ElideRight
                         font { family: Tema.fonte; pixelSize: 15; weight: 650 }
@@ -534,8 +545,9 @@ Window {
                     // busca: 180 × 28, cantos 8, 6 px antes e 10 depois; lupa 13, 7 px
                     Item { width: 2; height: 1 }
                     Rectangle {
+                        id: caixaBusca
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 180; height: 28; radius: 8
+                        width: direita.width < 640 ? 120 : 180; height: 28; radius: 8
                         color: Tema.seg
                         border { width: busca.activeFocus ? 1.5 : 0; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .6) }
                         Simbolo { id: lupa; x: 9; y: Math.ceil((parent.height - 13) / 2); nome: "busca"; tamanho: 13; cor: Tema.tx3 }

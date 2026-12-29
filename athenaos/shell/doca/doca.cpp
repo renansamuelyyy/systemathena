@@ -276,10 +276,16 @@ public Q_SLOTS:
     Q_SCRIPTABLE void DefinirIconesAnimados(bool sim) { Q_EMIT iconesAnimados(sim); }
     // as Configurações trocaram o ícone de algum app: relê os ícones
     Q_SCRIPTABLE void RecarregarIcones() { Q_EMIT recarregar(); }
+    // o que está fixo na doca, e pôr ou tirar um item (Configurações › Doca: a Lixeira e os Downloads não aparecem no menu de apps)
+    Q_SCRIPTABLE QStringList Fixados() const { return fixados; }
+    Q_SCRIPTABLE void Fixar(const QString &id, bool sim) { Q_EMIT fixar(id, sim); }
 Q_SIGNALS:
+    void fixar(const QString &id, bool sim);
     void recarregar();
     void pedido(const QString &app);
     void iconesAnimados(bool sim);
+public:
+    QStringList fixados;
 };
 
 class Doca : public Plasma::Applet
@@ -290,13 +296,15 @@ class Doca : public Plasma::Applet
     // primeira parte do menu de apps; os outros vão para uma parte separada e só aparecem na doca abertos
     Q_PROPERTY(bool classico READ classico NOTIFY classicoMudou)
     Q_PROPERTY(QObject *miniaturas READ miniaturas CONSTANT)      // fotos das janelas abertas
+    Q_PROPERTY(QStringList fixados READ fixados WRITE porFixados NOTIFY fixadosMudaram)
     Q_PROPERTY(bool lixeiraCheia READ lixeiraEstaCheia NOTIFY lixeiraMudou)
 
 public:
     Doca(QObject *parent, const KPluginMetaData &data, const QVariantList &args)
         : Plasma::Applet(parent, data, args)
     {
-        auto *dbus = new MotionsDBus(this);
+        auto *dbus = m_dbus = new MotionsDBus(this);
+        connect(dbus, &MotionsDBus::fixar, this, [this](const QString &id, bool sim) { if (sim) Q_EMIT fixarPedido(id, -1); else Q_EMIT tirarPedido(id); });
         connect(dbus, &MotionsDBus::pedido, this, &Doca::pedidoMotion);
         connect(dbus, &MotionsDBus::iconesAnimados, this, &Doca::pedidoIconesAnimados);
         // relê agora e de novo dali a pouco: ao trocar o tema de ícones, o KDE pode ainda estar com o tema anterior neste instante
@@ -348,6 +356,8 @@ Q_SIGNALS:
     void pedidoIconesAnimados(bool sim);
     void pedidoRecarregar();
     void fixarPedido(const QString &id, int posicao);
+    void tirarPedido(const QString &id);
+    void fixadosMudaram();
 
 public:
 
@@ -557,6 +567,8 @@ public:
     // depois de fechar o menu de apps: a memória das páginas dele volta para o sistema
     // o que foi digitado no menu de apps vai para a busca do computador inteiro (arquivos, ajustes, contas, ações)
     // desligar, reiniciar, suspender, bloquear e sair, achados pela busca do menu de apps
+    QStringList fixados() const { return m_dbus ? m_dbus->fixados : QStringList(); }
+    void porFixados(const QStringList &l) { if (!m_dbus || m_dbus->fixados == l) return; m_dbus->fixados = l; Q_EMIT fixadosMudaram(); }
     Q_INVOKABLE void sessao(const QString &o) const { Sair::fazer(o); }
     Q_INVOKABLE void esvaziarLixeira() const { QProcess::startDetached(QStringLiteral("athena-arquivos"), {QStringLiteral("--esvaziar")}); }      // pergunta antes, como no Arquivos
     Q_INVOKABLE void buscarTudo(const QString &t) const { QDBusMessage m = QDBusMessage::createMethodCall(QStringLiteral("org.kde.krunner"), QStringLiteral("/App"), QStringLiteral("org.kde.krunner.App"), QStringLiteral("query")); m << t; QDBusConnection::sessionBus().send(m); }
@@ -637,6 +649,7 @@ public:
     QObject *miniaturas() const { return m_miniaturas; }
 
 private:
+    MotionsDBus *m_dbus = nullptr;
     Miniaturas *m_miniaturas = new Miniaturas(this);
     bool m_classico = false;
     QSet<QString> m_nomesClassicos;

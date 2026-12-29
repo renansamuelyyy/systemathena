@@ -144,7 +144,7 @@ Moldura {
             BotaoTraco { visible: jan.doc.achados > 0; traco: "baixo"; tamanho: 15; dica: "Próximo"; onClicado: jan.achar(false) } }
         BotaoTraco { id: bc; anchors { right: bg.left; rightMargin: 6 } y: 13; traco: "comp"; dica: "Compartilhar"; onClicado: jan.compartilhar(bc) }
         BotaoTraco { id: bg; anchors { right: busca.left; rightMargin: 6 } y: 13; traco: "girar"; dica: "Girar a página"; onClicado: jan.doc.girar() }
-        CampoBusca { id: busca; anchors { right: parent.right; rightMargin: 93 } y: 13; width: jan.width < 860 ? 150 : 210; dica: "Procurar no documento"; onTextoChanged: tb.restart(); onConfirmado: { if (tb.running) { tb.stop(); jan.procurar() } else jan.achar(false) } }
+        CampoBusca { id: busca; anchors { right: parent.right; rightMargin: 93 } y: 13; width: jan.width < 860 ? 150 : 210; dica: jan.width < 860 ? "Procurar" : "Procurar no documento"; onTextoChanged: tb.restart(); onConfirmado: { if (tb.running) { tb.stop(); jan.procurar() } else jan.achar(false) } }
         Timer { id: tb; interval: 280; onTriggered: jan.procurar() }
         Connections { target: jan.doc; function onAchadosMudaram() { if (jan.doc.achado < 0 && jan.doc.achados > 0 && !jan.foi) { jan.foi = true; const k = jan.doc.irAchado(false, vista.atual); if (k.pagina !== undefined) vista.mostrar(k) } } }
     }

@@ -18,6 +18,7 @@
 #include "../comum/abrir_salvar.h"
 #include "ajustes.h"
 #include "cartoes.h"
+#include "copia.h"
 #include "conta.h"
 #include "contas.h"
 #include "energia.h"
@@ -112,6 +113,7 @@ int main(int argc, char *argv[])
     Contas contas;
     Geral geral;
     Cartoes cartoes;
+    Copia copia;
     QQmlApplicationEngine engine;           // por último: some antes dos objetos que as páginas usam
     engine.addImageProvider(QStringLiteral("icone"), new IconeDoTema);
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado);
@@ -127,6 +129,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Contas"), &contas);
     engine.rootContext()->setContextProperty(QStringLiteral("Geral"), &geral);
     engine.rootContext()->setContextProperty(QStringLiteral("Cartoes"), &cartoes);
+    engine.rootContext()->setContextProperty(QStringLiteral("Copia"), &copia);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);

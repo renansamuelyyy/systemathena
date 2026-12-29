@@ -19,6 +19,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QMimeDatabase>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -62,6 +63,8 @@ QVariant noTipo(const QVariant &valor, const QVariant &modelo)
 }
 
 Geral::Geral(QObject *pai) : QObject(pai) {}
+
+QString Geral::iconeDoArquivo(const QString &nome) const { static QMimeDatabase db; return db.mimeTypeForFile(nome, QMimeDatabase::MatchExtension).iconName(); }
 
 QVariant Geral::ler(const QString &arquivo, const QStringList &grupos, const QString &chave, const QVariant &padrao) const
 {

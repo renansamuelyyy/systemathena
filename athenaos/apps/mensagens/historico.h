@@ -10,7 +10,7 @@
 
 // Histórico dos avisos (gravado pela área de trabalho em ~/.local/share/athena/avisos.jsonl) e o que a pessoa
 // faz com ele aqui: lido / não lido / apagado (avisos-lidos.json, só deste app), Não perturbe (o mesmo do KDE,
-// plasmanotifyrc) e as escolhas por app (athena-avisosrc: desligar, pausar, mostrar na tela de descanso).
+// plasmanotifyrc) e as escolhas por app (athena-avisosrc: desligar, pausar, mostrar na tela de bloqueio).
 class Historico : public QObject
 {
     Q_OBJECT

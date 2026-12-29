@@ -129,10 +129,10 @@ Window {
         property var escolhido: null
         // o mesmo menu da área de trabalho: cada ação com o seu desenho (numa lista de escolha, no lugar deles vai o certo)
         readonly property var desenhos: [[/Arquivos$|na pasta$/, "pasta"], [/^Abrir( |$)/, "abrir"], [/^Ver( |$)/, "ver"], [/papel de parede/, "imagem"], [/^(Editar|Corrigir|Escrever)|nome/, "renomear"], [/^Copiar/, "copiar"], [/^Colar/, "colar"], [/^Recortar/, "recortar"], [/^Duplicar/, "duplicar"],
-            [/^Apagar|Lixeira/, "lixeira"], [/^(Tirar|Não)/, "tirar"], [/^(Compartilhar|Enviar)/, "compartilhar"], [/^Imprimir/, "imprimir"], [/^(Restaurar|Voltar|Girar)/, "restaurar"], [/avorita|urtir/, "coracao"], [/^(Fixar|Desafixar)/, "pino"],
-            [/^(Pôr|Nov|Adicionar)/, "mais"], [/^Mover|pasta|Arquivos/, "pasta"], [/^(Selecionar|Marcar)/, "todos"], [/^(Tocar|Misturar)/, "tocar"], [/^Salvar/, "salvar"]]
+            [/^Apagar|Lixeira/, "lixeira"], [/^(Tirar|Não)/, "tirar"], [/^(Compartilhar|Enviar)/, "compartilhar"], [/^Imprimir/, "imprimir"], [/^(Restaurar|Voltar|Girar|Atualizar)/, "restaurar"], [/avorita|urtir/, "coracao"], [/^(Fixar|Desafixar)/, "pino"],
+            [/^(Pôr|Nov|Adicionar|Criar)/, "mais"], [/^Mover|pasta|Arquivos/, "pasta"], [/^(Selecionar|Marcar)/, "todos"], [/^(Tocar|Misturar)/, "tocar"], [/^(Salvar|Guardar)/, "salvar"], [/^Ângulos/, "restaurar"], [/^Dividir/, "janela"], [/^(Fechar|Parar)/, "tirar"], [/^(Ver|Olhar|Mostrar)/, "ver"]]
         function desenho(t) { const d = desenhos.find((x) => x[0].test(t)); return d ? "menu-" + d[1] : "" }
-        readonly property bool comDesenho: { if (atual >= 0) return false; const l = opcoes.filter((o) => o !== "-"); return l.length > 0 && l.filter((o) => desenho(String(o))).length >= l.length * .7 }
+        readonly property bool comDesenho: { if (atual >= 0) return false; const l = opcoes.filter((o) => o !== "-"); return l.length > 0 && l.filter((o) => desenho(String(o))).length >= l.length * .6 }
         // teclado: setas, Enter e Esc; ao fechar, o foco volta para onde estava
         property int marcada: -1
         property var focoAntes: null
@@ -149,6 +149,7 @@ Window {
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && marcada >= 0) { const k = marcada; visible = false; if (escolhido) escolhido(k) }
         }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
+        Sombra { de: caixaMenu; raio: 14; desce: 10; borrao: 30; forca: Tema.escuro ? .45 : .2 }
         Rectangle {
             id: caixaMenu
             property real ancora: 0

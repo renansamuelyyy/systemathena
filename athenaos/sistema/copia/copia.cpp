@@ -100,10 +100,11 @@ struct Restic {
         auto e = QProcessEnvironment::systemEnvironment(); e.insert(u"RESTIC_PASSWORD"_s, senha); e.insert(u"RESTIC_REPOSITORY"_s, repo); e.insert(u"RESTIC_CACHE_DIR"_s, casa() + u"/.cache/athena/copia"_s);
         e.insert(u"RESTIC_PROGRESS_FPS"_s, u"4"_s); e.insert(u"GOGC"_s, u"30"_s); e.insert(u"GOMAXPROCS"_s, u"2"_s); e.insert(u"LC_ALL"_s, u"C.UTF-8"_s); p.setProcessEnvironment(e);
     }
-    QStringList com(QStringList a) const { if (senha.isEmpty()) a << u"--insecure-no-password"_s; return a; }
+    // (na frente de tudo: depois do "--" ela viraria o nome de uma pasta, e o restic ficaria esperando a senha)
+    QStringList com(const QStringList &a) const { return senha.isEmpty() ? QStringList{u"--insecure-no-password"_s} + a : a; }
     int rodar(const QStringList &a, QByteArray *saida = nullptr, QByteArray *reclama = nullptr, const std::function<void(const QByteArray &)> &linha = {}) const
     {
-        QProcess p; preparar(p); p.start(u"restic"_s, com(a)); if (!p.waitForStarted(5000)) { if (reclama) *reclama = "restic"; return 127; } QByteArray tudo;
+        QProcess p; preparar(p); p.setStandardInputFile(QProcess::nullDevice()); p.start(u"restic"_s, com(a)); if (!p.waitForStarted(5000)) { if (reclama) *reclama = "restic"; return 127; } QByteArray tudo;
         while (p.state() != QProcess::NotRunning) { if (linha) { if (!p.canReadLine()) p.waitForReadyRead(500); while (p.canReadLine()) linha(p.readLine()); } else if (p.waitForReadyRead(500)) tudo += p.readAllStandardOutput(); else p.waitForFinished(1); }
         if (linha) for (const QByteArray &l : p.readAllStandardOutput().split('\n')) { if (!l.isEmpty()) linha(l); } else tudo += p.readAllStandardOutput();
         if (saida) *saida = tudo; if (reclama) *reclama = p.readAllStandardError(); return p.exitStatus() == QProcess::NormalExit ? p.exitCode() : 126;

@@ -52,7 +52,7 @@ Column {
                 anchors { left: fotoCaixa.right; leftMargin: 16; right: botoesFoto.left; rightMargin: 16; verticalCenter: parent.verticalCenter }
                 spacing: 3
                 Text { text: Ajustes.nomeConta; font { family: Tema.fonte; pixelSize: 17; weight: 700 } color: Tema.tx; elide: Text.ElideRight; width: parent.width }
-                Texto { text: "Conta local · a foto aparece na tela de descanso"; tamanho: 12.5; cor: Tema.tx2; width: parent.width; elide: Text.ElideRight }
+                Texto { text: "Conta local · a foto aparece na tela de bloqueio"; tamanho: 12.5; cor: Tema.tx2; width: parent.width; elide: Text.ElideRight }
             }
             Row {
                 id: botoesFoto

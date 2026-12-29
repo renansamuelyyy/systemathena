@@ -709,13 +709,14 @@ void Biblioteca::apagar(const QList<int> &ids)
     lerApagadas();
     m_ultimasApagadas.clear();
     for (const Apagada &a : std::as_const(m_apagadas)) if (foram.contains(foto(a.id).caminho)) m_ultimasApagadas << a.id;
+    Q_EMIT desfazerMudou();
     m_indiceMudou = true; m_gravar.start();
     contar();
     Q_EMIT mudou();
     if (falhou) Q_EMIT aviso(falhou == 1 ? QStringLiteral("Não consegui apagar 1 foto: sem permissão nessa pasta") : QStringLiteral("Não consegui apagar %1 fotos: sem permissão nessa pasta").arg(falhou), false);
     else if (n) Q_EMIT aviso(n == 1 ? QStringLiteral("Foi para Apagadas") : QStringLiteral("%1 foram para Apagadas").arg(n), !m_ultimasApagadas.isEmpty());
 }
-void Biblioteca::desfazerApagar() { const QList<int> l = m_ultimasApagadas; m_ultimasApagadas.clear(); restaurar(l); }
+void Biblioteca::desfazerApagar() { const QList<int> l = m_ultimasApagadas; m_ultimasApagadas.clear(); Q_EMIT desfazerMudou(); restaurar(l); }
 
 void Biblioteca::restaurar(const QList<int> &ids)
 {

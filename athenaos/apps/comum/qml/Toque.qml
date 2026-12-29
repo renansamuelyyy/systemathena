@@ -4,6 +4,7 @@ import QtQuick
 MouseArea {
     id: t
     property string nome: ""
+    property int folga: 2              // onde a borda azul já quer dizer "escolhido", o anel fica mais afastado
     property int canto: parent && parent.radius > 0 ? parent.radius : 8
     cursorShape: Qt.PointingHandCursor
     activeFocusOnTab: visible && enabled
@@ -20,5 +21,5 @@ MouseArea {
     Keys.onReturnPressed: t.clicked(null)
     Keys.onEnterPressed: t.clicked(null)
     Keys.onSpacePressed: t.clicked(null)
-    Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - 2 } radius: t.canto + 2; color: "transparent"; border { width: 2; color: Tema.destaque } }
+    Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - t.folga } radius: t.canto + t.folga; color: "transparent"; border { width: 2; color: Tema.destaque } }
 }

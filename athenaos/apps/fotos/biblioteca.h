@@ -18,6 +18,7 @@ class QFileSystemWatcher;
 class Biblioteca : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(bool podeDesfazer READ podeDesfazer NOTIFY desfazerMudou)       // há fotos apagadas agora há pouco para trazer de volta
     Q_PROPERTY(int zoomGuardado READ zoomGuardado WRITE guardarZoom CONSTANT)
     Q_PROPERTY(int nFotos READ nFotos NOTIFY mudou)
     Q_PROPERTY(int nVideos READ nVideos NOTIFY mudou)
@@ -57,6 +58,7 @@ public:
     Q_INVOKABLE void favoritar(const QList<int> &ids, bool sim);
     Q_INVOKABLE void apagar(const QList<int> &ids);     // vai para a Lixeira (aparece em Apagadas)
     Q_INVOKABLE void desfazerApagar();
+    bool podeDesfazer() const { return !m_ultimasApagadas.isEmpty(); }
     Q_INVOKABLE void restaurar(const QList<int> &ids);
     Q_INVOKABLE void apagarDeVez(const QList<int> &ids);
     Q_INVOKABLE QString renomear(int id, const QString &nome);     // devolve o erro ("" = deu certo)
@@ -111,6 +113,7 @@ Q_SIGNALS:
     void semPortal(const QString &titulo, const QString &para);
     void leuTudo();               // acabou de conferir todas as pastas
     void aviso(const QString &texto, bool desfazer);
+    void desfazerMudou();
 
 private Q_SLOTS:
     void respostaDoPortal(uint r, const QVariantMap &m);

@@ -29,12 +29,12 @@ Moldura {
             Plataforma.MenuItem { text: "Mostrar no Arquivos"; enabled: jan.paraFazer().length === 1; onTriggered: Fotos.mostrarNoArquivos(jan.paraFazer()[0]) }
         }
         Plataforma.Menu { title: "Editar"
-            Plataforma.MenuItem { text: "Desfazer o apagar"; onTriggered: Fotos.desfazerApagar() }
+            Plataforma.MenuItem { text: "Desfazer o apagar\tCtrl+Z"; enabled: Fotos.podeDesfazer; onTriggered: Fotos.desfazerApagar() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Copiar"; enabled: jan.paraFazer().length > 0; onTriggered: Fotos.copiar(jan.paraFazer()) }
-            Plataforma.MenuItem { text: "Selecionar tudo"; enabled: mos.visible; onTriggered: Grade.escolherTodas() }
+            Plataforma.MenuItem { text: "Copiar\tCtrl+C"; enabled: jan.paraFazer().length > 0; onTriggered: Fotos.copiar(jan.paraFazer()) }
+            Plataforma.MenuItem { text: "Selecionar tudo\tCtrl+A"; enabled: mos.visible; onTriggered: Grade.escolherTodas() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Buscar"; enabled: busca.visible; onTriggered: busca.focar() }
+            Plataforma.MenuItem { text: "Buscar\tCtrl+F"; enabled: busca.visible; onTriggered: busca.focar() }
         }
         Plataforma.Menu { title: "Ver"
             Plataforma.MenuItem { text: "Biblioteca"; shortcut: "Ctrl+1"; checkable: true; checked: jan.vista === "biblioteca"; onTriggered: jan.ir("biblioteca") }

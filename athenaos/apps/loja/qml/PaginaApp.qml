@@ -41,7 +41,7 @@ Flickable {
             Column {
                 anchors { left: ic.right; leftMargin: 24; right: acao.left; rightMargin: 28; verticalCenter: parent.verticalCenter } spacing: 6
                 Text { width: parent.width; text: p.f.nome || ""; font { family: Tema.fonte; pixelSize: 36; weight: 700; letterSpacing: -1.1 } color: Tema.tx; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 24 }
-                Texto { width: parent.width; text: p.f.resumo || ""; tamanho: 15; cor: Tema.tx62; wrapMode: Text.WordWrap; alturaLinha: 21 }
+                Texto { width: parent.width; text: (p.f.ingles && p.f.resumo ? "Em inglês: " : "") + (p.f.resumo || ""); tamanho: 15; cor: Tema.tx62; wrapMode: Text.WordWrap; alturaLinha: 21 }
             }
             Item {
                 id: acao
@@ -76,7 +76,7 @@ Flickable {
             x: -18; columns: c.width > 860 ? 5 : 3; rowSpacing: 16
             Conta { primeira: true; grande: p.f.votos > 2 ? Formato.decimal(p.f.nota, 1) + " de 5" : "Sem notas"; pequeno: p.f.votos > 2 ? Formato.milhar(p.f.votos) + " notas" : "pouca gente avaliou" }
             Conta { grande: p.ocupa > 0 ? Formato.disco(p.ocupa) : p.olhando ? "…" : "Sem tamanho"; pequeno: p.ocupa <= 0 && !p.olhando ? (p.f.debian ? "o Debian não informou" : "só dá para ver com internet") : p.extra > 5e6 ? "ocupa, mais " + Formato.disco(p.extra) + " de base" : "ocupa " + Motor.onde }
-            Conta { readonly property int mb: p.f.memoria || 0;  grande: mb ? (mb < 250 ? "Leve" : mb < 600 ? "Médio" : "Pesado") : p.o.electron ? "Pesado" : p.f.pt >= 40 ? "Em português" : p.f.pt >= 0 ? "Em inglês" : p.f.versao ? "Versão " + p.f.versao.split(/[-~+]/)[0] : "Em inglês"; pequeno: mb ? "usa uns " + (mb >= 1000 ? Formato.decimal(mb / 1024, 1) + " GB" : Math.round(mb / 10) * 10 + " MB") + " de memória" : p.o.electron ? "é um site dentro de um navegador" : p.f.pt >= 40 ? (p.f.pt >= 100 ? "tudo traduzido" : p.f.pt + "% traduzido") : p.f.pt > 0 ? "só " + p.f.pt + "% em português" : p.f.pt === 0 || !p.f.versao ? "sem tradução" : "a mais nova" }
+            Conta { readonly property int mb: p.f.memoria || 0;  grande: mb ? (mb < 250 ? "Leve" : mb < 600 ? "Médio" : "Pesado") : p.o.electron ? "Pesado" : p.f.pt >= 40 ? "Em português" : p.f.pt >= 0 ? "Em inglês" : p.f.versao ? "Versão " + p.f.versao.split(/[-~+]/)[0] : "Idioma?"; pequeno: mb ? "usa uns " + (mb >= 1000 ? Formato.decimal(mb / 1024, 1) + " GB" : Math.round(mb / 10) * 10 + " MB") + " de memória" : p.o.electron ? "é um site dentro de um navegador" : p.f.pt >= 40 ? (p.f.pt >= 100 ? "tudo traduzido" : p.f.pt + "% traduzido") : p.f.pt > 0 ? "só " + p.f.pt + "% em português" : p.f.pt === 0 ? "sem tradução" : p.f.versao ? "a mais nova" : "quem fez não informou" }
             Conta { primeira: contas.columns === 3; grande: p.f.livre > 0 ? "Grátis" : "Grátis para baixar"; pequeno: p.f.dinheiro & 1 ? "tem compras dentro" : p.f.dinheiro & 2 ? "tem anúncios" : p.f.livre > 0 ? "código aberto" : p.f.livre < 0 ? "licença não informada" : "código fechado, da empresa" }
             Conta { grande: p.f.quando || "Sem data"; pequeno: "última atualização" }
         }

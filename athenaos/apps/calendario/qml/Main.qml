@@ -139,7 +139,7 @@ Moldura {
         readonly property var dom: Datas.domingo(jan.data)
         readonly property var sab: Datas.mais(dom, 6)
         Texto {
-            text: jan.vista === "ano" ? jan.data.getFullYear() : jan.vista === "dia" ? jan.data.getDate() + " de " + Datas.meses[jan.data.getMonth()] : jan.vista === "semana" && parent.dom.getMonth() !== parent.sab.getMonth() ? Datas.maiuscula(Datas.curtos[parent.dom.getMonth()]) + " e " + Datas.curtos[parent.sab.getMonth()] : Datas.maiuscula((parent.curto && parent.cabe < 215 ? Datas.curtos : Datas.meses)[(jan.vista === "semana" ? parent.dom : jan.visto).getMonth()])
+            text: jan.vista === "ano" ? jan.data.getFullYear() : jan.vista === "dia" ? jan.data.getDate() + " de " + Datas.meses[jan.data.getMonth()] : jan.vista === "semana" && parent.dom.getMonth() !== parent.sab.getMonth() ? Datas.maiuscula(Datas.curtos[parent.dom.getMonth()]) + (parent.dom.getFullYear() !== parent.sab.getFullYear() ? " " + parent.dom.getFullYear() : "") + " e " + Datas.curtos[parent.sab.getMonth()] : Datas.maiuscula((parent.curto && parent.cabe < 215 ? Datas.curtos : Datas.meses)[(jan.vista === "semana" ? parent.dom : jan.visto).getMonth()])
             tamanho: parent.letra; peso: 700; espaco: -.68
         }
         Texto { visible: jan.vista !== "ano"; text: jan.vista === "dia" && jan.width > 1120 ? Datas.semana[jan.data.getDay()] : (jan.vista === "semana" ? parent.sab : jan.visto).getFullYear(); tamanho: parent.letra; peso: 400; espaco: -.68; cor: Tema.tx62 }

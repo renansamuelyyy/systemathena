@@ -40,12 +40,12 @@ Moldura {
             Plataforma.MenuItem { text: "Apagar a nota"; enabled: Notas.aberta !== ""; onTriggered: { if (nota.podeSair()) Notas.apagar(Notas.aberta) } }
         }
         Plataforma.Menu { title: "Editar"
-            Plataforma.MenuItem { text: "Desfazer"; onTriggered: nota.desfazer() }
-            Plataforma.MenuItem { text: "Refazer"; onTriggered: nota.refazer() }
+            Plataforma.MenuItem { text: "Desfazer\tCtrl+Z"; onTriggered: nota.desfazer() }
+            Plataforma.MenuItem { text: "Refazer\tCtrl+Shift+Z"; onTriggered: nota.refazer() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Recortar"; onTriggered: nota.recortar() }
-            Plataforma.MenuItem { text: "Copiar"; onTriggered: nota.copiar() }
-            Plataforma.MenuItem { text: "Colar"; onTriggered: nota.colar() }
+            Plataforma.MenuItem { text: "Recortar\tCtrl+X"; onTriggered: nota.recortar() }
+            Plataforma.MenuItem { text: "Copiar\tCtrl+C"; onTriggered: nota.copiar() }
+            Plataforma.MenuItem { text: "Colar\tCtrl+V"; onTriggered: nota.colar() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Buscar nas notas"; shortcut: "Ctrl+F"; onTriggered: busca.focar() }
         }

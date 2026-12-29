@@ -10,6 +10,7 @@ Rectangle {
     property string etiquetaAtual: ""
     signal ir(url url)
     signal irEtiqueta(string nome)
+    signal menuDe(var item, real x, real y)          // botão direito num lugar, aparelho ou etiqueta
     signal soltarEm(var urls, url destino, bool copiar)
 
     color: Tema.lateral
@@ -44,7 +45,9 @@ Rectangle {
     }
 
     function mesmoLugar(a, b) {
-        return String(a).replace(/\/+$/, "") === String(b).replace(/\/+$/, "")
+        // ("Músicas" chega escrito de dois jeitos: com o acento e em código)
+        const cru = (u) => { const s = String(u).replace(/\/+$/, ""); try { return decodeURIComponent(s).normalize("NFC") } catch (e) { return s } }
+        return cru(a) === cru(b)
     }
 
     // linha à direita (meio pixel no desenho)
@@ -136,8 +139,10 @@ Rectangle {
                     anchors.fill: parent
                     anchors.rightMargin: ejetar.visible ? 28 : 0
                     hoverEnabled: true
-                    onClicked: {
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (m) => {
                         const o = d.modelData
+                        if (m && m.button === Qt.RightButton) { const p = mapToItem(lat, m.x, m.y); lat.menuDe(o, p.x, p.y); return }
                         if (o.tipo === "etiqueta") lat.irEtiqueta(o.texto)
                         else if (o.tipo === "aparelho" && !o.montado) Sistema.montar(o.udi)
                         else if (o.url) lat.ir(o.url)
