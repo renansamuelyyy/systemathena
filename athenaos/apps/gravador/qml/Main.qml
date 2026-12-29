@@ -10,7 +10,7 @@ Moldura {
         Plataforma.Menu { title: "Arquivo"
             Plataforma.MenuItem { text: Gravador.gravando ? "Parar de gravar" : "Gravar"; shortcut: "Ctrl+R"; onTriggered: Gravador.gravando ? Gravador.pararGravacao() : Gravador.gravar() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Mostrar no Arquivos"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.mostrarNoArquivos(Gravador.atual) }
+            Plataforma.MenuItem { text: "Mostrar na pasta"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.mostrarNoArquivos(Gravador.atual) }
             Plataforma.MenuItem { text: "Copiar o arquivo"; enabled: !!jan.atual && !Gravador.gravando; onTriggered: Gravador.copiar(Gravador.atual) }
             Plataforma.MenuItem { text: "Enviar para o celular"; enabled: !!jan.atual && !Gravador.gravando && Gravador.temCelular; onTriggered: Gravador.enviarAoCelular(Gravador.atual) }
             Plataforma.MenuSeparator {}
@@ -130,7 +130,7 @@ Moldura {
                 secundario: true
                 texto: "Compartilhar"
                 onClicado: {
-                    const op = ["Mostrar no Arquivos", "Copiar o arquivo"].concat(Gravador.temCelular ? ["Enviar para o celular"] : [])
+                    const op = ["Mostrar na pasta", "Copiar o arquivo"].concat(Gravador.temCelular ? ["Enviar para o celular"] : [])
                     Tema.pedirMenu(compartilhar, op, -1, (i) => {
                         if (i === 0) Gravador.mostrarNoArquivos(Gravador.atual)
                         else if (i === 1) Gravador.copiar(Gravador.atual)

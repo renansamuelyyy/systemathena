@@ -42,8 +42,8 @@ Window {
     onVisibleChanged: if (visible) Qt.callLater(preparar)
     Connections { target: Aparencia; function onMudou() { Qt.callLater(jan.preparar) } }
 
-    // com uma folha aberta por cima, o Tab e os cliques ficam nela
-    readonly property bool coberta: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true) return true; return false }
+    // com uma folha aberta por cima, o Tab e os cliques ficam nela (uma barrinha com "solta: true" não prende nada)
+    readonly property bool coberta: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true && camadaSobre.children[i].solta !== true) return true; return false }
     property Item ultimoFoco: null
     onActiveFocusItemChanged: { let i = activeFocusItem; while (i && i !== corpo) i = i.parent; if (i) ultimoFoco = activeFocusItem }
     onCobertaChanged: if (!coberta) Qt.callLater(() => { let i = jan.activeFocusItem; while (i && i !== corpo && i !== camadaSobre) i = i.parent; if (!i && ultimoFoco && ultimoFoco.visible) ultimoFoco.forceActiveFocus() })

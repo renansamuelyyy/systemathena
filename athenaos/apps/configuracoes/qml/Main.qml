@@ -1,5 +1,6 @@
 import QtQml
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Qt.labs.platform as Plataforma
 

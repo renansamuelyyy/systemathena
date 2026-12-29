@@ -9,6 +9,7 @@
 #include <KIO/Global>
 #include <KIO/JobUiDelegate>
 #include <KIO/JobUiDelegateFactory>
+#include <KIO/ListJob>
 #include <KIO/OpenWithHandlerInterface>
 #include <KJob>
 #include <KService>
@@ -179,6 +180,22 @@ inline QString semEnderecos(QString t)
     return t;
 }
 
+// o motivo dito em português de gente, sem os nomes de dentro do KIO ("KIO worker", "protocolo"); vazio: o texto dele serve
+inline QString motivo(int c)
+{
+    switch (c) {
+    case KIO::ERR_CANNOT_CREATE_WORKER: case KIO::ERR_UNSUPPORTED_PROTOCOL: case KIO::ERR_UNSUPPORTED_ACTION: case KIO::ERR_MALFORMED_URL: case KIO::ERR_WORKER_DIED: case KIO::ERR_WORKER_DEFINED: return QStringLiteral("Este lugar não abre neste computador");
+    case KIO::ERR_DOES_NOT_EXIST: return QStringLiteral("Isto não existe mais, ou mudou de lugar");
+    case KIO::ERR_ACCESS_DENIED: case KIO::ERR_CANNOT_ENTER_DIRECTORY: case KIO::ERR_CANNOT_OPEN_FOR_READING: return QStringLiteral("Você não tem permissão para ver isto");
+    case KIO::ERR_WRITE_ACCESS_DENIED: case KIO::ERR_CANNOT_OPEN_FOR_WRITING: case KIO::ERR_CANNOT_MKDIR: case KIO::ERR_CANNOT_DELETE: case KIO::ERR_CANNOT_RENAME: return QStringLiteral("Você não tem permissão para mudar isto");
+    case KIO::ERR_CANNOT_CONNECT: case KIO::ERR_UNKNOWN_HOST: case KIO::ERR_CONNECTION_BROKEN: case KIO::ERR_SERVER_TIMEOUT: return QStringLiteral("Sem resposta. Veja a internet e se o outro aparelho está ligado");
+    case KIO::ERR_CANNOT_AUTHENTICATE: case KIO::ERR_CANNOT_LOGIN: return QStringLiteral("O usuário ou a senha não foram aceitos");
+    case KIO::ERR_CANNOT_READ: return QStringLiteral("Não deu para ler. O arquivo ou o disco pode estar com defeito");
+    case KIO::ERR_CANNOT_WRITE: return QStringLiteral("Não deu para gravar. Veja se o disco ainda está ligado");
+    default: return {};
+    }
+}
+
 class Delegada : public KIO::JobUiDelegate
 {
 public:
@@ -187,7 +204,9 @@ public:
     {
         if (!job() || job()->error() == KJob::KilledJobError || job()->error() == KIO::ERR_USER_CANCELED) return;
         if (job()->error() == KIO::ERR_DISK_FULL) if (const QString t = semEspaco(job()); !t.isEmpty()) return mostrar(QStringLiteral("Não cabe aqui"), t);
-        mostrar(QStringLiteral("Não deu certo"), semEnderecos(job()->errorString()));
+        if (qobject_cast<KIO::ListJob *>(job())) return;       // a pasta já diz na própria tela por que não abriu
+        const QString m = motivo(job()->error());
+        mostrar(QStringLiteral("Não deu certo"), m.isEmpty() ? semEnderecos(job()->errorString()) : m);
     }
     static void mostrar(const QString &titulo, const QString &texto)
     {   // o trabalho já terminou (e leva este objeto junto): a janela é do programa

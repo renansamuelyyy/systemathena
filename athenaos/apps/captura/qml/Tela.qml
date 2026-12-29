@@ -210,7 +210,7 @@ FocusScope {
                 }
             }
         }
-        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: est.recado || "Enter copia. Ctrl+S guarda em Imagens. Esc desiste. Para gravar vídeo, use o Gravador"; color: "white"; style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, .4); font { family: "Inter"; pixelSize: 13; weight: 500 } }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; y: 74; text: est.recado || "Enter copia. Ctrl+S guarda em Imagens. Esc desiste. Para gravar vídeo, Windows + Shift + R"; color: "white"; style: Text.Outline; styleColor: Qt.rgba(0, 0, 0, .4); font { family: "Inter"; pixelSize: 13; weight: 500 } }
     }
 
     // ── teclado

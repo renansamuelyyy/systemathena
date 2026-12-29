@@ -15,6 +15,6 @@ Folha {
         CampoRotulo { id: senha; rotulo: "Senha"; segredo: true; erro: f.falha; onEditado: f.falha = ""; campo.entrada.Keys.onReturnPressed: f.ir() } }
     botoes: [
         Acao { altura: 34; texto: "Cancelar"; secundario: true; onClicado: f.fechar() },
-        Acao { altura: 34; texto: "Guardar"; ativo: !f.ocupada; onClicado: f.ir() }
+        Acao { altura: 34; texto: "Salvar"; ativo: !f.ocupada; onClicado: f.ir() }
     ]
 }

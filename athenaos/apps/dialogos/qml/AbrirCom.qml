@@ -51,7 +51,7 @@ Caixa {
             Traco { x: 11; anchors.verticalCenter: parent.verticalCenter; nome: "busca"; tamanho: 14; grossura: 1.8; cor: Tema.tx62 }
             TextInput { id: filtro; anchors { left: parent.left; leftMargin: 33; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onAccepted: j.abrir()
                 Keys.onDownPressed: teclas.forceActiveFocus()
-                Text { visible: !filtro.text; anchors.verticalCenter: parent.verticalCenter; text: "Procurar um app"; font: filtro.font; color: Tema.tx50 } }
+                Text { visible: !filtro.text; anchors.verticalCenter: parent.verticalCenter; text: "Buscar um app"; font: filtro.font; color: Tema.tx50 } }
         }
         Item { width: 1; height: 16 }
         GridView {

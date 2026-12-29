@@ -8,15 +8,14 @@ PlasmaExtras.Menu {
     id: menu
     signal escolhido(string id)
     property bool aberto: status === PlasmaExtras.Menu.Open
-    property list<QtObject> itens
     readonly property Component modelo: Component { PlasmaExtras.MenuItem {} }
     function abrirEm(item, x, y, lista) {
-        clearMenuItems(); for (const v of itens) v.destroy(); const novos = []
+        clearMenuItems()                // (apaga os da vez passada)
         for (const o of lista) {
             const i = modelo.createObject(menu, o === "-" ? { separator: true } : { text: o.texto })
             if (o !== "-") { const qual = o.id; if (o.desenho && i.action) i.action.objectName = "desenho:" + o.desenho; i.clicked.connect(() => menu.escolhido(qual)) }
-            addMenuItem(i); novos.push(i)
+            addMenuItem(i)
         }
-        itens = novos; visualParent = item; open(x, y)
+        visualParent = item; open(x, y)
     }
 }

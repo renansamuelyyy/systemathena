@@ -104,7 +104,7 @@ Moldura {
                 onClicado: Agenda.mostrar(modelData.id, !modelData.visivel)
                 onMenu: {
                     const op = ["Mudar o nome e a cor…", "Mostrar só este"], faz = [() => folhaCal.abrir(modelData), () => Agenda.soEste(modelData.id)], c = modelData
-                    if (c.tipo !== "feriados") { op.push("Guardar uma cópia…"); faz.push(() => AbrirSalvar.salvar({ titulo: "Guardar uma cópia do calendário", nome: c.nome.replace(/\//g, "-") + ".ics", em: "documentos", filtros: [["Calendário", ["*.ics"]]] }, (u) => Agenda.exportar(c.id, u))) }
+                    if (c.tipo !== "feriados") { op.push("Salvar uma cópia…"); faz.push(() => AbrirSalvar.salvar({ titulo: "Salvar uma cópia do calendário", nome: c.nome.replace(/\//g, "-") + ".ics", em: "documentos", filtros: [["Calendário", ["*.ics"]]] }, (u) => Agenda.exportar(c.id, u))) }
                     if (c.tipo === "assinado") { op.push("Atualizar agora"); faz.push(() => Agenda.atualizarAssinados(true)) }
                     op.push("-", c.tipo === "assinado" ? "Parar de seguir" : c.tipo === "feriados" ? "Tirar da lista" : "Apagar…"); faz.push(null, () => c.tipo === "local" ? apagarCal.perguntar(c) : Agenda.apagarCalendario(c.id))
                     Tema.pedirMenu(ic, op, -1, (i) => faz[i]())

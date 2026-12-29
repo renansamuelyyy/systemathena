@@ -11,12 +11,19 @@ Folha {
     property string erro: ""
     property var escolhido: null
     property string disse: ""
+    property bool tudo: false              // "Voltar tudo": falta confirmar
     onDadosChanged: entrar(-1)
-    function nome(i) { return i.nome === "athena" && /\/\.local\/share\/athena$/.test(i.caminho) ? "Notas e Calendário" : i.nome }
+    function nome(i) { return i.nome === "athena" && /\/\.local\/share\/athena$/.test(i.caminho) ? "Notas e Calendário" : /\/plasma-org\.kde\.plasma\.desktop-appletsrc$/.test(i.caminho) ? "Lembretes e área de trabalho" : i.nome }
     function entrar(n, item) {      // n: até que ponto do caminho voltar; item: a pasta em que entrar
         caminho = n < 0 && !item ? [] : item ? caminho.concat([{ nome: nome(item), caminho: item.caminho }]) : caminho.slice(0, n + 1)
         itens = []; escolhido = null; erro = ""; lendo = true; const c = caminho.length ? caminho[caminho.length - 1].caminho : "", quem = dados.id
         Copia.fazer(["listar", quem].concat(c ? [c] : []), "", (r) => { lendo = false; if (r.erro) { erro = r.erro; return } itens = (r.itens || []).slice().sort((a, b) => a.pasta !== b.pasta ? (a.pasta ? -1 : 1) : nome(a).localeCompare(nome(b))) })
+    }
+    function trazerTudo() {
+        const l = itens.slice(); tudo = false; ocupada = true; disse = ""; erro = ""; let feitas = 0
+        const um = () => { const e = l.shift(); if (!e) { ocupada = false; disse = "Voltaram " + feitas + " pastas. As de hoje ficaram ao lado, com “(de antes de voltar)” no nome"; return }
+            Copia.fazer(["voltar", dados.id, e.caminho], "", (r) => { if (r.erro) { ocupada = false; erro = "“" + nome(e) + "”: " + r.erro; return } feitas++; um() }) }
+        um()
     }
     function trazer(para) {
         const e = escolhido; if (!e) return; ocupada = true; disse = ""
@@ -55,7 +62,8 @@ Folha {
         }
         Text { anchors.centerIn: parent; width: parent.width - 60; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; visible: f.lendo || f.itens.length === 0; text: f.lendo ? "Lendo a cópia…" : f.erro || "Pasta vazia"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx2 }
     }
-    Text { width: parent.width; topPadding: 10; wrapMode: Text.Wrap; text: f.disse || (f.itens.length ? f.erro : "") || (f.escolhido ? (f.escolhido.pasta ? "Dois cliques abrem a pasta. Os botões trazem ela inteira" : "O arquivo de hoje não se perde: ele muda de nome") : "Escolha um arquivo ou uma pasta para trazer de volta"); font { family: Tema.fonte; pixelSize: 12 } color: f.erro && f.itens.length && !f.disse ? (Tema.escuro ? "#FF6B5E" : "#C4271B") : Tema.tx2 }
-    esquerda: Botao { texto: "Pôr em outro lugar…"; ativo: !!f.escolhido && !f.ocupada; onClicado: AbrirSalvar.abrir({ titulo: "Onde pôr?", botao: "Pôr aqui", pasta: true, em: "casa" }, (l) => f.trazer(decodeURIComponent(String(l[0]).replace(/^file:\/\//, "")))) }
-    botoes: [ Acao { altura: 34; texto: "Fechar"; secundario: true; ativo: !f.ocupada; onClicado: f.fechar() }, Acao { altura: 34; texto: f.ocupada ? "Trazendo…" : "Voltar para o lugar"; ativo: !!f.escolhido && !f.ocupada; onClicado: f.trazer("") } ]
+    Text { width: parent.width; topPadding: 10; wrapMode: Text.Wrap; text: f.tudo ? "Todas as pastas da cópia voltam para o lugar, como estavam. As de hoje não se perdem: mudam de nome" : f.disse || (f.itens.length ? f.erro : "") || (f.escolhido ? (f.escolhido.pasta ? "Dois cliques abrem a pasta. Os botões trazem ela inteira" : "O arquivo de hoje não se perde: ele muda de nome") : "Escolha um arquivo ou uma pasta para trazer de volta"); font { family: Tema.fonte; pixelSize: 12 } color: f.erro && f.itens.length && !f.disse ? (Tema.escuro ? "#FF6B5E" : "#C4271B") : Tema.tx2 }
+    esquerda: [ Botao { visible: !f.escolhido && f.caminho.length === 0 && f.itens.length > 0; texto: f.tudo ? "Não voltar" : "Voltar tudo…"; ativo: !f.ocupada; onClicado: f.tudo = !f.tudo },
+      Botao { visible: !!f.escolhido || f.caminho.length > 0; texto: "Pôr em outro lugar…"; ativo: !!f.escolhido && !f.ocupada; onClicado: AbrirSalvar.abrir({ titulo: "Onde pôr?", botao: "Pôr aqui", pasta: true, em: "casa" }, (l) => f.trazer(decodeURIComponent(String(l[0]).replace(/^file:\/\//, "")))) } ]
+    botoes: [ Acao { altura: 34; texto: "Fechar"; secundario: true; ativo: !f.ocupada; onClicado: f.fechar() }, Acao { altura: 34; texto: f.ocupada ? "Trazendo…" : f.tudo ? "Voltar tudo" : "Voltar para o lugar"; ativo: (f.tudo || !!f.escolhido) && !f.ocupada; onClicado: f.tudo ? f.trazerTudo() : f.trazer("") } ]
 }

@@ -5,6 +5,7 @@ Item {
     id: b
     property var pg                     // PaginaTexto da frente
     property bool aberta: false
+    readonly property bool solta: true         // dá para continuar escrevendo com ela aberta
     property bool trocar: false
     readonly property string texto: ent.text
     signal fechou()
@@ -26,7 +27,7 @@ Item {
     component Letrinha: Rectangle { id: le; property string rotulo; property string dica; property bool ligado; signal clicado(); width: 26; height: 22; radius: 6; color: ligado ? Tema.destaque : mle.containsMouse ? Tema.selecao : "transparent"; Texto { anchors.centerIn: parent; text: le.rotulo; tamanho: 12; peso: 600; cor: le.ligado ? "#FFFFFF" : Tema.tx62 } Toque { id: mle; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: le.clicado() } Rectangle { visible: mle.containsMouse; z: 9; anchors.horizontalCenter: parent.horizontalCenter; y: 32; width: tl.implicitWidth + 16; height: 24; radius: 7; color: Tema.escuro ? "#3A3D49" : "#2B2E38"; Texto { id: tl; anchors.centerIn: parent; text: le.dica; tamanho: 12; cor: "#FFFFFF" } } }
     readonly property Item campo: ent.campo
     Entrada {
-        id: ent; x: 9; y: 9; width: 262; dica: "Procurar"; livre: conta.width + 68
+        id: ent; x: 9; y: 9; width: 262; dica: "Buscar"; livre: conta.width + 68
         campo.onTextChanged: jaja.restart()
         campo.KeyNavigation.tab: b.trocar ? por.campo : null; campo.KeyNavigation.backtab: b.trocar ? por.campo : null
         campo.Keys.onPressed: (e) => { if (e.key === Qt.Key_Escape) { b.fechar(); e.accepted = true } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Down || e.key === Qt.Key_Up) { b.pg.achar(e.key === Qt.Key_Up || (e.modifiers & Qt.ShiftModifier) !== 0, false); e.accepted = true } }

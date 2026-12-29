@@ -361,7 +361,7 @@ Item {
             Item30 { id: itemOrdem; texto: "Organizar por"; icone: "ordenar"; seta: true; aceso: m.qualSub === "ordem"
                      onPassou: m.qualSub = "ordem"; onAcionado: m.qualSub = "ordem" }
             Divisoria {}
-            Item30 { texto: "Mostrar no Arquivos"; icone: "abrir"; onPassou: m.qualSub = ""
+            Item30 { texto: "Mostrar na pasta"; icone: "abrir"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); Qt.openUrlExternally("desktop:/") } }
             Item30 { texto: "Abrir no Terminal"; icone: "terminal"; onPassou: m.qualSub = ""
                      onAcionado: { m.fechar(); m.executar("athena-terminal --workdir \"$(xdg-user-dir DESKTOP)\"") } }

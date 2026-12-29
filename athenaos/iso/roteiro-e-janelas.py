@@ -33,7 +33,7 @@ def canto():
     espera(1.5); v = visao()
     if v: tecla("esc"); espera(1)
     mover(900, 600); return v
-ajuste(764, 760, "25-fixas"); n0 = quantas()
+ajuste(764, 794, "25-fixas"); n0 = quantas()
 tecla("meta_l-w"); espera(1.5); clique(960 + 119 * n0, 100); espera(1.5); foto("26-fixas-nova"); n1 = quantas(); clique(960 + 119 * n1, 100); espera(1.5); n2 = quantas(); foto("26b-fixas-mais-uma"); ok((n1, n2) == (n0 + 1, n0 + 2), f"áreas fixas: Nova área cria uma por clique: {n0} {n1} {n2}"); tecla("1"); espera(1); tecla("esc"); espera(1.5); ok(quantas() == n2, "áreas fixas: as vazias ficam")
 ajuste(764, 707, "27-dinamicas"); espera(2); ok(quantas() == 2, f"áreas dinâmicas de novo: as vazias somem: {quantas()}")
 ajuste(1415, 273, "28-sem-canto"); ok(not canto(), "canto ativo desligado nas Configurações: o canto não abre a visão geral"); ajuste(1415, 273, "28b-com-canto"); ok(canto(), "canto ativo ligado de novo: o canto abre a visão geral")

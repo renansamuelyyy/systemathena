@@ -44,7 +44,7 @@ QString Catalogo::icone(const QString &nome, bool debian) const
     }
     for (const char *t : {"128x128", "64x64", "48x48"}) { const QString c = u"/var/lib/swcatalog/icons/%1/%2/%3"_s.arg(nome.section(u'/', 0, 0), QLatin1String(t), nome.section(u'/', 1)); if (QFile::exists(c)) return QUrl::fromLocalFile(c).toString(); } return {};
 }
-QVariantMap Catalogo::linhaDe(const QSqlQuery &q) const { return {{u"id"_s, q.value(0)}, {u"nome"_s, q.value(1)}, {u"resumo"_s, q.value(2)}, {u"ingles"_s, q.value(3).toBool()}, {u"icone"_s, icone(q.value(4).toString(), q.value(5).toBool())}, {u"debian"_s, q.value(5).toBool()}, {u"pop"_s, q.value(6)}, {u"desktop"_s, q.value(7)}, {u"ref"_s, q.value(8)}}; }
+QVariantMap Catalogo::linhaDe(const QSqlQuery &q) const { return {{u"id"_s, q.value(0)}, {u"nome"_s, q.value(1)}, {u"resumo"_s, q.value(2)}, {u"ingles"_s, (q.value(3).toInt() & 1) == 1}, {u"resumoIngles"_s, (q.value(3).toInt() & 2) == 2}, {u"icone"_s, icone(q.value(4).toString(), q.value(5).toBool())}, {u"debian"_s, q.value(5).toBool()}, {u"pop"_s, q.value(6)}, {u"desktop"_s, q.value(7)}, {u"ref"_s, q.value(8)}}; }
 
 QVariantMap Catalogo::linha(const QString &id) const { QSqlQuery q(m_db); q.prepare(u"SELECT "_s + LINHA + u" FROM app a WHERE a.id=?"_s); q.addBindValue(id); return q.exec() && q.next() ? linhaDe(q) : QVariantMap(); }
 QVariantList Catalogo::porIds(const QStringList &ids) const { QVariantList l; for (const QString &i : ids) if (const QVariantMap m = linha(i); !m.isEmpty()) l << m; return l; }

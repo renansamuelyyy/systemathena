@@ -93,7 +93,7 @@ public:
     Q_INVOKABLE bool temCelular() const;
     Q_INVOKABLE QString quando(double ms) const;
     Q_INVOKABLE QString agoraHaPouco() const;
-    QImage foto(const QString &nome, const QSize &alvo) const;   // de onde estiver (disco ou nota trancada aberta)
+    QImage foto(const QString &nome, const QSize &alvo, bool escuro = false) const;   // de onde estiver (disco ou nota trancada aberta)
 
 Q_SIGNALS:
     void listaMudou();

@@ -60,7 +60,7 @@ Moldura {
             Plataforma.MenuItem { text: "Copiar"; enabled: jan.doc.temSelecao; onTriggered: jan.doc.copiar() }
             Plataforma.MenuItem { text: "Selecionar tudo"; shortcut: "Ctrl+A"; enabled: jan.aberto; onTriggered: jan.doc.tudo() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Procurar…"; shortcut: "Ctrl+F"; enabled: jan.aberto; onTriggered: busca.focar() }
+            Plataforma.MenuItem { text: "Buscar…"; shortcut: "Ctrl+F"; enabled: jan.aberto; onTriggered: busca.focar() }
         }
         Plataforma.Menu { title: "Ver"
             Plataforma.MenuItem { text: "Ampliar"; shortcut: "Ctrl++"; enabled: jan.aberto; onTriggered: vista.passo(1) }
@@ -144,7 +144,7 @@ Moldura {
             BotaoTraco { visible: jan.doc.achados > 0; traco: "baixo"; tamanho: 15; dica: "Próximo"; onClicado: jan.achar(false) } }
         BotaoTraco { id: bc; anchors { right: bg.left; rightMargin: 6 } y: 13; traco: "comp"; dica: "Compartilhar"; onClicado: jan.compartilhar(bc) }
         BotaoTraco { id: bg; anchors { right: busca.left; rightMargin: 6 } y: 13; traco: "girar"; dica: "Girar a página"; onClicado: jan.doc.girar() }
-        CampoBusca { id: busca; anchors { right: parent.right; rightMargin: 93 } y: 13; width: jan.width < 860 ? 150 : 210; dica: jan.width < 860 ? "Procurar" : "Procurar no documento"; onTextoChanged: tb.restart(); onConfirmado: { if (tb.running) { tb.stop(); jan.procurar() } else jan.achar(false) } }
+        CampoBusca { id: busca; anchors { right: parent.right; rightMargin: 93 } y: 13; width: jan.width < 860 ? 150 : 210; dica: jan.width < 860 ? "Buscar" : "Buscar no documento"; onTextoChanged: tb.restart(); onConfirmado: { if (tb.running) { tb.stop(); jan.procurar() } else jan.achar(false) } }
         Timer { id: tb; interval: 280; onTriggered: jan.procurar() }
         Connections { target: jan.doc; function onAchadosMudaram() { if (jan.doc.achado < 0 && jan.doc.achados > 0 && !jan.foi) { jan.foi = true; const k = jan.doc.irAchado(false, vista.atual); if (k.pagina !== undefined) vista.mostrar(k) } } }
     }
@@ -153,7 +153,7 @@ Moldura {
     function achar(voltar) { const k = doc.irAchado(voltar); if (k.pagina !== undefined) vista.mostrar(k) }
     function menuPagina(de, px, py, p, x, y) {
         const op = [], fz = [], por = (n, f) => { op.push(n); fz.push(f) }, l = doc.link(p, x, y)
-        if (doc.temSelecao) { por("Copiar", () => doc.copiar()); if (doc.podeMarcar) por("Marcar", () => doc.marcar(vista.cor)); por("Procurar no documento", () => { busca.texto = doc.textoEscolhido().slice(0, 80) }); por("-", null) }
+        if (doc.temSelecao) { por("Copiar", () => doc.copiar()); if (doc.podeMarcar) por("Marcar", () => doc.marcar(vista.cor)); por("Buscar no documento", () => { busca.texto = doc.textoEscolhido().slice(0, 80) }); por("-", null) }
         if (l.url) { por("Abrir o endereço", () => Qt.openUrlExternally(l.url)); por("-", null) }
         if (doc.podeMarcar && !doc.giro) por("Escrever aqui", () => vista.novoTexto(p, x, y))
         por("Girar a página", () => doc.girar()); por("Imprimir…", () => jan.imprimir()); por("Selecionar tudo", () => doc.tudo())

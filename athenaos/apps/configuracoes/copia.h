@@ -11,7 +11,8 @@
 #include <QProcess>
 #include <QTimer>
 #include <QVariant>
-#include <csignal>
+#include <functional>
+#include <memory>
 
 class Copia : public QObject
 {
@@ -48,7 +49,7 @@ public:
     Q_INVOKABLE void copiar(const QJSValue &fn)
     {
         if (m_copiando) return; m_copiando = true; m_pct = 0; m_fazendo = QStringLiteral("Vendo o que mudou"); Q_EMIT andou();
-        auto *p = m_p = new QProcess; p->setProcessChannelMode(QProcess::ForwardedErrorChannel); auto ultimo = std::make_shared<QVariantMap>();
+        auto *p = new QProcess; m_p = p; p->setProcessChannelMode(QProcess::ForwardedErrorChannel); auto ultimo = std::make_shared<QVariantMap>();
         connect(p, &QProcess::readyReadStandardOutput, this, [this, p, ultimo] { while (p->canReadLine()) { *ultimo = QJsonDocument::fromJson(p->readLine()).object().toVariantMap(); if (!ultimo->contains(QStringLiteral("pct"))) continue; m_pct = ultimo->value(QStringLiteral("pct")).toDouble();
             const QString a = ultimo->value(QStringLiteral("arquivo")).toString(); m_fazendo = ultimo->value(QStringLiteral("arrumando")).toBool() ? QStringLiteral("Tirando as versões antigas") : a.isEmpty() ? QStringLiteral("Vendo o que mudou") : a; Q_EMIT andou(); } });
         connect(p, &QProcess::finished, this, [this, p, fn, ultimo] { p->deleteLater(); m_copiando = false; m_pct = 0; Q_EMIT andou(); ler(false); QVariantMap r = *ultimo; if (m_parei) r = {{QStringLiteral("parou"), true}}; m_parei = false; QJSValue f = fn; if (auto *e = qjsEngine(this); e && f.isCallable()) f.call({e->toScriptValue(r)}); });

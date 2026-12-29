@@ -234,8 +234,11 @@ void Discos::ler()
             if (k > 200) temperatura = QString::number(std::lround(k - 273.15)) + QStringLiteral(" °C");
         }
         QString nomeFormato = formato == QLatin1String("vfat") ? QStringLiteral("FAT32") : formato == QLatin1String("exfat") ? QStringLiteral("exFAT")
-                            : formato == QLatin1String("ntfs") ? QStringLiteral("NTFS") : formato;
+                            : formato == QLatin1String("ntfs") ? QStringLiteral("NTFS") : formato == QLatin1String("btrfs") ? QStringLiteral("Btrfs")
+                            : formato == QLatin1String("hfsplus") || formato == QLatin1String("hfs") ? QStringLiteral("HFS+ (Mac)") : formato == QLatin1String("apfs") ? QStringLiteral("APFS (Mac)")
+                            : formato == QLatin1String("iso9660") || formato == QLatin1String("udf") ? QStringLiteral("Imagem de disco, só para ler") : formato == QLatin1String("swap") ? QStringLiteral("Memória de troca") : formato;
         if (cripto) nomeFormato = (nomeFormato.isEmpty() ? QString() : nomeFormato + QStringLiteral(" · ")) + QStringLiteral("criptografado");
+        if (daAthena) nomeFormato = QStringLiteral("Sistema da Athena, só para ler");
         if (nomeFormato.isEmpty()) nomeFormato = QStringLiteral("sem formato");
 
         lista.append(QVariantMap{

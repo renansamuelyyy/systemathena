@@ -112,7 +112,7 @@ Item {
                     }
                     // desenho 23: o que some, e as duas saídas
                     Rectangle {
-                        id: some
+                        id: quadroSome
                         visible: raiz.avisa
                         anchors { horizontalCenter: parent.horizontalCenter; top: linha.bottom; topMargin: 44 }
                         width: 700; height: 98; radius: 24
@@ -129,7 +129,7 @@ Item {
                     Text {
                         id: guardar
                         visible: raiz.avisa
-                        anchors { horizontalCenter: parent.horizontalCenter; top: some.bottom; topMargin: 10 }
+                        anchors { horizontalCenter: parent.horizontalCenter; top: quadroSome.bottom; topMargin: 10 }
                         text: "Fazer este pendrive guardar da próxima vez"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14; weight: 600; underline: mg.containsMouse } color: "#A9C4FF"
                         Accessible.role: Accessible.Button; Accessible.name: text
                         MouseArea { id: mg; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Saida.fazerGuardar(); raiz.fechar() } }
@@ -150,7 +150,14 @@ Item {
                         }
                         Botao { id: salvar; tipo: "branco"; texto: "Salvar agora"; activeFocusOnTab: false; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } onClicado: raiz.salvarAgora() }
                     }
-                    Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 } renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: raiz.avisa ? "Não desliga sozinho. Escolha uma opção ou aperte Esc para voltar" : (raiz.acoes[raiz.at] || {}).frase + (raiz.faltam === 1 ? " sozinho em 1 segundo" : " sozinho em " + Math.max(0, raiz.faltam) + " segundos") + ". Aperte Esc para voltar" }
+                    Text { id: rodape; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 52 } renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14 } color: Qt.rgba(1, 1, 1, .86); text: raiz.avisa ? "Não desliga sozinho. Escolha uma opção ou cancele" : (raiz.acoes[raiz.at] || {}).frase + (raiz.faltam === 1 ? " sozinho em 1 segundo" : " sozinho em " + Math.max(0, raiz.faltam) + " segundos") }
+                    Rectangle {
+                        anchors { horizontalCenter: parent.horizontalCenter; bottom: rodape.top; bottomMargin: 14 }
+                        width: tVolta.implicitWidth + 36; height: 34; radius: 17; color: Qt.rgba(1, 1, 1, mVolta.containsMouse ? .24 : .13); border { width: 1; color: Qt.rgba(1, 1, 1, .2) }
+                        Text { id: tVolta; anchors.centerIn: parent; text: "Cancelar"; renderType: Text.CurveRendering; font { family: Tema.fonte; pixelSize: 14; weight: 600 } color: "#FFFFFF" }
+                        MouseArea { id: mVolta; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: raiz.fechar() }
+                        Accessible.role: Accessible.Button; Accessible.name: "Cancelar"
+                    }
                 }
             }
         }

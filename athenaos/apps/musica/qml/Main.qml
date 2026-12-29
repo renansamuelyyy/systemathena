@@ -378,7 +378,7 @@ Moldura {
             Lc { id: c3; nome: "Álbum" }
             Lc { id: c4; nome: "Ano"; lar: 80 }
             Lc { id: c5; nome: "Número"; lar: 80 }
-            Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: corrigir.aberta = false } Acao { texto: "Guardar"; onClicado: corrigir.ir() } }
+            Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: corrigir.aberta = false } Acao { texto: "Salvar"; onClicado: corrigir.ir() } }
         },
         Folha {
             id: apagar

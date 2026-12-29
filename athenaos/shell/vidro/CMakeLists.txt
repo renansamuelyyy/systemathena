@@ -19,6 +19,8 @@ qt_add_qml_module(athena_vidro
     SOURCES vidro.h cartoes.h
     QML_FILES MenuCurto.qml
 )
+target_sources(athena_vidro PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../barra/temperatura.h)      # (o moc dela)
+target_link_options(athena_vidro PRIVATE LINKER:--no-undefined)      # peça faltando aparece aqui, não na área de trabalho
 target_link_libraries(athena_vidro PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::WindowSystem KF6::ConfigCore)
 include(GNUInstallDirs)
 set(DESTINO ${CMAKE_INSTALL_LIBDIR}/qt6/qml/org/athena/vidro)

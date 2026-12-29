@@ -659,6 +659,7 @@ Window {
                     visible: jan.noComputador
                     dica: jan.noComputador && !busca.irPara ? busca.text.trim() : ""
                     onIr: (u) => jan.ir(u)
+                    onTrancado: (d) => folhaDisco.pedir({ arquivo: d.nome, udi: d.udi }, false)
                     onSoltarEm: (urls, destino, copiar) => Sistema.soltar(urls, destino, copiar)
                 }
                 Grade {
@@ -789,6 +790,12 @@ Window {
         FolhaSenha {
             id: folhaSenha
             onTentar: (info, senha) => jan.comecar(Sistema.extrair(info.arquivo, info.destino, senha, info.dentro), info)
+        }
+        FolhaSenha {
+            id: folhaDisco
+            explica: "É a senha que trancou o disco."; botao: "Abrir"
+            onTentar: (info, senha) => Sistema.destrancar(info.udi, senha)
+            Connections { target: Sistema; function onSenhaErrada(udi) { if (udi === folhaDisco.info.udi) folhaDisco.pedir(folhaDisco.info, true) } }
         }
         FolhaPrograma { id: folhaPrograma; janela: jan }
         MenuFlutuante { id: menu }

@@ -19,7 +19,7 @@ Folha {
             delegate: Linha {
                 required property string modelData
                 required property int index
-                titulo: (f.dados.nomes || {})[modelData] || modelData.split("/").pop(); sub: modelData === "athena" ? "Também os álbuns do Fotos e os alarmes" : modelData.startsWith("/") ? modelData : ""; ultima: index === f.fixas.length + f.outras.length - 1
+                titulo: (f.dados.nomes || {})[modelData] || modelData.split("/").pop(); sub: modelData === "athena" ? "Também os lembretes, os álbuns do Fotos e os alarmes" : modelData.startsWith("/") ? modelData : ""; ultima: index === f.fixas.length + f.outras.length - 1
                 Chave { ligada: f.marcadas.indexOf(modelData) >= 0; onAlternada: f.alternar(modelData) }
             }
         }

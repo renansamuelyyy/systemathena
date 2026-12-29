@@ -25,6 +25,14 @@ if [ "$1" = guardar ]; then
   kwriteconfig6 --file plasma-localerc --group Formats --key LC_MONETARY en_US.UTF-8
   cartao "w.writeConfig('cidade', 'Olinda'); w.writeConfig('lugar', '-8.01;-34.85'); w.writeConfig('itens', ['pagar a luz', 'ligar para a oficina'])" >/dev/null; sleep 2
   ok 'cartao "print(w.readConfig(\"cidade\") + w.readConfig(\"itens\"))" | grep -q "Olinda.*oficina"' "cartões: a cidade e os lembretes gravados"
+  # os desenhos 21 a 27: widgets escolhidos, relógio de outra cidade, itens da barra, o que fica na doca e a cópia de segurança
+  cartao "w.writeConfig('cartoes', ['relogio', 'computador', 'avisos', 'calendario']); w.writeConfig('relogio', 'Lisboa;Europe/Lisbon')" >/dev/null
+  kwriteconfig6 --file athenarc --group Barra --key Esconder temperatura,teclado
+  busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca Fixar sb athena-lixeira false >/dev/null; sleep 2
+  ok 'cartao "print(w.readConfig(\"cartoes\") + w.readConfig(\"relogio\"))" | grep -q "computador.*Lisbon" && ! busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca Fixados | grep -q lixeira' "widgets, barra e doca: escolhas gravadas"
+  mkdir -p ~/hd-de-teste ~/Documentos; echo 'texto de antes' > ~/Documentos/copiado.txt; export ATHENA_TESTE_DISCO=$HOME/hd-de-teste; AC=/usr/libexec/athena/athena-copia
+  $AC escolher TESTE-1 'HD de teste' >/dev/null 2>&1; $AC copiar | tail -1; echo 'texto estragado' > ~/Documentos/copiado.txt
+  ok '$AC estado | grep -q "\"id\"" && systemctl --user is-enabled -q athena-copia.timer' "cópia de segurança: a primeira cópia feita, e de hora em hora ligada"
   echo 'papel do teste' > ~/informacoes.txt; chmod 600 ~/informacoes.txt; sync; sleep 3
   ok '$S lpstat -v TesteFica | grep -q 10.1.1.1 && $S nmcli -g NAME con | grep -c Fica | grep -q 3 && grep -q "^_launch=Meta+Y" ~/.config/kglobalshortcutsrc' "bloco 4: impressora, redes e atalho gravados"
 else
@@ -41,5 +49,10 @@ else
   ok 'systemctl --user show-environment | grep -q ATHENA_TESTE_PROXY=fica' "$V: o proxy manual volta com a sessão"
   ok 'systemctl --user show-environment | grep -q LC_MONETARY=en_US' "$V: a região escolhida volta com a sessão"
   ok 'cartao "print(w.readConfig(\"cidade\") + w.readConfig(\"lugar\") + w.readConfig(\"itens\"))" | grep -q "Olinda.*-34.85.*pagar a luz.*oficina"' "$V: a cidade da previsão e os lembretes continuam"
+  ok 'cartao "print(w.readConfig(\"cartoes\") + w.readConfig(\"relogio\"))" | grep -q "relogio.*computador.*avisos.*Lisbon"' "$V: os widgets escolhidos e o relógio de Lisboa continuam"
+  ok 'grep -A3 "^.Barra" ~/.config/athenarc | grep -q "Esconder=temperatura,teclado"' "$V: o que sai da barra continua fora"
+  ok 'F=$(busctl --user call org.athena.Doca /org/athena/Doca org.athena.Doca Fixados); echo "$F" | grep -q athena-downloads && ! echo "$F" | grep -q lixeira' "$V: a Lixeira continua fora da doca"
+  export ATHENA_TESTE_DISCO=$HOME/hd-de-teste; AC=/usr/libexec/athena/athena-copia; ID=$($AC estado | python3 -c 'import json,sys; print(json.loads(sys.stdin.read())["versoes"][-1]["id"])')
+  $AC voltar "$ID" ~/Documentos/copiado.txt; ok 'grep -rq "texto de antes" ~/Documentos && systemctl --user is-active -q athena-copia.timer' "$V: a cópia de segurança continua ligada e devolve o arquivo de antes"
   ok '[ "$(stat -c %a ~/informacoes.txt)" = 600 ]' "$V: quem pode mexer no arquivo continua igual"
 fi

@@ -136,7 +136,9 @@ static QStringList caminhos()
 {
     static const QHash<QString, QStandardPaths::StandardLocation> onde{{u"documentos"_s, QStandardPaths::DocumentsLocation}, {u"imagens"_s, QStandardPaths::PicturesLocation}, {u"musicas"_s, QStandardPaths::MusicLocation}, {u"videos"_s, QStandardPaths::MoviesLocation}, {u"mesa"_s, QStandardPaths::DesktopLocation}, {u"downloads"_s, QStandardPaths::DownloadLocation}};
     QStringList r;
-    for (const QString &q : cfg().readEntry("Pastas", padrao())) { const QString c = q == "athena"_L1 ? casa() + u"/.local/share/athena"_s : onde.contains(q) ? QStandardPaths::writableLocation(onde[q]) : q; if (c.startsWith('/'_L1) && QFileInfo(c).isDir() && QDir::cleanPath(c) != casa() && !r.contains(c)) r << c; }
+    for (const QString &q : cfg().readEntry("Pastas", padrao())) { const QString c = q == "athena"_L1 ? casa() + u"/.local/share/athena"_s : onde.contains(q) ? QStandardPaths::writableLocation(onde[q]) : q; if (c.startsWith('/'_L1) && QFileInfo(c).isDir() && QDir::cleanPath(c) != casa() && !r.contains(c)) r << c;
+        // os lembretes e a cidade da previsão moram na configuração da área de trabalho
+        if (const QString l = casa() + u"/.config/plasma-org.kde.plasma.desktop-appletsrc"_s; q == "athena"_L1 && QFileInfo::exists(l)) r << l; }
     return r;
 }
 static QJsonArray versoes(const Restic &r)

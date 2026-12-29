@@ -6,7 +6,8 @@ import "file:///usr/share/plasma/plasmoids/org.athena.widgets/contents/ui/Grade.
 Item {
     id: pag
     readonly property string pasta: "file:///usr/share/plasma/plasmoids/org.athena.widgets/contents/ui/"
-    readonly property bool lado: width >= 760
+    readonly property bool lado: width >= 640              // a lista ao lado da prévia; na janela comum a prévia encolhe um pouco para caber
+    readonly property real k: lado && width < 800 ? .8 : 1
     readonly property var nomes: Grade.lista(Cartoes.estado.cartoes)
     readonly property var fora: Object.keys(Grade.todos).filter((n) => nomes.indexOf(n) < 0).sort((a, b) => ordemDeFora(a) - ordemDeFora(b))
     function ordemDeFora(n) { const i = ["relogio", "computador", "avisos"].indexOf(n); return i < 0 ? 9 : i }
@@ -20,11 +21,13 @@ Item {
 
     Column {
         id: esq
-        width: 374
+        width: 374 * pag.k
         Titulo { acima: 0; text: "Na sua área de trabalho" }
+        Item { width: 374 * pag.k; height: mesa.height * pag.k
         Rectangle {
             id: mesa
-            width: 374; radius: 14; clip: true
+            width: 374; radius: 14; clip: true; scale: pag.k; transformOrigin: Item.TopLeft
+            layer { enabled: pag.k < 1; smooth: true; mipmap: true; textureSize: Qt.size(748, height * 2) }       // letra lisa, mesmo menor
             readonly property var lugares: Grade.posicoes(quadro.ordem)
             height: Math.max(210, (lugares.length ? lugares[lugares.length - 1].y + 158 : 0) + 38)
             Behavior on height { NumberAnimation { duration: Tema.duracao; easing.type: Easing.OutCubic } }
@@ -90,12 +93,13 @@ Item {
                 }
             }
         }
+        }
         Texto { topPadding: 8; leftPadding: 2; width: parent.width; text: "Arraste para trocar de lugar"; tamanho: 12; cor: Tema.tx2 }
     }
 
     Column {
         id: dir
-        x: pag.lado ? 402 : 0; y: pag.lado ? 0 : esq.height + 16
+        x: pag.lado ? esq.width + 24 : 0; y: pag.lado ? 0 : esq.height + 16
         width: pag.width - x
         Titulo { acima: 0; text: "Para acrescentar"; visible: pag.fora.length > 0 }
         Cartao {
@@ -124,7 +128,7 @@ Item {
         Titulo { acima: pag.fora.length > 0 ? 22 : 0; text: "Ajustes" }
         Cartao {
             Linha {
-                titulo: "Cidade da previsão"; sub: Cartoes.estado.cidade ? "Hoje mostra " + Cartoes.estado.cidade : ""
+                titulo: "Cidade da previsão"; sub: Cartoes.pronto ? "Hoje mostra " + copia.cidade : ""
                 CampoBusca { id: campo; width: 190; height: 32; dica: "Outra cidade"; onTextChanged: { achadas.lista = []; achadas.aviso = ""; if (text.trim().length > 1) espera.restart(); else espera.stop() } }
             }
             QtObject { id: achadas; property var lista: []; property string aviso: "" }
@@ -139,7 +143,7 @@ Item {
             }
             Linha { visible: achadas.aviso !== ""; titulo: achadas.aviso }
             Linha {
-                titulo: "Lado da tela"; sub: "Os ícones da área de trabalho ficam do outro lado"; ultima: true
+                titulo: "Lado da tela"; sub: "Os ícones ficam do outro lado"; ultima: true
                 Segmentos { opcoes: ["Esquerda", "Direita"]; atual: Cartoes.estado.direita ? 1 : 0; onEscolhido: (i) => { if ((i === 1) !== !!Cartoes.estado.direita) Cartoes.lado(i === 1) } }
             }
         }

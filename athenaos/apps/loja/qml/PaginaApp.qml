@@ -41,7 +41,7 @@ Flickable {
             Column {
                 anchors { left: ic.right; leftMargin: 24; right: acao.left; rightMargin: 28; verticalCenter: parent.verticalCenter } spacing: 6
                 Text { width: parent.width; text: p.f.nome || ""; font { family: Tema.fonte; pixelSize: 36; weight: 700; letterSpacing: -1.1 } color: Tema.tx; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 24 }
-                Texto { width: parent.width; text: (p.f.ingles && p.f.resumo ? "Em inglês: " : "") + (p.f.resumo || ""); tamanho: 15; cor: Tema.tx62; wrapMode: Text.WordWrap; alturaLinha: 21 }
+                Texto { width: parent.width; text: (p.f.resumoIngles && p.f.resumo ? "Em inglês: " : "") + (p.f.resumo || ""); tamanho: 15; cor: Tema.tx62; wrapMode: Text.WordWrap; alturaLinha: 21 }
             }
             Item {
                 id: acao

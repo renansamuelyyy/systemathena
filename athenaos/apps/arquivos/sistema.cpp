@@ -37,6 +37,8 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QRegularExpression>
@@ -179,6 +181,23 @@ void Sistema::lerDispositivos()
     Q_EMIT dispositivosMudou();
 }
 
+static const QString UDISKS = QStringLiteral("org.freedesktop.UDisks2");
+// o disco aberto de dentro de um trancado ("" = ainda trancado)
+static QString pedacoAberto(const QString &udi)
+{
+    auto m = QDBusMessage::createMethodCall(UDISKS, udi, QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get")); m << UDISKS + QStringLiteral(".Encrypted") << QStringLiteral("CleartextDevice");
+    const QString p = QDBusConnection::systemBus().call(m, QDBus::Block, 1500).arguments().value(0).value<QDBusVariant>().variant().value<QDBusObjectPath>().path(); return p == QLatin1String("/") ? QString() : p;
+}
+void Sistema::destrancar(const QString &udi, const QString &senha)
+{
+    auto m = QDBusMessage::createMethodCall(UDISKS, udi, UDISKS + QStringLiteral(".Encrypted"), QStringLiteral("Unlock")); m << senha << QVariantMap(); m.setInteractiveAuthorizationAllowed(true);
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(m, 60000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, w, udi] {
+        w->deleteLater(); const QDBusPendingReply<QDBusObjectPath> r = *w; if (r.isError()) { if (r.error().name().contains(QLatin1String("NotAuthorized"))) Q_EMIT erro(QStringLiteral("Sem permissão para abrir este disco")); else Q_EMIT senhaErrada(udi); return; }
+        const QString claro = r.value().path(); QTimer::singleShot(700, this, [this, claro] { lerDispositivos(); montar(claro); });       // o sistema leva um instante para reconhecer o que há dentro
+    });
+}
+
 // os discos de "Este computador": o do sistema, os outros do computador (o Windows, por exemplo) e os que estão na USB
 void Sistema::lerDiscos()
 {
@@ -197,6 +216,13 @@ void Sistema::lerDiscos()
     for (const Solid::Device &d : Solid::Device::listFromType(Solid::DeviceInterface::StorageAccess)) {
         const Solid::Device disco = discoDe(d); const auto *drive = disco.isValid() ? disco.as<Solid::StorageDrive>() : nullptr;
         const auto *v = d.as<Solid::StorageVolume>(); const auto *a = d.as<Solid::StorageAccess>(); if (!a || !drive) continue;
+        // disco de fora trancado com senha (LUKS, BitLocker): aparece fechado até a pessoa destrancar
+        if (v && !v->isIgnored() && v->usage() == Solid::StorageVolume::Encrypted) {
+            if (!drive->isRemovable() && !drive->isHotpluggable()) continue;
+            if (const QString claro = pedacoAberto(d.udi()); !claro.isEmpty()) continue;
+            const qsizetype antes = r.size(); por(d.udi(), v->label().trimmed().isEmpty() ? QStringLiteral("Disco trancado") : v->label().trimmed(), {}, qint64(v->size()), 0, {}, "#8E8E93", "cadeado", false, QStringLiteral("%1, trancado com senha").arg(Tamanho::disco(double(v->size()))));
+            QVariantMap m = r[antes].toMap(); m[QStringLiteral("trancado")] = true; r.removeAt(antes); fora << m; continue;
+        }
         if (v && (v->isIgnored() || v->usage() != Solid::StorageVolume::FileSystem)) continue;
         const QString onde = a->isAccessible() ? a->filePath() : QString();
         if (onde == QLatin1String("/") || onde.startsWith(QLatin1String("/run/live/")) || onde.startsWith(QLatin1String("/boot")) || onde == QLatin1String("/home")) continue;

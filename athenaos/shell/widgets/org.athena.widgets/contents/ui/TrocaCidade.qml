@@ -25,6 +25,7 @@ Item {
         x.open("GET", "https://geocoding-api.open-meteo.com/v1/search?count=3&language=pt&name=" + encodeURIComponent(t)); x.send()
     }
     Timer { id: espera; interval: 450; onTriggered: tc.buscar() }
+    Timer { id: sai; interval: 400; onTriggered: if (!campo.activeFocus) tc.fechar() }        // clicou fora (o clique numa cidade da lista chega antes)
     Rectangle {
         x: -5; width: parent.width + 10; height: 28; radius: 8; color: Qt.rgba(1, 1, 1, .2); clip: true
         TextInput {
@@ -35,7 +36,7 @@ Item {
             onTextEdited: espera.restart()
             Keys.onReturnPressed: tc.achadas.length ? tc.escolher(tc.achadas[0]) : tc.buscar()
             Keys.onEscapePressed: tc.fechar()
-            onActiveFocusChanged: if (!activeFocus) tc.fechar()
+            onActiveFocusChanged: if (activeFocus) sai.stop(); else sai.restart()
         }
     }
     Text { visible: tc.aviso !== ""; y: 38; x: 4; width: parent.width - 8; wrapMode: Text.Wrap; text: tc.aviso; color: "white"; font.family: "Inter"; font.pixelSize: 12 }
@@ -49,8 +50,7 @@ Item {
                 width: parent.width; height: 34; radius: 8; color: mc.containsMouse ? Qt.rgba(1, 1, 1, .18) : "transparent"
                 Text { x: 9; y: 3; width: parent.width - 14; elide: Text.ElideRight; text: ci.modelData.name; color: "white"; font.family: "Inter"; font.pixelSize: 12; font.weight: 600 }
                 Text { x: 9; y: 18; width: parent.width - 14; elide: Text.ElideRight; text: [ci.modelData.admin1, ci.modelData.country].filter((t) => t).join(", "); color: Qt.rgba(1, 1, 1, .88); font.family: "Inter"; font.pixelSize: 11 }
-                // onPressed: o campo perde o foco antes do "clicked" e fecharia a lista
-                MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPressed: tc.escolher(ci.modelData) }
+                MouseArea { id: mc; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tc.escolher(ci.modelData) }
             }
         }
     }

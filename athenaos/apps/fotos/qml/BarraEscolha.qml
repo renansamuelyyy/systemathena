@@ -7,6 +7,7 @@ Rectangle {
     property var acoes: []            // [{texto, cor?, acao}]
     signal soltar()
     readonly property bool aberta: n > 0
+    readonly property bool solta: true         // as fotos continuam recebendo o teclado
     width: linha.width + 26; height: 48; radius: 16
     color: Tema.escuro ? Qt.rgba(70 / 255, 73 / 255, 86 / 255, .97) : Qt.rgba(28 / 255, 30 / 255, 38 / 255, .92)
     opacity: aberta ? 1 : 0

@@ -491,7 +491,7 @@ Window {
                                                                           : { t: "Manter na doca", f: () => menuApps.fixar(app.id, true) },
                                                   { t: "Pôr na área de trabalho", f: () => { Plasmoid.naAreaDeTrabalho(app.id); menuApps.fechar() } }]
             .concat(Plasmoid.registrado(app.id) ? [{ t: "Tirar dos apps", perigo: true, f: () => Plasmoid.tirarDosApps(app.id) }] : [])
-            .concat(pasta ? [{ t: "Mostrar no Arquivos", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } }] : [])
+            .concat(pasta ? [{ t: "Mostrar na pasta", f: () => { Plasmoid.mostrarNoArquivos(pasta); menuApps.fechar() } }] : [])
             .concat(Plasmoid.podeDesinstalar(app.id) ? [{ t: "Desinstalar…", perigo: true, fica: true, f: () => { menuApp.confirmar = true } }] : [])
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: menuApp.visible = false }
         Rectangle {

@@ -23,5 +23,5 @@ Folha {
         spacing: 9
         Repeater { model: Datas.cores; delegate: Rectangle { required property string modelData; width: 24; height: 24; radius: 12; color: modelData; Traco { visible: String(f.cor).toUpperCase() === parent.modelData; anchors.centerIn: parent; nome: "ok"; tamanho: 13; grossura: 3; cor: "#FFFFFF" } Toque { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: f.cor = parent.modelData } } }
     }
-    Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: f.aberta = false } Acao { texto: f.id2 ? "Guardar" : f.rede ? "Seguir" : "Criar"; onClicado: f.ir() } }
+    Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: f.aberta = false } Acao { texto: f.id2 ? "Salvar" : f.rede ? "Seguir" : "Criar"; onClicado: f.ir() } }
 }

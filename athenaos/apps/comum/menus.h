@@ -31,7 +31,7 @@ protected:
         auto *m = qobject_cast<QMenu *>(o); if (!m) return false;
         if (e->type() == QEvent::Polish) { KAcceleratorManager::setNoAccel(m); vestir(m); return false; }
         if (e->type() == QEvent::Show && m->style()->styleHint(QStyle::SH_UnderlineShortcut, nullptr, m)) semSublinhado(m);
-        if (e->type() == QEvent::Show && m->property("_athena_folha").toString() != chave() + (comDesenho(m) ? QLatin1Char('d') : QLatin1Char('-'))) vestir(m);
+        if (e->type() == QEvent::Show) vestir(m);
         if (m->isVisible() || e->type() == QEvent::Show) if (QWindow *w = m->windowHandle()) { QPainterPath p; p.addRoundedRect(QRectF(m->rect()).adjusted(1, 1, -1, -1), 14, 14); KWindowEffects::enableBlurBehind(w, true, QRegion(p.toFillPolygon().toPolygon())); }
         return false;
     }
@@ -49,12 +49,16 @@ private:
     }
     static void vestir(QMenu *m)
     {
-        const bool e = escuro(), d = comDesenho(m); const QString q = chave() + (d ? QLatin1Char('d') : QLatin1Char('-')); if (m->property("_athena_folha").toString() == q) return; m->setProperty("_athena_folha", q);
-        if (d) for (QAction *a : m->actions()) if (a->objectName().startsWith(QLatin1String("desenho:"))) {
-            const QString n = a->objectName().mid(8); const QColor tx = e ? QColor(242, 244, 248) : QColor(28, 31, 38); QColor fraco = tx; fraco.setAlphaF(.45f);
-            QIcon ic; ic.addPixmap(tracado(n, tx), QIcon::Normal); ic.addPixmap(tracado(n, fraco), QIcon::Disabled); for (auto modo : {QIcon::Active, QIcon::Selected}) ic.addPixmap(tracado(n, Qt::white), modo);
-            a->setIcon(ic); a->setIconVisibleInMenu(true);
+        const bool e = escuro(), d = comDesenho(m); const QString q = chave() + (d ? QLatin1Char('d') : QLatin1Char('-')), cor = chave();
+        if (d) for (QAction *a : m->actions()) {       // sempre: o mesmo menu pode voltar com itens novos
+            if (a->property("_athena_cor").toString() == cor) continue; a->setProperty("_athena_cor", cor);
+            if (a->objectName().startsWith(QLatin1String("desenho:"))) {
+                const QString n = a->objectName().mid(8); const QColor tx = e ? QColor(242, 244, 248) : QColor(28, 31, 38); QColor fraco = tx; fraco.setAlphaF(.45f);
+                QIcon ic; ic.addPixmap(tracado(n, tx), QIcon::Normal); ic.addPixmap(tracado(n, fraco), QIcon::Disabled); for (auto modo : {QIcon::Active, QIcon::Selected}) ic.addPixmap(tracado(n, Qt::white), modo);
+                a->setIcon(ic); a->setIconVisibleInMenu(true);
+            } else if (!a->isSeparator() && !a->isCheckable() && a->icon().isNull()) { QPixmap v(16, 16); v.fill(Qt::transparent); a->setIcon(QIcon(v)); a->setIconVisibleInMenu(true); }     // o texto de todos na mesma linha
         }
+        if (m->property("_athena_folha").toString() == q) return; m->setProperty("_athena_folha", q);
         m->setAttribute(Qt::WA_TranslucentBackground);
         m->setStyleSheet(QStringLiteral(
             "QMenu { background: %1; border: 1px solid %2; border-radius: 14px; padding: 6px; font: 500 13px 'Inter'; color: %3; }"
@@ -70,6 +74,6 @@ private:
             "QMenu::right-arrow:selected { image: url(/usr/share/athena/menus/seta-escuro.svg); }")
             .arg(e ? QStringLiteral("rgba(38,40,50,235)") : QStringLiteral("rgba(248,248,251,238)"), e ? QStringLiteral("rgba(255,255,255,26)") : QStringLiteral("rgba(0,0,0,26)"), e ? QStringLiteral("#F2F4F8") : QStringLiteral("#1C1F26"), destaque(),
                  e ? QStringLiteral("rgba(242,244,248,110)") : QStringLiteral("rgba(28,31,38,115)"), e ? QStringLiteral("rgba(255,255,255,26)") : QStringLiteral("rgba(28,31,38,26)"), e ? QStringLiteral("escuro") : QStringLiteral("claro"))
-            + (d ? QStringLiteral("QMenu { icon-size: 16px; } QMenu::icon { left: 10px; } QMenu::item { padding-left: 36px; } QMenu::indicator { left: 11px; }") : QString()));
+            + (d ? QStringLiteral("QMenu { icon-size: 16px; } QMenu::icon { left: 10px; } QMenu::item { padding-left: 17px; } QMenu::indicator { left: 11px; }") : QString()));
     }
 };

@@ -26,7 +26,7 @@ Moldura {
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Imprimir…"; shortcut: "Ctrl+P"; onTriggered: jan.imprimir() }
             Plataforma.MenuItem { text: "Salvar uma cópia em…"; enabled: jan.paraFazer().length > 0; onTriggered: { jan.idsParaSalvar = jan.paraFazer(); Fotos.pedirPasta("Salvar uma cópia em", "Salvar aqui", "copia") } }
-            Plataforma.MenuItem { text: "Mostrar no Arquivos"; enabled: jan.paraFazer().length === 1; onTriggered: Fotos.mostrarNoArquivos(jan.paraFazer()[0]) }
+            Plataforma.MenuItem { text: "Mostrar na pasta"; enabled: jan.paraFazer().length === 1; onTriggered: Fotos.mostrarNoArquivos(jan.paraFazer()[0]) }
         }
         Plataforma.Menu { title: "Editar"
             Plataforma.MenuItem { text: "Desfazer o apagar\tCtrl+Z"; enabled: Fotos.podeDesfazer; onTriggered: Fotos.desfazerApagar() }
@@ -270,7 +270,7 @@ Moldura {
             por("Compartilhar…", () => Qt.callLater(() => menuCompartilhar(ancora, ids)))
             if (ids.some(i => !Fotos.dados(i).video)) por("Imprimir…", () => jan.imprimir(ids))
             por("-")
-            if (um) por("Ver no Arquivos", () => Fotos.mostrarNoArquivos(id))
+            if (um) por("Mostrar na pasta", () => Fotos.mostrarNoArquivos(id))
             if (um && !d.video) por("Usar como papel de parede", () => Fotos.papelDeParede(id))
             if (um && d.editada) por("Voltar à original", () => Edicao.voltarAOriginal(id))
             por("-"); por("Apagar", () => Fotos.apagar(ids))
@@ -321,7 +321,7 @@ Moldura {
             Row {
                 anchors.right: parent.right; spacing: 8
                 Acao { texto: "Cancelar"; secundario: true; implicitHeight: 32; onClicado: novoAlbum.aberta = false }
-                Acao { texto: novoAlbum.antigo ? "Guardar" : "Criar álbum"; ativo: nomeAlbum.texto.trim() !== ""; implicitHeight: 32; onClicado: novoAlbum.feito() }
+                Acao { texto: novoAlbum.antigo ? "Salvar" : "Criar álbum"; ativo: nomeAlbum.texto.trim() !== ""; implicitHeight: 32; onClicado: novoAlbum.feito() }
             }
         },
         Folha {

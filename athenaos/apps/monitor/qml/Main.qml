@@ -115,7 +115,7 @@ Moldura {
         move: Transition { NumberAnimation { property: "y"; duration: 220; easing.type: Easing.OutCubic } }
         moveDisplaced: Transition { NumberAnimation { property: "y"; duration: 220; easing.type: Easing.OutCubic } }
         displaced: Transition { NumberAnimation { property: "y"; duration: 220; easing.type: Easing.OutCubic } }
-        delegate: LinhaApp { required property var model; width: rolo.width; d: model.d; baixa: jan.aba === 1; atual: jan.escolhido === d.id; onClicado: { jan.escolhido = d.id; rolo.forceActiveFocus() } onDuplo: det.abrir(d.id); onMenu: { const k = d; Tema.pedirMenu(this, k.pode ? ["Mais detalhes", "-", "Fechar", "Fechar à força…"] : ["Mais detalhes"], -1, (i) => { if (i === 0) det.abrir(k.id); else if (i === 2) jan.fechar(k); else forcar.abrir(k) }) } }
+        delegate: LinhaApp { id: la; required property var model; width: rolo.width; d: model.d; baixa: jan.aba === 1; atual: jan.escolhido === d.id; onClicado: { jan.escolhido = d.id; rolo.forceActiveFocus() } onDuplo: det.abrir(d.id); onMenu: { const k = d; Tema.pedirMenu(la, k.pode ? ["Mais detalhes", "-", "Fechar", "Fechar à força…"] : ["Mais detalhes"], -1, (i) => { if (i === 0) det.abrir(k.id); else if (i === 2) jan.fechar(k); else forcar.abrir(k) }) } }
         Rolagem { alvo: rolo }
         function andar(n) { const i = Math.max(0, Math.min(count - 1, jan.lista.onde(jan.escolhido) + n)), d = jan.lista.em(i); if (d.id) { jan.escolhido = d.id; positionViewAtIndex(i, ListView.Contain) } }
         Keys.onDownPressed: andar(1)

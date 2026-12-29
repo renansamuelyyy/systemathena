@@ -812,7 +812,7 @@ PlasmoidItem {
                 novaJanela.visible = it.aberto && it.fixo
                 abrirApp.visible = !it.aberto
                 fixar.text = it.fixo ? "Remover da doca" : "Manter na doca"
-                fixar.visible = it.lancador.toString() !== ""
+                fixar.visible = it.lancador.toString() !== "" && String(it.lancador).indexOf("athena-lixeira") < 0   // (tirar a Lixeira: Configurações, Doca)
                 fechar.visible = it.aberto
                 esvaziar.visible = String(it.lancador).indexOf("athena-lixeira") >= 0; esvaziar.enabled = Plasmoid.lixeiraCheia
                 visualParent = it

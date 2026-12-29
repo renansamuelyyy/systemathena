@@ -64,8 +64,8 @@ Moldura {
             Plataforma.MenuItem { text: "Colar\tCtrl+V"; onTriggered: jan.pg.edicao.paste() }
             Plataforma.MenuItem { text: "Selecionar tudo\tCtrl+A"; onTriggered: jan.pg.edicao.selectAll() }
             Plataforma.MenuSeparator {}
-            Plataforma.MenuItem { text: "Procurar…"; shortcut: "Ctrl+F"; onTriggered: jan.abrirBusca(false) }
-            Plataforma.MenuItem { text: "Procurar e trocar…"; shortcut: "Ctrl+H"; onTriggered: jan.abrirBusca(true) }
+            Plataforma.MenuItem { text: "Buscar…"; shortcut: "Ctrl+F"; onTriggered: jan.abrirBusca(false) }
+            Plataforma.MenuItem { text: "Buscar e trocar…"; shortcut: "Ctrl+H"; onTriggered: jan.abrirBusca(true) }
             Plataforma.MenuItem { text: "Ir para a linha…"; shortcut: "Ctrl+L"; onTriggered: irLinha.abrir() }
         }
         Plataforma.Menu { title: "Ver"
@@ -120,7 +120,7 @@ Moldura {
             anchors { right: parent.right; rightMargin: 89 } y: 12; spacing: 4
             BotaoTraco { traco: "desfaz"; dica: "Desfazer"; ativo: !!jan.pg && jan.pg.edicao.canUndo; onClicado: { jan.pg.edicao.undo(); jan.pg.focar() } }
             BotaoTraco { traco: "refaz"; dica: "Refazer"; ativo: !!jan.pg && jan.pg.edicao.canRedo; onClicado: { jan.pg.edicao.redo(); jan.pg.focar() } }
-            BotaoTraco { traco: "busca"; dica: "Procurar no texto"; ligado: procurar.aberta; onClicado: procurar.aberta ? procurar.fechar() : jan.abrirBusca(false) }
+            BotaoTraco { traco: "busca"; dica: "Buscar no texto"; ligado: procurar.aberta; onClicado: procurar.aberta ? procurar.fechar() : jan.abrirBusca(false) }
             BotaoTraco { traco: "letra"; dica: "Letra e tamanho"; ligado: letras.aberto; onClicado: letras.aberto = !letras.aberto }
         }
     }
@@ -173,7 +173,7 @@ Moldura {
         const e = pg.edicao, w = t.palavraEm(letra), sel = e.selectionStart !== e.selectionEnd, op = [], fz = [], por = (n, f) => { op.push(n); fz.push(f) }
         if (w.errada && !t.soLeitura) { for (const s of w.sugestoes) por(s, () => t.trocarPalavra(w.de, w.ate, s)); if (!w.sugestoes.length) por("Sem sugestões", () => {}); por("-", null); por("Aprender “" + w.palavra + "”", () => t.ignorar(w.palavra)); por("-", null) }
         if (sel && !t.soLeitura) por("Recortar", () => e.cut()); if (sel) por("Copiar", () => e.copy()); if (e.canPaste) por("Colar", () => e.paste())
-        por("Selecionar tudo", () => e.selectAll()); if (sel) { por("-", null); por("Procurar no texto", () => jan.abrirBusca(false)); por("Trocar no texto", () => jan.abrirBusca(true)) }
+        por("Selecionar tudo", () => e.selectAll()); if (sel) { por("-", null); por("Buscar no texto", () => jan.abrirBusca(false)); por("Trocar no texto", () => jan.abrirBusca(true)) }
         ponto.x = p.x; ponto.y = p.y; Tema.pedirMenu(ponto, op, -1, (i) => fz[i]())
     }
     Item { id: ponto; width: 1; height: 1 }

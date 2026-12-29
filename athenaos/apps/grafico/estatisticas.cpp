@@ -264,7 +264,7 @@ void Estatisticas::lerProcessos()
     m_cpuProc = agora;
     m_cpuTotalAnterior = total;
     static const QHash<QString, QString> amigaveis = {
-        {QStringLiteral("plasmashell"), QStringLiteral("Área de trabalho")}, {QStringLiteral("kwin_wayland"), QStringLiteral("Janelas (KWin)")},
+        {QStringLiteral("plasmashell"), QStringLiteral("Barra, doca e área de trabalho")}, {QStringLiteral("kwin_wayland"), QStringLiteral("Janelas")},
         {QStringLiteral("Xwayland"), QStringLiteral("Apps X11 (Xwayland)")}, {QStringLiteral("pipewire"), QStringLiteral("Som (PipeWire)")},
         {QStringLiteral("wireplumber"), QStringLiteral("Som (WirePlumber)")}, {QStringLiteral("firefox"), QStringLiteral("Firefox")},
         {QStringLiteral("firefox-esr"), QStringLiteral("Firefox")}, {QStringLiteral("Discord"), QStringLiteral("Discord")},

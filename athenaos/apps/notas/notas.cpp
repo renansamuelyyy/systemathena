@@ -443,11 +443,11 @@ QString Notas::caminhoDoAnexo(const QString &nome)
     const QString c = p + QLatin1Char('/') + nome; QFile f(c); if (!f.exists() && f.open(QIODevice::WriteOnly)) f.write(m_anexos.value(nome)); return c;
 }
 void Notas::abrirAnexo(const QString &nome) { QDesktopServices::openUrl(QUrl::fromLocalFile(caminhoDoAnexo(nome))); }
-QImage Notas::foto(const QString &nome, const QSize &alvo) const
+QImage Notas::foto(const QString &nome, const QSize &alvo, bool escuro) const
 {
     QByteArray d; { QMutexLocker l(&m_trava); d = m_anexos.value(nome); }
     const QString c = pastaAnexos() + QLatin1Char('/') + nome;
-    if (nome.endsWith(QLatin1String(".desenho"))) { if (d.isEmpty()) { QFile f(c); if (f.open(QIODevice::ReadOnly)) d = f.readAll(); } return Desenho::pintar(d, alvo); }
+    if (nome.endsWith(QLatin1String(".desenho"))) { if (d.isEmpty()) { QFile f(c); if (f.open(QIODevice::ReadOnly)) d = f.readAll(); } return Desenho::pintar(d, alvo, escuro); }
     QBuffer b(&d); QImageReader r; if (d.isEmpty()) r.setFileName(c); else { b.open(QIODevice::ReadOnly); r.setDevice(&b); }
     r.setAutoTransform(true); const QSize t = r.size(); const bool deitada = r.transformation() & QImageIOHandler::TransformationRotate90;
     if (t.isValid() && !alvo.isEmpty()) { QSize q = deitada ? alvo.transposed() : alvo; const QSize s = t.scaled(q, Qt::KeepAspectRatioByExpanding); if (s.width() < t.width()) r.setScaledSize(s); }

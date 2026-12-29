@@ -29,6 +29,9 @@ perl -0pi -e 's/(\n                PlasmaExtras\.ShadowedLabel \{\n             
 # atalhos: letra comum (o KDE põe em itálico) e o nome quase da largura da célula, para "Apresentações" não partir no fim
 perl -0pi -e 's/font\.italic: model\.isLink/font.italic: false/; s/(target: label\s*anchors\.topMargin: Kirigami\.Units\.smallSpacing\s*width: parent\.width) - Kirigami\.Units\.smallSpacing/$1 + 4/' "$D"
 grep -q 'font.italic: false' "$D" || echo "athena-area: AVISO atalhos em itálico" >&2
+# segurar o clique num widget (ou no fundo) abria as alças do modo de edição do KDE: widgets se arrumam em Configurações › Widgets
+perl -0pi -e 's/(AppletsLayout|ItemContainer)\.AfterPressAndHold/$1.Manual/g' "$M"
+grep -q "AfterPressAndHold" "$M" && echo "athena-area: AVISO segurar o clique ainda abre o modo de edição" >&2
 # menu do botão direito da área de trabalho: o da Athena (desenho) no lugar do menu padrão, só no fundo vazio
 perl -0pi -e 's/(if\s*\(mouse\.buttons\s*&\s*Qt\.RightButton\)\s*\{\s*clearPressState\(\);\s*)dir\.openContextMenu\(main,\s*mouse\.modifiers\);/$1if (root.isContainment \&\& menuAthena.item) { var pm = listener.mapToItem(root, mouse.x, mouse.y); menuAthena.item.abrir(pm.x, pm.y) } else dir.openContextMenu(main, mouse.modifiers);/' "$V"
 # (Plasma mais novo: no fundo da área de trabalho o clique direito "cai" para o menu do plugin do Plasma; abre o nosso antes disso)

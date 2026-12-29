@@ -61,7 +61,7 @@ Rectangle {
         Item { width: 1; height: 12 }
         Row {
             spacing: 8
-            BotaoVidro { width: 126; height: 34; radius: 10; texto: "Ver no Arquivos"; onClicado: Fotos.mostrarNoArquivos(p.foto) }
+            BotaoVidro { width: 142; height: 34; radius: 10; texto: "Mostrar na pasta"; onClicado: Fotos.mostrarNoArquivos(p.foto) }
             BotaoVidro { width: 126; height: 34; radius: 10; visible: !p.d.video && !p.d.apagada; texto: "Papel de parede"; onClicado: Fotos.papelDeParede(p.foto) }
         }
         Item { width: 1; height: 8; visible: mapa.visible || orig.visible }

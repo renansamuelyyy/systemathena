@@ -35,6 +35,7 @@ public:
     QVariantMap lugares() const;
     QVariantList discos() const { return m_discos; }
     Q_INVOKABLE void lerDiscos();
+    Q_INVOKABLE void destrancar(const QString &udi, const QString &senha);       // disco com senha: abre e monta
     QVariantList nuvens() const { return m_nuvens; }
     Q_INVOKABLE void lerNuvens();
     QVariantList dispositivos() const;
@@ -101,6 +102,7 @@ Q_SIGNALS:
     void temaMudou();
     void dispositivosMudou();
     void discosMudou();
+    void senhaErrada(const QString &udi);
     void nuvensMudou();
     void areaMudou();
     void desfazerMudou();

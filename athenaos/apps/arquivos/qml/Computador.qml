@@ -4,6 +4,7 @@ import QtQuick
 Flickable {
     id: pc
     signal ir(url url)
+    signal trancado(var disco)
     signal soltarEm(var urls, url destino, bool copiar)
     property string dica: ""          // o que foi digitado na busca (Enter procura)
     contentHeight: tudo.height + 24
@@ -41,7 +42,7 @@ Flickable {
                         x: 16; y: 79; width: parent.width - 32; height: 7; radius: 3.5; color: Tema.escuro ? Qt.rgba(1, 1, 1, .12) : "#E9E9ED"
                         Rectangle { width: Math.max(7, parent.width * d.cheio); height: 7; radius: 3.5; color: d.cheio > .9 ? "#E5484D" : Tema.destaque; Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
                     }
-                    Toque { id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: d.modelData.montado ? pc.ir(d.modelData.url) : Sistema.montar(d.modelData.udi) }
+                    Toque { id: maD; nome: d.modelData.nome; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: d.modelData.montado ? pc.ir(d.modelData.url) : d.modelData.trancado ? pc.trancado(d.modelData) : Sistema.montar(d.modelData.udi) }
                     DropArea { id: soltaD; anchors.fill: parent; enabled: d.modelData.montado; keys: ["text/uri-list"]; onDropped: (ev) => { pc.soltarEm(ev.urls, d.modelData.url, true); ev.acceptProposedAction() } }
                     Rectangle {
                         id: ej

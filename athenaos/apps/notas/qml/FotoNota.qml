@@ -9,13 +9,13 @@ Item {
     property real raio: 18
     readonly property alias pronta: im.pronta
     readonly property bool desenho: arquivo.endsWith(".desenho")
-    Rectangle { anchors.fill: parent; radius: f.raio; color: f.desenho ? "#FFFFFF" : Tema.seg }
+    Rectangle { anchors.fill: parent; radius: f.raio; color: f.desenho ? (Tema.escuro ? "#262831" : "#FFFFFF") : Tema.seg }
     Image {
         id: im
         readonly property bool pronta: status === Image.Ready
         anchors.fill: parent; visible: false; asynchronous: true; fillMode: f.desenho ? Image.PreserveAspectFit : Image.PreserveAspectCrop
         sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
-        source: f.arquivo && f.width > 0 ? "image://nota/" + encodeURIComponent(f.arquivo) : ""
+        source: f.arquivo && f.width > 0 ? "image://nota/" + encodeURIComponent(f.arquivo) + (f.desenho && Tema.escuro ? "?escuro" : "") : ""
         layer.enabled: true
     }
     Item { id: molde; anchors.fill: parent; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: f.raio } }

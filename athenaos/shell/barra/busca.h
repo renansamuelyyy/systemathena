@@ -462,7 +462,7 @@ private:
             // a melhor resposta: a conta ou a data, o app de nome igual, a ação pedida, ou o arquivo mais parecido
             QVariantMap melhor = resposta; int nota = resposta.isEmpty() ? 0 : 1000;
             const auto tenta = [&](const QList<Achado> &l, int extra) { if (!l.isEmpty() && l[0].nota + extra > nota) { nota = l[0].nota + extra; melhor = l[0].item; } };
-            tenta(apps, 30); tenta(paginas, 12); tenta(fazer, 15); tenta(arqs, 10); tenta(seus, 5);
+            tenta(apps, 30); tenta(paginas, 18); tenta(fazer, 15); tenta(arqs, 10); tenta(seus, 5);
             QVariantList r;
             const auto secao = [&](const QString &titulo, const QList<Achado> &l) {
                 QVariantList i;

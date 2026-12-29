@@ -57,8 +57,9 @@ Item {
         })
     }
     function recomecar() { lat = NaN; lon = NaN; nome = cidade; temp = NaN; max = NaN; min = NaN; codigo = -1; erro = ""; atualizar() }
-    onCidadeChanged: Qt.callLater(recomecar)
-    onLugarChanged: Qt.callLater(recomecar)
+    onCidadeChanged: jaMudou.restart()
+    onLugarChanged: jaMudou.restart()
+    Timer { id: jaMudou; interval: 1; onTriggered: raiz.recomecar() }       // (cidade e lugar mudam juntos)
 
     // ── trocar a cidade, no próprio cartão
     readonly property bool trocando: troca.aberta

@@ -38,7 +38,7 @@ private:
 
 struct Ficha {
     QString id, nome, nomeOriginal, resumo, descricao, autor, licenca, icone, versao, novidades, sitio, doar, desktop, ref, base, palavras;
-    QStringList cats, tipos; QJsonArray telas; qint64 data = 0; int pt = -1, dinheiro = 0; int livre = -1; bool ingles = false, debian = false, verificado = false, adulto = false;
+    QStringList cats, tipos; QJsonArray telas; qint64 data = 0; int pt = -1, dinheiro = 0; int livre = -1; bool ingles = false, resumoIngles = false, debian = false, verificado = false, adulto = false;
 };
 struct Texto { QString nome, resumo, palavras, marcas; };
 
@@ -104,7 +104,7 @@ static bool componenteXml(QXmlStreamReader &x, Ficha &f)
         }
         else x.skipCurrentElement();
     }
-    f.ingles = pd < 2;
+    f.ingles = pd < 2; f.resumoIngles = pr < 2;
     if (!f.ref.startsWith(QLatin1String("app/"))) return false;
     f.id = f.ref.section(QLatin1Char('/'), 1, 1); f.icone = f.id; if (f.desktop.isEmpty()) f.desktop = f.id + QStringLiteral(".desktop");
     return !f.nome.isEmpty();
@@ -123,7 +123,7 @@ static bool componenteYaml(const QVariantMap &m, const QString &media, const QSt
 {
     if (m.value(QStringLiteral("Type")).toString() != QLatin1String("desktop-application")) return false;
     f.debian = true; f.livre = origem.endsWith(QLatin1String("-main")) ? 1 : origem.contains(QLatin1String("non-free")) ? 0 : -1; f.id = m.value(QStringLiteral("ID")).toString(); f.ref = m.value(QStringLiteral("Package")).toString();
-    f.nome = limpo(porIdioma(m.value(QStringLiteral("Name")))); f.nomeOriginal = m.value(QStringLiteral("Name")).toMap().value(QStringLiteral("C")).toString(); f.resumo = limpo(porIdioma(m.value(QStringLiteral("Summary")))); int pd = 0; f.descricao = paragrafos(porIdioma(m.value(QStringLiteral("Description")), &pd)); f.ingles = pd < 2;
+    f.nome = limpo(porIdioma(m.value(QStringLiteral("Name")))); f.nomeOriginal = m.value(QStringLiteral("Name")).toMap().value(QStringLiteral("C")).toString(); int pr = 0; f.resumo = limpo(porIdioma(m.value(QStringLiteral("Summary")), &pr)); f.resumoIngles = pr < 2; int pd = 0; f.descricao = paragrafos(porIdioma(m.value(QStringLiteral("Description")), &pd)); f.ingles = pd < 2;
     f.cats = m.value(QStringLiteral("Categories")).toStringList(); f.licenca = m.value(QStringLiteral("ProjectLicense")).toString(); f.sitio = m.value(QStringLiteral("Url")).toMap().value(QStringLiteral("homepage")).toString();
     f.autor = limpo(porIdioma(m.value(QStringLiteral("Developer")).toMap().value(QStringLiteral("name")))); if (f.autor.isEmpty()) f.autor = limpo(porIdioma(m.value(QStringLiteral("DeveloperName"))));
     f.desktop = m.value(QStringLiteral("Launchable")).toMap().value(QStringLiteral("desktop-id")).toStringList().value(0); if (f.desktop.isEmpty()) f.desktop = f.id.endsWith(QLatin1String(".desktop")) ? f.id : f.id + QStringLiteral(".desktop");
@@ -201,7 +201,7 @@ int main(int argc, char **argv)
             auto [secao, sub] = lugar(f); int fora = f.debian || f.adulto || f.cats.contains(QStringLiteral("Adult")) ? 1 : 0; if (t.marcas == QLatin1String("fora")) fora = 1; else if (t.marcas.contains(QLatin1Char(':'))) { secao = t.marcas.section(QLatin1Char(':'), 0, 0); sub = t.marcas.section(QLatin1Char(':'), 1); }
             const std::array<int, 5> n = votosDe.value(chave(f.id)); double soma = 0; int votos = 0; for (int e = 1; e <= 5; ++e) { const int v = n[size_t(e - 1)]; soma += v * e; votos += v; }
             const int id = ++total; int k = 0; auto por = [&](const QVariant &v) { i.bindValue(k++, v); };
-            por(id); por(f.id); por(int(f.debian)); por(f.nome); por(f.resumo); por(int(f.ingles)); por(f.descricao); por(f.autor); por(livre(f)); por(f.licenca); por(secao); por(sub); por(f.icone); por(QString::fromUtf8(QJsonDocument(f.telas).toJson(QJsonDocument::Compact))); por(f.versao); por(f.data > 1 ? f.data : 0); por(f.novidades); por(f.sitio); por(f.doar); por(f.pt); por(f.dinheiro); por(f.desktop); por(f.ref); por(f.base); por(pop.value(f.id).toInt()); por(votos ? soma / votos : 0.); por(votos); por(fora); por(int(f.verificado));
+            por(id); por(f.id); por(int(f.debian)); por(f.nome); por(f.resumo); por(int(f.ingles) | int(f.resumoIngles) << 1); por(f.descricao); por(f.autor); por(livre(f)); por(f.licenca); por(secao); por(sub); por(f.icone); por(QString::fromUtf8(QJsonDocument(f.telas).toJson(QJsonDocument::Compact))); por(f.versao); por(f.data > 1 ? f.data : 0); por(f.novidades); por(f.sitio); por(f.doar); por(f.pt); por(f.dinheiro); por(f.desktop); por(f.ref); por(f.base); por(pop.value(f.id).toInt()); por(votos ? soma / votos : 0.); por(votos); por(fora); por(int(f.verificado));
             if (f.debian && !doDebian.contains(f.ref)) doDebian << f.ref;
             if (!i.exec()) qWarning() << f.id << i.lastError().text();
             b.bindValue(0, id); b.bindValue(1, f.nome == f.nomeOriginal ? f.nome : QString(f.nome + QLatin1Char(' ') + f.nomeOriginal)); b.bindValue(2, QString(t.palavras + QLatin1Char(' ') + (secao == QLatin1String("jogos") ? QStringLiteral("jogo game ") : QString()) + (fora ? QString() : sub) + f.palavras + QLatin1Char(' ') + f.id.section(QLatin1Char('.'), -1))); b.bindValue(3, f.resumo); b.bindValue(4, f.descricao.left(1500)); if (!b.exec()) qWarning() << b.lastError().text();

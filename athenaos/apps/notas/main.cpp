@@ -20,7 +20,7 @@ public:
     explicit FotosDaNota(Notas *n) : QQuickImageProvider(QQuickImageProvider::Image, QQmlImageProviderBase::ForceAsynchronousImageLoading), m_n(n) {}
     QImage requestImage(const QString &id, QSize *t, const QSize &pedido) override
     {
-        QImage i = m_n->foto(QUrl::fromPercentEncoding(id.section(QLatin1Char('?'), 0, 0).toUtf8()), pedido); if (t) *t = i.size();
+        QImage i = m_n->foto(QUrl::fromPercentEncoding(id.section(QLatin1Char('?'), 0, 0).toUtf8()), pedido, id.endsWith(QLatin1String("?escuro"))); if (t) *t = i.size();
         if (i.isNull()) { i = QImage(2, 2, QImage::Format_ARGB32_Premultiplied); i.fill(Qt::transparent); }
         return i;
     }

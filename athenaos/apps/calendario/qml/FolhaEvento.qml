@@ -118,6 +118,6 @@ Folha {
     Item {
         width: parent.width; height: 32
         Acao { visible: !f.novo; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 30; texto: "Apagar"; secundario: true; onClicado: { f.aberta = false; f.apagar(f.e) } }
-        Row { anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 8; Acao { implicitHeight: 30; texto: "Cancelar"; secundario: true; onClicado: f.aberta = false } Acao { implicitHeight: 30; texto: f.novo ? "Pôr no calendário" : "Guardar"; onClicado: f.pronto() } }
+        Row { anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 8; Acao { implicitHeight: 30; texto: "Cancelar"; secundario: true; onClicado: f.aberta = false } Acao { implicitHeight: 30; texto: f.novo ? "Pôr no calendário" : "Salvar"; onClicado: f.pronto() } }
     }
 }
