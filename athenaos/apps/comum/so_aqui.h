@@ -93,7 +93,8 @@ inline int copiarDosApps(const Conta &c, const QString &para)
         const QString n = p.section(QLatin1Char('/'), -1); const QString raiz = para + (n == QLatin1String("notas") ? QStringLiteral("/Notas") : n == QLatin1String("calendario") ? QStringLiteral("/Calendário") : n == QLatin1String("cofres") ? QStringLiteral("/Cofres") : QStringLiteral("/Dados dos apps/") + n);
         if (n == QLatin1String("notas")) QDir().mkpath(raiz + QStringLiteral("/.anexos"));      // é por ela que o "Trazer notas…" reconhece as notas da Athena
         QDirIterator d(p, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
-        while (d.hasNext()) { d.next(); QString rel = QDir(p).relativeFilePath(d.filePath()); rel.replace(ruim, QStringLiteral("-")); const QString a = raiz + QLatin1Char('/') + rel; if (!QDir().mkpath(QFileInfo(a).path()) || (!QFile::exists(a) && !QFile::copy(d.filePath(), a))) ++falhou; }
+        while (d.hasNext()) { d.next(); QString rel = QDir(p).relativeFilePath(d.filePath()); rel.replace(ruim, QStringLiteral("-")); const QString a = raiz + QLatin1Char('/') + rel; if (QFile::exists(a)) continue; if (!QDir().mkpath(QFileInfo(a).path()) || !QFile::copy(d.filePath(), a)) { ++falhou; continue; }
+            if (QFile f(a); f.open(QIODevice::Append)) f.setFileTime(d.fileInfo().lastModified(), QFileDevice::FileModificationTime); }        // (a nota de semana passada continua sendo da semana passada)
     }
     if (!c.lembretes.isEmpty()) { QFile f(para + QStringLiteral("/Lembretes.txt")); if (!f.open(QIODevice::WriteOnly) || f.write((c.lembretes.join(QStringLiteral("\r\n")) + QStringLiteral("\r\n")).toUtf8()) <= 0) ++falhou; }
     return falhou;
