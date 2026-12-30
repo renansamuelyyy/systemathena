@@ -13,20 +13,27 @@ Item {
     default property alias conteudo: col.data
     signal fechou()
     signal confirmado()      // Enter: o botão principal
-    function abrir() { visible = true; forceActiveFocus() }
-    function fechar() { visible = false; fechou() }
+    // clique fora fecha; com algo escrito, o primeiro só treme e o segundo fecha (um clique torto não joga nada fora)
+    property string escritoAntes: ""
+    property double tremeu: 0
+    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
+    function podeSair() { if (textos(col) === escritoAntes || Date.now() - tremeu < 4000) return true; tremeu = Date.now(); tremida.restart(); return false }
+    SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
+    function abrir() { visible = true; tremeu = 0; forceActiveFocus(); Qt.callLater(() => escritoAntes = textos(col)) }
+    function fechar() { visible = false; Uso.folhaFechou = Date.now(); fechou() }
     Keys.onEscapePressed: if (fechavel) fechar()
     Keys.onReturnPressed: confirmado()
     Keys.onEnterPressed: confirmado()
 
     Rectangle { anchors.fill: parent; radius: Tema.raioJanela; color: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(0, 0, 0, .22) }
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: if (f.fechavel) f.fechar(); onWheel: {} }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: if (f.fechavel && f.podeSair()) f.fechar(); onWheel: {} }
 
     Item {
         id: cartao
         width: f.largura
         height: col.implicitHeight + 48
         anchors.centerIn: parent
+        transform: Translate { id: treme }
         Rectangle {
             anchors.fill: parent; radius: 18
             color: Tema.escuro ? "#2A2C35" : "#FFFFFF"

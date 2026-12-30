@@ -20,7 +20,7 @@ Folha {
     Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; cor: f.errada ? "#FF3B30" : Tema.tx2
             text: f.errada ? "A senha não confere. Tente de novo." : f.explica }
     Item { width: 1; height: 14 }
-    CampoFolha { id: senha; width: parent.width; ehSegredo: true; dica: "Senha"; onConfirmar: f.confirmar() }
+    CampoFolha { onEditado: f.errada = false; id: senha; width: parent.width; ehSegredo: true; dica: "Senha"; onConfirmar: f.confirmar() }
     Item { width: 1; height: 20 }
     Row {
         anchors.right: parent.right

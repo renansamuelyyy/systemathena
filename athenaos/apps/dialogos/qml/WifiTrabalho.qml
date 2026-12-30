@@ -40,12 +40,13 @@ Caixa {
         color: Tema.escuro ? "#15171D" : "#FFFFFF"
         border { width: ti.activeFocus || ruim ? 2 : 1; color: ruim ? "#D92D20" : ti.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
         TextInput { id: ti
-            anchors { left: parent.left; leftMargin: 11; right: parent.right; rightMargin: en.secreta ? 40 : 11; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 11; right: parent.right; rightMargin: caps.visible ? 48 + caps.width : en.secreta ? 40 : 11; verticalCenter: parent.verticalCenter }
             clip: true; activeFocusOnTab: true; echoMode: en.secreta && !en.ver ? TextInput.Password : TextInput.Normal; passwordCharacter: "•"
             inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase | (en.secreta ? Qt.ImhHiddenText | Qt.ImhSensitiveData : 0)
             font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"
             Accessible.name: en.rotulo; onTextEdited: j.erro = ""; onAccepted: j.conectar()
             Text { visible: !ti.text; anchors.verticalCenter: parent.verticalCenter; text: en.dica; font: ti.font; color: Tema.tx50 } }
+        AvisoCaps { id: caps; campo: ti; anchors { right: parent.right; rightMargin: 40; verticalCenter: parent.verticalCenter } }
         Item { visible: en.secreta; width: 26; height: 26; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             Traco { anchors.centerIn: parent; nome: en.ver ? "olhonao" : "olho"; tamanho: 18; cor: Tema.tx62 }
             Accessible.role: Accessible.Button; Accessible.name: "Mostrar a senha"

@@ -24,7 +24,7 @@ Folha {
     function abrir(d) {
         e = d; ini = new Date(d.ini); fim = new Date(d.fim); todo = !!d.diaTodo; avisoMin = d.avisoMin === undefined ? (todo ? 1 << 30 : 30) : d.avisoMin; repete = d.repetir ? d.repetir.tipo : "nao"; ate = d.repetir ? d.repetir.ate : 0; dias = d.repetir && d.repetir.dias ? d.repetir.dias : [new Date(d.ini).getDay()]
         calId = d.cal || jan.ultimoCal || (locais[0] ? locais[0].id : ""); corPropria = !!d.corPropria; cor = corPropria ? d.cor : este.cor
-        ti.text = d.titulo && d.uid ? d.titulo : d.titulo || ""; on.texto = d.onde || ""; pe.texto = (d.pessoas || []).join(", "); no.text = d.notas || ""; aberta = true; ti.forceActiveFocus(); if (!novo) ti.cursorPosition = ti.length
+        ti.text = d.titulo && d.uid ? d.titulo : d.titulo || ""; on.texto = d.onde || ""; pe.texto = (d.pessoas || []).join(", "); no.text = d.notas || ""; retrato = foto(); aberta = true; ti.forceActiveFocus(); if (!novo) ti.cursorPosition = ti.length
     }
     function porIni(d) { const dura = fim - ini; ini = d; fim = new Date(d.getTime() + dura) }
     function porFim(d) { fim = d < ini ? new Date(todo ? ini.getTime() : ini.getTime() + 3600000) : d }
@@ -35,8 +35,12 @@ Folha {
         jan.ultimoCal = calId; aberta = false
         guardar({ uid: e.uid || "", rid: e.rid || 0, cal: calId, titulo: ti.text.trim() || "Sem título", diaTodo: todo, ini: i.getTime(), fim: z.getTime(), avisoMin: avisoMin, repetir: repete === "dias" ? { tipo: repete, ate: ate, dias: dias } : { tipo: repete, ate: ate }, onde: on.texto, pessoas: pe.texto.split(",").map((x) => x.trim()).filter((x) => x), notas: no.text, corPropria: corPropria, cor: cor })
     }
-    onFora: if (novo && !ti.text) aberta = false
-    Keys.onEscapePressed: aberta = false
+    // o que está na folha, para saber se algo mudou desde que ela abriu
+    property string retrato: ""
+    function foto() { return JSON.stringify([ti.text.trim(), on.texto, pe.texto, no.text, ini.getTime(), fim.getTime(), todo, avisoMin, repete, ate, dias, calId, String(cor)]) }
+    avisaAoSair: true; mudou: () => foto() !== retrato
+    onFora: sair()
+    Keys.onEscapePressed: sair()
     Keys.onPressed: (k) => { if (k.modifiers & Qt.ControlModifier && (k.key === Qt.Key_Return || k.key === Qt.Key_S)) { k.accepted = true; pronto() } }
     component Rotulo: Texto { width: 78; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; tamanho: 13; cor: Tema.tx62 }
     TextInput {
@@ -45,7 +49,7 @@ Folha {
         Accessible.name: "Nome do compromisso"
         activeFocusOnTab: true
         onAccepted: f.pronto()
-        Keys.onEscapePressed: f.aberta = false
+        Keys.onEscapePressed: f.sair()
         Text { anchors.fill: parent; visible: !ti.text && !ti.preeditText; text: "Nome do compromisso"; font: ti.font; color: Tema.tx3 }
     }
     Row {
@@ -59,9 +63,9 @@ Folha {
                 delegate: Rectangle {
                     required property string modelData
                     readonly property bool esta: String(f.cor).toUpperCase() === modelData
-                    width: 17; height: 17; radius: 8.5; color: modelData
+                    width: 18; height: 18; radius: 9; color: modelData
                     Traco { visible: parent.esta; anchors.centerIn: parent; nome: "ok"; tamanho: 11; grossura: 3; cor: "#FFFFFF" }
-                    Toque { anchors { fill: parent; margins: -2 } cursorShape: Qt.PointingHandCursor; onClicked: { f.cor = parent.modelData; f.corPropria = String(f.este.cor).toUpperCase() !== parent.modelData } }
+                    Toque { anchors { fill: parent; margins: -2; topMargin: -7; bottomMargin: -7 } cursorShape: Qt.PointingHandCursor; onClicked: { f.cor = parent.modelData; f.corPropria = String(f.este.cor).toUpperCase() !== parent.modelData } }
                 }
             }
         }

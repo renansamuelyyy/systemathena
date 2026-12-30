@@ -12,11 +12,13 @@ Window {
     readonly property var usuarios: Dialogo.pedido.nomes || []
     Binding { target: Tema; property: "escuro"; value: Aparencia.escuro }
     Binding { target: Tema; property: "destaque"; value: Aparencia.destaque }
+    property bool mexeu: false             // começou a digitar de novo: o vermelho do erro sai
+    readonly property string erro: mexeu ? "" : Senha.erro
     function vidro() { Dialogo.vidroEm(j, cartao.x, cartao.y, cartao.width, cartao.height, 24) }
     Component.onCompleted: { Dialogo.camada(j, "athena-senha"); visible = true; senha.forceActiveFocus(); Qt.callLater(vidro) }
     onWidthChanged: Qt.callLater(vidro)
     onHeightChanged: Qt.callLater(vidro)
-    Connections { target: Senha; function onCerta() { Dialogo.responder({ ok: true }) } function onErrada() { senha.text = ""; senha.forceActiveFocus(); treme.restart() } }
+    Connections { target: Senha; function onCerta() { Dialogo.responder({ ok: true }) } function onErrada() { j.mexeu = false; senha.text = ""; senha.forceActiveFocus(); treme.restart() } }
     Rectangle { anchors.fill: parent; color: Qt.rgba(12 / 255, 14 / 255, 24 / 255, .32); opacity: 0; NumberAnimation on opacity { to: 1; duration: 160 } MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true } }
     // sombra 0 26px 70px do desenho, em degraus suaves
     Repeater { model: 42; delegate: Rectangle { required property int index; readonly property real a: index * 2 - 28; x: cartao.x - a; y: cartao.y + 20 - a; width: cartao.width + 2 * a; height: cartao.height + 2 * a; radius: Math.max(4, 24 + a); color: Qt.rgba(0, 0, 0, .0135 * Math.exp(-Math.pow((a - 12) / 27, 2))) } }
@@ -52,7 +54,7 @@ Window {
             Rectangle {
                 width: parent.width; height: 42; radius: 12
                 color: Tema.escuro ? "#15171D" : "#FFFFFF"
-                border { width: senha.activeFocus || Senha.erro ? 2 : 1; color: Senha.erro ? "#D92D20" : senha.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
+                border { width: senha.activeFocus || j.erro ? 2 : 1; color: j.erro ? "#D92D20" : senha.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
                 Rectangle { id: bola; x: 13; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: 12; color: Tema.escuro ? "#33363F" : "#E7EAF1"; Traco { visible: fotoEu.status !== Image.Ready; anchors.centerIn: parent; nome: "pessoa"; tamanho: 15; cor: Tema.tx62 } FotoRedonda { id: fotoEu; anchors.fill: parent; raio: 12; caminho: Senha.foto().replace(/^file:\/\//, "") } }
                 TextInput { activeFocusOnTab: true
                     id: senha
@@ -63,13 +65,14 @@ Window {
                     passwordCharacter: "•"
                     inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                     font { family: Tema.fonte; pixelSize: 15; weight: 500; letterSpacing: echoMode === TextInput.Password ? 1.8 : 0 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"
+                    onTextEdited: j.mexeu = true
                     onAccepted: Senha.responder(text)
                     Keys.onEscapePressed: j.sair()
                     Text { visible: !senha.text; anchors.verticalCenter: parent.verticalCenter; text: "Senha"; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx50 }
                 }
                 Item { id: olho; property bool aberto: false; width: 26; height: 26; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } visible: senha.text !== ""; Traco { anchors.centerIn: parent; nome: olho.aberto ? "olhonao" : "olho"; tamanho: 17; cor: Tema.tx62 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { olho.aberto = !olho.aberto; senha.forceActiveFocus() } } }
             }
-            Texto { visible: text !== ""; topPadding: 8; width: parent.width; wrapMode: Text.Wrap; text: Senha.erro || (Senha.maiusculas ? "Caps Lock está ligado" : ""); tamanho: 12.5; cor: Senha.erro ? (Tema.escuro ? "#FF8A80" : "#B42318") : Tema.tx62 }
+            Texto { visible: text !== ""; topPadding: 8; width: parent.width; wrapMode: Text.Wrap; text: j.erro ? j.erro + (Senha.maiusculas ? ". O Caps Lock está ligado" : "") : Senha.maiusculas ? "O Caps Lock está ligado" : ""; tamanho: 12.5; cor: Senha.erro ? (Tema.escuro ? "#FF8A80" : "#B42318") : Tema.tx62 }
             Item { width: 1; height: 20 }
             Dois { width: parent.width; um: "Não permitir"; dois: Senha.conferindo ? "Conferindo…" : "Permitir"; doisLigado: !Senha.conferindo; onPrimeiro: j.sair(); onSegundo: Senha.responder(senha.text) }
         }

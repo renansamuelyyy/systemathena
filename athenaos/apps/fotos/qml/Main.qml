@@ -17,6 +17,7 @@ Moldura {
     linhaCabecalho: false
     margemCabecalho: 24
     corConteudo: Tema.conteudo
+    onClosing: (e) => { if (e.accepted && !editor.podeFechar()) e.accepted = false }          // (edição não salva: pergunta antes)
 
     // ── barra de cima
     Plataforma.MenuBar {

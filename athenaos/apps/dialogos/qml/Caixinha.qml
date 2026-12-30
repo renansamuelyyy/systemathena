@@ -9,11 +9,13 @@ Rectangle {
     property string erro: ""
     signal feito(string texto)
     signal fechado()
-    function abrir(t) { campo.text = t || ""; erro = ""; visible = true; campo.forceActiveFocus(); campo.cursorPosition = campo.text.length }
+    property string comecou: ""
+    function abrir(t) { campo.text = comecou = t || ""; erro = ""; visible = true; campo.forceActiveFocus(); campo.cursorPosition = campo.text.length }
     function fechar() { visible = false; fechado() }
     anchors.fill: parent; z: 60; visible: false; radius: 22
     color: Tema.escuro ? Qt.rgba(0, 0, 0, .4) : Qt.rgba(20 / 255, 22 / 255, 32 / 255, .16)
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onPressed: c.fechar(); onWheel: (w) => {} }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onPressed: { if (campo.text === c.comecou) c.fechar(); else campo.forceActiveFocus() }        // (clique torto não joga fora o nome já escrito)
+        onReleased: {} onWheel: (w) => {} }
     Rectangle {
         width: 400; height: colu.implicitHeight + 44; radius: 20; anchors.horizontalCenter: parent.horizontalCenter; y: Math.round((parent.height - height) * .36)
         color: Tema.escuro ? "#2A2C36" : "#FFFFFF"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .08) }

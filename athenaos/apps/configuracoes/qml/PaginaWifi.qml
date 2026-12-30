@@ -196,7 +196,7 @@ Column {
                         border { width: senha.activeFocus ? 1.5 : 0; color: Tema.destaque }
                         TextInput { activeFocusOnTab: true
                             id: senha
-                            anchors { left: parent.left; leftMargin: 10; right: olho.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                            anchors { left: parent.left; leftMargin: 10; right: caps.visible ? caps.left : olho.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             echoMode: campo.mostrar ? TextInput.Normal : TextInput.Password
                             passwordCharacter: "•"
                             font { family: Tema.fonte; pixelSize: 13 }
@@ -216,6 +216,7 @@ Column {
                                 elide: Text.ElideRight
                             }
                         }
+                        AvisoCaps { id: caps; campo: senha; anchors { right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter } }
                         Simbolo {
                             id: olho
                             anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter }

@@ -25,7 +25,7 @@ Moldura {
     function onde(n) { for (let i = 0; i < modelo.count; ++i) if (modelo.get(i).num === n) return i; return -1 }
     function fecharAba(i) { const o = rep.itemAt(i).ocupadas(); if (o.length) perguntar.abrir(o, () => tirar(i)); else tirar(i) }
     property bool podeFechar: false
-    onClosing: (e) => { if (!podeFechar) { let o = []; for (let i = 0; i < rep.count; ++i) o = o.concat(rep.itemAt(i).ocupadas()); if (o.length) { e.accepted = false; perguntar.abrir(o, () => { podeFechar = true; jan.close() }); return } } jan.foi() }
+    onClosing: (e) => { if (!podeFechar && e.accepted) { let o = []; for (let i = 0; i < rep.count; ++i) o = o.concat(rep.itemAt(i).ocupadas()); if (o.length) { e.accepted = false; perguntar.abrir(o, () => { podeFechar = true; jan.close() }); return } } jan.foi() }
     function mover(de, para) { modelo.move(de, para, 1); atual = para }
 
     Plataforma.MenuBar {

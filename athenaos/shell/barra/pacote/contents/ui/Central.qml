@@ -6,6 +6,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.plasma.private.volume as Vol
 import org.kde.plasma.private.mpris as Mpris
+import org.kde.plasma.private.keyboardindicator as Teclas
 import org.kde.plasma.private.brightnesscontrolplugin as Brilho
 import org.kde.notificationmanager as NotificationManager
 import org.kde.bluezqt as BluezQt
@@ -689,6 +690,8 @@ Window {
             readonly property int minimo: rd.model.SecurityType === PlasmaNM.Enums.StaticWep ? 5 : 8
             visible: rd.aberta
             x: 37; y: 36; width: parent.width - 49; spacing: 9
+            Teclas.KeyState { id: capsLock; key: Qt.Key_CapsLock }
+            Text { visible: capsLock.locked && !senha.ver && form.recado === ""; width: parent.width; text: "O Caps Lock está ligado"; color: central.tx2; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 500 }
             Text { visible: form.recado !== ""; width: parent.width; wrapMode: Text.WordWrap; text: form.recado; color: form.vermelho; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 500; Accessible.role: Accessible.AlertMessage; Accessible.name: text }
             Rectangle {
                 width: parent.width; height: 30; radius: 8

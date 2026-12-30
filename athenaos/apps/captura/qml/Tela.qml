@@ -36,14 +36,14 @@ FocusScope {
     MouseArea {
         id: area
         anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
-        property point de; property rect antes; property string fazendo: ""      // novo | mover | marca
+        property point de; property rect antes; property string antesTela; property string antesJanela; property string fazendo: ""      // novo | mover | marca
         readonly property bool dentro: t.minha && mouseX >= t.s.x && mouseX <= t.s.x + t.s.width && mouseY >= t.s.y && mouseY <= t.s.y + t.s.height
         cursorShape: est.ferramenta === "texto" && dentro ? Qt.IBeamCursor : est.ferramenta !== "" && dentro ? Qt.CrossCursor : dentro && est.modo === "area" ? Qt.SizeAllCursor : est.modo === "area" ? Qt.CrossCursor : est.modo === "janela" ? Qt.PointingHandCursor : Qt.ArrowCursor
         function achar(x, y) { const gx = x + t.onde.virtualX, gy = y + t.onde.virtualY; return est.janelas.find((j) => gx >= j.x && gx < j.x + j.w && gy >= j.y && gy < j.y + j.h) || null }
         onPressed: (m) => {
             escrita.fechar(true); volta.forceActiveFocus(); cores.visible = false; tempos.visible = false
             if (m.button === Qt.RightButton) { if (est.tem && est.modo !== "tela") { est.sel = Qt.rect(0, 0, 0, 0); est.janela = ""; Captura.limpar() } else est.sair(); return }      // como no Windows: desfaz a escolha, e de novo sai
-            de = Qt.point(m.x, m.y); antes = est.sel
+            de = Qt.point(m.x, m.y); antes = est.sel; antesTela = est.tela; antesJanela = est.janela
             if (dentro && est.ferramenta === "texto") { fazendo = ""; escrita.abrir(m.x, m.y); return }
             if (dentro && est.ferramenta !== "") { fazendo = "marca"; Captura.comecar(est.ferramenta, est.cor, m.x, m.y); return }
             if (est.modo === "janela") { fazendo = ""; const j = achar(m.x, m.y); if (j && !dentro) est.escolherJanela(j, t.onde); else if (j && j.uuid !== est.janela) est.escolherJanela(j, t.onde); else if (!j) est.recado = "Clique numa janela"; t.sobre = null; return }
@@ -58,7 +58,8 @@ FocusScope {
             else if (fazendo === "novo") { t.puxando = true; est.sel = Qt.rect(Math.round(Math.min(de.x, x)), Math.round(Math.min(de.y, y)), Math.round(Math.abs(x - de.x)), Math.round(Math.abs(y - de.y))) }
             else if (fazendo === "mover") est.sel = Qt.rect(Math.round(Math.max(0, Math.min(t.width - antes.width, antes.x + m.x - de.x))), Math.round(Math.max(0, Math.min(t.height - antes.height, antes.y + m.y - de.y))), antes.width, antes.height)
         }
-        onReleased: { if (fazendo === "marca") Captura.terminar(); if (fazendo === "novo" && (est.sel.width < 4 || est.sel.height < 4)) est.sel = Qt.rect(0, 0, 0, 0); fazendo = ""; t.puxando = false }
+        onReleased: { if (fazendo === "marca") Captura.terminar(); if (fazendo === "novo" && (est.sel.width < 4 || est.sel.height < 4)) { est.sel = antes; est.tela = antesTela; est.janela = antesJanela }      // um clique solto, sem arrastar: a área escolhida (e o que foi marcado nela) fica
+             fazendo = ""; t.puxando = false }
         onExited: t.sobre = null
         onDoubleClicked: if (dentro && est.ferramenta === "") est.copiar()
     }

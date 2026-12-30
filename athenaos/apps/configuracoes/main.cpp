@@ -8,6 +8,7 @@
 #include <QQmlApplicationEngine>
 #include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
+#include "../comum/uso.h"
 #include <QQmlContext>
 #include <QIcon>
 #include <QImageReader>
@@ -132,6 +133,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("Copia"), &copia);
     engine.rootContext()->setContextProperty(QStringLiteral("Janela"), &janela);
     engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
+    ligarUso(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("paginaInicial"), inicial);
     engine.rootContext()->setContextProperty(QStringLiteral("fotoInicial"),
         args.isSet(ajustarFoto) ? QUrl::fromLocalFile(QFileInfo(args.value(ajustarFoto)).absoluteFilePath()) : QUrl());

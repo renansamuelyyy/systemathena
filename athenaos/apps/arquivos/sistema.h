@@ -72,6 +72,7 @@ public:
     Q_INVOKABLE void ejetar(const QString &udi);
     Q_INVOKABLE QUrl paraUrl(const QString &texto) const;             // "~/x", "/x", "trash:/"...
     Q_INVOKABLE bool existe(const QUrl &url) const;
+    Q_INVOKABLE bool temAlgo(const QUrl &url) const;
 
     // janela do Arquivos (sombra do desenho, mover e redimensionar sem barra de título)
     Q_INVOKABLE void preparar(QWindow *janela);

@@ -16,6 +16,7 @@
 #include "calendario_vivo.h"
 #include "abrir_salvar.h"
 #include "janela.h"
+#include "uso.h"
 #include "memoria.h"
 
 class Aparencia : public QObject
@@ -153,6 +154,7 @@ inline void prepararApp(QGuiApplication &app, QQmlApplicationEngine &engine, con
     engine.addImageProvider(QStringLiteral("simbolo"), new SimboloPintado(QString(modulo).replace(QLatin1Char('.'), QLatin1Char('/'))));
     engine.addImageProvider(QStringLiteral("sombra"), new SombraDeBarra);
     engine.rootContext()->setContextProperty(QStringLiteral("Aparencia"), aparencia);
+    ligarUso(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
     aliviarMemoria(app);
 }

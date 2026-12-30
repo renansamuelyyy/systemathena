@@ -17,6 +17,8 @@ Item {
     property bool entendi: false
     readonly property bool aberta: passo !== "" && visivel
     property bool visivel: false
+    readonly property bool veu: true          // (Moldura: os botões da janela ficam por cima)
+    function podeSair() { return passo !== "progresso" }
     readonly property string nomeDisco: disco ? disco.nome : ""
     signal formatar()
 

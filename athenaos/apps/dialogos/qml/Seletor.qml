@@ -319,6 +319,7 @@ Item {
         }
     }
 
+    readonly property bool janelinha: caminho.visible || nova.visible       // o Esc é dela, e não da janela inteira
     // caminho digitado ("/" ou Ctrl+L) e pasta nova: a mesma caixinha
     Caixinha { id: caminho; titulo: "Ir para a pasta"; dica: "/caminho/da/pasta"; botao: "Ir"; onFeito: (t) => { const c = t.replace(/^~/, Escolher.casa()).replace(/(.)\/+$/, "$1"); if (Escolher.ehPasta(c)) { fechar(); s.ir(Escolher.pasta(c)) } else if (Escolher.existe(c)) { fechar(); if (s.soPasta) return; s.pronto([c]) } else erro = "Não existe nada nesse caminho" } onFechado: s.visor().forceActiveFocus() }
     Caixinha { id: nova; titulo: "Nova pasta em " + s.titulo; dica: "Nome da pasta"; botao: "Criar"; onFeito: (t) => { const c = Escolher.novaPasta(s.aqui, t); if (c) { fechar(); s.ir(Escolher.pasta(c)) } else erro = t.indexOf("/") >= 0 ? "O nome não pode ter barra" : "Não deu para criar a pasta aqui" } onFechado: s.visor().forceActiveFocus() }

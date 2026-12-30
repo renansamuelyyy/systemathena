@@ -22,7 +22,7 @@ qt_add_executable(athena-configuracoes main.cpp ajustes.cpp ajustes.h energia.cp
 set_source_files_properties(qml/Tema.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # os QML ficam na raiz do módulo (junto do qmldir): assim todos enxergam o mesmo singleton Tema
 file(GLOB ARQUIVOS_QML CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
-list(APPEND ARQUIVOS_QML ../comum/qml/Toque.qml)
+list(APPEND ARQUIVOS_QML ../comum/qml/Toque.qml ../comum/qml/AvisoCaps.qml ../comum/qml/BotoesJanela.qml)
 foreach(f ${ARQUIVOS_QML})
     get_filename_component(n ${f} NAME)
     set_source_files_properties(${f} PROPERTIES QT_RESOURCE_ALIAS ${n})

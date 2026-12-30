@@ -11,6 +11,7 @@ Item {
     property bool nova: false
     signal pedirSenha(string modo)
     signal avisar(string texto)
+    property var antesDeDesfazer: () => false        // o Ctrl+Z logo depois de apagar uma nota traz a nota, e não mexe no texto
     readonly property bool podeEditar: !Notas.pedeSenha
     readonly property int margem: width < 640 ? 34 : 74
 
@@ -105,10 +106,11 @@ Item {
             onCursorPositionChanged: n.verEstado()
             onSelectedTextChanged: n.verEstado()
             Accessible.name: "Texto da nota"
-            Keys.onShortcutOverride: (e) => { if (e.modifiers & Qt.ControlModifier && [Qt.Key_B, Qt.Key_I, Qt.Key_V, Qt.Key_C, Qt.Key_X].includes(e.key)) e.accepted = true }
+            Keys.onShortcutOverride: (e) => { if (e.modifiers & Qt.ControlModifier && [Qt.Key_B, Qt.Key_I, Qt.Key_V, Qt.Key_C, Qt.Key_X, Qt.Key_Z].includes(e.key)) e.accepted = true }
             Keys.onPressed: (e) => {
                 const c = e.modifiers & Qt.ControlModifier, s = e.modifiers & Qt.ShiftModifier
                 e.accepted = true
+                if (c && !s && e.key === Qt.Key_Z && n.antesDeDesfazer()) return
                 if (c && e.key === Qt.Key_V) n.colar()
                 else if (c && !s && e.key === Qt.Key_C) n.copiar()
                 else if (c && !s && e.key === Qt.Key_X) n.recortar()

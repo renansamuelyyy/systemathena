@@ -188,7 +188,7 @@ Window {
                             }
                             MouseArea {
                                 id: ma
-                                anchors.fill: parent; anchors.margins: -4
+                                anchors { fill: parent; leftMargin: -4; rightMargin: -4; topMargin: -10; bottomMargin: -10 }
                                 hoverEnabled: true
                                 onClicked: modelData.acao === "min" ? jan.showMinimized()
                                          : modelData.acao === "max" ? (jan.maximizada ? jan.showNormal() : jan.showMaximized())
@@ -365,8 +365,14 @@ Window {
     }
 
     // ─── "Ajustar a foto" (Sistema › foto da conta), por cima da janela toda
-    FolhaFoto {}
-    FolhaCor {}
+    FolhaFoto { id: folhaFoto }
+    FolhaCor { id: folhaCor }
+    // com uma folha aberta, minimizar, ampliar e fechar continuam valendo: ficam por cima do véu
+    BotoesJanela {
+        z: 45; visible: folhas.active || folhaFoto.visible || folhaCor.visible; janela: jan
+        x: { void jan.width; return visible ? botoes.mapToItem(parent, 0, 0).x : 0 } y: { void jan.height; return visible ? botoes.mapToItem(parent, 0, 0).y : 0 }
+    }
+    onClosing: (e) => { if (folhas.item && folhas.item.podeSair && !folhas.item.podeSair()) e.accepted = false }
 
     // ─── bordas para redimensionar (a janela não tem moldura do sistema)
     Repeater {

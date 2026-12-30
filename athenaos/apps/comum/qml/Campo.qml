@@ -26,4 +26,5 @@ Rectangle {
         onAccepted: c.confirmado()
         Text { anchors.fill: parent; text: c.dica; font: entrada.font; color: Tema.tx3; visible: !entrada.text }
     }
+    AvisoCaps { campo: entrada; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } }
 }

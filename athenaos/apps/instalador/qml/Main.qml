@@ -7,6 +7,9 @@ import QtQuick.Effects
 Moldura {
     id: jan
     title: "Instalar a Athena OS"
+    // no meio da instalação (ou de preparar o pendrive) a janela não fecha: o disco ficaria pela metade
+    readonly property bool noMeio: (tela === "instalando" || tela === "preparando") && !Instalador.erro
+    onClosing: (e) => { if (noMeio) { e.accepted = false; recado.mostrar(tela === "preparando" ? "O pendrive está sendo preparado. Espere terminar" : "A instalação está no meio. Espere terminar") } }
 
     // ── barra de cima
     Plataforma.MenuBar {

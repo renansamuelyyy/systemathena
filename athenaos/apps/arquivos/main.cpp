@@ -20,6 +20,7 @@
 #include <QQmlApplicationEngine>
 #include "../comum/calendario_vivo.h"
 #include "../comum/memoria.h"
+#include "../comum/uso.h"
 #include "../comum/delegado.h"
 #include "../comum/abrir_salvar.h"
 #include <QQmlContext>
@@ -310,6 +311,7 @@ int main(int argc, char *argv[])
     engine.addImageProvider(QStringLiteral("miniatura"), new Miniaturas);
     engine.rootContext()->setContextProperty(QStringLiteral("Sistema"), &sistema);
     engine.rootContext()->setContextProperty(QStringLiteral("AbrirSalvar"), new AbrirSalvar(&engine));
+    ligarUso(&engine);
     qmlRegisterType<Pasta>("Athena.Arquivos.Modelo", 1, 0, "Pasta");
     qmlRegisterType<Detalhes>("Athena.Arquivos.Modelo", 1, 0, "Detalhes");
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

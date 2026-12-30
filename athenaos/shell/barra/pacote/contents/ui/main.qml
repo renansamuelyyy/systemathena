@@ -204,7 +204,8 @@ PlasmoidItem {
             function alternar(pag) {
                 if (!active) { pagina = pag; active = true; return }       // ao carregar, já abre
                 if (!item) return
-                if (item.visible) item.close(); else if (Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela, pag)
+                const outra = item.pagina !== pag && !(pag === "wifi" && item.pagina !== "")        // o Wi-Fi e a Central são a mesma janela: o outro ícone troca
+                if (item.visible) item.close(); else if (outra || Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela, pag)
             }
             onLoaded: {
                 item.transientParent = cheio.Window.window

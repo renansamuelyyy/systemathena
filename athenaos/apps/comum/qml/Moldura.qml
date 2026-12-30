@@ -44,6 +44,13 @@ Window {
 
     // com uma folha aberta por cima, o Tab e os cliques ficam nela (uma barrinha com "solta: true" não prende nada)
     readonly property bool coberta: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true && camadaSobre.children[i].solta !== true) return true; return false }
+    // cartão solto por cima da janela (o de uma marca no PDF, o das assinaturas): qualquer clique fora dele, ou Esc, fecha.
+    // Sem isto a janela inteira ficava parada, sem ter como sair.
+    readonly property Item cartaoAberto: { for (let i = camadaSobre.children.length - 1; i >= 0; --i) if (camadaSobre.children[i].aberta === true && camadaSobre.children[i].cartao === true) return camadaSobre.children[i]; return null }
+    Shortcut { sequences: ["Esc"]; enabled: !!jan.cartaoAberto && !jan.comVeu; onActivated: jan.cartaoAberto.aberta = false }
+    readonly property bool comVeu: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true && camadaSobre.children[i].veu === true) return true; return false }
+    // fechar a janela com algo escrito numa folha: primeiro fecha só a folha, que avisa e deixa voltar
+    onClosing: (e) => { for (let i = 0; i < camadaSobre.children.length; ++i) { const c = camadaSobre.children[i]; if (c.aberta === true && c.veu === true) { if (!c.podeSair()) e.accepted = false; else if (c.sair) c.sair() } } }
     property Item ultimoFoco: null
     onActiveFocusItemChanged: { let i = activeFocusItem; while (i && i !== corpo) i = i.parent; if (i) ultimoFoco = activeFocusItem }
     onCobertaChanged: if (!coberta) Qt.callLater(() => { let i = jan.activeFocusItem; while (i && i !== corpo && i !== camadaSobre) i = i.parent; if (!i && ultimoFoco && ultimoFoco.visible) ultimoFoco.forceActiveFocus() })
@@ -107,16 +114,18 @@ Window {
                 clip: true
             }
         }
-
-        BotoesJanela {
-            janela: jan
-            fixa: jan.tamanhoFixo
-            onAmpliou: jan.ampliou()
-            anchors { right: parent.right; rightMargin: jan.margemBotoes; top: parent.top; topMargin: Math.floor((jan.alturaBotoes - 13) / 2) }
-        }
     }
 
+    MouseArea { z: 89; anchors.fill: parent; enabled: !!jan.cartaoAberto; visible: enabled; acceptedButtons: Qt.AllButtons; onPressed: jan.cartaoAberto.aberta = false; onWheel: (w) => {} }
     Item { id: camadaSobre; anchors.fill: parent; z: 90 }
+    // com uma folha aberta, minimizar, ampliar e fechar continuam valendo: ficam por cima do véu
+    BotoesJanela {
+        z: jan.comVeu ? 95 : 1
+        janela: jan
+        fixa: jan.tamanhoFixo
+        onAmpliou: jan.ampliou()
+        anchors { right: parent.right; rightMargin: jan.margemBotoes; top: parent.top; topMargin: Math.floor((jan.alturaBotoes - 13) / 2) }
+    }
 
     // ─── menu flutuante (Tema.pedirMenu)
     Item {

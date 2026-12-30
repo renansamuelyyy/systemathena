@@ -86,7 +86,7 @@ private:
     void tabelaBonita(QTextTable *t);
     void chegou(int pos, int tirou, int pos2);
     void arrumar();
-    void verMarcas();
+    void verMarcas(bool sempre = false);
 
     QPointer<QQuickTextDocument> m_alvo;
     Realce *m_realce = nullptr;

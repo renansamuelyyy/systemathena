@@ -60,10 +60,18 @@ Window {
     }
     function nomeDe(u) { const s = decodeURIComponent(String(u)); return s.substring(s.lastIndexOf("/") + 1) }
     function pastaDe(u) { const s = String(u); return s.substring(0, s.lastIndexOf("/")) }
-    function analisar(u) { analisando = String(u); Sistema.analisar(u) }
+    // (clicar de novo enquanto abre não começa outra vez; se demora, a janela diz que está abrindo)
+    function analisar(u) {
+        const k = String(u)
+        if (analisando === k) return
+        for (const id in minhas) if (minhas[id].dentro && String(minhas[id].arquivo) === k) return
+        analisando = k; demorando.restart(); Sistema.analisar(u)
+    }
+    Timer { id: demorando; interval: 350; onTriggered: { jan.aviso = "Abrindo…"; tempoAviso.restart() } }
+    function chegou() { demorando.stop(); if (aviso === "Abrindo…") aviso = "" }
     function verDentro(u) {
         const d = String(Sistema.pastaDentro(u))
-        if (Sistema.existe(d)) { const m = dentroDe; m[d] = u; dentroDe = m; ir(d); return }
+        if (Sistema.existe(d) && Sistema.temAlgo(d)) { const m = dentroDe; m[d] = u; dentroDe = m; ir(d); return }
         comecar(Sistema.extrair(u, d, "", true), { arquivo: u, destino: d, dentro: true })
     }
     function extrairAqui(u) { comecar(Sistema.extrair(u, pastaDe(u), "", false), { arquivo: u, destino: pastaDe(u), dentro: false }) }
@@ -76,13 +84,15 @@ Window {
         function onAnalisado(u, info) {
             if (String(u) !== jan.analisando) return
             jan.analisando = ""
-            if (info.tipo === "compactado") jan.verDentro(u)
-            else if (info.tipo === "programa") jan.abrirPrograma(u)
+            if (info.tipo === "compactado") { jan.verDentro(u); return }
+            jan.chegou()
+            if (info.tipo === "programa") jan.abrirPrograma(u)
             else Sistema.abrir([u])
         }
         function onTarefa(id, tipo, titulo, pct, passo, estado, resultado) {
             const info = jan.minhas[id]
             if (!info) return
+            jan.chegou()
             if (tipo === "instalar") { folhaPrograma.andamento(id, pct, passo, estado, resultado); return }
             tarefas.atualizar(id, tipo, titulo, pct, estado, resultado)
             if (estado === "rodando") return
@@ -115,6 +125,7 @@ Window {
     function ir(u, semHistorico) {
         if (!u || String(u) === "") return
         if (String(u) === String(pasta.url) && etiquetaAtual === "") return
+        vista.guardarNome()
         if (!semHistorico) { voltarLista = voltarLista.concat([{ url: pasta.url, etiqueta: etiquetaAtual }]); avancarLista = [] }
         etiquetaAtual = ""; aviso = ""
         busca.text = ""
@@ -123,12 +134,13 @@ Window {
     }
     property string etiquetaAtual: ""
     function irEtiqueta(e) {
+        vista.guardarNome()
         voltarLista = voltarLista.concat([{ url: pasta.url, etiqueta: etiquetaAtual }]); avancarLista = []
         etiquetaAtual = e
         busca.text = ""
         pasta.mostrarEtiqueta(e)
     }
-    function irPara(o) { if (o.etiqueta) { etiquetaAtual = o.etiqueta; pasta.mostrarEtiqueta(o.etiqueta) } else { etiquetaAtual = ""; pasta.url = o.url } }
+    function irPara(o) { vista.guardarNome(); if (o.etiqueta) { etiquetaAtual = o.etiqueta; pasta.mostrarEtiqueta(o.etiqueta) } else { etiquetaAtual = ""; pasta.url = o.url } }
     function voltar() {
         if (!voltarLista.length) return
         const o = voltarLista[voltarLista.length - 1]
@@ -590,6 +602,7 @@ Window {
                     Item { width: 6; height: 1 }
                     // amarelo minimiza, verde amplia, vermelho fecha (13 px, 8 entre eles)
                     Row {
+                        id: botoes
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
                         Repeater {
@@ -602,7 +615,7 @@ Window {
                                 Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: mb.containsMouse ? (mb.pressed ? .22 : .1) : 0 }
                                 MouseArea {
                                     id: mb
-                                    anchors.fill: parent; anchors.margins: -4
+                                    anchors { fill: parent; leftMargin: -4; rightMargin: -4; topMargin: -10; bottomMargin: -10 }
                                     hoverEnabled: true
                                     onClicked: modelData.acao === "min" ? jan.showMinimized()
                                              : modelData.acao === "max" ? (jan.maximizada ? jan.showNormal() : jan.showMaximized())
@@ -820,8 +833,15 @@ Window {
             Connections { target: Sistema; function onSenhaErrada(udi) { if (udi === folhaDisco.info.udi) folhaDisco.pedir(folhaDisco.info, true) } }
         }
         FolhaPrograma { id: folhaPrograma; janela: jan }
+        // com uma folha aberta, minimizar, ampliar e fechar continuam valendo: ficam por cima do véu
+        BotoesJanela {
+            z: 950; visible: jan.folhaAberta !== null; janela: jan
+            x: { void jan.width; return visible ? botoes.mapToItem(parent, 0, 0).x : 0 } y: { void jan.height; return visible ? botoes.mapToItem(parent, 0, 0).y : 0 }
+        }
         MenuFlutuante { id: menu }
     }
+    readonly property Item folhaAberta: [folhaCompactar, folhaSenha, folhaDisco, folhaPrograma].find((x) => x.visible) || null
+    onClosing: (e) => { if (folhaAberta && folhaAberta.fechavel && !folhaAberta.podeSair()) e.accepted = false; else vista.guardarNome() }
 
     readonly property var vista: jan.modo === "grade" ? grade : lista
 

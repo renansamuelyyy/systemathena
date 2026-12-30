@@ -201,6 +201,7 @@ Moldura {
             jan: eu
             onGuardar: (d) => { if (!d.uid) { if (Agenda.guardar(d, "todos")) { jan.vai(Datas.dia(new Date(d.ini))); vistaAtual.forceActiveFocus() } } else escolhaVez.perguntar(e, "Mudar", (a) => { Agenda.guardar(d, a); jan.vai(Datas.dia(new Date(d.ini))) }) }
             onApagar: (d) => jan.apagar(d)
+            onSaiuSemGuardar: aviso.mostrarCom(novo ? "O compromisso não foi guardado" : "A mudança não foi guardada", "Voltar", () => folha.voltar())
             onAbertaChanged: if (!aberta) vistaAtual.forceActiveFocus()
         },
         FolhaCalendario { id: folhaCal },

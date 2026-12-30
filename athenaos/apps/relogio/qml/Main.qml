@@ -368,6 +368,7 @@ Moldura {
 
     // ─── folhas
     sobre: [
+        AvisoBaixo { id: aviso; anchors.bottomMargin: 40 },
         Folha {
             id: folhaAlarme
             property var editando: null
@@ -379,16 +380,20 @@ Moldura {
                 fm.valor = a ? a.m : 0
                 nomeAlarme.texto = a ? (a.nome || "") : ""
                 dias = a ? (a.dias || []).slice() : []
-                aberta = true
+                retrato = foto(); aberta = true
                 Qt.callLater(() => fh.forceActiveFocus())
             }
+            property string retrato: ""
+            function foto() { return JSON.stringify([fh.valor, fm.valor, nomeAlarme.texto.trim(), dias]) }
+            avisaAoSair: true; mudou: () => foto() !== retrato
+            onSaiuSemGuardar: aviso.mostrarCom("O alarme não foi guardado", "Voltar", () => folhaAlarme.voltar())
             function salvar() {
                 const a = { h: fh.valor, m: fm.valor, nome: nomeAlarme.texto.trim(), dias: dias, ligado: true }
                 if (editando) a.id = editando.id
                 Relogio.salvarAlarme(a)
                 aberta = false
             }
-            onFora: aberta = false
+            onFora: sair()
             largura: 400
             Text { text: folhaAlarme.editando ? "Editar alarme" : "Novo alarme"; font { family: Tema.fonte; pixelSize: 15; weight: 600 } color: Tema.tx }
             Row {
@@ -430,7 +435,7 @@ Moldura {
                     anchors.verticalCenter: parent.verticalCenter
                     texto: "Apagar"
                     cor: "#FF3B30"
-                    onClicado: { Relogio.apagarAlarme(folhaAlarme.editando.id); folhaAlarme.aberta = false }
+                    onClicado: { const a = Object.assign({}, folhaAlarme.editando); Relogio.apagarAlarme(a.id); folhaAlarme.aberta = false; aviso.mostrarCom("Alarme apagado", "Desfazer", () => Relogio.salvarAlarme(a)) }
                 }
                 Row {
                     anchors.right: parent.right

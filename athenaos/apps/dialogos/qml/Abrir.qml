@@ -12,6 +12,7 @@ Caixa {
     readonly property var app: Aplicativos.app(p.app || "")
     readonly property var oQue: Escolher.oQue(p.filtros && p.filtros.length ? [p.filtros[p.filtroAtual || 0]] : [], !!p.soPasta, !!p.varios)
     onCancelar: Dialogo.responder({ ok: false })
+    escPreso: sel.janelinha
     Seletor {
         id: sel
         anchors.fill: parent

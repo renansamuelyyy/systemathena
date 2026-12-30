@@ -44,3 +44,22 @@ for nome, faz, i in (("mouse", lambda: clique(1500, 800), 50), ("dedo", lambda: 
 sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); digitar("abc"); clique(1500, 800); espera(1.2); foto("54-cartao-escrito"); ok(cartao(), "com a senha pela metade, o cartão fica"); tecla("esc"); espera(1)
 # teclado na tela não existe: o campo continua recebendo as teclas depois de um toque nele
 sessao("athena-notas"); espera(5); foto("60-notas"); fechar_tudo()
+# dois cliques, dois toques e o dedo que escorrega num ícone da doca: uma janela só (a primeira é o Arquivos)
+def quantas(c): return sum(1 for j in janelas() if j.split("|")[1] == c)
+def abriu_uma(nome, faz, n):
+    fechar_tudo(); espera(1); faz(); espera(7); foto(n); k = quantas("athena-arquivos"); ok(k == 1, f"{nome}: {k} janela(s)")
+abriu_uma("dois cliques na doca", lambda: duplo(*doca(0)), "70-doca-dois-cliques")
+def dois_toques(): dedo(*doca(0)); solta(); time.sleep(.09); dedo(*doca(0)); solta()
+abriu_uma("dois toques na doca", dois_toques, "71-doca-dois-toques")
+abriu_uma("toque que escorrega 10 px na doca", lambda: desliza(doca(0)[0], doca(0)[1], doca(0)[0] + 10, doca(0)[1] + 3, 4), "72-doca-escorregou")
+fechar_tudo(); espera(1)
+# do Wi-Fi para a Central, e ao contrário: o outro ícone troca, em vez de só fechar
+if C > 0 and R > 0:
+    a = quadro(); clique(R, 15); espera(1.8); w = quadro(); foto("73-wifi"); clique(C, 15); espera(1.8); mover(960, 700); espera(.5); c = quadro(); foto("74-central-depois-do-wifi")
+    ok(mudou(a, c, 400, 34, 1916, 980) > .004 and mudou(w, c, 400, 34, 1916, 980) > .004, "do Wi-Fi para a Central: trocou")
+    clique(R, 15); espera(1.8); mover(960, 700); espera(.5); foto("75-wifi-depois-da-central"); ok(mudou(a, quadro(), 400, 34, 1916, 980) > .004, "da Central para o Wi-Fi: trocou"); fecha()
+# um clique fora com algo escrito não joga fora: a folha do compromisso avisa e deixa voltar; dois cliques em guardar criam um só
+sessao("athena-calendario"); espera(6); janela("athena-calendario", 280, 95, 1360, 832); espera(1); clique(1470, 130); espera(1.2); digitar("dentista"); clique(1500, 850); espera(1.2); foto("76-calendario-fora")
+clique(1068, 822); espera(1); foto("77-calendario-voltou"); duplo(1113, 733); espera(1.5); foto("78-calendario-dois-cliques")
+r = sh("grep -rhoi 'summary:dentista' ~/.local/share/ 2>/dev/null | wc -l")[1].strip(); diz("compromissos guardados:", r)
+fechar_tudo(); diz(erros())

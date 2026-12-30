@@ -161,7 +161,7 @@ Window {
     property bool levando: false
     property int versaoNovos: 0
     function iniciar(a) {
-        if (!a) return
+        if (!a || !aberto) return           // (o segundo clique cai no menu que já está fechando: abria o app duas vezes)
         if (Plasmoid.programaNovo(a.id)) { Plasmoid.marcarAberto(a.id); versaoNovos++ }
         const ok = a.modelo.trigger(a.linha, "", null)
         console.log("athena-apps: abrir", a.id, ok ? "ok" : "falhou")

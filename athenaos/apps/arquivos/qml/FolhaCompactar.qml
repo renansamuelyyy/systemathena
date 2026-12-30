@@ -6,15 +6,19 @@ Folha {
     largura: 420
     property var urls: []
     property string forma: "zip"
+    property string recado: ""
     signal compactar(var urls, string nome, string forma, string senha)
     function mostrar(lista) {
-        urls = lista; forma = "zip"; comSenha.ligada = false; senha.text = ""
+        urls = lista; forma = "zip"; comSenha.ligada = false; senha.text = ""; outra.text = ""; recado = ""
         nome.text = lista.length === 1 ? decodeURIComponent(String(lista[0])).split("/").pop().replace(/\.[^.\/]+$/, "") : "Arquivos"
         abrir(); Qt.callLater(nome.focar)
     }
     onConfirmado: confirmar()
     function confirmar() {
         if (comSenha.ligada && !senha.text) { senha.focar(); return }
+        // um erro de dedo aqui trancaria o arquivo com uma senha que ninguém sabe
+        if (comSenha.ligada && senha.text !== outra.text) { recado = outra.text ? "As senhas não são iguais" : "Repita a senha: um erro de dedo trancaria o arquivo"; outra.focar(); return }
+        if (comSenha.ligada && forma === "zip" && /[^ -~]/.test(senha.text)) { recado = "No ZIP, a senha não pode ter acento nem ç. Tire o acento ou escolha o 7z"; senha.focar(); return }
         compactar(urls, nome.text, forma, comSenha.ligada ? senha.text : ""); fechar()
     }
 
@@ -27,8 +31,8 @@ Folha {
     Texto { text: "Formato"; tamanho: 12; peso: 500; cor: Tema.tx2 }
     Item { width: 1; height: 8 }
     Repeater {
-        model: [{ f: "zip", t: "ZIP", s: "Abre em qualquer computador, Windows, Mac ou celular.", selo: "Recomendado" },
-                { f: "7z", t: "7z", s: "Fica menor, mas no Windows precisa do 7-Zip para abrir.", selo: "" }]
+        model: [{ f: "zip", t: "ZIP", s: "Abre em qualquer computador ou celular", selo: "Recomendado" },
+                { f: "7z", t: "7z", s: "Fica menor; no Windows, precisa do 7-Zip", selo: "" }]
         delegate: Item {
             required property var modelData
             width: parent.width; height: 70
@@ -43,7 +47,7 @@ Folha {
                     Rectangle { visible: f.forma === modelData.f; anchors.centerIn: parent; width: 7; height: 7; radius: 4; color: "#FFFFFF" }
                 }
                 Column {
-                    x: 44; y: 12; width: parent.width - 58; spacing: 3
+                    x: 44; y: 12; width: parent.width - 62; spacing: 3
                     Row {
                         spacing: 8
                         Text { text: modelData.t; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: Tema.tx }
@@ -78,7 +82,10 @@ Folha {
         }
     }
     Item { width: 1; height: comSenha.ligada ? 8 : 0 }
-    CampoFolha { id: senha; visible: comSenha.ligada; width: parent.width; ehSegredo: true; dica: "Senha"; onConfirmar: f.confirmar() }
+    CampoFolha { id: senha; visible: comSenha.ligada; width: parent.width; ehSegredo: true; dica: "Senha"; onEditado: f.recado = ""; onConfirmar: outra.focar() }
+    Item { visible: comSenha.ligada; width: 1; height: 8 }
+    CampoFolha { id: outra; visible: comSenha.ligada; width: parent.width; ehSegredo: true; ruim: f.recado !== "" && senha.text !== text; dica: "Repita a senha"; onEditado: f.recado = ""; onConfirmar: f.confirmar() }
+    Texto { visible: comSenha.ligada && f.recado !== ""; topPadding: 6; width: parent.width; wrapMode: Text.WordWrap; text: f.recado; tamanho: 12; cor: Tema.escuro ? "#FF8A80" : "#B42318" }
     Item { width: 1; height: 20 }
     Row {
         anchors.right: parent.right

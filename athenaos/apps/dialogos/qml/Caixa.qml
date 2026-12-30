@@ -50,5 +50,6 @@ Window {
         Item { id: dentro; anchors { fill: parent; margins: j.folga } }
         Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .05) } }
     }
-    Shortcut { sequences: ["Esc"]; onActivated: j.cancelar() }
+    property bool escPreso: false           // uma janelinha por dentro está aberta: o Esc é dela
+    Shortcut { sequences: ["Esc"]; enabled: !j.escPreso; onActivated: j.cancelar() }
 }

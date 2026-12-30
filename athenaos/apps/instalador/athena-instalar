@@ -79,10 +79,11 @@ listar_discos() {
 }
 
 # ── instalar ─────────────────────────────────────────────────────────────────
-passo() { echo "PASSO $1"; }
-pct() { echo "PCT $1"; }
+# (num subshell: se a janela do instalador morrer, escrever para ela não derruba a instalação, que segue até o fim)
+passo() { (echo "PASSO $1") 2>/dev/null || true; }
+pct() { (echo "PCT $1") 2>/dev/null || true; }
 falhar() {
-    echo "ERRO $*"
+    (echo "ERRO $*") 2>/dev/null || true
     limpar
     exit 1
 }
@@ -331,7 +332,8 @@ X
     pct 99
     limpar
     pct 100
-    echo FIM
+    logger -t athena-instalar "terminou"
+    (echo FIM) 2>/dev/null || true
 }
 
 # ── guardar no pendrive (persistência do live-boot, trancada) ───────────────
@@ -405,7 +407,7 @@ persistencia() {
     sync; umount /run/athena-pendrive; cryptsetup close athena-pendrive; MAPA=athena-raiz
     pct 100
     shred -u "$SEGREDOS"/* 2>/dev/null; rmdir "$SEGREDOS" 2>/dev/null
-    echo FIM
+    (echo FIM) 2>/dev/null || true
 }
 
 case "${1:-}" in

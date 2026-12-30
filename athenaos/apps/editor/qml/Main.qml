@@ -34,6 +34,7 @@ Moldura {
     function fecharAba(i) { const x = Editor.a(i); if (!x) return; if (x.mudado) { Editor.atual = i; perguntar.abrir([x], () => tirarAba(i)) } else if (Editor.quantas === 1 && !x.caminho && !x.mudado) jan.close(); else tirarAba(i) }
     property bool podeFechar: false
     onClosing: (e) => {
+        if (!e.accepted) return
         if (podeFechar) return
         const l = []; for (let i = 0; i < Editor.quantas; ++i) if (Editor.a(i).mudado) l.push(Editor.a(i))
         if (l.length) { e.accepted = false; perguntar.abrir(l, () => { podeFechar = true; Editor.sair(); jan.close() }) }

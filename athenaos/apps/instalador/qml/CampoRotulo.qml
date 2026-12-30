@@ -22,7 +22,7 @@ Column {
                     border { width: 3; color: Qt.rgba(Tema.destaque.r, Tema.destaque.g, Tema.destaque.b, .3) } }
         TextInput { activeFocusOnTab: true
             id: entrada
-            anchors { left: parent.left; leftMargin: 10; right: olho.visible ? olho.left : parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            anchors { left: parent.left; leftMargin: 10; right: caps.visible ? caps.left : olho.visible ? olho.left : parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             font { family: Tema.fonte; pixelSize: 13; weight: 500; letterSpacing: c.segredo && !c.mostrar ? 2 : 0.3 }
             color: Tema.tx
             echoMode: c.segredo && !c.mostrar ? TextInput.Password : TextInput.Normal
@@ -32,6 +32,7 @@ Column {
             onAccepted: c.confirmado()
             Text { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; text: c.dica; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx3; visible: !entrada.text }
         }
+        AvisoCaps { id: caps; campo: entrada; anchors { right: olho.left; rightMargin: 10; verticalCenter: parent.verticalCenter } }
         Simbolo {
             id: olho
             visible: c.segredo

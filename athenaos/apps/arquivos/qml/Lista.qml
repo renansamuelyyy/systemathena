@@ -9,6 +9,7 @@ ListView {
     signal menuItem(int i, real x, real y)
     signal menuVazio(real x, real y)
     signal renomear(int i, string novo)
+    function guardarNome() { if (l.editando >= 0) l.renomear(l.editando, entrada.text) }
     signal soltarEm(var urls, url destino, bool copiar)
     signal zoom(int passo)
     WheelHandler { acceptedModifiers: Qt.ControlModifier; acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad; property real soma: 0; onWheel: (e) => { soma += e.angleDelta.y; if (Math.abs(soma) >= 120) { l.zoom(soma > 0 ? 1 : -1); soma = 0 } } }

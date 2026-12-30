@@ -32,6 +32,7 @@ Rectangle {
         onEditingFinished: c.pronto()
         Text { anchors.fill: parent; verticalAlignment: Text.AlignVCenter; visible: !e.text; text: c.dica; elide: Text.ElideRight; font: e.font; color: Tema.tx3 }
     }
+    AvisoCaps { campo: e; anchors { right: parent.right; rightMargin: olho.visible ? 32 : 6; verticalCenter: parent.verticalCenter } }
     Item {
         id: olho
         property bool vendo: false

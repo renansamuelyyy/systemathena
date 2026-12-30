@@ -16,7 +16,8 @@ QtObject {
         const j = modelo.createObject(null, { inicial: url, selecionarInicial: selecionar || [], especialInicial: Number(especial) || 0 })
         if (!j) return
         janelas.push(j)
-        j.closing.connect(() => {
+        j.closing.connect((e) => {
+            if (!e.accepted) return            // (uma folha com algo escrito segurou a janela)
             janelas = janelas.filter(x => x !== j)
             Qt.callLater(() => j.destroy())
         })

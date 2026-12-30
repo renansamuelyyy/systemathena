@@ -54,7 +54,7 @@ Item {
                 Text { visible: !novo.text; anchors.verticalCenter: parent.verticalCenter; text: "Novo lembrete"; color: c.tx2; font: novo.font }
                 Keys.onReturnPressed: { if (text.trim()) raiz.salvar([text.trim()].concat(raiz.itens)); text = ""; visible = false }
                 Keys.onEscapePressed: { text = ""; visible = false }
-                onActiveFocusChanged: if (!activeFocus) { text = ""; visible = false }
+                onActiveFocusChanged: if (!activeFocus && !text.trim()) { text = ""; visible = false }      // com algo escrito, fica à espera
             }
             ListView {
                 id: lista
@@ -72,7 +72,7 @@ Item {
                         y: 8; width: 12; height: 12; radius: 6
                         color: um.feito ? c.acento : area.containsMouse ? Qt.alpha(c.acento, 0.25) : "transparent"
                         border.width: 1.5; border.color: c.acento
-                        MouseArea { id: area; anchors.fill: parent; anchors.margins: -6; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.CheckBox; Accessible.name: um.modelData; onClicked: raiz.marcar(um.modelData) }
+                        MouseArea { id: area; anchors.fill: parent; anchors.margins: -8; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; Accessible.role: Accessible.CheckBox; Accessible.name: um.modelData; onClicked: raiz.marcar(um.modelData) }
                     }
                     MouseArea { x: 21; width: parent.width - 21; height: parent.height; onClicked: raiz.aberto = raiz.aberto === um.modelData ? "" : um.modelData }
                     Text {

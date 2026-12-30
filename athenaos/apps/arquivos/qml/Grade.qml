@@ -12,6 +12,7 @@ GridView {
     signal menuItem(int i, real x, real y)
     signal menuVazio(real x, real y)
     signal renomear(int i, string novo)
+    function guardarNome() { editor.confirmar() }      // vai sair da pasta com um nome sendo escrito
     signal soltarEm(var urls, url destino, bool copiar)
 
     // zoom: o lado da caixa do ícone. 78 é o tamanho do desenho (seis colunas na janela de abertura)

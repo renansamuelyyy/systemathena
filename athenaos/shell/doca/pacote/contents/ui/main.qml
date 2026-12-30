@@ -130,9 +130,17 @@ PlasmoidItem {
     // "~ : bash — Konsole" → "~ : bash"; "KCalc" → o nome do app na Athena (o mesmo que a barra de título faz)
     readonly property var nomeAntigo: /^(?:(.+?) [—–-] )?(Konsole|KWrite|Kate|KCalc|Elisa|Haruna|Marknote|KNotes|Merkuro Calendar|Falkon|Okular|Discover|Spectacle|Monitor do sistema|Dolphin|Cliente do KIO|Portal|KDialog)$/
     function semNomeAntigo(t, app) { const m = nomeAntigo.exec(t); return m ? (m[1] || app || t) : t }
+    // Dois cliques seguidos valem um: abriam duas janelas, ou traziam a janela e a minimizavam em seguida.
+    property string ultimoApp: ""
+    property double ultimoClique: 0
+    property var abrindo: ({})              // app → quando foi mandado abrir (a janela demora alguns segundos num PC lento)
     function clicarNoApp(item, i) {
-        const m = item.model
+        const m = item.model, agora = Date.now(), repetido = item.appId === ultimoApp && agora - ultimoClique < 400
+        ultimoApp = item.appId; ultimoClique = agora
+        if (repetido) return
         if (m.IsWindow !== true) {
+            if (m.IsStartup === true || agora - (abrindo[item.appId] || 0) < 1800) return      // já está abrindo
+            abrindo[item.appId] = agora
             tarefas.requestActivate(i)                          // o app abre na hora...
             if (!item.aberto) raiz.pedirMotion(item.appId)      // ...e o motion toca junto
             return
@@ -586,7 +594,7 @@ PlasmoidItem {
                     onPressed: (m) => { x0 = m.x; arrastando = arrastou = false }
                     onPositionChanged: (m) => {
                         if (item.noFim || !pressed || !(pressedButtons & Qt.LeftButton)) return
-                        if (!arrastando && Math.abs(m.x - x0) > 6) arrastando = arrastou = true
+                        if (!arrastando && Math.abs(m.x - x0) > 14) arrastando = arrastou = true
                         if (!arrastando) return
                         // arrastar para os lados reordena a doca: vai para o lugar do ícone visível mais perto
                         const px = item.mapToItem(fila, m.x, 0).x

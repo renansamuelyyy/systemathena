@@ -9,6 +9,21 @@ Item {
     property int largura: 380
     default property alias conteudo: col.data
     signal fora()
+    readonly property bool veu: true                // (a moldura deixa os botões da janela por cima)
+    // Clique fora fecha. Com algo escrito, o primeiro clique só treme (um clique torto não joga nada fora) e o segundo fecha.
+    // As folhas que avisam ao sair (avisaAoSair: compromisso, alarme) fecham no primeiro, e voltar() abre de novo com tudo no lugar.
+    property bool avisaAoSair: false
+    property string escritoAntes: ""
+    property double tremeu: 0
+    property var mudou: () => textos(col) !== escritoAntes
+    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
+    signal saiuSemGuardar()
+    function sair() { const m = f.mudou(); aberta = false; if (m) saiuSemGuardar() }
+    function voltar() { aberta = true }
+    function insistiu() { if (Date.now() - tremeu < 4000) return true; tremeu = Date.now(); tremida.restart(); return false }
+    // fecharam a janela com a folha aberta: pode?
+    function podeSair() { if (!f.mudou()) return true; if (avisaAoSair) { sair(); return false } return insistiu() }
+    enabled: aberta                                 // sumindo, não vale mais: dois cliques em "Salvar" criavam dois
     property bool enter: true          // false: nem o botão azul responde ao Enter
     property Item focoAntes: null
     function temFoco() { for (let i = f.Window.activeFocusItem; i; i = i.parent) if (i === f) return true; return false }
@@ -21,8 +36,8 @@ Item {
         return achado
     }
     onAbertaChanged: {
-        if (aberta) { focoAntes = f.Window.activeFocusItem; Qt.callLater(() => { if (aberta && !temFoco()) forceActiveFocus() }) }
-        else Qt.callLater(() => { if (!aberta && (temFoco() || !f.Window.activeFocusItem) && focoAntes && focoAntes.visible) focoAntes.forceActiveFocus() })
+        if (aberta) { tremeu = 0; Qt.callLater(() => escritoAntes = textos(col)); focoAntes = f.Window.activeFocusItem; Qt.callLater(() => { if (aberta && !temFoco()) forceActiveFocus() }) }
+        else { Uso.folhaFechou = Date.now(); Qt.callLater(() => { if (!aberta && (temFoco() || !f.Window.activeFocusItem) && focoAntes && focoAntes.visible) focoAntes.forceActiveFocus() }) }
     }
     Keys.onEscapePressed: if (aberta) fora()
     // (num campo de texto quem decide é o campo: ir para o próximo ou confirmar)
@@ -36,11 +51,13 @@ Item {
         anchors.fill: parent
         radius: Tema.raioJanela
         color: Tema.escurecer
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: f.fora(); onWheel: (w) => {} }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: if (f.avisaAoSair || !f.mudou() || f.insistiu()) f.fora(); onWheel: (w) => {} }
     }
     Rectangle {
         id: cartao
-        anchors.centerIn: parent
+        anchors.centerIn: parent; anchors.horizontalCenterOffset: desvio
+        property real desvio: 0
+        SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: cartao; property: "desvio"; to: -7; duration: 45 } NumberAnimation { target: cartao; property: "desvio"; to: 7; duration: 80 } NumberAnimation { target: cartao; property: "desvio"; to: 0; duration: 45 } }
         width: f.largura
         height: col.implicitHeight + 40
         radius: 16

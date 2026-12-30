@@ -55,16 +55,16 @@ Caixa {
                 Accessible.role: Accessible.Button; Accessible.name: "Mostrar a senha"
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { olho.aberto = !olho.aberto; senha.forceActiveFocus() } } }
         }
-        Texto { visible: text !== ""; topPadding: 8; width: parent.width; wrapMode: Text.Wrap; text: j.erro; tamanho: 12.5; cor: Tema.escuro ? "#FF8A80" : "#B42318" }
+        Texto { visible: text !== ""; topPadding: 8; width: parent.width; wrapMode: Text.Wrap; text: j.erro || (Uso.maiusculas && senha.activeFocus ? "O Caps Lock está ligado" : ""); tamanho: 12.5; cor: Tema.escuro ? "#FF8A80" : "#B42318" }
         Item { width: 1; height: 20 }
         Item {
             width: parent.width; height: 34
-            Text { id: esq; visible: j.wifi; anchors.verticalCenter: parent.verticalCenter; text: "Esquecer esta rede"; font { family: Tema.fonte; pixelSize: 13; weight: 600; underline: maE.containsMouse || (activeFocus && Dialogo.teclado) } color: Tema.escuro ? "#8DB6FF" : "#2A6AE8"
-                activeFocusOnTab: visible; Accessible.role: Accessible.Button; Accessible.name: text; Keys.onSpacePressed: maE.clicked(null); Keys.onReturnPressed: maE.clicked(null)
-                MouseArea { id: maE; anchors { fill: parent; margins: -6 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Dialogo.responder({ ok: false, fazer: "esquecer" }) } }
             Row { anchors.right: parent.right; spacing: 10
                 Botao { texto: "Agora não"; onClicado: j.cancelar() }
                 Botao { texto: "Conectar"; tipo: "azul"; width: Math.ceil(implicitWidth) + 12; onClicado: j.conectar() } }
+            Text { id: esq; visible: j.wifi; anchors.verticalCenter: parent.verticalCenter; property bool certeza: false; text: certeza ? "Esquecer mesmo?" : "Esquecer esta rede"; onActiveFocusChanged: if (!activeFocus) certeza = false; font { family: Tema.fonte; pixelSize: 13; weight: 600; underline: maE.containsMouse || (activeFocus && Dialogo.teclado) } color: Tema.escuro ? "#8DB6FF" : "#2A6AE8"
+                activeFocusOnTab: visible; Accessible.role: Accessible.Button; Accessible.name: text; Keys.onSpacePressed: maE.clicked(null); Keys.onReturnPressed: maE.clicked(null)
+                MouseArea { id: maE; anchors { fill: parent; margins: -6 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (esq.certeza) Dialogo.responder({ ok: false, fazer: "esquecer" }); else esq.certeza = true } }
         }
     }
     Component.onCompleted: senha.forceActiveFocus()

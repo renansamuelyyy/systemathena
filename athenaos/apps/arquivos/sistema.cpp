@@ -621,7 +621,7 @@ void Sistema::duplicar(const QList<QUrl> &urls)
 // sem nada para desfazer, o undo() do KIO lê uma lista vazia e derruba o programa
 void Sistema::desfazer() { if (podeDesfazer()) KIO::FileUndoManager::self()->undo(); }
 bool Sistema::podeDesfazer() const { return KIO::FileUndoManager::self()->isUndoAvailable(); }
-QString Sistema::textoDesfazer() const { return KIO::FileUndoManager::self()->undoText(); }
+QString Sistema::textoDesfazer() const { QString t = KIO::FileUndoManager::self()->undoText(); return t.remove(QLatin1Char('&')); }       // (o KDE marca a letra do atalho com &)
 
 // ───────────────────────── outros
 
@@ -686,6 +686,8 @@ QUrl Sistema::paraUrl(const QString &texto) const
     return u;
 }
 
+// a pasta de "ver por dentro" só vale se alguma coisa chegou a ser aberta ali (uma senha cancelada deixava a pasta vazia)
+bool Sistema::temAlgo(const QUrl &url) const { return !QDir(url.toLocalFile()).isEmpty(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot); }
 bool Sistema::existe(const QUrl &url) const
 {
     return !url.isLocalFile() || QFileInfo::exists(url.toLocalFile());

@@ -21,7 +21,7 @@ Row {
             Rectangle { anchors.fill: parent; radius: width / 2; color: "#000"; opacity: ma.containsMouse ? (ma.pressed ? .22 : .1) : 0 }
             MouseArea {
                 id: ma
-                anchors.fill: parent; anchors.margins: -4
+                anchors { fill: parent; leftMargin: -4; rightMargin: -4; topMargin: -10; bottomMargin: -10 }
                 hoverEnabled: true
                 onClicked: modelData.acao === "min" ? bj.janela.showMinimized()
                          : modelData.acao === "max" ? (bj.fixa ? bj.ampliou() : bj.cheia ? bj.janela.showNormal() : bj.janela.showMaximized())

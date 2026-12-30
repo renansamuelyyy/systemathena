@@ -143,18 +143,21 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m "${MEM:-6144}" -machine q35 "
 QEMU=$!
 sleep 5
 if [ "$MODO" = inteiro ]; then ALVO=/dev/nvme0n1; else ALVO=/dev/vda; fi
+# (no disco inteiro, a "janela" do instalador morre logo depois das primeiras linhas: a instalação tem que seguir sozinha até o fim)
+MOTOR="/usr/libexec/athena/athena-instalar instalar 2>&1"; [ "$MODO" = inteiro ] && MOTOR="$MOTOR | head -8"
 cat > /tmp/cmds-$MODO <<X
 sleep 20; export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0
 echo | sudo -S -p '' /usr/libexec/athena/athena-instalar discos | tr '\t' '|'
 ( athena-instalador > /tmp/inst.log 2>&1 & ); sleep 12
 #foto 01-ao-vivo-instalador-discos-de-verdade
 pkill -f athena-instalador; true
-printf '\nDISCO=$ALVO\nMODELO=Disco de teste\nMODO=$MODO\nATHENA_BYTES=60000000000\nNOME=Renan\nUSUARIO=renan\nCOMPUTADOR=athena-renan\nENTRAR_DIRETO=1\nTECLADO=br\nFUSO=America/Sao_Paulo\nSENHA_DISCO=$SENHA\nSENHA_CONTA=$SENHA_CONTA\nCODIGO=$CODIGO\nFIM\n' | sudo -S -p '' /usr/libexec/athena/athena-instalar instalar 2>&1 | tr '\n' ' '; echo
+printf '\nDISCO=$ALVO\nMODELO=Disco de teste\nMODO=$MODO\nATHENA_BYTES=60000000000\nNOME=Renan\nUSUARIO=renan\nCOMPUTADOR=athena-renan\nENTRAR_DIRETO=1\nTECLADO=br\nFUSO=America/Sao_Paulo\nSENHA_DISCO=$SENHA\nSENHA_CONTA=$SENHA_CONTA\nCODIGO=$CODIGO\nFIM\n' | sudo -S -p '' sh -c '$MOTOR' | tr '\n' ' '; echo
 echo | sudo -S -p '' journalctl -t athena-instalar --no-pager | tail -20
 X
 python3 "$(dirname "$0")/serial.py" "$SER" "$OUT/serial-ao-vivo.log" /tmp/cmds-$MODO "$MON" "$OUT" || falha "a conversa pela serial com a Athena ao vivo parou"
 sleep 2; foto "02-ao-vivo-depois-de-instalar"
-grep -aq "PCT 100 FIM" "$OUT/serial-ao-vivo.log" && ok "instalação terminou (FIM)" || falha "instalação não terminou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-ao-vivo.log" | head -1)"
+if [ "$MODO" = inteiro ]; then ! grep -aq "PCT 100 FIM" "$OUT/serial-ao-vivo.log" && grep -aqE "athena-instalar[^ ]*: terminou" "$OUT/serial-ao-vivo.log" && ok "com a janela morta no meio, a instalação seguiu até o fim" || falha "a janela morreu e a instalação não terminou"
+else grep -aq "PCT 100 FIM" "$OUT/serial-ao-vivo.log" && ok "instalação terminou (FIM)" || falha "instalação não terminou: $(grep -ao 'ERRO [^>]*' "$OUT/serial-ao-vivo.log" | head -1)"; fi
 grep -a "DISCO|" "$OUT/serial-ao-vivo.log" | head -3 | tee -a "$OUT/relatorio.txt"
 monitor "quit"; sleep 2; kill $QEMU 2>/dev/null; wait $QEMU 2>/dev/null
 

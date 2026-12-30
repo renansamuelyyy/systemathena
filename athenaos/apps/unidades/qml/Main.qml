@@ -4,6 +4,8 @@ import Qt.labs.platform as Plataforma
 Moldura {
     id: jan
     title: "Unidades"
+    // no meio de formatar, apagar ou ejetar, a janela não fecha: o disco ficaria pela metade, ou sem o relatório
+    onClosing: (e) => { if (Discos.ocupado || Apagamento.trabalhando) { e.accepted = false; quisSair = true; if (Apagamento.trabalhando) recado.mostrar("O disco está sendo apagado. Pode minimizar a janela") } }
 
     // ── barra de cima
     Plataforma.MenuBar {
@@ -263,18 +265,13 @@ Moldura {
         }
     }
 
-    Recado {
-        id: recado
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
-        fixo: Discos.ocupado ? "Trabalhando…" : ""
-    }
-
-    sobre: Item {
-    anchors.fill: parent
+    property bool quisSair: false
+    Connections { target: Discos; ignoreUnknownSignals: true; function onOcupadoMudou() { jan.quisSair = false } }
+    sobre: [
     FolhaApagar {
         id: folhaApagar
         onFormatar: folha.abrir()
-    }
+    },
     Folha {
         id: folha
         largura: 420
@@ -304,6 +301,11 @@ Moldura {
                 }
             }
         }
+    },
+    Recado {
+        id: recado
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 }
+        fixo: Discos.ocupado ? (jan.quisSair ? "Trabalhando no disco… Espere terminar" : "Trabalhando…") : ""
     }
-    }
+    ]
 }

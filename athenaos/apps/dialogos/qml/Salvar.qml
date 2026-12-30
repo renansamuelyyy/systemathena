@@ -181,6 +181,7 @@ Caixa {
             width: Math.min(960, Screen.width - 80); height: Math.min(600, Screen.height - 172); minimumWidth: 700; minimumHeight: 420
             title: "Escolher a pasta"
             onCancelar: grande.active = false
+            escPreso: sg.janelinha
             Seletor { id: sg; anchors.fill: parent; soPasta: true; aceitar: "Usar esta pasta"; frase: "Vai ficar em " + (sg.pasta.selecionados === 1 ? sg.pasta.item(sg.pasta.atual).nome : sg.titulo); onCancelado: grande.active = false; onPronto: (c) => { j.pasta = c[0]; j.erro = ""; grande.active = false; j.requestActivate() } }
             Component.onCompleted: sg.comecar(j.pasta, "")
         }

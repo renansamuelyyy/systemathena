@@ -23,7 +23,7 @@ Moldura {
         else if (Notas.lista.length) Notas.abrir(Notas.lista[0].id)
         else Notas.nova()
     }
-    onClosing: (e) => { if (!nota.fechar()) e.accepted = false }
+    onClosing: (e) => { if (e.accepted && !nota.fechar()) e.accepted = false }
 
     function trazer() {
         AbrirSalvar.abrir({ titulo: "De que pasta trazer as notas?", botao: "Trazer desta pasta", pasta: true, em: "casa" }, (l) => {
@@ -32,6 +32,10 @@ Moldura {
             aviso.mostrarCom((f + (r.trancadas ? (f ? ". " : "") + n(r.trancadas, "trancada ficou de fora: a senha é outra", "trancadas ficaram de fora: a senha é outra") : "") + (r.semFoto ? ". " + n(r.semFoto, "foto não estava lá", "fotos não estavam lá") : "") + (r.falhou ? ". " + n(r.falhou, "arquivo não veio", "arquivos não vieram") : "")), r.vieram ? "Desfazer" : "", () => { nota.salvarJa(); Notas.desfazerTrazer() })
         })
     }
+    // logo depois de apagar (ou de trazer), o Ctrl+Z desfaz isso, como o botão do aviso; depois volta a valer para o texto
+    function desfazerAviso() { if (!aviso.podeApertar || aviso.botao !== "Desfazer") return false; aviso.apertar(); return true }
+    function desfazer() { if (!desfazerAviso()) nota.desfazer() }
+    Shortcut { sequence: "Ctrl+Z"; enabled: aviso.podeApertar && aviso.botao === "Desfazer"; onActivated: jan.desfazerAviso() }
     function imprimir() { nota.salvarJa(); const c = Notas.paraImprimir(); if (!c) { aviso.mostrar("Não consegui preparar a impressão"); return } folhaImp.pdf = c; folhaImp.abrir() }
     Connections { target: Impressora; function onFoi(ok, m) { aviso.mostrar(m) } }
 
@@ -48,7 +52,7 @@ Moldura {
             Plataforma.MenuItem { text: "Apagar a nota"; enabled: Notas.aberta !== ""; onTriggered: { if (nota.podeSair()) Notas.apagar(Notas.aberta) } }
         }
         Plataforma.Menu { title: "Editar"
-            Plataforma.MenuItem { text: "Desfazer\tCtrl+Z"; onTriggered: nota.desfazer() }
+            Plataforma.MenuItem { text: "Desfazer\tCtrl+Z"; onTriggered: jan.desfazer() }
             Plataforma.MenuItem { text: "Refazer\tCtrl+Shift+Z"; onTriggered: nota.refazer() }
             Plataforma.MenuSeparator {}
             Plataforma.MenuItem { text: "Recortar\tCtrl+X"; onTriggered: nota.recortar() }
@@ -151,7 +155,7 @@ Moldura {
         nota.salvarJa(); Tema.pedirMenu(de, op, -1, (i) => faz[i]())
     }
 
-    NotaAberta { id: nota; anchors { left: painel.right; right: parent.right; top: parent.top; bottom: parent.bottom } janela: jan; dourado: jan.dourado; onPedirSenha: (m) => senha.abrir(m); onAvisar: (t) => aviso.mostrar(t) }
+    NotaAberta { id: nota; antesDeDesfazer: () => jan.desfazerAviso(); anchors { left: painel.right; right: parent.right; top: parent.top; bottom: parent.bottom } janela: jan; dourado: jan.dourado; onPedirSenha: (m) => senha.abrir(m); onAvisar: (t) => aviso.mostrar(t) }
 
     Connections {
         target: Notas
@@ -160,7 +164,7 @@ Moldura {
         function onSenhaErrada() { senha.errada() }
     }
     sobre: [
-        AvisoBaixo { id: aviso; property var acao: null; function mostrarCom(t, b, f) { mostrar(t, b); acao = f } onApertou: acao ? acao() : Notas.desfazerApagar() },
+        AvisoBaixo { id: aviso; onApertou: Notas.desfazerApagar() },
         FolhaImprimir { id: folhaImp; property string pdf; motor: Impressora; onPronto: (o) => Impressora.mandar(pdf, o, Notas.info.titulo || "Nota") },
         FolhaSenha { id: senha; onProntaPara: (o) => { if (o === "trancar") Notas.trancar(Notas.aberta); else if (o === "tirar") Notas.tirarTranca(Notas.aberta) } },
         Folha {

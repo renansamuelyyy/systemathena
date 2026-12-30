@@ -17,18 +17,20 @@ Item {
     opacity: ligado ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 170 } }
     function abrir(id) { foto = id; aba = 0; divisor = 0; texto = -1; proporcao = 0; Edicao.abrir(id); ligado = true; forceActiveFocus() }
-    function sairAgora(id) { ligado = false; fechou(id) }
+    property bool fecharJanela: false          // pediram para fechar a janela no meio da edição: depois da resposta, ela fecha
+    function sairAgora(id) { ligado = false; fechou(id); if (fecharJanela) { fecharJanela = false; Qt.callLater(() => t.janela.close()) } }
+    function podeFechar() { if (!ligado || (!Edicao.mudou && !Edicao.salvando)) return true; fecharJanela = true; if (!Edicao.salvando) pergunta.aberta = true; return false }
     onVisibleChanged: if (!visible && !ligado) Edicao.fechar()
     function cancelar() { if (Edicao.salvando) return; if (Edicao.mudou) pergunta.aberta = true; else sairAgora(foto) }
     onAbaChanged: { if (aba !== 3) texto = -1; divisor = 0; Edicao.passo() }
     Connections {
         target: Edicao
         function onSalvou(id) { if (t.ligado) t.sairAgora(id) }
-        function onFalhou(m) { t.aviso(m); if (t.ligado && !Edicao.pronto) t.sairAgora(t.foto) }
+        function onFalhou(m) { t.fecharJanela = false; t.aviso(m); if (t.ligado && !Edicao.pronto) t.sairAgora(t.foto) }
     }
     Keys.onPressed: (e) => {
         const c = e.modifiers & Qt.ControlModifier
-        if (pergunta.aberta) { if (e.key === Qt.Key_Escape) pergunta.aberta = false }
+        if (pergunta.aberta) { if (e.key === Qt.Key_Escape) { pergunta.aberta = false; fecharJanela = false } }
         else if (e.key === Qt.Key_Escape) cancelar()
         else if (c && e.key === Qt.Key_Z && e.modifiers & Qt.ShiftModifier) Edicao.refazer()
         else if (c && e.key === Qt.Key_Z) Edicao.desfazer()
@@ -358,7 +360,7 @@ Item {
         Text { width: parent.width; wrapMode: Text.Wrap; text: "O que foi mudado nesta foto se perde."; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx62 }
         Row {
             anchors.right: parent.right; spacing: 8
-            Acao { texto: "Continuar editando"; secundario: true; implicitHeight: 32; onClicado: pergunta.aberta = false }
+            Acao { texto: "Continuar editando"; secundario: true; implicitHeight: 32; onClicado: { pergunta.aberta = false; t.fecharJanela = false } }
             Acao { texto: "Sair sem salvar"; secundario: true; implicitHeight: 32; onClicado: { pergunta.aberta = false; t.sairAgora(t.foto) } }
             Acao { texto: "Salvar"; implicitHeight: 32; onClicado: { pergunta.aberta = false; Edicao.salvar() } }
         }

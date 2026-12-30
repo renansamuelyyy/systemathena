@@ -34,10 +34,29 @@
 
 namespace Delegado
 {
-// abre um athena-dialogo e entrega a resposta; presa à janela da frente do próprio programa, se houver uma
-inline void perguntar(QObject *dono, const QString &modo, QJsonObject pedido, const std::function<void(const QJsonObject &)> &feito)
+// "Apagar de vez?" aberta: uma por vez, e um clique em qualquer janela do programa desiste dela (como o Cancelar), sem mexer no que está atrás
+class Pergunta : public QObject
 {
-    const auto abrir = [dono = QPointer<QObject>(dono), modo, feito](const QJsonObject &j) {
+public:
+    static Pergunta *eu() { static QPointer<Pergunta> p; if (!p) p = new Pergunta(qApp); return p; }
+    void vigiar(QProcess *p) { largar(); m_p = p; if (!m_ligado) { qApp->installEventFilter(this); m_ligado = true; } }
+    void largar() { if (m_p && m_p->state() != QProcess::NotRunning) m_p->terminate(); m_p = nullptr; }
+    bool eventFilter(QObject *o, QEvent *e) override
+    {
+        if (!m_p || m_p->state() == QProcess::NotRunning || !o->isWindowType()) return false;
+        if (e->type() != QEvent::MouseButtonPress && e->type() != QEvent::TouchBegin && e->type() != QEvent::Close) return false;
+        const bool fechando = e->type() == QEvent::Close;
+        largar(); return !fechando && QCoreApplication::applicationName() != QLatin1String("plasmashell");
+    }
+private:
+    explicit Pergunta(QObject *pai) : QObject(pai) {}
+    QPointer<QProcess> m_p; bool m_ligado = false;
+};
+// abre um athena-dialogo e entrega a resposta; presa à janela da frente do próprio programa, se houver uma
+inline void perguntar(QObject *dono, const QString &modo, QJsonObject pedido, const std::function<void(const QJsonObject &)> &feito, bool largavel = false)
+{
+    if (largavel) Pergunta::eu()->largar();
+    const auto abrir = [dono = QPointer<QObject>(dono), modo, feito, largavel](const QJsonObject &j) {
         if (!dono) return;
         auto *p = new QProcess(dono);
         p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
@@ -45,6 +64,7 @@ inline void perguntar(QObject *dono, const QString &modo, QJsonObject pedido, co
         QObject::connect(p, &QProcess::errorOccurred, dono, [p, feito](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { p->deleteLater(); feito({}); } });
         p->start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {modo});
         p->write(QJsonDocument(j).toJson(QJsonDocument::Compact)); p->closeWriteChannel();
+        if (largavel) Pergunta::eu()->vigiar(p);
     };
     QWindow *w = QGuiApplication::focusWindow();
     while (w && w->transientParent()) w = w->transientParent();
@@ -102,7 +122,9 @@ public:
         auto cfg = KSharedConfig::openConfig(QStringLiteral("kiorc")); cfg->reparseConfiguration();
         const char *chave = tipo == Trash ? "ConfirmTrash" : tipo == EmptyTrash ? "ConfirmEmptyTrash" : "ConfirmDelete";
         if (conf == DefaultConfirmation && !cfg->group(QStringLiteral("Confirmations")).readEntry(chave, tipo != Trash)) { Q_EMIT askUserDeleteResult(true, urls, tipo, pai); return; }
-        const QString um = urls.size() == 1 ? QStringLiteral("“%1”").arg(urls.first().fileName()) : QStringLiteral("%1 itens").arg(urls.size());
+        // (na Lixeira o arquivo tem um número na frente do nome, que é do sistema e não da pessoa)
+        const auto nome = [](const QUrl &u) { QString n = u.fileName(); if (u.scheme() == QLatin1String("trash")) n.remove(QRegularExpression(QStringLiteral("^\\d+-"))); return n; };
+        const QString um = urls.size() == 1 ? QStringLiteral("“%1”").arg(nome(urls.first())) : QStringLiteral("%1 itens").arg(urls.size());
         QString titulo, texto, sim = QStringLiteral("Apagar");
         switch (tipo) {
         case EmptyTrash: titulo = QStringLiteral("Esvaziar a Lixeira?"); texto = QStringLiteral("Tudo que está nela é apagado de vez. Não dá para desfazer"); sim = QStringLiteral("Esvaziar"); break;
@@ -111,13 +133,13 @@ public:
         default: titulo = QStringLiteral("Apagar %1 de vez?").arg(um); texto = QStringLiteral("Não dá para desfazer"); break;
         }
         QJsonObject j{{QStringLiteral("titulo"), titulo}, {QStringLiteral("texto"), texto}, {QStringLiteral("icone"), tipo == EmptyTrash || tipo == Trash ? QStringLiteral("user-trash-full") : QStringLiteral("dialog-warning")}, {QStringLiteral("botoes"), QJsonArray{botao("cancelar", QStringLiteral("Cancelar"), "claro", true), botao("sim", sim, tipo == Trash ? "azul" : "vermelho")}}};
-        if (urls.size() > 1) { QJsonArray it; for (const QUrl &u : urls) it << (u.isLocalFile() ? u.toLocalFile() : u.fileName()); j[QStringLiteral("itens")] = it; }
+        if (urls.size() > 1) { QJsonArray it; for (const QUrl &u : urls) it << (u.isLocalFile() ? u.toLocalFile() : nome(u)); j[QStringLiteral("itens")] = it; }
         if (conf == DefaultConfirmation) j[QStringLiteral("marca")] = QStringLiteral("Não perguntar de novo");
         perguntar(this, QStringLiteral("pergunta"), j, [this, urls, tipo, pai, cfg, chave](const QJsonObject &r) {
             const bool sim = r.value(QStringLiteral("fazer")).toString() == QLatin1String("sim");
             if (sim && r.value(QStringLiteral("marca")).toBool()) { KConfigGroup g(cfg, QStringLiteral("Confirmations")); g.writeEntry(chave, false); g.sync(); }
             Q_EMIT askUserDeleteResult(sim, urls, tipo, pai);
-        });
+        }, true);
     }
     void requestUserMessageBox(MessageDialogType tipo, const QString &texto, const QString &titulo, const QString &um, const QString &dois, const QString &, const QString &, const QString &naoPerguntar, const QString &detalhes, QWidget *) override
     {

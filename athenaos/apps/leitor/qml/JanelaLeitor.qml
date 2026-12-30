@@ -33,7 +33,7 @@ Moldura {
     function salvarComo(f) { vista.largarSolto(); AbrirSalvar.salvar({ titulo: "Salvar uma cópia", nome: doc.nome, filtros: [["PDF", ["*.pdf"]]], em: doc.caminho.replace(/\/[^/]*$/, "") }, (u) => { depois = null; if (doc.salvar(caminhoDe(u))) { lido = doc.caminho; Leitor.lembrar(doc.caminho, { quando: 1 }); if (f) f(); else aviso.mostrar("Salvo") } }) }
     function abrirArquivo() { AbrirSalvar.abrir({ titulo: "Abrir", varios: true, filtros: [["PDF", ["*.pdf", "*.PDF"]]], em: doc.caminho ? doc.caminho.replace(/\/[^/]*$/, "") : "documentos" }, (l) => Leitor.abrir(l.map((u) => caminhoDe(u)), doc)) }
     property bool podeFechar: false
-    onClosing: (e) => { if (vista.temSolto) vista.largarSolto(); if (doc.mudado && !podeFechar) { e.accepted = false; perguntar.aberta = true; perguntar.forceActiveFocus(); return } lembrar(); const d = doc; Qt.callLater(() => Leitor.fechou(d)) }
+    onClosing: (e) => { if (!e.accepted) return; if (vista.temSolto) vista.largarSolto(); if (doc.mudado && !podeFechar) { e.accepted = false; perguntar.aberta = true; perguntar.forceActiveFocus(); return } lembrar(); const d = doc; Qt.callLater(() => Leitor.fechou(d)) }
     function sair() { podeFechar = true; jan.close() }
     function imprimir() { vista.largarSolto(); folhaImp.pdf = doc.paraImprimir(); folhaImp.abrir() }
     function compartilhar(de) {
@@ -182,6 +182,7 @@ Moldura {
         Item {
             id: pop
             property bool aberta: false
+            readonly property bool cartao: true        // clique fora ou Esc fecham (Moldura)
             property var m: ({})
             function abrir(de, p, x, y) { m = jan.doc.marcaEm(p, x, y); if (!m.nome) return; const a = de.mapToItem(jan.contentItem, m.x * de.width, m.y * de.height), w = m.w * de.width, h = m.h * de.height; pop.x = Math.max(jan.comLateral ? 190 : 12, Math.min(jan.width - width - 12, a.x + w / 2 - width / 2)); pop.y = a.y - height - 10 > 64 ? a.y - height - 10 : Math.min(jan.height - height - 90, a.y + h + 10); aberta = true }
             width: Math.max(lp.width + 20, m.texto ? 280 : 0); height: 44 + (m.texto ? tc.height + 14 : 0); visible: aberta
@@ -199,6 +200,7 @@ Moldura {
         Item {
             id: assinaturas
             property bool aberta: false
+            readonly property bool cartao: true
             visible: aberta; width: 236; height: ca.height + 20
             x: { void barra.x; void jan.width; return Math.round((jan.comLateral ? 178 : 0) + barra.x + barra.width / 2 - 20) } y: jan.height - 22 - 54 - height - 10
             Sombra { de: fa; raio: 16; desce: 8; borrao: 26; forca: .2 }

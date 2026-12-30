@@ -15,9 +15,16 @@ Item {
     signal fechou()
     signal confirmou()                      // Enter
     function fechar() { fechou() }
+    Component.onDestruction: if (Uso) Uso.folhaFechou = Date.now()
+    // clique fora fecha; com algo escrito, o primeiro só treme e o segundo fecha (um clique torto não joga nada fora)
+    property string escritoAntes: ""
+    property double tremeu: 0
+    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
+    function podeSair() { if (textos(corpo) === escritoAntes || Date.now() - tremeu < 4000) return true; tremeu = Date.now(); tremida.restart(); return false }
+    SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
     anchors.fill: parent
     focus: true
-    Component.onCompleted: { surgir.start(); if (!activeFocus) forceActiveFocus() }
+    Component.onCompleted: { Qt.callLater(() => escritoAntes = textos(corpo)); surgir.start(); if (!activeFocus) forceActiveFocus() }
     ParallelAnimation { id: surgir
         NumberAnimation { target: f; property: "opacity"; from: 0; to: 1; duration: Tema.duracao }
         NumberAnimation { target: cartao; property: "scale"; from: .97; to: 1; duration: 200; easing.type: Easing.OutCubic } }
@@ -25,9 +32,10 @@ Item {
     Keys.onReturnPressed: confirmou()
     Keys.onEnterPressed: confirmou()
     Rectangle { anchors.fill: parent; radius: Tema.raioJanela; color: Tema.escuro ? Qt.rgba(0, 0, 0, .45) : Qt.rgba(0, 0, 0, .22) }
-    MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true; onClicked: if (!f.ocupada) f.fechar() }
+    MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true; onClicked: if (!f.ocupada && f.podeSair()) f.fechar() }
     Rectangle {
         id: cartao
+        transform: Translate { id: treme }
         x: Math.round((f.width - width) / 2); y: Math.max(12, Math.round((f.height - height) / 2) - 8)
         width: Math.min(f.largura, f.width - 40)
         height: Math.min(f.height - 24, topo.height + rol.contentHeight + linhaPes.height + 22 + 22)

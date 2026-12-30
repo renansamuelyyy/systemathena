@@ -37,7 +37,7 @@ private:
 Documento::Documento(QObject *pai) : QObject(pai)
 {
     m_depois.setSingleShot(true); m_depois.setInterval(0);
-    connect(&m_depois, &QTimer::timeout, this, &Documento::verMarcas);
+    connect(&m_depois, &QTimer::timeout, this, [this] { verMarcas(); });
     m_arruma.setSingleShot(true); m_arruma.setInterval(0);
     connect(&m_arruma, &QTimer::timeout, this, &Documento::arrumar);
 }
@@ -189,7 +189,7 @@ void Documento::carregar(const QString &md)
     if (tipoDe(d->lastBlock()) == Anexo) { QTextCursor f(d); f.movePosition(QTextCursor::End); f.insertBlock(formato(Paragrafo), {}); }
     d->setUndoRedoEnabled(true);
     m_carregando = false;
-    m_marcas.clear(); verMarcas();
+    verMarcas(true);        // (nota nova: avisa sempre, mesmo sem nenhuma marca; senão as caixinhas e a foto da anterior continuavam desenhadas)
 }
 
 // ─── nota → Markdown
@@ -502,7 +502,7 @@ void Documento::arrumar()
     if (tipoDe(d->firstBlock()) != Titulo && !QTextCursor(d->firstBlock()).currentTable()) { QTextCursor c(d->firstBlock()); c.joinPreviousEditBlock(); c.setBlockFormat(formato(Titulo)); c.endEditBlock(); }
     for (QTextBlock b = d->firstBlock().next(); b.isValid(); b = b.next()) if (tipoDe(b) == Titulo) { QTextCursor c(b); c.joinPreviousEditBlock(); c.setBlockFormat(formato(Paragrafo)); c.endEditBlock(); }
 }
-void Documento::verMarcas()
+void Documento::verMarcas(bool sempre)
 {
     QTextDocument *d = doc(); if (!d) return;
     QVariantList l; int n = 0; auto *lay = d->documentLayout();
@@ -520,7 +520,7 @@ void Documento::verMarcas()
         l << m;
     }
     const bool st = d->firstBlock().text().isEmpty(), vz = d->characterCount() <= 1;
-    if (l != m_marcas || st != m_semTitulo || vz != m_vazia) { m_marcas = l; m_semTitulo = st; m_vazia = vz; Q_EMIT marcasMudaram(); }
+    if (sempre || l != m_marcas || st != m_semTitulo || vz != m_vazia) { m_marcas = l; m_semTitulo = st; m_vazia = vz; Q_EMIT marcasMudaram(); }
 }
 
 // ─── para o papel
