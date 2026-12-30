@@ -12,6 +12,7 @@ Window {
     flags: Qt.Popup | Qt.FramelessWindowHint
     property bool esc: false
     property real fechadaEm: 0
+    readonly property rect miolo: Qt.rect(col.x, col.y, col.width, col.height)       // clique fora daqui fecha (barra: fora.h)
     property real agora: Date.now()
     FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
     FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }

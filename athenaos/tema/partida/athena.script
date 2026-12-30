@@ -1,5 +1,6 @@
 # Partida da Athena OS (desenho do instalador, pranchas 12 e 13): o fundo da tela de bloqueio, a esfera, "Athena OS",
-# o disco trancado e o campo da senha. Senha errada: o campo fica com contorno branco, balança e o aviso fica vermelho.
+# o disco trancado e o campo da senha. Senha errada: o campo fica com contorno branco, balança, o aviso fica vermelho e já dá para
+# digitar de novo, quantas vezes for preciso. Enquanto confere, "Conferindo a senha…"; com o Caps Lock ligado, o aviso diz.
 # Medidas do desenho em 1920×1080; em outras telas tudo acompanha a altura.
 
 L = Window.GetWidth();
@@ -52,6 +53,9 @@ for (i = 0; i < 24; i++) { pontos[i] = Sprite(ponto.img); pontos[i].SetOpacity(0
 
 dica.normal = Image.Text("@DICA@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
 dica.erro = Image.Text("Senha errada. Tente de novo", 1, 0.706, 0.682, 1, "Inter SemiBold " + pt(13));
+dica.conferindo = Image.Text("Conferindo a senha…", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
+dica.caps = Image.Text("O Caps Lock está ligado", 1, 0.84, 0.45, 1, "Inter SemiBold " + pt(13));
+dica.capsErro = Image.Text("Senha errada. O Caps Lock está ligado", 1, 0.706, 0.682, 1, "Inter SemiBold " + pt(13));
 dica.sp = Sprite(dica.normal);
 dica.sp.SetOpacity(0);
 rodape.img = Image.Text("@RODAPE@", 1, 1, 1, 0.75, "Inter Medium " + pt(13));
@@ -61,6 +65,24 @@ rodape.sp.SetOpacity(0);
 
 pedidos = 0;
 balanco = 0;
+conferindo = 0;          # quadros desde o Enter (0: não está conferindo)
+digitadas = 0;
+
+fun escrever(img) {      # o aviso debaixo do campo, sempre no meio
+    dica.sp.SetImage(img);
+    dica.sp.SetX((L - img.GetWidth()) / 2); dica.sp.SetY(campo.y + 40 * e + 18 * e); dica.sp.SetOpacity(1);
+}
+fun avisar() {
+    caps = Plymouth.GetCapslockState();
+    if (pedidos > 1 && digitadas == 0) { if (caps == 1) escrever(dica.capsErro); else escrever(dica.erro); }
+    else if (caps == 1) escrever(dica.caps);
+    else escrever(dica.normal);
+}
+fun esconder() {
+    global.conferindo = 0;
+    cad.sp.SetOpacity(0); disco.sp.SetOpacity(0); campo.sp.SetOpacity(0); seta.sp.SetOpacity(0); dica.sp.SetOpacity(0); rodape.sp.SetOpacity(0);
+    for (i = 0; i < 24; i++) pontos[i].SetOpacity(0);
+}
 
 fun posicionar(dx) {
     campo.sp.SetX(campo.x0 + dx);
@@ -70,18 +92,19 @@ fun posicionar(dx) {
 
 fun senha_cb(prompt, bolinhas) {
     if (global.mostrando == 0) {          # um pedido novo: se já houve outro, a senha anterior estava errada
-        pedidos++;
+        global.pedidos++;
         global.mostrando = 1;
-        if (pedidos > 1) { balanco = 24; campo.sp.SetImage(campo.erro); dica.sp.SetImage(dica.erro); }
-        else { campo.sp.SetImage(campo.img); dica.sp.SetImage(dica.normal); }
+        global.conferindo = 0;
+        if (pedidos > 1) { global.balanco = 24; campo.sp.SetImage(campo.erro); }
+        else campo.sp.SetImage(campo.img);
     }
     if (bolinhas > 0 && pedidos > 1) { campo.sp.SetImage(campo.img); }
-    cad.sp.SetOpacity(1); disco.sp.SetOpacity(1); campo.sp.SetOpacity(1); seta.sp.SetOpacity(1); dica.sp.SetOpacity(1); rodape.sp.SetOpacity(1);
-    dica.sp.SetX((L - dica.sp.GetImage().GetWidth()) / 2);
-    dica.sp.SetY(campo.y + 40 * e + 18 * e);
+    global.digitadas = bolinhas;
+    cad.sp.SetOpacity(1); disco.sp.SetOpacity(1); campo.sp.SetOpacity(1); seta.sp.SetOpacity(1); rodape.sp.SetOpacity(1);
+    avisar();
     posicionar(0);
     for (i = 0; i < 24; i++) {
-        if (i < bolinhas) {
+        if (i < bolinhas && i < 20) {          # (vinte cabem antes da seta; a senha continua valendo inteira)
             pontos[i].SetX(campo.x0 + 16 * e + i * 12 * e);
             pontos[i].SetY(campo.y + 16 * e);
             pontos[i].SetOpacity(1);
@@ -90,18 +113,32 @@ fun senha_cb(prompt, bolinhas) {
 }
 Plymouth.SetDisplayPasswordFunction(senha_cb);
 
+# Esc abria o registro em texto, preto e em inglês, no meio da senha; Ctrl+C e Ctrl+D desistiam dela. Nenhum dos três faz nada aqui.
+# (as teclas vêm como letras invisíveis: os três textos abaixo têm uma cada, o Esc, o Ctrl+C e o Ctrl+D)
+fun tecla_vale(escrito, tecla) {
+    if (tecla == "" || tecla == "" || tecla == "") return 0;
+    return 1;
+}
+Plymouth.SetValidateInputFunction(tecla_vale);
+
 fun normal_cb() {
-    global.mostrando = 0;
-    cad.sp.SetOpacity(0); disco.sp.SetOpacity(0); campo.sp.SetOpacity(0); seta.sp.SetOpacity(0); dica.sp.SetOpacity(0); rodape.sp.SetOpacity(0);
-    for (i = 0; i < 24; i++) pontos[i].SetOpacity(0);
+    if (mostrando == 1) {          # a pessoa apertou Enter: conferir leva alguns segundos, e a tela diz isso
+        global.mostrando = 0; global.conferindo = 1;
+        campo.sp.SetOpacity(0.55); seta.sp.SetOpacity(0); escrever(dica.conferindo);
+        for (i = 0; i < 24; i++) { if (i < digitadas && i < 20) pontos[i].SetOpacity(0.55); }
+    } else if (conferindo == 0) esconder();
 }
 Plymouth.SetDisplayNormalFunction(normal_cb);
 global.mostrando = 0;
 
 # a tremidinha da senha errada
+passo = 0;
 fun quadro_cb() {
+    # abriu (ou não veio resposta em ~15 s): sobra só a esfera e o nome, e a partida segue
+    if (conferindo > 0) { global.conferindo++; if (conferindo > 750) esconder(); }
+    global.passo++; if (passo >= 10) { global.passo = 0; if (mostrando == 1) avisar(); }          # o Caps Lock pode mudar sem nenhuma letra
     if (balanco > 0) {
-        balanco--;
+        global.balanco--;
         dx = Math.Sin(balanco * 1.1) * balanco * 0.5 * e;
         posicionar(dx);
         for (i = 0; i < 24; i++) pontos[i].SetX(campo.x0 + dx + 16 * e + i * 12 * e);
@@ -109,6 +146,10 @@ fun quadro_cb() {
 }
 Plymouth.SetRefreshFunction(quadro_cb);
 
-# ao desligar/reiniciar: só a esfera e o nome
-fun mensagem_cb(t) { }
+# as mensagens do sistema não aparecem; "successfully" quer dizer que o disco abriu
+fun mensagem_cb(t) {
+    if (conferindo == 0) return;
+    s = String(t);
+    for (i = 0; s.CharAt(i); i++) if (s.SubString(i, i + 7) == "success") { esconder(); return; }
+}
 Plymouth.SetMessageFunction(mensagem_cb);

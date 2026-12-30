@@ -14,6 +14,7 @@ Window {
     property bool esc: false
     property string tipo: ""            // "temp" | "ejetar" | "teclado"
     property real fechadaEm: 0
+    readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)
     // tamanhos fracionados do desenho (px): o Qt só aceita pixel inteiro, então vão em pontos, medindo a fonte de verdade
     FontMetrics { id: _fmPx; font.family: "Inter"; font.pixelSize: 100 }
     FontMetrics { id: _fmPt; font.family: "Inter"; font.pointSize: 75 }

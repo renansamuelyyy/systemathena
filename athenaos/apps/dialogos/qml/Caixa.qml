@@ -13,6 +13,8 @@ Window {
     readonly property alias corpo: dentro
     property var presa: null               // outra janela nossa a que esta pertence (senão, a do app que pediu)
     signal cancelar()
+    property bool foraFecha: false          // clicar no vazio da área de trabalho desiste (só onde não há nada a perder)
+    Connections { target: Dialogo; enabled: j.foraFecha && j.visible; function onNoVazio() { j.cancelar() } }
     property real altura: 0                 // maior que zero: a janela tem o tamanho do conteúdo e não muda pelas bordas
     visible: false
     color: "transparent"

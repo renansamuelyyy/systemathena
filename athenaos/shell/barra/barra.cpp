@@ -46,6 +46,7 @@
 #include "senharede.h"
 #include "receber.h"
 #include "informacoes.h"
+#include "fora.h"
 #include "rede.h"
 #include "removiveis.h"
 #include "teclado.h"
@@ -77,6 +78,7 @@ public:
         m_vigia.setConnection(QDBusConnection::sessionBus()); m_vigia.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
         connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); if (m_olham.remove(s)) Q_EMIT olhar(!m_olham.isEmpty()); });
     }
+    bool temDialogo() const { return !m_dialogos.isEmpty(); }
 public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
     // aviso das teclas que o Plasma não mostra (tipo: camera-ligada, camera-desligada, print; texto: o caminho do print)
@@ -90,6 +92,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void AtivarJanela(const QString &chave) { Q_EMIT ativar(chave); }
 Q_SIGNALS:
     Q_SCRIPTABLE void SemSalvar(const QString &lista);
+    Q_SCRIPTABLE void NoVazio();            // clicaram na área de trabalho, na barra ou na doca (a senha do Wi-Fi, ainda vazia, fecha com isso)
     void olhar(bool sim);
     void ativar(const QString &chave);
     void dialogos(bool abertos);
@@ -156,6 +159,7 @@ public:
         registrar(true);
         m_uso = new UsoCameraMic(this);
         new TrocaPropriedades(this);
+        auto *fora = new ClicarFora(this);
         EstiloMenus::ligar();
         new EconomiaSozinha(this);
         m_temp = new Temperatura(this);
@@ -173,6 +177,7 @@ public:
         connect(dbus, &BarraDBus::olhar, this, [this](bool a) { if (a != m_olhar) { m_olhar = a; Q_EMIT olharMudou(); } });
         connect(dbus, &BarraDBus::ativar, this, &Barra::ativarJanela);
         connect(this, &Barra::semSalvar, dbus, &BarraDBus::SemSalvar);
+        fora->noVazio = [dbus] { if (dbus->temDialogo()) Q_EMIT dbus->NoVazio(); };
         connect(dbus, &BarraDBus::telas, this, [this] { Q_EMIT pedirTelas(); });
         connect(dbus, &BarraDBus::indicador, this, [this](const QString &t, const QString &x) { Q_EMIT indicadorTexto(t, x); });
         // avisos de som, brilho, touchpad e teclado: o próprio Plasma (org.kde.osdService) avisa; o desenho é o da Athena

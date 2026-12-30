@@ -138,6 +138,7 @@ Window {
     property bool diretoNaLista: false     // aberta pelo símbolo da rede: Esc fecha, em vez de ir para a grade
     property string pagina: ""     // "" = grade; "wifi" = lista de redes
     property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
+    readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)
     onVisibleChanged: {
         if (!visible) fechadaEm = Date.now()
         console.log("athena-barra: Central", visible ? "aberta" : "fechada", x, y, width, height, "caixa", caixa.x, caixa.y, caixa.height)
@@ -423,6 +424,9 @@ Window {
             onRunningChanged: { vezes = 0; agora = true }
             onTriggered: { agora = ++vezes < 3; nm.requestScan() }
         }
+        // clicar no vazio do cartão recolhe a senha que estava aberta (o que já foi escrito espera ali, escondido)
+        signal recolher()
+        MouseArea { anchors.fill: parent; enabled: central.pagina === "wifi"; onClicked: caixa.recolher() }
         Column {
             id: listaWifi
             x: 12; y: 12; width: 324
@@ -642,6 +646,7 @@ Window {
         // o roteador recusou a senha (ou ela falta): o sistema pergunta aqui mesmo, na rede
         readonly property bool recusada: visible && !!Plasmoid.senhaRede && Plasmoid.senhaRede.nome !== "" && Plasmoid.senhaRede.nome === (model.Ssid || model.Name)
         readonly property bool aberta: pedindoSenha || recusada
+        Connections { target: caixa; function onRecolher() { if (rd.pedindoSenha) { rd.pedindoSenha = false; senha.ver = false; caixa.forceActiveFocus() } else if (rd.recusada && !senha.text) senha.fechar() } }
         onRecusadaChanged: if (recusada) { pedindoSenha = false; senha.text = ""; senha.forceActiveFocus(); Qt.callLater(() => rolagem.contentY = Math.max(0, Math.min(rd.y, rolagem.contentHeight - rolagem.height))) }
         visible: model.Type === PlasmaNM.Enums.Wireless
         width: 324
@@ -672,7 +677,7 @@ Window {
                 else if (rd.conectada) nm.deactivateConnection(rd.model.ConnectionPath, rd.model.DevicePath)
                 else if (rd.salva) nm.activateConnection(rd.model.ConnectionPath, rd.model.DevicePath, rd.model.SpecificPath)
                 else if (rd.empresarial) { Plasmoid.senhaRede.trabalho(rd.model.DevicePath, rd.model.SpecificPath, rd.model.Ssid || rd.model.Name); central.close() }
-                else if (rd.protegida) { if (!rd.pedindoSenha) { rd.pedindoSenha = true; senha.text = "" } senha.forceActiveFocus() }
+                else if (rd.protegida) { rd.pedindoSenha = true; senha.forceActiveFocus() }
                 else nm.addAndActivateConnection(rd.model.DevicePath, rd.model.SpecificPath)
             }
         }

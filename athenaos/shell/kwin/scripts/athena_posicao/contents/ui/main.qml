@@ -22,7 +22,11 @@ Item {
         function onWindowAdded(w) {
             if (!w || !(w.normalWindow || w.dialog)) return
             const classe = String(w.resourceClass)
-            if (classe === "athena-dialogo") w.frameGeometryChanged.connect((antes) => naTela(w, antes))
+            // pergunta do sistema sem janela dona (senha do Wi-Fi, Bluetooth): fica por cima, para um clique em outro app não escondê-la
+            if (classe === "athena-dialogo") {
+                w.frameGeometryChanged.connect((antes) => naTela(w, antes))
+                w.keepAbove = !w.transientFor; if (w.transientChanged) w.transientChanged.connect(() => w.keepAbove = !w.transientFor)
+            }
             if (!(classe in acima)) return
             const tela = w.output ? w.output.geometry : Workspace.virtualScreenGeometry
             const g = w.frameGeometry

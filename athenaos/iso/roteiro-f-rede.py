@@ -34,7 +34,11 @@ r = rf("preparar", 300)
 if "SEM hwsim" in r or "endereços prontos" not in r or "roteador Casa" not in r: ok(False, "não deu para simular o Wi-Fi"); raise SystemExit
 espera(6); rf("internet"); rf("tirar-cabo"); aguarda("procurando", "sem o cabo")
 # ─── senha errada, na lista
-lista("Casa da Luisa"); clique(*linha(0)); espera(1); foto("01-pede-a-senha"); digitar("curta"); tecla("ret"); espera(.6); foto("02-curta"); [tecla("backspace", .05) for _ in range(6)]; digitar("senha-errada"); espera(.3); n = quantas(); tecla("ret"); espera(1.5); foto("03-conectando")
+lista("Casa da Luisa"); clique(*linha(0)); espera(1); foto("01-pede-a-senha")
+# clicar no vazio do cartão recolhe a senha; na área de trabalho, fecha a lista (era onde o Senhor ficou preso)
+digitar("abc"); a0 = quadro(); clique(1650, 62); espera(1); foto("01b-recolheu"); ok(mudou(a0, quadro(), 1560, 60, 1910, 260) > .02, "clicar no vazio do cartão recolhe a senha"); clique(*linha(0)); espera(1); foto("01c-abriu-de-novo")
+clique(900, 600); espera(1.2); foto("01d-clicou-fora"); ok(mudou(a0, quadro(), 1560, 60, 1910, 260) > .3, "clicar na área de trabalho fecha a lista do Wi-Fi")
+lista("Casa da Luisa"); clique(*linha(0)); espera(1); [tecla("backspace", .05) for _ in range(6)]; digitar("curta"); tecla("ret"); espera(.6); foto("02-curta"); [tecla("backspace", .05) for _ in range(6)]; digitar("senha-errada"); espera(.3); n = quantas(); tecla("ret"); espera(1.5); foto("03-conectando")
 root("nmcli general logging level DEBUG domains AGENTS,SETTINGS")
 aguarda_pergunta(n, "na lista", "o roteador recusou e a lista avisou"); foto("04-senha-errada"); diz(root("journalctl -b --no-pager -o short-precise -u NetworkManager -u wpa_supplicant | grep -v 'p2p-dev' | tail -40 | cut -c8-210")); n = quantas(); digitar("outra-errada"); tecla("ret"); aguarda_pergunta(n, "na lista", "errou de novo, avisou de novo"); foto("05-de-novo")
 digitar("senha-da-casa"); espera(.3); clique(1868, 122); espera(.2); tecla("ret"); aguarda("wifi", "com a senha certa, conectou", 60); foto("06-conectou"); fecha()

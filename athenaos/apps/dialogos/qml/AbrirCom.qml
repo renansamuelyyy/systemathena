@@ -7,6 +7,7 @@ Caixa {
     width: 460; altura: col.implicitHeight + 48
     minimumWidth: width; maximumWidth: width
     title: "Abrir com"
+    foraFecha: true
     readonly property var p: Dialogo.pedido
     readonly property string mime: (p.mime || "") === "application/octet-stream" ? "" : p.mime || ""      // "não sei o que é" não vira padrão
     readonly property string nome: p.arquivo ? p.arquivo.split("/").pop() : (p.uri || "")

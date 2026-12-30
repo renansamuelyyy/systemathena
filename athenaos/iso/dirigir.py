@@ -55,6 +55,30 @@ MAPA = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "minus", "_": "s
         "/": "ro", "?": "shift-ro", ";": "slash", ":": "shift-slash", "ç": "semicolon", "@": "shift-2"}   # (teclado ABNT2)
 def digitar(t):
     for c in t: tecla(MAPA.get(c, c if not c.isupper() else "shift-" + c.lower()), .05)
+# toque na tela (só com QEMU_EXTRA="-device virtio-multitouch-pci"): um dedo ou vários, cada um numa vaga
+_id = 0
+def _mtt(tipo, vaga, ident, eixo_="x", v=0): return {"type": "mtt", "data": {"type": tipo, "slot": vaga, "tracking-id": ident, "axis": eixo_, "value": int(v)}}
+def dedo(x, y, vaga=0, novo=True):
+    global _id
+    if novo: _id += 1
+    e = [_mtt("begin" if novo else "update", vaga, _id)] + ([{"type": "btn", "data": {"button": "touch", "down": True}}] if novo and vaga == 0 else [])
+    ev(*e, _mtt("data", vaga, _id, "x", x * 32767 / (W - 1)), _mtt("data", vaga, _id, "y", y * 32767 / (H - 1)))
+def solta(vaga=0): ev(_mtt("end", vaga, -1), *([{"type": "btn", "data": {"button": "touch", "down": False}}] if vaga == 0 else []))
+def toque(x, y, dura=.08): dedo(x, y); time.sleep(dura); solta(); time.sleep(.4)
+def desliza(x0, y0, x1, y1, passos=14):
+    dedo(x0, y0); time.sleep(.05)
+    for i in range(1, passos + 1): dedo(x0 + (x1 - x0) * i / passos, y0 + (y1 - y0) * i / passos, novo=False); time.sleep(.02)
+    solta(); time.sleep(.6)
+# a tela em números, para comparar: quanto dela mudou (0 a 1) entre duas fotos, num pedaço
+def quadro():
+    qmp("screendump", filename="/tmp/quadro.ppm", format="ppm"); time.sleep(.2); d = open("/tmp/quadro.ppm", "rb").read()
+    m = re.match(rb"P6\s+(\d+)\s+(\d+)\s+255\s", d); return int(m[1]), int(m[2]), d[m.end():]
+def mudou(a, b, x0=0, y0=32, x1=W, y1=H):
+    w, h, p = a; _, _, r = b; n = t = 0
+    for y in range(y0, min(y1, h), 6):
+        for x in range(x0, min(x1, w), 6):
+            i = (y * w + x) * 3; t += 1; n += sum(abs(p[i + k] - r[i + k]) for k in range(3)) > 40
+    return n / max(1, t)
 # ── serial ──
 s = ligar(SER); s.settimeout(1); buf = b""; n = 0
 def ler():
@@ -79,7 +103,9 @@ def sh(cmd, limite=60):
     return int(m[1]), re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", r.decode(errors="replace")).replace("\r", "").strip()
 SENHA = os.environ.get("SENHA_PEN", "")
 if SENHA:   # pendrive que guarda: a tela de destrancar pede a senha
-    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar"); digitar(SENHA); espera(1); foto("00-digitada"); tecla("ret"); espera(20); foto("00-destrancado")
+    espera(int(os.environ.get("ESPERA_SENHA", "38"))); foto("00-destrancar")
+    for i, e in enumerate(os.environ.get("SENHAS_ERRADAS", "").split()): digitar(e); tecla("ret"); espera(9); foto(f"00-errada-{i + 1}")       # errou: tem que pedir de novo
+    digitar(SENHA); espera(1); foto("00-digitada"); tecla("ret"); espera(20); foto("00-destrancado")
 for _ in range(40):
     mandar("")
     m, _r = ate(rb"login: |\$ ", 15)

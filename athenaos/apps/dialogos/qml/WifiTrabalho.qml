@@ -20,6 +20,7 @@ Caixa {
     minimumWidth: width; maximumWidth: width
     title: t.text
     onCancelar: Dialogo.responder({ ok: false, fazer: "nao" })
+    foraFecha: !senha.texto && usuario.texto === (p.usuario || "")
     function conectar() {
         if (!usuario.texto.trim()) { erro = "Digite o usuário"; return usuario.focar() }
         if (metodo === "tls" && !meu) { erro = "Escolha o seu certificado"; return }

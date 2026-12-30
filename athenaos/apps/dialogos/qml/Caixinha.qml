@@ -24,7 +24,7 @@ Rectangle {
             spacing: 12
             Text { width: parent.width; text: c.titulo; elide: Text.ElideRight; font { family: Tema.fonte; pixelSize: 15; weight: 700 } color: Tema.tx }
             Rectangle {
-                width: parent.width; height: 36; radius: 10; color: Tema.conteudo; border { width: 2; color: c.erro ? "#D92D20" : Tema.destaque }
+                width: parent.width; height: 36; radius: 10; color: Tema.conteudo; border { width: campo.activeFocus || c.erro ? 2 : 1; color: c.erro ? "#D92D20" : campo.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
                 TextInput { activeFocusOnTab: true; id: campo; anchors { left: parent.left; right: parent.right; margins: 12; verticalCenter: parent.verticalCenter } clip: true; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; onTextEdited: c.erro = ""; onAccepted: if (text.trim()) c.feito(text.trim()); Keys.onEscapePressed: (e) => { e.accepted = true; c.fechar() }
                     Text { anchors.verticalCenter: parent.verticalCenter; visible: !campo.text; text: c.dica; font: campo.font; color: Tema.tx50 } }
             }

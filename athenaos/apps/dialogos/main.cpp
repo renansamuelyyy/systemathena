@@ -155,6 +155,7 @@ public:
 Q_SIGNALS:
     void tecladoMudou();
     void digitadosMudou();
+    void noVazio();              // clicaram na área de trabalho, na barra ou na doca
 private:
     bool m_feito = false; QByteArray m_resto;
 };
@@ -183,6 +184,7 @@ int main(int argc, char *argv[])
     Aparencia aparencia; Janela janela; Escolher escolher; Aplicativos aplicativos; Saida saida; Partilha partilha; AbrirSalvar abrirSalvar;
     std::unique_ptr<Senha> senha;
     QQmlApplicationEngine engine;           // por último: some antes dos objetos que as telas usam
+    QDBusConnection::sessionBus().connect(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("NoVazio"), &d, SIGNAL(noVazio()));
     prepararApp(app, engine, QStringLiteral("Athena.Dialogos"), &aparencia, QStringLiteral("athena-dialogo"), QStringLiteral("Athena"));
     engine.addImageProvider(QStringLiteral("miniatura"), new Miniaturas);
     engine.addImageProvider(QStringLiteral("captura"), new ImagemCaptura);

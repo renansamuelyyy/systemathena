@@ -144,6 +144,9 @@ ExecStart=/usr/libexec/athena/athena-senha-ao-vivo
 WantedBy=multi-user.target
 X
 chroot "$R" systemctl enable athena-senha-ao-vivo.service >/dev/null 2>&1
+# senha errada na persistência: o live-boot do Debian parava numa pergunta em inglês ("Retry? [Y/n]") que a tela não mostrava, e só
+# aceitava Y ou N. A senha certa, digitada ali, não fazia nada (e um "n" no meio dela ligava sem o que estava guardado). Agora pede de novo.
+python3 "$AQUI/iso/athena-senha-de-novo.py" "$R" || exit 1
 [ -d "$R/usr/share/plymouth/themes/athena" ] && chroot "$R" plymouth-set-default-theme athena
 chroot "$R" update-initramfs -u -k all
 # Loja: os pacotes de base que o Firefox e o Discord usam (o "runtime" do Freedesktop e as peças de vídeo) já vêm na ISO.

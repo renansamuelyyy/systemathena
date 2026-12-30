@@ -9,6 +9,7 @@ Caixa {
     readonly property bool chip: p.tipo === "chip"
     readonly property int minimo: p.minimo || 1
     property string erro: ""
+    foraFecha: !senha.text
     width: 460; altura: col.implicitHeight + 48
     minimumWidth: width; maximumWidth: width
     title: t.text
@@ -36,7 +37,7 @@ Caixa {
         Rectangle {
             width: parent.width; height: 36; radius: 9
             color: Tema.escuro ? "#15171D" : "#FFFFFF"
-            border { width: 2; color: j.erro ? "#D92D20" : Tema.destaque }
+            border { width: senha.activeFocus || j.erro ? 2 : 1; color: j.erro ? "#D92D20" : senha.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
             TextInput { activeFocusOnTab: true
                 id: senha
                 anchors { left: parent.left; leftMargin: 13; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }

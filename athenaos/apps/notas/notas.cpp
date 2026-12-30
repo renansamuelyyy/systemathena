@@ -10,6 +10,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QCryptographicHash>
+#include <QScopedValueRollback>
 #include <QDirIterator>
 #include <QFile>
 #include <QGuiApplication>
@@ -461,6 +462,20 @@ void Notas::faxina()
     const QDateTime limite = QDateTime::currentDateTime().addDays(-30);
     for (const QFileInfo &f : QDir(pastaAnexos()).entryInfoList(QDir::Files)) if (!usados.contains(f.fileName()) && f.lastModified() < limite) QFile::remove(f.absoluteFilePath());
 }
+// as fotos que o Markdown aponta ao lado dele (o "Exportar em Markdown…" põe numa pasta "(anexos)"; outros apps, onde quiserem) entram junto
+QString Notas::trazerFotos(const QString &t, const QString &pasta, QStringList *vieram, int *faltam)
+{
+    static const QRegularExpression foto(QStringLiteral("!\\[([^\\]]*)\\]\\((?!https?:|data:|(?:\\.\\./)*\\.anexos/)(?:file://)?([^)]+)\\)")); QString r; qsizetype u = 0;
+    const QScopedValueRollback aberta(m_abertaTrancada, false);        // (a nota aberta não tem nada com isso: se ela for trancada, a foto não vai parar dentro dela)
+    for (auto m = foto.globalMatch(t); m.hasNext();) {
+        const auto k = m.next(); const QString c = QDir(pasta).absoluteFilePath(QUrl::fromPercentEncoding(k.captured(2).trimmed().toUtf8())); const QString n = guardarFoto(QUrl::fromLocalFile(c));
+        if (n.isEmpty()) { if (faltam) ++*faltam; } else if (vieram) *vieram << pastaAnexos() + QLatin1Char('/') + n;
+        QString antes = t.mid(u, k.capturedStart() - u); r += antes; u = k.capturedEnd();
+        if (n.isEmpty()) r += k.captured(0);
+        else { while (r.endsWith(QLatin1Char('\n'))) r.chop(1); if (!r.isEmpty()) r += QStringLiteral("\n\n"); r += QStringLiteral("![%1](.anexos/%2)").arg(k.captured(1), QString::fromLatin1(QUrl::toPercentEncoding(n))); qsizetype q = u; while (q < t.size() && (t[q] == QLatin1Char('\n') || t[q] == QLatin1Char(' '))) ++q; u = q; if (q < t.size()) r += QStringLiteral("\n\n"); }
+    }
+    return r + t.mid(u);
+}
 void Notas::importar()
 {
     // as notas do app antigo (Marknote) vêm junto; os arquivos dele ficam onde estão
@@ -472,10 +487,7 @@ void Notas::importar()
             const QFileInfo f(it.next()); const QString pasta = QDir(p).relativeFilePath(f.absolutePath()) == QLatin1String(".") ? QString() : QFileInfo(f.absolutePath()).fileName();
             QFile a(f.absoluteFilePath()); if (!a.open(QIODevice::ReadOnly)) continue;
             QString t = semCabeca(QString::fromUtf8(a.readAll()));
-            static const QRegularExpression foto(QStringLiteral("!\\[([^\\]]*)\\]\\((?!https?:|\\.anexos/)(?:file://)?([^)]+)\\)"));
-            QString r; qsizetype u = 0;
-            for (auto m = foto.globalMatch(t); m.hasNext();) { const auto k = m.next(); const QString c = QDir(f.absolutePath()).absoluteFilePath(QUrl::fromPercentEncoding(k.captured(2).toUtf8())); const QString n = guardarFoto(QUrl::fromLocalFile(c)); r += t.mid(u, k.capturedStart() - u); r += n.isEmpty() ? k.captured(0) : QStringLiteral("\n\n![%1](.anexos/%2)\n\n").arg(k.captured(1), QString::fromLatin1(QUrl::toPercentEncoding(n))); u = k.capturedEnd(); }
-            t = r + t.mid(u);
+            t = trazerFotos(t, f.absolutePath(), nullptr, nullptr);
             if (!t.trimmed().startsWith(QLatin1String("# "))) t = QStringLiteral("# ") + f.completeBaseName() + QStringLiteral("\n\n") + t;
             if (!pasta.isEmpty()) QDir(raiz()).mkpath(pasta);
             gravar(raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), QStringLiteral(".md")), t.toUtf8(), f.lastModified().toMSecsSinceEpoch());
@@ -483,14 +495,19 @@ void Notas::importar()
     }
 }
 
+// duas notas são a mesma quando o texto é o mesmo (o endereço da foto muda de uma cópia para a outra e não conta)
+static QByteArray seloDe(const QByteArray &d)
+{
+    static const QRegularExpression foto(QStringLiteral("!\\[([^\\]]*)\\]\\([^)]*\\)"));
+    return QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).replace(foto, QStringLiteral("![\\1]")).simplified().toUtf8(), QCryptographicHash::Sha256);
+}
 // "Trazer notas…": as de uma pasta copiada por "Copiar meus arquivos", da Cópia de segurança ou de qualquer app que use Markdown.
 // Nada é trocado: nota igual é pulada, e nome repetido ganha um número.
 QVariantMap Notas::trazer(const QUrl &de)
 {
     const QString p = QDir::cleanPath(de.toLocalFile()); int vieram = 0, iguais = 0, trancadas = 0, falhou = 0; if (de.isEmpty() || !QDir(p).exists() || p == QDir::cleanPath(raiz())) return {{QStringLiteral("vieram"), 0}};
     const auto ler1 = [](const QString &c) { QFile f(c); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); };
-    const auto marca = [](const QByteArray &d) { return QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).trimmed().toUtf8(), QCryptographicHash::Sha256); };
-    QSet<QByteArray> tenho; for (const NotaInfo &n : std::as_const(m_notas)) tenho << marca(lerArquivo(n.id));
+    QSet<QByteArray> tenho; for (const NotaInfo &n : std::as_const(m_notas)) tenho << seloDe(lerArquivo(n.id));
     // se ali dentro há notas copiadas pela Athena (a pasta com os anexos ou a senha, ou a "Notas" do "Copiar meus arquivos"), vêm só elas:
     // o leia-me de um programa não é nota. Senão, vale o que a pessoa escolheu.
     const auto daAthena = [](const QString &c) { return QFileInfo(c + QStringLiteral("/.anexos")).isDir() || QFile::exists(c + QStringLiteral("/.senha")); };
@@ -498,25 +515,28 @@ QVariantMap Notas::trazer(const QUrl &de)
         for (QDirIterator q(p, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories); q.hasNext();) if (const QString c = q.next(); daAthena(c)) bases << c;
         if (bases.isEmpty()) bases << (QFileInfo(p + QStringLiteral("/Notas")).isDir() ? p + QStringLiteral("/Notas") : p);
     }
-    m_trazidas.clear(); m_trouxeSenha = false; QStringList anexos;
+    m_trazidas.clear(); m_trouxeSenha = false; QStringList anexos; int semFoto = 0;
     for (const QString &base : std::as_const(bases)) for (QDirIterator it(base, {QStringLiteral("*.md"), QStringLiteral("*.markdown"), QStringLiteral("*.trancada")}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
         const QFileInfo f(it.next()); QByteArray d = ler1(f.absoluteFilePath()); if (d.trimmed().isEmpty()) continue;
         const QString pasta = QDir::cleanPath(f.absolutePath()) == base ? QString() : QFileInfo(f.absolutePath()).fileName(); const bool tranca = f.suffix() == QLatin1String("trancada");
         if (!tranca) { const QString corpo = semCabeca(QString::fromUtf8(d)); if (!corpo.trimmed().startsWith(QLatin1String("# "))) d = (QStringLiteral("# ") + f.completeBaseName() + QStringLiteral("\n\n") + corpo).toUtf8(); }
-        const QByteArray m = marca(d); if (tenho.contains(m)) { ++iguais; continue; } tenho << m;
+        const QByteArray m = seloDe(d); if (tenho.contains(m)) { ++iguais; continue; } tenho << m; QByteArray selo = m;
         if (tranca) {       // com outra senha não abriria aqui: fica de fora, e a pessoa fica sabendo
             const QByteArray dela = ler1(base + QStringLiteral("/.senha")); if (!dela.isEmpty() && !QFile::exists(arquivoSenha())) m_trouxeSenha = gravar(arquivoSenha(), dela);
             if (dela.isEmpty() || ler1(arquivoSenha()) != dela) { ++trancadas; continue; }
-        } else for (const QString &a : anexosDe(QString::fromUtf8(d))) {
-            if (a.contains(QLatin1Char('/'))) continue;
-            const QString c = base + QStringLiteral("/.anexos/") + a, aqui = pastaAnexos() + QLatin1Char('/') + a; if (QFile::exists(c) && !QFile::exists(aqui)) { if (QFile::copy(c, aqui)) anexos << aqui; else ++falhou; }
+        } else {
+            d = trazerFotos(QString::fromUtf8(d), f.absolutePath(), &anexos, &semFoto).toUtf8(); selo = seloDe(d);
+            for (const QString &a : anexosDe(QString::fromUtf8(d))) {
+                if (a.contains(QLatin1Char('/'))) continue;
+                const QString c = base + QStringLiteral("/.anexos/") + a, aqui = pastaAnexos() + QLatin1Char('/') + a; if (QFile::exists(aqui)) continue; if (!QFile::exists(c)) ++semFoto; else if (QFile::copy(c, aqui)) anexos << aqui; else ++falhou;
+            }
         }
         if (!pasta.isEmpty() && !QDir(raiz() + QLatin1Char('/') + pasta).exists()) { QDir(raiz()).mkpath(pasta); m_trazidas.insert(raiz() + QLatin1Char('/') + pasta, {}); }
         const QString c = raiz() + QLatin1Char('/') + nomeLivre(pasta, f.completeBaseName(), tranca ? QStringLiteral(".trancada") : QStringLiteral(".md"));
-        if (gravar(c, d, f.lastModified().toMSecsSinceEpoch())) { ++vieram; m_trazidas.insert(c, m); } else ++falhou;
+        if (gravar(c, d, f.lastModified().toMSecsSinceEpoch())) { ++vieram; m_trazidas.insert(c, selo); } else ++falhou;
     }
     for (const QString &x : std::as_const(anexos)) m_trazidas.insert(x, QByteArrayLiteral("anexo"));
-    ler(); return {{QStringLiteral("vieram"), vieram}, {QStringLiteral("iguais"), iguais}, {QStringLiteral("trancadas"), trancadas}, {QStringLiteral("falhou"), falhou}};
+    ler(); return {{QStringLiteral("vieram"), vieram}, {QStringLiteral("iguais"), iguais}, {QStringLiteral("trancadas"), trancadas}, {QStringLiteral("falhou"), falhou}, {QStringLiteral("semFoto"), semFoto}};
 }
 
 // "Desfazer" do aviso: tira o que acabou de chegar. Nota que a pessoa já mudou, e pasta que ganhou outra nota, ficam.
@@ -527,7 +547,7 @@ void Notas::desfazerTrazer()
     for (auto x = m_trazidas.cbegin(); x != m_trazidas.cend(); ++x) {
         if (x.value().isEmpty()) { pastas << x.key(); continue; } if (x.value() == "anexo") continue;
         QFile f(x.key()); if (!f.open(QIODevice::ReadOnly)) continue; const QByteArray d = f.readAll(); f.close();
-        if (QCryptographicHash::hash(semCabeca(QString::fromUtf8(d)).trimmed().toUtf8(), QCryptographicHash::Sha256) == x.value()) QFile::remove(x.key()); else ficou = true;
+        if (seloDe(d) == x.value()) QFile::remove(x.key()); else ficou = true;
     }
     if (!ficou) { for (auto x = m_trazidas.cbegin(); x != m_trazidas.cend(); ++x) if (x.value() == "anexo") QFile::remove(x.key()); if (m_trouxeSenha) QFile::remove(arquivoSenha()); }
     for (const QString &c : std::as_const(pastas)) QDir().rmdir(c);       // (só sai se estiver vazia)

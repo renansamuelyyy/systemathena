@@ -49,7 +49,15 @@ public:
         });
     }
     // a janela sozinha, sem o que está por cima dela
-    Q_INVOKABLE void fotografarJanela(const QString &uuid, qreal w, qreal h) { pedir(QStringLiteral("CaptureWindow"), {uuid}, QSize(qRound(w), qRound(h)), [this, uuid](const QImage &i) { if (!i.isNull()) { guardarFoto(uuid, i); ++m_versao; Q_EMIT mudou(); } Q_EMIT janelaPronta(uuid, !i.isNull()); }); }
+    // (às vezes o KWin devolve a janela vazia, logo depois de a tela mudar: tenta mais duas vezes antes de desistir)
+    Q_INVOKABLE void fotografarJanela(const QString &uuid, qreal w, qreal h, int resta = 2)
+    {
+        pedir(QStringLiteral("CaptureWindow"), {uuid}, QSize(qRound(w), qRound(h)), [this, uuid, w, h, resta](const QImage &i) {
+            if (i.isNull() && resta > 0) { QTimer::singleShot(150, this, [this, uuid, w, h, resta] { fotografarJanela(uuid, w, h, resta - 1); }); return; }
+            if (!i.isNull()) { guardarFoto(uuid, i); ++m_versao; Q_EMIT mudou(); }
+            Q_EMIT janelaPronta(uuid, !i.isNull());
+        });
+    }
     // tudo num arquivo só, sem perguntar (a tecla Print)
     void telaInteira(const QString &arq)
     {
@@ -132,7 +140,7 @@ private:
     static QImage ler(int fd, const QVariantMap &m)
     {
         const int w = m.value(QStringLiteral("width")).toInt(), h = m.value(QStringLiteral("height")).toInt(), st = m.value(QStringLiteral("stride")).toInt(); const auto f = QImage::Format(m.value(QStringLiteral("format")).toInt());
-        if (w < 1 || h < 1 || w > 32768 || h > 32768 || st < w * 4 || f <= QImage::Format_Invalid || f >= QImage::NImageFormats) { ::close(fd); return {}; }
+        if (w < 1 || h < 1 || w > 32768 || h > 32768 || st < w * 4 || f <= QImage::Format_Invalid || f >= QImage::NImageFormats) { qWarning("athena-captura: imagem de %d x %d, linha %d, formato %d", w, h, st, int(f)); ::close(fd); return {}; }
         QImage i(w, h, f); if (i.isNull()) { ::close(fd); return {}; } pollfd p{fd, POLLIN, 0}; QByteArray linha(st, Qt::Uninitialized);
         for (int y = 0; y < h; ++y) { int c = 0; while (c < st) { if (::poll(&p, 1, 3000) <= 0) { ::close(fd); return {}; } const ssize_t n = ::read(fd, linha.data() + c, size_t(st - c)); if (n <= 0) { ::close(fd); return {}; } c += int(n); } memcpy(i.scanLine(y), linha.constData(), size_t(qMin<qsizetype>(st, i.bytesPerLine()))); }
         ::close(fd); return i;

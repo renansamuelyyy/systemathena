@@ -36,6 +36,7 @@ Window {
     readonly property color link: esc ? Qt.lighter(acento, 1.35) : Qt.darker(acento, 1.12)
 
     property double fechadaEm: 0
+    readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)
     property date hoje: new Date()
     property int ano: hoje.getFullYear()
     property int mes: hoje.getMonth()          // 0 a 11

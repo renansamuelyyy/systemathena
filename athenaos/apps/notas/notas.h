@@ -87,6 +87,7 @@ public:
     Q_INVOKABLE QVariantMap areaDeTransferencia();         // { foto: bool, arquivos: [...], texto: "" }
     Q_INVOKABLE QVariantMap trazer(const QUrl &de);     // { vieram, iguais, trancadas, falhou }
     Q_INVOKABLE void desfazerTrazer();
+    QString trazerFotos(const QString &t, const QString &pasta, QStringList *vieram, int *faltam);
     Q_INVOKABLE bool exportarPdf(const QUrl &para);
     Q_INVOKABLE QString paraImprimir();                // o PDF da nota aberta, na memória da sessão ("" = não deu)
     Q_INVOKABLE bool exportarMarkdown(const QUrl &para);

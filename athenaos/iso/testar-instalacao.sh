@@ -65,10 +65,15 @@ X
   Q=$!
   sleep 6; foto "20-pendrive-menu"
   sleep 34; foto "21-pendrive-destrancar"
+  # errou duas vezes: a tela pede de novo (o live-boot do Debian parava numa pergunta em inglês, que só aceitava Y ou N)
+  digitar "errada123"; monitor "sendkey ret"; sleep 9; foto "21b-pendrive-errada"; digitar "nao-e-esta"; monitor "sendkey ret"; sleep 9; foto "21c-pendrive-errada-de-novo"
   digitar "$SENHA_PEN"; monitor "sendkey ret"
   sleep 25; foto "22-pendrive-entrando"
   sleep 60; foto "23-pendrive-area-de-trabalho"
   monitor "sendkey meta_l-l"; sleep 4; foto "24-pendrive-bloqueio-com-senha"
+  # e na tela de bloqueio: errar três vezes, apagar no meio, e a certa entra
+  for i in 1 2 3; do digitar "nao$i"; monitor "sendkey ret"; sleep 5; foto "24b-bloqueio-errada-$i"; done
+  digitar "pena"; monitor "sendkey esc"; sleep 1; foto "24c-bloqueio-esc"; for i in 1 2 3 4; do monitor "sendkey backspace"; done; digitar "$SENHA_PEN"; monitor "sendkey ret"; sleep 6; foto "24d-bloqueio-certa"
   monitor "system_powerdown"; sleep 40; monitor quit; sleep 2; kill $Q 2>/dev/null; wait $Q 2>/dev/null
   L=$(losetup -fP --show "$PEN"); udevadm settle 2>/dev/null; sleep 1
   P=""; for x in "$L"p*; do cryptsetup isLuks "$x" 2>/dev/null && P=$x; done
@@ -211,6 +216,7 @@ ligar(){ # $1 = 1|2
   sleep 25; foto "1$v-c-destrancar"
   if [ "$v" = 1 ]; then
     digitar "errada123"; sleep 1; foto "1$v-d-digitando"; monitor "sendkey ret"; sleep 12; foto "1$v-e-senha-errada"
+    for i in 2 3 4; do digitar "errada$i"; monitor "sendkey ret"; sleep 9; done; foto "1$v-e4-quarta-errada"        # (o padrão do Debian desistia na terceira)
   fi
   digitar "$SENHA"; monitor "sendkey ret"
   sleep 20; foto "1$v-f-entrando"

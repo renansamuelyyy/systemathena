@@ -10,6 +10,7 @@ Window {
     color: "transparent"
     flags: Qt.Popup | Qt.FramelessWindowHint
     property real fechadaEm: 0
+    readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)
     readonly property var g: Plasmoid.gravacao
     readonly property int mE: 40
     readonly property int mT: 4
