@@ -164,7 +164,7 @@ Moldura {
 
     sobre: [
         Folha {
-            id: det; largura: 460; property string qual; property var f: ({}); property var guarda: ({}); onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: det; largura: 460; property string qual; property var f: ({}); property var guarda: ({}); onFora: aberta = false
             function abrir(i) { qual = i; f = Monitor.detalhes(i); aberta = true; forceActiveFocus() }
             Connections { target: Monitor; enabled: det.aberta; function onMediu() { const n = Monitor.detalhes(det.qual); if (n.nome) det.f = n; else det.aberta = false } }
             Row { spacing: 12; height: 40; IconeApp { icone: det.f.icone || ""; lado: 40 } Column { anchors.verticalCenter: parent.verticalCenter; spacing: 1; Texto { text: det.f.nome || ""; tamanho: 16; peso: 700 } Texto { text: det.f.sub || ""; tamanho: 12.5; cor: Tema.tx62 } } }
@@ -180,14 +180,14 @@ Moldura {
                 Acao { anchors.right: parent.right; width: implicitWidth + 8; height: 30; texto: "Pronto"; onClicado: det.aberta = false } }
         },
         Folha {
-            id: forcar; largura: 380; property string id; property string o; onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: forcar; largura: 380; property string id; property string o; onFora: aberta = false
             function abrir(d) { id = d.id; o = d.o; aberta = true; forceActiveFocus() }
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; text: "Fechar " + forcar.o + " à força?"; tamanho: 16; peso: 700 }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: "Use só se travou. O que não foi salvo nele se perde" }
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: forcar.aberta = false } Rectangle { width: tf.implicitWidth + 24; height: 30; radius: 7; color: "#D92D20"; Texto { id: tf; anchors.centerIn: parent; text: "Fechar à força"; tamanho: 13; peso: 500; cor: "#FFFFFF" } Toque { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { forcar.aberta = false; Monitor.terminar(forcar.id, true) } } } }
         },
         Folha {
-            id: novo; largura: 380; property var l: []; onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: novo; largura: 380; property var l: []; onFora: aberta = false
             function abrir() { bn.texto = ""; l = Monitor.instalados(""); aberta = true; bn.focar() }
             Texto { text: "Abrir ao ligar"; tamanho: 16; peso: 700 }
             CampoBusca { id: bn; width: parent.width; dica: "Buscar app"; onTextoChanged: if (novo.aberta) novo.l = Monitor.instalados(texto); onConfirmado: if (novo.l.length) { Monitor.porAoLigar(novo.l[0].id); novo.aberta = false } }

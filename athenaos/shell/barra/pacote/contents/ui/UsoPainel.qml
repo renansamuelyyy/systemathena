@@ -32,7 +32,8 @@ Window {
         visible = true
         requestActivate()
     }
-    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+    property double abertaEm: 0    // (barra: fora.h e os ícones: um clique duplo conta como um)
+    onVisibleChanged: if (visible) abertaEm = Date.now(); else fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
     Shortcut { sequences: [StandardKey.Cancel]; onActivated: painel.close() }
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }

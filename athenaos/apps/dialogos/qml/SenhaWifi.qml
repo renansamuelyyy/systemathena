@@ -38,7 +38,7 @@ Caixa {
             width: parent.width; height: 36; radius: 9
             color: Tema.escuro ? "#15171D" : "#FFFFFF"
             border { width: senha.activeFocus || j.erro ? 2 : 1; color: j.erro ? "#D92D20" : senha.activeFocus ? Tema.destaque : Tema.escuro ? Qt.rgba(1, 1, 1, .16) : Qt.rgba(0, 0, 0, .14) }
-            TextInput { activeFocusOnTab: true
+            TextInput { activeFocusOnTab: true; KeyNavigation.tab: sim
                 id: senha
                 anchors { left: parent.left; leftMargin: 13; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 clip: true; focus: true
@@ -60,11 +60,14 @@ Caixa {
         Item {
             width: parent.width; height: 34
             Row { anchors.right: parent.right; spacing: 10
-                Botao { texto: "Agora não"; onClicado: j.cancelar() }
-                Botao { texto: "Conectar"; tipo: "azul"; width: Math.ceil(implicitWidth) + 12; onClicado: j.conectar() } }
-            Text { id: esq; visible: j.wifi; anchors.verticalCenter: parent.verticalCenter; property bool certeza: false; text: certeza ? "Esquecer mesmo?" : "Esquecer esta rede"; onActiveFocusChanged: if (!activeFocus) certeza = false; font { family: Tema.fonte; pixelSize: 13; weight: 600; underline: maE.containsMouse || (activeFocus && Dialogo.teclado) } color: Tema.escuro ? "#8DB6FF" : "#2A6AE8"
+                Botao { id: nao; texto: "Agora não"; KeyNavigation.tab: esq.visible ? esq : senha; KeyNavigation.backtab: sim; onClicado: j.cancelar() }
+                Botao { id: sim; texto: "Conectar"; tipo: "azul"; KeyNavigation.tab: nao; KeyNavigation.backtab: senha; width: Math.ceil(implicitWidth) + 12; onClicado: j.conectar() } }
+            Text { id: esq; visible: j.wifi; anchors.verticalCenter: parent.verticalCenter; property bool certeza: false; property double armou: 0        // (um clique duplo conta como um)
+                Timer { interval: 5000; running: esq.certeza; onTriggered: esq.certeza = false }
+                Connections { target: senha; function onTextEdited() { esq.certeza = false } }
+                KeyNavigation.tab: senha; KeyNavigation.backtab: nao; text: certeza ? "Esquecer mesmo?" : "Esquecer esta rede"; onActiveFocusChanged: if (!activeFocus) certeza = false; font { family: Tema.fonte; pixelSize: 13; weight: 600; underline: maE.containsMouse || (activeFocus && Dialogo.teclado) } color: Tema.escuro ? "#8DB6FF" : "#2A6AE8"
                 activeFocusOnTab: visible; Accessible.role: Accessible.Button; Accessible.name: text; Keys.onSpacePressed: maE.clicked(null); Keys.onReturnPressed: maE.clicked(null)
-                MouseArea { id: maE; anchors { fill: parent; margins: -6 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (esq.certeza) Dialogo.responder({ ok: false, fazer: "esquecer" }); else esq.certeza = true } }
+                MouseArea { id: maE; anchors { fill: parent; margins: -6 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!esq.certeza) { esq.certeza = true; esq.armou = Date.now() } else if (Date.now() - esq.armou > 700) Dialogo.responder({ ok: false, fazer: "esquecer" }) } }
         }
     }
     Component.onCompleted: senha.forceActiveFocus()

@@ -213,7 +213,6 @@ Moldura {
             function perguntar(d, v, fn) { if (!d.repete) { fn("todos"); return } verbo = v; faz = fn; aberta = true; forceActiveFocus() }
             function ir(a) { aberta = false; faz(a) }
             onFora: aberta = false
-            Keys.onEscapePressed: aberta = false
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: escolhaVez.verbo + " qual?"; tamanho: 16; peso: 700 }
             Texto { width: parent.width; wrapMode: Text.WordWrap; text: "Este compromisso se repete."; tamanho: 12.5; cor: Tema.tx62 }
             Acao { width: parent.width; implicitHeight: 34; texto: "Só este dia"; onClicado: escolhaVez.ir("este") }

@@ -36,6 +36,7 @@ Despertador::Despertador(QObject *pai)
     m_timer.setSingleShot(true);
     m_timer.setTimerType(Qt::PreciseTimer);
     connect(&m_timer, &QTimer::timeout, this, &Despertador::conferir);
+    connect(&m_agenda, &AvisosDaAgenda::mudou, this, &Despertador::conferir);
     conferir();
 }
 

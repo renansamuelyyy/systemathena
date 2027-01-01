@@ -138,10 +138,11 @@ Window {
     readonly property var rede: Plasmoid.rede
     property bool diretoNaLista: false     // aberta pelo símbolo da rede: Esc fecha, em vez de ir para a grade
     property string pagina: ""     // "" = grade; "wifi" = lista de redes
+    property double abertaEm: 0    // (barra: fora.h e os ícones: um clique duplo conta como um)
     property double fechadaEm: 0   // clicar no ícone logo depois de fechar por clique fora não reabre
     readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)
     onVisibleChanged: {
-        if (!visible) fechadaEm = Date.now()
+        if (visible) abertaEm = Date.now(); else fechadaEm = Date.now()
         console.log("athena-barra: Central", visible ? "aberta" : "fechada", x, y, width, height, "caixa", caixa.x, caixa.y, caixa.height)
     }
 

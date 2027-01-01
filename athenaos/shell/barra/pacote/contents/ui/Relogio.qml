@@ -50,7 +50,8 @@ Window {
     function forma() { Plasmoid.forma(painel, Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height), 26, 1.9) }
     function andar(n) { const d = new Date(ano, mes + n, 1); ano = d.getFullYear(); mes = d.getMonth() }
     onHeightChanged: forma()
-    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+    property double abertaEm: 0    // (barra: fora.h e os ícones: um clique duplo conta como um)
+    onVisibleChanged: if (visible) abertaEm = Date.now(); else fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
 
     P5Support.DataSource { id: rodar; engine: "executable"; onNewData: (fonte) => disconnectSource(fonte) }

@@ -30,27 +30,41 @@
 #include <QTimer>
 #include <QUrl>
 #include <QWindow>
+#include <QElapsedTimer>
+#include <QKeyEvent>
 #include <functional>
+#include <signal.h>
 
 namespace Delegado
 {
-// "Apagar de vez?" aberta: uma por vez, e um clique em qualquer janela do programa desiste dela (como o Cancelar), sem mexer no que está atrás
+// Uma pergunta aberta segura as janelas do programa:
+//   "Apagar de vez?" (largável): uma por vez, e um clique em qualquer janela desiste dela, como o Cancelar;
+//   "Já existe" e os avisos do meio de uma cópia: o clique faz o aviso tremer e vir para a frente (desistir da cópia inteira num clique torto seria pior).
 class Pergunta : public QObject
 {
 public:
     static Pergunta *eu() { static QPointer<Pergunta> p; if (!p) p = new Pergunta(qApp); return p; }
-    void vigiar(QProcess *p) { largar(); m_p = p; if (!m_ligado) { qApp->installEventFilter(this); m_ligado = true; } }
+    void vigiar(QProcess *p, bool largavel) { if (largavel) largar(); m_p = p; m_largavel = largavel; m_desde.start(); if (!m_ligado) { qApp->installEventFilter(this); m_ligado = true; } }
     void largar() { if (m_p && m_p->state() != QProcess::NotRunning) m_p->terminate(); m_p = nullptr; }
     bool eventFilter(QObject *o, QEvent *e) override
     {
         if (!m_p || m_p->state() == QProcess::NotRunning || !o->isWindowType()) return false;
-        if (e->type() != QEvent::MouseButtonPress && e->type() != QEvent::TouchBegin && e->type() != QEvent::Close) return false;
-        const bool fechando = e->type() == QEvent::Close;
-        largar(); return !fechando && QCoreApplication::applicationName() != QLatin1String("plasmashell");
+        const bool tecla = e->type() == QEvent::KeyPress || e->type() == QEvent::ShortcutOverride;        // (o Ctrl+V de novo empilhava outra pergunta)
+        if (!tecla && e->type() != QEvent::MouseButtonPress && e->type() != QEvent::TouchBegin && e->type() != QEvent::Close) return false;
+        if (tecla) {
+            const int k = static_cast<QKeyEvent *>(e)->key(); if (QCoreApplication::applicationName() == QLatin1String("plasmashell")) return false;
+            if (k == Qt::Key_Control || k == Qt::Key_Shift || k == Qt::Key_Alt || k == Qt::Key_Meta || k == Qt::Key_AltGr) return false;
+            e->accept(); if (e->type() == QEvent::ShortcutOverride || static_cast<QKeyEvent *>(e)->isAutoRepeat()) return true;
+        }
+        const bool fechando = e->type() == QEvent::Close, mesa = QCoreApplication::applicationName() == QLatin1String("plasmashell");
+        if (!fechando && !mesa && m_desde.elapsed() < 700) return true;          // o segundo clique de quem pediu: a pergunta ainda está aparecendo
+        if (m_largavel) { largar(); return !fechando && !mesa; }
+        if (mesa) return false;
+        ::kill(pid_t(m_p->processId()), SIGUSR1); if (fechando) e->ignore(); return true;
     }
 private:
     explicit Pergunta(QObject *pai) : QObject(pai) {}
-    QPointer<QProcess> m_p; bool m_ligado = false;
+    QPointer<QProcess> m_p; QElapsedTimer m_desde; bool m_ligado = false, m_largavel = true;
 };
 // abre um athena-dialogo e entrega a resposta; presa à janela da frente do próprio programa, se houver uma
 inline void perguntar(QObject *dono, const QString &modo, QJsonObject pedido, const std::function<void(const QJsonObject &)> &feito, bool largavel = false)
@@ -64,7 +78,7 @@ inline void perguntar(QObject *dono, const QString &modo, QJsonObject pedido, co
         QObject::connect(p, &QProcess::errorOccurred, dono, [p, feito](QProcess::ProcessError e) { if (e == QProcess::FailedToStart) { p->deleteLater(); feito({}); } });
         p->start(QStringLiteral("/usr/libexec/athena/athena-dialogo"), {modo});
         p->write(QJsonDocument(j).toJson(QJsonDocument::Compact)); p->closeWriteChannel();
-        if (largavel) Pergunta::eu()->vigiar(p);
+        if (largavel || modo == QLatin1String("existe") || modo == QLatin1String("pergunta")) Pergunta::eu()->vigiar(p, largavel);
     };
     QWindow *w = QGuiApplication::focusWindow();
     while (w && w->transientParent()) w = w->transientParent();

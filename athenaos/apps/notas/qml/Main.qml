@@ -174,7 +174,7 @@ Moldura {
             function ir() { const n = cp.texto.trim(); if (!n) return; if (velha ? Notas.renomearPasta(velha, n) : Notas.novaPasta(n)) aberta = false; else erroPasta.visible = true }
             onFora: aberta = false
             Texto { text: nomePasta.velha ? "Mudar o nome da pasta" : "Nova pasta"; tamanho: 16; peso: 700 }
-            Campo { id: cp; width: parent.width; dica: "Nome da pasta"; onConfirmado: nomePasta.ir(); Keys.onEscapePressed: nomePasta.aberta = false }
+            Campo { id: cp; width: parent.width; dica: "Nome da pasta"; onConfirmado: nomePasta.ir() }
             Texto { id: erroPasta; visible: false; text: "Já existe uma pasta com esse nome, ou ele tem uma barra"; tamanho: 12; cor: "#D92D20" }
             Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: nomePasta.aberta = false } Acao { texto: nomePasta.velha ? "Mudar" : "Criar"; onClicado: nomePasta.ir() } }
         }

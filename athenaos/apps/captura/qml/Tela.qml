@@ -13,6 +13,7 @@ FocusScope {
     property var sobre: null             // a janela debaixo do mouse, no modo Janela
     property bool puxando: false
     focus: true
+    Component.onCompleted: Uso.desenhando = true
 
     Image { anchors.fill: parent; cache: false; source: est.aberta ? "image://foto/" + encodeURIComponent(t.onde.name) + "?" + Captura.versao : ""; asynchronous: false; smooth: false }
 

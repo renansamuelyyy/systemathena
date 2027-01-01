@@ -318,7 +318,7 @@ Moldura {
             onFora: aberta = false
             Text { text: novoAlbum.antigo ? "Mudar o nome do álbum" : "Novo álbum"; font { family: Tema.fonte; pixelSize: 16; weight: 700 } color: Tema.tx }
             Text { visible: novoAlbum.ids.length > 0; text: novoAlbum.ids.length === 1 ? "Com a foto escolhida" : "Com as " + novoAlbum.ids.length + " fotos escolhidas"; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx62 }
-            Campo { id: nomeAlbum; width: parent.width; height: 34; dica: "Nome do álbum"; onConfirmado: novoAlbum.feito(); Keys.onEscapePressed: novoAlbum.aberta = false }
+            Campo { id: nomeAlbum; width: parent.width; height: 34; dica: "Nome do álbum"; onConfirmado: novoAlbum.feito() }
             Row {
                 anchors.right: parent.right; spacing: 8
                 Acao { texto: "Cancelar"; secundario: true; implicitHeight: 32; onClicado: novoAlbum.aberta = false }

@@ -115,7 +115,9 @@ Window {
         return 0
     }
 
+    property double abriuEm: 0         // dois cliques na esfera não abrem e fecham
     function abrir() {
+        abriuEm = Date.now()
         recarregar()
         busca.text = ""
         pagina = 0
@@ -152,7 +154,7 @@ Window {
         enabled: menuApps.aberto
         onActivated: busca.text ? busca.text = "" : menuApps.fechar()
     }
-    function alternar() { aberto ? fechar() : abrir() }
+    function alternar() { aberto ? Date.now() - abriuEm > 300 && fechar() : abrir() }
     signal abriu(string id)
     signal fixar(string id, bool sim)
     property var fixados: []
@@ -213,7 +215,7 @@ Window {
                 else if (dx > paginasArea.width * 0.12) menuApps.pagina = Math.max(0, menuApps.pagina - 1)
                 trilho.arrasto = 0
             }
-            onClicked: if (!arrastando) menuApps.fechar()
+            onClicked: if (!arrastando && Date.now() - menuApps.abriuEm > 450) menuApps.fechar()
             onWheel: (w) => {
                 if (Math.abs(w.angleDelta.y) + Math.abs(w.angleDelta.x) < 60) return
                 const d = (w.angleDelta.y || -w.angleDelta.x) < 0 ? 1 : -1

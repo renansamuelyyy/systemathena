@@ -1,6 +1,7 @@
 #pragma once
 // Quando a pessoa erra (no QML: Uso):
 //   Uso.maiusculas  → o Caps Lock está ligado, visto pela letra que chega ("A" sem o Shift): os campos de senha avisam
+//   Uso.desenhando = true → segurar o dedo parado não vira botão direito (toque_longo.h)
 //   Uso.folhaFechou = Date.now() → uma folha acabou de fechar: o segundo clique de um clique duplo, no mesmo lugar, não passa para o que
 //   estava atrás dela (dois cliques em "Pôr no calendário" abriam outro compromisso na hora que estava por baixo do botão)
 #include <QDateTime>
@@ -10,6 +11,7 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQmlPropertyMap>
+#include "toque_longo.h"
 
 class VigiaUso : public QObject
 {
@@ -41,7 +43,7 @@ private:
 
 inline void ligarUso(QQmlEngine *e)
 {
-    auto *m = new QQmlPropertyMap(e); m->insert(QStringLiteral("maiusculas"), false); m->insert(QStringLiteral("folhaFechou"), 0.0);
-    new VigiaUso(m, m);
+    auto *m = new QQmlPropertyMap(e); m->insert(QStringLiteral("maiusculas"), false); m->insert(QStringLiteral("folhaFechou"), 0.0); m->insert(QStringLiteral("desenhando"), false);
+    new VigiaUso(m, m); (new ToqueLongo(m))->desenhando = [m] { return m->value(QStringLiteral("desenhando")).toBool(); };
     e->rootContext()->setContextProperty(QStringLiteral("Uso"), m);
 }

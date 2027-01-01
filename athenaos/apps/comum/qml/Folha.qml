@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Window
 
 // Folha por cima da janela (novo alarme, renomear…): escurece o fundo e mostra um cartão no centro.
-// Teclado: Esc fecha (como clicar fora) e Enter aperta o botão azul; os vermelhos (apagar de vez) só com o clique.
+// Teclado: Esc faz o mesmo que clicar fora e Enter aperta o botão azul; os vermelhos (apagar de vez) só com o clique.
 Item {
     id: f
     property bool aberta: false
@@ -10,7 +10,8 @@ Item {
     default property alias conteudo: col.data
     signal fora()
     readonly property bool veu: true                // (a moldura deixa os botões da janela por cima)
-    // Clique fora fecha. Com algo escrito, o primeiro clique só treme (um clique torto não joga nada fora) e o segundo fecha.
+    // Clique fora fecha. Com algo escrito, o primeiro clique só treme (um clique torto não joga nada fora) e um segundo fecha,
+    // mas só depois que o tremor acabou: um clique duplo conta como um.
     // As folhas que avisam ao sair (avisaAoSair: compromisso, alarme) fecham no primeiro, e voltar() abre de novo com tudo no lugar.
     property bool avisaAoSair: false
     property string escritoAntes: ""
@@ -20,9 +21,12 @@ Item {
     signal saiuSemGuardar()
     function sair() { const m = f.mudou(); aberta = false; if (m) saiuSemGuardar() }
     function voltar() { aberta = true }
-    function insistiu() { if (Date.now() - tremeu < 4000) return true; tremeu = Date.now(); tremida.restart(); return false }
+    property double abriuEm: 0                       // o segundo clique de quem abriu a folha com um clique duplo não a fecha
+    readonly property int firme: 450
+    function insistiu() { const d = Date.now() - tremeu; if (d > 700 && d < 5000) return true; if (d >= 5000) { tremeu = Date.now(); tremida.restart() } return false }
+    function desistir() { if (Date.now() - abriuEm > firme && (avisaAoSair || !mudou() || insistiu())) fora() }
     // fecharam a janela com a folha aberta: pode?
-    function podeSair() { if (!f.mudou()) return true; if (avisaAoSair) { sair(); return false } return insistiu() }
+    function podeSair() { if (Date.now() - abriuEm < firme) return false; if (!f.mudou()) return true; if (avisaAoSair) { sair(); return false } return insistiu() }
     enabled: aberta                                 // sumindo, não vale mais: dois cliques em "Salvar" criavam dois
     property bool enter: true          // false: nem o botão azul responde ao Enter
     property Item focoAntes: null
@@ -36,10 +40,10 @@ Item {
         return achado
     }
     onAbertaChanged: {
-        if (aberta) { tremeu = 0; Qt.callLater(() => escritoAntes = textos(col)); focoAntes = f.Window.activeFocusItem; Qt.callLater(() => { if (aberta && !temFoco()) forceActiveFocus() }) }
+        if (aberta) { tremeu = 0; abriuEm = Date.now(); Qt.callLater(() => escritoAntes = textos(col)); focoAntes = f.Window.activeFocusItem; Qt.callLater(() => { if (aberta && !temFoco()) forceActiveFocus() }) }
         else { Uso.folhaFechou = Date.now(); Qt.callLater(() => { if (!aberta && (temFoco() || !f.Window.activeFocusItem) && focoAntes && focoAntes.visible) focoAntes.forceActiveFocus() }) }
     }
-    Keys.onEscapePressed: if (aberta) fora()
+    Keys.onEscapePressed: if (aberta) desistir()
     // (num campo de texto quem decide é o campo: ir para o próximo ou confirmar)
     Keys.onReturnPressed: (e) => { const no = !(f.Window.activeFocusItem instanceof TextInput), b = aberta && enter && no ? principal(col) : null; if (b) b.clicado(); else e.accepted = no }
     Keys.onEnterPressed: (e) => Keys.returnPressed(e)
@@ -51,7 +55,7 @@ Item {
         anchors.fill: parent
         radius: Tema.raioJanela
         color: Tema.escurecer
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: if (f.avisaAoSair || !f.mudou() || f.insistiu()) f.fora(); onWheel: (w) => {} }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: f.desistir(); onWheel: (w) => {} }
     }
     Rectangle {
         id: cartao

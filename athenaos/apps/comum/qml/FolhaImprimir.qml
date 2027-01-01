@@ -19,7 +19,6 @@ Folha {
     function abrir() { motor.ler(); copias = 1; pg.texto = ""; ruim.visible = false; aberta = true; forceActiveFocus() }
     function ir() { const t = pg.texto.replace(/\s/g, ""); if (t && !/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(t)) { ruim.visible = true; pg.focar(); return } aberta = false; pronto({ impressora: esta.id, copias: copias, paginas: t, frenteEVerso: fv, pb: pb, porFolha: porFolha }) }
     onFora: aberta = false
-    Keys.onEscapePressed: aberta = false
     component Rotulo: Texto { width: 100; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; tamanho: 13; cor: Tema.tx62 }
     component Lista: Rectangle { id: li; property string texto; signal clicado(); width: 220; height: 30; radius: 8; color: ml.containsMouse ? Tema.selecao : Tema.seg; Texto { anchors { left: parent.left; leftMargin: 10; right: sl.left; rightMargin: 6; verticalCenter: parent.verticalCenter } elide: Text.ElideRight; text: li.texto; tamanho: 13 } Traco { id: sl; anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } nome: "baixo"; tamanho: 13; grossura: 1.8; cor: Tema.tx62 } Toque { id: ml; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: li.clicado() } }
     Texto { text: "Imprimir"; tamanho: 16; peso: 700 }

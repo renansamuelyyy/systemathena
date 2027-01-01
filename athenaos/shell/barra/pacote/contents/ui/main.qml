@@ -205,7 +205,7 @@ PlasmoidItem {
                 if (!active) { pagina = pag; active = true; return }       // ao carregar, já abre
                 if (!item) return
                 const outra = item.pagina !== pag && !(pag === "wifi" && item.pagina !== "")        // o Wi-Fi e a Central são a mesma janela: o outro ícone troca
-                if (item.visible) item.close(); else if (outra || Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela, pag)
+                if (item.visible) { if (Date.now() - item.abertaEm > 400) item.close() } else if (outra || Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela, pag)
             }
             onLoaded: {
                 item.transientParent = cheio.Window.window
@@ -224,7 +224,7 @@ PlasmoidItem {
             function alternar() {
                 if (!active) { active = true; return }
                 if (!item) return
-                if (item.visible) item.close(); else if (Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela)
+                if (item.visible) { if (Date.now() - item.abertaEm > 400) item.close() } else if (Date.now() - item.fechadaEm > 300) item.abrir(cheio.larguraJanela)
             }
             onLoaded: {
                 item.transientParent = cheio.Window.window
@@ -257,7 +257,7 @@ PlasmoidItem {
             if (!carregaPainel.active) { carregaPainel.pedido = qual; carregaPainel.centro = centro; carregaPainel.active = true; return }
             const p = carregaPainel.item
             if (!p) return
-            if (p.visible && p.tipo === qual) { p.close(); return }
+            if (p.visible && p.tipo === qual) { if (Date.now() - p.abertaEm > 400) p.close(); return }
             if (!p.visible && p.tipo === qual && Date.now() - p.fechadaEm < 300) return   // o clique que fechou
             p.abrir(qual, centro)
         }
@@ -305,8 +305,9 @@ PlasmoidItem {
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -6
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        property double ultima: 0
                         onClicked: (m) => {
-                            if (m.button === Qt.LeftButton) { rodar.connectSource("busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"); return }
+                            if (m.button === Qt.LeftButton) { if (Date.now() - ultima < 500) return; ultima = Date.now(); rodar.connectSource("busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu"); return }
                             menuBarra.abrirEm(faixa, 14, 34, [{ id: "bloquear", texto: "Bloquear", desenho: "cadeado" }, { id: "suspender", texto: "Suspender", desenho: "lua" }, { id: "reiniciar", texto: "Reiniciar…", desenho: "reinicia" }, { id: "desligar", texto: "Desligar…", desenho: "forca" },
                                                               { id: "sair", texto: "Sair da conta…", desenho: "sair" }, "-", { id: "sistema", texto: "Sobre este computador", desenho: "info" }])
                         }
@@ -453,7 +454,7 @@ PlasmoidItem {
                             if (!carregaGravar.active) { carregaGravar.active = true; return }
                             const p = carregaGravar.item
                             if (!p) return
-                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir(pontoGravar.mapToItem(null, pontoGravar.width / 2, 0).x)
+                            if (p.visible) { if (Date.now() - p.abertaEm > 400) p.close() } else if (Date.now() - p.fechadaEm > 300) p.abrir(pontoGravar.mapToItem(null, pontoGravar.width / 2, 0).x)
                         }
                     }
                 }
@@ -485,7 +486,7 @@ PlasmoidItem {
                             if (!carregaPartilha.active) { carregaPartilha.active = true; return }
                             const p = carregaPartilha.item
                             if (!p) return
-                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir()
+                            if (p.visible) { if (Date.now() - p.abertaEm > 400) p.close() } else if (Date.now() - p.fechadaEm > 300) p.abrir()
                         }
                     }
                 }
@@ -558,7 +559,7 @@ PlasmoidItem {
                             if (!carregaUso.active) { carregaUso.active = true; return }
                             const p = carregaUso.item
                             if (!p) return
-                            if (p.visible) p.close(); else if (Date.now() - p.fechadaEm > 300) p.abrir(pontosUso.mapToItem(null, pontosUso.width / 2, 0).x)
+                            if (p.visible) { if (Date.now() - p.abertaEm > 400) p.close() } else if (Date.now() - p.fechadaEm > 300) p.abrir(pontosUso.mapToItem(null, pontosUso.width / 2, 0).x)
                         }
                     }
                 }

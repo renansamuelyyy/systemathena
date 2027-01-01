@@ -120,7 +120,7 @@ extrair(){
       saida=${PIPESTATUS[0]} ;;
     *.tar.gz|*.tar.bz2|*.tar.xz|*.tar.zst|*.tgz|*.tbz|*.tbz2|*.txz|*.tzst|*.zip|*.7z|*.tar|*.iso|*.cab)
       # com senha quem abre é o 7z, que a recebe pela entrada (na linha de comando do bsdtar outro programa poderia lê-la)
-      if [ -n "$senha" ]; then false | progresso; else bsdtar -xvf "$f" -C "$tmp" </dev/null 2>&1 | progresso; fi
+      if [ -n "$senha" ]; then false | progresso; else bsdtar --passphrase nenhuma -xvf "$f" -C "$tmp" </dev/null 2>&1 | progresso; fi      # (sem uma senha qualquer, ele fica perguntando sem parar)
       saida=${PIPESTATUS[0]}
       # o bsdtar não abre alguns .7z (cabeçalhos com senha, filtros novos): o 7z tenta
       if [ "$saida" != 0 ] && command -v 7z >/dev/null; then

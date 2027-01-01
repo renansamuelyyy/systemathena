@@ -11,9 +11,10 @@ Rectangle {
     function abrir(nome) { velho = nome; visible = true; papel.abrir(nome ? Notas.lerDesenho(nome) : "{}"); papel.borracha = false; forceActiveFocus() }
     function fechar() { visible = false }
     focus: visible
+    onVisibleChanged: Uso.desenhando = visible
     Keys.onPressed: (e) => {
         e.accepted = true
-        if (e.key === Qt.Key_Escape) fechar()
+        if (e.key === Qt.Key_Escape) { if (papel.vazio) fechar(); else guardar() }        // as Notas guardam sozinhas: o desenho também não se perde com o Esc
         else if (e.modifiers & Qt.ControlModifier && e.key === Qt.Key_Z) e.modifiers & Qt.ShiftModifier ? papel.refazer() : papel.desfazer()
         else if (e.modifiers & Qt.ControlModifier && e.key === Qt.Key_Y) papel.refazer()
         else if (e.key === Qt.Key_Return) guardar()

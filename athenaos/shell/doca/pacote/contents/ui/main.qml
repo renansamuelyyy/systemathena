@@ -133,10 +133,13 @@ PlasmoidItem {
     // Dois cliques seguidos valem um: abriam duas janelas, ou traziam a janela e a minimizavam em seguida.
     property string ultimoApp: ""
     property double ultimoClique: 0
+    // Abriu o app, a doca cresceu (a miniatura) e o ícone do lado veio parar debaixo do mouse: outro clique, sem mexer o mouse, é no mesmo app.
+    property point ondeClicou: Qt.point(-99, -99)
     property var abrindo: ({})              // app → quando foi mandado abrir (a janela demora alguns segundos num PC lento)
-    function clicarNoApp(item, i) {
-        const m = item.model, agora = Date.now(), repetido = item.appId === ultimoApp && agora - ultimoClique < 400
-        ultimoApp = item.appId; ultimoClique = agora
+    function clicarNoApp(item, i, p) {
+        const m = item.model, agora = Date.now(), parado = Math.abs(p.x - ondeClicou.x) + Math.abs(p.y - ondeClicou.y) < 14
+        const repetido = agora - ultimoClique < (item.appId === ultimoApp ? 400 : 4000) && (item.appId === ultimoApp || parado)
+        if (item.appId === ultimoApp || !repetido) { ultimoApp = item.appId; ultimoClique = agora; ondeClicou = p }
         if (repetido) return
         if (m.IsWindow !== true) {
             if (m.IsStartup === true || agora - (abrindo[item.appId] || 0) < 1800) return      // já está abrindo
@@ -614,7 +617,8 @@ PlasmoidItem {
                         if (m.button === Qt.MiddleButton) tarefas.requestNewInstance(i)
                         else if (m.button === Qt.RightButton) menu.abrir(item)
                         else {
-                            raiz.clicarNoApp(item, i)
+                            const p = area.mapToItem(null, m.x, m.y)
+                            raiz.clicarNoApp(item, i, Qt.point(p.x, p.y - janela.height))
                             if (carregaApps.item && carregaApps.item.aberto) carregaApps.item.fechar()
                         }
                     }

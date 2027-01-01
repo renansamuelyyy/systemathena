@@ -17,7 +17,8 @@ Folha {
         aberta = false; pronta(a)
     }
     onFora: aberta = false
-    Keys.onEscapePressed: aberta = false
+    onAbertaChanged: Uso.desenhando = aberta
+    mudou: () => tracos.length > 0                // o desenho também não se perde num clique torto
     Texto { text: "Sua assinatura"; tamanho: 16; peso: 700 }
     Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: "Desenhe com o mouse, o touchpad ou o dedo. É o desenho da assinatura, e não um certificado digital" }
     Rectangle {

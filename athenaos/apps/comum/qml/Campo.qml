@@ -7,6 +7,7 @@ Rectangle {
     property string dica: ""
     property bool segredo: false
     signal confirmado()
+    signal editado()
     function focar() { entrada.forceActiveFocus(); entrada.selectAll() }
     height: 30
     radius: 8
@@ -24,6 +25,7 @@ Rectangle {
         selectedTextColor: "#fff"
         clip: true
         onAccepted: c.confirmado()
+        onTextEdited: c.editado()
         Text { anchors.fill: parent; text: c.dica; font: entrada.font; color: Tema.tx3; visible: !entrada.text }
     }
     AvisoCaps { campo: entrada; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } }

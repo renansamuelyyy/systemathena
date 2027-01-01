@@ -361,7 +361,7 @@ Moldura {
             function ir() { const n = cn.texto.trim(); if (!n) return; if (velho) { const era = jan.pagina === "lista:" + velho; if (!Acervo.mudarNomeDaLista(velho, n)) { ja.visible = true; return } if (era) jan.pagina = "lista:" + n.replace(/\//g, "-") } else { const x = Acervo.novaLista(n, ids); if (x && !ids.length) jan.ir("lista:" + x) } aberta = false }
             onFora: aberta = false
             Texto { text: nomeLista.velho ? "Mudar o nome da lista" : "Nova lista"; tamanho: 16; peso: 700 }
-            Campo { id: cn; width: parent.width; dica: "Nome da lista"; onConfirmado: nomeLista.ir(); Keys.onEscapePressed: nomeLista.aberta = false }
+            Campo { id: cn; width: parent.width; dica: "Nome da lista"; onConfirmado: nomeLista.ir() }
             Texto { id: ja; visible: false; text: "Já existe uma lista com esse nome"; tamanho: 12.5; cor: "#D92D20" }
             Row { anchors.right: parent.right; spacing: 8; Acao { texto: "Cancelar"; secundario: true; onClicado: nomeLista.aberta = false } Acao { texto: nomeLista.velho ? "Mudar" : "Criar"; onClicado: nomeLista.ir() } }
         },
@@ -371,7 +371,7 @@ Moldura {
             function abrir(f) { qual = f.id; c1.texto = f.titulo; c2.texto = f.artista === "Artista desconhecido" ? "" : f.artista; c3.texto = f.album; c4.texto = f.ano || ""; c5.texto = f.numero || ""; aberta = true; c1.focar() }
             function ir() { aberta = false; if (Acervo.corrigir(qual, { titulo: c1.texto.trim(), artista: c2.texto.trim(), album: c3.texto.trim(), ano: Number(c4.texto) || 0, numero: Number(c5.texto) || 0 })) aviso.mostrar("Dados corrigidos no arquivo") }
             onFora: aberta = false
-            component Lc: Row { property alias nome: rt.text; property alias texto: ce.texto; property int lar: 262; function focar() { ce.focar() } spacing: 10; height: 30; Texto { id: rt; width: 68; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; tamanho: 13; cor: Tema.tx62 } Campo { id: ce; width: parent.lar; onConfirmado: corrigir.ir(); Keys.onEscapePressed: corrigir.aberta = false } }
+            component Lc: Row { property alias nome: rt.text; property alias texto: ce.texto; property int lar: 262; function focar() { ce.focar() } spacing: 10; height: 30; Texto { id: rt; width: 68; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; tamanho: 13; cor: Tema.tx62 } Campo { id: ce; width: parent.lar; onConfirmado: corrigir.ir() } }
             Texto { text: "Corrigir os dados"; tamanho: 16; peso: 700 }
             Lc { id: c1; nome: "Nome" }
             Lc { id: c2; nome: "Artista" }

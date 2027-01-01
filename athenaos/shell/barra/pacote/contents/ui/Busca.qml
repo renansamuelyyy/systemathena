@@ -63,8 +63,9 @@ Window {
     // letras digitadas na área de trabalho enquanto a janela ainda não pegou o teclado
     // (a área de trabalho manda tudo o que já foi digitado, não só a última letra)
     function juntar(texto) { if (texto.length > campo.length && texto.startsWith(campo.text)) { campo.text = texto; campo.cursorPosition = campo.length } }
+    property double abriuEm: 0         // dois cliques na lupa não abrem e fecham
     function abrir(texto) {
-        t0 = Date.now()
+        t0 = abriuEm = Date.now()
         campo.text = ""
         motor.abrindo()
         Plasmoid.prepararBusca(jan)
@@ -110,7 +111,7 @@ Window {
         id: fundo
         anchors.fill: parent
         color: Qt.rgba(12 / 255, 14 / 255, 24 / 255, .22)
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: jan.fechar() }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: if (Date.now() - jan.abriuEm > 450) jan.fechar() }
     }
     ParallelAnimation {
         id: aparece

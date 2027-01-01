@@ -16,9 +16,9 @@ Folha {
     onFora: aberta = false
     Texto { text: f.id2 ? "Mudar o calendário" : f.rede ? "Seguir um calendário da internet" : "Novo calendário"; tamanho: 16; peso: 700 }
     Texto { visible: f.rede; width: parent.width; wrapMode: Text.WordWrap; tamanho: 12.5; alturaLinha: 18; cor: Tema.tx62; text: "Cole o endereço dele (termina em .ics). No Google Agenda, fica em Configurações, no seu calendário, em “Endereço secreto no formato iCal”. Aqui ele aparece só para ver e se atualiza sozinho." }
-    Campo { id: en; visible: f.rede; width: parent.width; dica: "https://…"; onConfirmado: nm.focar(); Keys.onEscapePressed: f.aberta = false }
+    Campo { id: en; visible: f.rede; width: parent.width; dica: "https://…"; onConfirmado: nm.focar() }
     Texto { id: ruim; visible: false; text: "Esse endereço não vale. Ele começa com https:// ou webcal://"; tamanho: 12.5; cor: "#D92D20" }
-    Campo { id: nm; width: parent.width; dica: "Nome"; onConfirmado: f.ir(); Keys.onEscapePressed: f.aberta = false }
+    Campo { id: nm; width: parent.width; dica: "Nome"; onConfirmado: f.ir() }
     Row {
         spacing: 9
         Repeater { model: Datas.cores; delegate: Rectangle { required property string modelData; width: 24; height: 24; radius: 12; color: modelData; Traco { visible: String(f.cor).toUpperCase() === parent.modelData; anchors.centerIn: parent; nome: "ok"; tamanho: 13; grossura: 3; cor: "#FFFFFF" } Toque { anchors { fill: parent; margins: -4 } cursorShape: Qt.PointingHandCursor; onClicked: f.cor = parent.modelData } } }

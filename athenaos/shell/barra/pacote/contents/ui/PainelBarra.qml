@@ -52,7 +52,8 @@ Window {
         requestActivate()
         console.warn("athena-barra: painel " + qual + " caixa=" + (x + mE) + "," + (y + mT) + " " + largura)
     }
-    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+    property double abertaEm: 0    // (barra: fora.h e os ícones: um clique duplo conta como um)
+    onVisibleChanged: if (visible) abertaEm = Date.now(); else fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
     // Esc fecha; o painel de ejetar fecha sozinho quando não sobra nada conectado
     Shortcut { sequences: [StandardKey.Cancel]; onActivated: painel.close() }

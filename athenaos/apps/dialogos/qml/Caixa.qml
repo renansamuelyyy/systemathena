@@ -47,7 +47,9 @@ Window {
             onPressed: (e) => { px = e.x; py = e.y; indo = false }
             onPositionChanged: (e) => { if (!indo && Math.abs(e.x - px) + Math.abs(e.y - py) > 5) { indo = true; Janela.mover(j) } }
         }
-        Item { id: dentro; anchors { fill: parent; margins: j.folga } }
+        Item { id: dentro; anchors { fill: parent; margins: j.folga } transform: Translate { id: treme } }
+        SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
+        Connections { target: Dialogo; function onInsistiram() { tremida.restart(); j.raise(); j.requestActivate() } }
         Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .05) } }
     }
     property bool escPreso: false           // uma janelinha por dentro está aberta: o Esc é dela

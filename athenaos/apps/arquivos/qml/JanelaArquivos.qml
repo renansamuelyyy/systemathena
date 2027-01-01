@@ -92,7 +92,7 @@ Window {
         function onTarefa(id, tipo, titulo, pct, passo, estado, resultado) {
             const info = jan.minhas[id]
             if (!info) return
-            jan.chegou()
+            if (estado === "rodando" && tipo === "dentro" && jan.aviso === "Abrindo…") tempoAviso.restart(); else jan.chegou()      // (o aviso fica até abrir ou pedir a senha)
             if (tipo === "instalar") { folhaPrograma.andamento(id, pct, passo, estado, resultado); return }
             tarefas.atualizar(id, tipo, titulo, pct, estado, resultado)
             if (estado === "rodando") return

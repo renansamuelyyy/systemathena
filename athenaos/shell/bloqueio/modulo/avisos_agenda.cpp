@@ -5,10 +5,12 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QJsonDocument>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QTimer>
 
 using namespace Qt::StringLiterals;
 
@@ -22,6 +24,10 @@ AvisosDaAgenda::AvisosDaAgenda(QObject *pai) : QObject(pai)
     b.connect(SERVICO, CAMINHO, SERVICO, u"ActionInvoked"_s, this, SLOT(apertou(uint, QString)));
     b.connect(SERVICO, CAMINHO, SERVICO, u"NotificationClosed"_s, this, SLOT(fechou(uint, uint)));
     b.connect(SERVICO, CAMINHO, SERVICO, u"ActivationToken"_s, this, SLOT(senha(uint, QString)));
+    // o índice é trocado inteiro a cada mudança no Calendário: quem avisa é a pasta
+    QDir().mkpath(pasta()); auto *v = new QFileSystemWatcher({pasta()}, this); auto *t = new QTimer(this); t->setSingleShot(true); t->setInterval(400);
+    connect(v, &QFileSystemWatcher::directoryChanged, t, qOverload<>(&QTimer::start));
+    connect(t, &QTimer::timeout, this, [this] { const QFileInfo i(pasta() + u"/agenda.json"_s); if (i.exists() && i.lastModified().toMSecsSinceEpoch() != m_lido) Q_EMIT mudou(); });
     QFile f(pasta() + u"/avisados.json"_s);
     if (f.open(QIODevice::ReadOnly)) { const QJsonObject o = QJsonDocument::fromJson(f.readAll()).object(); for (const auto &x : o[u"ja"_s].toArray()) m_ja.insert(x.toString()); m_adiados = o[u"adiados"_s].toArray(); }
 }
@@ -34,6 +40,16 @@ void AvisosDaAgenda::ler()
     if (t == m_lido) return;
     m_lido = t; QFile f(i.filePath()); const QJsonObject o = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
     m_avisos = o[u"avisos"_s].toArray(); m_feito = qint64(o[u"feito"_s].toDouble()); m_assinados = o[u"assinados"_s].toBool();
+    if (!t || !o.contains(u"avisos"_s)) return;
+    // compromisso apagado (ou mudado de hora): o aviso dele sai da tela, e o que foi adiado não volta
+    QSet<QString> valem; for (const auto &x : std::as_const(m_avisos)) valem.insert(chave(x.toObject()));
+    for (auto it = m_naTela.begin(); it != m_naTela.end();) {
+        if (valem.contains(chave(it.value()))) { ++it; continue; }
+        auto m = QDBusMessage::createMethodCall(SERVICO, CAMINHO, SERVICO, u"CloseNotification"_s); m << it.key(); QDBusConnection::sessionBus().call(m, QDBus::NoBlock);
+        m_senhas.remove(it.key()); it = m_naTela.erase(it);
+    }
+    QJsonArray ficam; for (const auto &x : std::as_const(m_adiados)) if (valem.contains(chave(x.toObject()))) ficam << x;
+    if (ficam.size() != m_adiados.size()) { m_adiados = ficam; guardar(); }
 }
 void AvisosDaAgenda::guardar() const
 {

@@ -9,11 +9,12 @@
 #include <QTouchEvent>
 #include <QWindow>
 #include <functional>
+#include "../../apps/comum/toque_longo.h"
 
 class ClicarFora : public QObject
 {
 public:
-    explicit ClicarFora(QObject *pai) : QObject(pai) { qApp->installEventFilter(this); }
+    explicit ClicarFora(QObject *pai) : QObject(pai) { qApp->installEventFilter(this); new ToqueLongo(this); }
     std::function<void()> noVazio;          // um clique na área de trabalho, na doca ou na barra (os cartões do sistema também querem saber)
 
     bool eventFilter(QObject *o, QEvent *e) override
@@ -28,6 +29,7 @@ public:
         bool painel = false;
         for (QWindow *w : QGuiApplication::allWindows()) {
             if (!w->isVisible() || !w->property("fechadaEm").isValid()) continue;
+            if (double(QDateTime::currentMSecsSinceEpoch()) - w->property("abertaEm").toDouble() < 400) { painel = true; continue; }        // o segundo clique de um clique duplo
             if (w == onde) {
                 painel = true; const QRectF m = w->property("miolo").toRectF(); if (m.isEmpty() || m.contains(q)) continue;
                 // (o Qt entrega ao painel aberto também o clique que caiu na barra, com a posição fora dele)

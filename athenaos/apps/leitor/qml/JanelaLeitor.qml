@@ -216,14 +216,14 @@ Moldura {
         },
         FolhaAssinar { id: assinar; onPronta: (a) => { Leitor.guardarAssinatura(a); vista.porAssinatura(a) } },
         Folha {
-            id: comentar; largura: 380; property var m: ({}); onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: comentar; largura: 380; property var m: ({}); onFora: aberta = false
             function abrir(x) { m = x; txc.text = x.texto || ""; aberta = true; txc.forceActiveFocus() }
             Texto { text: "Comentário"; tamanho: 16; peso: 700 }
             Rectangle { width: parent.width; height: 120; radius: 10; color: Tema.seg; border { width: txc.activeFocus ? 2 : 0; color: Tema.destaque } Flickable { anchors { fill: parent; margins: 10 } clip: true; contentHeight: txc.height; TextEdit { activeFocusOnTab: true; id: txc; width: parent.width; height: Math.max(100, implicitHeight); wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF" } } }
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: comentar.aberta = false } Acao { implicitHeight: 30; texto: "Pronto"; onClicado: { comentar.aberta = false; jan.doc.mudarMarca(comentar.m.pagina, comentar.m.nome, { texto: txc.text.trim() }) } } }
         },
         Folha {
-            id: irPag; largura: 300; onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: irPag; largura: 300; onFora: aberta = false
             function abrir() { qp.texto = ""; aberta = true; qp.focar() }
             function ir() { const n = parseInt(qp.texto); aberta = false; vista.forceActiveFocus(); if (n > 0) vista.irPara(Math.min(n, jan.doc.paginas) - 1, 0) }
             Texto { text: "Ir para a página"; tamanho: 16; peso: 700 }
@@ -231,7 +231,7 @@ Moldura {
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: irPag.aberta = false } Acao { implicitHeight: 30; texto: "Ir"; onClicado: irPag.ir() } }
         },
         Folha {
-            id: perguntar; largura: 410; onFora: aberta = false; Keys.onEscapePressed: aberta = false;
+            id: perguntar; largura: 410; onFora: aberta = false;
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: "Salvar as mudanças em “" + jan.doc.nome + "”?" }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: jan.doc.assinado ? "Este PDF tem assinatura digital. Salvar aqui pode fazer ela deixar de valer; para não correr o risco, salve uma cópia" : "Se não salvar, as marcas e o que você escreveu se perdem" }
             Item { width: 1; height: 2 }

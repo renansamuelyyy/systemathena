@@ -14,6 +14,8 @@ class AvisosDaAgenda : public QObject
 public:
     explicit AvisosDaAgenda(QObject *pai = nullptr);
     qint64 conferir(qint64 agora);          // devolve quando é o próximo (ms), ou 0
+Q_SIGNALS:
+    void mudou();                           // o Calendário refez o índice
 private Q_SLOTS:
     void apertou(uint id, const QString &acao);
     void fechou(uint id, uint porque);

@@ -202,7 +202,7 @@ Moldura {
             largura: 400
             function abrir(l, f) { lista = l; depois = f; aberta = true; forceActiveFocus() }
             function seguir() { const falta = lista.filter((x) => x.mudado); if (!falta.length) { aberta = false; depois(); return } jan.guardar(falta[0], (ok) => { if (ok) Qt.callLater(perguntar.seguir); else perguntar.aberta = false }) }
-            onFora: aberta = false; Keys.onEscapePressed: aberta = false;
+            onFora: aberta = false;
             Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: perguntar.lista.length === 1 ? "Salvar as mudanças em “" + perguntar.lista[0].nome + "”?" : "Salvar as mudanças em " + perguntar.lista.length + " textos?" }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: perguntar.lista.length > 1 ? perguntar.lista.map((x) => x.nome).join(", ") : "Se não salvar, o que você escreveu se perde" }
             Item { width: 1; height: 2 }
@@ -211,13 +211,13 @@ Moldura {
                 Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: perguntar.aberta = false } Acao { implicitHeight: 30; texto: perguntar.lista.length > 1 ? "Salvar todos" : "Salvar"; onClicado: perguntar.seguir() } } }
         },
         Folha {
-            id: protegido; largura: 380; onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: protegido; largura: 380; onFora: aberta = false
             Texto { text: "Este arquivo é protegido"; tamanho: 16; peso: 700 }
             Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: jan.t ? "“" + jan.t.nome + "” é do sistema. Para salvar, a Athena pede a sua senha" : "" }
             Row { anchors.right: parent.right; spacing: 8; Acao { implicitHeight: 30; secundario: true; texto: "Cancelar"; onClicado: protegido.aberta = false } Acao { implicitHeight: 30; texto: "Continuar"; onClicado: { protegido.aberta = false; jan.t.guardarComSenha() } } }
         },
         Folha {
-            id: irLinha; largura: 300; onFora: aberta = false; Keys.onEscapePressed: aberta = false
+            id: irLinha; largura: 300; onFora: aberta = false
             function abrir() { qualLinha.texto = ""; aberta = true; qualLinha.focar() }
             function ir() { const n = parseInt(qualLinha.texto); aberta = false; if (n > 0) jan.pg.linhaPara(n); else jan.pg.focar() }
             Texto { text: "Ir para a linha"; tamanho: 16; peso: 700 }

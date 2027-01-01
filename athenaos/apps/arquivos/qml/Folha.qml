@@ -17,11 +17,12 @@ Item {
     property string escritoAntes: ""
     property double tremeu: 0
     function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
-    function podeSair() { if (textos(col) === escritoAntes || Date.now() - tremeu < 4000) return true; tremeu = Date.now(); tremida.restart(); return false }
+    property double abriuEm: 0              // (e um clique duplo conta como um: o segundo só vale depois do tremor)
+    function podeSair() { if (Date.now() - abriuEm < 450) return false; if (textos(col) === escritoAntes) return true; const d = Date.now() - tremeu; if (d > 700 && d < 5000) return true; if (d >= 5000) { tremeu = Date.now(); tremida.restart() } return false }
     SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
-    function abrir() { visible = true; tremeu = 0; forceActiveFocus(); Qt.callLater(() => escritoAntes = textos(col)) }
+    function abrir() { visible = true; tremeu = 0; abriuEm = Date.now(); forceActiveFocus(); Qt.callLater(() => escritoAntes = textos(col)) }
     function fechar() { visible = false; Uso.folhaFechou = Date.now(); fechou() }
-    Keys.onEscapePressed: if (fechavel) fechar()
+    Keys.onEscapePressed: if (fechavel && podeSair()) fechar()
     Keys.onReturnPressed: confirmado()
     Keys.onEnterPressed: confirmado()
 

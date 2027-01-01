@@ -39,7 +39,8 @@ Window {
         return m < 1 ? "Começou agora" : m === 1 ? "Há 1 minuto" : m < 60 ? "Há " + m + " minutos" : "Há " + h + (h === 1 ? " hora" : " horas") + (m % 60 ? " e " + (m % 60) + " min" : "")
     }
     function frase(p) { const o = p.o || "Um app"; return !p.controle ? o + " está vendo " + p.vendo : p.vendo ? o + " vê " + p.vendo + " e mexe no computador" : o + " está mexendo no computador" }
-    onVisibleChanged: if (!visible) fechadaEm = Date.now()
+    property double abertaEm: 0    // (barra: fora.h e os ícones: um clique duplo conta como um)
+    onVisibleChanged: if (visible) abertaEm = Date.now(); else fechadaEm = Date.now()
     onActiveChanged: if (!active) close()
     onListaChanged: if (visible && lista.length === 0) close()
     Shortcut { sequences: [StandardKey.Cancel]; onActivated: painel.close() }

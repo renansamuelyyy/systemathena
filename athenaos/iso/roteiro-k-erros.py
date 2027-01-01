@@ -33,9 +33,14 @@ prova("menu de contexto do Arquivos, dedo", lambda: toque(1300, 640, 1.2), lambd
 prova("menu da barra do Arquivos, dedo", lambda: toque(130, 15), lambda: toque(1200, 700), (0, 34, 700, 700), n="31-arquivos-barra")
 a = quadro(); toque(1300, 640, .05); toque(1300, 640, .05); espera(1); foto("32-arquivos-dois-toques-no-vazio")
 desliza(1100, 700, 1100, 300); foto("33-arquivos-deslizou"); fechar_tudo()
-cfg("wifi"); rolar(8); espera(.5); foto("40-wifi-embaixo")
-prova("Outra rede (folha), mouse", lambda: clique(1100, 690), lambda: clique(560, 860), (430, 140, 1490, 900), n="41-outra-rede")
-fechar_tudo()
+# folha com algo escrito: dois cliques, dois toques ou dois Esc seguidos só fazem tremer; clicar de novo com calma fecha
+sessao("athena-notas"); espera(6); janela("athena-notas", 280, 95, 1360, 832); espera(1)
+def dois(x, y): dedo(x, y); solta(); time.sleep(.09); dedo(x, y); solta()
+vazia = quadro(); clique(365, 330); espera(1); digitar("viagem"); espera(.6); cheia = quadro(); foto("40-pasta-nova"); meio = (600, 400, 1300, 620)
+duplo(1400, 760); espera(1); ok(mudou(cheia, quadro(), *meio) < .01, "folha escrita, dois cliques fora: fica"); foto("41-dois-cliques-fora"); espera(5)
+dois(1400, 760); espera(1); ok(mudou(cheia, quadro(), *meio) < .01, "folha escrita, dois toques fora: fica"); foto("42-dois-toques-fora"); espera(5)
+tecla("esc", .1); tecla("esc", .1); espera(1); ok(mudou(cheia, quadro(), *meio) < .01, "folha escrita, dois Esc: fica"); espera(5)
+toque(1400, 760); espera(1.1); toque(1400, 760); espera(1.2); mover(1500, 300); espera(.4); ok(mudou(vazia, quadro(), *meio) < .01, "dois toques com calma: fecha"); foto("43-fechou"); fechar_tudo()
 # a janelinha da senha do Wi-Fi: vazia fecha com um toque no vazio; escrita, fica
 def cartao(): return "athena-dialogo" in " ".join(janelas())
 sh("""printf '%s' '{"nome":"Casa da Luisa","tipo":"wifi","nova":true,"nuncaEntrou":false,"minimo":8}' > /tmp/w.json""")
@@ -52,9 +57,13 @@ abriu_uma("dois cliques na doca", lambda: duplo(*doca(0)), "70-doca-dois-cliques
 def dois_toques(): dedo(*doca(0)); solta(); time.sleep(.09); dedo(*doca(0)); solta()
 abriu_uma("dois toques na doca", dois_toques, "71-doca-dois-toques")
 abriu_uma("toque que escorrega 10 px na doca", lambda: desliza(doca(0)[0], doca(0)[1], doca(0)[0] + 10, doca(0)[1] + 3, 4), "72-doca-escorregou")
+def com_pressa(): clique(*doca(0)); time.sleep(.55); botao("left", True); botao("left", False); time.sleep(.6); botao("left", True); botao("left", False)
+abriu_uma("três cliques com pressa na doca", com_pressa, "72b-doca-com-pressa"); ok(len([j for j in janelas() if "athena-" in j and "athena-arquivos" not in j]) == 0, "a doca cresceu debaixo do mouse e não abriu o app do lado")
 fechar_tudo(); espera(1)
+for nome, x in (("Central", C), ("relógio", H1)):        # dois cliques num ícone da barra: abre e fica
+    if x > 0: a = quadro(); duplo(x, 15); espera(1.8); mover(960, 700); espera(.5); foto(f"72c-{nome}-dois-cliques"); ok(mudou(a, quadro(), 400, 34, 1916, 980) > .004, f"{nome}: dois cliques abrem e fica aberto"); fecha()
 # do Wi-Fi para a Central, e ao contrário: o outro ícone troca, em vez de só fechar
-if C > 0 and R > 0:
+if C > 0 and R > 0 and sh("ls -d /sys/class/net/*/wireless 2>/dev/null")[1].strip():      # (só com cabo, os dois ícones abrem a mesma Central)
     a = quadro(); clique(R, 15); espera(1.8); w = quadro(); foto("73-wifi"); clique(C, 15); espera(1.8); mover(960, 700); espera(.5); c = quadro(); foto("74-central-depois-do-wifi")
     ok(mudou(a, c, 400, 34, 1916, 980) > .004 and mudou(w, c, 400, 34, 1916, 980) > .004, "do Wi-Fi para a Central: trocou")
     clique(R, 15); espera(1.8); mover(960, 700); espera(.5); foto("75-wifi-depois-da-central"); ok(mudou(a, quadro(), 400, 34, 1916, 980) > .004, "da Central para o Wi-Fi: trocou"); fecha()

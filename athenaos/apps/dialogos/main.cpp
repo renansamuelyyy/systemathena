@@ -27,6 +27,7 @@
 #include <QSocketNotifier>
 #include <QThreadPool>
 #include <csignal>
+#include <sys/signalfd.h>
 #include <cstdio>
 #include <fcntl.h>
 #include <unistd.h>
@@ -78,7 +79,14 @@ class Dialogo : public QObject
     Q_PROPERTY(bool teclado MEMBER m_teclado NOTIFY tecladoMudou)       // já andou pelos botões com o teclado: mostra o contorno
 public:
     QString m_modo; QVariantMap m_pedido; bool m_teclado = false; int m_digitados = 0;
-    Dialogo() { qApp->installEventFilter(this); }
+    Dialogo()
+    {
+        qApp->installEventFilter(this);
+        // clicaram na janela de trás enquanto a pergunta espera (comum/delegado.h): ela treme e vem para a frente
+        sigset_t s; sigemptyset(&s); sigaddset(&s, SIGUSR1);        // (já bloqueado no começo do main, antes das outras linhas de execução)
+        const int d = ::signalfd(-1, &s, SFD_CLOEXEC | SFD_NONBLOCK);
+        if (d >= 0) connect(new QSocketNotifier(d, QSocketNotifier::Read, this), &QSocketNotifier::activated, this, [this, d] { signalfd_siginfo i; bool veio = false; while (::read(d, &i, sizeof i) == ssize_t(sizeof i)) veio = true; if (veio) Q_EMIT insistiram(); });
+    }
     bool eventFilter(QObject *o, QEvent *e) override
     {
         if (!m_teclado && e->type() == QEvent::KeyPress) { const int k = static_cast<QKeyEvent *>(e)->key(); if (k == Qt::Key_Tab || k == Qt::Key_Backtab || k == Qt::Key_Left || k == Qt::Key_Right) { m_teclado = true; Q_EMIT tecladoMudou(); } }
@@ -155,6 +163,7 @@ public:
 Q_SIGNALS:
     void tecladoMudou();
     void digitadosMudou();
+    void insistiram();          // clicaram na janela de trás
     void noVazio();              // clicaram na área de trabalho, na barra ou na doca
 private:
     bool m_feito = false; QByteArray m_resto;
@@ -162,6 +171,7 @@ private:
 
 int main(int argc, char *argv[])
 {
+    { sigset_t s; sigemptyset(&s); sigaddset(&s, SIGUSR1); ::pthread_sigmask(SIG_BLOCK, &s, nullptr); }
     // o KWin chama o aviso de "parou de responder" com as opções dele (kwin_killer_helper)
     QStringList cru; for (int i = 0; i < argc; ++i) cru << QString::fromLocal8Bit(argv[i]);
     const bool doKwin = QFileInfo(cru.value(0)).fileName() == QLatin1String("kwin_killer_helper") || cru.contains(QStringLiteral("--windowname"));

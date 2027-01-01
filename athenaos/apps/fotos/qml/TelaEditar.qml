@@ -9,6 +9,7 @@ Item {
     property int aba: 0
     property int foto: -1
     property bool ligado: false
+    onLigadoChanged: Uso.desenhando = ligado
     property real divisor: 0            // 0 a 1: até onde vai o "Antes"
     property int texto: -1              // texto escolhido na aba Escrever
     signal fechou(int id)
