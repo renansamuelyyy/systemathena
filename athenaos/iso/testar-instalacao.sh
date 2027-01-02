@@ -226,7 +226,7 @@ ligar(){ # $1 = 1|2
   sleep 70; foto "1$v-g-area-de-trabalho"
   [ -n "${USO_SSD:-}" ] && { sleep $([ "$v" = 1 ] && echo 240 || echo 100); foto "1$v-h-depois-de-usar"; }
   # tela de bloqueio, com a senha da conta: vazia, errada e a certa digitada logo em seguida, sem esperar
-  if [ "$v" = 1 ]; then monitor "sendkey meta_l-l"; sleep 6; monitor "sendkey ret"; digitar "nao"; monitor "sendkey ret"; foto "1$v-i-bloqueio-errada"; digitar "$SENHA_CONTA"; monitor "sendkey ret"; sleep 7; foto "1$v-j-bloqueio-certa"; fi
+  if [ "$v" = 1 ]; then monitor "sendkey meta_l-l"; sleep 6; monitor "sendkey ret"; digitar "nao"; monitor "sendkey ret"; foto "1$v-i-bloqueio-errada"; sleep 3; monitor "sendkey caps_lock"; digitar "ab"; foto "1$v-i2-bloqueio-caps"; monitor "sendkey caps_lock"; monitor "sendkey esc"; digitar "$SENHA_CONTA"; monitor "sendkey ret"; sleep 7; foto "1$v-j-bloqueio-certa"; fi
   monitor "system_powerdown"; sleep 40; monitor "quit"; sleep 2; kill $q 2>/dev/null; wait $q 2>/dev/null
 }
 ligar 1

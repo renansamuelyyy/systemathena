@@ -55,6 +55,14 @@ for nome, faz, i in (("mouse", lambda: clique(1500, 800), 54), ("dedo", lambda: 
 # vazia, com um app atrás: clicar na janela do app também fecha
 sessao("athena-arquivos"); espera(5); janela("athena-arquivos", 430, 150, 1060, 700); espera(1)
 sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); foto("58-cartao-sobre-app"); clique(1300, 780); espera(1.5); foto("59-cartao-sobre-app-fora"); ok(not cartao(), "vazio, o cartão da senha fecha com um clique na janela de trás"); fechar_tudo()
+# rede de escola: escolher o certificado não fecha a janela; Esc no menu fecha só o menu; qualquer campo escrito conta
+def quantos(): return sum("athena-dialogo" in j for j in janelas())
+sh("""printf '%s' '{"nome":"eduroam","tipo":"trabalho"}' > /tmp/e.json""")
+sessao("/usr/libexec/athena/athena-dialogo trabalho < /tmp/e.json"); espera(4); clique(794, 617); espera(1.2); foto("62-escola-opcoes"); clique(1097, 705); espera(4); foto("63-escola-certificado"); ok(quantos() == 2, f"escolher o certificado abre o escolhedor e a janela da rede fica ({quantos()})")
+tecla("esc"); espera(1.5); ok(quantos() == 1, "Esc fecha só o escolhedor"); clique(1050, 625); espera(.8); foto("64-escola-menu"); tecla("esc"); espera(1); ok(quantos() == 1, "Esc no menu fecha só o menu")
+clique(1050, 745); espera(.4); digitar("radius"); clique(1700, 620); espera(1.2); foto("65-escola-servidor"); ok(quantos() == 1, "só o servidor escrito: o primeiro clique fora treme"); clique(1700, 620); espera(1.3); ok(quantos() == 0, "de novo, com calma: fecha"); fechar_tudo()
+# Terminal com um programa rodando: fechar duas vezes não mata nada
+sessao("athena-terminal"); espera(6); digitar("sleep 301"); tecla("ret"); espera(1.5); tecla("alt-f4"); time.sleep(.15); tecla("alt-f4"); espera(1.5); foto("66-terminal-alt-f4-duas-vezes"); ok("sleep" in sh("pgrep -a -x sleep | grep 301")[1], "Terminal: Alt+F4 duas vezes pergunta, e o programa continua"); tecla("esc"); espera(.6); sh("pkill -x athena-terminal"); fechar_tudo()
 # teclado na tela não existe: o campo continua recebendo as teclas depois de um toque nele
 sessao("athena-notas"); espera(5); foto("60-notas"); fechar_tudo()
 # dois cliques, dois toques e o dedo que escorrega num ícone da doca: uma janela só (a primeira é o Arquivos)

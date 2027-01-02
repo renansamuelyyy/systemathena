@@ -32,7 +32,7 @@ Moldura {
         target: Cofres
         function onResultado(acao, ok, msg) {
             if (acao === "criar") { if (ok) { jan.escolhido = msg; folhaNovo.aberta = false } else folhaNovo.erro = msg }
-            else if (acao === "destrancar") { if (ok) folhaSenha.aberta = false; else { folhaSenha.erro = msg; senha.focar() } }
+            else if (acao === "destrancar") { if (ok) folhaSenha.aberta = false; else { folhaSenha.erro = msg; if (!senha.texto) senha.focar() } }
             else if (!ok) recado.mostrar(msg)
         }
     }

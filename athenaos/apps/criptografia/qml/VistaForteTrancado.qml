@@ -31,7 +31,7 @@ Column {
     Connections {
         target: Fortes
         function onResultado(acao, ok, dado) {
-            if (acao === "destrancar" && !ok) { v.erro = dado; v.atualizar(); senha.focar() }
+            if (acao === "destrancar" && !ok) { v.erro = dado; v.atualizar(); if (!senha.texto) senha.focar() }
             if (acao === "codigo" && !ok) v.erro = dado
         }
         function onDiscosMudaram() { v.atualizar() }

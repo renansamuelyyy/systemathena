@@ -20,8 +20,12 @@ Caixa {
     minimumWidth: width; maximumWidth: width
     title: t.text
     onCancelar: Dialogo.responder({ ok: false, fazer: "nao" })
-    foraFecha: !senha.texto && usuario.texto === (p.usuario || "")
-    escrito: foraFecha ? "" : usuario.texto + senha.texto
+    readonly property string tudo: JSON.stringify([usuario.texto, senha.texto, servidor.texto, anonimo.texto, metodo, fase2, ca, meu])
+    property string comeco: ""              // como a janela abriu: sem mudança, um clique fora fecha
+    foraFecha: tudo === comeco
+    escrito: foraFecha ? "" : tudo
+    ocupada: AbrirSalvar.aberta
+    porDentro: menu
     function conectar() {
         if (!usuario.texto.trim()) { erro = "Digite o usuário"; return usuario.focar() }
         if (metodo === "tls" && !meu) { erro = "Escolha o seu certificado"; return }
@@ -125,5 +129,5 @@ Caixa {
         }
     }
     Menu { id: menu }
-    Component.onCompleted: j.p.nova && j.p.usuario ? senha.focar() : usuario.focar()
+    Component.onCompleted: { comeco = tudo; j.p.nova && j.p.usuario ? senha.focar() : usuario.focar() }
 }

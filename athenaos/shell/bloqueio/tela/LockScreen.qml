@@ -314,6 +314,13 @@ Item {
                         onClicked: root.entrar()
                     }
                 }
+                // Caps Lock ligado: embaixo do campo
+                Rectangle {
+                    visible: root.caps
+                    anchors { top: parent.bottom; topMargin: 8; horizontalCenter: parent.horizontalCenter }
+                    width: tCaps.implicitWidth + 20; height: 22; radius: 11; color: Qt.rgba(0, 0, 0, .46)
+                    Text { renderType: Text.CurveRendering; id: tCaps; anchors.centerIn: parent; text: "Caps Lock ligado"; color: "white"; font { family: "Inter"; pixelSize: 12; weight: 600 } }
+                }
                 // tremidinha de senha errada
                 SequentialAnimation {
                     id: tremer
@@ -338,7 +345,14 @@ Item {
         Keys.onReturnPressed: root.entrar()
         Keys.onEnterPressed: root.entrar()
         Keys.onEscapePressed: { senha.text = ""; root.naFila = ""; root.digitando = false }
-        Keys.onPressed: (ev) => { root.digitando = true; ociosa.restart(); ev.accepted = false }
+        Keys.onPressed: (ev) => { root.verCaps(ev); root.digitando = true; ociosa.restart(); ev.accepted = false }
+    }
+    // Caps Lock: a tecla muda na hora, e a primeira letra confirma ("A" sem o Shift). O sistema não diz como ele estava antes
+    property bool caps: false
+    function verCaps(ev) {
+        const t = ev.text
+        if (ev.key === Qt.Key_CapsLock) caps = !caps
+        else if (t.length === 1 && t.toUpperCase() !== t.toLowerCase()) caps = (t === t.toUpperCase()) !== Boolean(ev.modifiers & Qt.ShiftModifier)
     }
     function entrar() {
         if (typeof authenticator === "undefined") return

@@ -18,7 +18,13 @@ Window {
     Component.onCompleted: { Dialogo.camada(j, "athena-senha"); visible = true; senha.forceActiveFocus(); Qt.callLater(vidro) }
     onWidthChanged: Qt.callLater(vidro)
     onHeightChanged: Qt.callLater(vidro)
-    Connections { target: Senha; function onCerta() { Dialogo.responder({ ok: true }) } function onErrada() { j.mexeu = false; senha.text = ""; senha.forceActiveFocus(); treme.restart() } }
+    Connections { target: Senha; function onCerta() { Dialogo.responder({ ok: true }) } function onErrada() {
+        if (j.fila) { const t = j.fila; j.fila = ""; Qt.callLater(Senha.responder, t); return }
+        senha.forceActiveFocus(); if (senha.text) return        // (já digitando a certa: nada se apaga)
+        j.mexeu = false; treme.restart() } }
+    // errou e já vai digitando a certa: o campo esvazia no Enter e continua recebendo; outro Enter antes da resposta espera a vez
+    property string fila: ""
+    function mandar() { const t = senha.text; if (Senha.conferindo) { if (t) { fila = t; senha.text = "" } return } senha.text = ""; Senha.responder(t) }
     Rectangle { anchors.fill: parent; color: Qt.rgba(12 / 255, 14 / 255, 24 / 255, .32); opacity: 0; NumberAnimation on opacity { to: 1; duration: 160 } MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true } }
     // sombra 0 26px 70px do desenho, em degraus suaves
     Repeater { model: 42; delegate: Rectangle { required property int index; readonly property real a: index * 2 - 28; x: cartao.x - a; y: cartao.y + 20 - a; width: cartao.width + 2 * a; height: cartao.height + 2 * a; radius: Math.max(4, 24 + a); color: Qt.rgba(0, 0, 0, .0135 * Math.exp(-Math.pow((a - 12) / 27, 2))) } }
@@ -48,7 +54,7 @@ Window {
                 Text { id: cmd; anchors { left: parent.left; right: parent.right; margins: 11; verticalCenter: parent.verticalCenter } text: j.q.comando; wrapMode: Text.WrapAnywhere; maximumLineCount: 3; elide: Text.ElideRight; font { family: "JetBrains Mono"; pixelSize: 12 } color: Tema.tx }
             }
             Item { width: 1; height: 16 }
-            Escolha { id: quem; visible: j.usuarios.length > 1; width: parent.width; height: visible ? 36 : 0; texto: j.usuarios[at] || ""; property int at: Math.max(0, (Dialogo.pedido.usuarios || []).findIndex((u) => String(u) === String(Dialogo.pedido.eu))); onClicado: menu.abrir(quem, j.usuarios.map((n) => ({ nome: n })), at, (i) => { quem.at = i; Senha.trocarUsuario(i); senha.text = ""; senha.forceActiveFocus() }) }
+            Escolha { id: quem; visible: j.usuarios.length > 1; width: parent.width; height: visible ? 36 : 0; texto: j.usuarios[at] || ""; property int at: Math.max(0, (Dialogo.pedido.usuarios || []).findIndex((u) => String(u) === String(Dialogo.pedido.eu))); onClicado: menu.abrir(quem, j.usuarios.map((n) => ({ nome: n })), at, (i) => { quem.at = i; j.fila = ""; Senha.trocarUsuario(i); senha.text = ""; senha.forceActiveFocus() }) }
             Item { visible: quem.visible; width: 1; height: 10 }
             Texto { visible: Senha.pergunta !== ""; text: Senha.pergunta; tamanho: 12.5; cor: Tema.tx62; width: parent.width; elide: Text.ElideRight }
             Rectangle {
@@ -60,21 +66,20 @@ Window {
                     id: senha
                     anchors { left: bola.right; leftMargin: 10; right: olho.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     clip: true; focus: true
-                    readOnly: Senha.conferindo
                     echoMode: olho.aberto || Senha.visivel ? TextInput.Normal : TextInput.Password
                     passwordCharacter: "•"
                     inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                     font { family: Tema.fonte; pixelSize: 15; weight: 500; letterSpacing: echoMode === TextInput.Password ? 1.8 : 0 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"
                     onTextEdited: j.mexeu = true
-                    onAccepted: Senha.responder(text)
+                    onAccepted: j.mandar()
                     Keys.onEscapePressed: j.sair()
-                    Text { visible: !senha.text; anchors.verticalCenter: parent.verticalCenter; text: "Senha"; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx50 }
+                    Text { visible: !senha.text && !Senha.conferindo; anchors.verticalCenter: parent.verticalCenter; text: "Senha"; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx50 }
                 }
                 Item { id: olho; property bool aberto: false; width: 26; height: 26; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } visible: senha.text !== ""; Traco { anchors.centerIn: parent; nome: olho.aberto ? "olhonao" : "olho"; tamanho: 17; cor: Tema.tx62 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { olho.aberto = !olho.aberto; senha.forceActiveFocus() } } }
             }
             Texto { visible: text !== ""; topPadding: 8; width: parent.width; wrapMode: Text.Wrap; text: j.erro ? j.erro + (Senha.maiusculas ? ". O Caps Lock está ligado" : "") : Senha.maiusculas ? "O Caps Lock está ligado" : ""; tamanho: 12.5; cor: Senha.erro ? (Tema.escuro ? "#FF8A80" : "#B42318") : Tema.tx62 }
             Item { width: 1; height: 20 }
-            Dois { width: parent.width; um: "Não permitir"; dois: Senha.conferindo ? "Conferindo…" : "Permitir"; doisLigado: !Senha.conferindo; onPrimeiro: j.sair(); onSegundo: Senha.responder(senha.text) }
+            Dois { width: parent.width; um: "Não permitir"; dois: Senha.conferindo ? "Conferindo…" : "Permitir"; doisLigado: !Senha.conferindo; onPrimeiro: j.sair(); onSegundo: j.mandar() }
         }
         Menu { id: menu }
     }

@@ -17,17 +17,23 @@ Window {
     property string escrito: ""             // o que já foi digitado: clicar no vazio ou Esc faz tremer, e um segundo pedido, com calma, desiste
     property double tremeu: 0
     property string tremeuCom: ""
-    function desistir() {
+    property bool ocupada: false            // uma janela que esta abriu (escolher um arquivo) está por cima: o que acontece fora é com ela
+    property Item porDentro: null           // um menu desta janela: o Esc e o clique fora fecham primeiro ele
+    property bool porFora: false            // (para quem cancela) foi um clique fora ou Alt+F4, e não o Esc
+    function desistir(fora) {
+        if (ocupada) return
+        porFora = fora === true
+        if (porDentro && porDentro.visible) { porDentro.fechar(); if (escrito || !porFora) return }
         if (!escrito) { cancelar(); return }
         const d = Date.now() - tremeu, igual = escrito === tremeuCom
         if (igual && d > 700 && d < 5000) { cancelar(); return }
         if (!igual || d >= 5000) { tremeu = Date.now(); tremeuCom = escrito; tremida.restart() }
         requestActivate()
     }
-    Connections { target: Dialogo; enabled: (j.foraFecha || j.escrito !== "") && j.visible; function onNoVazio() { j.desistir() } }
+    Connections { target: Dialogo; enabled: (j.foraFecha || j.escrito !== "") && j.visible; function onNoVazio() { j.desistir(true) } }
     property bool jaAtiva: false
     onActiveChanged: if (active) jaAtiva = true; else if (jaAtiva && foraFecha) saiu.restart()
-    Timer { id: saiu; interval: 200; onTriggered: if (j.visible && j.foraFecha && Qt.application.state !== Qt.ApplicationActive) j.cancelar() }
+    Timer { id: saiu; interval: 200; onTriggered: if (j.visible && j.foraFecha && Qt.application.state !== Qt.ApplicationActive) j.desistir(true) }
     property real altura: 0                 // maior que zero: a janela tem o tamanho do conteúdo e não muda pelas bordas
     visible: false
     color: "transparent"
@@ -48,7 +54,7 @@ Window {
     function medir() { if (altura <= 0) return; const a = Math.round(altura); if (a === height && a === minimumHeight) return; minimumHeight = 0; maximumHeight = 16777215; height = a; minimumHeight = a; maximumHeight = a }
     onAlturaChanged: if (visible) medir()
     Component.onCompleted: { if (!presa) Dialogo.prender(j); arrumar(dentro); arrumar(dentro); medir(); visible = true }
-    onClosing: (e) => { e.accepted = false; j.cancelar() }
+    onClosing: (e) => { e.accepted = false; j.desistir(true) }
 
     Rectangle {
         anchors.fill: parent
@@ -66,5 +72,5 @@ Window {
         Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .14) : Qt.rgba(0, 0, 0, .13) } }
     }
     property bool escPreso: false           // uma janelinha por dentro está aberta: o Esc é dela
-    Shortcut { sequences: ["Esc"]; enabled: !j.escPreso; onActivated: j.desistir() }
+    Shortcut { sequences: ["Esc"]; enabled: !j.escPreso; onActivated: j.desistir(false) }
 }

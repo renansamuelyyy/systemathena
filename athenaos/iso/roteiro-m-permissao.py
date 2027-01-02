@@ -32,3 +32,5 @@ sessao("pkcon -y -p install xboard > /tmp/r3 2>&1"); espera(25); sessao("athena-
 # 4. com senha na conta
 raiz("echo athena:segredo1 | chpasswd; touch /etc/athena/ao-vivo-com-senha"); loja_atualiza("30-com-senha", "segredo1")
 sh("pkill -x athena-loja"); sessao("pkexec id > /tmp/r4 2>&1; echo saiu $? >> /tmp/r4"); espera(3); foto("40-pkexec-com-senha"); digitar("segredo1"); tecla("ret"); espera(3); diz(sh("cat /tmp/r4")[1]); ok("uid=0" in sh("cat /tmp/r4")[1], "com senha: pkexec funciona")
+# 5. errou e já foi digitando a certa, sem esperar: nada se perde
+sh("rm -f /tmp/r5"); sessao("pkexec id > /tmp/r5 2>&1; echo saiu $? >> /tmp/r5"); espera(3); digitar("nao"); tecla("ret"); espera(.3); digitar("segredo1"); foto("50-digitando-enquanto-confere"); tecla("ret"); espera(9); foto("51-errada-e-certa"); r = sh("cat /tmp/r5")[1]; diz(r); ok("uid=0" in r, "errou e digitou a certa logo depois: a permissão sai"); tecla("esc"); espera(1)

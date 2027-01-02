@@ -26,8 +26,12 @@ Item {
     Connections {
         target: Notas
         function onCarregar(md, nova) { espera.stop(); n.mexida = false; Voz.parar(); doc.carregar(md); ed.cursorPosition = nova ? 0 : ed.length; rolo.contentY = 0; if (nova && n.podeEditar) ed.forceActiveFocus(); estadoSalvo.atualizar(); campoSenha.texto = "" }
-        function onAbertaMudou() { estadoSalvo.atualizar() }
-        function onSenhaErrada() { if (Notas.pedeSenha) { senhaErrada.visible = true; campoSenha.texto = ""; campoSenha.focar() } }
+        function onAbertaMudou() { estadoSalvo.atualizar(); senhaErrada.visible = false; n.naFila = "" }
+        function onSenhaErrada() {
+            if (!Notas.pedeSenha) return
+            if (n.naFila) { Qt.callLater(n.tentarSenha, n.naFila); n.naFila = ""; return }
+            if (!campoSenha.texto) { senhaErrada.visible = true; campoSenha.focar() }        // (já digitando outra: não se mexe no campo)
+        }
         function onDestrancou() { senhaErrada.visible = false; if (n.podeEditar) ed.forceActiveFocus() }
         function onMudouPorFora() { if (Notas.aberta && !n.mexida && !ed.activeFocus) { const a = Notas.aberta; Notas.abrir(""); Notas.abrir(a) } }
     }
@@ -229,6 +233,13 @@ Item {
     }
 
     // ─── trancada
+    property string naFila: ""             // Enter enquanto a anterior ainda era conferida: vai em seguida
+    function tentarSenha(t) {               // o campo esvazia no Enter: quem errou e já digita a certa não a emenda na errada
+        if (!t) return
+        if (campoSenha.texto === t) campoSenha.texto = ""
+        if (Notas.ocupada) { naFila = t; return }
+        senhaErrada.visible = false; Notas.destrancar(t)
+    }
     Column {
         visible: Notas.pedeSenha
         anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -30 + (senhaErrada.visible ? (senhaErrada.height + 14) / 2 : 0) }        // (o aviso de senha errada entra sem empurrar o campo)
@@ -236,9 +247,9 @@ Item {
         Traco { anchors.horizontalCenter: parent.horizontalCenter; nome: "cadeado"; tamanho: 46; grossura: 1.2; cor: n.dourado }
         Texto { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: Notas.info.titulo || ""; tamanho: 20; peso: 700 }
         Texto { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Esta nota está trancada"; tamanho: 13; cor: Tema.tx62 }
-        Campo { id: campoSenha; onEditado: senhaErrada.visible = false; width: parent.width; height: 36; segredo: true; dica: "Senha das notas"; onConfirmado: if (texto && !Notas.ocupada) { senhaErrada.visible = false; Notas.destrancar(texto) } }
+        Campo { id: campoSenha; onEditado: senhaErrada.visible = false; width: parent.width; height: 36; segredo: true; dica: "Senha das notas"; onConfirmado: n.tentarSenha(texto) }
         Texto { id: senhaErrada; visible: false; anchors.horizontalCenter: parent.horizontalCenter; text: "Senha errada. Tente de novo"; tamanho: 12.5; cor: "#D92D20" }
-        Acao { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: 32; texto: Notas.ocupada ? "Abrindo…" : "Abrir a nota"; ativo: !Notas.ocupada && campoSenha.texto !== ""; onClicado: { senhaErrada.visible = false; Notas.destrancar(campoSenha.texto) } }
+        Acao { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: 32; texto: Notas.ocupada ? "Abrindo…" : "Abrir a nota"; ativo: !Notas.ocupada && campoSenha.texto !== ""; onClicado: n.tentarSenha(campoSenha.texto) }
         onVisibleChanged: if (visible) Qt.callLater(campoSenha.focar)
         Connections { target: Notas; function onAbertaMudou() { if (Notas.pedeSenha) Qt.callLater(campoSenha.focar) } }        // (de uma nota trancada para outra)
     }

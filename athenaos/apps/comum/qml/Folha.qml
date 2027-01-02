@@ -20,7 +20,7 @@ Item {
     property var mudou: () => textos(col) !== escritoAntes
     function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; if (c.semPerda === true) continue; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
     signal saiuSemGuardar()
-    function sair() { const m = f.mudou(); aberta = false; if (m) saiuSemGuardar() }
+    function sair() { const m = f.mudou(), w = f.Window.window; aberta = false; if (m) { if (w && w.folhaSaiu !== undefined) w.folhaSaiu = Date.now(); saiuSemGuardar() } }        // (folhaSaiu: um X logo depois não leva o app junto, com o "Voltar")
     function voltar() { aberta = true }
     property double abriuEm: 0                       // o segundo clique de quem abriu a folha com um clique duplo não a fecha
     readonly property int firme: 450

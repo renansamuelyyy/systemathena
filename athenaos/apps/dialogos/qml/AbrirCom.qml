@@ -20,7 +20,7 @@ Caixa {
     property bool sempre: false
     readonly property var app: lista[at] || null
     onListaChanged: at = 0
-    onCancelar: todos && apps.length ? (todos = false) : Dialogo.responder({ ok: false })
+    onCancelar: todos && apps.length && !porFora ? (todos = false) : Dialogo.responder({ ok: false })
     Component.onCompleted: { if (todos) tudo = Aplicativos.todos(); const u = apps.findIndex((a) => a.id === (p.ultimo || "").replace(/\.desktop$/, "")); if (u >= 0) at = u; sempre = apps.length > 1 && !Aplicativos.jaEscolhido(mime); teclas.forceActiveFocus() }
     function abrir() { if (!app) return; if (sempre && mime && marca.visible) Aplicativos.usarSempre(mime, app.id); Dialogo.responder({ ok: true, app: app.id }) }
 
