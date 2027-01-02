@@ -1,0 +1,185 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+memória no começo: Mem.:           4917        1062        1929         103        2223        3854
+Rss:              607744 kB
+Pss:              487756 kB
+Pss_Dirty:        404318 kB
+Pss_Anon:         384220 kB
+Pss_File:          83437 kB
+Pss_Shmem:         20098 kB
+athena-bloqueio: tela de bloqueio instalada
+/usr/bin/btvirt
+ii  bluez                                               5.82-1.1                          
+ii  bluez-obexd                                         5.82-1.1                          
+ii  bluez-test-tools                                    5.82-1.1                          
+ii  libkf6bluezqt-data                                  6.13.0-1                          
+ii  libkf6bluezqt6:amd64                                6.13.0-1                          
+ii  qml6-module-org-kde-bluezqt:amd64                   6.13.0-1
+OK    o módulo de Bluetooth do KDE não carrega
+OK    sem Bluetooth, o obexd não roda
+active
+hci0  hci1
+Set Dev Class succeeded. Class 0x7c020c
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+OK    a barra é o agente do BlueZ
+OK    o obexd subiu com a placa e a barra recebe os arquivos
+00001105
+00001105
+bluetooth.service - Bluetooth service skipped, unmet condition check ConditionPathIsDirectory=/sys/class/bluetooth
+Starting bluetooth.service - Bluetooth service...
+bluetooth.service: ConfigurationDirectory 'bluetooth' already exists but the mode is different. (File system: 755 ConfigurationDirectoryMode: 555)
+Bluetooth daemon 5.82
+Started bluetooth.service - Bluetooth service.
+Starting SDP server
+Bluetooth management interface 1.23 initialized
+Battery Provider Manager created
+Battery Provider Manager created
+OK    o computador anuncia que recebe arquivos
+celular nome 'Galaxy do Renan': nome: Galaxy do Renan computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:01
+celular estado: /org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+/org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+OK    o celular pediu para parear: athena-barra: bluetooth: pergunta confere celular
+celular: achou athena #1
+celular: mostra o código 000000
+celular: pareado
+OK    pareou com o código confirmado
+celular estado: /org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+OK    ficou pareado e com permissão de conectar sozinho
+OK    o cartão fechou
+OK    o celular quer mandar uma foto: athena-barra: bluetooth: arquivo 330 KB pergunta
+celular: IMG_2041.jpg sumiu (active) em 3.9 s
+OK    a foto chegou inteira em Downloads
+OK    Mostrar abre a pasta com a foto escolhida
+OK    outra foto: athena-barra: bluetooth: arquivo 330 KB pergunta
+celular: IMG_3001.jpg sumiu (active) em 2.7 s
+OK    Recusar: nada chegou
+OK    três fotos: athena-barra: bluetooth: arquivo 330 KB pergunta
+celular: IMG_2041.jpg sumiu (active) em 5.1 s
+celular: IMG_3001.jpg sumiu (queued) em 0.3 s
+celular: IMG_3002.jpg sumiu (queued) em 0.3 s
+FALHA as três chegaram, sem passar por cima da primeira
+OK    perguntou uma vez só
+[Bluetooth]
+ReceberSempre=00:AA:01:01:00:01
+OK    aparelho marcado: não pergunta mais
+celular: VID_5.mp4 sumiu (active) em 6.5 s
+OK    Parar: não sobrou pedaço nenhum
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+PUT(0x2), <unknown>(0xff)
+Agent replied with an error: org.bluez.obex.Error.Rejected, parado
+PUT(0x2), Forbidden(0x43)
+DISCONNECT(0x1), <unknown>(0xff)
+DISCONNECT(0x1), Success(0x20)
+disconnected: Transport got disconnected
+celular: VID_5.mp4 sumiu (active) em 3.0 s
+OK    o vídeo cortado não ficou em Downloads
+[Adapters]
+00:AA:01:00:00:00_powered=false
+00:AA:01:01:00:01_powered=true
+
+[Devices]
+connectedDevices=
+celular estado: /org/bluez/hci0 desligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada invisível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+OK    o Bluetooth desligado continua desligado depois de voltar
+celular estado: /org/bluez/hci0 ligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada invisível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+OK    e ligado continua ligado
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: Powered org.bluez.Error.Busy
+athena-barra: bluetooth: agente pronto
+celular esquecer: esquecidos
+hci0  hci1
+celular nome 'Teclado K380': nome: Teclado K380 computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:01
+hci0 Set Advertising complete, settings: powered connectable discoverable bondable le advertising secure-conn
+OK    o teclado pediu o código: athena-barra: bluetooth: pergunta digite bt
+athena-barra: bluetooth: pergunta digite bt
+OK    Cancelar fecha o cartão
+celular: achou athena #1
+celular: pediram o código
+OK    e o teclado não pareou
+celular esquecer: esquecidos
+OK    o teclado pediu o código de novo: athena-barra: bluetooth: pergunta digite bt
+celular: achou athena #1
+celular: pediram o código
+celular: digitou 988001
+celular: pareado
+OK    código digitado: pareou e o cartão fechou sozinho
+celular esquecer: esquecidos
+celular nome 'Galaxy do Renan': nome: Galaxy do Renan computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:02
+celular estado: /org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci2 ligada visível 00:AA:01:01:00:02
+/org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci2 ligada visível 00:AA:01:01:00:02
+OK    o celular pediu de novo: athena-barra: bluetooth: pergunta confere bt
+celular: achou athena #1
+celular: mostra o código 000000
+celular: não pareou org.bluez.Error.AuthenticationFailed
+OK    Não é esse: não pareou
+athena-barra: bluetooth: arquivo 330 KB aceito sozinho
+athena-barra: bluetooth: arquivo 330 KB aceito sozinho
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: Powered org.bluez.Error.Busy
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: pergunta digite bt
+athena-barra: bluetooth: pergunta digite bt
+athena-barra: bluetooth: pergunta confere bt
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_g
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_g
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/sbc
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/sbc
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/faststream
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/faststream_duplex
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_05
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_05
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+Battery Provider Manager destroyed
+DISCONNECT(0x1), <unknown>(0xff)
+DISCONNECT(0x1), Success(0x20)
+disconnected: Transport got disconnected
+CONNECT(0x0), <unknown>(0xff)
+CONNECT(0x0), <unknown>(0x0)
+PUT(0x2), <unknown>(0xff)
+PUT(0x2), Continue(0x10)
+Transfer(0x56312439b650) Error: Transport got disconnected
+Transport got disconnected
+disconnected: Unable to read data: Software caused connection abort
+Rss:              539920 kB
+Pss:              417364 kB
+Pss_Dirty:        333927 kB
+Pss_Anon:         312692 kB
+Pss_File:          83437 kB
+Pss_Shmem:         21235 kB
+memória: Mem.:           4917        1567        1315         607        2845        3349
+plasmashell 407.578
+obexd 6.58887
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 1 falha(s)

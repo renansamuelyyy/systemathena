@@ -1,0 +1,213 @@
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'mkdir -p /mnt/e; mount -o ro /dev/vda /mnt/e; ls -la /mnt/e; cp /mnt/e/travadas /tmp/; chmod 755 /tmp/travadas'
+total 1271540
+drwxr-xr-x 4 root root       4096 jan  2 18:04 .
+drwxr-xr-x 1 root root       4096 jan  2 18:08 ..
+-rwxr-xr-x 1 root root      11189 jan  2 18:04 athena-compactados
+-rw-r--r-- 1 root root        512 jan  2 18:04 baixar-devagar.py
+drwxr-xr-x 2 root root       4096 jan  2 18:04 disco
+drwx------ 2 root root      16384 jan  2 18:04 lost+found
+-rw-r--r-- 1 root root       1151 jan  2 18:04 na-memoria.sh
+-rw-r--r-- 1 root root  300794193 jan  2 18:04 pequeno.zip
+-rw-r--r-- 1 root root 1001173767 jan  2 18:04 projeto.zip
+-rwxr-xr-x 1 root root     337816 jan  2 18:04 travadas
+FIM_3_0_
+$ 
+>>> grep -E ' / | /run/live|persist' /proc/mounts; lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINT,SCHED; grep . /proc/sys/vm/dirty_*; free -m; cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cgroup.subtree_control
+/dev/sda3 /run/live/medium hfsplus ro,noatime,umask=22,uid=0,gid=0,nls=utf8 0 0
+/dev/loop0 /run/live/rootfs/filesystem.squashfs squashfs ro,noatime,errors=continue 0 0
+tmpfs /run/live/overlay tmpfs rw,noatime,size=2969132k,mode=755,inode64 0 0
+/dev/mapper/sda5 /run/live/persistence/sda5 ext4 rw,noatime 0 0
+overlay / overlay rw,noatime,lowerdir=/run/live/rootfs/filesystem.squashfs/,upperdir=/run/live/persistence/sda5/rw,workdir=/run/live/persistence/sda5/work,redirect_dir=on 0 0
+NAME     TYPE   SIZE FSTYPE      MOUNTPOINT                           SCHED
+loop0    loop   3,2G squashfs    /run/live/rootfs/filesystem.squashfs none
+sda      disk    24G iso9660                                          bfq
+├─sda1   part   122K                                                  bfq
+├─sda2   part   2,8M vfat                                             bfq
+├─sda3   part   3,4G hfsplus     /run/live/medium                     bfq
+├─sda4   part   300K                                                  bfq
+└─sda5   part    13G crypto_LUKS                                      bfq
+  └─sda5 crypt   13G ext4        /run/live/persistence/sda5           
+sr0      rom   1024M                                                  mq-deadline
+zram0    disk   3,3G swap        [SWAP]                               
+vda      disk   1,9G ext4        /mnt/e                               none
+/proc/sys/vm/dirty_background_bytes:67108864
+/proc/sys/vm/dirty_background_ratio:0
+/proc/sys/vm/dirty_bytes:268435456
+/proc/sys/vm/dirty_expire_centisecs:3000
+/proc/sys/vm/dirty_ratio:0
+/proc/sys/vm/dirty_writeback_centisecs:500
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           3411         827        1546          66        1254        2583
+Swap:           3410           0        3410
+cpu io memory pids
+FIM_4_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /sys/block/sda/queue/scheduler /sys/block/sda/bdi/max_bytes /sys/block/sda/bdi/strict_limit /sys/block/dm-0/bdi/max_bytes; grep . /proc/sys/vm/dirty_*bytes; C=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service; cat $C/cgroup.subtree_control $C/memory.low $C/session.slice/memory.low $C/session.slice/io.bfq.weight $C/app.slice/io.bfq.weight'
+none mq-deadline [bfq] 
+50331648
+1
+50331648
+/proc/sys/vm/dirty_background_bytes:67108864
+/proc/sys/vm/dirty_bytes:268435456
+cpu io memory pids
+1001537536
+894230528
+default 181
+default 100
+FIM_5_0_
+$ 
+>>> systemctl --user status athena-aquecer.service --no-pager | head -12
+○ athena-aquecer.service - Athena: deixa a tela pronta para o primeiro clique
+     Loaded: loaded (/etc/systemd/user/athena-aquecer.service; enabled; preset: enabled)
+     Active: inactive (dead) since Sat 2027-01-02 18:11:40 -03; 21s ago
+ Invocation: cc6d555700714357bea0a9783ece0faf
+    Process: 1458 ExecStartPre=/bin/sleep 12 (code=exited, status=0/SUCCESS)
+    Process: 1555 ExecStart=/usr/libexec/athena/athena-aquecer (code=exited, status=0/SUCCESS)
+   Main PID: 1555 (code=exited, status=0/SUCCESS)
+   Mem peak: 202.1M
+        CPU: 6.272s
+
+jan 02 18:11:11 athena systemd[1252]: Starting athena-aquecer.service - Athena: deixa a tela pronta para o primeiro clique...
+FIM_6_0_
+$ 
+>>> mkdir -p ~/Downloads; cp /mnt/e/projeto.zip ~/Downloads/; sync
+FIM_7_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "falkon https://pt.wikipedia.org/wiki/Brasil https://g1.globo.com https://www.youtube.com"
+FIM_8_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos ~/Downloads"
+FIM_9_0_
+$ 
+>>> free -m
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           3411        1938          82         108        1656        1472
+Swap:           3410           0        3410
+FIM_10_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/tmp/travadas 15 /tmp/parado.txt"
+FIM_11_0_
+$ 
+>>> tail -2 /tmp/parado.txt
+RESUMO tela: 123 perguntas, metade em ate 9 ms, 95% em ate 37 ms, pior 0.0 s, 0 travadas, 0.0 s parada no total
+RESUMO barra: 123 perguntas, metade em ate 4 ms, 95% em ate 11 ms, pior 0.0 s, 0 travadas, 0.0 s parada no total
+FIM_12_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/tmp/travadas 240 /tmp/medida.txt"
+FIM_13_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "date +%s > /tmp/ini; echo | athena-compactados extrair ~/Downloads/projeto.zip ~/Downloads > /tmp/ext.log 2>&1; date +%s > /tmp/fim"
+FIM_14_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-fotos"
+FIM_15_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes"
+FIM_16_0_
+$ 
+>>> cat /tmp/medida.txt
+   0.0 s  livre 1503 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 3.70%  aperto de memoria 0.00%
+   5.0 s  livre 1508 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 6.86%  aperto de memoria 0.00%
+  10.0 s  livre 1550 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 10.9%  aperto de memoria 0.00%
+   9.9 s  barra parada 0.8 s
+  10.8 s  barra parada 0.4 s
+  15.0 s  livre 1434 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 9.07%  aperto de memoria 0.00%
+  20.1 s  livre 1379 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 9.84%  aperto de memoria 0.00%
+  25.1 s  livre 1363 MB  sujo 8 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 8.75%  aperto de memoria 0.00%
+  25.6 s  barra parada 0.4 s
+  30.1 s  livre 1253 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 8.14%  aperto de memoria 0.00%
+  35.1 s  livre 1263 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 11.6%  aperto de memoria 0.00%
+  40.1 s  livre 1265 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 13.9%  aperto de memoria 0.00%
+  45.1 s  livre 1268 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 13.8%  aperto de memoria 0.00%
+  46.2 s  tela parada 1.9 s
+  48.2 s  tela parada 0.8 s
+  50.1 s  livre 1177 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 24.7%  aperto de memoria 0.00%
+  55.2 s  livre 1197 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 18.4%  aperto de memoria 0.00%
+  60.2 s  livre 1214 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 16.5%  aperto de memoria 0.00%
+  65.2 s  livre 1219 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 17.0%  aperto de memoria 0.00%
+  70.2 s  livre 1227 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 14.3%  aperto de memoria 0.00%
+  75.2 s  livre 1212 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 12.0%  aperto de memoria 0.00%
+  74.3 s  barra parada 1.1 s
+  80.2 s  livre 1226 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 10.3%  aperto de memoria 0.00%
+  85.2 s  livre 1232 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 10.6%  aperto de memoria 0.00%
+  90.2 s  livre 1231 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 12.3%  aperto de memoria 0.00%
+  95.2 s  livre 1231 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 15.2%  aperto de memoria 0.00%
+ 100.3 s  livre 1231 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 14.9%  aperto de memoria 0.00%
+ 105.3 s  livre 1234 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 13.0%  aperto de memoria 0.00%
+ 110.3 s  livre 1233 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 11.4%  aperto de memoria 0.00%
+ 115.3 s  livre 1103 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 12.1%  aperto de memoria 0.00%
+ 120.3 s  livre 1125 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 9.77%  aperto de memoria 0.00%
+ 125.3 s  livre 1123 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 11.4%  aperto de memoria 0.00%
+ 130.3 s  livre 1121 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 13.3%  aperto de memoria 0.00%
+ 135.3 s  livre 1121 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 11.6%  aperto de memoria 0.00%
+ 140.3 s  livre 1126 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 9.64%  aperto de memoria 0.00%
+ 145.3 s  livre 1136 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 8.31%  aperto de memoria 0.00%
+ 150.3 s  livre 1137 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 8.22%  aperto de memoria 0.00%
+ 155.3 s  livre 1115 MB  sujo 2 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 7.90%  aperto de memoria 0.00%
+ 160.4 s  livre 1115 MB  sujo 2 MB  gravando 6 MB  troca livre 3410 MB  fila do disco 8.05%  aperto de memoria 0.00%
+ 165.4 s  livre 1112 MB  sujo 2 MB  gravando 6 MB  troca livre 3410 MB  fila do disco 7.65%  aperto de memoria 0.00%
+ 170.4 s  livre 1098 MB  sujo 3 MB  gravando 11 MB  troca livre 3410 MB  fila do disco 7.46%  aperto de memoria 0.00%
+ 175.4 s  livre 1115 MB  sujo 2 MB  gravando 8 MB  troca livre 3410 MB  fila do disco 7.29%  aperto de memoria 0.00%
+ 180.4 s  livre 1111 MB  sujo 2 MB  gravando 14 MB  troca livre 3410 MB  fila do disco 6.91%  aperto de memoria 0.00%
+ 185.4 s  livre 1104 MB  sujo 3 MB  gravando 20 MB  troca livre 3410 MB  fila do disco 7.57%  aperto de memoria 0.00%
+ 190.4 s  livre 1093 MB  sujo 1 MB  gravando 19 MB  troca livre 3410 MB  fila do disco 8.37%  aperto de memoria 0.00%
+ 195.5 s  livre 1100 MB  sujo 0 MB  gravando 17 MB  troca livre 3410 MB  fila do disco 8.26%  aperto de memoria 0.00%
+ 200.5 s  livre 1115 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 8.74%  aperto de memoria 0.00%
+ 205.5 s  livre 1110 MB  sujo 1 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 7.85%  aperto de memoria 0.00%
+ 210.5 s  livre 1110 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 9.43%  aperto de memoria 0.00%
+ 215.5 s  livre 1112 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 10.8%  aperto de memoria 0.00%
+ 220.5 s  livre 1109 MB  sujo 0 MB  gravando 1 MB  troca livre 3410 MB  fila do disco 9.72%  aperto de memoria 0.00%
+ 225.5 s  livre 1114 MB  sujo 4 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 9.17%  aperto de memoria 0.00%
+ 230.6 s  livre 1115 MB  sujo 0 MB  gravando 0 MB  troca livre 3410 MB  fila do disco 8.66%  aperto de memoria 0.00%
+ 235.6 s  livre 1112 MB  sujo 0 MB  gravando 26 MB  troca livre 3410 MB  fila do disco 7.83%  aperto de memoria 0.00%
+RESUMO tela: 1932 perguntas, metade em ate 22 ms, 95% em ate 61 ms, pior 1.9 s, 2 travadas, 2.7 s parada no total
+RESUMO barra: 1934 perguntas, metade em ate 4 ms, 95% em ate 16 ms, pior 1.1 s, 4 travadas, 2.7 s parada no total
+FIM_17_0_
+$ 
+>>> echo $(( $(cat /tmp/fim 2>/dev/null || date +%s) - $(cat /tmp/ini) )) s; tail -2 /tmp/ext.log
+243 s
+PCT 100
+PASTA /home/athena/Downloads/projeto
+FIM_18_0_
+$ 
+>>> free -m; cat /proc/swaps; journalctl -b -k --no-pager -o short | grep -iE 'hung|blocked for|oom|out of memory' | tail; journalctl -b -u earlyoom --no-pager -o cat | tail -4
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           3411        2292         126         167        1313        1119
+Swap:           3410           0        3410
+Filename				Type		Size		Used		Priority
+/dev/zram0                              partition	3492860		512		100
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_19_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_20_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_21_0_
+$ 

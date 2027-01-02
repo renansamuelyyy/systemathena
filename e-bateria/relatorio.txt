@@ -1,0 +1,33 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+OK    o ping funciona no Terminal
+30
+-bash: sysctl: comando não encontrado
+8
+Mains Battery 76 Discharging 0  state: discharging  percentage: 76%
+OK    a bateria aparece na barra (x=1645)
+100 na bateria → Mains Battery 100 Discharging 0  state: discharging  percentage: 100%
+OK    o sistema lê 100%
+76 na bateria → Mains Battery 76 Discharging 0  state: discharging  percentage: 76%
+OK    o sistema lê 76%
+50 na bateria → Mains Battery 50 Discharging 0  state: discharging  percentage: 50%
+OK    o sistema lê 50%
+21 na bateria → Mains Battery 21 Discharging 0  state: discharging  percentage: 21%
+OK    o sistema lê 21%
+20 na bateria → Mains Battery 20 Discharging 0  state: discharging  percentage: 20%
+OK    o sistema lê 20%
+12 na bateria → Mains Battery 12 Discharging 0  state: discharging  percentage: 12%
+OK    o sistema lê 12%
+12 na tomada → Mains Battery 12 Charging 1  state: charging  percentage: 12%
+OK    o sistema lê 12%
+60 na tomada → Mains Battery 60 Charging 1  state: charging  percentage: 60%
+OK    o sistema lê 60%
+100 na tomada → Mains Battery 100 Full 1  state: fully-charged  percentage: 100%
+OK    o sistema lê 100%
+OK    clicar na bateria abre a página Energia
+OK    destranca normalmente
+
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

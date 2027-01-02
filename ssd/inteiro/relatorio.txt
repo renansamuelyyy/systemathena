@@ -1,0 +1,97 @@
+OK   com a janela morta no meio, a instalação seguiu até o fim
+$ DISCO|/dev/nvme0n1|68719476736|QEMU NVMe Ctrl|nvme|0|0|0||0|0|0|0||0|0
+OK   rEFInd na partição EFI (e no caminho padrão)
+OK   disco trancado: LUKS2, AES-XTS, Argon2id
+OK   código de recuperação destranca
+OK   senha errada não destranca
+OK   "plasmashell" não aparece no disco trancado (primeiros 4 GB)
+OK   "Athena OS" não aparece no disco trancado (primeiros 4 GB)
+OK   "Renan" não aparece no disco trancado (primeiros 4 GB)
+OK   "/home/renan" não aparece no disco trancado (primeiros 4 GB)
+OK   conta renan criada
+OK   a conta do pendrive saiu
+OK   sem a marca de ao vivo
+/usr/share/zoneinfo/America/Sao_Paulo
+OK   senha da conta gravada
+OK   o sistema instalado ligou 2 vezes e guardou tudo entre elas
+Jan 02 21:08:43 athena-renan earlyoom[5726]: Will avoid killing process names that match regex '^(plasmashell|kwin_wayland|Xwayland|ksmserver|kded6|systemd|athena-.*|sddm|pipewire|wireplumber)$'
+Jan 02 21:08:45 athena-renan systemd[5824]: Starting plasma-kwin_wayland.service - KDE Window Manager...
+Jan 02 21:08:45 athena-renan systemd[5824]: Started plasma-kwin_wayland.service - KDE Window Manager.
+OK   SSD: a permissão sem senha do pendrive não veio junto
+OK   SSD: o núcleo ligou com as proteções e o ajuste de memória
+OK   SSD: Firefox e Discord instalados pela Loja, na conta com senha
+OK   SSD: agente de senha e busca são os da Athena
+OK   SSD: visão geral da Athena carregada
+OK   SSD: a entrada não mostra a tela de carregamento do KDE
+OK   SSD: abre athena-notas
+OK   SSD: abre athena-calendario
+OK   SSD: abre athena-musica
+OK   SSD: abre athena-editor
+OK   SSD: abre athena-leitor
+OK   SSD: abre athena-monitor
+OK   SSD: abre athena-terminal
+OK   SSD: abre athena-calculadora
+OK   SSD: abre athena-loja
+OK   SSD: o cofre dos apps guarda um login sem perguntar nada
+nome: Galaxy do Renan computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:01
+celular: achou athena-renan #1
+celular: pareado
+/org/bluez/hci0 desligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan - Paired Trusted
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena-renan #1 - Paired
+OK   Bluetooth: aparelho pareado e desligado gravados
+lpadmin: Printer drivers are deprecated and will stop working in a future version of CUPS.
+OK   cartões: a cidade e os lembretes gravados
+OK   widgets, barra e doca: escolhas gravadas
+{"mudaram":11,"ok":true,"pulados":false}
+OK   cópia de segurança: a primeira cópia feita, e de hora em hora ligada
+OK   bloco 4: impressora, redes e atalho gravados
+OK   SSD, depois de reiniciar: Firefox e Discord continuam
+OK   SSD, depois de reiniciar: o programa adicionado aos apps continua
+OK   SSD, depois de reiniciar: o atalho e o arquivo continuam na área de trabalho
+OK   SSD, depois de reiniciar: a etiqueta e o nome da área de trabalho continuam
+OK   SSD, depois de reiniciar: as janelas do sistema são as da Athena
+OK   SSD, depois de reiniciar: o Fotos abre com a foto, o álbum e a favorita
+OK   SSD, depois de reiniciar: o app pedido abre ao ligar
+OK   SSD, depois de reiniciar: nota, rascunho, letra do Terminal e app de abrir ao ligar continuam
+OK   SSD, depois de reiniciar: o login continua no cofre dos apps
+OK   SSD, depois de reiniciar: a rede Wi-Fi e a senha dela continuam guardadas
+OK   SSD, depois de reiniciar: abre athena-notas
+OK   SSD, depois de reiniciar: abre athena-calendario
+OK   SSD, depois de reiniciar: abre athena-musica
+OK   SSD, depois de reiniciar: abre athena-editor
+OK   SSD, depois de reiniciar: abre athena-leitor
+OK   SSD, depois de reiniciar: abre athena-monitor
+OK   SSD, depois de reiniciar: abre athena-terminal
+OK   SSD, depois de reiniciar: abre athena-loja
+/org/bluez/hci0 desligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan - Paired Trusted
+/org/bluez/hci1 ligada invisível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena-renan #1 - Paired
+OK   SSD, depois de reiniciar: o aparelho Bluetooth continua pareado
+OK   SSD, depois de reiniciar: o Bluetooth desligado continua desligado
+OK   SSD, depois de reiniciar: "Receber sempre deste aparelho" continua
+OK   SSD, depois de reiniciar: a rede da escola, o usuário e a senha continuam
+OK   SSD, depois de reiniciar: a escolha de compartilhar a tela continua lembrada
+OK   SSD, depois de reiniciar: a resposta sobre a localização continua
+OK   SSD, depois de reiniciar: a impressora, o papel A4 e o padrão continuam
+OK   SSD, depois de reiniciar: a VPN e a chave dela continuam
+OK   SSD, depois de reiniciar: IP fixo, DNS e internet limitada continuam: 10.1.2.3/24 1.1.1.1 yes 
+OK   SSD, depois de reiniciar: o atalho novo continua valendo
+OK   SSD, depois de reiniciar: o proxy manual volta com a sessão
+OK   SSD, depois de reiniciar: a região escolhida volta com a sessão
+OK   SSD, depois de reiniciar: a cidade da previsão e os lembretes continuam
+OK   SSD, depois de reiniciar: os widgets escolhidos e o relógio de Lisboa continuam
+OK   SSD, depois de reiniciar: o que sai da barra continua fora
+OK   SSD, depois de reiniciar: a Lixeira continua fora da doca
+{"ok":true,"onde":"/home/renan/Documentos/copiado.txt","velho":"/home/renan/Documentos/copiado (de antes de voltar).txt"}
+OK   SSD, depois de reiniciar: a cópia de segurança continua ligada e devolve o arquivo de antes
+OK   SSD, depois de reiniciar: quem pode mexer no arquivo continua igual
+OK   SSD, depois de reiniciar: o Firefox abre
+Mem.:           3411        1564         671         111        1435        1846
+Swap:           3410           0        3410
+Instalando app/com.discordapp.Discord/x86_64/stable
+Instalando runtime/org.mozilla.firefox.Locale/x86_64/stable
+Instalando app/org.mozilla.firefox/x86_64/stable
+== fim (inteiro): 0 falha(s)

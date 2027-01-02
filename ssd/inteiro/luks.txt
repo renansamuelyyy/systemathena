@@ -1,0 +1,11 @@
+Version:       	2
+Keyslots area: 	16744448 [bytes]
+Keyslots:
+  0: luks2
+	Cipher:     aes-xts-plain64
+	Cipher key: 512 bits
+	PBKDF:      argon2id
+  1: luks2
+	Cipher:     aes-xts-plain64
+	Cipher key: 512 bits
+	PBKDF:      argon2id

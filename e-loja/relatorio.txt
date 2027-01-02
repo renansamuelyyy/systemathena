@@ -1,0 +1,119 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+total 17264
+drwxr-xr-x  2 root root      114 jan  2 17:49 .
+drwxr-xr-x 12 root root      300 jan  2 17:49 ..
+-rw-r--r--  1 root root 15454208 jan  2 17:49 catalogo.db
+-rw-r--r--  1 root root     3589 jan  2 17:49 de-fabrica.txt
+-rw-r--r--  1 root root  2046214 jan  2 17:47 notas.json
+-rw-r--r--  1 root root   107972 jan  2 17:47 populares.json
+-rw-r--r--  1 root root    65479 jan  2 17:08 textos.txt
+143 /usr/share/athena/loja/de-fabrica.txt
+athena-loja
+athena-loja-indice
+Nome    Título  URL                          ID de coleção Subconjunto Filtro Prioridade Opções Comentário                                 Descrição                                  Página inicial       Ícone
+flathub Flathub https://dl.flathub.org/repo/ -             -           -      1          system Central repository of Flatpak applications Central repository of Flatpak applications https://flathub.org/ https://dl.flathub.org/repo/logo.svg
+Padrões fixados:
+  runtime/org.freedesktop.Platform/x86_64/25.08
+  runtime/org.freedesktop.Platform/x86_64/26.08
+/var/lib/swcatalog/icons/debian-trixie-contrib:
+64x64
+
+/var/lib/swcatalog/icons/debian-trixie-main:
+64x64
+
+/var/lib/swcatalog/icons/debian-trixie-non-free-firmware:
+64x64
+overlay                1978    38       1940   2% /
+Mem.:           3411        1009         442         103        2223        2401
+Swap:           3410           0        3410
+OK    a loja do KDE saiu do sistema
+['Loja|athena-loja|280,95,1360,832|false|true']
+memória da Loja: 180 MB
+OK    a Loja abre
+resumos marcados como 'Em inglês': ['0', '3372', '4810']
+OK    a marca 'Em inglês' só aparece no que está em inglês
+OK    baixando: o computador não dorme sozinho
+OK    Loja: SuperTux instalado em 14 s
+OK    terminou: o computador volta a poder dormir
+Ref                                                                         Tamanho instalado
+org.freedesktop.Platform/x86_64/25.08                                       671,2 MB
+org.freedesktop.Platform/x86_64/26.08                                       724,5 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08                            462,0 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra                      462,1 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08                            469,9 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08-extra                      470,0 MB
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra                     43,7 MB
+org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra                     45,7 MB
+org.supertuxproject.SuperTux/x86_64/stable                                  375,2 MB
+overlay                1676   877        799  53% /
+OK    o app instalado abre pelo botão Abrir
+['Loja|athena-loja|280,95,1360,832|false|false', 'SuperTux v0.7.0.1|supertux2|320,92,1280,838|false|true']
+OK    cancelar no meio: não instalou
+OK    fechar a janela não para o que está baixando
+OK    Loja: Firefox com a janela fechada instalado em 5 s
+OK    terminou e saiu da memória
+pedido de senha: 
+OK    app do Debian instalado pela Loja
+jan 02 18:05:27 athena plasmashell[976]: qml: athena-doca: miniaturas 1295:athena-loja.desktop 1378:org.supertuxproject.SuperTux.desktop topo=992
+jan 02 18:05:37 athena kwin_wayland_wrapper[927]: js: J1798923936271|Loja|athena-loja|280,95,1360,832|false|false
+jan 02 18:05:38 athena kwin_wayland_wrapper[927]: js: J1798923938132|Loja|athena-loja|280,95,1360,832|false|false
+jan 02 18:05:41 athena plasmashell[976]: qml: athena-doca: miniaturas 1303:athena-loja.desktop topo=992
+jan 02 18:05:49 athena systemd[824]: Started run-p8115-i8415.service - [systemd-run] /usr/bin/bash -c "athena-loja org.stellarium.Stellarium".
+jan 02 18:06:08 athena systemd[824]: Started run-p8138-i8438.service - [systemd-run] /usr/bin/bash -c "athena-loja org.mozilla.firefox".
+jan 02 18:06:20 athena athena-loja[7725]: libostree pull from 'flathub' for runtime/org.mozilla.firefox.Locale/x86_64/stable complete
+jan 02 18:06:20 athena athena-loja[7725]: /var/tmp/flatpak-cache-ZAPY03/org.mozilla.firefox.Locale-FM9Z03/repo-ryAFWt: Pulled runtime/org.mozilla.firefox.Locale/x86_64/stable from flathub
+jan 02 18:06:25 athena athena-loja[7725]: Error cancelling ongoing pull at /var/lib/flatpak/repo/tmp/flatpak-cache-099D13: A operação foi cancelada
+jan 02 18:06:25 athena athena-loja[7725]: loja: app/org.mozilla.firefox/x86_64/stable: Enquanto executava pull de app/org.mozilla.firefox/x86_64/stable a partir do remoto flathub: A operação foi cancelada
+jan 02 18:06:25 athena athena-loja[7725]: loja: org.mozilla.firefox: A operação foi cancelada
+jan 02 18:06:36 athena athena-loja[7725]: libostree pull from 'flathub' for app/org.mozilla.firefox/x86_64/stable complete
+jan 02 18:06:36 athena athena-loja[7725]: /var/tmp/flatpak-cache-ZAPY03/org.mozilla.firefox-HTNE13/repo-AwMbyT: Pulled app/org.mozilla.firefox/x86_64/stable from flathub
+jan 02 18:06:51 athena systemd[824]: Started run-p8314-i8614.service - [systemd-run] /usr/bin/bash -c "athena-loja --procurar xboard".
+jan 02 18:06:52 athena plasmashell[976]: qml: athena-doca: miniaturas 1303:athena-loja.desktop topo=992
+● packagekit.service - PackageKit Daemon
+     Loaded: loaded (/usr/lib/systemd/system/packagekit.service; static)
+     Active: active (running) since Sat 2027-01-02 18:04:08 -03; 4min 22s ago
+ Invocation: 8717bfd1a29d42f4b08cad6d394d658b
+   Main PID: 7777 (packagekitd)
+      Tasks: 4 (limit: 3777)
+     Memory: 432.1M (peak: 581.9M, swap: 14.6M, swap peak: 31M)
+        CPU: 18.839s
+OK    Loja: SuperTux saiu em 0 s
+Ref                                                                         Tamanho instalado
+org.freedesktop.Platform/x86_64/25.08                                       671,2 MB
+org.freedesktop.Platform/x86_64/26.08                                       724,5 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08                            462,0 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra                      462,1 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08                            469,9 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08-extra                      470,0 MB
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra                     43,7 MB
+org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra                     45,7 MB
+org.mozilla.firefox/x86_64/stable                                           352,1 MB
+org.supertuxproject.SuperTux
+overlay                1847  1390        457  76% /
+OK    o link appstream abre a Loja
+pacotes para voltar: ['fonts-opensymbol', 'gstreamer1.0-plugins-base']
+athena-area: AVISO os ícones não respondem ao dedo
+athena-area: motion da pasta instalado
+athena-bloqueio: tela de bloqueio instalada
+esperando: Inst fonts-opensymbol [4:102.12+LibO25.2.3-2+deb13u9] (4:102.12+LibO26.8.3.1-0+deb13u1 Debian-Security:13/stable-security [all])
+Inst gstreamer1.0-plugins-base [1.26.2-1+deb13u2] (1.26.2-1+deb13u3 Debian-Security:13/stable-security [amd64])
+pedido de senha: 
+sobrou: 
+OK    a Loja atualiza o sistema
+asleep
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s1           DOWN
+[General]
+Atualizacoes=0
+Catalogo=2027-01-02T18:04:22
+Procurou=2027-01-02T18:11:56
+0
+memória da Loja no fim: 216 MB
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

@@ -1,0 +1,193 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+athena:x:1000:1000::/home/athena:/bin/bash
+SESSION  UID USER   SEAT  LEADER CLASS   TTY   IDLE SINCE
+      1 1000 athena seat0 825    user    tty1  no   -
+      2 1000 athena -     847    manager -     no   -
+      3 1000 athena -     826    user    ttyS0 no   -
+
+3 sessions listed.
+Display=1
+Id=1
+Seat=seat0
+Remote=no
+Leader=825
+Type=tty
+Class=user
+Active=yes
+State=active
+Id=2
+Seat=
+Remote=no
+Leader=847
+Type=unspecified
+Class=manager
+Active=yes
+State=active
+Id=3
+Seat=
+Remote=no
+Leader=826
+Type=tty
+Class=user
+Active=yes
+State=active
+MainPID=1036
+Environment=
+XDG_DATA_DIRS=/home/athena/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_CONFIG_DIRS=/home/athena/.config/kdedefaults:/etc/xdg
+XDG_CURRENT_DESKTOP=KDE
+XDG_MENU_PREFIX=plasma-
+XDG_SEAT=seat0
+XDG_SESSION_CLASS=user
+XDG_SESSION_ID=1
+XDG_SESSION_TYPE=wayland
+XDG_VTNR=1
+shadow: athena::2082
+cat: /etc/pam.d/polkit-1: Arquivo ou diretório inexistente
+#%PAM-1.0
+
+@include common-auth
+@include common-account
+@include common-password
+session       required   pam_env.so readenv=1 user_readenv=0
+session       required   pam_env.so readenv=1 envfile=/etc/default/locale user_readenv=0
+@include common-session-noninteractive
+
+auth	[success=1 default=ignore]	pam_unix.so nullok
+auth	requisite			pam_deny.so
+auth	required			pam_permit.so
+0 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+1 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+2 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+3 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+4 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+5 uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+DIARIO 1 jan 02 18:04:36.621032 athena polkitd[786]: Started polkitd version 126
+jan 02 18:04:36.626902 athena polkitd[786]: Loading rules from directory /etc/polkit-1/rules.d
+jan 02 18:04:36.626998 athena polkitd[786]: Loading rules from directory /run/polkit-1/rules.d
+jan 02 18:04:36.627028 athena polkitd[786]: Error opening rules directory: Error opening directory “/run/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+jan 02 18:04:36.627050 athena polkitd[786]: Loading rules from directory /usr/local/share/polkit-1/rules.d
+jan 02 18:04:36.627065 athena polkitd[786]: Error opening rules directory: Error opening directory “/usr/local/share/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+jan 02 18:04:36.627119 athena polkitd[786]: Loading rules from directory /usr/share/polkit-1/rules.d
+jan 02 18:04:36.635894 athena polkitd[786]: Finished loading, compiling and executing 9 rules
+jan 02 18:04:36.636290 athena systemd[1]: Started polkit.service - Authorization Manager.
+jan 02 18:04:36.637990 athena polkitd[786]: Acquired the name org.freedesktop.PolicyKit1 on the system bus
+jan 02 18:04:39.086123 athena systemd[847]: /etc/systemd/user/plasma-polkit-agent.service.d/athena.conf:4: Invalid bus name, ignoring: 
+jan 02 18:04:41.553908 athena systemd[847]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+jan 02 18:04:41.613601 athena polkitd[786]: Registered Authentication Agent for unix-session:1 (system bus name :1.31 [/usr/libexec/athena/athena-agente], object path /org/athena/Agente, locale pt_BR.UTF-8)
+jan 02 18:04:41.614647 athena athena-agente[1036]: athena-agente: pronto
+jan 02 18:04:41.614847 athena systemd[847]: Started plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.
+jan 02 18:05:31.568160 athena sudo[7721]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'grep ^athena /etc/shadow | cut -c1-12; cat /etc/pam.d/polkit-1 /usr/lib/pam.d/polkit-1; grep -v \'^#\' /etc/pam.d/common-auth'
+jan 02 18:05:31.609955 athena systemd[847]: Started run-p7730-i8030.service - [systemd-run] /usr/bin/bash -c "pkexec id > /tmp/r1 2>&1; echo saiu 0 >> /tmp/r1".
+jan 02 18:05:31.778193 athena athena-agente[7738]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:05:31.780849 athena athena-agente[7738]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:05:31.886177 athena polkit-agent-helper-1[7754]: pam_unix(polkit-1:auth): user [athena] has blank password; authenticated without it
+jan 02 18:05:32.019597 athena athena-agente[7738]: {"ok":true}
+jan 02 18:05:32.064253 athena polkitd[786]: Operator of unix-session:1 successfully authenticated as unix-user:athena to gain ONE-SHOT authorization for action org.freedesktop.policykit.exec for unix-process:7731:6417 [/usr/bin/bash -c pkexec id > /tmp/r1 2>&1; echo saiu 0 >> /tmp/r1] (owned by unix-user:athena)
+jan 02 18:05:32.066582 athena pkexec[7732]: pam_unix(polkit-1:session): session opened for user root(uid=0) by athena(uid=1000)
+jan 02 18:05:32.067400 athena pkexec[7732]: athena: Executing command [USER=root] [TTY=unknown] [CWD=/home/athena] [COMMAND=/usr/bin/id]
+jan 02 18:05:40.600644 athena sudo[7778]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+/usr/bin/bash: linha 1: pkcon: comando não encontrado
+saiu 0
+DIARIO 2 jan 02 18:04:36.626902 athena polkitd[786]: Loading rules from directory /etc/polkit-1/rules.d
+jan 02 18:04:36.626998 athena polkitd[786]: Loading rules from directory /run/polkit-1/rules.d
+jan 02 18:04:36.627028 athena polkitd[786]: Error opening rules directory: Error opening directory “/run/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+jan 02 18:04:36.627050 athena polkitd[786]: Loading rules from directory /usr/local/share/polkit-1/rules.d
+jan 02 18:04:36.627065 athena polkitd[786]: Error opening rules directory: Error opening directory “/usr/local/share/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+jan 02 18:04:36.627119 athena polkitd[786]: Loading rules from directory /usr/share/polkit-1/rules.d
+jan 02 18:04:36.635894 athena polkitd[786]: Finished loading, compiling and executing 9 rules
+jan 02 18:04:36.636290 athena systemd[1]: Started polkit.service - Authorization Manager.
+jan 02 18:04:36.637990 athena polkitd[786]: Acquired the name org.freedesktop.PolicyKit1 on the system bus
+jan 02 18:04:39.086123 athena systemd[847]: /etc/systemd/user/plasma-polkit-agent.service.d/athena.conf:4: Invalid bus name, ignoring: 
+jan 02 18:04:41.553908 athena systemd[847]: Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+jan 02 18:04:41.613601 athena polkitd[786]: Registered Authentication Agent for unix-session:1 (system bus name :1.31 [/usr/libexec/athena/athena-agente], object path /org/athena/Agente, locale pt_BR.UTF-8)
+jan 02 18:04:41.614647 athena athena-agente[1036]: athena-agente: pronto
+jan 02 18:04:41.614847 athena systemd[847]: Started plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.
+jan 02 18:05:31.568160 athena sudo[7721]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'grep ^athena /etc/shadow | cut -c1-12; cat /etc/pam.d/polkit-1 /usr/lib/pam.d/polkit-1; grep -v \'^#\' /etc/pam.d/common-auth'
+jan 02 18:05:31.609955 athena systemd[847]: Started run-p7730-i8030.service - [systemd-run] /usr/bin/bash -c "pkexec id > /tmp/r1 2>&1; echo saiu 0 >> /tmp/r1".
+jan 02 18:05:31.778193 athena athena-agente[7738]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:05:31.780849 athena athena-agente[7738]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:05:31.886177 athena polkit-agent-helper-1[7754]: pam_unix(polkit-1:auth): user [athena] has blank password; authenticated without it
+jan 02 18:05:32.019597 athena athena-agente[7738]: {"ok":true}
+jan 02 18:05:32.064253 athena polkitd[786]: Operator of unix-session:1 successfully authenticated as unix-user:athena to gain ONE-SHOT authorization for action org.freedesktop.policykit.exec for unix-process:7731:6417 [/usr/bin/bash -c pkexec id > /tmp/r1 2>&1; echo saiu 0 >> /tmp/r1] (owned by unix-user:athena)
+jan 02 18:05:32.066582 athena pkexec[7732]: pam_unix(polkit-1:session): session opened for user root(uid=0) by athena(uid=1000)
+jan 02 18:05:32.067400 athena pkexec[7732]: athena: Executing command [USER=root] [TTY=unknown] [CWD=/home/athena] [COMMAND=/usr/bin/id]
+jan 02 18:05:40.600644 athena sudo[7778]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+jan 02 18:05:46.835320 athena sudo[7792]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+voltar: ['fonts-opensymbol', 'gstreamer1.0-plugins-base']
+janela: 
+OK    10-sem-senha: a Loja atualiza o sistema
+DIARIO 10-sem-senha jan 02 18:05:47.012180 athena polkitd[786]: Error opening rules directory: Error opening directory “/usr/local/share/polkit-1/rules.d”: No such file or directory (g-file-error-quark, 4)
+jan 02 18:05:47.012196 athena polkitd[786]: Loading rules from directory /usr/share/polkit-1/rules.d
+jan 02 18:05:47.013645 athena polkitd[786]: Finished loading, compiling and executing 9 rules
+jan 02 18:05:51.534413 athena dbus-daemon[747]: [system] Activating via systemd: service name='org.freedesktop.PackageKit' unit='packagekit.service' requested by ':1.56' (uid=0 pid=7843 comm="/usr/bin/gdbus call --system --dest org.freedeskto")
+jan 02 18:05:51.539500 athena systemd[1]: Starting packagekit.service - PackageKit Daemon...
+jan 02 18:05:51.609015 athena PackageKit[7848]: daemon start
+jan 02 18:05:51.637432 athena dbus-daemon[747]: [system] Successfully activated service 'org.freedesktop.PackageKit'
+jan 02 18:05:51.637697 athena systemd[1]: Started packagekit.service - PackageKit Daemon.
+jan 02 18:06:56.053950 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-sources-refresh auth (only_trusted:0)
+jan 02 18:06:56.064035 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-sources-refresh
+jan 02 18:06:56.975724 athena PackageKit[7848]: refresh-cache transaction /1_caabaeee from uid 1000 finished with success after 908ms
+jan 02 18:06:58.959671 athena PackageKit[7848]: get-updates transaction /2_dedaacce from uid 1000 finished with success after 1958ms
+jan 02 18:07:04.043510 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-sources-refresh auth (only_trusted:0)
+jan 02 18:07:04.058015 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-sources-refresh
+jan 02 18:07:04.745899 athena PackageKit[7848]: refresh-cache transaction /3_abadbaae from uid 1000 finished with success after 686ms
+jan 02 18:07:06.733839 athena PackageKit[7848]: get-updates transaction /4_dcbedbbc from uid 1000 finished with success after 1967ms
+jan 02 18:08:10.622814 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-update auth (only_trusted:1)
+jan 02 18:08:10.640575 athena PackageKit[7848]: new update-packages transaction /5_dedbaeed scheduled from uid 1000
+jan 02 18:08:10.640621 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-update
+jan 02 18:08:13.712091 athena PackageKit[7848]: in /5_dedbaeed for update-packages package fonts-opensymbol;4:102.12+LibO26.8.3.1-0+deb13u1;all;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712101 athena PackageKit[7848]: in /5_dedbaeed for update-packages package gstreamer1.0-plugins-base;1.26.2-1+deb13u3;amd64;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712104 athena PackageKit[7848]: in /5_dedbaeed for update-packages package gstreamer1.0-plugins-base;1.26.2-1+deb13u3;amd64;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712107 athena PackageKit[7848]: in /5_dedbaeed for update-packages package fonts-opensymbol;4:102.12+LibO26.8.3.1-0+deb13u1;all;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712770 athena PackageKit[7848]: update-packages transaction /5_dedbaeed from uid 1000 finished with success after 3069ms
+jan 02 18:08:26.192522 athena sudo[8617]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+OK    sem senha: a Loja tira o app do Debian
+janela: 8960 athena-dialogo senha
+OK    com senha: a janela de senha aparece
+OK    30-com-senha: a Loja atualiza o sistema
+DIARIO 30-com-senha jan 02 18:08:13.712104 athena PackageKit[7848]: in /5_dedbaeed for update-packages package gstreamer1.0-plugins-base;1.26.2-1+deb13u3;amd64;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712107 athena PackageKit[7848]: in /5_dedbaeed for update-packages package fonts-opensymbol;4:102.12+LibO26.8.3.1-0+deb13u1;all;debian-stable-security-main was installing for uid 1000
+jan 02 18:08:13.712770 athena PackageKit[7848]: update-packages transaction /5_dedbaeed from uid 1000 finished with success after 3069ms
+jan 02 18:08:26.192522 athena sudo[8617]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+jan 02 18:09:21.945575 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-sources-refresh auth (only_trusted:0)
+jan 02 18:09:21.957075 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-sources-refresh
+jan 02 18:09:22.812602 athena PackageKit[7848]: refresh-cache transaction /6_ccaeddbc from uid 1000 finished with success after 854ms
+jan 02 18:09:24.766136 athena PackageKit[7848]: get-updates transaction /7_edbdedaa from uid 1000 finished with success after 1933ms
+jan 02 18:09:29.973895 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-sources-refresh auth (only_trusted:0)
+jan 02 18:09:29.988968 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-sources-refresh
+jan 02 18:09:30.638413 athena PackageKit[7848]: refresh-cache transaction /8_ccccdeee from uid 1000 finished with success after 647ms
+jan 02 18:09:32.622457 athena PackageKit[7848]: get-updates transaction /9_cdcaaebb from uid 1000 finished with success after 1963ms
+jan 02 18:10:36.575087 athena PackageKit[7848]: uid 1000 is trying to obtain org.freedesktop.packagekit.system-update auth (only_trusted:1)
+jan 02 18:10:36.875260 athena athena-agente[8960]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:10:36.908620 athena athena-agente[8960]: libEGL warning: egl: failed to create dri2 screen
+jan 02 18:10:42.137797 athena athena-agente[8960]: {"ok":true}
+jan 02 18:10:42.374677 athena polkitd[786]: Operator of unix-session:1 successfully authenticated as unix-user:athena to gain TEMPORARY authorization for action org.freedesktop.packagekit.system-update for system-bus-name::1.70 [athena-loja --atualizacoes] (owned by unix-user:athena)
+jan 02 18:10:42.376443 athena PackageKit[7848]: new update-packages transaction /10_ccadacec scheduled from uid 1000
+jan 02 18:10:42.376502 athena PackageKit[7848]: uid 1000 obtained auth for org.freedesktop.packagekit.system-update
+jan 02 18:10:45.487834 athena PackageKit[7848]: in /10_ccadacec for update-packages package fonts-opensymbol;4:102.12+LibO26.8.3.1-0+deb13u1;all;debian-stable-security-main was installing for uid 1000
+jan 02 18:10:45.487845 athena PackageKit[7848]: in /10_ccadacec for update-packages package gstreamer1.0-plugins-base;1.26.2-1+deb13u3;amd64;debian-stable-security-main was installing for uid 1000
+jan 02 18:10:45.487848 athena PackageKit[7848]: in /10_ccadacec for update-packages package gstreamer1.0-plugins-base;1.26.2-1+deb13u3;amd64;debian-stable-security-main was installing for uid 1000
+jan 02 18:10:45.487851 athena PackageKit[7848]: in /10_ccadacec for update-packages package fonts-opensymbol;4:102.12+LibO26.8.3.1-0+deb13u1;all;debian-stable-security-main was installing for uid 1000
+jan 02 18:10:45.488198 athena PackageKit[7848]: update-packages transaction /10_ccadacec from uid 1000 finished with success after 3110ms
+jan 02 18:10:55.439382 athena sudo[9181]:   athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --no-pager -o short-precise | grep -iE \'polkit|packagekit|agente|dialogo|pkexec\' | tail -25'
+uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+OK    com senha: pkexec funciona
+uid=0(root) gid=0(root) grupos=0(root)
+saiu 0
+OK    errou e digitou a certa logo depois: a permissão sai
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

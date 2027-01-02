@@ -1,0 +1,103 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   65.522323] usb 1-4: Device is not authorized for usage
+[   65.894783] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+s "comprar pao"
+OK    depois de segurar o clique, o cartão dos lembretes continua funcionando (sem o modo de edição do KDE)
+OK    a tela de desligar com aviso não desliga sozinha
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Documentos/meu-trabalho.txt
+'/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027'
+OK    Copiar meus arquivos levou os arquivos para o pendrive
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027:
+A
+Documentos
+Imagens
+Lembretes.txt
+Notas
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/A:
+agenda.ics
+animado.gif
+audio-whatsapp.opus
+com-senha.7z
+contato.vcf
+dados.csv
+dados.json
+desenho.svg
+documento.docx
+documento.odt
+documento.pdf
+fonte-nova.ttf
+foto.avif
+foto.jpg
+foto.png
+fotos.tar
+foto.tiff
+foto.webp
+legenda.srt
+leia.md
+mensagem.eml
+musica.mp3
+pacote.7z
+pacote.tar.gz
+pacote.zip
+planilha.xlsx
+programa.sh
+script.py
+simbolos.html
+simbolos.txt
+slides.pptx
+som.flac
+som.m4a
+som.ogg
+video-hevc.mkv
+video.mp4
+video.webm
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Documentos:
+meu-trabalho.txt
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Imagens:
+ferias
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Imagens/ferias:
+1920x1080.png
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Notas:
+Ideia-do-tes
+OK    as notas e os lembretes foram junto
+s "calendario,tempo,lembrancas,baterias,lembretes,relogio,computador,avisos"
+OK    Pôr acrescenta o relógio, o computador e os avisos
+canto: 250
+OK    o bloco de widgets continua no canto
+s "tempo,calendario,lembrancas,baterias,lembretes,relogio,computador,avisos"
+OK    arrastar troca de lugar
+[Barra]
+Esconder=data,temperatura,busca
+OK    os interruptores da barra gravam a escolha
+drwxrwxr-x 2 athena athena    60 jan  2 18:08 .
+drwxr-xr-x 1 athena athena    80 jan  2 18:08 ..
+-rw-rw-r-- 1 athena athena 36739 jan  2 18:08 Print 2027-01-02 às 18.08.56.png
+OK    a captura foi guardada em Imagens
+captura pela segunda vez: 8103 /usr/bin/athena-captura
+OK    Print fotografa a tela inteira
+{"discos":[{"livre":362512384,"nome":"PEN TESTE","solto":true,"temCopia":false,"tipo":"Pendrive","total":419430400,"uuid":"6B3D-F626"}]}
+{"escolhido":true,"falha":"","guardar":"6m","ligado":true,"livre":348356608,"nome":"PEN TESTE","ocupa":5369651,"pastas":["documentos","imagens","musicas","videos","mesa","athena"],"quando":"dia","tipo":"Pendrive","trancada":false,"ultima":1798924181000,"versoes":[{"arquivos":9,"id":"a5f5a977","mudaram":9,"primeira":true,"quando":1798924181000}]}
+OK    a primeira cópia foi feita no pendrive
+OK    a cópia de hora em hora está ligada
+OK    a segunda cópia guarda só o que mudou
+['9014d9b4', 'a5f5a977']
+OK    a versão de antes voltou
+{"ok":true}
+{"mudaram":3,"ok":true,"pulados":false}
+OK    com a cópia trancada, ela continua copiando sozinha (a senha está no cofre)
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

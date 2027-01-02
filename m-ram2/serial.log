@@ -1,0 +1,657 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> rm -f /tmp/x.b64
+FIM_1_0_
+$ 
+>>> printf %s H4sIAGNmOWsC/41WUW/bNhB+96+4sgsgxbJsp023qsiGpksxYMgawOleFK1gJNrmIpEqKTkO2vyYPe65+wf5Y7sjJcduUqACJJN3vON3x/uOfvpk3FozvpRqLNQK6ptmqdWzwVP4VcDHVlRw9y9wqER198VIDsHs3enJH+cncH4yOz95BUYXHHJdaRzpJkwg5yiojc6FtRpqUeKMm8Y5I1/27gsUohQwhF7jpkr3Kwq5koUs9EBWtTYNei9LkTdSKxvBotSXEWgcGRGBvbGDQsyhFEEdJgPApzE3Ceqa1ijQtVBBHYEwRht7xIyoS54LFsZG8CIInYFY56Ju4N3shFZtbBkbVHAEn8rY1qVsApawMJ1kCUjVBL0wTKdZCGOYTg6ew1wbKFFNaNiYUjDGtEk117ihW19KJWwQgiTE6t5LCD/D9HZQG/LNWksp3CvgM5RyZSg/sBKm4PjrpK+VVmd8ISxNZ0vcxA1Kfkm/wVyuyTyE34VRopw1PL8iBZmc88vS250Jk9ctjf6seFnqnIanvK5F4bxd8xp6JAz2IHDJqlJ2Kqpz3fCSZTDq5q9XXJbkmWXRN0QbzN3cwe7HuLAfvldG5CWXvW4rhk5yH0YvcJF0ky6Y91YUPRgXU+8fw9pBT4K3RiDMMBxYXXE8cx+Bl2KZ4vS4nc+Fsf30Dc+X5NLPtkLzAh+PH+/g96LtADpJF0FfAQ0hxLxjgePZFhq50R3CTv6jB8dBAWAcaI9hbPEmfqNb1QgThK+wptSSW9Sn2YBKtqCSJVrF9OkrN52MXmb7rCOVweVY1QXCZWNb8dp+MOi9rZnnEBa0wj2RPblWjVStcOIVEejKU2a9w5OrCNa0rxHxXKoCzyww7K/g4noYJhd2GFwUwxCujhnSnJgen4a3zmO+DSSvCmKUo7MjdsAuJmjCgAjXGFkjQZOXkwyImRsrXVX3eufVpySmQlFFEKzihcBTOLP2A50tepyEaLol9tVL8ggeWx19x+K3EsmxI6VaRE0nLNIXCR5xjufZ4bPYDQMjsBdYcXRuWhH2BbP3I3L6RffS+NC6cmG1ufuCazhlhXt0zHZ4GDcfW7nSToZbM9zpvoe5LdOE3GOXjblZrFyz63pXL3OtC0RpBTw/xO64ARRP5whn6+slh+6LCB3AchOBo16PFvbiyRw6eNbNImpK/bXig7NtFZTYkuEr0Jg7r3r2mMo1Xj/BeB+J5sCXPFkqXQky3iTgIMm8tl+x5fte0TGiTF9k/eUB7vLoZ2OcjaYZPDlyW3zFmv5ZfJvDClXsF7azfNkuBIonO0LCuN69k/asZ7DLf3qY7d5Nu1F0kayRLXhT22vZLAPX737DzVzPw1sx8VsPjzzPH7kaH/hcIlBkdcWbfEnEp27DR/NsONqMILiYYQ/Aj3+L4YXdD+L9EMt1HT6GcvkQOz2Uq2V64JoAS7m6+0/JimfsFTS8epCwbX8YwU7g5nqNJHF+1oySSiuAq8I1P9oj8SeT/i2bjD3wK8pHc3lT6dbncZFiUmx7iSnp8/Dpp+j2Mwb/A7EUXxVm353pjlqjEdlhnUXuvNFPfffPQiq8BPAfxQGcHifu7j+miqCjxAJLO1v00tHXcw7/e/E0mU4neF264uIRXLoLJK60bT5Qc9UqmD4Ps8H/vIcqwVoKAAA= >> /tmp/x.b64
+FIM_2_0_
+$ 
+>>> base64 -d /tmp/x.b64 | gunzip > /tmp/y.bin; echo | sudo -S -p '' install -D -m 644 /tmp/y.bin /tmp/medir-ram.py
+FIM_3_0_
+$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_4_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_5_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+972 MB usada (anon 584 shmem 100 slab fixa 48; livre 2296 cache 358)FIM_6_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 8 plasmashell kwin_wayland kded6 polkit-kde-authentication-agent-1'
+usada 971 | livre de verdade 2437 | AnonPages 587 Shmem 100 Slab 70 (fixa 48) KernelStack 4 PageTables 9 Percpu 2 Vmalloc 46 Mapped 291 Swap usada 0
+total 3409, sem dono 77
+própria   anon  shmem arquivo  swap
+  394.0  374.4   19.6    80.4   0.0 1007 /usr/bin/plasmashell --no-respawn
+  107.2   93.7   13.4    46.8   0.0 949 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+   18.0   18.0    0.0    25.4   0.0 1004 /usr/bin/kded6
+   15.5   15.5    0.0    23.4   0.0 1049 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+    7.6    7.6    0.1     5.2   0.0 872 startplasma-wayland
+    7.5    7.5    0.0     9.4   0.0 1048 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+    5.2    5.2    0.0     6.6   0.0 1034 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+    4.2    4.2    0.0     4.0   0.0 7731 python3 /tmp/medir-ram.py 8 plasmashell kwin_wayland kded6 polkit-kde-authentication-agent
+soma própria 626 arquivos 255, 52 processos
+-- plasmashell 1007 páginas de 2 MB: 0 MB
+    271.1 [anônima]
+     84.4 [heap]
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      2.1 /memfd:JSGCHeap:QtQml (deleted)
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 [jit]
+      0.4 /usr/lib/x86_64-linux-gnu/libexiv2.so.0.28.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 /usr/lib/x86_64-linux-gnu/libstemmer.so.0d.0.
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /memfd:JITCode:QtQml (deleted)
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+-- kwin_wayland 949 páginas de 2 MB: 0 MB
+     63.7 [heap]
+     15.7 [anônima]
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.6 /memfd:JSGCHeap:QtQml (deleted)
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 /usr/lib/x86_64-linux-gnu/libkwin.so.6.3.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 [jit]
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Gui.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6.8.
+-- kded6 1004 páginas de 2 MB: 0 MB
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      4.1 [heap]
+      1.5 [anônima]
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Gui.so.6.8.
+      0.1 /usr/lib/x86_64-linux-gnu/libQt6Core.so.6.8.
+      0.1 /usr/lib/x86_64-linux-gnu/libvorbisenc.so.2.0.
+      0.1 /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.
+FIM_7_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /sys/kernel/mm/transparent_hugepage/enabled; cat /proc/sys/vm/min_free_kbytes /proc/sys/vm/watermark_scale_factor /proc/sys/vm/lowmem_reserve_ratio; grep -E '"'"'Node|min |low |high |managed'"'"' /proc/zoneinfo'
+always [madvise] never
+24576
+60
+256	256	32	0	0
+Node 0, zone      DMA
+        min      25
+        low      46
+        high     67
+        managed  3592
+Node 0, zone    DMA32
+        min      3469
+        low      6426
+        high     9383
+        managed  492863
+Node 0, zone   Normal
+        min      2649
+        low      4906
+        high     7163
+        managed  376310
+Node 0, zone  Movable
+        min      32
+        low      32
+        high     32
+        managed  0
+Node 0, zone   Device
+        min      0
+        low      0
+        high     0
+        managed  0
+FIM_8_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b -o cat | grep -a '"'"'requested by'"'"' | sed '"'"'s/.*Activating/Activating/'"'"' | cut -c1-260 | sort | uniq -c'
+      1 Activating/\' | cut -c1-260 | sort | uniq -c'
+      1 Activating service name='org.freedesktop.impl.portal.desktop.athena' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating service name='org.kde.KSplash' requested by ':1.10' (uid=1000 pid=872 comm="startplasma-wayland")
+      1 Activating service name='org.kde.powerdevil.backlighthelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating service name='org.kde.powerdevil.chargethresholdhelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating service name='org.kde.powerdevil.discretegpuhelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating via systemd: service name='org.bluez' unit='dbus-org.bluez.service' requested by ':1.44' (uid=1000 pid=1007 comm="/usr/bin/plasmashell --no-respawn")
+      1 Activating via systemd: service name='org.freedesktop.hostname1' unit='dbus-org.freedesktop.hostname1.service' requested by ':1.8' (uid=0 pid=786 comm="/usr/sbin/NetworkManager --no-daemon")
+      1 Activating via systemd: service name='org.freedesktop.impl.portal.desktop.kde' unit='plasma-xdg-desktop-portal-kde.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.locale1' unit='dbus-org.freedesktop.locale1.service' requested by ':1.24' (uid=1000 pid=872 comm="startplasma-wayland")
+      1 Activating via systemd: service name='org.freedesktop.nm_dispatcher' unit='dbus-org.freedesktop.nm-dispatcher.service' requested by ':1.8' (uid=0 pid=786 comm="/usr/sbin/NetworkManager --no-daemon")
+      1 Activating via systemd: service name='org.freedesktop.PolicyKit1' unit='polkit.service' requested by ':1.2' (uid=0 pid=754 comm="/usr/libexec/udisks2/udisksd")
+      1 Activating via systemd: service name='org.freedesktop.portal.Desktop' unit='xdg-desktop-portal.service' requested by ':1.13' (uid=1000 pid=952 comm="/usr/bin/kcminit_startup")
+      1 Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.RealtimeKit1' unit='rtkit-daemon.service' requested by ':1.17' (uid=1000 pid=871 comm="/usr/bin/pipewire")
+      1 Activating via systemd: service name='org.freedesktop.UPower' unit='upower.service' requested by ':1.29' (uid=1000 pid=1004 comm="/usr/bin/kded6")
+      1 Activating via systemd: service name='org.kde.ActivityManager' unit='plasma-kactivitymanagerd.service' requested by ':1.20' (uid=1000 pid=1007 comm="/usr/bin/plasmashell --no-respawn")
+FIM_9_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'echo 50 > /proc/sys/vm/watermark_scale_factor'
+FIM_10_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+968 MB usada (anon 584 shmem 100 slab fixa 48; livre 2292 cache 358)FIM_11_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'echo 10 > /proc/sys/vm/watermark_scale_factor'
+FIM_12_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+925 MB usada (anon 584 shmem 100 slab fixa 48; livre 2301 cache 358)FIM_13_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'echo 125 > /proc/sys/vm/watermark_scale_factor'
+FIM_14_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'echo madvise > /sys/kernel/mm/transparent_hugepage/enabled; echo 0 > /sys/kernel/mm/transparent_hugepage/khugepaged/defrag'
+FIM_15_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_16_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+FIM_17_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_18_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+450 MB usada (anon 55 shmem 49 slab fixa 44; livre 3086 cache 121)FIM_19_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 14 '
+usada 466 | livre de verdade 2942 | AnonPages 58 Shmem 49 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 72 Swap usada 0
+total 3409, sem dono 79
+própria   anon  shmem arquivo  swap
+    4.2    4.2    0.0     4.1   0.0 9166 python3 /tmp/medir-ram.py 14
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.7    3.7    0.0     2.3   0.0 1 /sbin/init splash
+    3.6    1.6    2.0     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    3.1    3.1    0.0     4.8   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.0    3.0    0.0     3.9   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     2.1   0.0 849 /usr/lib/systemd/systemd --user
+    3.0    3.0    0.0     9.0   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.9    2.9    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    2.7    2.7    0.0     4.2   0.0 754 /usr/libexec/udisks2/udisksd
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+soma própria 64 arquivos 68, 42 processos
+FIM_20_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 4 plasmashell kwin_wayland'
+usada 468 | livre de verdade 2940 | AnonPages 58 Shmem 49 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 72 Swap usada 0
+total 3409, sem dono 81
+própria   anon  shmem arquivo  swap
+    4.2    4.2    0.0     4.1   0.0 9172 python3 /tmp/medir-ram.py 4 plasmashell kwin_wayland
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.7    3.7    0.0     2.3   0.0 1 /sbin/init splash
+    3.6    1.6    2.0     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+soma própria 64 arquivos 68, 42 processos
+FIM_21_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /proc/sys/vm/min_free_kbytes'
+67584
+FIM_22_0_
+$ 
+>>> mkdir -p ~/.config; printf '' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_23_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_24_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_25_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_26_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_27_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_28_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_29_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_30_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_31_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_32_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_33_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_34_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_35_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_36_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_37_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_38_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_39_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_40_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_41_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_42_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_43_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_44_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_45_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_46_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-mprisservice]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_47_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_48_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-appmenu]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_49_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_50_0_
+$ 
+>>> mkdir -p ~/.config; printf '[Module-ktimezoned]\nautoload=false\n[Module-freespacenotifier]\nautoload=false\n[Module-statusnotifierwatcher]\nautoload=false\n[Module-audioshortcutsservice]\nautoload=false\n[Module-bluedevil]\nautoload=false\n[Module-desktopnotifier]\nautoload=false\n[Module-oom-notifier]\nautoload=false\n[Module-plasma-session-shortcuts]\nautoload=false\n[Module-keyboard]\nautoload=false\n[Module-devicenotifications]\nautoload=false\n[Module-networkmanagement]\nautoload=false\n[Module-mprisservice]\nautoload=false\n' > ~/.config/kded6rc; systemctl --user restart plasma-kded6
+Job for plasma-kded6.service failed because a fatal signal was delivered causing the control process to dump core.
+See "systemctl --user status plasma-kded6.service" and "journalctl --user -xeu plasma-kded6.service" for details.
+FIM_51_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for p in $(pgrep -x kded6); do awk '"'"'/^Pss_Anon/{printf "%.1f MB", $2/1024}'"'"' /proc/$p/smaps_rollup; done'
+FIM_52_0_
+$ 
+>>> rm ~/.config/kded6rc
+FIM_53_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_54_0_
+$ 
+>>> printf %s H4sIAKFnOWsC/+1cf3BbxZ1fyXbixERWQgwmMbEwDpgkli3jhJDg4F9J5MRpTJxw6QWQn60nS4ksqe89OTZDe+ZcwKrPc24HaNrOdHydK5e5K9PMXa8TuJsgSCGhwzBJpsPlbujVkytUKjQYaHMmKdZ9d9+uvG+rTSD9h7nReuzv+3z2+2N/vX27zyv91dbObXabDbFUgLYgjKZuN3Ez5ZtbsyrAbUQO+LsK3YoWAC7k9QTpLLDK4mwc0+5pyouyAlmljZOFSJ6CZVaJnPN2RfjCRXlBdiy0St6OxKunvCD3Flolb4fbpn4TVd9hlecXUHUhnp3aJZtMnNxllTM2q2TtWUh/u2j7iVKstmgXo3qirEZWWSjYNTaaWJRiPGbX/Y7hv55ydlG7jQ0mFqUfWSWL9wDYLUCfPdFuQHtoPFn/nSmyShsX10nH2vYv7UP2EZQsFPKX0/GP8zODFxevveds5VNrSnv+9ocf3/LVbzT+oS4c6t3QWBf214ZDkfhQ7dDGDbUbGt161N1A7FZz4wvZHkeoB9kxdweNcVZ9c+BHO/8nee9H4xWyen4Tfpfl4L8n4UvsuflZW27exvUhnw5I/Nwj4dskvFPiv0JSnnUS/YCkvgslfv5FwusSPxWS8o9LeEXC/6fE/4ikPN8GfmkOvlbi/4LEz5sSfouE3yYp5x6J/j9I9LdIyvm0hH9f4icp4Q2Jnw4Jv0ZS/q9I+MfAT1UOfsqO+8WZfX6weWqA8CuR6wHrvId8vv6BaMSnG4pm+HzI17F3l8+vamp/SDdUbe+utnA0ou5VesOqmZczR/f7euO6b0DVdaVf9emq4VOHYmqfAeqx8DDLD4TjejCXshI3omYRcG4kaoQCWSNdjfgtDnx94aiu+uIRTQ2wDMXv90V7D+KIgwYrkjqoRgyS1RcMhbNOSJEgvBGMgo6mRbWAWKasb9NFOBqNWR3qof6IEp73+JW4qhu+iDLwJ20RUQ+zWH1KODzvxlJ+pt0PjQGY0ZYq+QJRbUAxclZDU424Fsm2hmEofUEzznxAPRrX+tTccTkqGlMjvriuavOWfjWgxMPgKtQPlYcOQ/owjIEBBCU6hKCrQwaMI3iq9NFxNKCEIkgdUvvC2CamRfsGFP0Q0g0YWRoKxLRQxAiASd+Q4guEoCVDj0LDGRrpDWyiDsSMYRzI17EbfPpDpEh+BDHM0H78uKrHuA9fbUDbOzta23wN7rsbs5cN7vUILru/3L136652X0NDgwU23m3N9Vhg/b1ktVRAfmxwH+EfG7kuyP5gDssiKs2fBVm+EC2k0kbvRBv4fMluPl/wLfqTbz4Lj9mF6HXKxVeEFuG79hd29pwrRD+2z68bzp3uLcJP5mnKfUxwEfqA4rMEF6A5il8g2I6WFFjXF+z+H6ELr40C30z5EYF/mc4rYwJ/nPKTAl9I+SMCP0P9H5X4OS7wZyiflOifFvjVHmon8NM07rTEz4zAv035WYk+2mnll9K4xQKfpHHLd+b2UyPw71G+XqK/UcI3C/wxGrdLot8j8HOUD0rqFZP4GZLEHZPoHxH4G6n/KYGvovxRiZ9jkrhJif4Zga+h/s9L6jst8ZOSxJ2V6Bd3WvlN1L+zM7d+uYR3deaOWy/Rbxb43TSuV6LfJeH3S+IGJfpDAv8IjTsi0R/rzD1vTAr8yGo6TiR+jgn8IRr3uEQ/KeFPC/wkre95iX5K4A/TuDMS/VlZ/+6y8mPUT82u3Pr1En6/wE9RPz0S/aCER+J6keL9O+b3YWXc+vPYblMuYO9DmD+OX8Svnzm+hONPc/xqjj/D8fz6l61rccw7+QVxF91vcXtkUh+Ot/P7Po4v4PhyjuffD7k4nn8PUMPxCzm+nuOLOX4jxy/m+GaOv4HjvRy/hK8uxzs4fj/Hl3J8D8c7+fdcHM/v82Icz+9Lhjj+Rn7/yPHLOX6M42/i+EmOv5njj3B8Ob/f4fhbOP4ox6/gxyfHr+THJ8fzLzWSHH8rPz45fhU/Pjm+kuPPczz/nmCa42/j+BTH387xMxxfjfIpn/Ipn/Ipn/Ipn/Ipn75YyTv6frF3vOiHdXD5RNKwZ854R39WfDKbn1n/c8jKrH4D/pZWNsMVxkGclZ7OQFr9CsZ465Y+Q/CLGOMtWzpJ8D9jjLdq6WME/yPGeIuWniL4BxjjbWF6kuDvYoy3aukRgr+FMV5Op2MEfwNjvDVL9xD81xjjLWu6i+BHMcZbtHQzwRrGeOuarif4IMZ4q5Z2EdyLMd6ipZ0E/yXGeGuWRgTvwRhvydIzcxjvwNhJ6k9wK8ZLSf0J3oTxMlJ/ghswvpHUn+A1GC8n9Se4qo6eVkhPErwC45tI/QlehvHNpP4EL8a4nNSfYDvGt5D6E3zZDXgFqT/BH2G8ktSf4N9iXEHqT/AFjG8l9Sf4vzBeRepP8A9qEQpMsvHQ7X38fQy8Ew9VO72nCskex3uqvZpslr2JX6UOgtGJpRT8ElycKKUAt88JOwUnAXgynnPexH+nnoJrb+I3KR/IJ5KlY/9BAjxWXZx6/lOTeRUz4/dVb/UkPa97Lr2IXaZw/+LMo0ImDpG6nWaOA+gcv6HaOw7+PJc6J4o67sTel8SWYFH2dRCpt0jgoV7veCNVPJdqNbkvUeydWO/HqptN+h7Aw4A9mVT6j1B6CJ/q+hRfgHbiZKp9jpL/BBeJ8y+nKt9bg++f/z2fOJV6iig2TdXiEqyvxAVJvOJJkvofx7eS9/Gf4UY+cHLS87uOxNlHvIkL3tFfz3TtJVX0TjTFcdeUla5D6PcBd2nl10nfYP+Q5yFui9Zgce+sUQa395trzdt7UWa6tHIE656kEvRtZjEugzPvXXPexIz35Yv3e1+eLfDaXvOenTOWg4NnqIPizHSgtLJ93v7j0lWXR5p+if+9Hl+7zzvapK0lHfyOcQPU8PvAp16A2qb8UN7Xiv4VsO1hsLXYpw9DZrY862+Dm9OTPFX0zDpzyKVr/oizzTpCvo3kp5cB >> /tmp/x.b64
+FIM_55_0_
+$ 
+>>> printf %s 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 >> /tmp/x.b64
+FIM_56_0_
+$ 
+>>> base64 -d /tmp/x.b64 | gunzip > /tmp/y.bin; echo | sudo -S -p '' install -D -m 755 /tmp/y.bin /usr/libexec/athena/athena-sessao
+FIM_57_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_58_0_
+$ 
+>>> printf %s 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 >> /tmp/x.b64
+FIM_59_0_
+$ 
+>>> printf %s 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 >> /tmp/x.b64
+FIM_60_0_
+$ 
+>>> base64 -d /tmp/x.b64 | gunzip > /tmp/y.bin; echo | sudo -S -p '' install -D -m 755 /tmp/y.bin /usr/libexec/athena/athena-fechar-x11
+FIM_61_0_
+$ 
+>>> mkdir -p ~/.config/systemd/user/plasma-ksmserver.service.d; printf '[Service]\nExecStart=\nExecStart=/usr/libexec/athena/athena-sessao\n' > ~/.config/systemd/user/plasma-ksmserver.service.d/a.conf; systemctl --user mask plasma-xembedsniproxy plasma-gmenudbusmenuproxy; systemctl --user daemon-reload
+Created symlink '/home/athena/.config/systemd/user/plasma-xembedsniproxy.service' → '/dev/null'.
+Created symlink '/home/athena/.config/systemd/user/plasma-gmenudbusmenuproxy.service' → '/dev/null'.
+FIM_62_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_63_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+FIM_64_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_65_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+451 MB usada (anon 58 shmem 49 slab fixa 43; livre 3084 cache 122)FIM_66_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 30 '
+usada 465 | livre de verdade 2943 | AnonPages 62 Shmem 49 Slab 58 (fixa 43) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 74 Swap usada 0
+total 3409, sem dono 74
+própria   anon  shmem arquivo  swap
+    4.3    1.6    2.7     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 10953 python3 /tmp/medir-ram.py 30
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     3.8   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     0.8   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.0    3.0    0.0     7.4   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.2   0.0 754 /usr/libexec/udisks2/udisksd
+    2.7    2.6    0.0     3.8   0.0 10910 /usr/libexec/xdg-desktop-portal
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+    1.9    1.9    0.0     1.2   0.0 1038 /usr/libexec/upowerd
+    1.7    1.7    0.0     0.2   0.0 851 (sd-pam)
+    1.5    1.5    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.5    1.5    0.0     0.1   0.0 10890 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.4    1.4    0.0     1.5   0.0 874 /usr/bin/pipewire-pulse
+    1.3    1.3    0.0     1.1   0.0 753 /usr/lib/systemd/systemd-logind
+    1.1    1.1    0.0     0.7   0.0 639 /usr/lib/systemd/systemd-timesyncd
+    1.0    1.0    0.0     1.6   0.0 944 /usr/bin/ssh-agent -D
+    1.0    1.0    0.0     3.5   0.0 755 /usr/sbin/usbguard-dbus --system
+    1.0    1.0    0.0     2.2   0.0 787 /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplica
+    0.8    0.8    0.0     7.5   0.0 10891 /usr/bin/plasma_waitforname org.kde.KSplash
+    0.8    0.8    0.0     0.6   0.0 746 /usr/libexec/accounts-daemon
+    0.7    0.7    0.0     0.5   0.0 829 /usr/libexec/power-profiles-daemon
+    0.7    0.7    0.0     0.8   0.0 10922 /usr/libexec/xdg-document-portal
+    0.7    0.7    0.0     0.8   0.0 10893 /usr/libexec/at-spi-bus-launcher --launch-immediately
+soma própria 68 arquivos 69, 43 processos
+FIM_67_0_
+$ 
+>>> pgrep -a Xwayland; systemctl --user --failed --no-legend; systemctl --user status plasma-ksmserver | head -12; journalctl -b --since=-3min -o short | grep -ai 'xcb\|xwayland\|DISPLAY' | cut -c1-200 | head -20
+● app-org.kde.plasma\x2dfallback\x2dsession\x2drestore@autostart.service loaded failed failed Plasma Session Restore
+● plasma-kded6.service                                                   loaded failed failed KDE Daemon 6
+● plasma-plasmashell.service                                             loaded failed failed KDE Plasma Workspace
+● plasma-powerdevil.service                                              loaded failed failed Powerdevil
+● plasma-xdg-desktop-portal-kde.service                                  loaded failed failed Xdg Desktop Portal For KDE
+● plasma-ksmserver.service - KDE Session Management Server
+     Loaded: loaded (/usr/lib/systemd/user/plasma-ksmserver.service; enabled; preset: enabled)
+    Drop-In: /home/athena/.config/systemd/user/plasma-ksmserver.service.d
+             └─a.conf
+             /etc/systemd/user/plasma-ksmserver.service.d
+             └─athena.conf
+     Active: active (running) since Sat 2027-01-02 18:10:04 -03; 1min 39s ago
+ Invocation: 5ce829760b5245be803a4cda62f29914
+   Main PID: 9712 (athena-sessao)
+      Tasks: 1 (limit: 3775)
+     Memory: 308K (peak: 1.8M)
+        CPU: 7ms
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+jan 02 18:08:46 athena athena-kded[9273]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9273]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena athena-kded[9285]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9285]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9293]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9293]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.xcb: could not connect to display :0
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:47 athena athena-kded[9302]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:47 athena athena-kded[9302]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:47 athena athena-kded[9308]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:47 athena athena-kded[9308]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:58 athena athena-kded[9330]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:58 athena athena-kded[9330]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:58 athena athena-kded[9336]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:58 athena athena-kded[9336]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:59 athena athena-kded[9342]: Failed to create wl_display (No such file or directory)
+FIM_68_0_
+$ 
+>>> systemctl --user mask plasma-polkit-agent plasma-xdg-desktop-portal-kde
+Created symlink '/home/athena/.config/systemd/user/plasma-polkit-agent.service' → '/dev/null'.
+Created symlink '/home/athena/.config/systemd/user/plasma-xdg-desktop-portal-kde.service' → '/dev/null'.
+FIM_69_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_70_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+FIM_71_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_72_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+452 MB usada (anon 52 shmem 49 slab fixa 43; livre 3089 cache 113)FIM_73_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 30 '
+usada 465 | livre de verdade 2943 | AnonPages 56 Shmem 49 Slab 57 (fixa 43) KernelStack 3 PageTables 2 Percpu 2 Vmalloc 44 Mapped 66 Swap usada 0
+total 3409, sem dono 86
+própria   anon  shmem arquivo  swap
+    4.9    1.6    3.2     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.1    4.1    0.0     4.1   0.0 12286 python3 /tmp/medir-ram.py 30
+    4.0    1.0    3.0     2.2   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.4   0.0 1 /sbin/init splash
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     1.0   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     4.0   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     9.1   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.3   0.0 754 /usr/libexec/udisks2/udisksd
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+    2.1    2.1    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.9    1.9    0.0     1.3   0.0 1038 /usr/libexec/upowerd
+    1.7    1.7    0.0     0.2   0.0 851 (sd-pam)
+    1.4    1.4    0.0     1.6   0.0 874 /usr/bin/pipewire-pulse
+    1.3    1.3    0.0     1.1   0.0 753 /usr/lib/systemd/systemd-logind
+    1.1    1.1    0.0     0.7   0.0 639 /usr/lib/systemd/systemd-timesyncd
+    1.0    1.0    0.0     1.6   0.0 944 /usr/bin/ssh-agent -D
+    1.0    1.0    0.0     3.9   0.0 755 /usr/sbin/usbguard-dbus --system
+    1.0    1.0    0.0     2.2   0.0 787 /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplica
+    0.8    0.8    0.0     0.7   0.0 746 /usr/libexec/accounts-daemon
+    0.7    0.7    0.0     0.7   0.0 829 /usr/libexec/power-profiles-daemon
+    0.7    0.7    0.0     0.9   0.0 12247 /usr/libexec/at-spi-bus-launcher --launch-immediately
+    0.6    0.6    0.0     1.4   0.0 12282 sudo -S -p  sh -c python3 /tmp/medir-ram.py 30
+    0.6    0.6    0.0     0.1   0.0 12284 sudo -S -p  sh -c python3 /tmp/medir-ram.py 30
+    0.6    0.6    0.0     0.9   0.0 828 login -- athena
+    0.6    0.6    0.0     0.8   0.0 12241 /usr/libexec/geoclue-2.0/demos/agent
+soma própria 63 arquivos 61, 36 processos
+FIM_74_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b --since=-3min -o cat | grep -a '"'"'requested by'"'"' | cut -c1-260'
+[session uid=1000 pid=870 pidfd=5] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=10877 comm="dbus-send --session --reply-timeout=1 --type=metho")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Desktop' unit='xdg-desktop-portal.service' requested by ':1.315' (uid=1000 pid=10880 comm="/usr/lib/x86_64-linux-gnu/libexec/plasma-fallback-")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.desktop.kde' unit='plasma-xdg-desktop-portal-kde.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[system] Activating via systemd: service name='org.freedesktop.locale1' unit='dbus-org.freedesktop.locale1.service' requested by ':1.224' (uid=1000 pid=11016 comm="startplasma-wayland")
+  athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --since=-3min -o cat | grep -a \'requested by\' | cut -c1-260'
+FIM_75_0_
+$ 
+>>> systemctl --user unmask plasma-polkit-agent plasma-xdg-desktop-portal-kde; systemctl --user set-environment MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=131072 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TOP_PAD_=65536
+Removed '/home/athena/.config/systemd/user/plasma-polkit-agent.service'.
+Removed '/home/athena/.config/systemd/user/plasma-xdg-desktop-portal-kde.service'.
+FIM_76_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_77_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+FIM_78_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_79_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+454 MB usada (anon 58 shmem 49 slab fixa 44; livre 3083 cache 121)FIM_80_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 16 '
+usada 467 | livre de verdade 2941 | AnonPages 62 Shmem 49 Slab 58 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 75 Swap usada 0
+total 3409, sem dono 77
+própria   anon  shmem arquivo  swap
+    6.1    1.7    4.4     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 17619 python3 /tmp/medir-ram.py 16
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.4    3.4    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     3.9   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     9.0   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.3   0.0 754 /usr/libexec/udisks2/udisksd
+    2.5    2.5    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    2.5    2.5    0.0     0.1   0.0 17576 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+soma própria 70 arquivos 68, 42 processos
+FIM_81_0_
+$ 
+>>> systemctl --user unset-environment MALLOC_TRIM_THRESHOLD_ MALLOC_MMAP_THRESHOLD_ MALLOC_TOP_PAD_
+FIM_82_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_83_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+FIM_84_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_85_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+457 MB usada (anon 64 shmem 49 slab fixa 44; livre 3078 cache 123)FIM_86_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 8 '
+usada 471 | livre de verdade 2937 | AnonPages 63 Shmem 49 Slab 58 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 76 Swap usada 0
+total 3409, sem dono 78
+própria   anon  shmem arquivo  swap
+    7.3    1.7    5.6     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 22933 python3 /tmp/medir-ram.py 8
+    4.0    1.0    3.0     1.9   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.7    3.7    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.2    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+soma própria 73 arquivos 68, 43 processos
+FIM_87_0_
+$ 
+>>> systemctl --user unset-environment MALLOC_ARENA_MAX
+FIM_88_0_
+$ 
+>>> mkdir -p ~/.config/systemd/user/plasma-plasmashell.service.d; printf '[Service]\nEnvironment=QV4_FORCE_INTERPRETER=1\n' > ~/.config/systemd/user/plasma-plasmashell.service.d/a.conf
+FIM_89_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl stop getty@tty1'
+FIM_90_0_
+$ 
+>>> systemctl --user stop graphical-session.target plasma-workspace.target plasma-core.target; systemctl --user stop 'plasma*' 'xdg*' 'app-*' at-spi-dbus-bus.service obex.service mpris-proxy.service; pkill Xwayland; systemctl --user daemon-reload; systemctl --user reset-failed
+Warning: The unit file, source configuration file or drop-ins of plasma-plasmashell.service changed on disk. Run 'systemctl --user daemon-reload' to reload units.
+FIM_91_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl start getty@tty1'
+FIM_92_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches; sleep 1; awk '"'"'/MemTotal/{t=$2}/MemAvailable/{a=$2}/^AnonPages/{n=$2}/^Shmem:/{s=$2}/^SUnreclaim/{u=$2}/^MemFree/{f=$2}/^Cached/{c=$2} END{printf "%d MB usada (anon %d shmem %d slab fixa %d; livre %d cache %d)", (t-a)/1024, n/1024, s/1024, u/1024, f/1024, c/1024}'"'"' /proc/meminfo'
+456 MB usada (anon 62 shmem 56 slab fixa 44; livre 3079 cache 129)FIM_93_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/medir-ram.py 6 '
+usada 488 | livre de verdade 2920 | AnonPages 65 Shmem 56 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 79 Swap usada 0
+total 3409, sem dono 86
+própria   anon  shmem arquivo  swap
+    8.9    1.7    7.2     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.1    4.1    0.0     4.1   0.0 28142 python3 /tmp/medir-ram.py 6
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.7    3.7    0.0     0.8   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+soma própria 76 arquivos 70, 43 processos
+FIM_94_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+      1 jan 02 18:18:53 athena plasma-fallback-session-restore[28107]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena plasmashell[27340]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena org_kde_powerdevil[27355]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena org_kde_powerdevil[27341]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27531]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27354]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27339]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena plasmashell[27326]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena org_kde_powerdevil[27327]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena athena-kded[27325]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena plasmashell[27252]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena org_kde_powerdevil[27254]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena athena-kded[27251]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena plasmashell[27146]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena org_kde_powerdevil[27148]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena athena-kded[27145]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena plasmashell[27060]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena org_kde_powerdevil[27061]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena athena-kded[27059]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena plasmashell[26964]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena org_kde_powerdevil[26965]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena athena-kded[26963]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:42 athena xdg-desktop-portal-kde[26925]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:41 athena plasmashell[26840]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:41 athena org_kde_powerdevil[26841]: Failed to create wl_display (No such file or directory)
+FIM_95_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_96_0_
+$ 

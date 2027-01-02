@@ -1,0 +1,36 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   63.430413] usb 1-4: Device is not authorized for usage
+[   63.802320] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+OK    a doca fotografa as janelas 
+qml: athena-doca: miniaturas 1179:athena-fotos.desktop 1262:athena-calculadora.desktop 1345:athena-arquivos.desktop 1428:athena-notas.desktop topo=992
+OK    a cidade da previsão mudou pelo cartão: s "Olinda"
+OK    cinco lembretes guardados
+OK    Desfazer devolve o lembrete
+OK    marcado some depois
+OK    a busca por senha abre em Privacidade
+Local time: sáb 2027-01-02 18:07:11 -03
+           Universal time: sáb 2027-01-02 21:07:11 UTC
+                 RTC time: sáb 2027-01-02 21:07:11
+                Time zone: America/Sao_Paulo (-03, -0300)
+System clock synchronized: yes
+              NTP service: inactive
+          RTC in local TZ: no
+{"arquivos":["/home/athena/tipos/foto.jpg"],"cat":"app","chave":"app:bluetooth","entrada":"athena-bluetooth","icone":"athena-bluetooth","id":"1798924090045-0","nome":"Bluetooth","t":1798924090045,"texto":"foto.jpg está em tipos","titulo":"Foto recebida","urgencia":2}
+OK    o aviso guarda o arquivo de que fala
+OK    clicar no aviso abre a pasta do arquivo
+v s ":minimize,maximize,close"
+OK    o portal diz os três botões da janela
+Instalando runtime/org.mozilla.firefox.Locale/x86_64/stable
+Instalando app/org.mozilla.firefox/x86_64/stable
+':minimize,maximize,close'
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

@@ -1,0 +1,753 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> mkdir -p ~/A; p=$(lsblk -rno NAME,LABEL | awk '/PEN/{print $1; exit}'); echo | sudo -S -p '' sh -c "mkdir -p /mnt/am; mount -o uid=1000 /dev/$p /mnt/am"; cp -r /mnt/am/Amostras/. ~/A/; ls /mnt/am; echo | sudo -S -p '' umount /mnt/am
+[   64.991073] usb 1-4: Device is not authorized for usage
+[   65.363493] usb 1-4.1: Device is not authorized for usage
+ [0m[34mAmostras[0m  [32m'𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'[0m
+FIM_3_0_
+$ 
+>>> ls ~/A | wc -l; lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT | grep -i pen
+37
+sdb    PEN TESTE exfat    
+FIM_4_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'libinput list-devices 2>/dev/null | grep -A3 -i touch | head; cat /proc/bus/input/devices | grep -i -A5 multitouch | head -8'
+N: Name="QEMU Virtio MultiTouch"
+P: Phys=virtio2/input0
+S: Sysfs=/devices/pci0000:00/0000:00:04.0/virtio2/input/input7
+U: Uniq=
+H: Handlers=event6 
+B: PROP=2
+FIM_5_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=1718 teclado=-1 gravar=-1 partilha=-1 rede=1654 busca=1687 central=1750 hora=1840 bateria=-1 topoEscuro=true
+FIM_6_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=1718 teclado=-1 gravar=-1 partilha=-1 rede=1654 busca=1687 central=1750 hora=1840 bateria=-1 topoEscuro=true
+FIM_7_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=1718 teclado=-1 gravar=-1 partilha=-1 rede=1654 busca=1687 central=1750 hora=1840 bateria=-1 topoEscuro=true
+FIM_8_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos"
+FIM_9_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-arquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:150,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924219601.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924219601.js t1798924219601
+i 3
+FIM_10_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_11_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924247657.js
+FIM_12_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924247657.js F1798924247657
+i 4
+FIM_13_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_14_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-notas"
+FIM_15_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-notas')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924257717.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924257717.js t1798924257717
+i 5
+FIM_16_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_17_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924289085.js
+FIM_18_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924289085.js F1798924289085
+i 6
+FIM_19_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_20_0_
+$ 
+>>> printf '%s' '{"nome":"Casa da Luisa","tipo":"wifi","nova":true,"nuncaEntrou":false,"minimo":8}' > /tmp/w.json
+FIM_21_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"
+FIM_22_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924296986|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924296986.js
+FIM_23_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924296986.js J1798924296986
+i 7
+FIM_24_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_25_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924296986|' | tail -40
+js: J1798924296986|Casa da Luisa não aceitou a senha — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_26_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924300813|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924300813.js
+FIM_27_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924300813.js J1798924300813
+i 8
+FIM_28_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_29_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924300813|' | tail -40
+FIM_30_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"
+FIM_31_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924307332|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924307332.js
+FIM_32_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924307332.js J1798924307332
+i 9
+FIM_33_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_34_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924307332|' | tail -40
+js: J1798924307332|Casa da Luisa não aceitou a senha — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_35_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924310844|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924310844.js
+FIM_36_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924310844.js J1798924310844
+i 10
+FIM_37_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script10 org.kde.kwin.Script run
+FIM_38_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924310844|' | tail -40
+FIM_39_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"
+FIM_40_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924318930|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924318930.js
+FIM_41_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924318930.js J1798924318930
+i 11
+FIM_42_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script11 org.kde.kwin.Script run
+FIM_43_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924318930|' | tail -40
+js: J1798924318930|Casa da Luisa não aceitou a senha • — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_44_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924322045|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924322045.js
+FIM_45_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924322045.js J1798924322045
+i 12
+FIM_46_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script12 org.kde.kwin.Script run
+FIM_47_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924322045|' | tail -40
+js: J1798924322045|Casa da Luisa não aceitou a senha • — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_48_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924325766|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924325766.js
+FIM_49_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924325766.js J1798924325766
+i 13
+FIM_50_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script13 org.kde.kwin.Script run
+FIM_51_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924325766|' | tail -40
+FIM_52_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"
+FIM_53_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924335921|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924335921.js
+FIM_54_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924335921.js J1798924335921
+i 14
+FIM_55_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script14 org.kde.kwin.Script run
+FIM_56_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924335921|' | tail -40
+js: J1798924335921|Casa da Luisa não aceitou a senha • — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_57_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924338728|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924338728.js
+FIM_58_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924338728.js J1798924338728
+i 15
+FIM_59_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script15 org.kde.kwin.Script run
+FIM_60_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924338728|' | tail -40
+js: J1798924338728|Casa da Luisa não aceitou a senha • — Athena|athena-dialogo|730,408,460,206|false|true
+FIM_61_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924342147|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924342147.js
+FIM_62_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924342147.js J1798924342147
+i 16
+FIM_63_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script16 org.kde.kwin.Script run
+FIM_64_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924342147|' | tail -40
+FIM_65_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos"
+FIM_66_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-arquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:150,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924350236.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924350236.js t1798924350236
+i 17
+FIM_67_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script17 org.kde.kwin.Script run
+FIM_68_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"
+FIM_69_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924360894|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924360894.js
+FIM_70_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924360894.js J1798924360894
+i 18
+FIM_71_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script18 org.kde.kwin.Script run
+FIM_72_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924360894|' | tail -40
+js: J1798924360894|Pasta pessoal — Arquivos|athena-arquivos|430,150,1060,700|false|true
+FIM_73_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924361560.js
+FIM_74_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924361560.js F1798924361560
+i 19
+FIM_75_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script19 org.kde.kwin.Script run
+FIM_76_0_
+$ 
+>>> printf '%s' '{"nome":"eduroam","tipo":"trabalho"}' > /tmp/e.json
+FIM_77_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo trabalho < /tmp/e.json"
+FIM_78_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924376847|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924376847.js
+FIM_79_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924376847.js J1798924376847
+i 20
+FIM_80_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script20 org.kde.kwin.Script run
+FIM_81_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924376847|' | tail -40
+js: J1798924376847|Entrar na eduroam — Athena|athena-dialogo|730,363,460,575|false|false
+js: J1798924376847|Certificado da escola ou da empresa — Athena|athena-dialogo|390,292,1140,700|false|true
+FIM_82_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924377521|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924377521.js
+FIM_83_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924377521.js J1798924377521
+i 21
+FIM_84_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script21 org.kde.kwin.Script run
+FIM_85_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924377521|' | tail -40
+js: J1798924377521|Entrar na eduroam — Athena|athena-dialogo|730,363,460,575|false|false
+js: J1798924377521|Certificado da escola ou da empresa — Athena|athena-dialogo|390,292,1140,700|false|true
+FIM_86_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924381994|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924381994.js
+FIM_87_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924381994.js J1798924381994
+i 22
+FIM_88_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script22 org.kde.kwin.Script run
+FIM_89_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924381994|' | tail -40
+js: J1798924381994|Entrar na eduroam — Athena|athena-dialogo|730,363,460,575|false|true
+FIM_90_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924386347|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924386347.js
+FIM_91_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924386347.js J1798924386347
+i 23
+FIM_92_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script23 org.kde.kwin.Script run
+FIM_93_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924386347|' | tail -40
+js: J1798924386347|Entrar na eduroam — Athena|athena-dialogo|730,363,460,575|false|true
+FIM_94_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924391312|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924391312.js
+FIM_95_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924391312.js J1798924391312
+i 24
+FIM_96_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script24 org.kde.kwin.Script run
+FIM_97_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924391312|' | tail -40
+js: J1798924391312|Entrar na eduroam • — Athena|athena-dialogo|730,363,460,529|false|true
+FIM_98_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924394068|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924394068.js
+FIM_99_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924394068.js J1798924394068
+i 25
+FIM_100_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script25 org.kde.kwin.Script run
+FIM_101_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924394068|' | tail -40
+FIM_102_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924394739.js
+FIM_103_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924394739.js F1798924394739
+i 26
+FIM_104_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script26 org.kde.kwin.Script run
+FIM_105_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-terminal"
+FIM_106_0_
+$ 
+>>> pgrep -a -x sleep | grep 301
+8389 sleep 301
+FIM_107_0_
+$ 
+>>> pkill -x athena-terminal
+FIM_108_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924408897.js
+FIM_109_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924408897.js F1798924408897
+i 27
+FIM_110_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script27 org.kde.kwin.Script run
+FIM_111_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-notas"
+FIM_112_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924417552.js
+FIM_113_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924417552.js F1798924417552
+i 28
+FIM_114_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script28 org.kde.kwin.Script run
+FIM_115_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924419597.js
+FIM_116_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924419597.js F1798924419597
+i 29
+FIM_117_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script29 org.kde.kwin.Script run
+FIM_118_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924432420|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924432420.js
+FIM_119_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924432420.js J1798924432420
+i 30
+FIM_120_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script30 org.kde.kwin.Script run
+FIM_121_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924432420|' | tail -40
+js: J1798924432420|Pasta pessoal — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_122_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924433080.js
+FIM_123_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924433080.js F1798924433080
+i 31
+FIM_124_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script31 org.kde.kwin.Script run
+FIM_125_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924443888|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924443888.js
+FIM_126_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924443888.js J1798924443888
+i 32
+FIM_127_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script32 org.kde.kwin.Script run
+FIM_128_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924443888|' | tail -40
+js: J1798924443888|Pasta pessoal — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_129_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924444552.js
+FIM_130_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924444552.js F1798924444552
+i 33
+FIM_131_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script33 org.kde.kwin.Script run
+FIM_132_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924455995|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924455995.js
+FIM_133_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924455995.js J1798924455995
+i 34
+FIM_134_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script34 org.kde.kwin.Script run
+FIM_135_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924455995|' | tail -40
+js: J1798924455995|Pasta pessoal — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_136_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924456671.js
+FIM_137_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924456671.js F1798924456671
+i 35
+FIM_138_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script35 org.kde.kwin.Script run
+FIM_139_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924469567|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924469567.js
+FIM_140_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924469567.js J1798924469567
+i 36
+FIM_141_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script36 org.kde.kwin.Script run
+FIM_142_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924469567|' | tail -40
+js: J1798924469567|Pasta pessoal — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_143_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924470238|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924470238.js
+FIM_144_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924470238.js J1798924470238
+i 37
+FIM_145_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script37 org.kde.kwin.Script run
+FIM_146_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924470238|' | tail -40
+js: J1798924470238|Pasta pessoal — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_147_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924470901.js
+FIM_148_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924470901.js F1798924470901
+i 38
+FIM_149_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script38 org.kde.kwin.Script run
+FIM_150_0_
+$ 
+>>> ls -d /sys/class/net/*/wireless 2>/dev/null
+FIM_151_2_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-calendario"
+FIM_152_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-calendario')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924493786.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924493786.js t1798924493786
+i 39
+FIM_153_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script39 org.kde.kwin.Script run
+FIM_154_0_
+$ 
+>>> grep -rhoi 'summary:dentista' ~/.local/share/ 2>/dev/null | wc -l
+1
+FIM_155_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924506331.js
+FIM_156_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924506331.js F1798924506331
+i 40
+FIM_157_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script40 org.kde.kwin.Script run
+FIM_158_0_
+$ 
+>>> seq -f 'linha %g do texto' 1 300 > /home/athena/rolar.txt; for i in $(seq -w 1 60); do : > /home/athena/Documentos/arq-$i.txt; done; chown -R athena: /home/athena/rolar.txt /home/athena/Documentos 2>/dev/null
+FIM_159_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-editor /home/athena/rolar.txt"
+FIM_160_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-editor')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924517415.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924517415.js t1798924517415
+i 41
+FIM_161_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script41 org.kde.kwin.Script run
+FIM_162_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924525891.js
+FIM_163_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924525891.js F1798924525891
+i 42
+FIM_164_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script42 org.kde.kwin.Script run
+FIM_165_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-terminal"
+FIM_166_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-terminal')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924534949.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924534949.js t1798924534949
+i 43
+FIM_167_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script43 org.kde.kwin.Script run
+FIM_168_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924543711.js
+FIM_169_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924543711.js F1798924543711
+i 44
+FIM_170_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script44 org.kde.kwin.Script run
+FIM_171_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos /home/athena/Documentos"
+FIM_172_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-arquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924552769.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924552769.js t1798924552769
+i 45
+FIM_173_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script45 org.kde.kwin.Script run
+FIM_174_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924559204.js
+FIM_175_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924559204.js F1798924559204
+i 46
+FIM_176_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script46 org.kde.kwin.Script run
+FIM_177_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-calendario"
+FIM_178_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-calendario')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924568259.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924568259.js t1798924568259
+i 47
+FIM_179_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script47 org.kde.kwin.Script run
+FIM_180_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924574680.js
+FIM_181_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924574680.js F1798924574680
+i 48
+FIM_182_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script48 org.kde.kwin.Script run
+FIM_183_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924584003|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924584003.js
+FIM_184_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924584003.js J1798924584003
+i 49
+FIM_185_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script49 org.kde.kwin.Script run
+FIM_186_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924584003|' | tail -40
+FIM_187_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos"
+FIM_188_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-arquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:200,y:150,width:700,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924590984.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924590984.js t1798924590984
+i 50
+FIM_189_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script50 org.kde.kwin.Script run
+FIM_190_0_
+$ 
+>>> rm -f /tmp/resposta.json
+FIM_191_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json > /tmp/resposta.json"
+FIM_192_0_
+$ 
+>>> cat /tmp/resposta.json
+{"ok":true,"senha":"abcdefgh"}
+FIM_193_0_
+$ 
+>>> rm -f /tmp/resposta.json
+FIM_194_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json > /tmp/resposta.json"
+FIM_195_0_
+$ 
+>>> cat /tmp/resposta.json
+FIM_196_0_
+$ 
+>>> rm -f /tmp/resposta.json
+FIM_197_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json > /tmp/resposta.json"
+FIM_198_0_
+$ 
+>>> cat /tmp/resposta.json
+{"ok":true,"senha":"abcdefgh"}
+FIM_199_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924626935.js
+FIM_200_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924626935.js F1798924626935
+i 51
+FIM_201_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script51 org.kde.kwin.Script run
+FIM_202_0_
+$ 
+>>> busctl --user get-property org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell editMode
+b false
+FIM_203_0_
+$ 
+>>> mkdir -p "$(xdg-user-dir DESKTOP)/Viagem"
+FIM_204_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924661278|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924661278.js
+FIM_205_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924661278.js J1798924661278
+i 52
+FIM_206_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script52 org.kde.kwin.Script run
+FIM_207_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924661278|' | tail -40
+FIM_208_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924661951.js
+FIM_209_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924661951.js F1798924661951
+i 53
+FIM_210_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script53 org.kde.kwin.Script run
+FIM_211_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-10min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_212_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_213_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_214_0_
+$ 

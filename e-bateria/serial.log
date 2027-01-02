@@ -1,0 +1,171 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_1_0_
+$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_2_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_3_0_
+$ 
+>>> ping -c1 -W3 10.0.2.2
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=255 time=0.207 ms
+
+--- 10.0.2.2 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.207/0.207/0.207/0.000 ms
+FIM_4_0_
+$ 
+>>> ls /usr/share/alsa/ucm2 | wc -l; espeak-ng --version 2>/dev/null; sysctl net.ipv4.ping_group_range; ls /usr/share/qt6/translations 2>/dev/null | grep -c pt_BR
+30
+-bash: sysctl: comando não encontrado
+8
+FIM_5_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 76 Discharging 0  state: discharging  percentage: 76% FIM_6_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1685 busca=1718 central=1750 hora=1840 bateria=1645 topoEscuro=true
+FIM_7_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1685 busca=1718 central=1750 hora=1840 bateria=1645 topoEscuro=true
+FIM_8_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_9_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 100 Discharging 0  state: discharging  percentage: 100% FIM_10_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_11_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 76 Discharging 0  state: discharging  percentage: 76% FIM_12_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_13_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 50 Discharging 0  state: discharging  percentage: 50% FIM_14_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_15_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 21 Discharging 0  state: discharging  percentage: 21% FIM_16_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_17_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 20 Discharging 0  state: discharging  percentage: 20% FIM_18_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_19_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 12 Discharging 0  state: discharging  percentage: 12% FIM_20_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_21_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 12 Charging 1  state: charging  percentage: 12% FIM_22_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_23_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 60 Charging 1  state: charging  percentage: 60% FIM_24_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_25_0_
+$ 
+>>> cat /sys/class/power_supply/*/type /sys/class/power_supply/*/capacity /sys/class/power_supply/*/status /sys/class/power_supply/*/online 2>/dev/null | tr '\n' ' '; upower -i $(upower -e | grep -i bat | head -1) | grep -E 'percentage|state' | tr -s ' ' | tr '\n' ' '
+Mains Battery 100 Full 1  state: fully-charged  percentage: 100% FIM_26_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_27_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1685 busca=1718 central=1750 hora=1840 bateria=1645 topoEscuro=true
+FIM_28_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: itens' | tail -1
+qml: athena-barra: itens temp=-1 ejetar=-1 teclado=-1 gravar=-1 partilha=-1 rede=1685 busca=1718 central=1750 hora=1840 bateria=1645 topoEscuro=true
+FIM_29_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923998965|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923998965.js
+FIM_30_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923998965.js J1798923998965
+i 3
+FIM_31_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_32_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923998965|' | tail -40
+js: J1798923998965|Energia — Configurações|athena-configuracoes|430,140,1060,700|false|true
+FIM_33_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798923999647.js
+FIM_34_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798923999647.js F1798923999647
+i 4
+FIM_35_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_36_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_37_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_38_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_39_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_40_0_
+$ 
+>>> sleep 1.2; echo | sudo -S -p '' udevadm trigger --action=change --subsystem-match=power_supply
+FIM_41_0_
+$ 
+>>> busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive
+b false
+FIM_42_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -aE 'org.athena.*(rror|Unable|undefined)' | sort | uniq -c | head
+FIM_43_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_44_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_45_0_
+$ 

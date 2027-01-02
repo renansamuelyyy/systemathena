@@ -1,0 +1,49 @@
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: 
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'mkdir -p /mnt/e; mount -o ro /dev/vda /mnt/e && bash /mnt/e/disco/instalar.sh / && install -m 755 /mnt/e/athena-compactados /usr/bin/athena-compactados; ls -la /etc/udev/rules.d /etc/systemd/user/plasma-workspace.target.wants; umount /mnt/e; sync'
+/etc/systemd/user/plasma-workspace.target.wants:
+total 12
+drwxr-xr-x 1 root root 4096 jan  2 18:08 .
+drwxr-xr-x 1 root root 4096 jan  2 18:08 ..
+lrwxrwxrwx 1 root root   25 jan  2 18:08 athena-aquecer.service -> ../athena-aquecer.service
+
+/etc/udev/rules.d:
+total 16
+drwxr-xr-x 1 root root 4096 jan  2 18:08 .
+drwxr-xr-x 1 root root 4096 jan  2 17:46 ..
+-rw-r--r-- 1 root root  580 jan  2 18:08 60-athena-disco.rules
+FIM_3_0_
+$ 
+>>> ls /etc/systemd/user/plasma-workspace.target.wants
+[0m[36mathena-aquecer.service[0m
+FIM_4_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_5_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_6_0_
+$ 

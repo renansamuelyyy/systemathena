@@ -1,0 +1,18 @@
+núcleo: boot=live persistence persistence-encryption=luks persistence-media=removable-usb overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+/etc/systemd/user/plasma-workspace.target.wants:
+total 12
+drwxr-xr-x 1 root root 4096 jan  2 18:08 .
+drwxr-xr-x 1 root root 4096 jan  2 18:08 ..
+lrwxrwxrwx 1 root root   25 jan  2 18:08 athena-aquecer.service -> ../athena-aquecer.service
+
+/etc/udev/rules.d:
+total 16
+drwxr-xr-x 1 root root 4096 jan  2 18:08 .
+drwxr-xr-x 1 root root 4096 jan  2 17:46 ..
+-rw-r--r-- 1 root root  580 jan  2 18:08 60-athena-disco.rules
+OK    acerto do disco instalado no pendrive
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

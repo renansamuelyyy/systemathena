@@ -1,0 +1,847 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> pgrep -x athena-agente | head -1 || true
+1014
+FIM_3_0_
+$ 
+>>> for p in $(pgrep -f athena-agente); do awk '/^Pss:/{s+=$2}END{printf "%d KB ", s}' /proc/$p/smaps_rollup 2>/dev/null; done
+446 KB FIM_4_0_
+$ 
+>>> systemctl --user show plasma-polkit-agent -p ExecStart -p ActiveState; journalctl -b --user -u plasma-polkit-agent -o cat | tail -3
+ExecStart={ path=/usr/libexec/athena/athena-agente ; argv[]=/usr/libexec/athena/athena-agente ; ignore_errors=no ; start_time=[Sat 2027-01-02 18:04:27 -03] ; stop_time=[n/a] ; pid=1014 ; code=(null) ; status=0/0 }
+ActiveState=active
+Starting plasma-polkit-agent.service - KDE PolicyKit Authentication Agent...
+athena-agente: pronto
+Started plasma-polkit-agent.service - KDE PolicyKit Authentication Agent.
+FIM_5_0_
+$ 
+>>> pgrep -f polkit-kde-auth
+FIM_6_1_
+$ 
+>>> ls /usr/bin/krunner 2>/dev/null
+FIM_7_2_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects loadedEffects
+as 32 "shakecursor" "screenshot" "outputlocator" "colorpicker" "zoom" "screenedge" "blur" "contrast" "sessionquit" "logout" "login" "slidingpopups" "windowaperture" "slide" "magiclamp" "maximize" "fullscreen" "frozenapp" "fadingpopups" "dimscreen" "athena_janelas" "dialogparent" "athena_visao" "windowview" "tileseditor" "highlightwindow" "blendchanges" "startupfeedback" "kwin4_effect_shapecorners" "systembell" "screentransform" "kscreen"
+FIM_8_0_
+$ 
+>>> systemctl --user show-environment
+HOME=/home/athena
+KWIN_EFFECTS_FORCE_ANIMATIONS=1
+LANG=pt_BR.UTF-8
+LOGNAME=athena
+PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+SHELL=/bin/bash
+USER=athena
+XDG_DATA_DIRS=/home/athena/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share
+XDG_RUNTIME_DIR=/run/user/1000
+QT_ACCESSIBILITY=1
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+DISPLAY=:0
+GPG_AGENT_INFO=/run/user/1000/gnupg/S.gpg-agent:0:1
+GTK2_RC_FILES=/etc/gtk-2.0/gtkrc:/home/athena/.gtkrc-2.0:/home/athena/.config/gtkrc-2.0
+GTK_RC_FILES=/etc/gtk/gtkrc:/home/athena/.gtkrc:/home/athena/.config/gtkrc
+GTK_USE_PORTAL=1
+KDE_APPLICATIONS_AS_SCOPE=1
+KDE_FULL_SESSION=true
+KDE_SESSION_UID=1000
+KDE_SESSION_VERSION=6
+LANGUAGE=
+LS_COLORS=$'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.7z=01;31:*.ace=01;31:*.alz=01;31:*.apk=01;31:*.arc=01;31:*.arj=01;31:*.bz=01;31:*.bz2=01;31:*.cab=01;31:*.cpio=01;31:*.crate=01;31:*.deb=01;31:*.drpm=01;31:*.dwm=01;31:*.dz=01;31:*.ear=01;31:*.egg=01;31:*.esd=01;31:*.gz=01;31:*.jar=01;31:*.lha=01;31:*.lrz=01;31:*.lz=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.lzo=01;31:*.pyz=01;31:*.rar=01;31:*.rpm=01;31:*.rz=01;31:*.sar=01;31:*.swm=01;31:*.t7z=01;31:*.tar=01;31:*.taz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tgz=01;31:*.tlz=01;31:*.txz=01;31:*.tz=01;31:*.tzo=01;31:*.tzst=01;31:*.udeb=01;31:*.war=01;31:*.whl=01;31:*.wim=01;31:*.xz=01;31:*.z=01;31:*.zip=01;31:*.zoo=01;31:*.zst=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.jxl=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90::di=34:ex=32:ln=36:ow=34:tw=34:st=34:'
+MAIL=/var/mail/athena
+MOTD_SHOWN=pam
+PLASMA_INTEGRATION_USE_PORTAL=1
+PWD=/home/athena
+QT_AUTO_SCREEN_SCALE_FACTOR=0
+QT_WAYLAND_RECONNECT=1
+SSH_AUTH_SOCK=/run/user/1000/openssh_agent
+TERM=linux
+WAYLAND_DISPLAY=wayland-0
+XAUTHORITY=/run/user/1000/xauth_yRryMP
+XDG_CONFIG_DIRS=/home/athena/.config/kdedefaults:/etc/xdg
+XDG_CURRENT_DESKTOP=KDE
+XDG_MENU_PREFIX=plasma-
+XDG_SEAT=seat0
+XDG_SESSION_CLASS=user
+XDG_SESSION_ID=1
+XDG_SESSION_TYPE=wayland
+XDG_VTNR=1
+XKB_DEFAULT_LAYOUT=br
+XKB_DEFAULT_MODEL=pc105
+FIM_9_0_
+$ 
+>>> busctl --user call org.kde.plasmashell /org/kde/osdService org.kde.osdService volumeChanged i 40
+FIM_10_0_
+$ 
+>>> grep -c visible:.false /usr/local/share/plasma/shells/org.kde.plasma.desktop/contents/osd/Osd.qml
+1
+FIM_11_0_
+$ 
+>>> ls /usr/bin/ksplashqml 2>/dev/null
+FIM_12_2_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-fotos"
+FIM_13_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes"
+FIM_14_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos"
+FIM_15_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-grafico"
+FIM_16_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('fotos')>=0){j.setMaximize(false,false);j.frameGeometry={x:60,y:60,width:1160,height:760};workspace.activeWindow=j;}})" > /tmp/t1798923950841.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923950841.js t1798923950841
+i 3
+FIM_17_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_18_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('config')>=0){j.setMaximize(false,false);j.frameGeometry={x:760,y:110,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798923951918.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923951918.js t1798923951918
+i 4
+FIM_19_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_20_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('rquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:120,y:330,width:1000,height:560};workspace.activeWindow=j;}})" > /tmp/t1798923953094.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923953094.js t1798923953094
+i 5
+FIM_21_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_22_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('grafico')>=0){j.setMaximize(false,false);j.frameGeometry={x:880,y:300,width:980,height:610};workspace.activeWindow=j;}})" > /tmp/t1798923954241.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923954241.js t1798923954241
+i 6
+FIM_23_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_24_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923955954|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923955954.js
+FIM_25_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923955954.js J1798923955954
+i 7
+FIM_26_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_27_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923955954|' | tail -40
+js: J1798923955954|Fotos|athena-fotos|60,60,1160,760|false|false
+js: J1798923955954|Aparência — Configurações|athena-configuracoes|760,110,1060,700|false|false
+js: J1798923955954|Pasta pessoal — Arquivos|athena-arquivos|120,330,1000,560|false|false
+js: J1798923955954|Gráfico|athena-grafico|880,300,980,610|false|true
+FIM_28_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 4 "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_29_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 4 "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_30_0_
+$ 
+>>> journalctl -b -o cat | grep -aiE 'athena-visao|athena_visao|qml.*(visao|Miniatura|Area)' | tail -12
+qml: athena-visao: carregada
+file:///usr/local/share/plasma/plasmoids/org.kde.desktopcontainment/contents/ui/main.qml:178:25: QML FolderViewDropArea (parent or ancestor of QQuickLayoutAttached): Binding loop detected for property "minimumWidth":
+qml: athena-doca: miniaturas 1303:athena-fotos.desktop topo=992
+qml: athena-doca: miniaturas 1262:athena-fotos.desktop 1345:athena-configuracoes.desktop topo=992
+qml: athena-doca: miniaturas 1220:athena-fotos.desktop 1303:athena-configuracoes.desktop 1386:athena-arquivos.desktop topo=992
+qml: athena-doca: miniaturas 1212:athena-fotos.desktop 1295:athena-configuracoes.desktop 1378:athena-arquivos.desktop 1461:athena-grafico.desktop topo=992
+FIM_31_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 3
+FIM_32_0_
+$ 
+>>> journalctl -b -o cat | grep -a athena-visao | tail -8
+qml: athena-visao: carregada
+FIM_33_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager desktops
+a(uss) 3 0 "7df2bbb2-6a30-4821-a468-97d511c27bc3" "casa" 1 "9b57fca8-4196-4a62-b3be-6befb9f5d226" "\303\201rea de trabalho 2" 2 "c91cbef8-ecfd-4180-8851-8e1fea245e10" "\303\201rea de trabalho 3"
+FIM_34_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 4 "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_35_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 4 "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_36_0_
+$ 
+>>> grep -h ^Name_ ~/.config/kwinrc
+Name_1=casa
+FIM_37_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_38_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_39_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 3
+FIM_40_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_41_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_42_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923995272|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923995272.js
+FIM_43_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923995272.js J1798923995272
+i 8
+FIM_44_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_45_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923995272|' | tail -40
+js: J1798923995272|Fotos|athena-fotos|60,60,1160,760|false|false
+js: J1798923995272|Aparência — Configurações|athena-configuracoes|760,110,1060,700|false|false
+js: J1798923995272|Pasta pessoal — Arquivos|athena-arquivos|120,330,1000,560|false|true
+js: J1798923995272|Gráfico|athena-grafico|880,300,980,610|false|false
+FIM_46_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_47_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_48_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 5 "screenedge" "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_49_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 5 "screenedge" "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_50_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924005934.js
+FIM_51_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924005934.js F1798924005934
+i 9
+FIM_52_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_53_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes multitarefa"
+FIM_54_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 2
+FIM_55_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 3
+FIM_56_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 4
+FIM_57_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 4
+FIM_58_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes multitarefa"
+FIM_59_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 2
+FIM_60_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager count
+u 2
+FIM_61_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes multitarefa"
+FIM_62_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_63_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 3 "blur" "contrast" "kwin4_effect_shapecorners"
+FIM_64_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes multitarefa"
+FIM_65_0_
+$ 
+>>> busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects isEffectActive s athena_visao 2>/dev/null || busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 5 "screenedge" "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_66_0_
+$ 
+>>> busctl --user get-property org.kde.KWin /Effects org.kde.kwin.Effects activeEffects
+as 5 "screenedge" "blur" "contrast" "athena_visao" "kwin4_effect_shapecorners"
+FIM_67_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-calendario"
+FIM_68_0_
+$ 
+>>> [ -e ~/.cache/athena/calendario.png ]
+FIM_69_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924090662.js
+FIM_70_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924090662.js F1798924090662
+i 10
+FIM_71_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script10 org.kde.kwin.Script run
+FIM_72_0_
+$ 
+>>> mkdir -p ~/Documentos; printf 'Ingredientes\n' > ~/Documentos/receita.txt; for i in 1 2 3; do cp /usr/share/wallpapers/*/contents/images/*.jpg ~/Imagens/ 2>/dev/null; done; ls ~/Imagens | head
+1600x900.jpg
+1920x1080.jpg
+2880x1800.jpg
+FIM_73_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-editor ~/Documentos/receita.txt"
+FIM_74_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8016 /usr/libexec/athena/athena-dialogo abrir
+FIM_75_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924106776|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924106776.js
+FIM_76_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924106776.js J1798924106776
+i 11
+FIM_77_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script11 org.kde.kwin.Script run
+FIM_78_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924106776|' | tail -40
+js: J1798924106776|receita.txt — Editor|athena-editor|390,116,1140,790|false|false
+js: J1798924106776|Abrir — Athena|athena-dialogo|390,161,1140,700|false|true
+FIM_79_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8016 /usr/libexec/athena/athena-dialogo abrir
+FIM_80_0_
+$ 
+>>> cat ~/Documentos/bolo.txt; python3 -c "import os;f=os.path.expanduser('~/Documentos/bolo.txt');print([(k,os.getxattr(f,k)) for k in os.listxattr(f)])"
+bolo Ingredientes
+[('user.xdg.tags', b'Importante')]
+FIM_81_0_
+$ 
+>>> busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptAll
+FIM_82_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924133855|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924133855.js
+FIM_83_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924133855.js J1798924133855
+i 12
+FIM_84_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script12 org.kde.kwin.Script run
+FIM_85_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924133855|' | tail -40
+js: J1798924133855|● bolo.txt — Editor|athena-editor|390,116,1140,790|false|false
+js: J1798924133855||athena-dialogo|0,0,1920,1080|false|true
+FIM_86_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8092 /usr/libexec/athena/athena-dialogo desligar
+FIM_87_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+FIM_88_0_
+$ 
+>>> busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptAll
+FIM_89_0_
+$ 
+>>> busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot
+FIM_90_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8143 /usr/libexec/athena/athena-dialogo desligar
+FIM_91_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924155229.js
+FIM_92_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924155229.js F1798924155229
+i 13
+FIM_93_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script13 org.kde.kwin.Script run
+FIM_94_0_
+$ 
+>>> busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptAll
+FIM_95_0_
+$ 
+>>> cat ~/Documentos/bolo.txt
+bolo mais Ingredientes
+FIM_96_0_
+$ 
+>>> pkill -9 athena-editor
+FIM_97_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'echo athena:segredo1 | chpasswd'
+FIM_98_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "if pkexec true; then echo permitiu; else echo negou; fi > /tmp/cancelou"
+FIM_99_0_
+$ 
+>>> cat /tmp/cancelou
+negou
+FIM_100_0_
+$ 
+>>> (echo segredo1 | sudo -S -p '' timeout 8 dbus-monitor --system "interface='org.freedesktop.PolicyKit1.AuthenticationAgent'" > /tmp/pedido.txt 2>&1 &)
+FIM_101_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "pkexec sh -c 'id > /tmp/deu-certo'"
+FIM_102_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8274 athena-dialogo senha
+FIM_103_0_
+$ 
+>>> cat /tmp/deu-certo
+uid=0(root) gid=0(root) grupos=0(root)
+FIM_104_0_
+$ 
+>>> journalctl -b -o cat | grep -a segredo1 | grep -v chpasswd | head -3
+FIM_105_0_
+$ 
+>>> grep -a string /tmp/pedido.txt | grep -v cookie | cut -c1-160 | head -40
+   string ":1.61"
+   string ":1.61"
+   string "org.freedesktop.policykit.exec"
+   string "A autenticação é necessária para executar `/usr/bin/sh -c id > /tmp/deu-certo' como o superusuário"
+   string ""
+         string "polkit.caller-pid"
+         string "8268"
+         string "polkit.subject-pid"
+         string "825"
+   string "1-46f1dbe2d9c727d3d436a32dfa14ec95-2-c0b667fac10a5776ed44cb7866d8820c"
+         string "unix-user"
+               string "uid"
+FIM_106_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "timedatectl set-timezone America/Recife"
+FIM_107_0_
+$ 
+>>> echo segredo1 | sudo -S -p '' systemctl restart polkit
+FIM_108_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "pkexec true"
+FIM_109_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8379 athena-dialogo senha
+FIM_110_0_
+$ 
+>>> echo segredo1 | sudo -S -p '' sh -c 'passwd -d athena'
+passwd: senha modificada.
+FIM_111_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-terminal"
+FIM_112_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-terminal')>=0){j.setMaximize(false,false);j.frameGeometry={x:400,y:200,width:900,height:560};workspace.activeWindow=j;}})" > /tmp/t1798924218886.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924218886.js t1798924218886
+i 14
+FIM_113_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script14 org.kde.kwin.Script run
+FIM_114_0_
+$ 
+>>> pgrep -x athena-terminal | head -1 || true
+8413
+FIM_115_0_
+$ 
+>>> kill -STOP 8413
+FIM_116_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8451 /usr/libexec/athena/athena-dialogo -platform wayland --pid 8413 --windowname Início — Terminal --applicationname athena-terminal --wid 45e7b2b0-d569-45f5-9fe5-92504f21df29 --hostname localhost --timestamp
+FIM_117_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924232070|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924232070.js
+FIM_118_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924232070.js J1798924232070
+i 15
+FIM_119_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script15 org.kde.kwin.Script run
+FIM_120_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924232070|' | tail -40
+js: J1798924232070|Início — Terminal (não está respondendo)|athena-terminal|400,200,900,560|false|false
+js: J1798924232070|Parou de responder — Athena|athena-dialogo|615,393,470,175|false|true
+FIM_121_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8451 /usr/libexec/athena/athena-dialogo -platform wayland --pid 8413 --windowname Início — Terminal --applicationname athena-terminal --wid 45e7b2b0-d569-45f5-9fe5-92504f21df29 --hostname localhost --timestamp
+FIM_122_0_
+$ 
+>>> kill -CONT 8413
+FIM_123_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+FIM_124_0_
+$ 
+>>> pkill athena-terminal
+FIM_125_1_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-terminal"
+FIM_126_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-terminal')>=0){j.setMaximize(false,false);j.frameGeometry={x:400,y:200,width:900,height:560};workspace.activeWindow=j;}})" > /tmp/t1798924244808.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924244808.js t1798924244808
+i 16
+FIM_127_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script16 org.kde.kwin.Script run
+FIM_128_0_
+$ 
+>>> pgrep -x athena-terminal | head -1 || true
+8490
+FIM_129_0_
+$ 
+>>> kill -STOP 8490
+FIM_130_0_
+$ 
+>>> pgrep -x athena-terminal | head -1 || true
+FIM_131_0_
+$ 
+>>> mkdir -p ~/T/a ~/T/b; (printf '\0\1\2'; head -c 400 /dev/urandom) > ~/T/a/coisa.zzz; cp ~/Documentos/receita.txt ~/T/a/x.txt; echo outro > ~/T/b/x.txt; head -c 330000000 /dev/urandom > ~/T/a/grande.bin
+FIM_132_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos ~/T/a"
+FIM_133_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('rquivos')>=0){j.setMaximize(false,false);j.frameGeometry={x:440,y:200,width:1040,height:672};workspace.activeWindow=j;}})" > /tmp/t1798924268120.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924268120.js t1798924268120
+i 17
+FIM_134_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script17 org.kde.kwin.Script run
+FIM_135_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8572 /usr/libexec/athena/athena-dialogo abrircom
+FIM_136_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8572 /usr/libexec/athena/athena-dialogo abrircom
+FIM_137_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos ~/T/a"
+FIM_138_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos ~/T/b"
+FIM_139_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_140_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_141_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_142_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_143_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_144_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_145_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_146_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_147_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_148_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_149_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_150_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_151_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_152_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_153_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_154_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_155_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_156_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_157_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_158_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_159_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_160_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_161_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_162_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_163_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_164_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_165_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_166_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_167_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_168_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_169_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_170_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_171_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_172_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_173_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_174_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_175_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_176_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_177_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_178_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_179_0_
+$ 
+>>> pgrep -af 'athena-dialogo|kwin_killer_helper' | grep -v pgrep | head -3
+8632 /usr/libexec/athena/athena-dialogo existe
+FIM_180_0_
+$ 
+>>> ls -la ~/T/b
+total 322280
+drwxrwxr-x 2 athena athena       120 jan  2 18:11  [0m[34m.[0m
+drwxrwxr-x 4 athena athena        80 jan  2 18:11  [34m..[0m
+-rw-rw-r-- 1 athena athena       403 jan  2 18:11  coisa.zzz
+-rw-rw-r-- 1 athena athena 330000000 jan  2 18:11  grande.bin
+-rw-rw-r-- 1 athena athena        13 jan  2 18:11 'x 2.txt'
+-rw-rw-r-- 1 athena athena         6 jan  2 18:11  x.txt
+FIM_181_0_
+$ 
+>>> [ -e ~/T/b/x\ 2.txt ]
+FIM_182_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924302375.js
+FIM_183_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924302375.js F1798924302375
+i 18
+FIM_184_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script18 org.kde.kwin.Script run
+FIM_185_0_
+$ 
+>>> pgrep -x athena-portal | head -1 || true
+FIM_186_0_
+$ 
+>>> for p in $(pgrep -f athena-agente); do awk '/^Pss:/{s+=$2}END{printf "%d KB ", s}' /proc/$p/smaps_rollup 2>/dev/null; done
+474 KB FIM_187_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'ps -eo rss,args --sort=-rss | head -14'
+  RSS COMMAND
+736904 /usr/bin/plasmashell --no-respawn
+421240 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --xwayland-display :0 --xwayland-xauthority /run/user/1000/xauth_yRryMP --xwayland
+128992 /usr/bin/kded6
+117908 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+58528 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+48444 startplasma-wayland
+43812 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+20812 /usr/sbin/NetworkManager --no-daemon
+20236 /usr/libexec/xdg-desktop-portal
+17944 /usr/bin/kwin_wayland_wrapper --xwayland
+16284 /usr/bin/wireplumber
+15712 /usr/lib/systemd/systemd-resolved
+14724 /sbin/init splash
+FIM_188_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-30min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_189_0_
+$ 
+>>> busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptShutDown
+FIM_190_0_
+$ 
+Broadcast message from athena@athena (Sat 2027-01-02 18:12:24 -03):
+
+The system will power off now!
+
+[!p]104[?7h[6n[32766;32766H[6n[  495.053501] (sd-umount)[8994]: Failed to unmount /run/shutdown/mounts/eac1a960f1de5e66: Device or resource busy
+[  495.059244]sec: 11473454183 wd_nsec: 11473454800
+[  516.066084] rcu: INFO: rcu_preempt detected stalls on CPUs/tasks:
+[  518.316928] rcu: 	3-....: (1 ticks this GP) idle=2748/0/0x0 softirq=35472/35472 fqs=2907
+[  518.319317] rcu: 	(detected by 1, t=5815 jiffies, g=50637, q=105 ncpus=4)
+[  518.319347] NMI backtrace for cpu 3
+[  518.319351] CPU: 3 UID: 0 PID: 0 Comm: swapper/3 Not tainted 6.12.124+deb13-amd64 #1  Debian 6.12.124-1
+[  518.319354] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 2025.02-8+deb13u1 11/08/2025
+[  518.319355] RIP: 0010:__pv_queued_spin_lock_slowpath+0x233/0x370
+[  518.319362] Code: 14 0f 85 80 fe ff ff 41 c6 45 00 03 4c 89 fe 4c 89 ef e8 30 dc 41 ff e9 6b fe ff ff f3 90 4d 8b 3e 4d 85 ff 74 f6 eb c1 f3 90 <83> ea 01 75 8e 48 83 3c 24 00 41 c6 45 01 00 0f 84 f3 00 00 00 41
+[  518.319364] RSP: 0018:ffffd1a14018cf08 EFLAGS: 00000002
+[  518.319367] RAX: 0000000000000001 RBX: 0000000000100000 RCX: 0000000000000008
+[  518.319368] RDX: 0000000000007e95 RSI: 0000000000000003 RDI: ffffffff84cce600
+[  518.319370] RBP: 0000000000000001 R08: ffff8ade5c5b7000 R09: 0000000000000000
+[  518.319371] R10: 0000000000000000 R11: 00000000000130ca R12: 0000000000000100
+[  518.319372] R13: ffffffff84cce600 R14: ffff8ade5c5b7000 R15: 0000000000000000
+[  518.319382] FS:  0000000000000000(0000) GS:ffff8ade5c580000(0000) knlGS:0000000000000000
+[  518.319384] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  518.319385] CR2: 000055d205d8c090 CR3: 0000000126f0c004 CR4: 0000000000370ef0
+[  518.319394] Call Trace:
+[  518.319429]  <IRQ>
+[  518.319435]  _raw_spin_lock_irqsave+0x3d/0x50
+[  518.319440]  rcu_core+0xb2/0x330
+[  518.319447]  handle_softirqs+0xcf/0x280
+[  518.319454]  __irq_exit_rcu+0x8d/0xb0
+[  518.319458]  sysvec_apic_timer_interrupt+0x71/0x90
+[  518.319463]  </IRQ>
+[  518.319464]  <TASK>
+[  518.319465]  asm_sysvec_apic_timer_interrupt+0x1a/0x20
+[  518.319470] RIP: 0010:pv_native_safe_halt+0xf/0x20
+[  518.319475] Code: 09 e9 e0 4d 1e 00 0f 1f 44 00 00 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 90 f3 0f 1e fa eb 07 0f 00 2d b5 bb 2e 00 fb f4 <e9> b7 4d 1e 00 66 66 2e 0f 1f 84 00 00 00 00 00 90 90 90 90 90 90
+[  518.319477] RSP: 0018:ffffd1a1400e7ed8 EFLAGS: 00000202
+[  518.319480] RAX: 0000000000000003 RBX: 0000000000000000 RCX: 0000000000000000
+[  518.319482] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 00000000007c2744
+[  518.319483] RBP: ffff8ade0037e600 R08: 0000000000000001 R09: 0000000000000001
+[  518.319485] R10: 0000000000000003 R11: 0000000000000001 R12: 0000000000000003
+[  518.319487] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[  518.319493]  default_idle+0x9/0x20
+[  518.319497]  default_idle_call+0x29/0x100
+[  518.319501]  do_idle+0x269/0x2a0
+[  518.319507]  cpu_startup_entry+0x29/0x30
+[  518.319510]  start_secondary+0x11e/0x140
+[  518.319515]  common_startup_64+0x13e/0x141
+[  518.319525]  </TASK>
+[  518.386773] systemd-shutdown[1]: Unable to finalize remaining file systems, loop devices, ignoring.
+[  518.395324] reboot: Power down

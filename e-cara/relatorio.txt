@@ -1,0 +1,33 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   64.609752] usb 1-4: Device is not authorized for usage
+[   64.982273] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+hoje: 2
+OK    o ícone do Calendário vira sozinho à meia-noite
+terminal ['Início — Terminal|athena-terminal|410,146,1100,730|false|true']
+editor ['Sem nome — Editor|athena-editor|390,116,1140,790|false|true']
+editor-arquivo ['leia.md — Editor|athena-editor|390,116,1140,790|false|true']
+calculadora ['Calculadora|athena-calculadora|796,231,328,560|false|true']
+musica ['Música|athena-musica|280,95,1360,832|false|true']
+pdf ['documento.pdf — Leitor|athena-leitor|280,95,1360,832|false|true']
+monitor ['Monitor|athena-monitor|370,181,1180,660|false|true']
+OK    texto abre no Editor da Athena
+/usr/local/share/locale/pt_BR/LC_MESSAGES/ktexteditor6.mo
+athena-textos: 181 textos em 61 arquivos
+ls: não foi possível acessar '/usr/lib/*/qt6/plugins/discover/': Arquivo ou diretório inexistente
+OK    Loja sem as extensões do Plasma
+PRETTY_NAME="Athena OS teste"
+boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise console=tty0 console=ttyS0,115200n8 plymouth.ignore-serial-consoles systemd.setenv=KWIN_EFFECTS_FORCE_ANIMATIONS=1 initrd=initrd
+OK    páginas de 2 MB só para quem pede
+OK    a sessão roda no gerente leve
+['● leia.md — Editor|athena-editor|390,116,1140,790|false|true']
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 0 falha(s)

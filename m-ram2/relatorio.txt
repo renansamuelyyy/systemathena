@@ -1,0 +1,343 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+## como é hoje: 972 MB usada (anon 584 shmem 100 slab fixa 48; livre 2296 cache 358)
+usada 971 | livre de verdade 2437 | AnonPages 587 Shmem 100 Slab 70 (fixa 48) KernelStack 4 PageTables 9 Percpu 2 Vmalloc 46 Mapped 291 Swap usada 0
+total 3409, sem dono 77
+própria   anon  shmem arquivo  swap
+  394.0  374.4   19.6    80.4   0.0 1007 /usr/bin/plasmashell --no-respawn
+  107.2   93.7   13.4    46.8   0.0 949 /usr/bin/kwin_wayland --wayland-fd 7 --socket wayland-0 --xwayland-fd 8 --xwayland-fd 9 --
+   18.0   18.0    0.0    25.4   0.0 1004 /usr/bin/kded6
+   15.5   15.5    0.0    23.4   0.0 1049 /usr/lib/x86_64-linux-gnu/libexec/xdg-desktop-portal-kde
+    7.6    7.6    0.1     5.2   0.0 872 startplasma-wayland
+    7.5    7.5    0.0     9.4   0.0 1048 /usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdevil
+    5.2    5.2    0.0     6.6   0.0 1034 /usr/lib/x86_64-linux-gnu/libexec/kactivitymanagerd
+    4.2    4.2    0.0     4.0   0.0 7731 python3 /tmp/medir-ram.py 8 plasmashell kwin_wayland kded6 polkit-kde-authentication-agent
+soma própria 626 arquivos 255, 52 processos
+-- plasmashell 1007 páginas de 2 MB: 0 MB
+    271.1 [anônima]
+     84.4 [heap]
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      2.1 /memfd:JSGCHeap:QtQml (deleted)
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 [jit]
+      0.4 /usr/lib/x86_64-linux-gnu/libexiv2.so.0.28.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 /usr/lib/x86_64-linux-gnu/libstemmer.so.0d.0.
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /memfd:JITCode:QtQml (deleted)
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+-- kwin_wayland 949 páginas de 2 MB: 0 MB
+     63.7 [heap]
+     15.7 [anônima]
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.6 /memfd:JSGCHeap:QtQml (deleted)
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 /usr/lib/x86_64-linux-gnu/libkwin.so.6.3.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 [jit]
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Gui.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6.8.
+-- kded6 1004 páginas de 2 MB: 0 MB
+      5.4 /usr/lib/x86_64-linux-gnu/libLLVM.so.19.
+      4.1 [heap]
+      1.5 [anônima]
+      1.1 /usr/lib/x86_64-linux-gnu/libgallium-25.0.7-2+deb13u1.so
+      0.5 /usr/lib/x86_64-linux-gnu/libcrypto.so.
+      0.4 /usr/lib/x86_64-linux-gnu/libQt6Quick.so.6.8.
+      0.3 /usr/lib/x86_64-linux-gnu/libQt6Widgets.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6QuickTemplates2.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libz3.so.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6.8.
+      0.2 /usr/lib/x86_64-linux-gnu/libQt6Gui.so.6.8.
+      0.1 /usr/lib/x86_64-linux-gnu/libQt6Core.so.6.8.
+      0.1 /usr/lib/x86_64-linux-gnu/libvorbisenc.so.2.0.
+      0.1 /usr/lib/x86_64-linux-gnu/libGLdispatch.so.0.0.
+always [madvise] never
+24576
+60
+256	256	32	0	0
+Node 0, zone      DMA
+        min      25
+        low      46
+        high     67
+        managed  3592
+Node 0, zone    DMA32
+        min      3469
+        low      6426
+        high     9383
+        managed  492863
+Node 0, zone   Normal
+        min      2649
+        low      4906
+        high     7163
+        managed  376310
+Node 0, zone  Movable
+        min      32
+        low      32
+        high     32
+        managed  0
+Node 0, zone   Device
+        min      0
+        low      0
+        high     0
+        managed  0
+1 Activating/\' | cut -c1-260 | sort | uniq -c'
+      1 Activating service name='org.freedesktop.impl.portal.desktop.athena' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating service name='org.kde.KSplash' requested by ':1.10' (uid=1000 pid=872 comm="startplasma-wayland")
+      1 Activating service name='org.kde.powerdevil.backlighthelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating service name='org.kde.powerdevil.chargethresholdhelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating service name='org.kde.powerdevil.discretegpuhelper' requested by ':1.32' (uid=1000 pid=1048 comm="/usr/lib/x86_64-linux-gnu/libexec/org_kde_powerdev") (using servicehelper)
+      1 Activating via systemd: service name='org.bluez' unit='dbus-org.bluez.service' requested by ':1.44' (uid=1000 pid=1007 comm="/usr/bin/plasmashell --no-respawn")
+      1 Activating via systemd: service name='org.freedesktop.hostname1' unit='dbus-org.freedesktop.hostname1.service' requested by ':1.8' (uid=0 pid=786 comm="/usr/sbin/NetworkManager --no-daemon")
+      1 Activating via systemd: service name='org.freedesktop.impl.portal.desktop.kde' unit='plasma-xdg-desktop-portal-kde.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.locale1' unit='dbus-org.freedesktop.locale1.service' requested by ':1.24' (uid=1000 pid=872 comm="startplasma-wayland")
+      1 Activating via systemd: service name='org.freedesktop.nm_dispatcher' unit='dbus-org.freedesktop.nm-dispatcher.service' requested by ':1.8' (uid=0 pid=786 comm="/usr/sbin/NetworkManager --no-daemon")
+      1 Activating via systemd: service name='org.freedesktop.PolicyKit1' unit='polkit.service' requested by ':1.2' (uid=0 pid=754 comm="/usr/libexec/udisks2/udisksd")
+      1 Activating via systemd: service name='org.freedesktop.portal.Desktop' unit='xdg-desktop-portal.service' requested by ':1.13' (uid=1000 pid=952 comm="/usr/bin/kcminit_startup")
+      1 Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.15' (uid=1000 pid=955 comm="/usr/libexec/xdg-desktop-portal")
+      1 Activating via systemd: service name='org.freedesktop.RealtimeKit1' unit='rtkit-daemon.service' requested by ':1.17' (uid=1000 pid=871 comm="/usr/bin/pipewire")
+      1 Activating via systemd: service name='org.freedesktop.UPower' unit='upower.service' requested by ':1.29' (uid=1000 pid=1004 comm="/usr/bin/kded6")
+      1 Activating via systemd: service name='org.kde.ActivityManager' unit='plasma-kactivitymanagerd.service' requested by ':1.20' (uid=1000 pid=1007 comm="/usr/bin/plasmashell --no-respawn")
+## margem do núcleo 50: 968 MB usada (anon 584 shmem 100 slab fixa 48; livre 2292 cache 358)
+## margem do núcleo 10: 925 MB usada (anon 584 shmem 100 slab fixa 48; livre 2301 cache 358)
+## sem páginas de 2 MB (madvise): 450 MB usada (anon 55 shmem 49 slab fixa 44; livre 3086 cache 121)
+usada 466 | livre de verdade 2942 | AnonPages 58 Shmem 49 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 72 Swap usada 0
+total 3409, sem dono 79
+própria   anon  shmem arquivo  swap
+    4.2    4.2    0.0     4.1   0.0 9166 python3 /tmp/medir-ram.py 14
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.7    3.7    0.0     2.3   0.0 1 /sbin/init splash
+    3.6    1.6    2.0     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    3.1    3.1    0.0     4.8   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.0    3.0    0.0     3.9   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     2.1   0.0 849 /usr/lib/systemd/systemd --user
+    3.0    3.0    0.0     9.0   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.9    2.9    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    2.7    2.7    0.0     4.2   0.0 754 /usr/libexec/udisks2/udisksd
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+soma própria 64 arquivos 68, 42 processos
+usada 468 | livre de verdade 2940 | AnonPages 58 Shmem 49 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 72 Swap usada 0
+total 3409, sem dono 81
+própria   anon  shmem arquivo  swap
+    4.2    4.2    0.0     4.1   0.0 9172 python3 /tmp/medir-ram.py 4 plasmashell kwin_wayland
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.7    3.7    0.0     2.3   0.0 1 /sbin/init splash
+    3.6    1.6    2.0     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+soma própria 64 arquivos 68, 42 processos
+67584
+kded todos 
+kded nenhum 
+kded só ktimezoned 
+kded só freespacenotifier 
+kded só statusnotifierwatcher 
+kded só audioshortcutsservice 
+kded só bluedevil 
+kded só desktopnotifier 
+kded só oom-notifier 
+kded só plasma-session-shortcuts 
+kded só keyboard 
+kded só devicenotifications 
+kded só networkmanagement 
+kded só mprisservice 
+kded só appmenu 
+## sessão leve, sem ajudantes do X11: 451 MB usada (anon 58 shmem 49 slab fixa 43; livre 3084 cache 122)
+usada 465 | livre de verdade 2943 | AnonPages 62 Shmem 49 Slab 58 (fixa 43) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 74 Swap usada 0
+total 3409, sem dono 74
+própria   anon  shmem arquivo  swap
+    4.3    1.6    2.7     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 10953 python3 /tmp/medir-ram.py 30
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     3.8   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     0.8   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.0    3.0    0.0     7.4   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.2   0.0 754 /usr/libexec/udisks2/udisksd
+    2.7    2.6    0.0     3.8   0.0 10910 /usr/libexec/xdg-desktop-portal
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+    1.9    1.9    0.0     1.2   0.0 1038 /usr/libexec/upowerd
+    1.7    1.7    0.0     0.2   0.0 851 (sd-pam)
+    1.5    1.5    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.5    1.5    0.0     0.1   0.0 10890 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.4    1.4    0.0     1.5   0.0 874 /usr/bin/pipewire-pulse
+    1.3    1.3    0.0     1.1   0.0 753 /usr/lib/systemd/systemd-logind
+    1.1    1.1    0.0     0.7   0.0 639 /usr/lib/systemd/systemd-timesyncd
+    1.0    1.0    0.0     1.6   0.0 944 /usr/bin/ssh-agent -D
+    1.0    1.0    0.0     3.5   0.0 755 /usr/sbin/usbguard-dbus --system
+    1.0    1.0    0.0     2.2   0.0 787 /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplica
+    0.8    0.8    0.0     7.5   0.0 10891 /usr/bin/plasma_waitforname org.kde.KSplash
+    0.8    0.8    0.0     0.6   0.0 746 /usr/libexec/accounts-daemon
+    0.7    0.7    0.0     0.5   0.0 829 /usr/libexec/power-profiles-daemon
+    0.7    0.7    0.0     0.8   0.0 10922 /usr/libexec/xdg-document-portal
+    0.7    0.7    0.0     0.8   0.0 10893 /usr/libexec/at-spi-bus-launcher --launch-immediately
+soma própria 68 arquivos 69, 43 processos
+● app-org.kde.plasma\x2dfallback\x2dsession\x2drestore@autostart.service loaded failed failed Plasma Session Restore
+● plasma-kded6.service                                                   loaded failed failed KDE Daemon 6
+● plasma-plasmashell.service                                             loaded failed failed KDE Plasma Workspace
+● plasma-powerdevil.service                                              loaded failed failed Powerdevil
+● plasma-xdg-desktop-portal-kde.service                                  loaded failed failed Xdg Desktop Portal For KDE
+● plasma-ksmserver.service - KDE Session Management Server
+     Loaded: loaded (/usr/lib/systemd/user/plasma-ksmserver.service; enabled; preset: enabled)
+    Drop-In: /home/athena/.config/systemd/user/plasma-ksmserver.service.d
+             └─a.conf
+             /etc/systemd/user/plasma-ksmserver.service.d
+             └─athena.conf
+     Active: active (running) since Sat 2027-01-02 18:10:04 -03; 1min 39s ago
+ Invocation: 5ce829760b5245be803a4cda62f29914
+   Main PID: 9712 (athena-sessao)
+      Tasks: 1 (limit: 3775)
+     Memory: 308K (peak: 1.8M)
+        CPU: 7ms
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+jan 02 18:08:46 athena athena-kded[9273]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9273]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena athena-kded[9285]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9285]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9293]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:46 athena athena-kded[9293]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.xcb: could not connect to display :0
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.plugin: From 6.5.0, xcb-cursor0 or libxcb-cursor0 is needed to load the Qt xcb platform plugin.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: qt.qpa.plugin: Could not load the Qt platform plugin "xcb" in "" even though it was found.
+jan 02 18:08:46 athena xdg-desktop-portal-kde[9289]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:47 athena athena-kded[9302]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:47 athena athena-kded[9302]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:47 athena athena-kded[9308]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:47 athena athena-kded[9308]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:58 athena athena-kded[9330]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:58 athena athena-kded[9330]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:58 athena athena-kded[9336]: Failed to create wl_display (No such file or directory)
+jan 02 18:08:58 athena athena-kded[9336]: Available platform plugins are: eglfs, linuxfb, minimal, minimalegl, offscreen, vkkhrdisplay, wayland-egl, wayland, xcb.
+jan 02 18:08:59 athena athena-kded[9342]: Failed to create wl_display (No such file or directory)
+## sem o agente de senha e sem o portal do KDE: 452 MB usada (anon 52 shmem 49 slab fixa 43; livre 3089 cache 113)
+usada 465 | livre de verdade 2943 | AnonPages 56 Shmem 49 Slab 57 (fixa 43) KernelStack 3 PageTables 2 Percpu 2 Vmalloc 44 Mapped 66 Swap usada 0
+total 3409, sem dono 86
+própria   anon  shmem arquivo  swap
+    4.9    1.6    3.2     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.1    4.1    0.0     4.1   0.0 12286 python3 /tmp/medir-ram.py 30
+    4.0    1.0    3.0     2.2   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.4   0.0 1 /sbin/init splash
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     1.0   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     4.0   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     9.1   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.3   0.0 754 /usr/libexec/udisks2/udisksd
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+    2.1    2.1    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    1.9    1.9    0.0     1.3   0.0 1038 /usr/libexec/upowerd
+    1.7    1.7    0.0     0.2   0.0 851 (sd-pam)
+    1.4    1.4    0.0     1.6   0.0 874 /usr/bin/pipewire-pulse
+    1.3    1.3    0.0     1.1   0.0 753 /usr/lib/systemd/systemd-logind
+    1.1    1.1    0.0     0.7   0.0 639 /usr/lib/systemd/systemd-timesyncd
+    1.0    1.0    0.0     1.6   0.0 944 /usr/bin/ssh-agent -D
+    1.0    1.0    0.0     3.9   0.0 755 /usr/sbin/usbguard-dbus --system
+    1.0    1.0    0.0     2.2   0.0 787 /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev -x/etc/wpa_supplica
+    0.8    0.8    0.0     0.7   0.0 746 /usr/libexec/accounts-daemon
+    0.7    0.7    0.0     0.7   0.0 829 /usr/libexec/power-profiles-daemon
+    0.7    0.7    0.0     0.9   0.0 12247 /usr/libexec/at-spi-bus-launcher --launch-immediately
+    0.6    0.6    0.0     1.4   0.0 12282 sudo -S -p  sh -c python3 /tmp/medir-ram.py 30
+    0.6    0.6    0.0     0.1   0.0 12284 sudo -S -p  sh -c python3 /tmp/medir-ram.py 30
+    0.6    0.6    0.0     0.9   0.0 828 login -- athena
+    0.6    0.6    0.0     0.8   0.0 12241 /usr/libexec/geoclue-2.0/demos/agent
+soma própria 63 arquivos 61, 36 processos
+[session uid=1000 pid=870 pidfd=5] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=10877 comm="dbus-send --session --reply-timeout=1 --type=metho")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Desktop' unit='xdg-desktop-portal.service' requested by ':1.315' (uid=1000 pid=10880 comm="/usr/lib/x86_64-linux-gnu/libexec/plasma-fallback-")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.PermissionStore' unit='xdg-permission-store.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.portal.Documents' unit='xdg-document-portal.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[session uid=1000 pid=870 pidfd=5] Activating via systemd: service name='org.freedesktop.impl.portal.desktop.kde' unit='plasma-xdg-desktop-portal-kde.service' requested by ':1.316' (uid=1000 pid=10910 comm="/usr/libexec/xdg-desktop-portal")
+[system] Activating via systemd: service name='org.freedesktop.locale1' unit='dbus-org.freedesktop.locale1.service' requested by ':1.224' (uid=1000 pid=11016 comm="startplasma-wayland")
+  athena : TTY=ttyS0 ; PWD=/home/athena ; USER=root ; COMMAND=/usr/bin/sh -c 'journalctl -b --since=-3min -o cat | grep -a \'requested by\' | cut -c1-260'
+## alocador devolvendo a sobra: 454 MB usada (anon 58 shmem 49 slab fixa 44; livre 3083 cache 121)
+usada 467 | livre de verdade 2941 | AnonPages 62 Shmem 49 Slab 58 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 75 Swap usada 0
+total 3409, sem dono 77
+própria   anon  shmem arquivo  swap
+    6.1    1.7    4.4     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 17619 python3 /tmp/medir-ram.py 16
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.4    3.4    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+    3.1    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     3.9   0.0 873 /usr/bin/wireplumber
+    3.0    3.0    0.0     9.0   0.0 786 /usr/sbin/NetworkManager --no-daemon
+    2.7    2.7    0.0     4.3   0.0 754 /usr/libexec/udisks2/udisksd
+    2.5    2.5    0.0     0.3   0.0 870 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    2.5    2.5    0.0     0.1   0.0 17576 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activatio
+    2.3    2.3    0.0     1.4   0.0 925 -bash
+    2.2    2.2    0.0     1.5   0.0 646 /usr/lib/systemd/systemd-udevd
+    2.2    2.2    0.0     0.3   0.0 749 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+soma própria 70 arquivos 68, 42 processos
+## só ARENA_MAX=2: 457 MB usada (anon 64 shmem 49 slab fixa 44; livre 3078 cache 123)
+usada 471 | livre de verdade 2937 | AnonPages 63 Shmem 49 Slab 58 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 76 Swap usada 0
+total 3409, sem dono 78
+própria   anon  shmem arquivo  swap
+    7.3    1.7    5.6     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.2    4.2    0.0     4.1   0.0 22933 python3 /tmp/medir-ram.py 8
+    4.0    1.0    3.0     1.9   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.7    3.7    0.0     0.9   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.2    3.1    0.0     2.3   0.0 871 /usr/bin/pipewire
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+    3.1    3.1    0.0     2.2   0.0 849 /usr/lib/systemd/systemd --user
+soma própria 73 arquivos 68, 43 processos
+## Plasma com o JS sem compilar: 456 MB usada (anon 62 shmem 56 slab fixa 44; livre 3079 cache 129)
+usada 488 | livre de verdade 2920 | AnonPages 65 Shmem 56 Slab 59 (fixa 44) KernelStack 3 PageTables 3 Percpu 2 Vmalloc 45 Mapped 79 Swap usada 0
+total 3409, sem dono 86
+própria   anon  shmem arquivo  swap
+    8.9    1.7    7.2     1.2   0.0 588 /usr/lib/systemd/systemd-journald
+    4.1    4.1    0.0     4.1   0.0 28142 python3 /tmp/medir-ram.py 6
+    4.0    1.0    3.0     2.0   0.0 779 /usr/sbin/usbguard-daemon -f -s -c /etc/usbguard/usbguard-daemon.conf
+    3.8    3.8    0.0     2.3   0.0 1 /sbin/init splash
+    3.7    3.7    0.0     0.8   0.0 789 /usr/lib/polkit-1/polkitd --no-debug --log-level=notice
+    3.1    3.1    0.0     4.7   0.0 701 /usr/lib/systemd/systemd-resolved
+soma própria 76 arquivos 70, 43 processos
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+      1 jan 02 18:18:53 athena plasma-fallback-session-restore[28107]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena plasmashell[27340]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena org_kde_powerdevil[27355]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena org_kde_powerdevil[27341]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27531]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27354]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:51 athena athena-kded[27339]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena plasmashell[27326]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena org_kde_powerdevil[27327]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:50 athena athena-kded[27325]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena plasmashell[27252]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena org_kde_powerdevil[27254]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:48 athena athena-kded[27251]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena plasmashell[27146]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena org_kde_powerdevil[27148]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:46 athena athena-kded[27145]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena plasmashell[27060]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena org_kde_powerdevil[27061]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:45 athena athena-kded[27059]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena plasmashell[26964]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena org_kde_powerdevil[26965]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:43 athena athena-kded[26963]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:42 athena xdg-desktop-portal-kde[26925]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:41 athena plasmashell[26840]: Failed to create wl_display (No such file or directory)
+      1 jan 02 18:17:41 athena org_kde_powerdevil[26841]: Failed to create wl_display (No such file or directory)
+fim: 0 falha(s)

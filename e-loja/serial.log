@@ -1,0 +1,464 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> ls -la /usr/share/athena/loja; wc -l /usr/share/athena/loja/de-fabrica.txt; ls /usr/bin | grep -iE 'discover|athena-loja'; flatpak remotes -d; flatpak pin; ls /var/lib/swcatalog/icons/*; df -m / | tail -1; free -m | tail -2
+total 17264
+drwxr-xr-x  2 root root      114 jan  2 17:49 [0m[34m.[0m
+drwxr-xr-x 12 root root      300 jan  2 17:49 [34m..[0m
+-rw-r--r--  1 root root 15454208 jan  2 17:49 catalogo.db
+-rw-r--r--  1 root root     3589 jan  2 17:49 de-fabrica.txt
+-rw-r--r--  1 root root  2046214 jan  2 17:47 notas.json
+-rw-r--r--  1 root root   107972 jan  2 17:47 populares.json
+-rw-r--r--  1 root root    65479 jan  2 17:08 textos.txt
+143 /usr/share/athena/loja/de-fabrica.txt
+athena-loja
+athena-loja-indice
+[1mNome    Título  URL                          ID de coleção Subconjunto Filtro Prioridade Opções Comentário                                 Descrição                                  Página inicial       Ícone[22m
+flathub Flathub https://dl.flathub.org/repo/ -             -           -      1          system Central repository of Flatpak applications Central repository of Flatpak applications https://flathub.org/ https://dl.flathub.org/repo/logo.svg
+Padrões fixados:
+  runtime/org.freedesktop.Platform/x86_64/25.08
+  runtime/org.freedesktop.Platform/x86_64/26.08
+/var/lib/swcatalog/icons/debian-trixie-contrib:
+[0m[34m64x64[0m
+
+/var/lib/swcatalog/icons/debian-trixie-main:
+[34m64x64[0m
+
+/var/lib/swcatalog/icons/debian-trixie-non-free-firmware:
+[34m64x64[0m
+overlay                1978    38       1940   2% /
+Mem.:           3411        1009         442         103        2223        2401
+Swap:           3410           0        3410
+FIM_3_0_
+$ 
+>>> which plasma-discover
+FIM_4_1_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923848977|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923848977.js
+FIM_5_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923848977.js J1798923848977
+i 3
+FIM_6_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_7_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923848977|' | tail -40
+js: J1798923848977|Loja|athena-loja|280,95,1360,832|false|true
+FIM_8_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798923851564.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923851564.js t1798923851564
+i 4
+FIM_9_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_10_0_
+$ 
+>>> for p in $(pgrep -x athena-loja); do awk '/^Pss:/{s+=$2}END{printf "%d MB ", s/1024}' /proc/$p/smaps_rollup; done
+180 MB FIM_11_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923856390|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923856390.js
+FIM_12_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923856390.js J1798923856390
+i 5
+FIM_13_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_14_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923856390|' | tail -40
+js: J1798923856390|Loja|athena-loja|280,95,1360,832|false|true
+FIM_15_0_
+$ 
+>>> python3 -c 'import sqlite3; d=sqlite3.connect("file:/usr/share/athena/loja/catalogo.db?mode=ro",uri=True); q=lambda s,*a: d.execute(s,a).fetchone()[0]; print("CAT", sum(q("select count(*) from app where id=? and (ingles&2)",x) for x in ("com.google.Chrome","org.mozilla.firefox","org.supertuxproject.SuperTux")), q("select count(*) from app where ingles&2"), q("select count(*) from app"))'
+CAT 0 3372 4810
+FIM_16_0_
+$ 
+>>> busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit org.freedesktop.PowerManagement.Inhibit HasInhibit
+b true
+FIM_17_0_
+$ 
+>>> flatpak list --app --columns=application
+FIM_18_0_
+$ 
+>>> flatpak list --app --columns=application
+FIM_19_0_
+$ 
+>>> flatpak list --app --columns=application
+FIM_20_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+org.supertuxproject.SuperTux
+FIM_21_0_
+$ 
+>>> busctl --user call org.freedesktop.PowerManagement /org/freedesktop/PowerManagement/Inhibit org.freedesktop.PowerManagement.Inhibit HasInhibit
+b false
+FIM_22_0_
+$ 
+>>> flatpak list --columns=ref,size; df -m / | tail -1
+[1mRef                                                                         Tamanho instalado[22m
+org.freedesktop.Platform/x86_64/25.08                                       671,2 MB
+org.freedesktop.Platform/x86_64/26.08                                       724,5 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08                            462,0 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra                      462,1 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08                            469,9 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08-extra                      470,0 MB
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra                     43,7 MB
+org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra                     45,7 MB
+org.supertuxproject.SuperTux/x86_64/stable                                  375,2 MB
+overlay                1676   877        799  53% /
+FIM_23_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923936271|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923936271.js
+FIM_24_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923936271.js J1798923936271
+i 6
+FIM_25_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_26_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923936271|' | tail -40
+js: J1798923936271|Loja|athena-loja|280,95,1360,832|false|false
+js: J1798923936271|SuperTux v0.7.0.1|supertux2|320,92,1280,838|false|true
+FIM_27_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923938132|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923938132.js
+FIM_28_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923938132.js J1798923938132
+i 7
+FIM_29_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_30_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923938132|' | tail -40
+js: J1798923938132|Loja|athena-loja|280,95,1360,832|false|false
+js: J1798923938132|SuperTux v0.7.0.1|supertux2|320,92,1280,838|false|true
+FIM_31_0_
+$ 
+>>> flatpak kill org.supertuxproject.SuperTux
+FIM_32_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.stellarium.Stellarium"
+FIM_33_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798923957217.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923957217.js t1798923957217
+i 8
+FIM_34_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_35_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.mozilla.firefox"
+FIM_36_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798923976309.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923976309.js t1798923976309
+i 9
+FIM_37_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_38_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+org.supertuxproject.SuperTux
+FIM_39_0_
+$ 
+>>> pgrep -l -x athena-loja
+7725 athena-loja
+FIM_40_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+org.supertuxproject.SuperTux
+FIM_41_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+org.mozilla.firefox
+org.supertuxproject.SuperTux
+FIM_42_0_
+$ 
+>>> pgrep -x athena-loja
+FIM_43_1_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja --procurar xboard"
+FIM_44_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924017295.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924017295.js t1798924017295
+i 10
+FIM_45_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script10 org.kde.kwin.Script run
+FIM_46_0_
+$ 
+>>> pgrep -af athena-dialogo
+FIM_47_1_
+$ 
+>>> dpkg -s xboard 2>/dev/null | grep -c 'install ok installed'
+1
+FIM_48_0_
+$ 
+>>> dpkg -s xboard 2>/dev/null | grep -c 'install ok installed'
+1
+FIM_49_0_
+$ 
+>>> journalctl --user -b --no-pager | grep -iE 'athena-loja|loja:' | tail -15; systemctl status packagekit --no-pager | head -8
+jan 02 18:05:27 athena plasmashell[976]: qml: athena-doca: miniaturas 1295:athena-loja.desktop 1378:org.supertuxproject.SuperTux.desktop topo=992
+jan 02 18:05:37 athena kwin_wayland_wrapper[927]: js: J1798923936271|Loja|athena-loja|280,95,1360,832|false|false
+jan 02 18:05:38 athena kwin_wayland_wrapper[927]: js: J1798923938132|Loja|athena-loja|280,95,1360,832|false|false
+jan 02 18:05:41 athena plasmashell[976]: qml: athena-doca: miniaturas 1303:athena-loja.desktop topo=992
+jan 02 18:05:49 athena systemd[824]: Started run-p8115-i8415.service - [systemd-run] /usr/bin/bash -c "athena-loja org.stellarium.Stellarium".
+jan 02 18:06:08 athena systemd[824]: Started run-p8138-i8438.service - [systemd-run] /usr/bin/bash -c "athena-loja org.mozilla.firefox".
+jan 02 18:06:20 athena athena-loja[7725]: libostree pull from 'flathub' for runtime/org.mozilla.firefox.Locale/x86_64/stable complete
+jan 02 18:06:20 athena athena-loja[7725]: /var/tmp/flatpak-cache-ZAPY03/org.mozilla.firefox.Locale-FM9Z03/repo-ryAFWt: Pulled runtime/org.mozilla.firefox.Locale/x86_64/stable from flathub
+jan 02 18:06:25 athena athena-loja[7725]: Error cancelling ongoing pull at /var/lib/flatpak/repo/tmp/flatpak-cache-099D13: A operação foi cancelada
+jan 02 18:06:25 athena athena-loja[7725]: loja: app/org.mozilla.firefox/x86_64/stable: Enquanto executava pull de app/org.mozilla.firefox/x86_64/stable a partir do remoto flathub: A operação foi cancelada
+jan 02 18:06:25 athena athena-loja[7725]: loja: org.mozilla.firefox: A operação foi cancelada
+jan 02 18:06:36 athena athena-loja[7725]: libostree pull from 'flathub' for app/org.mozilla.firefox/x86_64/stable complete
+jan 02 18:06:36 athena athena-loja[7725]: /var/tmp/flatpak-cache-ZAPY03/org.mozilla.firefox-HTNE13/repo-AwMbyT: Pulled app/org.mozilla.firefox/x86_64/stable from flathub
+jan 02 18:06:51 athena systemd[824]: Started run-p8314-i8614.service - [systemd-run] /usr/bin/bash -c "athena-loja --procurar xboard".
+jan 02 18:06:52 athena plasmashell[976]: qml: athena-doca: miniaturas 1303:athena-loja.desktop topo=992
+● packagekit.service - PackageKit Daemon
+     Loaded: loaded (/usr/lib/systemd/system/packagekit.service; static)
+     Active: active (running) since Sat 2027-01-02 18:04:08 -03; 4min 22s ago
+ Invocation: 8717bfd1a29d42f4b08cad6d394d658b
+   Main PID: 7777 (packagekitd)
+      Tasks: 4 (limit: 3777)
+     Memory: 432.1M (peak: 581.9M, swap: 14.6M, swap peak: 31M)
+        CPU: 18.839s
+FIM_50_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.supertuxproject.SuperTux"
+FIM_51_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924118934.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924118934.js t1798924118934
+i 11
+FIM_52_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script11 org.kde.kwin.Script run
+FIM_53_0_
+$ 
+>>> flatpak list --app --columns=application
+[1mID de aplicativo[22m
+org.mozilla.firefox
+FIM_54_0_
+$ 
+>>> flatpak list --columns=ref,size; ls ~/.var/app; df -m / | tail -1
+[1mRef                                                                         Tamanho instalado[22m
+org.freedesktop.Platform/x86_64/25.08                                       671,2 MB
+org.freedesktop.Platform/x86_64/26.08                                       724,5 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08                            462,0 MB
+org.freedesktop.Platform.GL.default/x86_64/25.08-extra                      462,1 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08                            469,9 MB
+org.freedesktop.Platform.GL.default/x86_64/26.08-extra                      470,0 MB
+org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra                     43,7 MB
+org.freedesktop.Platform.codecs-extra/x86_64/26.08-extra                     45,7 MB
+org.mozilla.firefox/x86_64/stable                                           352,1 MB
+[0m[34morg.supertuxproject.SuperTux[0m
+overlay                1847  1390        457  76% /
+FIM_55_0_
+$ 
+>>> pkill -x athena-loja
+FIM_56_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "xdg-open appstream://org.kde.krita"
+FIM_57_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798924138598|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798924138598.js
+FIM_58_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798924138598.js J1798924138598
+i 12
+FIM_59_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script12 org.kde.kwin.Script run
+FIM_60_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798924138598|' | tail -40
+js: J1798924138598|Loja|athena-loja|280,95,1360,832|false|true
+FIM_61_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "xdg-open flatpak+https://dl.flathub.org/repo/appstream/org.gimp.GIMP.flatpakref"
+FIM_62_0_
+$ 
+>>> curl -sL -o ~/Downloads/vlc.flatpakref https://dl.flathub.org/repo/appstream/org.videolan.VLC.flatpakref
+FIM_63_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "xdg-open ~/Downloads/vlc.flatpakref"
+FIM_64_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja --mime application/x-blender"
+FIM_65_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924153644.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924153644.js t1798924153644
+i 13
+FIM_66_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script13 org.kde.kwin.Script run
+FIM_67_0_
+$ 
+>>> echo | sudo -S -p '' apt-get update -q >/dev/null 2>&1
+FIM_68_0_
+$ 
+>>> echo IyAoc8OzIHRlc3RlKSBlc2NvbGhlIGF0w6kgZG9pcyBwYWNvdGVzIHBlcXVlbm9zIHF1ZSB0w6ptIHZlcnPDo28gbWFpcyB2ZWxoYSBubyBEZWJpYW4gZSBwb2RlbSB2b2x0YXIgc2VtIG1leGVyIGVtIG1haXMgbmFkYQpleHBvcnQgTENfQUxMPUMKYXB0LWNhY2hlIHBvbGljeSAkKGRwa2ctcXVlcnkgLVcgLWYgJyR7ZGI6U3RhdHVzLUFiYnJldn0gJHtJbnN0YWxsZWQtU2l6ZX0gJHtQYWNrYWdlfVxuJyB8IGF3ayAnJDE9PSJpaSIgJiYgJDI8NDAwMHtwcmludCAkM30nKSAyPi9kZXYvbnVsbCBcCiB8IGF3ayAnL15bXiBdL3twPXN1YnN0cigkMSwxLGxlbmd0aCgkMSktMSl9IC9JbnN0YWxsZWQ6L3tpPSQyfSAvXiAoXCpcKlwqfCAgICkgW14gXSsgWzAtOV0rJC97dj0oJDE9PSIqKioiKT8kMjokMTsgaWYodiE9aSYmIShwIGluIGYpKXtmW3BdPTE7IHByaW50IHB9fScgfCBoZWFkIC00MCBcCiB8IHdoaWxlIHJlYWQgLXIgcDsgZG8gYXB0LWdldCAtcyBpbnN0YWxsIC0tYWxsb3ctZG93bmdyYWRlcyAiJHAvdHJpeGllIiAyPi9kZXYvbnVsbCB8IGF3ayAtdiBwPSIkcCIgJy9eSW5zdC97bisrfSAvXlJlbXYve3IrK30gRU5Ee2lmKG49PTEmJiFyKXByaW50IHB9JzsgZG9uZSB8IGhlYWQgLTIgfCB0ciAnXG4nICcgJwo= | base64 -d > /tmp/pa.sh
+FIM_69_0_
+$ 
+>>> bash /tmp/pa.sh
+fonts-opensymbol gstreamer1.0-plugins-base FIM_70_0_
+$ 
+>>> echo | sudo -S -p '' env DEBIAN_FRONTEND=noninteractive apt-get install -y -q --allow-downgrades fonts-opensymbol/trixie gstreamer1.0-plugins-base/trixie 2>&1 | tail -3
+athena-area: AVISO os ícones não respondem ao dedo
+athena-area: motion da pasta instalado
+athena-bloqueio: tela de bloqueio instalada
+FIM_71_0_
+$ 
+>>> apt-get -s dist-upgrade 2>/dev/null | grep ^Inst
+Inst fonts-opensymbol [4:102.12+LibO25.2.3-2+deb13u9] (4:102.12+LibO26.8.3.1-0+deb13u1 Debian-Security:13/stable-security [all])
+Inst gstreamer1.0-plugins-base [1.26.2-1+deb13u2] (1.26.2-1+deb13u3 Debian-Security:13/stable-security [amd64])
+FIM_72_0_
+$ 
+>>> pkill -x athena-loja
+FIM_73_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja --atualizacoes"
+FIM_74_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924211228.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924211228.js t1798924211228
+i 14
+FIM_75_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script14 org.kde.kwin.Script run
+FIM_76_0_
+$ 
+>>> pgrep -af athena-dialogo
+FIM_77_1_
+$ 
+>>> apt-get -s dist-upgrade 2>/dev/null | grep ^Inst
+FIM_78_1_
+$ 
+>>> apt-get -s dist-upgrade 2>/dev/null | grep ^Inst
+FIM_79_1_
+$ 
+>>> apt-get -s dist-upgrade 2>/dev/null | grep ^Inst
+FIM_80_1_
+$ 
+>>> busctl --user call org.athena.Tema /org/athena/Tema org.athena.Tema Mudar s escuro 2>/dev/null || plasma-apply-colorscheme AthenaEscuro
+/usr/bin/xrdb: Can't open display ''
+xcb_connect() failed
+O esquema de cores AthenaEscuro foi aplicado à sua sessão atual da Athena com sucesso.
+FIM_81_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.kde.krita"
+FIM_82_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924342394.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924342394.js t1798924342394
+i 15
+FIM_83_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script15 org.kde.kwin.Script run
+FIM_84_0_
+$ 
+>>> busctl --user call org.athena.Tema /org/athena/Tema org.athena.Tema Mudar s claro 2>/dev/null || plasma-apply-colorscheme AthenaClaro
+/usr/bin/xrdb: Can't open display ''
+xcb_connect() failed
+O esquema de cores AthenaClaro foi aplicado à sua sessão atual da Athena com sucesso.
+FIM_85_0_
+$ 
+>>> echo | sudo -S -p '' nmcli networking off
+FIM_86_0_
+$ 
+>>> nmcli -t -f STATE g; ip -br a
+asleep
+[36mlo               [0mUNKNOWN        [35m127.0.0.1[0m/8 [34m::1[0m/128 
+[36menp0s1           [0m[31mDOWN           [0m
+FIM_87_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.inkscape.Inkscape"
+FIM_88_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924365250.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924365250.js t1798924365250
+i 16
+FIM_89_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script16 org.kde.kwin.Script run
+FIM_90_0_
+$ 
+>>> cat ~/.config/athena-lojarc; journalctl --user -b -o cat --no-pager | grep -c 'Invalid escape'
+[General]
+Atualizacoes=0
+Catalogo=2027-01-02T18:04:22
+Procurou=2027-01-02T18:11:56
+0
+FIM_91_1_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-loja org.inkscape.Inkscape"
+FIM_92_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-loja')>=0){j.setMaximize(false,false);j.frameGeometry={x:280,y:95,width:1360,height:832};workspace.activeWindow=j;}})" > /tmp/t1798924383660.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924383660.js t1798924383660
+i 17
+FIM_93_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script17 org.kde.kwin.Script run
+FIM_94_0_
+$ 
+>>> echo | sudo -S -p '' nmcli networking on
+FIM_95_0_
+$ 
+>>> busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify "susssasa{sv}i" "Calendário" 0 office-calendar "Prova" "Hoje às 6:00" 2 adiar "Adiar 10 min" 1 urgency y 2 0
+u 2
+FIM_96_0_
+$ 
+>>> for p in $(pgrep -x athena-loja); do awk '/^Pss:/{s+=$2}END{printf "%d MB ", s/1024}' /proc/$p/smaps_rollup; done
+216 MB FIM_97_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924497333.js
+FIM_98_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924497333.js F1798924497333
+i 18
+FIM_99_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script18 org.kde.kwin.Script run
+FIM_100_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-10min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_101_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_102_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_103_0_
+$ 

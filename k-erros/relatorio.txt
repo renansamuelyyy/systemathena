@@ -1,0 +1,121 @@
+núcleo: boot=live overlay-size=85% quiet splash init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on slab_nomerge transparent_hugepage=madvise
+[   64.991073] usb 1-4: Device is not authorized for usage
+[   65.363493] usb 1-4.1: Device is not authorized for usage
+ Amostras  '𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'
+amostras: 37
+sdb    PEN TESTE exfat
+N: Name="QEMU Virtio MultiTouch"
+P: Phys=virtio2/input0
+S: Sysfs=/devices/pci0000:00/0000:00:04.0/virtio2/input/input7
+U: Uniq=
+H: Handlers=event6 
+B: PROP=2
+ícones da barra: 1750 1654 1840
+OK    Central com o mouse, clique no vazio: abriu (0.146)
+OK    Central com o mouse, clique no vazio: fechou (0.000)
+OK    Central com o mouse, clique ao lado: abriu (0.146)
+OK    Central com o mouse, clique ao lado: fechou (0.000)
+OK    Central com o mouse, clique na doca: abriu (0.146)
+OK    Central com o mouse, clique na doca: fechou (0.000)
+OK    Central com o dedo, toque no vazio: abriu (0.146)
+OK    Central com o dedo, toque no vazio: fechou (0.000)
+OK    Central com o dedo, toque no mesmo ícone: abriu (0.146)
+OK    Central com o dedo, toque no mesmo ícone: fechou (0.000)
+OK    Wi-Fi com o mouse, clique no vazio: abriu (0.146)
+OK    Wi-Fi com o mouse, clique no vazio: fechou (0.000)
+OK    Wi-Fi com o mouse, clique ao lado: abriu (0.146)
+OK    Wi-Fi com o mouse, clique ao lado: fechou (0.000)
+OK    Wi-Fi com o mouse, clique na doca: abriu (0.146)
+OK    Wi-Fi com o mouse, clique na doca: fechou (0.000)
+OK    Wi-Fi com o dedo, toque no vazio: abriu (0.146)
+OK    Wi-Fi com o dedo, toque no vazio: fechou (0.000)
+OK    Wi-Fi com o dedo, toque no mesmo ícone: abriu (0.146)
+OK    Wi-Fi com o dedo, toque no mesmo ícone: fechou (0.000)
+OK    relógio com o mouse, clique no vazio: abriu (0.123)
+OK    relógio com o mouse, clique no vazio: fechou (0.000)
+OK    relógio com o mouse, clique ao lado: abriu (0.123)
+OK    relógio com o mouse, clique ao lado: fechou (0.000)
+OK    relógio com o mouse, clique na doca: abriu (0.123)
+OK    relógio com o mouse, clique na doca: fechou (0.000)
+OK    relógio com o dedo, toque no vazio: abriu (0.123)
+OK    relógio com o dedo, toque no vazio: fechou (0.000)
+OK    relógio com o dedo, toque no mesmo ícone: abriu (0.123)
+OK    relógio com o dedo, toque no mesmo ícone: fechou (0.000)
+OK    menu da área de trabalho, mouse: abriu (0.080)
+OK    menu da área de trabalho, mouse: fechou (0.000)
+OK    menu da área de trabalho, dedo segurando: abriu (0.080)
+OK    menu da área de trabalho, dedo segurando: fechou (0.000)
+OK    menu da doca, mouse: abriu (0.035)
+OK    menu da doca, mouse: fechou (0.000)
+OK    menu da doca, dedo segurando: abriu (0.035)
+OK    menu da doca, dedo segurando: fechou (0.000)
+OK    menu da barra, mouse: abriu (0.012)
+OK    menu da barra, mouse: fechou (0.000)
+OK    menu da barra com o mouse, depois do dedo (1): abriu (0.012)
+OK    menu da barra com o mouse, depois do dedo (1): fechou (0.000)
+OK    menu da barra com o mouse, depois do dedo (2): abriu (0.012)
+OK    menu da barra com o mouse, depois do dedo (2): fechou (0.000)
+OK    menu da barra com o mouse, depois do dedo (3): abriu (0.012)
+OK    menu da barra com o mouse, depois do dedo (3): fechou (0.000)
+OK    menu da Athena, dedo: abriu (0.835)
+OK    menu da Athena, dedo: fechou (0.000)
+OK    Busca, mouse: abriu (0.978)
+OK    Busca, mouse: fechou (0.000)
+OK    Busca, dedo: abriu (0.978)
+OK    Busca, dedo: fechou (0.000)
+OK    menu de apps, dedo: abriu (0.989)
+OK    menu de apps, dedo: fechou (0.000)
+OK    menu de contexto do Arquivos, dedo: abriu (0.014)
+OK    menu de contexto do Arquivos, dedo: fechou (0.000)
+OK    menu da barra do Arquivos, dedo: abriu (0.148)
+OK    menu da barra do Arquivos, dedo: fechou (0.000)
+OK    folha escrita, dois cliques fora: fica
+OK    folha escrita, dois toques fora: fica
+OK    folha escrita, dois Esc: fica
+OK    dois toques com calma: fecha
+OK    cartão da senha abriu (mouse)
+OK    vazio, o cartão da senha fecha com um clique fora (mouse)
+OK    cartão da senha abriu (dedo)
+OK    vazio, o cartão da senha fecha com um clique fora (dedo)
+OK    com a senha pela metade, o primeiro clique fora só treme (mouse)
+OK    escreveu mais e clicou torto: treme de novo (mouse)
+OK    clicar fora de novo, com calma, fecha (mouse)
+OK    com a senha pela metade, o primeiro clique fora só treme (dedo)
+OK    escreveu mais e clicou torto: treme de novo (dedo)
+OK    clicar fora de novo, com calma, fecha (dedo)
+OK    vazio, o cartão da senha fecha com um clique na janela de trás
+OK    escolher o certificado abre o escolhedor e a janela da rede fica (2)
+OK    Esc fecha só o escolhedor
+OK    Esc no menu fecha só o menu
+OK    só o servidor escrito: o primeiro clique fora treme
+OK    de novo, com calma: fecha
+OK    Terminal: Alt+F4 duas vezes pergunta, e o programa continua
+OK    dois cliques na doca: 1 janela(s)
+OK    dois toques na doca: 1 janela(s)
+OK    toque que escorrega 10 px na doca: 1 janela(s)
+OK    três cliques com pressa na doca: 1 janela(s)
+OK    a doca cresceu debaixo do mouse e não abriu o app do lado
+OK    Central: dois cliques abrem e fica aberto
+OK    relógio: dois cliques abrem e fica aberto
+compromissos guardados: 1
+OK    Editor: o dedo rola (0.0733)
+OK    Terminal: o dedo rola (0.0846)
+OK    Arquivos: o dedo rola (0.0930)
+OK    Calendário: o dedo rola (0.0705)
+OK    menu de apps: deslizar não abre nem fecha
+OK    senha pela metade, mouse na mesa: as letras ficam no campo (30)
+FALHA senha pela metade, dedo na mesa: as letras ficam no campo (0)
+OK    senha pela metade, mouse noutra janela: as letras ficam no campo (30)
+OK    segurar o dedo na barra não abre o editor do KDE
+OK    dedo que escorrega de lado na doca não muda a ordem (0.0052)
+OK    um toque escolhe o ícone da mesa
+OK    segurar o ícone abre o menu
+FALHA dois toques abrem a pasta da mesa (e o dedo que escorregou não a tirou do lugar)
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+quedas e erros:
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+fim: 2 falha(s)

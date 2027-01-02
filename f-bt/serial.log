@@ -1,0 +1,769 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> free -m | sed -n 2p; cat /proc/$(pgrep -x plasmashell | head -1)/smaps_rollup | grep -E '^(Rss|Pss|Pss_Anon|Pss_File|Pss_Shmem)'
+Mem.:           4917        1062        1929         103        2223        3854
+Rss:              607744 kB
+Pss:              487756 kB
+Pss_Dirty:        404318 kB
+Pss_Anon:         384220 kB
+Pss_File:          83437 kB
+Pss_Shmem:         20098 kB
+FIM_3_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'apt-get update -q >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends bluez-test-tools python3-dbus python3-gi 2>&1 | tail -1; which btvirt; dpkg -l | grep -E '"'"'bluedevil|bluez'"'"' | cut -c1-90'
+athena-bloqueio: tela de bloqueio instalada
+/usr/bin/btvirt
+ii  bluez                                               5.82-1.1                          
+ii  bluez-obexd                                         5.82-1.1                          
+ii  bluez-test-tools                                    5.82-1.1                          
+ii  libkf6bluezqt-data                                  6.13.0-1                          
+ii  libkf6bluezqt6:amd64                                6.13.0-1                          
+ii  qml6-module-org-kde-bluezqt:amd64                   6.13.0-1                          
+FIM_4_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'dmesg -n 1'
+FIM_5_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_6_0_
+$ 
+>>> printf %s IyEvdXNyL2Jpbi9weXRob24zCiMgU09NRU5URSBURVNURSwgZGVudHJvIGRhIG3DoXF1aW5hIHZpcnR1YWw6IG8gImNlbHVsYXIiIChvdSBvIHRlY2xhZG8pIGRvIG91dHJvIGxhZG8gZG8gQmx1ZXRvb3RoLiBPcyBkb2lzIHLDoWRpb3Mgc8OjbyBkZSBtZW50aXJhCiMgKGJ0dmlydCksIG1hcyBvIG7DumNsZW8sIG8gQmx1ZVosIG8gcGFyZWFtZW50byBlIGEgdHJhbnNmZXLDqm5jaWEgc8OjbyBvcyBkZSB2ZXJkYWRlLgojICAgY2VsdWxhci1mYWxzby5weSBub21lIDxub21lPiAgICAgICAgICAgICAgICAgICAgIHDDtWUgbyBub21lIGUgbyB0aXBvIG5vIHNlZ3VuZG8gcsOhZGlvCiMgICBjZWx1bGFyLWZhbHNvLnB5IHBhcmVhciA8amVpdG8+IDxyZXNwb3N0YT4gICAgICAgcHJvY3VyYSBvIGNvbXB1dGFkb3IgZSBwZWRlIHBhcmEgcGFyZWFyLiBqZWl0bzogRGlzcGxheVllc05vLCBOb0lucHV0Tm9PdXRwdXQsIEtleWJvYXJkT25seSAoZGlnaXRhIG8gY8OzZGlnbyBxdWUgYSB0ZWxhIG1vc3RyYXIpCiMgICBjZWx1bGFyLWZhbHNvLnB5IGVzcXVlY2VyIHwgZXN0YWRvIHwgb3MtZG9pcyAgICAgIChvcy1kb2lzOiBwYXJlaWEgc2VtIG5pbmd1w6ltIGNsaWNhciwgcGFyYSB2ZXIgbyBxdWUgZmljYSBkZXBvaXMgZGUgcmVpbmljaWFyKQppbXBvcnQgZGJ1cywgZGJ1cy5zZXJ2aWNlLCByZSwgc3lzLCB0aW1lCmZyb20gZGJ1cy5tYWlubG9vcC5nbGliIGltcG9ydCBEQnVzR01haW5Mb29wCmZyb20gZ2kucmVwb3NpdG9yeSBpbXBvcnQgR0xpYgpEQnVzR01haW5Mb29wKHNldF9hc19kZWZhdWx0PVRydWUpOyBidXMgPSBkYnVzLlN5c3RlbUJ1cygpOyBMID0gR0xpYi5NYWluTG9vcCgpOyBQID0gIm9yZy5mcmVlZGVza3RvcC5EQnVzLlByb3BlcnRpZXMiCmRlZiBvYmpzKCk6IHJldHVybiBkYnVzLkludGVyZmFjZShidXMuZ2V0X29iamVjdCgib3JnLmJsdWV6IiwgIi8iKSwgIm9yZy5mcmVlZGVza3RvcC5EQnVzLk9iamVjdE1hbmFnZXIiKS5HZXRNYW5hZ2VkT2JqZWN0cygpCkggPSBzb3J0ZWQoYyBmb3IgYywgeCBpbiBvYmpzKCkuaXRlbXMoKSBpZiAib3JnLmJsdWV6LkFkYXB0ZXIxIiBpbiB4KSAgICAgICAgICAjIG9zIGRvaXMgcsOhZGlvczogbyBkbyBjb21wdXRhZG9yIGUgbyBkbyBjZWx1bGFyCmlmIGxlbihIKSA8IDI6IHByaW50KCJjZWx1bGFyOiBmYWx0YW0gcsOhZGlvcyIsIEgpOyBzeXMuZXhpdCgxKQpkZWYgcGxhY2Eobik6IHJldHVybiBidXMuZ2V0X29iamVjdCgib3JnLmJsdWV6IiwgSFtuXSkKZGVmIHByb3AobywgaSwgaywgdj1Ob25lKTogcCA9IGRidXMuSW50ZXJmYWNlKG8sIFApOyByZXR1cm4gcC5HZXQoaSwgaykgaWYgdiBpcyBOb25lIGVsc2UgcC5TZXQoaSwgaywgdikKQSwgRCA9ICJvcmcuYmx1ZXouQWRhcHRlcjEiLCAib3JnLmJsdWV6LkRldmljZTEiOyBtZXUgPSBwcm9wKHBsYWNhKDApLCBBLCAiQWRkcmVzcyIpOyBkZWxlID0gcHJvcChwbGFjYSgxKSwgQSwgIkFkZHJlc3MiKQpkZWYgYWNoYXIobiwgZW5kKTogcmV0dXJuIG5leHQoKGMgZm9yIGMsIHggaW4gb2JqcygpLml0ZW1zKCkgaWYgRCBpbiB4IGFuZCBjLnN0YXJ0c3dpdGgoSFtuXSArICIvIikgYW5kIHhbRF1bIkFkZHJlc3MiXSA9PSBlbmQpLCBOb25lKQpjbGFzcyBBZ2VudGUoZGJ1cy5zZXJ2aWNlLk9iamVjdCk6CiAgICByZXNwb3N0YSA9ICJzaW0iCiAgICBkZWYgZGl6KHMsICphKTogcHJpbnQoImNlbHVsYXI6IiwgKmEsIGZsdXNoPVRydWUpCiAgICBAZGJ1cy5zZXJ2aWNlLm1ldGhvZCgib3JnLmJsdWV6LkFnZW50MSIsIGluX3NpZ25hdHVyZT0ib3UiKQogICAgZGVmIFJlcXVlc3RDb25maXJtYXRpb24ocywgZCwgYyk6CiAgICAgICAgcy5kaXooIm1vc3RyYSBvIGPDs2RpZ28gJTA2ZCIgJSBjKQogICAgICAgIGlmIHMucmVzcG9zdGEgIT0gInNpbSI6IHJhaXNlIGRidXMuREJ1c0V4Y2VwdGlvbigibmFvIiwgbmFtZT0ib3JnLmJsdWV6LkVycm9yLlJlamVjdGVkIikKICAgIEBkYnVzLnNlcnZpY2UubWV0aG9kKCJvcmcuYmx1ZXouQWdlbnQxIiwgaW5fc2lnbmF0dXJlPSJvIikKICAgIGRlZiBSZXF1ZXN0QXV0aG9yaXphdGlvbihzLCBkKTogcy5kaXooImF1dG9yaXphIikKICAgIEBkYnVzLnNlcnZpY2UubWV0aG9kKCJvcmcuYmx1ZXouQWdlbnQxIiwgaW5fc2lnbmF0dXJlPSJvcyIpCiAgICBkZWYgQXV0aG9yaXplU2VydmljZShzLCBkLCB1KTogcy5kaXooInNlcnZpw6dvIiwgdSkKICAgIEBkYnVzLnNlcnZpY2UubWV0aG9kKCJvcmcuYmx1ZXouQWdlbnQx >> /tmp/x.b64
+FIM_7_0_
+$ 
+>>> printf %s IiwgaW5fc2lnbmF0dXJlPSJvIiwgb3V0X3NpZ25hdHVyZT0idSIsIGFzeW5jX2NhbGxiYWNrcz0oIm9rIiwgImVyIikpCiAgICBkZWYgUmVxdWVzdFBhc3NrZXkocywgZCwgb2ssIGVyKTogICAgICAjIG8gInRlY2xhZG8iOiBkaWdpdGEgbyBjw7NkaWdvIHF1ZSBvIGNvbXB1dGFkb3IgZXN0w6EgbW9zdHJhbmRvIChvIGJ0bW9uIHbDqiBvcyBkb2lzIGxhZG9zKQogICAgICAgIGRlZiBkaWdpdGEoKTogdCA9IG9wZW4oIi90bXAvYnRtb24udHh0IiwgZXJyb3JzPSJyZXBsYWNlIikucmVhZCgpOyBjID0gW2ludCh4LCAxNikgZm9yIHggaW4gcmUuZmluZGFsbChyIlBhc3NrZXk6IDB4KFswLTlhLWZdKykiLCB0KV07IGMgPSBbeCBmb3IgeCBpbiBjIGlmIHhdOyBjIG9yIHMuZGl6KCJidG1vbjoiLCBbbC5zdHJpcCgpIGZvciBsIGluIHQuc3BsaXRsaW5lcygpIGlmICJhc3NrZXkiIGluIGxdWy02Ol0pOyBzLmRpeigiZGlnaXRvdSIsICpbIiUwNmQiICUgeCBmb3IgeCBpbiBjWy0xOl1dKTsgb2soZGJ1cy5VSW50MzIoY1stMV0gaWYgYyBlbHNlIDApKTsgcmV0dXJuIEZhbHNlCiAgICAgICAgcy5kaXooInBlZGlyYW0gbyBjw7NkaWdvIik7IEdMaWIudGltZW91dF9hZGQoOTAwMCwgZGlnaXRhKQogICAgQGRidXMuc2VydmljZS5tZXRob2QoIm9yZy5ibHVlei5BZ2VudDEiLCBpbl9zaWduYXR1cmU9Im91cSIpCiAgICBkZWYgRGlzcGxheVBhc3NrZXkocywgZCwgYywgbik6IHMuZGl6KCJtb3N0cmEgJTA2ZCAoJWQpIiAlIChjLCBuKSkKICAgIEBkYnVzLnNlcnZpY2UubWV0aG9kKCJvcmcuYmx1ZXouQWdlbnQxIikKICAgIGRlZiBDYW5jZWwocyk6IHMuZGl6KCJjYW5jZWxhZG8iKQogICAgQGRidXMuc2VydmljZS5tZXRob2QoIm9yZy5ibHVlei5BZ2VudDEiKQogICAgZGVmIFJlbGVhc2Uocyk6IHBhc3MKbyA9IHN5cy5hcmd2WzFdCmlmIG8gPT0gIm5vbWUiOgogICAgcHJvcChwbGFjYSgxKSwgQSwgIkFsaWFzIiwgc3lzLmFyZ3ZbMl0pOyBwcm9wKHBsYWNhKDEpLCBBLCAiRGlzY292ZXJhYmxlIiwgVHJ1ZSk7IHByb3AocGxhY2EoMSksIEEsICJQYWlyYWJsZSIsIFRydWUpOyBwcmludCgibm9tZToiLCBwcm9wKHBsYWNhKDEpLCBBLCAiQWxpYXMiKSwgImNvbXB1dGFkb3IiLCBtZXUsICJjZWx1bGFyIiwgZGVsZSkKZWxpZiBvID09ICJlc3RhZG8iOgogICAgZm9yIGMsIHggaW4gc29ydGVkKG9ianMoKS5pdGVtcygpKToKICAgICAgICBpZiBBIGluIHg6IHByaW50KGMsICJsaWdhZGEiIGlmIHhbQV1bIlBvd2VyZWQiXSBlbHNlICJkZXNsaWdhZGEiLCAidmlzw612ZWwiIGlmIHhbQV1bIkRpc2NvdmVyYWJsZSJdIGVsc2UgImludmlzw612ZWwiLCB4W0FdWyJBZGRyZXNzIl0pCiAgICAgICAgaWYgRCBpbiB4OiBwcmludChjLCB4W0RdLmdldCgiQWxpYXMiKSwgeFtEXS5nZXQoIkljb24iLCAiLSIpLCAqW2sgZm9yIGsgaW4gKCJQYWlyZWQiLCAiVHJ1c3RlZCIsICJDb25uZWN0ZWQiKSBpZiB4W0RdW2tdXSkKZWxpZiBvID09ICJlc3F1ZWNlciI6CiAgICBmb3IgbiBpbiAoMCwgMSk6CiAgICAgICAgZm9yIGMsIHggaW4gb2JqcygpLml0ZW1zKCk6CiAgICAgICAgICAgIGlmIEQgaW4geCBhbmQgYy5zdGFydHN3aXRoKEhbbl0gKyAiLyIpOiBkYnVzLkludGVyZmFjZShwbGFjYShuKSwgQSkuUmVtb3ZlRGV2aWNlKGMpCiAgICBwcmludCgiZXNxdWVjaWRvcyIpCmVsaWYgbyBpbiAoInBhcmVhciIsICJvcy1kb2lzIik6CiAgICBqZWl0byA9ICJOb0lucHV0Tm9PdXRwdXQiIGlmIG8gPT0gIm9zLWRvaXMiIGVsc2Ugc3lzLmFyZ3ZbMl07IGFnID0gQWdlbnRlKGJ1cywgIi9jZWx1bGFyIik7IGFnLnJlc3Bvc3RhID0gc3lzLmFyZ3ZbM10gaWYgbGVuKHN5cy5hcmd2KSA+IDMgZWxzZSAic2ltIjsgZyA9IGRidXMuSW50ZXJmYWNlKGJ1cy5nZXRfb2JqZWN0KCJvcmcuYmx1ZXoiLCAiL29yZy9ibHVleiIpLCAib3JnLmJsdWV6LkFnZW50TWFuYWdlcjEiKTsgZy5SZWdpc3RlckFnZW50KCIvY2VsdWxhciIsIGplaXRvKQogICAgaWYgbyA9PSAib3MtZG9pcyI6IGcuUmVxdWVzdERlZmF1bHRBZ2VudCgiL2NlbHVsYXIiKTsgcHJvcChwbGFjYSgwKSwgQSwgIlBhaXJhYmxlIiwgVHJ1ZSk7IHByb3AocGxhY2EoMCksIEEsICJEaXNjb3ZlcmFibGUiLCBUcnVlKQogICAgYSA9IGRidXMuSW50ZXJmYWNlKHBsYWNhKDEpLCBBKTsgbGUgPSBqZWl0byA9PSAiS2V5Ym9hcmRPbmx5IjsgYS5TZXREaXNjb3ZlcnlGaWx0ZXIoeyJUcmFuc3BvcnQiOiAibGUiIGlmIGxlIGVsc2UgImJyZWRy >> /tmp/x.b64
+FIM_8_0_
+$ 
+>>> printf %s In0pOyBhLlN0YXJ0RGlzY292ZXJ5KCk7IHQgPSB0aW1lLnRpbWUoKTsgYyA9IE5vbmUKICAgIGRlZiBwYXNzbygpOgogICAgICAgIGdsb2JhbCBjCiAgICAgICAgYyA9IGFjaGFyKDEsIG1ldSkKICAgICAgICBpZiBjIGlzIE5vbmUgYW5kIHRpbWUudGltZSgpIC0gdCA8IDI1OiByZXR1cm4gVHJ1ZQogICAgICAgIGEuU3RvcERpc2NvdmVyeSgpCiAgICAgICAgaWYgYyBpcyBOb25lOiBwcmludCgiY2VsdWxhcjogbsOjbyBhY2hvdSBvIGNvbXB1dGFkb3IiLCBmbHVzaD1UcnVlKTsgTC5xdWl0KCk7IHJldHVybiBGYWxzZQogICAgICAgIHByaW50KCJjZWx1bGFyOiBhY2hvdSIsIHByb3AoYnVzLmdldF9vYmplY3QoIm9yZy5ibHVleiIsIGMpLCBELCAiQWxpYXMiKSwgZmx1c2g9VHJ1ZSkKICAgICAgICBkZWYgZmltKGU9Tm9uZSk6IHByaW50KCJjZWx1bGFyOiBwYXJlYWRvIiBpZiBlIGlzIE5vbmUgZWxzZSAiY2VsdWxhcjogbsOjbyBwYXJlb3UgIiArIGUuZ2V0X2RidXNfbmFtZSgpLCBmbHVzaD1UcnVlKTsgbyA9PSAib3MtZG9pcyIgYW5kIGUgaXMgTm9uZSBhbmQgcHJvcChidXMuZ2V0X29iamVjdCgib3JnLmJsdWV6IiwgYWNoYXIoMCwgZGVsZSkpLCBELCAiVHJ1c3RlZCIsIFRydWUpOyBHTGliLnRpbWVvdXRfYWRkKDE1MDAsIEwucXVpdCkKICAgICAgICBkYnVzLkludGVyZmFjZShidXMuZ2V0X29iamVjdCgib3JnLmJsdWV6IiwgYyksIEQpLlBhaXIocmVwbHlfaGFuZGxlcj1maW0sIGVycm9yX2hhbmRsZXI9ZmltLCB0aW1lb3V0PTkwKTsgcmV0dXJuIEZhbHNlCiAgICBHTGliLnRpbWVvdXRfYWRkKDcwMCwgcGFzc28pOyBMLnJ1bigpCg== >> /tmp/x.b64
+FIM_9_0_
+$ 
+>>> base64 -d /tmp/x.b64 > /tmp/celular-falso.py; chmod +x /tmp/celular-falso.py
+FIM_10_0_
+$ 
+>>> rm -f /tmp/x.b64
+FIM_11_0_
+$ 
+>>> printf %s IyEvdXNyL2Jpbi9weXRob24zCiMgU09NRU5URSBURVNURSwgbmEgc2Vzc8OjbyBkYSBwZXNzb2E6IG8gImNlbHVsYXIiIG1hbmRhIGFycXVpdm9zIGFvIGNvbXB1dGFkb3IgcGVsbyBvYmV4ZCBkZSB2ZXJkYWRlLiAgIG1hbmRhci1idC5weSBhcnF1aXZv4oCmCmltcG9ydCBkYnVzLCBzeXMsIHRpbWUKZnJvbSBkYnVzLm1haW5sb29wLmdsaWIgaW1wb3J0IERCdXNHTWFpbkxvb3AKZnJvbSBnaS5yZXBvc2l0b3J5IGltcG9ydCBHTGliCkRCdXNHTWFpbkxvb3Aoc2V0X2FzX2RlZmF1bHQ9VHJ1ZSk7IHMgPSBkYnVzLlN5c3RlbUJ1cygpOyB1ID0gZGJ1cy5TZXNzaW9uQnVzKCk7IEEgPSAib3JnLmJsdWV6LkFkYXB0ZXIxIgpIID0gc29ydGVkKChjLCB4W0FdWyJBZGRyZXNzIl0pIGZvciBjLCB4IGluIGRidXMuSW50ZXJmYWNlKHMuZ2V0X29iamVjdCgib3JnLmJsdWV6IiwgIi8iKSwgIm9yZy5mcmVlZGVza3RvcC5EQnVzLk9iamVjdE1hbmFnZXIiKS5HZXRNYW5hZ2VkT2JqZWN0cygpLml0ZW1zKCkgaWYgQSBpbiB4KTsgZSA9IFthIGZvciBjLCBhIGluIEhdCmMgPSBkYnVzLkludGVyZmFjZSh1LmdldF9vYmplY3QoIm9yZy5ibHVlei5vYmV4IiwgIi9vcmcvYmx1ZXovb2JleCIpLCAib3JnLmJsdWV6Lm9iZXguQ2xpZW50MSIpCnRyeTogc2VzID0gYy5DcmVhdGVTZXNzaW9uKGVbMF0sIHsiVGFyZ2V0IjogIm9wcCIsICJTb3VyY2UiOiBlWzFdfSwgdGltZW91dD02MCkKZXhjZXB0IGRidXMuREJ1c0V4Y2VwdGlvbiBhcyB4OiBwcmludCgiY2VsdWxhcjogbsOjbyBjb25lY3RvdSIsIHgpOyBzeXMuZXhpdCgxKQpvcCA9IGRidXMuSW50ZXJmYWNlKHUuZ2V0X29iamVjdCgib3JnLmJsdWV6Lm9iZXgiLCBzZXMpLCAib3JnLmJsdWV6Lm9iZXguT2JqZWN0UHVzaDEiKQpmb3IgZiBpbiBzeXMuYXJndlsxOl06CiAgICB0LCBwID0gb3AuU2VuZEZpbGUoZiwgdGltZW91dD05MCk7IHEgPSBkYnVzLkludGVyZmFjZSh1LmdldF9vYmplY3QoIm9yZy5ibHVlei5vYmV4IiwgdCksICJvcmcuZnJlZWRlc2t0b3AuREJ1cy5Qcm9wZXJ0aWVzIik7IHQwID0gdGltZS50aW1lKCk7IHN0ID0gIiIKICAgIHdoaWxlIHRpbWUudGltZSgpIC0gdDAgPCAxNTA6CiAgICAgICAgdHJ5OiBzdCA9IHN0cihxLkdldCgib3JnLmJsdWV6Lm9iZXguVHJhbnNmZXIxIiwgIlN0YXR1cyIpKQogICAgICAgIGV4Y2VwdCBkYnVzLkRCdXNFeGNlcHRpb246IHN0ID0gc3QgaWYgc3QgaW4gKCJjb21wbGV0ZSIsICJlcnJvciIpIGVsc2UgInN1bWl1ICgiICsgc3QgKyAiKSI7IGJyZWFrCiAgICAgICAgaWYgc3QgaW4gKCJjb21wbGV0ZSIsICJlcnJvciIpOiBicmVhawogICAgICAgIHRpbWUuc2xlZXAoLjMpCiAgICBwcmludCgiY2VsdWxhcjoiLCBmLnNwbGl0KCIvIilbLTFdLCBzdCwgImVtICUuMWYgcyIgJSAodGltZS50aW1lKCkgLSB0MCksIGZsdXNoPVRydWUpCiAgICBpZiBzdCA9PSAiZXJyb3IiOiBicmVhawp0cnk6IGMuUmVtb3ZlU2Vzc2lvbihzZXMpCmV4Y2VwdCBkYnVzLkRCdXNFeGNlcHRpb246IHBhc3MK >> /tmp/x.b64
+FIM_12_0_
+$ 
+>>> base64 -d /tmp/x.b64 > /tmp/mandar-bt.py; chmod +x /tmp/mandar-bt.py
+FIM_13_0_
+$ 
+>>> busctl --user call org.kde.kded6 /kded org.kde.kded6 loadedModules
+as 11 "oom-notifier" "devicenotifications" "audioshortcutsservice" "keyboard" "freespacenotifier" "appmenu" "plasma-session-shortcuts" "ktimezoned" "statusnotifierwatcher" "mprisservice" "desktopnotifier"
+FIM_14_0_
+$ 
+>>> pgrep -x obexd
+FIM_15_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'modprobe hci_vhci && (setsid btvirt -l2 > /tmp/btvirt.txt 2>&1 &); sleep 6; cat /tmp/btvirt.txt; systemctl is-active bluetooth; ls /sys/class/bluetooth; btmgmt --index 1 class 2 12 2>&1 | tail -1'
+active
+hci0  hci1
+Set Dev Class succeeded. Class 0x7c020c
+FIM_16_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -3
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+FIM_17_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -3
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+FIM_18_0_
+$ 
+>>> pgrep -x obexd
+7938
+FIM_19_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -3
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+FIM_20_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'for i in 0 1; do busctl get-property org.bluez /org/bluez/hci$i org.bluez.Adapter1 UUIDs | grep -o '"'"'00001105'"'"' || echo SEM OPP; done; journalctl -b -o cat -u bluetooth | grep -v Endpoint | tail'
+00001105
+00001105
+bluetooth.service - Bluetooth service skipped, unmet condition check ConditionPathIsDirectory=/sys/class/bluetooth
+Starting bluetooth.service - Bluetooth service...
+bluetooth.service: ConfigurationDirectory 'bluetooth' already exists but the mode is different. (File system: 755 ConfigurationDirectoryMode: 555)
+Bluetooth daemon 5.82
+Started bluetooth.service - Bluetooth service.
+Starting SDP server
+Bluetooth management interface 1.23 initialized
+Battery Provider Manager created
+Battery Provider Manager created
+FIM_21_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'busctl get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1 UUIDs | grep -o '"'"'00001105'"'"' || echo SEM OPP'
+00001105
+FIM_22_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py nome '"'"'Galaxy do Renan'"'"''
+nome: Galaxy do Renan computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:01
+FIM_23_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina bluetooth"
+FIM_24_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:760};workspace.activeWindow=j;}})" > /tmp/t1798923930870.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798923930870.js t1798923930870
+i 3
+FIM_25_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_26_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py estado'
+/org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+FIM_27_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+0
+FIM_28_1_
+$ 
+>>> echo | sudo -S -p '' sh -c '(setsid python3 /tmp/celular-falso.py parear DisplayYesNo sim > /tmp/celular.txt 2>&1 &)'
+FIM_29_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+0
+FIM_30_1_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+0
+FIM_31_1_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+1
+FIM_32_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+1
+FIM_33_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: pergunta confere celular
+FIM_34_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /tmp/celular.txt'
+celular: achou athena #1
+celular: mostra o código 000000
+celular: pareado
+FIM_35_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py estado'
+/org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada visível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+FIM_36_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+FIM_37_1_
+$ 
+>>> mkdir -p /tmp/cel; cp "$(find /usr/share/wallpapers -name '*.jpg' -size +300k | head -1)" /tmp/cel/IMG_2041.jpg; for i in 1 2 3; do cp /tmp/cel/IMG_2041.jpg /tmp/cel/IMG_300$i.jpg; done; head -c 160000000 /dev/urandom > /tmp/cel/VID_5.mp4; ls -la /tmp/cel
+total 157548
+drwxrwxr-x  2 athena athena       140 jan  2 18:05 [0m[34m.[0m
+drwxrwxrwt 13 root   root         400 jan  2 18:05 [34m..[0m
+-rw-r--r--  1 athena athena    329627 jan  2 18:05 [01;35mIMG_2041.jpg[0m
+-rw-r--r--  1 athena athena    329627 jan  2 18:05 [01;35mIMG_3001.jpg[0m
+-rw-r--r--  1 athena athena    329627 jan  2 18:05 [01;35mIMG_3002.jpg[0m
+-rw-r--r--  1 athena athena    329627 jan  2 18:05 [01;35mIMG_3003.jpg[0m
+-rw-rw-r--  1 athena athena 160000000 jan  2 18:05 [01;35mVID_5.mp4[0m
+FIM_38_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798923954894.js
+FIM_39_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798923954894.js F1798923954894
+i 4
+FIM_40_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_41_0_
+$ 
+>>> xdg-user-dir DOWNLOAD
+/home/athena/Downloads
+FIM_42_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+1
+FIM_43_0_
+$ 
+>>> (setsid python3 /tmp/mandar-bt.py /tmp/cel/IMG_2041.jpg > /tmp/manda.txt 2>&1 &)
+FIM_44_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+1
+FIM_45_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+2
+FIM_46_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+2
+FIM_47_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: arquivo 330 KB pergunta
+FIM_48_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+FIM_49_1_
+$ 
+>>> cat /tmp/manda.txt
+celular: IMG_2041.jpg sumiu (active) em 3.9 s
+FIM_50_0_
+$ 
+>>> cmp '/tmp/cel/IMG_2041.jpg' '/home/athena/Downloads/IMG_2041.jpg' && echo igual
+igual
+FIM_51_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))console.warn('"'"'J1798923973144|'"'"'+j.caption+'"'"'|'"'"'+j.resourceClass+'"'"'|'"'"'+Math.round(j.x)+'"'"','"'"'+Math.round(j.y)+'"'"','"'"'+Math.round(j.width)+'"'"','"'"'+Math.round(j.height)+'"'"'|'"'"'+j.minimized+'"'"'|'"'"'+j.active)})' > /tmp/J1798923973144.js
+FIM_52_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/J1798923973144.js J1798923973144
+i 5
+FIM_53_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_54_0_
+$ 
+>>> journalctl -b --no-pager -o cat | grep -a 'J1798923973144|' | tail -40
+js: J1798923973144|Downloads — Arquivos|athena-arquivos|440,150,1040,672|false|true
+FIM_55_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798923973825.js
+FIM_56_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798923973825.js F1798923973825
+i 6
+FIM_57_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_58_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+2
+FIM_59_0_
+$ 
+>>> (setsid python3 /tmp/mandar-bt.py /tmp/cel/IMG_3001.jpg > /tmp/manda.txt 2>&1 &)
+FIM_60_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+2
+FIM_61_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+3
+FIM_62_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+3
+FIM_63_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: arquivo 330 KB pergunta
+FIM_64_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+FIM_65_1_
+$ 
+>>> cat /tmp/manda.txt
+celular: IMG_3001.jpg sumiu (active) em 2.7 s
+FIM_66_0_
+$ 
+>>> [ -e /home/athena/Downloads/IMG_3001.jpg ]
+FIM_67_1_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+3
+FIM_68_0_
+$ 
+>>> (setsid python3 /tmp/mandar-bt.py /tmp/cel/IMG_2041.jpg /tmp/cel/IMG_3001.jpg /tmp/cel/IMG_3002.jpg > /tmp/manda.txt 2>&1 &)
+FIM_69_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+3
+FIM_70_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_71_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_72_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: arquivo 330 KB pergunta
+FIM_73_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+8224 python3 /tmp/mandar-bt.py /tmp/cel/IMG_2041.jpg /tmp/cel/IMG_3001.jpg /tmp/cel/IMG_3002.jpg
+FIM_74_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+FIM_75_1_
+$ 
+>>> cat /tmp/manda.txt
+celular: IMG_2041.jpg sumiu (active) em 5.1 s
+celular: IMG_3001.jpg sumiu (queued) em 0.3 s
+celular: IMG_3002.jpg sumiu (queued) em 0.3 s
+FIM_76_0_
+$ 
+>>> cmp '/tmp/cel/IMG_2041.jpg' '/home/athena/Downloads/IMG_2041 (1).jpg' && echo igual
+igual
+FIM_77_0_
+$ 
+>>> cmp '/tmp/cel/IMG_3001.jpg' '/home/athena/Downloads/IMG_3001.jpg' && echo igual
+igual
+FIM_78_0_
+$ 
+>>> cmp '/tmp/cel/IMG_3002.jpg' '/home/athena/Downloads/IMG_3002.jpg' && echo igual
+cmp: /home/athena/Downloads/IMG_3002.jpg: Arquivo ou diretório inexistente
+FIM_79_2_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_80_0_
+$ 
+>>> grep -A2 Bluetooth ~/.config/athenarc
+[Bluetooth]
+ReceberSempre=00:AA:01:01:00:01
+
+FIM_81_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_82_0_
+$ 
+>>> (setsid python3 /tmp/mandar-bt.py /tmp/cel/VID_5.mp4 > /tmp/manda.txt 2>&1 &)
+FIM_83_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_84_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+FIM_85_1_
+$ 
+>>> cat /tmp/manda.txt
+celular: VID_5.mp4 sumiu (active) em 6.5 s
+FIM_86_0_
+$ 
+>>> [ -e /home/athena/Downloads/VID_5.mp4 ]
+FIM_87_1_
+$ 
+>>> ls ~/.cache/obexd
+FIM_88_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -3
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+FIM_89_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat -u obex | grep -v Ignoring | tail -6
+PUT(0x2), <unknown>(0xff)
+Agent replied with an error: org.bluez.obex.Error.Rejected, parado
+PUT(0x2), Forbidden(0x43)
+DISCONNECT(0x1), <unknown>(0xff)
+DISCONNECT(0x1), Success(0x20)
+disconnected: Transport got disconnected
+FIM_90_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina bluetooth"
+FIM_91_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:760};workspace.activeWindow=j;}})" > /tmp/t1798924017175.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924017175.js t1798924017175
+i 7
+FIM_92_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_93_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924025380.js
+FIM_94_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924025380.js F1798924025380
+i 8
+FIM_95_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_96_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_97_0_
+$ 
+>>> (setsid python3 /tmp/mandar-bt.py /tmp/cel/VID_5.mp4 > /tmp/manda.txt 2>&1 &)
+FIM_98_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bluetoothctl power off >/dev/null; sleep .1'
+FIM_99_0_
+$ 
+>>> pgrep -af mandar-bt.py | grep -v pgrep
+FIM_100_1_
+$ 
+>>> cat /tmp/manda.txt
+celular: VID_5.mp4 sumiu (active) em 3.0 s
+FIM_101_0_
+$ 
+>>> [ -e /home/athena/Downloads/VID_5.mp4 ]
+FIM_102_1_
+$ 
+>>> cat ~/.config/bluedevilglobalrc
+[Adapters]
+00:AA:01:00:00:00_powered=false
+00:AA:01:01:00:01_powered=true
+
+[Devices]
+connectedDevices=
+FIM_103_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl restart bluetooth'
+FIM_104_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py estado'
+/org/bluez/hci0 desligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada invisível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+FIM_105_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'bluetoothctl power on'
+[[0;93mCHG[0m] Controller 00:AA:01:00:00:00 PowerState: off-enabling
+hci0 new_settings: powered bondable ssp br/edr le secure-conn cis-central cis-peripheral iso-broadcaster sync-receiver 
+Changing power on succeeded
+FIM_106_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'systemctl restart bluetooth'
+FIM_107_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py estado'
+/org/bluez/hci0 ligada invisível 00:AA:01:00:00:00
+/org/bluez/hci0/dev_00_AA_01_01_00_01 Galaxy do Renan phone Paired Trusted
+/org/bluez/hci1 ligada invisível 00:AA:01:01:00:01
+/org/bluez/hci1/dev_00_AA_01_00_00_00 athena #1 - Paired
+FIM_108_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -3
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: Powered org.bluez.Error.Busy
+athena-barra: bluetooth: agente pronto
+FIM_109_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py esquecer'
+esquecidos
+FIM_110_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'pkill btvirt; sleep 3; (setsid btvirt -L -l2 > /tmp/btvirt.txt 2>&1 &); sleep 9; ls /sys/class/bluetooth'
+hci0  hci1
+FIM_111_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py nome '"'"'Teclado K380'"'"''
+nome: Teclado K380 computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:01
+FIM_112_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '(setsid stdbuf -o0 btmon > /tmp/btmon.txt 2>&1 &)'
+FIM_113_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina bluetooth"
+FIM_114_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:760};workspace.activeWindow=j;}})" > /tmp/t1798924079174.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924079174.js t1798924079174
+i 9
+FIM_115_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_116_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'btmgmt --index $(ls /sys/class/bluetooth | sort | head -1 | tr -d hci) advertising on 2>&1 | tail -1'
+hci0 Set Advertising complete, settings: powered connectable discoverable bondable le advertising secure-conn 
+FIM_117_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_118_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '(setsid python3 /tmp/celular-falso.py parear KeyboardOnly > /tmp/celular.txt 2>&1 &)'
+FIM_119_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_120_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_121_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_122_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_123_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_124_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_125_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+4
+FIM_126_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+5
+FIM_127_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+5
+FIM_128_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: pergunta digite bt
+FIM_129_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: pergunta digite bt
+FIM_130_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+FIM_131_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /tmp/celular.txt'
+celular: achou athena #1
+celular: pediram o código
+FIM_132_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py esquecer'
+esquecidos
+FIM_133_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+5
+FIM_134_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '(setsid python3 /tmp/celular-falso.py parear KeyboardOnly > /tmp/celular.txt 2>&1 &)'
+FIM_135_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+5
+FIM_136_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+5
+FIM_137_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_138_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_139_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: pergunta digite bt
+FIM_140_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /tmp/celular.txt'
+celular: achou athena #1
+celular: pediram o código
+celular: digitou 988001
+celular: pareado
+FIM_141_0_
+$ 
+>>> pgrep -af athena-dialogo | grep -v pgrep
+FIM_142_1_
+$ 
+>>> echo | sudo -S -p '' sh -c 'btmgmt --index $(ls /sys/class/bluetooth | sort | head -1 | tr -d hci) advertising off; pkill btmon; pkill btvirt; sleep 2; (setsid btvirt -l2 > /tmp/btvirt.txt 2>&1 &); sleep 8'
+hci0 Set Advertising complete, settings: powered connectable bondable le secure-conn 
+FIM_143_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py esquecer'
+esquecidos
+FIM_144_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py nome '"'"'Galaxy do Renan'"'"''
+nome: Galaxy do Renan computador 00:AA:01:00:00:00 celular 00:AA:01:01:00:02
+FIM_145_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'busctl set-property org.bluez /org/bluez/$(ls /sys/class/bluetooth | sort | head -1) org.bluez.Adapter1 Discoverable b true'
+FIM_146_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'python3 /tmp/celular-falso.py estado'
+/org/bluez/hci0 ligada visível 00:AA:01:00:00:00
+/org/bluez/hci2 ligada visível 00:AA:01:01:00:02
+FIM_147_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_148_0_
+$ 
+>>> echo | sudo -S -p '' sh -c '(setsid python3 /tmp/celular-falso.py parear DisplayYesNo sim > /tmp/celular.txt 2>&1 &)'
+FIM_149_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_150_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_151_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_152_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_153_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_154_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_155_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_156_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+6
+FIM_157_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+7
+FIM_158_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -ac 'athena-barra: bluetooth: pergunta\|athena-barra: bluetooth: arquivo.*pergunta'
+7
+FIM_159_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -1
+athena-barra: bluetooth: pergunta confere bt
+FIM_160_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'cat /tmp/celular.txt'
+celular: achou athena #1
+celular: mostra o código 000000
+celular: não pareou org.bluez.Error.AuthenticationFailed
+FIM_161_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924141545.js
+FIM_162_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924141545.js F1798924141545
+i 10
+FIM_163_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script10 org.kde.kwin.Script run
+FIM_164_0_
+$ 
+>>> journalctl --user -b --no-pager -o cat | grep -a 'athena-barra: bluetooth' | tail -12
+athena-barra: bluetooth: arquivo 330 KB aceito sozinho
+athena-barra: bluetooth: arquivo 330 KB aceito sozinho
+athena-barra: bluetooth: receber pronto
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+athena-barra: bluetooth: arquivo 160 MB aceito sozinho
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: Powered org.bluez.Error.Busy
+athena-barra: bluetooth: agente pronto
+athena-barra: bluetooth: pergunta digite bt
+athena-barra: bluetooth: pergunta digite bt
+athena-barra: bluetooth: pergunta confere bt
+FIM_165_0_
+$ 
+>>> echo | sudo -S -p '' sh -c 'journalctl -b -o cat -u bluetooth | tail -15 | cut -c1-200'
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_g
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_g
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/sbc
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/sbc
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_1
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_0
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_1
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/aptx_ll_duplex_0
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/faststream
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/faststream_duplex
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_05
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_05
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSink/opus_05_duplex
+Endpoint registered: sender=:1.22 path=/MediaEndpoint/A2DPSource/opus_05_duplex
+Battery Provider Manager destroyed
+FIM_166_0_
+$ 
+>>> journalctl --user -b -o cat -u obex | tail -10 | cut -c1-200
+DISCONNECT(0x1), <unknown>(0xff)
+DISCONNECT(0x1), Success(0x20)
+disconnected: Transport got disconnected
+CONNECT(0x0), <unknown>(0xff)
+CONNECT(0x0), <unknown>(0x0)
+PUT(0x2), <unknown>(0xff)
+PUT(0x2), Continue(0x10)
+Transfer(0x56312439b650) Error: Transport got disconnected
+Transport got disconnected
+disconnected: Unable to read data: Software caused connection abort
+FIM_167_0_
+$ 
+>>> cat /proc/$(pgrep -x plasmashell | head -1)/smaps_rollup | grep -E '^(Rss|Pss|Pss_Anon|Pss_File|Pss_Shmem)'
+Rss:              539920 kB
+Pss:              417364 kB
+Pss_Dirty:        333927 kB
+Pss_Anon:         312692 kB
+Pss_File:          83437 kB
+Pss_Shmem:         21235 kB
+FIM_168_0_
+$ 
+>>> free -m | sed -n 2p; for n in plasmashell obexd; do for p in $(pgrep -x $n); do echo $n $(awk '/^Pss:/{s+=$2}END{print s/1024}' /proc/$p/smaps_rollup); done; done
+Mem.:           4917        1567        1315         607        2845        3349
+plasmashell 407.578
+obexd 6.58887
+FIM_169_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-30min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_170_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_171_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_172_0_
+$ 

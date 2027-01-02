@@ -1,0 +1,350 @@
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+Debian GNU/Linux 13 athena ttyS0
+
+athena login: athena
+Linux athena 6.12.124+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.124-1 (2026-12-30) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms for each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+[?2004hathena@athena:~$ export PS1='$ ' TERM=dumb LANG=pt_BR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; stty -echo cols 400
+[?2004l$ 
+>>> kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | awk '/^Output:/{print $3; exit}'
+Virtual-1
+FIM_1_0_
+$ 
+>>> kscreen-doctor output.Virtual-1.scale.1
+FIM_2_0_
+$ 
+>>> mkdir -p ~/A; p=$(lsblk -rno NAME,LABEL | awk '/PEN/{print $1; exit}'); echo | sudo -S -p '' sh -c "mkdir -p /mnt/am; mount -o uid=1000 /dev/$p /mnt/am"; cp -r /mnt/am/Amostras/. ~/A/; ls /mnt/am; echo | sudo -S -p '' umount /mnt/am
+[   65.522323] usb 1-4: Device is not authorized for usage
+[   65.894783] usb 1-4.1: Device is not authorized for usage
+ [0m[34mAmostras[0m  [32m'𝓐𝓻𝓺𝓾𝓲𝓿𝓸 ★ 日本 😀.txt'[0m
+FIM_3_0_
+$ 
+>>> ls ~/A | wc -l; lsblk -o NAME,LABEL,FSTYPE,MOUNTPOINT | grep -i pen
+37
+sdb    PEN TESTE exfat    
+FIM_4_0_
+$ 
+>>> busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s 'const w=desktops()[0].widgets("org.athena.widgets")[0]; w.currentConfigGroup=["General"]; print(w.readConfig("itens"))'
+s "comprar pao"
+FIM_5_0_
+$ 
+>>> mkdir -p ~/.local/share/athena/notas; echo ideia que nao pode sumir > ~/.local/share/athena/notas/Ideia-do-teste.md
+FIM_6_0_
+$ 
+>>> echo oi > ~/Documentos/meu-trabalho.txt; mkdir -p ~/Imagens/ferias; cp /usr/share/wallpapers/AthenaPraia/contents/images/$(ls /usr/share/wallpapers/AthenaPraia/contents/images | head -1) ~/Imagens/ferias/
+FIM_7_0_
+$ 
+>>> echo vivo
+vivo
+FIM_8_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos --copiar-tudo"
+FIM_9_0_
+$ 
+>>> find /media /run/media -maxdepth 5 -path '*Arquivos da Athena*' -name 'meu-trabalho.txt' 2>/dev/null; ls -d /media/*/*/Arquivos* 2>/dev/null
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Documentos/meu-trabalho.txt
+[0m[34m'/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027'[0m
+FIM_10_0_
+$ 
+>>> ls -R /media/*/*/Arquivos* | head -60; cat /media/*/*/Arquivos*/Lembretes.txt
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027:
+A
+Documentos
+Imagens
+Lembretes.txt
+Notas
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/A:
+agenda.ics
+animado.gif
+audio-whatsapp.opus
+com-senha.7z
+contato.vcf
+dados.csv
+dados.json
+desenho.svg
+documento.docx
+documento.odt
+documento.pdf
+fonte-nova.ttf
+foto.avif
+foto.jpg
+foto.png
+fotos.tar
+foto.tiff
+foto.webp
+legenda.srt
+leia.md
+mensagem.eml
+musica.mp3
+pacote.7z
+pacote.tar.gz
+pacote.zip
+planilha.xlsx
+programa.sh
+script.py
+simbolos.html
+simbolos.txt
+slides.pptx
+som.flac
+som.m4a
+som.ogg
+video-hevc.mkv
+video.mp4
+video.webm
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Documentos:
+meu-trabalho.txt
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Imagens:
+ferias
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Imagens/ferias:
+1920x1080.png
+
+/media/athena/PEN TESTE/Arquivos da Athena 02-01-2027/Notas:
+Ideia-do-teste.md
+comprar pao
+FIM_11_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924014312.js
+FIM_12_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924014312.js F1798924014312
+i 3
+FIM_13_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script3 org.kde.kwin.Script run
+FIM_14_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina widgets"
+FIM_15_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924031965.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924031965.js t1798924031965
+i 4
+FIM_16_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script4 org.kde.kwin.Script run
+FIM_17_0_
+$ 
+>>> busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s 'const w=desktops()[0].widgets("org.athena.widgets")[0]; w.currentConfigGroup=["General"]; print(w.readConfig("cartoes"))'
+s "calendario,tempo,lembrancas,baterias,lembretes,relogio,computador,avisos"
+FIM_18_0_
+$ 
+>>> busctl --user call org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s 'const w=desktops()[0].widgets("org.athena.widgets")[0]; w.currentConfigGroup=["General"]; print(w.readConfig("cartoes"))'
+s "tempo,calendario,lembrancas,baterias,lembretes,relogio,computador,avisos"
+FIM_19_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924069940.js
+FIM_20_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924069940.js F1798924069940
+i 5
+FIM_21_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script5 org.kde.kwin.Script run
+FIM_22_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina 'doca#O que mostrar na barra'"
+FIM_23_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924081804.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924081804.js t1798924081804
+i 6
+FIM_24_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script6 org.kde.kwin.Script run
+FIM_25_0_
+$ 
+>>> grep -A2 '^.Barra' ~/.config/athenarc
+[Barra]
+Esconder=data,temperatura,busca
+
+FIM_26_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924093183.js
+FIM_27_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924093183.js F1798924093183
+i 7
+FIM_28_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script7 org.kde.kwin.Script run
+FIM_29_0_
+$ 
+>>> busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications Notify 'susssasa{sv}i' Bluetooth 0 athena-bluetooth 'Foto recebida' 'foto.jpg está em Downloads' 0 1 desktop-entry s athena-bluetooth 4000
+u 2
+FIM_30_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos computador:/"
+FIM_31_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924113890.js
+FIM_32_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924113890.js F1798924113890
+i 8
+FIM_33_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script8 org.kde.kwin.Script run
+FIM_34_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-arquivos"
+FIM_35_0_
+$ 
+>>> ls -la ~/Imagens/Prints 2>/dev/null | tail -3; identify ~/Imagens/Prints/* 2>/dev/null | tail -1
+drwxrwxr-x 2 athena athena    60 jan  2 18:08 .
+drwxr-xr-x 1 athena athena    80 jan  2 18:08 ..
+-rw-rw-r-- 1 athena athena 36739 jan  2 18:08 Print 2027-01-02 às 18.08.56.png
+FIM_36_0_
+$ 
+>>> ls ~/Imagens/Prints | wc -l
+1
+FIM_37_0_
+$ 
+>>> pgrep -a athena-captura; journalctl --user -b -q --no-pager -o cat --since=-20s | grep -a athena-captura | grep -v libEGL | tail -5
+8103 /usr/bin/athena-captura
+FIM_38_0_
+$ 
+>>> ls ~/Imagens/Prints | wc -l
+2
+FIM_39_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924158711.js
+FIM_40_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924158711.js F1798924158711
+i 9
+FIM_41_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script9 org.kde.kwin.Script run
+FIM_42_0_
+$ 
+>>> /usr/libexec/athena/athena-copia discos
+{"discos":[{"livre":362512384,"nome":"PEN TESTE","solto":true,"temCopia":false,"tipo":"Pendrive","total":419430400,"uuid":"6B3D-F626"}]}
+FIM_43_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina copia"
+FIM_44_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924166807.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924166807.js t1798924166807
+i 10
+FIM_45_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script10 org.kde.kwin.Script run
+FIM_46_0_
+$ 
+>>> /usr/libexec/athena/athena-copia estado
+{"escolhido":true,"falha":"","guardar":"6m","ligado":true,"livre":348356608,"nome":"PEN TESTE","ocupa":5369651,"pastas":["documentos","imagens","musicas","videos","mesa","athena"],"quando":"dia","tipo":"Pendrive","trancada":false,"ultima":1798924181000,"versoes":[{"arquivos":9,"id":"a5f5a977","mudaram":9,"primeira":true,"quando":1798924181000}]}
+FIM_47_0_
+$ 
+>>> systemctl --user is-active athena-copia.timer
+active
+FIM_48_0_
+$ 
+>>> echo mudou > ~/Documentos/meu-trabalho.txt
+FIM_49_0_
+$ 
+>>> /usr/libexec/athena/athena-copia estado
+{"escolhido":true,"falha":"","guardar":"6m","ligado":true,"livre":348225536,"nome":"PEN TESTE","ocupa":5373942,"pastas":["documentos","imagens","musicas","videos","mesa","athena"],"quando":"dia","tipo":"Pendrive","trancada":false,"ultima":1798924213000,"versoes":[{"arquivos":9,"id":"9014d9b4","mudaram":1,"primeira":false,"quando":1798924213000},{"arquivos":9,"id":"a5f5a977","mudaram":9,"primeira":true,"quando":1798924181000}]}
+FIM_50_0_
+$ 
+>>> /usr/libexec/athena/athena-copia voltar 9014d9b4 ~/Documentos/meu-trabalho.txt
+{"ok":true,"onde":"/home/athena/Documentos/meu-trabalho.txt","velho":"/home/athena/Documentos/meu-trabalho (de antes de voltar).txt"}
+FIM_51_0_
+$ 
+>>> /usr/libexec/athena/athena-copia voltar a5f5a977 ~/Documentos/meu-trabalho.txt
+{"ok":true,"onde":"/home/athena/Documentos/meu-trabalho.txt","velho":"/home/athena/Documentos/meu-trabalho (de antes de voltar 2).txt"}
+FIM_52_0_
+$ 
+>>> cat ~/Documentos/meu-trabalho*.txt
+mudou
+mudou
+oi
+FIM_53_0_
+$ 
+>>> printf praia-2026 | /usr/libexec/athena/athena-copia trancar
+{"ok":true}
+FIM_54_0_
+$ 
+>>> /usr/libexec/athena/athena-copia copiar | tail -1
+{"mudaram":3,"ok":true,"pulados":false}
+FIM_55_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924254879.js
+FIM_56_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924254879.js F1798924254879
+i 11
+FIM_57_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script11 org.kde.kwin.Script run
+FIM_58_0_
+$ 
+>>> plasma-apply-colorscheme AthenaEscuro
+/usr/bin/xrdb: Can't open display ''
+xcb_connect() failed
+O esquema de cores AthenaEscuro foi aplicado à sua sessão atual da Athena com sucesso.
+FIM_59_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina widgets"
+FIM_60_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924275183.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924275183.js t1798924275183
+i 12
+FIM_61_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script12 org.kde.kwin.Script run
+FIM_62_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924278438.js
+FIM_63_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924278438.js F1798924278438
+i 13
+FIM_64_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script13 org.kde.kwin.Script run
+FIM_65_0_
+$ 
+>>> systemd-run --user --collect --quiet -E XDG_SESSION_TYPE=wayland bash -c "athena-configuracoes --pagina copia"
+FIM_66_0_
+$ 
+>>> printf '%s' "workspace.windowList().forEach(function(j){if(String(j.resourceClass).indexOf('athena-configuracoes')>=0){j.setMaximize(false,false);j.frameGeometry={x:430,y:140,width:1060,height:700};workspace.activeWindow=j;}})" > /tmp/t1798924286503.js; busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/t1798924286503.js t1798924286503
+i 14
+FIM_67_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script14 org.kde.kwin.Script run
+FIM_68_0_
+$ 
+>>> printf '%s' 'workspace.windowList().forEach(function(j){if((j.normalWindow||j.dialog)&&!(j.resourceClass=='"'"'plasmashell'"'"'&&j.caption=='"'"''"'"'))j.closeWindow()})' > /tmp/F1798924289691.js
+FIM_69_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss /tmp/F1798924289691.js F1798924289691
+i 15
+FIM_70_0_
+$ 
+>>> busctl --user call org.kde.KWin /Scripting/Script15 org.kde.kwin.Script run
+FIM_71_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-10min | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_72_0_
+$ 
+>>> journalctl -b --no-pager -o short --since=-3h | grep -aiE 'segfault|dumped core|killed by|SIGSEGV|SIGABRT|TypeError|ReferenceError|is not a function|earlyoom.*sending|cannot open|No such file' | grep -avE 'usbguard|pam_|COMMAND=' | cut -c1-260 | sort | uniq -c | sort -rn | head -25
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+FIM_73_0_
+$ 
+>>> journalctl -b -o cat | grep -a 'ícone sem desenho' | sort | uniq -c | head -20
+FIM_74_0_
+$ 
