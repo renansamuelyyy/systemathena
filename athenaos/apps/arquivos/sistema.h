@@ -121,6 +121,7 @@ Q_SIGNALS:
     void recado(const QString &texto);
 
 private:
+    bool pastaExiste(const QUrl &d, const QString &fim = QStringLiteral("Nada foi movido nem copiado."));
     void apagarDeVez(const QStringList &caminhos, const QList<QUrl> &avisar, bool lixeiraToda);
     void lerTema();
     void lerDispositivos();

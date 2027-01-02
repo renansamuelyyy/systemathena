@@ -13,8 +13,21 @@ Window {
     readonly property alias corpo: dentro
     property var presa: null               // outra janela nossa a que esta pertence (senão, a do app que pediu)
     signal cancelar()
-    property bool foraFecha: false          // clicar no vazio da área de trabalho desiste (só onde não há nada a perder)
-    Connections { target: Dialogo; enabled: j.foraFecha && j.visible; function onNoVazio() { j.cancelar() } }
+    property bool foraFecha: false          // clicar fora (no vazio ou noutra janela) desiste: só onde não há nada a perder
+    property string escrito: ""             // o que já foi digitado: clicar no vazio ou Esc faz tremer, e um segundo pedido, com calma, desiste
+    property double tremeu: 0
+    property string tremeuCom: ""
+    function desistir() {
+        if (!escrito) { cancelar(); return }
+        const d = Date.now() - tremeu, igual = escrito === tremeuCom
+        if (igual && d > 700 && d < 5000) { cancelar(); return }
+        if (!igual || d >= 5000) { tremeu = Date.now(); tremeuCom = escrito; tremida.restart() }
+        requestActivate()
+    }
+    Connections { target: Dialogo; enabled: (j.foraFecha || j.escrito !== "") && j.visible; function onNoVazio() { j.desistir() } }
+    property bool jaAtiva: false
+    onActiveChanged: if (active) jaAtiva = true; else if (jaAtiva && foraFecha) saiu.restart()
+    Timer { id: saiu; interval: 200; onTriggered: if (j.visible && j.foraFecha && Qt.application.state !== Qt.ApplicationActive) j.cancelar() }
     property real altura: 0                 // maior que zero: a janela tem o tamanho do conteúdo e não muda pelas bordas
     visible: false
     color: "transparent"
@@ -50,8 +63,8 @@ Window {
         Item { id: dentro; anchors { fill: parent; margins: j.folga } transform: Translate { id: treme } }
         SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
         Connections { target: Dialogo; function onInsistiram() { tremida.restart(); j.raise(); j.requestActivate() } }
-        Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .05) } }
+        Rectangle { anchors.fill: parent; radius: j.raio; color: "transparent"; border { width: 1; color: Tema.escuro ? Qt.rgba(1, 1, 1, .14) : Qt.rgba(0, 0, 0, .13) } }
     }
     property bool escPreso: false           // uma janelinha por dentro está aberta: o Esc é dela
-    Shortcut { sequences: ["Esc"]; enabled: !j.escPreso; onActivated: j.cancelar() }
+    Shortcut { sequences: ["Esc"]; enabled: !j.escPreso; onActivated: j.desistir() }
 }

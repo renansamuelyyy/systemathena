@@ -10,6 +10,7 @@ Caixa {
     readonly property int minimo: p.minimo || 1
     property string erro: ""
     foraFecha: !senha.text
+    escrito: senha.text
     width: 460; altura: col.implicitHeight + 48
     minimumWidth: width; maximumWidth: width
     title: t.text

@@ -16,14 +16,16 @@ Item {
     property bool avisaAoSair: false
     property string escritoAntes: ""
     property double tremeu: 0
+    property string tremeuCom: ""                   // voltou a escrever depois do tremor: o aviso começa de novo
     property var mudou: () => textos(col) !== escritoAntes
-    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
+    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; if (c.semPerda === true) continue; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
     signal saiuSemGuardar()
     function sair() { const m = f.mudou(); aberta = false; if (m) saiuSemGuardar() }
     function voltar() { aberta = true }
     property double abriuEm: 0                       // o segundo clique de quem abriu a folha com um clique duplo não a fecha
     readonly property int firme: 450
-    function insistiu() { const d = Date.now() - tremeu; if (d > 700 && d < 5000) return true; if (d >= 5000) { tremeu = Date.now(); tremida.restart() } return false }
+    property var chave: () => textos(col)            // o que muda quando a pessoa continua (numa folha de desenho, os traços)
+    function insistiu() { const d = Date.now() - tremeu, igual = chave() === tremeuCom; if (igual && d > 700 && d < 5000) return true; if (!igual || d >= 5000) { tremeu = Date.now(); tremeuCom = chave(); tremida.restart() } return false }
     function desistir() { if (Date.now() - abriuEm > firme && (avisaAoSair || !mudou() || insistiu())) fora() }
     // fecharam a janela com a folha aberta: pode?
     function podeSair() { if (Date.now() - abriuEm < firme) return false; if (!f.mudou()) return true; if (avisaAoSair) { sair(); return false } return insistiu() }

@@ -48,9 +48,12 @@ Item {
     property real veuAlto: .10
     property real veuBaixo: .16
     property bool medida: !papel
+    property var medidaAntes: null
+    readonly property double nasceu: Date.now()
+    Timer { id: outraVez; interval: 90; onTriggered: root.medirPapel() }
     function medirPapel() {
         if (!papel || width < 10) return
-        const w = 600 / width, topo = 108 / height, alto = 220 / height, baixo = 1 - 190 / height, l = [], wb = 300 / width
+        const w = 440 / width, topo = 108 / height, alto = 220 / height, baixo = 1 - 190 / height, l = [], wb = 300 / width
         for (const c of [.5, .26, .74]) l.push(Qt.rect(c - w / 2, topo, w, alto), Qt.rect(c - wb / 2, baixo, wb, 150 / height))
         Sessao.medirFundo(papel, l)
     }
@@ -60,6 +63,11 @@ Item {
         target: Sessao
         function onFundoMedido(l) {
             if (l.length < 6) return
+            // o papel ainda está carregando (tudo preto) ou clareando: medir de novo até parar de mudar. Medido cedo demais, ele parecia
+            // escuro e a hora ficava em cima da lâmpada
+            const parou = root.medidaAntes && l.every((x, i) => Math.abs(x - root.medidaAntes[i]) < .02), preto = l.every((x) => x < .003)
+            root.medidaAntes = l
+            if ((!parou || preto) && Date.now() - root.nasceu < 5000) { outraVez.restart(); return }
             let c = 0; const alvo = .22
             if (l[0] > alvo && root.width > root.height * 1.4) { const m = l[2] <= l[4] ? 1 : 2; if (l[m * 2] < l[0] * .6) c = m }
             root.desvio = [0, -.24, .24][c]
@@ -70,7 +78,7 @@ Item {
     onWidthChanged: Qt.callLater(medirPapel)
     onHeightChanged: Qt.callLater(medirPapel)
     Timer { interval: 60; running: true; onTriggered: root.medirPapel() }
-    Timer { interval: 700; running: true; onTriggered: root.medida = true }        // sem resposta: fica no meio, como no desenho
+    Timer { interval: 1500; running: true; onTriggered: root.medida = true }        // sem resposta: fica no meio, como no desenho
 
     // véu do desenho: preto 10% no alto (some até 32%) e 16% embaixo (a partir de 72%); mais forte se o papel for claro
     Rectangle {
@@ -253,7 +261,8 @@ Item {
                 width: 200; height: 30
                 raio: 15
                 desfoque: 24; saturacao: 1.6
-                tinta: Qt.rgba(1, 1, 1, .22)
+                // (com o recado de erro o campo escurece: branco sobre o pôr do sol do papel não se lia)
+                tinta: senha.length === 0 && root.erro !== "" ? Qt.rgba(0, 0, 0, .42) : Qt.rgba(1, 1, 1, .22)
                 contorno: Qt.rgba(1, 1, 1, .35)
                 sombra: .10; sombraY: 4; sombraRaio: 14
 
@@ -264,7 +273,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: senha.length === 0 && root.erro !== ""
                     text: root.erro
-                    color: Qt.rgba(1, 1, 1, .78)
+                    color: "white"
                     font { family: "Inter"; pixelSize: 12; weight: 600 }
                 }
                 Row {
@@ -291,7 +300,7 @@ Item {
                     // girando enquanto o sistema confere a senha (anel claro com um ponto que gira)
                     Item {
                         id: trabalhando
-                        visible: typeof authenticator !== "undefined" && authenticator.busy
+                        visible: typeof authenticator !== "undefined" && (authenticator.busy || root.naFila !== "")
                         anchors.centerIn: parent
                         width: 11; height: 11
                         Rectangle { anchors.fill: parent; radius: width / 2; color: "transparent"; border { width: 1.5; color: Qt.rgba(1, 1, 1, .35) } }
@@ -325,11 +334,10 @@ Item {
         opacity: 0
         focus: true
         echoMode: TextInput.Password
-        enabled: typeof authenticator === "undefined" || !authenticator.busy
         onTextChanged: { if (text.length > 0) { root.digitando = true; root.erro = "" } ociosa.restart() }
         Keys.onReturnPressed: root.entrar()
         Keys.onEnterPressed: root.entrar()
-        Keys.onEscapePressed: { senha.text = ""; root.digitando = false }
+        Keys.onEscapePressed: { senha.text = ""; root.naFila = ""; root.digitando = false }
         Keys.onPressed: (ev) => { root.digitando = true; ociosa.restart(); ev.accepted = false }
     }
     function entrar() {
@@ -338,8 +346,15 @@ Item {
         // (confere na hora: a tela de bloqueio pode ter sido aberta antes)
         if (senha.text.length === 0 && !semSenha()) return
         if (semSenha() && !root.pediu) { root.pediu = true; authenticator.startAuthenticating(); return }
-        authenticator.respond(senha.text)
+        // ainda conferindo a anterior (ou recomeçando depois de um erro): o que se digita não se perde, e este Enter vale assim que der
+        if (authenticator.busy || !root.pronta) { root.naFila = senha.text; senha.text = ""; return }
+        const t = senha.text; senha.text = ""; root.responder(t)
     }
+    // Errou e já foi digitando a certa: antes, as letras digitadas enquanto a conferência acabava sumiam, e o Enter logo depois caía no vazio
+    property bool pronta: false              // o sistema está esperando uma senha
+    property string naFila: ""               // a última senha confirmada com Enter antes da hora: vai assim que o sistema puder ouvir
+    function responder(t) { naFila = ""; pronta = false; authenticator.respond(t) }
+    function recomecarJa() { root.pediu = false; if (!root.semSenha()) authenticator.startAuthenticating() }
     // Athena ao vivo, conta sem senha: a conferência passa direto, então ela só começa quando a pessoa aperta Enter
     // (começando sozinha, a tela de bloqueio abria e fechava na mesma hora)
     property bool pediu: false
@@ -365,8 +380,9 @@ Item {
         target: typeof authenticator !== "undefined" ? authenticator : null
         function onFailed(tipo) {
             if (tipo !== 0) return      // falha do leitor de digital/cartão: não é a senha
-            senha.text = ""
-            root.erro = "Senha incorreta"
+            root.pronta = false; root.erradas++
+            if (!root.naFila) root.erro = "Senha incorreta"
+            senha.forceActiveFocus()
             tremer.restart()
             limparErro.restart()
             recomecar.restart()
@@ -378,10 +394,16 @@ Item {
             root.saindo = true
             sair.start()
         }
-        function onPromptForSecretChanged() { senha.forceActiveFocus(); if (root.pediu && root.semSenha()) authenticator.respond(senha.text) }
+        function onPromptForSecretChanged() {
+            senha.forceActiveFocus(); root.pronta = true
+            if (root.pediu && root.semSenha()) { const t = senha.text; senha.text = ""; root.responder(t) }
+            else if (root.naFila) root.responder(root.naFila)
+        }
     }
     Timer { id: limparErro; interval: 3000; onTriggered: root.erro = "" }
-    Timer { id: recomecar; interval: 3000; onTriggered: { root.pediu = false; if (!root.semSenha()) authenticator.startAuthenticating() } }
+    // espera entre uma tentativa e outra (quem tenta adivinhar senhas não pode ir depressa): 1 s nas três primeiras, 3 s depois
+    property int erradas: 0
+    Timer { id: recomecar; interval: root.erradas < 4 ? 1000 : 3000; onTriggered: root.recomecarJa() }
     Timer { id: sair; interval: 200; onTriggered: Qt.quit() }
 
     // ── relógio (minuto certo, sem ficar acordando à toa)

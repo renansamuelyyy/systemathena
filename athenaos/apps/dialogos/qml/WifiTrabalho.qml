@@ -21,6 +21,7 @@ Caixa {
     title: t.text
     onCancelar: Dialogo.responder({ ok: false, fazer: "nao" })
     foraFecha: !senha.texto && usuario.texto === (p.usuario || "")
+    escrito: foraFecha ? "" : usuario.texto + senha.texto
     function conectar() {
         if (!usuario.texto.trim()) { erro = "Digite o usuário"; return usuario.focar() }
         if (metodo === "tls" && !meu) { erro = "Escolha o seu certificado"; return }

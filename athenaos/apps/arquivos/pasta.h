@@ -1,5 +1,6 @@
 #pragma once
 #include <KCoreDirLister>
+#include <KDirWatch>
 #include <KFileItem>
 
 #include <QAbstractListModel>
@@ -104,6 +105,7 @@ private:
     bool antes(const KFileItem &a, const KFileItem &b) const;
 
     KCoreDirLister m_lister;
+    KDirWatch m_vigia;      // a própria pasta aberta: se ela for apagada (ou voltar da Lixeira), a janela diz
     QUrl m_url;
     QList<KFileItem> m_todos;
     QList<KFileItem> m_itens;
@@ -115,6 +117,7 @@ private:
     bool m_carregando = false;
     int m_atual = -1;
     QString m_erro;
+    QString m_vigiada;
     QString m_espaco;
     QStringList m_aceita, m_mimes;
     QList<QRegularExpression> m_globs;

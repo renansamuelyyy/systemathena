@@ -50,7 +50,8 @@ Window {
     Shortcut { sequences: ["Esc"]; enabled: !!jan.cartaoAberto && !jan.comVeu; onActivated: jan.cartaoAberto.aberta = false }
     readonly property bool comVeu: { for (let i = 0; i < camadaSobre.children.length; ++i) if (camadaSobre.children[i].aberta === true && camadaSobre.children[i].veu === true) return true; return false }
     // fechar a janela com algo escrito numa folha: primeiro fecha só a folha, que avisa e deixa voltar
-    onClosing: (e) => { for (let i = 0; i < camadaSobre.children.length; ++i) { const c = camadaSobre.children[i]; if (c.aberta === true && c.veu === true) { if (!c.podeSair()) e.accepted = false; else if (c.sair) c.sair() } } }
+    property double folhaSaiu: 0
+    onClosing: (e) => { if (Date.now() - folhaSaiu < 1200) { e.accepted = false; return } for (let i = 0; i < camadaSobre.children.length; ++i) { const c = camadaSobre.children[i]; if (c.aberta === true && c.veu === true) { if (!c.podeSair()) { e.accepted = false; if (!c.aberta) folhaSaiu = Date.now() } else if (c.sair) c.sair() } } }
     property Item ultimoFoco: null
     onActiveFocusItemChanged: { let i = activeFocusItem; while (i && i !== corpo) i = i.parent; if (i) ultimoFoco = activeFocusItem }
     onCobertaChanged: if (!coberta) Qt.callLater(() => { let i = jan.activeFocusItem; while (i && i !== corpo && i !== camadaSobre) i = i.parent; if (!i && ultimoFoco && ultimoFoco.visible) ultimoFoco.forceActiveFocus() })

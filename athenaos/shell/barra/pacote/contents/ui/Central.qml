@@ -631,7 +631,7 @@ Window {
         MouseArea { anchors.fill: parent; onClicked: it.alternar() }
     }
     component BotaoSenha: Rectangle { id: bt; property string texto; property bool azul: false; signal clicado(); width: Math.ceil(btT.implicitWidth) + 28; height: 28; radius: 7
-        color: azul ? (btM.pressed ? "#1F57C8" : btM.containsMouse ? "#3B79F2" : "#2A6AE8") : central.esc ? Qt.rgba(1, 1, 1, btM.containsMouse ? 0.17 : 0.11) : Qt.rgba(0, 0, 0, btM.containsMouse ? 0.1 : 0.06)
+        color: azul ? (btM.pressed ? "#1F57C8" : btM.containsMouse ? "#3B79F2" : "#2A6AE8") : central.esc ? Qt.rgba(1, 1, 1, btM.containsMouse ? 0.17 : 0.11) : Qt.rgba(1, 1, 1, btM.containsMouse ? 0.62 : 0.46)
         Accessible.role: Accessible.Button; Accessible.name: texto
         Text { id: btT; anchors.centerIn: parent; text: bt.texto; color: bt.azul ? "white" : central.tx; font.family: "Inter"; font.pixelSize: 13; font.weight: 500 }
         MouseArea { id: btM; anchors.fill: parent; hoverEnabled: true; onClicked: bt.clicado() } }
@@ -693,7 +693,10 @@ Window {
             x: 37; y: 36; width: parent.width - 49; spacing: 9
             Teclas.KeyState { id: capsLock; key: Qt.Key_CapsLock }
             Text { visible: capsLock.locked && !senha.ver && form.recado === ""; width: parent.width; text: "O Caps Lock está ligado"; color: central.tx2; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 500 }
-            Text { visible: form.recado !== ""; width: parent.width; wrapMode: Text.WordWrap; text: form.recado; color: form.vermelho; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 500; Accessible.role: Accessible.AlertMessage; Accessible.name: text }
+            // sobre o vidro com um papel de parede escuro o vermelho sumia (2,2 para 1): a frase vai na cor do texto, com o sinal vermelho do lado
+            Row { visible: form.recado !== ""; width: parent.width; spacing: 7
+                Rectangle { y: 1; width: 16; height: 16; radius: 8; color: central.esc ? "#E5483B" : "#C2281D"; Text { anchors.centerIn: parent; text: "!"; color: "white"; font.family: "Inter"; font.pixelSize: 11; font.weight: 800 } }
+                Text { width: parent.width - 23; wrapMode: Text.WordWrap; text: form.recado; color: central.tx; font.family: "Inter"; font.pointSize: 12.5 * central.kPt; font.weight: 600; Accessible.role: Accessible.AlertMessage; Accessible.name: text } }
             Rectangle {
                 width: parent.width; height: 30; radius: 8
                 color: central.esc ? Qt.rgba(0, 0, 0, 0.28) : "#FFFFFF"

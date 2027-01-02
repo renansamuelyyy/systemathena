@@ -69,7 +69,7 @@ Item {
     Arrasta { janela: n.janela; width: parent.width; height: 56 }
     Texto { id: estadoSalvo; x: 24; y: 28 - height / 2; tamanho: 12.5; cor: Tema.escuro ? Tema.tx62 : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .64); function atualizar() { text = Notas.pedeSenha ? "Nota trancada" : Notas.aberta ? Notas.agoraHaPouco() : "" } }
     Row {
-        anchors { right: parent.right; rightMargin: 18 + 55 + 10 + 4 } y: 13; z: 10; spacing: 4; visible: Notas.aberta !== ""
+        anchors { right: parent.right; rightMargin: 18 + 55 + 10 + 4 } y: 13; z: 10; spacing: 4; visible: Notas.aberta !== "" || (n.mexida && n.podeEditar)        // (já ao escrever o título: o primeiro clique guarda a nota)
         BotaoTraco { traco: "pino"; dica: Notas.info.fixada ? "Desafixar" : "Fixar"; cor: Notas.info.fixada ? n.dourado : Tema.tx; ligado: !!Notas.info.fixada; onClicado: { n.salvarJa(); Notas.fixar(Notas.aberta) } }
         BotaoTraco { traco: "cadeado"; dica: Notas.info.trancada ? "Tirar a senha" : "Trancar"; cor: Notas.info.trancada ? n.dourado : Tema.tx; ligado: !!Notas.info.trancada; onClicado: n.tranca() }
         BotaoTraco {
@@ -231,15 +231,16 @@ Item {
     // ─── trancada
     Column {
         visible: Notas.pedeSenha
-        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -30 }
+        anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -30 + (senhaErrada.visible ? (senhaErrada.height + 14) / 2 : 0) }        // (o aviso de senha errada entra sem empurrar o campo)
         width: 300; spacing: 14
         Traco { anchors.horizontalCenter: parent.horizontalCenter; nome: "cadeado"; tamanho: 46; grossura: 1.2; cor: n.dourado }
         Texto { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: Notas.info.titulo || ""; tamanho: 20; peso: 700 }
         Texto { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: "Esta nota está trancada"; tamanho: 13; cor: Tema.tx62 }
-        Campo { id: campoSenha; width: parent.width; height: 36; segredo: true; dica: "Senha das notas"; onConfirmado: if (texto && !Notas.ocupada) { senhaErrada.visible = false; Notas.destrancar(texto) } }
+        Campo { id: campoSenha; onEditado: senhaErrada.visible = false; width: parent.width; height: 36; segredo: true; dica: "Senha das notas"; onConfirmado: if (texto && !Notas.ocupada) { senhaErrada.visible = false; Notas.destrancar(texto) } }
         Texto { id: senhaErrada; visible: false; anchors.horizontalCenter: parent.horizontalCenter; text: "Senha errada. Tente de novo"; tamanho: 12.5; cor: "#D92D20" }
         Acao { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: 32; texto: Notas.ocupada ? "Abrindo…" : "Abrir a nota"; ativo: !Notas.ocupada && campoSenha.texto !== ""; onClicado: { senhaErrada.visible = false; Notas.destrancar(campoSenha.texto) } }
         onVisibleChanged: if (visible) Qt.callLater(campoSenha.focar)
+        Connections { target: Notas; function onAbertaMudou() { if (Notas.pedeSenha) Qt.callLater(campoSenha.focar) } }        // (de uma nota trancada para outra)
     }
 
     // ─── barra de formato

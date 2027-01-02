@@ -80,6 +80,15 @@ Pasta::Pasta(QObject *pai) : QAbstractListModel(pai)
         }
         m_adiar.start();
     });
+    connect(&m_vigia, &KDirWatch::deleted, this, [this](const QString &p) {
+        if (!m_url.isLocalFile() || QDir::cleanPath(p) != QDir::cleanPath(m_url.toLocalFile())) return;
+        m_todos.clear(); m_selecao.clear(); remontar(); Q_EMIT selecaoMudou();        // (vazia primeiro: o aviso sai só no meio da janela)
+        m_erro = QStringLiteral("Esta pasta não existe mais"); Q_EMIT erroMudou();
+    });
+    connect(&m_vigia, &KDirWatch::created, this, [this](const QString &p) {
+        if (m_erro.isEmpty() || !m_url.isLocalFile() || QDir::cleanPath(p) != QDir::cleanPath(m_url.toLocalFile())) return;
+        m_erro.clear(); Q_EMIT erroMudou(); m_lister.openUrl(m_url, KCoreDirLister::Reload);
+    });
     connect(&m_lister, &KCoreDirLister::redirection, this, [this](const QUrl &, const QUrl &novo) {
         m_url = novo; Q_EMIT urlMudou();
     });
@@ -163,6 +172,9 @@ void Pasta::setUrl(const QUrl &url)
     m_itens.clear();
     endResetModel();
     Q_EMIT contagemMudou();
+    if (!m_vigiada.isEmpty()) m_vigia.removeDir(m_vigiada);
+    m_vigiada = m_url.isLocalFile() ? m_url.toLocalFile() : QString();
+    if (!m_vigiada.isEmpty()) m_vigia.addDir(m_vigiada);
     if (m_url.scheme() == QLatin1String("computador")) {          // a página dos discos: não há o que listar
         m_lister.stop(); if (m_carregando) { m_carregando = false; Q_EMIT carregandoMudou(); }
         atualizarEspaco(); QTimer::singleShot(0, this, &Pasta::listado); return;

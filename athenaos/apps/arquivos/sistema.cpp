@@ -418,13 +418,22 @@ void Sistema::copiarTudoMeu()
     p->write(QJsonDocument(QJsonObject{{QStringLiteral("app"), QStringLiteral("athena-arquivos")}, {QStringLiteral("titulo"), QStringLiteral("Onde guardar seus arquivos?")}, {QStringLiteral("soPasta"), true}, {QStringLiteral("aceitar"), QStringLiteral("Copiar aqui")}, {QStringLiteral("filtros"), QJsonArray()}, {QStringLiteral("pasta"), fora.first()}}).toJson(QJsonDocument::Compact)); p->closeWriteChannel();
 }
 
+// A pasta onde se vai pôr ainda existe? Se ela sumiu (apagada noutra janela, pendrive tirado), o KIO dava o nome dela ao primeiro arquivo,
+// e o segundo perguntava "Já existe": trocar apagava o primeiro de vez.
+bool Sistema::pastaExiste(const QUrl &d, const QString &fim)
+{
+    if (!d.isLocalFile() || QFileInfo(d.toLocalFile()).isDir()) return true;
+    Q_EMIT erro(QStringLiteral("A pasta “%1” não existe mais. %2").arg(d.adjusted(QUrl::StripTrailingSlash).fileName(), fim));
+    return false;
+}
+
 void Sistema::colar(const QUrl &destino)
 {
     const QMimeData *m = QGuiApplication::clipboard()->mimeData();
     if (!m || !m->hasUrls()) return;
     const QList<QUrl> urls = KUrlMimeData::urlsFromMimeData(m);
     const bool recortado = m->data(CORTE) == "1";
-    if (urls.isEmpty()) return;
+    if (urls.isEmpty() || !pastaExiste(destino)) return;
     KIO::CopyJob *job = recortado ? KIO::move(urls, destino) : KIO::copy(urls, destino);
     KIO::FileUndoManager::self()->recordCopyJob(preparado(job));
     if (recortado) {                                         // recortado só cola uma vez
@@ -445,6 +454,7 @@ void Sistema::soltar(const QList<QUrl> &urls, const QUrl &destino, bool copiar)
     }
     if (validos.isEmpty()) return;
     if (dest.scheme() == QLatin1String("trash")) { lixeira(validos); return; }
+    if (!pastaExiste(dest)) return;
     // de um disco para outro (pendrive, celular), soltar copia; no mesmo disco, move
     if (!copiar && dest.isLocalFile() && validos.first().isLocalFile()
         && QStorageInfo(QFileInfo(validos.first().toLocalFile()).absolutePath()).device() != QStorageInfo(dest.toLocalFile()).device()) copiar = true;
@@ -567,6 +577,7 @@ QUrl Sistema::nomeLivre(const QUrl &dentro, const QString &base, const QString &
 
 void Sistema::novaPasta(const QUrl &dentro)
 {
+    if (!pastaExiste(dentro, QStringLiteral("Nada foi criado."))) return;
     const QUrl u = nomeLivre(dentro, QStringLiteral("Nova pasta"), QString());
     KIO::MkdirJob *job = KIO::mkdir(u);
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
@@ -576,6 +587,7 @@ void Sistema::novaPasta(const QUrl &dentro)
 
 void Sistema::novoDocumento(const QUrl &dentro, const QString &tipo)
 {
+    if (!pastaExiste(dentro, QStringLiteral("Nada foi criado."))) return;
     auto *p = new QProcess(this);
     connect(p, &QProcess::finished, this, [this, p] {
         const QString l = QString::fromUtf8(p->readAllStandardOutput()).trimmed();

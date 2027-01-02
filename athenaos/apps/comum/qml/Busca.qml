@@ -2,6 +2,7 @@ import QtQuick
 
 // Campo de busca do desenho: 25 px, cantos 8, lupa de 12 px, texto 13 px
 Rectangle {
+    readonly property bool semPerda: true       // (o que se busca não é trabalho da pessoa: a folha fecha no primeiro clique fora)
     id: b
     property alias texto: campo.text
     property string dica: "Buscar"

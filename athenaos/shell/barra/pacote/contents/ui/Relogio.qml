@@ -33,7 +33,7 @@ Window {
     readonly property color modBorda: esc ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.425)
     readonly property color passar: esc ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(0, 0, 0, .06)
     readonly property color linha: esc ? Qt.rgba(1, 1, 1, .1) : Qt.rgba(28 / 255, 31 / 255, 38 / 255, .1)
-    readonly property color link: esc ? Qt.lighter(acento, 1.35) : Qt.darker(acento, 1.12)
+    readonly property color link: esc ? Qt.lighter(acento, 1.35) : Qt.darker(acento, 1.45)
 
     property double fechadaEm: 0
     readonly property rect miolo: Qt.rect(caixa.x, caixa.y, caixa.width, caixa.height)       // clique fora daqui fecha (barra: fora.h)

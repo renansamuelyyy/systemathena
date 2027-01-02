@@ -185,7 +185,7 @@ void Sessao::medirFundo(QObject *papel, const QVariantList &pedacos)
         for (const QVariant &p : pedacos) {
             const QRectF q = p.toRectF(); QList<double> l; const QRect a = QRect(int(q.x() * im.width()), int(q.y() * im.height()), qMax(1, int(q.width() * im.width())), qMax(1, int(q.height() * im.height()))).intersected(im.rect());
             for (int y = a.top(); y <= a.bottom(); ++y) for (int x = a.left(); x <= a.right(); ++x) { const QRgb c = im.pixel(x, y); l << .2126 * luz(qRed(c)) + .7152 * luz(qGreen(c)) + .0722 * luz(qBlue(c)); }
-            std::sort(l.begin(), l.end()); r << (l.isEmpty() ? 0. : l[qsizetype(double(l.size() - 1) * .92)]);
+            std::sort(l.begin(), l.end()); r << (l.isEmpty() ? 0. : l[qsizetype(double(l.size() - 1) * .94)]);
         }
         Q_EMIT fundoMedido(r);
     });

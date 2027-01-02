@@ -2,6 +2,7 @@ import QtQuick
 
 // Campo de busca dos apps novos: 30 px, cantos 9, lupa de traço
 Rectangle {
+    readonly property bool semPerda: true       // (o que se busca não é trabalho da pessoa: a folha fecha no primeiro clique fora)
     id: b
     property alias texto: campo.text
     property string dica: "Buscar"

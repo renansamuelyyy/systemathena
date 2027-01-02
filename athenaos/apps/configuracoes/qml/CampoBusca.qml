@@ -2,6 +2,7 @@ import QtQuick
 
 // Busca no alto de uma página (36 px, com a lupa)
 Rectangle {
+    readonly property bool semPerda: true       // (o que se busca não é trabalho da pessoa: a folha fecha no primeiro clique fora)
     id: c
     property alias text: e.text
     property alias entrada: e

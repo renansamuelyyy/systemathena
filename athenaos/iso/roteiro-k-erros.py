@@ -23,6 +23,8 @@ prova("menu da área de trabalho, dedo segurando", lambda: toque(1200, 500, 1.2)
 prova("menu da doca, mouse", lambda: clique(*doca(0), "right"), lambda: clique(*VAZIO), (300, 600, 1700, 980), n="22-menu-doca")
 prova("menu da doca, dedo segurando", lambda: toque(*doca(0), 1.2), lambda: toque(*VAZIO), (300, 600, 1700, 980), n="23-menu-doca-dedo")
 prova("menu da barra, mouse", lambda: clique(900, 15, "right"), lambda: clique(*VAZIO), n="24-menu-barra")
+# o menu da barra logo depois de um menu aberto com o dedo (na rodada 105 o primeiro clique direito se perdeu uma vez)
+for i in range(3): toque(*doca(0), 1.2); espera(1.2); toque(*VAZIO); espera(1.2); prova(f"menu da barra com o mouse, depois do dedo ({i + 1})", lambda: clique(900, 15, "right"), lambda: clique(*VAZIO), n=f"24b-menu-barra-{i + 1}")
 prova("menu da Athena, dedo", lambda: toque(24, 15), lambda: toque(*VAZIO), (0, 34, 700, 700), n="25-menu-athena")
 prova("Busca, mouse", lambda: tecla("alt-spc"), lambda: clique(300, 900), n="26-busca")
 prova("Busca, dedo", lambda: tecla("alt-spc"), lambda: toque(300, 900), n="27-busca-dedo")
@@ -46,7 +48,13 @@ def cartao(): return "athena-dialogo" in " ".join(janelas())
 sh("""printf '%s' '{"nome":"Casa da Luisa","tipo":"wifi","nova":true,"nuncaEntrou":false,"minimo":8}' > /tmp/w.json""")
 for nome, faz, i in (("mouse", lambda: clique(1500, 800), 50), ("dedo", lambda: toque(1500, 800), 52)):
     sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); foto(f"{i}-cartao-{nome}"); ok(cartao(), f"cartão da senha abriu ({nome})"); faz(); espera(1.5); foto(f"{i + 1}-cartao-{nome}-fora"); ok(not cartao(), f"vazio, o cartão da senha fecha com um clique fora ({nome})")
-sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); digitar("abc"); clique(1500, 800); espera(1.2); foto("54-cartao-escrito"); ok(cartao(), "com a senha pela metade, o cartão fica"); tecla("esc"); espera(1)
+for nome, faz, i in (("mouse", lambda: clique(1500, 800), 54), ("dedo", lambda: toque(1500, 800), 56)):
+    sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); digitar("abc"); espera(.4); faz(); espera(1.2); foto(f"{i}-cartao-escrito-{nome}"); ok(cartao(), f"com a senha pela metade, o primeiro clique fora só treme ({nome})")
+    digitar("d"); espera(.4); faz(); espera(1.2); ok(cartao(), f"escreveu mais e clicou torto: treme de novo ({nome})"); faz(); espera(1.4); foto(f"{i + 1}-cartao-escrito-{nome}-de-novo"); ok(not cartao(), f"clicar fora de novo, com calma, fecha ({nome})")
+    tecla("esc"); espera(.8); tecla("esc"); espera(1)
+# vazia, com um app atrás: clicar na janela do app também fecha
+sessao("athena-arquivos"); espera(5); janela("athena-arquivos", 430, 150, 1060, 700); espera(1)
+sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json"); espera(4); foto("58-cartao-sobre-app"); clique(1300, 780); espera(1.5); foto("59-cartao-sobre-app-fora"); ok(not cartao(), "vazio, o cartão da senha fecha com um clique na janela de trás"); fechar_tudo()
 # teclado na tela não existe: o campo continua recebendo as teclas depois de um toque nele
 sessao("athena-notas"); espera(5); foto("60-notas"); fechar_tudo()
 # dois cliques, dois toques e o dedo que escorrega num ícone da doca: uma janela só (a primeira é o Arquivos)

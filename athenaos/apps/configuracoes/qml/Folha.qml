@@ -19,9 +19,10 @@ Item {
     // clique fora fecha; com algo escrito, o primeiro só treme e o segundo fecha (um clique torto não joga nada fora)
     property string escritoAntes: ""
     property double tremeu: 0
-    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
+    property string tremeuCom: ""                   // voltou a escrever depois do tremor: o aviso começa de novo
+    function textos(i) { let t = ""; for (let k = 0; k < i.children.length; ++k) { const c = i.children[k]; if (c.semPerda === true) continue; t += (c instanceof TextInput || c instanceof TextEdit) && !c.readOnly ? (c.text ? c.text + "\u0001" : "") : textos(c) } return t }
     property double abriuEm: 0              // (e um clique duplo conta como um: o segundo só vale depois do tremor)
-    function podeSair() { if (Date.now() - abriuEm < 450) return false; if (textos(corpo) === escritoAntes) return true; const d = Date.now() - tremeu; if (d > 700 && d < 5000) return true; if (d >= 5000) { tremeu = Date.now(); tremida.restart() } return false }
+    function podeSair() { if (Date.now() - abriuEm < 450) return false; if (textos(corpo) === escritoAntes) return true; const d = Date.now() - tremeu, igual = textos(corpo) === tremeuCom; if (igual && d > 700 && d < 5000) return true; if (!igual || d >= 5000) { tremeu = Date.now(); tremeuCom = textos(corpo); tremida.restart() } return false }
     SequentialAnimation { id: tremida; loops: 2; NumberAnimation { target: treme; property: "x"; to: -7; duration: 45 } NumberAnimation { target: treme; property: "x"; to: 7; duration: 80 } NumberAnimation { target: treme; property: "x"; to: 0; duration: 45 } }
     anchors.fill: parent
     focus: true
