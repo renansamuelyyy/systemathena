@@ -281,9 +281,12 @@ Window {
         property real maior: 0          // a opção mais comprida
         property real px: 0             // onde termina o botão que abriu, e o meio dele
         property real py: 0
+        // o segundo clique de um clique duplo não escolhe sem ver, nem passa para o que estava atrás
+        property double abriuEm: 0
+        onVisibleChanged: { abriuEm = Date.now(); if (!visible) Uso.folhaFechou = abriuEm }
 
         Shortcut { sequence: "Escape"; enabled: camadaMenu.visible; onActivated: camadaMenu.visible = false }
-        MouseArea { anchors.fill: parent; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
+        MouseArea { anchors.fill: parent; onPressed: if (Date.now() - camadaMenu.abriuEm > 400) camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Rectangle {
             id: caixaMenu
             width: Math.min(jan.width - 16, Math.max(180, camadaMenu.maior + 12))
@@ -326,7 +329,7 @@ Window {
                             id: maOp
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: { camadaMenu.visible = false; if (camadaMenu.escolhido) camadaMenu.escolhido(index) }
+                            onClicked: { if (Date.now() - camadaMenu.abriuEm < 400) return; camadaMenu.visible = false; if (camadaMenu.escolhido) camadaMenu.escolhido(index) }
                         }
                     }
                 }

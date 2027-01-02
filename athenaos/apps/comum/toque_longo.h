@@ -8,10 +8,13 @@
 #include <QGuiApplication>
 #include <QMouseEvent>
 #include <QPointer>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QTimer>
 #include <QTouchEvent>
 #include <QWindow>
 #include <dlfcn.h>
+#include <algorithm>
 #include <functional>
 
 class ToqueLongo : public QObject
@@ -25,6 +28,7 @@ public:
         m_soltar.setInterval(120); connect(&m_soltar, &QTimer::timeout, this, [this] { soltarPreso(); });
         qApp->installEventFilter(this);
     }
+    bool botaoFica = false;                 // nos apps: um botão sem menu, apertado com calma, continua sendo um clique (ao soltar)
     std::function<bool()> desenhando;       // com uma caneta na mão (desenho das Notas, assinatura, retoque), o dedo parado é só o dedo parado
     bool eventFilter(QObject *o, QEvent *e) override
     {
@@ -52,6 +56,18 @@ public:
     }
 
 private:
+    // quem está na frente, no ponto p da janela, e trata o clique ou o botão direito (a mesma ordem em que o Qt entrega o toque)
+    static const QQuickItem *naFrente(const QQuickItem *i, const QPointF &p)
+    {
+        if (!i || !i->isVisible() || !i->isEnabled()) return nullptr;
+        const QPointF aqui = i->mapFromScene(p); if (i->clip() && !i->contains(aqui)) return nullptr;
+        auto filhos = i->childItems(); std::stable_sort(filhos.begin(), filhos.end(), [](const QQuickItem *a, const QQuickItem *b) { return a->z() < b->z(); });
+        int k = int(filhos.size()) - 1;
+        for (; k >= 0 && filhos.at(k)->z() >= 0; --k) if (const QQuickItem *a = naFrente(filhos.at(k), p)) return a;
+        if (const auto b = i->acceptedMouseButtons(); ((b & Qt::RightButton) || (b && i->inherits("QQuickMouseArea"))) && i->contains(aqui)) return i;
+        for (; k >= 0; --k) if (const QQuickItem *a = naFrente(filhos.at(k), p)) return a;
+        return nullptr;
+    }
     void soltarPreso()
     {
         if (QGuiApplication::mouseButtons() != Qt::NoButton) return;        // ainda no meio do clique que fechou o menu
@@ -64,6 +80,7 @@ private:
     void virar()
     {
         if (!m_onde || !m_aparelho) return;
+        if (botaoFica) if (auto *q = qobject_cast<QQuickWindow *>(m_onde.data())) if (const QQuickItem *i = naFrente(q->contentItem(), m_p)) if (!(i->acceptedMouseButtons() & Qt::RightButton)) return;
         m_virou = true; m_mandando = true; const QPointer<QWindow> w = m_onde;
         QTouchEvent nada(QEvent::TouchCancel, m_aparelho); QCoreApplication::sendEvent(w, &nada);
         if (w) { QMouseEvent a(QEvent::MouseButtonPress, m_p, m_p, m_g, Qt::RightButton, Qt::RightButton, Qt::NoModifier); QCoreApplication::sendEvent(w, &a); }

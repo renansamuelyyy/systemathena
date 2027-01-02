@@ -150,8 +150,7 @@ ListView {
     }
 
     MouseArea {
-        parent: l
-        anchors.fill: parent
+        parent: l.contentItem; x: l.contentX; y: l.contentY; width: l.width; height: l.height        // (dentro do que rola: fora dele, a lista pegava o clique antes)
         z: -1
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onPressed: (m) => { l.forceActiveFocus(); l.editando = -1; if (!(Uso.dedo && m.button === Qt.LeftButton) && !(m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) l.pasta.limparSelecao() }

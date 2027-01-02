@@ -32,14 +32,20 @@ Window {
     }
     Connections { target: Dialogo; enabled: (j.foraFecha || j.escrito !== "") && j.visible; function onNoVazio() { j.desistir(true) } }
     property bool jaAtiva: false
-    onActiveChanged: if (active) jaAtiva = true; else if (jaAtiva && foraFecha) saiu.restart()
+    // com algo escrito, o KWin devolve o teclado na hora (script athena_posicao, pelo "•" do título): as letras nunca vão parar noutro lugar.
+    // Saiu e voltou em seguida: foi um clique fora
+    readonly property bool guardaTeclado: escrito !== "" && !ocupada
+    onGuardaTecladoChanged: Dialogo.segredo(guardaTeclado)
+    Timer { id: voltou; interval: 90; onTriggered: if (j.visible && j.active && j.guardaTeclado) j.desistir(true) }
+    onActiveChanged: if (active) jaAtiva = true; else if (jaAtiva && foraFecha) saiu.restart(); else if (jaAtiva && guardaTeclado) voltou.restart()
     Timer { id: saiu; interval: 200; onTriggered: if (j.visible && j.foraFecha && Qt.application.state !== Qt.ApplicationActive) j.desistir(true) }
     property real altura: 0                 // maior que zero: a janela tem o tamanho do conteúdo e não muda pelas bordas
     visible: false
     color: "transparent"
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
-    title: "Athena"
+    readonly property string marca: guardaTeclado ? " •" : ""        // (quem põe outro título leva isto no fim)
+    title: "Athena" + marca
 
     Binding { target: Tema; property: "escuro"; value: Aparencia.escuro }
     Binding { target: Tema; property: "destaque"; value: Aparencia.destaque }

@@ -18,7 +18,7 @@ Caixa {
     function arquivo(c) { return decodeURIComponent(String(c).split("/").pop()) }
     width: 460; altura: col.implicitHeight + 48
     minimumWidth: width; maximumWidth: width
-    title: t.text
+    title: (t.text) + marca
     onCancelar: Dialogo.responder({ ok: false, fazer: "nao" })
     readonly property string tudo: JSON.stringify([usuario.texto, senha.texto, servidor.texto, anonimo.texto, metodo, fase2, ca, meu])
     property string comeco: ""              // como a janela abriu: sem mudança, um clique fora fecha

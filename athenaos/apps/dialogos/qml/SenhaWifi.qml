@@ -13,7 +13,7 @@ Caixa {
     escrito: senha.text
     width: 460; altura: col.implicitHeight + 48
     minimumWidth: width; maximumWidth: width
-    title: t.text
+    title: (t.text) + marca
     onCancelar: Dialogo.responder({ ok: false, fazer: "nao" })
     function conectar() {
         if (senha.text.length < minimo) { erro = senha.text ? "Curta demais: são pelo menos " + minimo + " letras ou números" : "Digite a senha"; senha.forceActiveFocus(); return }

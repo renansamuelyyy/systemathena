@@ -123,7 +123,7 @@ Moldura {
         Loader {
             id: pag
             anchors { fill: parent; topMargin: 56 }
-            sourceComponent: Acervo.total === 0 && !busca.texto && !Tocador.naFila ? pVazio : busca.texto ? pBusca : jan.raiz === "ouvir" ? pOuvir : jan.raiz === "musicas" ? pMusicas : jan.raiz === "albuns" ? pAlbuns : jan.raiz === "artistas" ? pArtistas : jan.raiz === "artista" ? pArtista : jan.raiz === "pastas" || jan.raiz === "pasta" ? pPastas : pLista
+            sourceComponent: Acervo.total === 0 && !busca.texto ? pVazio : busca.texto ? pBusca : jan.raiz === "ouvir" ? pOuvir : jan.raiz === "musicas" ? pMusicas : jan.raiz === "albuns" ? pAlbuns : jan.raiz === "artistas" ? pArtistas : jan.raiz === "artista" ? pArtista : jan.raiz === "pastas" || jan.raiz === "pasta" ? pPastas : pLista
         }
     }
     Painel { visible: jan.painel !== ""; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: 320; jan: eu }

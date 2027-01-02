@@ -220,14 +220,16 @@ Item {
         acceptedButtons: Qt.LeftButton
         enabled: !tocador.active
         cursorShape: v.d.video ? Qt.PointingHandCursor : v.zoom > 1 ? (pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor) : Qt.ArrowCursor
-        property real ax: 0; property real ay: 0; property bool mexeu: false
-        onPressed: (e) => { ax = e.x; ay = e.y; mexeu = false; v.forceActiveFocus() }
+        property real ax: 0; property real ay: 0; property bool mexeu: false; property bool doAlto: false
+        onPressed: (e) => { ax = e.x; ay = e.y; mexeu = false; doAlto = e.y < 64; v.forceActiveFocus() }
+        // com o dedo, deslizar para o lado passa para a outra foto
+        onReleased: (e) => { if (Uso.dedo && mexeu && v.zoom === 1 && !doAlto && Math.abs(e.x - ax) > 60 && Math.abs(e.x - ax) > Math.abs(e.y - ay)) v.passar(e.x < ax ? 1 : -1) }
         onPositionChanged: (e) => {
             if (!pressed) return
             if (!mexeu && Math.abs(e.x - ax) + Math.abs(e.y - ay) < 6) return
             mexeu = true
             if (v.zoom > 1) { v.mx += e.x - ax; v.my += e.y - ay; ax = e.x; ay = e.y; v.prender() }
-            else if (e.y < 64 && !v.cheia) { Janela.mover(v.janela) }
+            else if (doAlto && !v.cheia) { Janela.mover(v.janela) }
         }
         onClicked: if (!mexeu && v.d.video) tocador.active = true
         onDoubleClicked: (e) => {

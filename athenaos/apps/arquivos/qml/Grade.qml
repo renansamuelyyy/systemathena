@@ -140,8 +140,7 @@ GridView {
     // ─── vazio: clique limpa a escolha, botão direito abre o menu da pasta, arrastar faz o laço
     MouseArea {
         id: fundo
-        parent: g
-        anchors.fill: parent
+        parent: g.contentItem; x: g.contentX; y: g.contentY; width: g.width; height: g.height        // (dentro do que rola: fora dele, a lista pegava o clique antes)
         z: -1
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         preventStealing: !Uso.dedo

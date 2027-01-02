@@ -228,11 +228,12 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
-                onPressed: (m) => s.clicar(d.index, m)
+                onPressed: (m) => { if (!Uso.dedo) s.clicar(d.index, m) }
+                onClicked: (m) => { if (Uso.dedo) s.clicar(d.index, m) }        // (com o dedo, pode ser para rolar: escolhe ao soltar)
                 onDoubleClicked: s.abrirItem(d.index)
             }
         }
-        MouseArea { parent: grade; anchors.fill: parent; z: -1; onPressed: { grade.forceActiveFocus(); pasta.limparSelecao() } }
+        MouseArea { parent: grade.contentItem; x: grade.contentX; y: grade.contentY; width: grade.width; height: grade.height; z: -1; onPressed: { grade.forceActiveFocus(); pasta.limparSelecao() } }
     }
     Rolagem { alvo: grade; visible: grade.visible && grade.visibleArea.heightRatio < .999 }
     function clicar(i, m) {
@@ -269,9 +270,9 @@ Item {
             Text { x: 62; width: linhas.width - 300 - x; anchors.verticalCenter: parent.verticalCenter; text: l.model.nome; elide: Text.ElideMiddle; font { family: Tema.fonte; pixelSize: 13; weight: l.esc ? 500 : 400 } color: l.esc ? "#FFFFFF" : Tema.tx }
             Texto { x: linhas.width - 290; width: 160; anchors.verticalCenter: parent.verticalCenter; text: l.model.modificado || ""; elide: Text.ElideRight; tamanho: 12.5; cor: l.esc ? "#FFFFFF" : Tema.tx62 }
             Texto { x: linhas.width - 120; width: 92; anchors.verticalCenter: parent.verticalCenter; text: l.model.tamanho || ""; elide: Text.ElideRight; tamanho: 12.5; cor: l.esc ? "#FFFFFF" : Tema.tx62 }
-            MouseArea { anchors.fill: parent; onPressed: (m) => s.clicar(l.index, m); onDoubleClicked: s.abrirItem(l.index) }
+            MouseArea { anchors.fill: parent; onPressed: (m) => { if (!Uso.dedo) s.clicar(l.index, m) } onClicked: (m) => { if (Uso.dedo) s.clicar(l.index, m) } onDoubleClicked: s.abrirItem(l.index) }
         }
-        MouseArea { parent: linhas; anchors.fill: parent; z: -1; onPressed: { linhas.forceActiveFocus(); pasta.limparSelecao() } }
+        MouseArea { parent: linhas.contentItem; x: linhas.contentX; y: linhas.contentY; width: linhas.width; height: linhas.height; z: -1; onPressed: { linhas.forceActiveFocus(); pasta.limparSelecao() } }
     }
     Rolagem { alvo: linhas; visible: linhas.visible && linhas.visibleArea.heightRatio < .999 }
 

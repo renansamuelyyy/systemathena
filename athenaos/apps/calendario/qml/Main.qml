@@ -208,7 +208,9 @@ Moldura {
             jan: eu
             onGuardar: (d) => { if (!d.uid) { if (Agenda.guardar(d, "todos")) { jan.vai(Datas.dia(new Date(d.ini))); vistaAtual.forceActiveFocus() } } else escolhaVez.perguntar(e, "Mudar", (a) => { Agenda.guardar(d, a); jan.vai(Datas.dia(new Date(d.ini))) }) }
             onApagar: (d) => jan.apagar(d)
-            onSaiuSemGuardar: aviso.mostrarCom(novo ? "O compromisso não foi guardado" : "A mudança não foi guardada", "Voltar", () => folha.voltar())
+            onSaiuSemGuardar: avisar(copia())
+            // (se outro já estava sendo escrito quando a pessoa tocou em "Voltar", o aviso passa a ser dele)
+            function avisar(c) { aviso.mostrarCom(c.e.uid ? "A mudança não foi guardada" : "O compromisso não foi guardado", "Voltar", () => { const a = aberta && mudou() ? copia() : null; repor(c); if (a) avisar(a) }) }
             onAbertaChanged: if (!aberta) vistaAtual.forceActiveFocus()
         },
         FolhaCalendario { id: folhaCal },

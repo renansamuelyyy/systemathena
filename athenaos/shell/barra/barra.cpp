@@ -76,9 +76,10 @@ public:
     explicit BarraDBus(QObject *p) : QObject(p)
     {
         m_vigia.setConnection(QDBusConnection::sessionBus()); m_vigia.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
-        connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); if (m_olham.remove(s)) Q_EMIT olhar(!m_olham.isEmpty()); });
+        connect(&m_vigia, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &s) { m_vigia.removeWatchedService(s); m_segredos.remove(s); m_dialogos.remove(s); Q_EMIT dialogos(!m_dialogos.isEmpty()); if (m_olham.remove(s)) Q_EMIT olhar(!m_olham.isEmpty()); });
     }
     bool temDialogo() const { return !m_dialogos.isEmpty(); }
+    bool comSegredo() const { return !m_segredos.isEmpty(); }
 public Q_SLOTS:
     Q_SCRIPTABLE void PapelMudou(const QString &caminho) { Q_EMIT papel(caminho); }
     // aviso das teclas que o Plasma não mostra (tipo: camera-ligada, camera-desligada, print; texto: o caminho do print)
@@ -87,6 +88,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void Telas() { Q_EMIT telas(); }
     // uma janela do sistema (abrir, salvar, senha…) vai aparecer: até ela sumir, a barra continua com o nome do app que a pediu
     Q_SCRIPTABLE void Dialogo() { if (!calledFromDBus()) return; const QString s = message().service(); m_dialogos.insert(s); m_vigia.addWatchedService(s); Q_EMIT dialogos(true); }
+    Q_SCRIPTABLE void Segredo(bool sim) { if (!calledFromDBus()) return; const QString s = message().service(); if (sim && m_dialogos.contains(s)) m_segredos.insert(s); else m_segredos.remove(s); }      // uma senha pela metade
     // a tela de desligar quer saber que documentos têm mudanças sem salvar (a resposta vem pelo sinal SemSalvar, e de novo a cada mudança)
     Q_SCRIPTABLE void VigiarSemSalvar() { if (!calledFromDBus()) return; const QString s = message().service(); m_olham.insert(s); m_vigia.addWatchedService(s); Q_EMIT olhar(true); }
     Q_SCRIPTABLE void AtivarJanela(const QString &chave) { Q_EMIT ativar(chave); }
@@ -100,7 +102,7 @@ Q_SIGNALS:
     void indicador(const QString &tipo, const QString &texto);
     void telas();
 private:
-    QDBusServiceWatcher m_vigia; QSet<QString> m_dialogos, m_olham;
+    QDBusServiceWatcher m_vigia; QSet<QString> m_dialogos, m_segredos, m_olham;
 };
 
 // a busca responde no lugar do KRunner (org.kde.krunner): quem já chamava por ele (digitar na área de trabalho, outros apps) abre a da Athena
@@ -115,11 +117,12 @@ public Q_SLOTS:
     Q_SCRIPTABLE void toggleDisplay() { Q_EMIT alternar(); }
     Q_SCRIPTABLE void displaySingleRunner(const QString &) { Q_EMIT abrir(QString()); }
     Q_SCRIPTABLE void displayWithClipboardContents() { Q_EMIT abrir(QGuiApplication::clipboard()->text(QClipboard::Selection).simplified().left(200)); }
-    Q_SCRIPTABLE void query(const QString &t) { Q_EMIT abrir(t); }
+    Q_SCRIPTABLE void query(const QString &t) { Q_EMIT digitado(t); }
     Q_SCRIPTABLE void querySingleRunner(const QString &, const QString &t) { Q_EMIT abrir(t); }
 Q_SIGNALS:
     void abrir(const QString &texto);
     void alternar();
+    void digitado(const QString &texto);
 };
 
 class Barra : public Plasma::Applet
@@ -191,6 +194,8 @@ public:
         auto *b = new BuscaDBus(this);
         connect(b, &BuscaDBus::abrir, this, &Barra::pedirBusca);
         connect(b, &BuscaDBus::alternar, this, &Barra::alternarBusca);
+        // (digitar na área de trabalho: com uma senha pela metade na tela, as letras não vão parar na busca, à vista de todos)
+        connect(b, &BuscaDBus::digitado, this, [this, dbus](const QString &t) { if (!dbus->comSegredo()) pedirBusca(t); });
         if (QDBusConnection::sessionBus().registerObject(QStringLiteral("/App"), b, QDBusConnection::ExportScriptableSlots)) {
             QDBusConnection::sessionBus().registerService(QStringLiteral("org.kde.krunner"));
             auto *atalho = new QAction(QStringLiteral("Buscar"), this);
@@ -572,6 +577,13 @@ private:
             const auto conts = c->containments();
             for (Plasma::Containment *k : conts)
                 connect(k, &Plasma::Containment::wallpaperPluginChanged, &m_esperaPapel, qOverload<>(&QTimer::start), Qt::UniqueConnection);
+        }
+        // segurar o dedo na barra ou na doca abria o editor de painéis do KDE, com "Excluir painel" à mão
+        for (Plasma::Containment *k : c->containments()) {
+            if (k->containmentType() != Plasma::Containment::Type::Panel) continue;
+            QAction *a = k->internalAction(QStringLiteral("configure")); if (!a || a->property("athenaFora").toBool()) continue;
+            a->setProperty("athenaFora", true); a->setEnabled(false); a->setVisible(false);
+            connect(a, &QAction::enabledChanged, a, [a](bool sim) { if (sim) a->setEnabled(false); });
         }
         medirTopo();
     }

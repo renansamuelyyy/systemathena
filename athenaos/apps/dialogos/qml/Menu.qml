@@ -22,10 +22,11 @@ Item {
         cabe = Math.min(alt, m.parent.height - 16)
         caixa.y = Math.max(8, Math.min(embaixo, m.parent.height - cabe - 8))
         antes = m.Window.window ? m.Window.window.activeFocusItem : null
-        visible = true; forceActiveFocus()
+        abriuEm = Date.now(); visible = true; forceActiveFocus()
     }
     property real cabe: 100
-    function fechar() { visible = false; if (antes) antes.forceActiveFocus() }
+    property double abriuEm: 0              // o segundo clique de um clique duplo não escolhe sem ver, nem fecha
+    function fechar() { visible = false; Uso.folhaFechou = Date.now(); if (antes) antes.forceActiveFocus() }
     function pegar(i) { const f = escolhido; fechar(); if (f) f(i) }
     function andar(n) { let k = marcada; for (let i = 0; i < opcoes.length; ++i) { k = (k + n + opcoes.length) % opcoes.length; if (!opcoes[k].linha) break } marcada = k; lista.positionViewAtIndex(k, ListView.Contain) }
     Keys.onPressed: (e) => {
@@ -35,7 +36,7 @@ Item {
         else if (e.key === Qt.Key_Up) andar(-1)
         else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && marcada >= 0) pegar(marcada)
     }
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onPressed: m.fechar(); onWheel: (w) => {} }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onPressed: if (Date.now() - m.abriuEm > 400) m.fechar(); onWheel: (w) => {} }
     Rectangle { anchors { fill: caixa; margins: -1; topMargin: 3; bottomMargin: -5 } radius: 13; color: Qt.rgba(0, 0, 0, .10) }
     Rectangle {
         id: caixa
@@ -68,7 +69,7 @@ Item {
                     color: Tema.tx
                 }
                 Traco { visible: index === m.atual && !modelData.linha; anchors { right: parent.right; rightMargin: 9; verticalCenter: parent.verticalCenter } nome: "ok"; tamanho: 13; grossura: 2.4; cor: Tema.destaque }
-                MouseArea { anchors.fill: parent; enabled: !modelData.linha; hoverEnabled: true; onEntered: m.marcada = index; onClicked: m.pegar(index) }
+                MouseArea { anchors.fill: parent; enabled: !modelData.linha; hoverEnabled: true; onEntered: m.marcada = index; onClicked: if (Date.now() - m.abriuEm > 400) m.pegar(index) }
             }
         }
     }

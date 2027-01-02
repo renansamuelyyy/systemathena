@@ -37,6 +37,12 @@ Folha {
     }
     // o que está na folha, para saber se algo mudou desde que ela abriu
     property string retrato: ""
+    // tudo o que estava escrito, para o "Voltar" devolver mesmo que outro compromisso tenha sido aberto depois
+    function copia() { return { e: e, ini: ini, fim: fim, todo: todo, avisoMin: avisoMin, repete: repete, ate: ate, dias: dias, calId: calId, cor: cor, corPropria: corPropria, retrato: retrato, t: ti.text, o: on.texto, p: pe.texto, n: no.text } }
+    function repor(c) {
+        e = c.e; todo = c.todo; ini = c.ini; fim = c.fim; avisoMin = c.avisoMin; repete = c.repete; ate = c.ate; dias = c.dias; calId = c.calId; corPropria = c.corPropria; cor = c.cor
+        ti.text = c.t; on.texto = c.o; pe.texto = c.p; no.text = c.n; retrato = c.retrato; aberta = true; ti.forceActiveFocus(); ti.cursorPosition = ti.length
+    }
     function foto() { return JSON.stringify([ti.text.trim(), on.texto, pe.texto, no.text, ini.getTime(), fim.getTime(), todo, avisoMin, repete, ate, dias, calId, String(cor)]) }
     avisaAoSair: true; mudou: () => foto() !== retrato
     onFora: sair()

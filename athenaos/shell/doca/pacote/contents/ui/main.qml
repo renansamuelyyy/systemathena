@@ -102,6 +102,10 @@ PlasmoidItem {
     }
     // Downloads e Lixeira ficam no fim, depois das janelas (são lugares, não apps)
     function ehDoFim(appId) { const a = semDesktop(appId); return a === "athena-downloads" || a === "athena-lixeira" }
+    property bool comDedo: false        // quem está na doca é o dedo: ele não sai de cima, e a etiqueta e a prévia grande ficavam na tela
+    property point ondeDedo
+    // (depois do dedo, o Qt ainda avisa um "mouse" parado no mesmo ponto: só vale o que andou)
+    function quemE(m, a) { const p = a.mapToItem(null, m.x, m.y); if (m.source !== Qt.MouseEventNotSynthesized) { comDedo = true; ondeDedo = p } else if (comDedo && Math.abs(p.x - ondeDedo.x) + Math.abs(p.y - ondeDedo.y) > 4) comDedo = false }
     property bool sobreDoca: false      // mouse em cima da doca: as miniaturas ficam ao vivo
 
     // menu de apps: tecla Meta (o Plasma chama o widget que "provê" o menu de apps), gesto ou a esfera da barra.
@@ -568,7 +572,7 @@ PlasmoidItem {
                 // nome do app em cima do ícone ao parar o mouse
                 Rectangle {
                     id: nome
-                    visible: area.containsMouse && !area.arrastando && dica.ativo && !menu.aberto
+                    visible: area.containsMouse && !raiz.comDedo && !area.arrastando && dica.ativo && !menu.aberto
                     anchors.horizontalCenter: icone.horizontalCenter
                     y: -Math.round(13 * janela.zoom) - height
                     width: rotulo.implicitWidth + Math.round(20 * janela.zoom); height: Math.round(26 * janela.zoom)
@@ -593,10 +597,21 @@ PlasmoidItem {
                     property bool arrastando: false
                     property bool arrastou: false
                     property real x0: 0
+                    property real y0: 0
+                    // com o dedo, só muda de lugar o ícone que foi segurado antes (um quarto de segundo parado): o dedo que escorrega não faz nada
+                    property bool dedo: false
+                    property bool escorregou: false
+                    property double desceu: 0
                     onContainsMouseChanged: { dica.ativo = false; if (containsMouse) dica.restart(); else dica.stop() }
-                    onPressed: (m) => { x0 = m.x; arrastando = arrastou = false }
+                    onPressed: (m) => { x0 = m.x; y0 = m.y; arrastando = arrastou = escorregou = false; dedo = m.source !== Qt.MouseEventNotSynthesized; raiz.quemE(m, area); desceu = Date.now() }
                     onPositionChanged: (m) => {
-                        if (item.noFim || !pressed || !(pressedButtons & Qt.LeftButton)) return
+                        raiz.quemE(m, area)
+                        if (!pressed || !(pressedButtons & Qt.LeftButton)) return
+                        if (dedo && !arrastando) {
+                            if (Math.abs(m.x - x0) + Math.abs(m.y - y0) > 18 && Date.now() - desceu < 260) escorregou = arrastou = true
+                            if (escorregou) return
+                        }
+                        if (item.noFim) return
                         if (!arrastando && Math.abs(m.x - x0) > 14) arrastando = arrastou = true
                         if (!arrastando) return
                         // arrastar para os lados reordena a doca: vai para o lugar do ícone visível mais perto
@@ -637,7 +652,7 @@ PlasmoidItem {
                 required property var model
                 readonly property bool ehJanela: model.IsWindow === true
                 visible: ehJanela
-                readonly property bool grande: toque.containsMouse && !menuJanela.aberto
+                readonly property bool grande: toque.containsMouse && !raiz.comDedo && !menuJanela.aberto
                 width: mini.grande ? janela.miniL2 : janela.miniL
                 height: mini.grande ? janela.miniA2 : janela.miniA
                 y: janela.ic - height
@@ -780,6 +795,8 @@ PlasmoidItem {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    onPressed: (m) => raiz.quemE(m, toque)
+                    onPositionChanged: (m) => raiz.quemE(m, toque)
                     onContainsMouseChanged: { dicaJanela.ativo = false; if (containsMouse) dicaJanela.restart(); else dicaJanela.stop() }
                     onClicked: (m) => {
                         const i = janelasModel.makeModelIndex(mini.index)

@@ -145,8 +145,10 @@ Window {
         readonly property bool comDesenho: { if (atual >= 0) return false; const l = opcoes.filter((o) => o !== "-"); return l.length > 0 && l.filter((o) => desenho(String(o))).length >= l.length * .6 }
         // teclado: setas, Enter e Esc; ao fechar, o foco volta para onde estava
         property int marcada: -1
+        property double abriuEm: 0
         property var focoAntes: null
         onVisibleChanged: {
+            abriuEm = Date.now(); if (!visible) Uso.folhaFechou = abriuEm        // (o segundo clique de um clique duplo não escolhe sem ver, nem passa para o que estava atrás)
             if (visible) { marcada = -1; focoAntes = jan.activeFocusItem; forceActiveFocus() }
             else if (focoAntes) { if (activeFocus) focoAntes.forceActiveFocus(); focoAntes = null }
         }
@@ -158,7 +160,7 @@ Window {
             else if (e.key === Qt.Key_Up) { if (marcada < 0) marcada = 0; andar(-1) }
             else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && marcada >= 0) { const k = marcada; visible = false; if (escolhido) escolhido(k) }
         }
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: if (Date.now() - camadaMenu.abriuEm > 400) camadaMenu.visible = false; onWheel: (w) => { camadaMenu.visible = false } }
         Sombra { de: caixaMenu; raio: 14; desce: 10; borrao: 30; forca: Tema.escuro ? .45 : .2 }
         Rectangle {
             id: caixaMenu
@@ -216,7 +218,7 @@ Window {
                             enabled: !parent.separador
                             hoverEnabled: true
                             onEntered: camadaMenu.marcada = -1
-                            onClicked: { camadaMenu.visible = false; if (camadaMenu.escolhido) camadaMenu.escolhido(index) }
+                            onClicked: { if (Date.now() - camadaMenu.abriuEm < 400) return; camadaMenu.visible = false; if (camadaMenu.escolhido) camadaMenu.escolhido(index) }
                         }
                     }
                 }

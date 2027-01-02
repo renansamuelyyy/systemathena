@@ -145,6 +145,8 @@ public:
         QPainterPath p; p.addRoundedRect(QRectF(x, y, lar, alt), raio, raio);
         KWindowEffects::enableBlurBehind(w, true, raio > 0 ? QRegion(p.toFillPolygon().toPolygon()) : QRegion());
     }
+    // uma senha está pela metade: o KWin (athena_posicao) devolve o teclado para cá e a busca não abre com letras digitadas na mesa
+    Q_INVOKABLE void segredo(bool sim) const { auto m = QDBusMessage::createMethodCall(QStringLiteral("org.athena.Barra"), QStringLiteral("/org/athena/Barra"), QStringLiteral("org.athena.Barra"), QStringLiteral("Segredo")); m << sim; m.setAutoStartService(false); QDBusConnection::sessionBus().send(m); }
     Q_INVOKABLE bool temVidro() const { return KWindowEffects::isEffectAvailable(KWindowEffects::BlurBehind); }
     Q_INVOKABLE void prender(QQuickWindow *w)
     {

@@ -31,7 +31,7 @@ Item {
     }
     function fechar() {
         if (!visible) return
-        visible = false; subItens = []; foco = -1; focoSub = -1
+        visible = false; subItens = []; foco = -1; focoSub = -1; Uso.folhaFechou = Date.now()       // (o segundo toque de um toque duplo não passa para o que estava atrás)
         if (antes) antes.forceActiveFocus()
         antes = null
     }

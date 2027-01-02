@@ -56,6 +56,7 @@ Pasta::Pasta(QObject *pai) : QAbstractListModel(pai)
     m_adiar.setInterval(0);
     connect(&m_adiar, &QTimer::timeout, this, &Pasta::remontar);
 
+    m_lister.setAutoErrorHandlingEnabled(false);       // o erro é escrito no meio da pasta; a caixinha do KDE derrubava as janelas Abrir e Salvar
     connect(&m_lister, &KCoreDirLister::started, this, [this] { m_carregando = true; Q_EMIT carregandoMudou(); });
     connect(&m_lister, &KCoreDirLister::completed, this, [this] {
         m_carregando = false; Q_EMIT carregandoMudou();

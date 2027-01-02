@@ -96,9 +96,24 @@ def rola(nome, cmd, classe, n, antes=None, de=(900, 720), ate=(900, 420), pedaco
     mover(900, 500); espera(.4); a = quadro(); desliza(*de, *ate, 10); espera(1.6); b = quadro(); foto(n); m = mudou(a, b, *pedaco); ok(m > .003, f"{nome}: o dedo rola ({m:.4f})"); fechar_tudo(); espera(1)
 rola("Editor", "athena-editor /home/athena/rolar.txt", "athena-editor", "80-dedo-editor")
 def conta300(): digitar("seq 1 300"); tecla("ret"); espera(1.5)
-rola("Terminal", "athena-terminal", "athena-terminal", "81-dedo-terminal", conta300, (900, 420), (900, 720))
+rola("Terminal", "athena-terminal", "athena-terminal", "81-dedo-terminal", conta300, (900, 420), (900, 720), (290, 150, 400, 900))
 rola("Arquivos", "athena-arquivos /home/athena/Documentos", "athena-arquivos", "82-dedo-arquivos")
 rola("Calendário", "athena-calendario", "athena-calendario", "83-dedo-calendario", None, (1300, 500), (800, 510), (540, 100, 800, 160))
 # no menu de apps, um deslize por cima de um ícone não abre nada nem fecha o menu
 a = quadro(); tecla("meta_l"); espera(2); b = quadro(); desliza(1240, 500, 900, 510, 10); espera(2); foto("84-dedo-apps"); ok(mudou(a, quadro(), 400, 300, 1500, 900) > .01 and not [j for j in janelas() if "athena-" in j], "menu de apps: deslizar não abre nem fecha"); tecla("esc"); espera(1)
+# onde caem as letras: senha pela metade, um clique torto na mesa ou na janela de trás, e a pessoa continua escrevendo. Tudo tem de estar no campo
+def rapido(x, y): mover(x, y); time.sleep(.25); botao("left", True); botao("left", False)
+sessao("athena-arquivos"); espera(5); janela("athena-arquivos", 200, 150, 700, 700); espera(1)
+for n, (nome, faz) in enumerate((("mouse na mesa", lambda: rapido(1500, 800)), ("dedo na mesa", lambda: (dedo(1500, 800), solta())), ("mouse noutra janela", lambda: rapido(400, 800)))):
+    sh("rm -f /tmp/resposta.json"); sessao("/usr/libexec/athena/athena-dialogo wifi < /tmp/w.json > /tmp/resposta.json"); espera(4); digitar("abcd"); espera(.4); faz(); digitar("efgh"); espera(1); foto(f"85-letras-{n}"); tecla("ret"); espera(1.5)
+    r = sh("cat /tmp/resposta.json")[1]; ok('"abcdefgh"' in r, f"senha pela metade, {nome}: as letras ficam no campo ({len(r)})"); tecla("esc"); espera(.6); tecla("esc"); espera(.8)
+fechar_tudo()
+# segurar o dedo na barra não abre o editor de painéis do KDE; o dedo que escorrega não muda a ordem da doca
+toque(900, 15, 1.4); espera(1.5); foto("86-barra-segurando"); ok("true" not in sh("busctl --user get-property org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell editMode")[1], "segurar o dedo na barra não abre o editor do KDE"); tecla("esc"); espera(1)
+a = quadro(); desliza(*doca(1), doca(1)[0] + 200, doca(1)[1] - 4, 8); espera(1.5); mover(960, 600); espera(.6); foto("87-doca-escorregou-longe"); m = mudou(a, quadro(), 430, 985, 1490, 1068); ok(m < .02, f"dedo que escorrega de lado na doca não muda a ordem ({m:.4f})")
+# os ícones da mesa com o dedo: um toque escolhe, segurar abre o menu da Athena, dois toques abrem
+sh('mkdir -p "$(xdg-user-dir DESKTOP)/Viagem"'); espera(4)
+a = quadro(); toque(1850, 85, .08); espera(1); foto("88-mesa-toque"); ok(mudou(a, quadro(), 1800, 50, 1900, 140) > .02, "um toque escolhe o ícone da mesa")
+a = quadro(); toque(1850, 85, 1); espera(1.5); foto("89-mesa-segurando"); ok(mudou(a, quadro(), 1560, 90, 1910, 480) > .05, "segurar o ícone abre o menu"); tecla("esc"); espera(1); toque(1200, 500); espera(1)
+desliza(1850, 85, 1500, 300, 8); espera(1); dedo(1850, 85); solta(); time.sleep(.12); dedo(1850, 85); solta(); espera(6); foto("90-mesa-dois-toques"); ok(any("athena-arquivos" in j for j in janelas()), "dois toques abrem a pasta da mesa (e o dedo que escorregou não a tirou do lugar)")
 fechar_tudo(); diz(erros())

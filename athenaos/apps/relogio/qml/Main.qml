@@ -386,7 +386,7 @@ Moldura {
             property string retrato: ""
             function foto() { return JSON.stringify([fh.valor, fm.valor, nomeAlarme.texto.trim(), dias]) }
             avisaAoSair: true; mudou: () => foto() !== retrato
-            onSaiuSemGuardar: aviso.mostrarCom("O alarme não foi guardado", "Voltar", () => folhaAlarme.voltar())
+            onSaiuSemGuardar: { const c = [editando, fh.valor, fm.valor, nomeAlarme.texto, dias, retrato]; aviso.mostrarCom("O alarme não foi guardado", "Voltar", () => { editando = c[0]; fh.valor = c[1]; fm.valor = c[2]; nomeAlarme.texto = c[3]; dias = c[4]; retrato = c[5]; aberta = true }) }
             function salvar() {
                 const a = { h: fh.valor, m: fm.valor, nome: nomeAlarme.texto.trim(), dias: dias, ligado: true }
                 if (editando) a.id = editando.id
