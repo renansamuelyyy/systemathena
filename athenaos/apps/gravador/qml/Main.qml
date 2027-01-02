@@ -27,7 +27,7 @@ Moldura {
     readonly property var atual: Gravador.gravacoes.find(g => g.caminho === Gravador.atual) || null
     property string filtro: ""
     readonly property var lista: Gravador.gravacoes.filter(g => !filtro || g.nome.toLowerCase().indexOf(filtro.toLowerCase()) >= 0)
-    onClosing: { if (nomeCaixa.editando) { nomeCaixa.editando = false; Gravador.renomear(Gravador.atual, entradaNome.text) } if (Gravador.gravando) Gravador.pararGravacao() }        // (fechar no meio do nome guarda o nome)
+    onClosing: { nomeCaixa.guardar(); if (Gravador.gravando) Gravador.pararGravacao() }        // (fechar no meio do nome guarda o nome)
 
     // aviso rápido embaixo ("Copiado", "Nenhum microfone…")
     Connections { target: Gravador; function onAviso(t) { aviso.mostrar(t) } function onApagou(t) { aviso.mostrar(t, "Desfazer") } }
@@ -76,6 +76,9 @@ Moldura {
                 height: 22
                 anchors.verticalCenter: parent.verticalCenter
                 property bool editando: false
+                property string qual: ""            // a gravação em que a caixa abriu: o nome é dela, mesmo que outra seja escolhida na lista
+                function guardar() { if (!editando) return; editando = false; Gravador.renomear(qual, entradaNome.text) }
+                Connections { target: Gravador; function onAtualMudou() { if (nomeCaixa.editando && Gravador.atual !== nomeCaixa.qual) nomeCaixa.guardar() } }
                 id: nomeCaixa
                 Text {
                     id: nomeTxt
@@ -84,7 +87,7 @@ Moldura {
                     text: jan.atual ? jan.atual.nome : ""
                     font { family: Tema.fonte; pixelSize: 15; weight: 600 }
                     color: Tema.tx
-                    MouseArea { anchors.fill: parent; onDoubleClicked: { nomeCaixa.editando = true; entradaNome.text = nomeTxt.text; entradaNome.forceActiveFocus(); entradaNome.selectAll() } }
+                    MouseArea { anchors.fill: parent; onDoubleClicked: { nomeCaixa.qual = Gravador.atual; nomeCaixa.editando = true; entradaNome.text = nomeTxt.text; entradaNome.forceActiveFocus(); entradaNome.selectAll() } }
                 }
                 Rectangle {
                     id: campoNome
@@ -100,8 +103,8 @@ Moldura {
                         font { family: Tema.fonte; pixelSize: 15; weight: 600 }
                         color: Tema.tx
                         selectionColor: Tema.destaque; selectedTextColor: "#fff"
-                        onAccepted: { Gravador.renomear(Gravador.atual, text); nomeCaixa.editando = false }
-                        onActiveFocusChanged: if (!activeFocus && nomeCaixa.editando) { Gravador.renomear(Gravador.atual, text); nomeCaixa.editando = false }
+                        onAccepted: nomeCaixa.guardar()
+                        onActiveFocusChanged: if (!activeFocus) nomeCaixa.guardar()
                         Keys.onEscapePressed: nomeCaixa.editando = false
                     }
                 }

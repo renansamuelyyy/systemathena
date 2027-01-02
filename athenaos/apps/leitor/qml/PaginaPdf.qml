@@ -48,7 +48,8 @@ Item {
 
     MouseArea {
         id: ma
-        anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: true
+        anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: !rolando
+        readonly property bool rolando: Uso.dedo && !comSolto && p.v.ferramenta !== "marcar"          // com o dedo, deslizar rola a página
         property string tipo; property real x0; property real y0; property bool andou: false; property bool comSolto: false; property real antes: 0; property int vezes: 0
         cursorShape: p.v.ferramenta === "escrever" ? Qt.IBeamCursor : tipo === "texto" || p.v.ferramenta === "marcar" ? Qt.IBeamCursor : tipo === "link" || tipo === "marca" ? Qt.PointingHandCursor : tipo === "objeto" ? Qt.SizeAllCursor : Qt.ArrowCursor
         Timer { id: olha; interval: 45; onTriggered: ma.tipo = p.doc.oQue(p.n, ma.mouseX / p.width, ma.mouseY / p.height) }
@@ -66,7 +67,7 @@ Item {
             if (!pressed) { if (!olha.running) olha.start(); return }
             if (Math.abs(e.x - x0) + Math.abs(e.y - y0) > 3) andou = true
             if (comSolto) { p.v.moverSolto((e.x - x0) / p.width, (e.y - y0) / p.height); x0 = e.x; y0 = e.y; return }
-            if (andou && (pressedButtons & Qt.LeftButton) && p.v.ferramenta !== "escrever" && !p.v.temSolto) p.v.levar(p.mapToItem(p.v, e.x, e.y))
+            if (andou && !rolando && (pressedButtons & Qt.LeftButton) && p.v.ferramenta !== "escrever" && !p.v.temSolto) p.v.levar(p.mapToItem(p.v, e.x, e.y))
         }
         onReleased: (e) => {
             p.v.pararDeAndar(); if (comSolto || e.button === Qt.RightButton || p.v.ferramenta === "escrever" || p.v.temSolto) return

@@ -115,7 +115,7 @@ Folha {
             Flickable {
                 id: rn
                 anchors { fill: parent; margins: 7; leftMargin: 10; rightMargin: 10 } clip: true; contentHeight: no.height; boundsBehavior: Flickable.StopAtBounds
-                TextEdit { id: no; width: rn.width; height: Math.max(implicitHeight, rn.height); textFormat: TextEdit.PlainText; wrapMode: TextEdit.Wrap; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectByMouse: true; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; activeFocusOnTab: true; Accessible.name: "Notas"; Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus(); onCursorRectangleChanged: { const r = cursorRectangle; if (r.y < rn.contentY) rn.contentY = r.y; else if (r.y + r.height > rn.contentY + rn.height) rn.contentY = r.y + r.height - rn.height } }
+                TextEdit { id: no; width: rn.width; height: Math.max(implicitHeight, rn.height); textFormat: TextEdit.PlainText; wrapMode: TextEdit.Wrap; font { family: Tema.fonte; pixelSize: 13 } color: Tema.tx; selectByMouse: !Uso.dedo; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"; activeFocusOnTab: true; Accessible.name: "Notas"; Keys.onTabPressed: nextItemInFocusChain().forceActiveFocus(); onCursorRectangleChanged: { const r = cursorRectangle; if (r.y < rn.contentY) rn.contentY = r.y; else if (r.y + r.height > rn.contentY + rn.height) rn.contentY = r.y + r.height - rn.height } }
             }
         }
     }

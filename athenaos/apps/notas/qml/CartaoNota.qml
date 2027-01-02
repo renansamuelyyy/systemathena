@@ -37,7 +37,7 @@ Rectangle {
     MouseArea {
         id: ma
         anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
-        drag.target: leva; drag.threshold: 12
+        drag.target: Uso.dedo ? null : leva; drag.threshold: 12        // (com o dedo, deslizar rola a lista; para mudar de pasta, segurar)
         onPressed: (e) => { const p = mapToItem(leva.parent, e.x, e.y); leva.x = p.x - 10; leva.y = p.y - 10 }
         onReleased: if (drag.active) leva.Drag.drop()
         onClicked: (e) => e.button === Qt.RightButton ? c.menu(canto) : c.clicado()

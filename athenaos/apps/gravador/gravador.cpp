@@ -298,10 +298,10 @@ bool Gravador::renomear(const QString &caminho, const QString &nome)
     if (novo == caminho) return true;
     if (QFile::exists(novo)) { Q_EMIT aviso(QStringLiteral("Já existe uma gravação com esse nome")); return false; }
     const QVariantMap a = analise(caminho);
-    const bool tocava = tocando();
+    const bool era = caminho == m_atual, tocava = era && tocando();        // (pode ser outra: escreveu o nome e já clicou na seguinte)
     const double pos = posicao();
-    if (m_midia) m_midia->setFonte(QString());
-    if (!QFile::rename(caminho, novo)) { m_atual.clear(); setAtual(caminho); return false; }
+    if (era && m_midia) m_midia->setFonte(QString());
+    if (!QFile::rename(caminho, novo)) { if (era) { m_atual.clear(); setAtual(caminho); } return false; }
     QFile::remove(chaveCache(caminho));
     QJsonArray p;   // a análise vai junto (a onda já está pronta; só muda o nome)
     for (const QVariant &x : a.value(QStringLiteral("picos")).toList()) p.append(x.toDouble());
@@ -310,6 +310,7 @@ bool Gravador::renomear(const QString &caminho, const QString &nome)
         s.write(QJsonDocument(QJsonObject{{QStringLiteral("duracao"), a.value(QStringLiteral("duracao")).toDouble()}, {QStringLiteral("picos"), p}}).toJson(QJsonDocument::Compact));
         s.commit();
     }
+    if (!era) { listar(); return true; }
     m_atual.clear();
     listar();
     setAtual(novo);

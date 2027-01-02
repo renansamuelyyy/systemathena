@@ -121,7 +121,7 @@ Moldura {
         Keys.onDownPressed: andar(1)
         Keys.onUpPressed: andar(-1)
         Keys.onReturnPressed: if (jan.escolhido) det.abrir(jan.escolhido)
-        Keys.onDeletePressed: if (jan.atual.pode) jan.fechar(jan.atual)
+        Keys.onDeletePressed: (e) => { if (!Uso.repetida && jan.atual.pode) jan.fechar(jan.atual) }
     }
     Texto { visible: jan.aba !== 2 && jan.lista.quantos === 0; anchors { horizontalCenter: parent.horizontalCenter; top: cols.bottom; topMargin: 60 } text: Monitor.busca ? "Nada encontrado para “" + Monitor.busca + "”" : Monitor.total > 0 ? "Nenhum app aberto" : ""; tamanho: 14; cor: Tema.tx62 }
 

@@ -136,7 +136,7 @@ private:
     QHash<QString, QByteArray> m_anexos;                         // os da nota trancada aberta
     mutable QMutex m_trava;
     QTimer m_reler, m_esquecer; QFileSystemWatcher m_vigia; qint64 m_gravei = 0, m_guardadaEm = 0;
-    QStringList m_apagadas;                                      // para o desfazer: id, conteúdo
-    QByteArray m_apagadaDado; qint64 m_apagadaQuando = 0;
+    struct Apagada { QString id, lixo; QByteArray dado; qint64 quando = 0; };
+    QList<Apagada> m_apagadas; qint64 m_apagouEm = 0;             // para o desfazer
     QHash<QString, QByteArray> m_trazidas; bool m_trouxeSenha = false;      // caminho → selo do texto ("" = pasta nova)
 };

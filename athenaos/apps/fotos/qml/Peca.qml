@@ -67,11 +67,11 @@ Item {
                 id: ma
                 anchors.fill: parent
                 hoverEnabled: true
-                preventStealing: true
+                preventStealing: !Uso.dedo
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 property real ax: 0; property real ay: 0; property bool foi: false
                 onPressed: (e) => { ax = e.x; ay = e.y; foi = false }
-                onPositionChanged: (e) => { if (pressedButtons & Qt.LeftButton && !foi && Math.abs(e.x - ax) + Math.abs(e.y - ay) > 12) { foi = true; p.arrastar(p.fid) } }
+                onPositionChanged: (e) => { if (pressedButtons & Qt.LeftButton && !Uso.dedo && !foi && Math.abs(e.x - ax) + Math.abs(e.y - ay) > 12) { foi = true; p.arrastar(p.fid) } }
                 onClicked: (e) => {
                     if (foi) return
                     if (e.button === Qt.RightButton) p.menu(p.fid, e.x, e.y)

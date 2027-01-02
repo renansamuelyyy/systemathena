@@ -64,7 +64,7 @@ Item {
         anchors { fill: parent; leftMargin: 14 + n.width } hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: puxando
         onPressed: (m) => { x0 = m.x; y0 = m.y; if (m.button === Qt.LeftButton) l.escolher() }
         onPositionChanged: (m) => {
-            if (!(pressedButtons & Qt.LeftButton)) return
+            if (!(pressedButtons & Qt.LeftButton) || Uso.dedo) return
             if (!puxando && Math.abs(m.x - x0) + Math.abs(m.y - y0) > 10) puxando = true
             if (puxando) { const p = mapToItem(leva.parent, m.x, m.y); leva.x = p.x - 8; leva.y = p.y - 8; if (l.lista && l.arrumavel) l.lista.sobreY = mapToItem(l.lista.contentItem, m.x, m.y).y }
         }

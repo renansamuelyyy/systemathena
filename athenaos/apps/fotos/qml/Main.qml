@@ -219,7 +219,7 @@ Moldura {
             else if (c && e.key === Qt.Key_F) { busca.focar(); e.accepted = true }
             else if (c && e.key === Qt.Key_C && jan.alvo().length) { Fotos.copiar(jan.alvo()); e.accepted = true }
             else if (c && e.key === Qt.Key_Z) { Fotos.desfazerApagar(); e.accepted = true }
-            else if (e.key === Qt.Key_Delete && jan.alvo().length) { jan.vista === "apagadas" ? deVez.perguntar(jan.alvo()) : Fotos.apagar(jan.alvo()); e.accepted = true }
+            else if (e.key === Qt.Key_Delete && jan.alvo().length) { if (Uso.repetida) ; else jan.vista === "apagadas" ? deVez.perguntar(jan.alvo()) : Fotos.apagar(jan.alvo()); e.accepted = true }
             else if (e.key === Qt.Key_Escape) { if (Grade.escolhidas.length) Grade.largar(); else if (busca.texto) busca.texto = ""; mos.porTecla = false; mos.foco = -1; e.accepted = true }
             else if (/^[\p{L}\p{N}]/u.test(e.text) && !c && busca.visible) { busca.focar(); busca.texto = e.text; e.accepted = true }
         }

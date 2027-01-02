@@ -201,21 +201,30 @@ Window {
             id: fundoArea
             anchors.fill: parent
             // arrastar para o lado troca de página (a grade acompanha o dedo/mouse e assenta na página)
+            // (com o dedo, deslizar por cima de um ícone também troca; e um deslize nunca vale como clique: não fecha nem abre nada)
             property real x0: 0
+            property real y0: 0
+            property bool mexeu: false
             property bool arrastando: false
-            onPressed: (m) => { x0 = m.x; arrastando = false }
-            onPositionChanged: (m) => {
-                if (!arrastando && Math.abs(m.x - x0) > 12 && menuApps.paginas > 1) arrastando = true
-                if (arrastando) trilho.arrasto = m.x - x0
+            function comeca(x, y) { x0 = x; y0 = y; arrastando = false; mexeu = false }
+            function anda(x, y) {
+                if (Math.abs(x - x0) + Math.abs(y - y0) > 14) mexeu = true
+                if (!arrastando && Math.abs(x - x0) > 12 && menuApps.paginas > 1) arrastando = true
+                if (arrastando) trilho.arrasto = x - x0
             }
-            onReleased: (m) => {
+            onPressed: (m) => comeca(m.x, m.y)
+            onPositionChanged: (m) => anda(m.x, m.y)
+            onReleased: (m) => larga(m.x)
+            onCanceled: larga(x0)
+            function larga(x) {
                 if (!arrastando) return
-                const dx = m.x - x0
+                arrastando = false
+                const dx = x - x0
                 if (dx < -paginasArea.width * 0.12) menuApps.pagina = Math.min(menuApps.paginas - 1, menuApps.pagina + 1)
                 else if (dx > paginasArea.width * 0.12) menuApps.pagina = Math.max(0, menuApps.pagina - 1)
                 trilho.arrasto = 0
             }
-            onClicked: if (!arrastando && Date.now() - menuApps.abriuEm > 450) menuApps.fechar()
+            onClicked: if (!mexeu && Date.now() - menuApps.abriuEm > 450) menuApps.fechar()
             onWheel: (w) => {
                 if (Math.abs(w.angleDelta.y) + Math.abs(w.angleDelta.x) < 60) return
                 const d = (w.angleDelta.y || -w.angleDelta.x) < 0 ? 1 : -1
@@ -370,11 +379,14 @@ Window {
                                 hoverEnabled: true
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 // arrastar o app: para a doca (fica fixado) ou para a área de trabalho (atalho)
-                                drag.target: carga
+                                property bool dedo: false
+                                function la(m) { return mapToItem(fundoArea, m.x, m.y) }
+                                drag.target: dedo ? null : carga
                                 drag.threshold: 10
-                                onPressed: (m) => { if (m.button === Qt.LeftButton) carga.Drag.mimeData = { "text/uri-list": Plasmoid.enderecoDoApp(modelData.id) + "\r\n" } }
-                                onReleased: { carga.x = 0; carga.y = 0 }
-                                onCanceled: { carga.x = 0; carga.y = 0 }
+                                onPositionChanged: (m) => { if (pressed && dedo) { const p = la(m); fundoArea.anda(p.x, p.y) } }
+                                onPressed: (m) => { dedo = m.source !== Qt.MouseEventNotSynthesized; const p = la(m); fundoArea.comeca(p.x, p.y); if (m.button === Qt.LeftButton) carga.Drag.mimeData = { "text/uri-list": Plasmoid.enderecoDoApp(modelData.id) + "\r\n" } }
+                                onReleased: (m) => { carga.x = 0; carga.y = 0; if (dedo) fundoArea.larga(la(m).x) }
+                                onCanceled: { carga.x = 0; carga.y = 0; if (dedo) fundoArea.larga(fundoArea.x0) }
                                 Item {
                                     id: carga
                                     width: 1; height: 1
@@ -390,7 +402,7 @@ Window {
                                 }
                                 onClicked: (m) => {
                                     if (m.button === Qt.RightButton) { const p = mapToItem(menuApp.parent, m.x, m.y); menuApp.abrirEm(modelData, p.x, p.y) }
-                                    else menuApps.iniciar(modelData)
+                                    else if (!fundoArea.mexeu) menuApps.iniciar(modelData)
                                 }
                                 Rectangle {
                                     anchors.fill: parent

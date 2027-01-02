@@ -102,7 +102,7 @@ Item {
             id: ed
             x: n.margem; y: 18; width: rolo.width - 2 * n.margem
             enabled: n.podeEditar
-            textFormat: TextEdit.RichText; wrapMode: TextEdit.Wrap; selectByMouse: true; persistentSelection: true
+            textFormat: TextEdit.RichText; wrapMode: TextEdit.Wrap; selectByMouse: !Uso.dedo; persistentSelection: true
             font { family: Tema.fonte; pixelSize: 16 } color: Tema.tx
             selectionColor: Tema.escuro ? "#7A6418" : "#FFE48A"; selectedTextColor: Tema.tx
             cursorDelegate: Rectangle { visible: ed.cursorVisible; width: 2; color: n.dourado; SequentialAnimation on opacity { running: ed.cursorVisible; loops: Animation.Infinite; PauseAnimation { duration: 500 } PropertyAction { value: 0 } PauseAnimation { duration: 500 } PropertyAction { value: 1 } } }
@@ -129,6 +129,7 @@ Item {
                 else e.accepted = false
             }
             property int alvoT: 0
+            TapHandler { acceptedDevices: PointerDevice.TouchScreen; onDoubleTapped: ed.selectWord() }        // dois toques com o dedo escolhem a palavra
             MouseArea {
                 anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; hoverEnabled: true
                 property string link: ""

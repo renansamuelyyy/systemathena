@@ -13,5 +13,5 @@ Rectangle {
     height: Math.max(30, alvo.height / alvo.contentHeight * util); y: topo + (alvo.contentY - alvo.originY) / Math.max(1, alvo.contentHeight - alvo.height) * (util - height)
     opacity: alvo.moving || m.pressed || m.containsMouse ? 1 : .55
     Behavior on opacity { NumberAnimation { duration: 200 } }
-    MouseArea { id: m; anchors { fill: parent; leftMargin: -6; rightMargin: -4 } hoverEnabled: true; preventStealing: true; property real y0; onPressed: (e) => { y0 = e.y } onPositionChanged: (e) => { if (pressed) b.alvo.contentY = b.alvo.originY + Math.max(0, Math.min(b.alvo.contentHeight - b.alvo.height, b.alvo.contentY - b.alvo.originY + (e.y - y0) * (b.alvo.contentHeight - b.alvo.height) / Math.max(1, b.util - b.height))) } }
+    MouseArea { id: m; enabled: !Uso.dedo; anchors { fill: parent; leftMargin: -6; rightMargin: -4 } hoverEnabled: true; preventStealing: true; property real y0; onPressed: (e) => { y0 = e.y } onPositionChanged: (e) => { if (pressed) b.alvo.contentY = b.alvo.originY + Math.max(0, Math.min(b.alvo.contentHeight - b.alvo.height, b.alvo.contentY - b.alvo.originY + (e.y - y0) * (b.alvo.contentHeight - b.alvo.height) / Math.max(1, b.util - b.height))) } }
 }

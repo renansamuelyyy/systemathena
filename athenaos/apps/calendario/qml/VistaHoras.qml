@@ -95,10 +95,10 @@ Item {
                         property real de: -1
                         property real ate: -1
                         property bool puxou: false
-                        anchors.fill: parent; preventStealing: true; acceptedButtons: Qt.LeftButton
+                        anchors.fill: parent; preventStealing: !Uso.dedo; acceptedButtons: Qt.LeftButton
                         function q(y) { return Math.max(0, Math.min(24, Math.round(y / v.hora * 4) / 4)) }
                         onPressed: (m) => { de = Math.floor(m.y / v.hora * 2) / 2; ate = de + 1; puxou = false }
-                        onPositionChanged: (m) => { if (pressed && (puxou || Math.abs(m.y - de * v.hora) > 14)) { puxou = true; ate = Math.max(de + .25, q(m.y)) } }
+                        onPositionChanged: (m) => { if (pressed && !Uso.dedo && (puxou || Math.abs(m.y - de * v.hora) > 14)) { puxou = true; ate = Math.max(de + .25, q(m.y)) } }
                         onReleased: { if (puxou) criar() }
                         onClicked: { v.jan.fecharCartao(); if (!puxou) v.jan.data = new Date(co.modelData.data) }
                         onDoubleClicked: criar()
@@ -133,10 +133,10 @@ Item {
                                 id: mb
                                 property bool puxando: false
                                 property real x0; property real y0
-                                anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: true
+                                anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; preventStealing: !Uso.dedo
                                 onPressed: (m) => { const p = mapToItem(area, m.x, m.y); x0 = p.x; y0 = p.y }
                                 onPositionChanged: (m) => {
-                                    if (!(pressedButtons & Qt.LeftButton) || b.d.fixo || b.d.vemDeOntem || b.d.vaiAmanha) return
+                                    if (!(pressedButtons & Qt.LeftButton) || Uso.dedo || b.d.fixo || b.d.vemDeOntem || b.d.vaiAmanha) return
                                     const p = mapToItem(area, m.x, m.y)
                                     if (!puxando && Math.abs(p.x - x0) + Math.abs(p.y - y0) > 6) { puxando = true; v.jan.fecharCartao() }
                                     if (puxando) { b.anda = Math.max(-b.d.de, Math.min(24 - b.d.ate, Math.round((p.y - y0) / v.hora * 4) / 4)); b.lado = Math.max(-co.index, Math.min(v.quantos - 1 - co.index, Math.round((p.x - x0) / v.lar))) }

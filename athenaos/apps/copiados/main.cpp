@@ -63,6 +63,7 @@ public:
     Q_INVOKABLE bool doca() const { return QDBusConnection::sessionBus().interface()->isServiceRegistered(QStringLiteral("org.athena.Doca")); }
     Q_INVOKABLE void fixar(double id, bool sim) const { chamar(QStringLiteral("Fixar"), {qlonglong(id), sim}); }
     Q_INVOKABLE void apagar(double id) const { chamar(QStringLiteral("Apagar"), {qlonglong(id)}); }
+    Q_INVOKABLE void desfazerApagar() const { chamar(QStringLiteral("DesfazerApagar"), {}); }
     Q_INVOKABLE void limpar() const { chamar(QStringLiteral("Limpar"), {}); }
     // a doca põe o item na área de transferência; a janela some e o Ctrl+V vai para o app que estava na frente
     Q_INVOKABLE void colar(double id, QWindow *janela)

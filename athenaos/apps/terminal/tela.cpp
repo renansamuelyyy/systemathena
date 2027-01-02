@@ -33,7 +33,7 @@ static const QRgb CORES[16] = {0xFF3A4054, 0xFFFF6B6B, 0xFF5EE08A, 0xFFFFC857, 0
 
 Tela::Tela(QQuickItem *pai) : QQuickPaintedItem(pai)
 {
-    setAcceptedMouseButtons(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton); setAcceptHoverEvents(true); setFlag(ItemAcceptsInputMethod); setFlag(ItemIsFocusScope, false); setCursor(Qt::IBeamCursor); setAntialiasing(true); setFillColor(Qt::transparent);
+    setAcceptedMouseButtons(Qt::LeftButton | Qt::RightButton | Qt::MiddleButton); setAcceptTouchEvents(true); setAcceptHoverEvents(true); setFlag(ItemAcceptsInputMethod); setFlag(ItemIsFocusScope, false); setCursor(Qt::IBeamCursor); setAntialiasing(true); setFillColor(Qt::transparent);
     m_vt = vterm_new(m_lin, m_col); vterm_set_utf8(m_vt, 1); vterm_output_set_callback(m_vt, [](const char *s, size_t n, void *u) { static_cast<Tela *>(u)->mandar(QByteArray(s, qsizetype(n))); }, this);
     m_scr = vterm_obtain_screen(m_vt); m_est = vterm_obtain_state(m_vt); static const VTermScreenCallbacks cb{&Tela::cDano, nullptr, &Tela::cCursor, &Tela::cProp, &Tela::cSino, nullptr, &Tela::cGuardar, &Tela::cVoltar, &Tela::cLimpou};
     vterm_screen_set_callbacks(m_scr, &cb, this); vterm_screen_enable_altscreen(m_scr, 1); vterm_screen_enable_reflow(m_scr, true); vterm_screen_set_damage_merge(m_scr, VTERM_DAMAGE_SCROLL); static const VTermStateFallbacks fb{nullptr, nullptr, &Tela::cOsc, nullptr, nullptr, nullptr, nullptr}; vterm_screen_set_unrecognised_fallbacks(m_scr, &fb, this);
@@ -248,6 +248,29 @@ QString Tela::enderecoEm(const QPointF &pt, int *c0, int *c1, qint64 *l0) const
 }
 void Tela::hoverMoveEvent(QHoverEvent *e) { m_ultimo = e->position(); if (ratoDoPrograma(e->modifiers()) && m_rato == 3) { const Pt p = em(m_ultimo, false); vterm_mouse_move(m_vt, int(p.l - m_perdidas - m_velhas.size()), p.c, vmod(e->modifiers())); } int a = 0, b = 0; qint64 l = 0; const QString u = e->modifiers() & Qt::ControlModifier ? enderecoEm(m_ultimo, &a, &b, &l) : QString(); if (u != m_link) { m_link = u; m_l0 = {l, a}; m_l1 = {l, b}; setCursor(u.isEmpty() ? Qt::IBeamCursor : Qt::PointingHandCursor); update(); } }
 void Tela::hoverLeaveEvent(QHoverEvent *) { if (!m_link.isEmpty()) { m_link.clear(); update(); } }
+void Tela::rolarDedo(const QPointF &p, double dy)
+{
+    QWheelEvent w(p, mapToGlobal(p), QPoint(0, qRound(dy)), QPoint(), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false); wheelEvent(&w);
+}
+void Tela::touchEvent(QTouchEvent *e)
+{
+    e->accept(); if (e->type() == QEvent::TouchCancel || e->points().isEmpty()) { m_dedoRola = false; return; }
+    const QEventPoint &d = e->points().first(); const QPointF p = d.position();
+    if (d.state() == QEventPoint::Pressed) { m_embalo.stop(); m_dedoY = p.y(); m_dedoV = 0; m_dedoRola = false; m_dedoT.start(); return; }
+    if (d.state() == QEventPoint::Updated) {
+        const double dy = p.y() - m_dedoY; if (!m_dedoRola && std::abs(p.y() - d.pressPosition().y()) < 10) return;
+        if (std::abs(dy) < 1) return;
+        m_dedoRola = true; const double ms = qMax<qint64>(1, m_dedoT.restart()); m_dedoV = .6 * m_dedoV + .4 * dy / ms; m_dedoY = p.y(); rolarDedo(p, dy); return;
+    }
+    if (d.state() != QEventPoint::Released) return;
+    if (m_dedoRola) {
+        m_dedoRola = false; if (m_dedoT.elapsed() > 80 || std::abs(m_dedoV) < .15) return;
+        m_embalo.disconnect(this); connect(&m_embalo, &QTimer::timeout, this, [this, p] { m_dedoV *= .94; if (std::abs(m_dedoV) < .06) { m_embalo.stop(); return; } rolarDedo(p, m_dedoV * 16); }); m_embalo.start(16); return;
+    }
+    // um toque: o mesmo que um clique (dois escolhem a palavra; num programa que usa o mouse, vai para ele)
+    QMouseEvent a(QEvent::MouseButtonPress, p, mapToScene(p), mapToGlobal(p), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier); mousePressEvent(&a);
+    QMouseEvent s(QEvent::MouseButtonRelease, p, mapToScene(p), mapToGlobal(p), Qt::LeftButton, Qt::NoButton, Qt::NoModifier); mouseReleaseEvent(&s);
+}
 void Tela::wheelEvent(QWheelEvent *e)
 {
     e->accept(); const double d = !e->pixelDelta().isNull() ? e->pixelDelta().y() : e->angleDelta().y() / 120. * m_ah * 3; if (e->modifiers() & Qt::ControlModifier) { m_restoRoda += e->angleDelta().y(); if (std::abs(m_restoRoda) >= 120) { Q_EMIT zoom(m_restoRoda > 0 ? 1 : -1); m_restoRoda = 0; } return; }

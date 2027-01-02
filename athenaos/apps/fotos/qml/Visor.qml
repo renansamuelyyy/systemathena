@@ -65,7 +65,7 @@ Item {
         else if (e.key === Qt.Key_Home) trocar(Grade.idEm(0))
         else if (e.key === Qt.Key_End) trocar(Grade.idEm(Grade.total - 1))
         else if (e.key === Qt.Key_Space) { if (v.d.video) { tocador.active ? tocador.item.alternar() : tocador.active = true } else passar(1) }
-        else if (e.key === Qt.Key_Delete) { if (!e.isAutoRepeat) apagarEsta() }
+        else if (e.key === Qt.Key_Delete) { if (!Uso.repetida) apagarEsta() }
         else if (c && e.key === Qt.Key_Z) Fotos.desfazerApagar()
         else if (e.key === Qt.Key_F11) cheia ? janela.showNormal() : janela.showFullScreen()
         else if (e.key === Qt.Key_F) { if (!v.d.apagada) Fotos.favoritar([foto], !v.d.favorita) }

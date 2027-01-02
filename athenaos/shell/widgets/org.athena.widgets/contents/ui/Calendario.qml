@@ -31,10 +31,11 @@ Item {
         }
         Grid {
             id: grade
-            y: 14 + 7
+            readonly property bool seis: inicio + dias > 35         // mês de seis semanas (janeiro de 2027): as linhas se juntam um pouco e o último dia não encosta na borda
+            y: seis ? 17 : 14 + 7
             width: parent.width
             columns: 7
-            rowSpacing: 2
+            rowSpacing: seis ? 0.9 : 2
             readonly property real col: width / 7
             readonly property int inicio: (new Date(raiz.hoje.getFullYear(), raiz.hoje.getMonth(), 1).getDay() + (Formatos.semanaSegunda ? 6 : 0)) % 7
             readonly property int dias: new Date(raiz.hoje.getFullYear(), raiz.hoje.getMonth() + 1, 0).getDate()

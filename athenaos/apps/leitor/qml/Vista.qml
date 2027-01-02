@@ -80,7 +80,7 @@ Item {
 
     Flickable {
         id: rolo
-        anchors.fill: parent; clip: true; interactive: false; boundsBehavior: Flickable.StopAtBounds
+        anchors.fill: parent; clip: true; interactive: Uso.dedo; boundsBehavior: Flickable.StopAtBounds
         contentWidth: Math.max(width, v.maiorL * v.esc + 48); contentHeight: v.nPag ? v.topo(v.nPag) - v.entre + v.pe : height
         onContentYChanged: { v.ver(); v.andou() }
         onContentXChanged: v.andou()

@@ -1,12 +1,17 @@
 #pragma once
 // Tela de toque: segurar o dedo parado vale o botão direito (os menus não tinham como abrir sem mouse; na doca, soltar abria o app).
+// Também conserta o toque ou clique que se perdia depois de fechar um menu com o dedo: o Qt guardava o menu fechado como dono do próximo
+// toque, e o plasmashell (DismissPopupEventFilter) ficava armado para engolir o próximo clique. Os dois só se soltam quando um botão do
+// mouse solta, e com o dedo isso não acontece.
 // Passado o tempo, o toque é desfeito para quem estava recebendo e no lugar vai um clique com o botão direito, no mesmo ponto.
+#include <QCursor>
 #include <QGuiApplication>
 #include <QMouseEvent>
 #include <QPointer>
 #include <QTimer>
 #include <QTouchEvent>
 #include <QWindow>
+#include <dlfcn.h>
 #include <functional>
 
 class ToqueLongo : public QObject
@@ -16,6 +21,8 @@ public:
     {
         m_tempo.setSingleShot(true); m_tempo.setInterval(520);
         connect(&m_tempo, &QTimer::timeout, this, [this] { virar(); });
+        m_preso = static_cast<const QWindow **>(dlsym(RTLD_DEFAULT, "_ZN22QGuiApplicationPrivate21active_popup_on_pressE"));       // (se um Qt novo não tiver isso, fica como era)
+        m_soltar.setInterval(120); connect(&m_soltar, &QTimer::timeout, this, [this] { soltarPreso(); });
         qApp->installEventFilter(this);
     }
     std::function<bool()> desenhando;       // com uma caneta na mão (desenho das Notas, assinatura, retoque), o dedo parado é só o dedo parado
@@ -23,6 +30,7 @@ public:
     {
         if (m_mandando || !o->isWindowType()) return false;
         switch (e->type()) {
+        case QEvent::Hide: if (static_cast<QWindow *>(o)->type() == Qt::Popup) m_soltar.start(); return false;
         case QEvent::TouchBegin: {
             const auto *t = static_cast<QTouchEvent *>(e); m_virou = false; m_tempo.stop();
             if (t->points().size() != 1 || (desenhando && desenhando())) return false;
@@ -44,6 +52,15 @@ public:
     }
 
 private:
+    void soltarPreso()
+    {
+        if (QGuiApplication::mouseButtons() != Qt::NoButton) return;        // ainda no meio do clique que fechou o menu
+        m_soltar.stop();
+        QObject ninguem; const QPointF c = QCursor::pos(); QMouseEvent s(QEvent::MouseButtonRelease, c, c, c, Qt::LeftButton, Qt::NoButton, Qt::NoModifier); QCoreApplication::sendEvent(&ninguem, &s);
+        if (!m_preso || !*m_preso) return;
+        for (const QWindow *w : QGuiApplication::allWindows()) if (w == *m_preso && w->isVisible()) return;       // outro menu, aberto de verdade
+        *m_preso = nullptr;
+    }
     void virar()
     {
         if (!m_onde || !m_aparelho) return;
@@ -53,5 +70,6 @@ private:
         if (w) { QMouseEvent s(QEvent::MouseButtonRelease, m_p, m_p, m_g, Qt::RightButton, Qt::NoButton, Qt::NoModifier); QCoreApplication::sendEvent(w, &s); }
         m_mandando = false;
     }
+    QTimer m_soltar; const QWindow **m_preso = nullptr;
     QTimer m_tempo; QPointer<QWindow> m_onde; const QPointingDevice *m_aparelho = nullptr; QPointF m_p, m_g; bool m_virou = false, m_mandando = false;
 };

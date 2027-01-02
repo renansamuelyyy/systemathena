@@ -79,12 +79,12 @@ Item {
         MouseArea {
             id: fundo
             width: fl.contentWidth; height: fl.contentHeight
-            preventStealing: true
+            preventStealing: !Uso.dedo
             acceptedButtons: Qt.LeftButton
             property real ax: 0; property real ay: 0; property var base: []; property bool indo: false; property real my: 0
             onPressed: (e) => { m.foco = -1; m.forceActiveFocus(); ax = e.x; ay = e.y; indo = false; base = e.modifiers & (Qt.ControlModifier | Qt.ShiftModifier) ? Grade.escolhidas : [] }
             onPositionChanged: (e) => {
-                if (!indo && Math.abs(e.x - ax) + Math.abs(e.y - ay) < 8) return
+                if (Uso.dedo || !indo && Math.abs(e.x - ax) + Math.abs(e.y - ay) < 8) return
                 indo = true; my = e.y - fl.contentY
                 caixa.x = Math.min(ax, e.x); caixa.y = Math.min(ay, e.y); caixa.width = Math.abs(e.x - ax); caixa.height = Math.abs(e.y - ay)
                 Grade.escolherDentro(caixa.x - camada.x, caixa.y - camada.y, caixa.width, caixa.height, base)

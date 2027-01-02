@@ -118,14 +118,15 @@ ListView {
             id: area
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            preventStealing: true
-            drag.target: fantasma
+            preventStealing: !Uso.dedo
+            drag.target: Uso.dedo ? null : fantasma
             drag.threshold: 6
             property bool soltarSelecao: false
             onPressed: (m) => {
                 l.forceActiveFocus()
                 if (l.editando >= 0 && l.editando !== d.index) l.editando = -1
                 soltarSelecao = false
+                if (Uso.dedo && m.button === Qt.LeftButton) return          // pode ser para rolar: escolhe ao soltar
                 if (m.button === Qt.RightButton) { if (!d.escolhido) l.pasta.selecionar(d.index, 0); return }
                 if (m.modifiers & Qt.ShiftModifier) l.pasta.selecionar(d.index, 2)
                 else if (m.modifiers & Qt.ControlModifier) l.pasta.selecionar(d.index, 1)
@@ -136,7 +137,7 @@ ListView {
             }
             onCanceled: { soltarSelecao = false; fantasma.x = 0; fantasma.y = 0 }
             onReleased: { if (soltarSelecao && !drag.active) l.pasta.selecionar(d.index, 0); fantasma.x = 0; fantasma.y = 0 }
-            onClicked: (m) => { if (m.button === Qt.RightButton) { const p = mapToItem(l, m.x, m.y); l.menuItem(d.index, p.x, p.y) } }
+            onClicked: (m) => { if (m.button === Qt.RightButton) { const p = mapToItem(l, m.x, m.y); l.menuItem(d.index, p.x, p.y) } else if (Uso.dedo) l.pasta.selecionar(d.index, 0) }
             onDoubleClicked: (m) => { if (m.button === Qt.LeftButton) l.abrirItem(d.index) }
         }
         DropArea {
@@ -153,8 +154,8 @@ ListView {
         anchors.fill: parent
         z: -1
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: (m) => { l.forceActiveFocus(); l.editando = -1; if (!(m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) l.pasta.limparSelecao() }
-        onClicked: (m) => { if (m.button === Qt.RightButton) l.menuVazio(m.x, m.y) }
+        onPressed: (m) => { l.forceActiveFocus(); l.editando = -1; if (!(Uso.dedo && m.button === Qt.LeftButton) && !(m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) l.pasta.limparSelecao() }
+        onClicked: (m) => { if (m.button === Qt.RightButton) l.menuVazio(m.x, m.y); else if (Uso.dedo) l.pasta.limparSelecao() }
     }
     DropArea {
         parent: l

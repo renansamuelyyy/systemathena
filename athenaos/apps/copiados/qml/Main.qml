@@ -33,6 +33,9 @@ Window {
     onListaChanged: sel = Math.min(sel, Math.max(0, lista.length - 1))
 
     function simples(t) { return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
+    property int tirados: 0                 // com Delete, nos últimos segundos: o rodapé oferece Desfazer
+    Timer { id: volta; interval: 6500 }
+    function trazer() { Copiados.desfazerApagar(); volta.stop(); recarregar() }
     function recarregar() { todos = Copiados.lista() }
     function preparar() { Janela.preparar(jan, 18, Tema.escuro) }
     onVisibleChanged: if (visible) { Qt.callLater(preparar); campo.forceActiveFocus(); jan.requestActivate() }
@@ -128,8 +131,10 @@ Window {
                     else if (ev.key === Qt.Key_Down) { jan.mover(1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Up) { jan.mover(-1); ev.accepted = true }
                     else if (ev.key === Qt.Key_Delete && !campo.text.length && jan.lista.length) {
-                        Copiados.apagar(jan.lista[jan.sel].id); jan.recarregar(); ev.accepted = true
+                        if (!ev.isAutoRepeat) { Copiados.apagar(jan.lista[jan.sel].id); jan.recarregar(); jan.tirados = volta.running ? jan.tirados + 1 : 1; volta.restart() }
+                        ev.accepted = true
                     }
+                    else if (ev.key === Qt.Key_Z && (ev.modifiers & Qt.ControlModifier) && volta.running) { jan.trazer(); ev.accepted = true }
                 }
                 Keys.onReleased: (ev) => {
                     if ((ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter) && !ev.isAutoRepeat) { jan.colar(jan.sel); ev.accepted = true }
@@ -260,7 +265,13 @@ Window {
             y: itens.y + itens.height + 6
             width: parent.width; height: 32
             Rectangle { width: parent.width; height: 1; color: Tema.linha6 }
+            Row {
+                visible: volta.running; x: 20; y: 11; spacing: 8
+                Text { text: jan.tirados === 1 ? "Item tirado" : jan.tirados + " itens tirados"; font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx62 }
+                Text { text: "Desfazer"; font { family: Tema.fonte; pixelSize: 12; weight: 600 } color: jan.azul; MouseArea { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: jan.trazer(); onDoubleClicked: {} } }
+            }
             Text {
+                visible: !volta.running
                 x: 20; y: 11
                 text: "Enter cola · ↑↓ escolhe · Esc fecha"
                 font { family: Tema.fonte; pixelSize: 12 }

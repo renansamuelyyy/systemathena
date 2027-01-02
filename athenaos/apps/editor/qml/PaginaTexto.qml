@@ -59,7 +59,7 @@ Item {
 
     Flickable {
         id: rolo
-        anchors.fill: parent; clip: true; boundsBehavior: Flickable.StopAtBounds; pressDelay: 0; interactive: false
+        anchors.fill: parent; clip: true; boundsBehavior: Flickable.StopAtBounds; pressDelay: 0; interactive: Uso.dedo
         contentWidth: ed.width; contentHeight: ed.height
         onContentYChanged: Qt.callLater(pg.pintar)
         onHeightChanged: { Qt.callLater(pg.pintar); if (ed.activeFocus) pg.ver(ed.cursorRectangle) }
@@ -75,7 +75,7 @@ Item {
             width: pg.texto.codigo && !Editor.quebrar ? Math.max(rolo.width, implicitWidth) : rolo.width; height: Math.max(rolo.height, implicitHeight)
             leftPadding: pg.texto.codigo ? (pg.calha || 24) : pg.lado; rightPadding: pg.texto.codigo ? 24 : pg.lado; topPadding: pg.texto.codigo ? 18 : 44; bottomPadding: 70
             textFormat: TextEdit.PlainText; wrapMode: pg.texto.codigo ? (Editor.quebrar ? TextEdit.WrapAtWordBoundaryOrAnywhere : TextEdit.NoWrap) : TextEdit.Wrap
-            selectByMouse: true; persistentSelection: true; readOnly: pg.texto.soLeitura
+            selectByMouse: !Uso.dedo; persistentSelection: true; readOnly: pg.texto.soLeitura
             font { family: pg.texto.codigo || Editor.letra === "codigo" ? "JetBrains Mono" : Editor.letra === "serifa" ? "Noto Serif" : Tema.fonte; pixelSize: pg.tam; features: pg.texto.codigo ? { "calt": 0 } : {} }
             tabStopDistance: pg.texto.codigo ? fm.averageCharacterWidth * 4 : pg.tam * 2.2
             color: Tema.tx; selectionColor: Tema.escuro ? "#2F4F86" : "#C9DEFF"; selectedTextColor: Tema.tx
@@ -90,6 +90,7 @@ Item {
                 if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab) e.accepted = !(e.modifiers & Qt.ControlModifier) && pg.texto.tecla(e.key, e.modifiers, selectionStart, selectionEnd)
             }
             Component.onCompleted: { pg.texto.alvo = textDocument; if (pg.visible) forceActiveFocus() }
+            TapHandler { acceptedDevices: PointerDevice.TouchScreen; onDoubleTapped: ed.selectWord() }        // dois toques com o dedo escolhem a palavra
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; cursorShape: Qt.IBeamCursor; onPressed: (e) => { const p = ed.positionAt(e.x, e.y); if (p < ed.selectionStart || p > ed.selectionEnd || ed.selectionStart === ed.selectionEnd) ed.cursorPosition = p; ed.forceActiveFocus(); pg.menu(mapToItem(pg.jan.areaConteudo, e.x, e.y), ed.positionToRectangle(p).x > e.x && p > 0 ? p - 1 : p) } }
         }
         // convite numa aba vazia

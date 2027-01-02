@@ -226,25 +226,31 @@ void Notas::renomearArquivo()
 void Notas::apagar(const QString &id)
 {
     const NotaInfo *n = achar(id); if (!n) return;
-    const QString c = raiz() + QLatin1Char('/') + id; m_apagadas = {id}; m_apagadaDado = lerArquivo(id); m_apagadaQuando = n->quando; m_gravei = QDateTime::currentMSecsSinceEpoch();
-    // vai para a Lixeira do sistema: dá para trazer de volta depois também
-    if (!QFile::moveToTrash(c)) QFile::remove(c);
+    Apagada a{id, {}, lerArquivo(id), n->quando}; const qint64 agora = QDateTime::currentMSecsSinceEpoch(); m_gravei = agora;
+    // vai para a Lixeira do sistema: dá para trazer de volta depois também. Se não der, a nota fica
+    if (!QFile::moveToTrash(raiz() + QLatin1Char('/') + id, &a.lixo)) { Q_EMIT aviso(QStringLiteral("Não deu para mandar para a Lixeira: a nota continua aqui"), false); return; }
+    // apagou mais de uma em seguida: o aviso conta todas, e Desfazer traz todas
+    if (agora - m_apagouEm > 7000) m_apagadas.clear();
+    m_apagouEm = agora; m_apagadas.append(a);
     const bool era = id == m_aberta; if (era) { m_aberta.clear(); m_textoAberto.clear(); m_pedeSenha = m_abertaTrancada = false; }
     ler();
     if (era) { if (m_lista.isEmpty()) { Q_EMIT abertaMudou(); Q_EMIT carregar(QString(), false); } else abrir(m_lista.first().toMap().value(QStringLiteral("id")).toString()); }
-    Q_EMIT aviso(QStringLiteral("Nota apagada"), true);
+    Q_EMIT aviso(m_apagadas.size() == 1 ? QStringLiteral("Nota apagada") : QStringLiteral("%1 notas apagadas").arg(m_apagadas.size()), true);
 }
 void Notas::desfazerApagar()
 {
-    if (m_apagadas.isEmpty() || m_apagadaDado.isEmpty()) return;
-    const QString id = m_apagadas.first(), pasta = id.contains(QLatin1Char('/')) ? id.section(QLatin1Char('/'), 0, 0) : QString();
-    if (!pasta.isEmpty()) QDir(raiz()).mkpath(pasta);
-    const QString ext = QStringLiteral(".") + QFileInfo(id).suffix(), novo = QFile::exists(raiz() + QLatin1Char('/') + id) ? nomeLivre(pasta, QFileInfo(id).completeBaseName(), ext) : id;
-    gravar(raiz() + QLatin1Char('/') + novo, m_apagadaDado, m_apagadaQuando); m_apagadas.clear(); m_apagadaDado.clear();
-    // a cópia que foi para a Lixeira não precisa ficar lá
-    const QString lix = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash/"); const QString nome = QFileInfo(id).fileName();
-    if (QFile::exists(lix + QStringLiteral("info/") + nome + QStringLiteral(".trashinfo"))) { QFile::remove(lix + QStringLiteral("files/") + nome); QFile::remove(lix + QStringLiteral("info/") + nome + QStringLiteral(".trashinfo")); }
-    ler(); abrir(novo);
+    const auto l = m_apagadas; m_apagadas.clear(); m_apagouEm = 0; QString ultima;
+    for (const Apagada &a : l) {
+        if (a.dado.isEmpty()) continue;
+        const QString pasta = a.id.contains(QLatin1Char('/')) ? a.id.section(QLatin1Char('/'), 0, 0) : QString();
+        if (!pasta.isEmpty()) QDir(raiz()).mkpath(pasta);
+        const QString ext = QStringLiteral(".") + QFileInfo(a.id).suffix(), novo = QFile::exists(raiz() + QLatin1Char('/') + a.id) ? nomeLivre(pasta, QFileInfo(a.id).completeBaseName(), ext) : a.id;
+        if (!gravar(raiz() + QLatin1Char('/') + novo, a.dado, a.quando)) { Q_EMIT aviso(QStringLiteral("Não consegui trazer de volta. Procure na Lixeira"), false); continue; }
+        ultima = novo;
+        // a cópia que foi para a Lixeira não precisa ficar lá
+        if (!a.lixo.isEmpty()) { const QFileInfo t(a.lixo); QFile::remove(a.lixo); QFile::remove(t.dir().absolutePath() + QStringLiteral("/../info/") + t.fileName() + QStringLiteral(".trashinfo")); }
+    }
+    ler(); if (!ultima.isEmpty()) abrir(ultima);
 }
 void Notas::fixar(const QString &id)
 {

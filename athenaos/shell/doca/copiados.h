@@ -106,9 +106,20 @@ public Q_SLOTS:
     {
         const int n = indice(id);
         if (n < 0) return;
-        const bool fixo = m_itens[n].fixo;
-        m_itens.removeAt(n);
+        const bool fixo = m_itens[n].fixo; const qint64 agora = QDateTime::currentMSecsSinceEpoch();
+        if (agora - m_tirouEm > 7000) m_tirados.clear();
+        m_tirouEm = agora; m_tirados.append({n, m_itens.takeAt(n)}); QTimer::singleShot(8000, this, [this] { if (QDateTime::currentMSecsSinceEpoch() - m_tirouEm >= 7000) m_tirados.clear(); });
         if (fixo) salvarFixos();
+    }
+    // traz de volta o que saiu nos últimos segundos, cada um no seu lugar (senha vencida não volta)
+    Q_SCRIPTABLE void DesfazerApagar()
+    {
+        bool fixo = false;
+        for (int k = m_tirados.size() - 1; k >= 0; --k) {
+            const Item &i = m_tirados[k].second; if ((i.expira && i.expira <= QDateTime::currentMSecsSinceEpoch()) || indice(i.id) >= 0) continue;
+            fixo |= i.fixo; m_itens.insert(qMin(m_tirados[k].first, int(m_itens.size())), i);
+        }
+        m_tirados.clear(); m_tirouEm = 0; if (fixo) salvarFixos();
     }
     // "Limpar tudo": tira o que não está fixado (e esvazia a área de transferência)
     Q_SCRIPTABLE void Limpar()
@@ -258,6 +269,7 @@ private:
 
     KSystemClipboard *m_area = nullptr;
     QList<Item> m_itens;
+    QList<std::pair<int, Item>> m_tirados; qint64 m_tirouEm = 0;        // para o desfazer
     QTimer m_relogio;
     QByteArray m_proprio;
     qint64 m_proximo = 0;

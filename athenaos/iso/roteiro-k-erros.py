@@ -87,4 +87,18 @@ if C > 0 and R > 0 and sh("ls -d /sys/class/net/*/wireless 2>/dev/null")[1].stri
 sessao("athena-calendario"); espera(6); janela("athena-calendario", 280, 95, 1360, 832); espera(1); clique(1470, 130); espera(1.2); digitar("dentista"); clique(1500, 850); espera(1.2); foto("76-calendario-fora")
 clique(1068, 822); espera(1); foto("77-calendario-voltou"); duplo(1113, 733); espera(1.5); foto("78-calendario-dois-cliques")
 r = sh("grep -rhoi 'summary:dentista' ~/.local/share/ 2>/dev/null | wc -l")[1].strip(); diz("compromissos guardados:", r)
+fechar_tudo(); espera(1)
+# deslizar o dedo rola (não escolhe texto nem arrasta nada), e um toque depois é só um toque
+sh("seq -f 'linha %g do texto' 1 300 > /home/athena/rolar.txt; for i in $(seq -w 1 60); do : > /home/athena/Documentos/arq-$i.txt; done; chown -R athena: /home/athena/rolar.txt /home/athena/Documentos 2>/dev/null")
+def rola(nome, cmd, classe, n, antes=None, de=(900, 720), ate=(900, 420), pedaco=(560, 220, 1300, 760)):
+    sessao(cmd); espera(6); janela(classe, 280, 95, 1360, 832); espera(1.5)
+    if antes: antes()
+    mover(900, 500); espera(.4); a = quadro(); desliza(*de, *ate, 10); espera(1.6); b = quadro(); foto(n); m = mudou(a, b, *pedaco); ok(m > .003, f"{nome}: o dedo rola ({m:.4f})"); fechar_tudo(); espera(1)
+rola("Editor", "athena-editor /home/athena/rolar.txt", "athena-editor", "80-dedo-editor")
+def conta300(): digitar("seq 1 300"); tecla("ret"); espera(1.5)
+rola("Terminal", "athena-terminal", "athena-terminal", "81-dedo-terminal", conta300, (900, 420), (900, 720))
+rola("Arquivos", "athena-arquivos /home/athena/Documentos", "athena-arquivos", "82-dedo-arquivos")
+rola("Calendário", "athena-calendario", "athena-calendario", "83-dedo-calendario", None, (1300, 500), (800, 510), (540, 100, 800, 160))
+# no menu de apps, um deslize por cima de um ícone não abre nada nem fecha o menu
+a = quadro(); tecla("meta_l"); espera(2); b = quadro(); desliza(1240, 500, 900, 510, 10); espera(2); foto("84-dedo-apps"); ok(mudou(a, quadro(), 400, 300, 1500, 900) > .01 and not [j for j in janelas() if "athena-" in j], "menu de apps: deslizar não abre nem fecha"); tecla("esc"); espera(1)
 fechar_tudo(); diz(erros())

@@ -129,7 +129,7 @@ Moldura {
             currentIndex: { for (let i = 0; i < Notas.lista.length; ++i) if (Notas.lista[i].id === Notas.aberta) return i; return -1 }
             Keys.onDownPressed: if (currentIndex + 1 < count) { if (nota.podeSair()) Notas.abrir(Notas.lista[currentIndex + 1].id) }
             Keys.onUpPressed: if (currentIndex > 0) { if (nota.podeSair()) Notas.abrir(Notas.lista[currentIndex - 1].id) }
-            Keys.onDeletePressed: if (currentIndex >= 0) { if (nota.podeSair()) Notas.apagar(Notas.aberta) }
+            Keys.onDeletePressed: (e) => { if (currentIndex >= 0 && !Uso.repetida) { if (nota.podeSair()) Notas.apagar(Notas.aberta) } }
             Keys.onReturnPressed: nota.focar()
             delegate: CartaoNota {
                 required property var modelData

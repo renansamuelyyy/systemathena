@@ -25,7 +25,7 @@ Rectangle {
         z: 19
         x: b.alvo.width - 14; width: 14; height: b.alvo.height
         hoverEnabled: true
-        visible: b.visible
+        visible: b.visible && !Uso.dedo        // (o dedo rola pela página; a barrinha só mostra onde está)
         acceptedButtons: Qt.LeftButton
         preventStealing: true
         onPressed: (m) => {

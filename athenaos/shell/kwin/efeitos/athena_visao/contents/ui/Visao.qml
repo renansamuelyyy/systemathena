@@ -156,7 +156,7 @@ FocusScope {
         else if (e.key === Qt.Key_Down) andar(0, 1)
         else if (e.key === Qt.Key_Up) andar(0, -1)
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { const l = lista(); ativar(escolhida || (l.length === 1 ? l[0] : null)) }
-        else if (e.key === Qt.Key_Delete) { if (escolhida) escolhida.window.closeWindow() }
+        else if (e.key === Qt.Key_Delete) { if (escolhida && !e.isAutoRepeat) escolhida.window.closeWindow() }
         else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9 && !(e.modifiers & Qt.MetaModifier)) { const d = KWin.Workspace.desktops[e.key - Qt.Key_1]; if (d) KWin.Workspace.currentDesktop = d }
         else if (e.text.length === 1 && e.text > " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) efeito.buscar(e.text)
         else e.accepted = false

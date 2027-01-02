@@ -173,6 +173,13 @@ Moldura {
         anchors { fill: parent; topMargin: 70 }
         focus: true
         sourceComponent: jan.vista === "mes" ? vm : jan.vista === "ano" ? va : jan.vista === "semana" ? vs : vd
+        // com o dedo: deslizar para o lado anda no tempo (no mês, também para cima e para baixo, como a rodinha)
+        DragHandler {
+            property point foi
+            target: null; acceptedDevices: PointerDevice.TouchScreen; yAxis.enabled: jan.vista === "mes"
+            onActiveTranslationChanged: if (active) foi = Qt.point(activeTranslation.x, activeTranslation.y)
+            onActiveChanged: if (active) foi = Qt.point(0, 0); else { const d = Math.abs(foi.x) >= Math.abs(foi.y) ? foi.x : foi.y; if (Math.abs(d) > 60) jan.andar(d > 0 ? -1 : 1) }
+        }
         Component { id: vm; VistaMes { jan: eu } }
         Component { id: va; VistaAno { jan: eu } }
         Component { id: vs; VistaHoras { jan: eu; quantos: 7 } }
@@ -188,7 +195,7 @@ Moldura {
             else if (e.key === Qt.Key_PageDown) jan.andar(1)
             else if (e.key === Qt.Key_Home) jan.irPara(jan.vista, Datas.dia(new Date()))
             else if (e.key === Qt.Key_Return) { if (jan.aberto) jan.editar(jan.aberto); else if (jan.vista === "ano" || jan.vista === "mes") jan.irPara("dia"); else jan.novo() }
-            else if ((e.key === Qt.Key_Delete || e.key === Qt.Key_Backspace) && jan.aberto && cartao.d && !cartao.d.fixo) jan.apagar(cartao.d)
+            else if ((e.key === Qt.Key_Delete || e.key === Qt.Key_Backspace) && jan.aberto && cartao.d && !cartao.d.fixo) { if (!Uso.repetida) jan.apagar(cartao.d) }
             else e.accepted = false
         }
     }

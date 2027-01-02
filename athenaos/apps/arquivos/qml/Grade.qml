@@ -85,8 +85,8 @@ GridView {
                 width: Math.max(cel.areaDoIcone.width, cel.areaDoNome.width) + 8
                 height: cel.areaDoNome.y + cel.areaDoNome.height + 4
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
-                preventStealing: true
-                drag.target: fantasma
+                preventStealing: !Uso.dedo
+                drag.target: Uso.dedo ? null : fantasma
                 drag.threshold: 6
                 property bool soltarSelecao: false
                 onPressed: (m) => {
@@ -94,6 +94,7 @@ GridView {
                     if (g.editando >= 0 && g.editando !== d.index) g.editando = -1
                     const ctrl = m.modifiers & Qt.ControlModifier, shift = m.modifiers & Qt.ShiftModifier
                     soltarSelecao = false
+                    if (Uso.dedo && m.button === Qt.LeftButton) return          // pode ser para rolar: escolhe ao soltar
                     if (m.button === Qt.RightButton) {
                         if (!d.model.selecionado) g.pasta.selecionar(d.index, 0)
                         return
@@ -115,7 +116,7 @@ GridView {
                     if (m.button === Qt.RightButton) {
                         const p = mapToItem(g, m.x, m.y)
                         g.menuItem(d.index, p.x, p.y)
-                    }
+                    } else if (Uso.dedo) g.pasta.selecionar(d.index, 0)
                 }
                 onDoubleClicked: (m) => {
                     if (m.button !== Qt.LeftButton) return
@@ -143,7 +144,7 @@ GridView {
         anchors.fill: parent
         z: -1
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        preventStealing: true
+        preventStealing: !Uso.dedo
         property point inicio
         property bool laco: false
         property var antes: []
@@ -151,13 +152,14 @@ GridView {
             g.forceActiveFocus()
             g.editando = -1
             if (m.button === Qt.RightButton) { g.pasta.limparSelecao(); return }
+            if (Uso.dedo) return
             inicio = Qt.point(m.x + g.contentX, m.y + g.contentY)
             laco = false
             antes = (m.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) ? g.pasta.urlsSelecionadas() : []
             if (!antes.length) g.pasta.limparSelecao()
         }
         onPositionChanged: (m) => {
-            if (!(m.buttons & Qt.LeftButton)) return
+            if (!(m.buttons & Qt.LeftButton) || Uso.dedo) return
             const fim = Qt.point(m.x + g.contentX, m.y + g.contentY)
             if (!laco && Math.abs(fim.x - inicio.x) + Math.abs(fim.y - inicio.y) < 4) return
             laco = true
@@ -186,7 +188,7 @@ GridView {
             else if (m.y > g.height - 20) g.contentY = Math.min(g.contentHeight - g.height + g.bottomMargin, g.contentY + 12)
         }
         onReleased: { laco = false; caixaLaco.width = 0 }
-        onClicked: (m) => { if (m.button === Qt.RightButton) g.menuVazio(m.x, m.y) }
+        onClicked: (m) => { if (m.button === Qt.RightButton) g.menuVazio(m.x, m.y); else if (Uso.dedo) g.pasta.limparSelecao() }
         onDoubleClicked: {}
     }
     Rectangle {
