@@ -78,7 +78,7 @@ Item {
                         Keys.onSpacePressed: Permissoes.tirarPasta(pag.qual, modelData.chave)
                         Rectangle { anchors.fill: parent; radius: 6; color: mx.containsMouse || parent.activeFocus ? Tema.seg : "transparent" }
                         Simbolo { anchors.centerIn: parent; nome: "xis"; tamanho: 12; cor: Tema.tx2 }
-                        MouseArea { id: mx; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Permissoes.tirarPasta(pag.qual, modelData.chave) } } } }
+                        MouseArea { id: mx; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Permissoes.tirarPasta(pag.qual, modelData.chave); onDoubleClicked: {} } } } }
         }
         Text { width: parent.width; topPadding: 10; leftPadding: 2; wrapMode: Text.Wrap; lineHeight: 1.15; font { family: Tema.fonte; pixelSize: 12 } color: Tema.tx2
             text: (pag.m.pastas || []).some((p) => p.chave === "host" || p.chave === "home") ? "Tire a pasta grande e adicione só as que ele precisa: fora delas, ele só recebe o arquivo que você escolher na janela de abrir." : "Fora dessas pastas, ele só recebe o arquivo que você escolher na janela de abrir." }

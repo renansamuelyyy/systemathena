@@ -22,5 +22,5 @@ Rectangle {
         color: b.principal ? "#FFFFFF" : Tema.tx
         opacity: b.ativo ? 1 : .6
     }
-    Toque { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (b.ativo) b.clicado() }
+    Toque { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (b.ativo) b.clicado(); onDoubleClicked: {} }
 }

@@ -20,5 +20,5 @@ Item {
     Item { width: 19; height: 19; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
         Rectangle { anchors.fill: parent; radius: 6; color: mx.containsMouse ? Qt.rgba(1, 1, 1, .16) : "transparent" }
         Traco { anchors.centerIn: parent; nome: "x"; tamanho: 11; grossura: 2.2; cor: Qt.rgba(1, 1, 1, a.atual ? .7 : .6) }
-        MouseArea { id: mx; anchors { fill: parent; margins: -3 } hoverEnabled: true; onClicked: a.fechar() } }
+        MouseArea { id: mx; anchors { fill: parent; margins: -3 } hoverEnabled: true; onClicked: a.fechar(); onDoubleClicked: {} } }
 }

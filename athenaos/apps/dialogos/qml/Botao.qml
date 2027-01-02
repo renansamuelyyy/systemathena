@@ -16,7 +16,7 @@ Rectangle {
     activeFocusOnTab: true
     Rectangle { anchors { fill: parent; margins: -3 } radius: 13; visible: b.activeFocus && Dialogo.teclado; color: "transparent"; border { width: 2; color: Tema.destaque } }
     Text { id: t; anchors.centerIn: parent; text: b.texto; font { family: Tema.fonte; pixelSize: 13; weight: 600 } color: b.tipo === "azul" || b.tipo === "vermelho" ? "#FFFFFF" : b.tipo === "branco" ? "#1C1F26" : Tema.tx }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ligado; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ligado; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado(); onDoubleClicked: {} }        // (um clique duplo vale um)
     // com o foco num botão, as setas passam para o vizinho
     Keys.onLeftPressed: nextItemInFocusChain(false).forceActiveFocus()
     Keys.onRightPressed: nextItemInFocusChain(true).forceActiveFocus()

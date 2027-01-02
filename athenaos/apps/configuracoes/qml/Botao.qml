@@ -24,5 +24,5 @@ Item {
     Keys.onReturnPressed: clicado()
     Keys.onSpacePressed: clicado()
     Rectangle { visible: b.activeFocus; anchors { fill: parent; leftMargin: -5; rightMargin: -5 } radius: 6; color: "transparent"; border { width: 2; color: Tema.destaque } }
-    MouseArea { id: ma; anchors.fill: parent; enabled: b.ativo; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado() }
+    MouseArea { id: ma; anchors.fill: parent; enabled: b.ativo; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicado(); onDoubleClicked: {} }        // (um clique duplo vale um)
 }

@@ -16,6 +16,7 @@ Caixa {
     property var marcadas: []
     property var respostas: ({})
     property string erro: ""
+    porDentro: menu
     onCancelar: aviso.visible ? aviso.fechar() : Dialogo.responder({ ok: false })
 
     // o nome aparece sem a terminação quando o formato já diz qual é
@@ -182,6 +183,7 @@ Caixa {
             title: "Escolher a pasta"
             onCancelar: grande.active = false
             escPreso: sg.janelinha
+            porDentro: sg.menuAberto
             Seletor { id: sg; anchors.fill: parent; soPasta: true; aceitar: "Usar esta pasta"; frase: "Vai ficar em " + (sg.pasta.selecionados === 1 ? sg.pasta.item(sg.pasta.atual).nome : sg.titulo); onCancelado: grande.active = false; onPronto: (c) => { j.pasta = c[0]; j.erro = ""; grande.active = false; j.requestActivate() } }
             Component.onCompleted: sg.comecar(j.pasta, "")
         }

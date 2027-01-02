@@ -65,7 +65,8 @@ Item {
         else if (e.key === Qt.Key_Home) trocar(Grade.idEm(0))
         else if (e.key === Qt.Key_End) trocar(Grade.idEm(Grade.total - 1))
         else if (e.key === Qt.Key_Space) { if (v.d.video) { tocador.active ? tocador.item.alternar() : tocador.active = true } else passar(1) }
-        else if (e.key === Qt.Key_Delete) apagarEsta()
+        else if (e.key === Qt.Key_Delete) { if (!e.isAutoRepeat) apagarEsta() }
+        else if (c && e.key === Qt.Key_Z) Fotos.desfazerApagar()
         else if (e.key === Qt.Key_F11) cheia ? janela.showNormal() : janela.showFullScreen()
         else if (e.key === Qt.Key_F) { if (!v.d.apagada) Fotos.favoritar([foto], !v.d.favorita) }
         else if (e.key === Qt.Key_I) info = !info
@@ -265,7 +266,7 @@ Item {
             BotaoVidro { visible: !v.d.apagada; simbolo: v.d.favorita ? "coracaocheio" : "coracao"; ligado: !!v.d.favorita; dica: v.d.favorita ? "Tirar das favoritas" : "Favorita"; onClicado: Fotos.favoritar([v.foto], !v.d.favorita) }
             BotaoVidro { simbolo: "info"; ligado: v.info; dica: "Informações"; onClicado: v.info = !v.info }
             BotaoVidro { id: be; visible: !v.d.apagada; simbolo: "enviar"; dica: "Compartilhar"; onClicado: v.compartilhar(be, v.foto) }
-            BotaoVidro { visible: !v.d.apagada; simbolo: "apagadas"; dica: "Apagar"; onClicado: v.apagarEsta() }
+            BotaoVidro { visible: !v.d.apagada; simbolo: "apagadas"; dica: "Apagar"; umaVez: true; onClicado: v.apagarEsta() }
             BotaoVidro { simbolo: "cheia"; ligado: v.cheia; dica: v.cheia ? "Sair da tela cheia" : "Tela cheia"; onClicado: v.cheia ? v.janela.showNormal() : v.janela.showFullScreen() }
             BotaoVidro { visible: v.podeEditar; claro: true; texto: "Editar"; onClicado: v.editar(v.foto) }
             BotaoVidro { visible: !!v.d.apagada; claro: true; texto: "Restaurar"; onClicado: { const id = v.foto; v.fechar(); Fotos.restaurar([id]) } }

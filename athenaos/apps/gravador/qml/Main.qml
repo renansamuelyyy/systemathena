@@ -27,12 +27,10 @@ Moldura {
     readonly property var atual: Gravador.gravacoes.find(g => g.caminho === Gravador.atual) || null
     property string filtro: ""
     readonly property var lista: Gravador.gravacoes.filter(g => !filtro || g.nome.toLowerCase().indexOf(filtro.toLowerCase()) >= 0)
-    onClosing: if (Gravador.gravando) Gravador.pararGravacao()
+    onClosing: { if (nomeCaixa.editando) { nomeCaixa.editando = false; Gravador.renomear(Gravador.atual, entradaNome.text) } if (Gravador.gravando) Gravador.pararGravacao() }        // (fechar no meio do nome guarda o nome)
 
     // aviso rápido embaixo ("Copiado", "Nenhum microfone…")
-    property string recado: ""
-    Connections { target: Gravador; function onAviso(t) { jan.recado = t; apagarRecado.restart() } }
-    Timer { id: apagarRecado; interval: 3500; onTriggered: jan.recado = "" }
+    Connections { target: Gravador; function onAviso(t) { aviso.mostrar(t) } function onApagou(t) { aviso.mostrar(t, "Desfazer") } }
 
     lateral: [
         Busca {
@@ -244,16 +242,7 @@ Moldura {
             Texto { anchors.horizontalCenter: parent.horizontalCenter; text: Gravador.temMicrofone ? "Toque no botão vermelho para gravar." : "Conecte um microfone para gravar."; tamanho: 12.5; cor: Tema.tx2 }
         }
 
-        // aviso rápido
-        Rectangle {
-            visible: opacity > 0
-            opacity: jan.recado ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: botaoGravar.top; bottomMargin: 16 }
-            width: rec.implicitWidth + 28; height: 32; radius: 16
-            color: Tema.escuro ? "#3A3D48" : "#1C1F26"
-            Texto { id: rec; anchors.centerIn: parent; text: jan.recado; tamanho: 12.5; peso: 500; cor: "#FFFFFF" }
-        }
+        AvisoBaixo { id: aviso; anchors.bottom: botaoGravar.top; anchors.bottomMargin: 16; onApertou: Gravador.desfazerApagar() }
 
         // gravar / parar
         Column {

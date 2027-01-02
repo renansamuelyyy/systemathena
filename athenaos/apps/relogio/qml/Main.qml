@@ -98,7 +98,7 @@ Moldura {
                             width: 22; height: 22; radius: 11
                             color: maTirar.containsMouse ? "#FF3B30" : Tema.seg
                             Simbolo { anchors.centerIn: parent; nome: "fechar"; tamanho: 12; cor: maTirar.containsMouse ? "#fff" : Tema.tx2 }
-                            MouseArea { id: maTirar; anchors.fill: parent; hoverEnabled: true; onClicked: Relogio.removerCidade(modelData.zona) }
+                            MouseArea { id: maTirar; anchors.fill: parent; hoverEnabled: true; onClicked: Relogio.removerCidade(modelData.zona); onDoubleClicked: {} }
                         }
                         Rectangle { visible: index < Relogio.cidades.length - 1; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Tema.linha }
                     }

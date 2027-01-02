@@ -10,6 +10,7 @@ Rectangle {
     property bool ativo: true
     property bool claro: false          // branco com letra escura (a ação principal)
     property int tamanhoSimbolo: 18
+    property bool umaVez: false         // um clique duplo vale um (apagar)
     signal clicado()
     activeFocusOnTab: ativo && visible
     Keys.onReturnPressed: clicado()
@@ -22,7 +23,7 @@ Rectangle {
     Accessible.name: dica || texto
     Simbolo { visible: b.simbolo !== ""; anchors.centerIn: parent; nome: b.simbolo; tamanho: b.tamanhoSimbolo; cor: b.claro ? "#1C1F26" : "#FFFFFF" }
     Text { id: tx; visible: b.texto !== ""; anchors.centerIn: parent; text: b.texto; font { family: Tema.fonte; pixelSize: 13; weight: b.claro ? 600 : 500 } color: b.claro ? "#1C1F26" : "#FFFFFF" }
-    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; onClicked: b.clicado() }
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: b.ativo; onClicked: b.clicado(); onDoubleClicked: (e) => { if (!b.umaVez) b.clicado() } }
     // nome do botão quando o mouse para em cima
     Rectangle {
         visible: b.dica !== "" && b.texto === "" && ma.containsMouse && espera.passou

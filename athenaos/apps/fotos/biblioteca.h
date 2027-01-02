@@ -158,6 +158,7 @@ private:
     struct Apagada { int id; QString original, info; qint64 quando; };
     QList<Apagada> m_apagadas;
     QList<int> m_ultimasApagadas;
+    qint64 m_apagouEm = 0;
     std::vector<int> m_pastaAberta;       // fotos da pasta do arquivo aberto de fora
     QVariantList m_repetidas;
     QList<QList<int>> m_grupos;

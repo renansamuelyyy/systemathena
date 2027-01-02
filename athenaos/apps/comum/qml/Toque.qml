@@ -1,5 +1,6 @@
 import QtQuick
 
+// (segurar a tecla não repete o clique)
 // Área de clique que também funciona pelo teclado: Tab chega nela (com o anel azul em volta), Enter ou Espaço clicam
 MouseArea {
     id: t
@@ -19,8 +20,8 @@ MouseArea {
         return ""
     }
     // (Alt+Enter não é um clique: segue para a janela, que pode mostrar as informações)
-    Keys.onReturnPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else t.clicked(null) }
-    Keys.onEnterPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else t.clicked(null) }
-    Keys.onSpacePressed: t.clicked(null)
+    Keys.onReturnPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else if (!e.isAutoRepeat) t.clicked(null) }
+    Keys.onEnterPressed: (e) => { if (e.modifiers & Qt.AltModifier) e.accepted = false; else if (!e.isAutoRepeat) t.clicked(null) }
+    Keys.onSpacePressed: (e) => { if (!e.isAutoRepeat) t.clicked(null) }
     Rectangle { visible: t.activeFocus; z: 50; anchors { fill: parent; margins: -t.anchors.margins - t.folga } radius: t.canto + t.folga; color: "transparent"; border { width: 2; color: t.folga > 2 ? Qt.alpha(Tema.tx, .55) : Tema.destaque } }       // (em volta do que já tem borda azul, o anel é cinza)
 }

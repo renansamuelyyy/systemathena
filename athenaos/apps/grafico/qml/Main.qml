@@ -40,21 +40,22 @@ Moldura {
 
     function textoTemp(v) { return v >= 0 ? Math.round(v) + " °C" : "—" }
 
+    function simples(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") }
+    readonly property var achadas: { const t = simples(busca.texto.trim()); return paginas.filter((p) => simples(p.nome).indexOf(t) >= 0) }
+
     lateral: [
         Busca {
             id: busca
             x: 12; y: 16; width: 238
             onTextoChanged: {
-                const t = texto.trim().toLowerCase()
-                const p = jan.paginas.find(x => x.nome.toLowerCase().indexOf(t) >= 0)
-                if (t && p) jan.pagina = p.id
+                if (texto.trim() && jan.achadas.length) jan.pagina = jan.achadas[0].id
             }
         },
         Column {
             x: 4; y: 54; width: parent.width - 8
             spacing: 1
             Repeater {
-                model: jan.paginas
+                model: jan.achadas
                 delegate: ItemLateral {
                     required property var modelData
                     nome: modelData.nome
@@ -63,6 +64,7 @@ Moldura {
                     Quadradinho { simbolo: modelData.s; color: modelData.cor; lado: 20 }
                 }
             }
+            Texto { visible: !jan.achadas.length; x: 12; width: parent.width - 24; topPadding: 8; wrapMode: Text.Wrap; text: "Nada com “" + busca.texto.trim() + "”"; tamanho: 12.5; cor: Tema.tx62 }
         }
     ]
 

@@ -9,7 +9,8 @@ Moldura {
     title: "Instalar a Athena OS"
     // no meio da instalação (ou de preparar o pendrive) a janela não fecha: o disco ficaria pela metade
     readonly property bool noMeio: (tela === "instalando" || tela === "preparando") && !Instalador.erro
-    onClosing: (e) => { if (noMeio) { e.accepted = false; recado.mostrar(tela === "preparando" ? "O pendrive está sendo preparado. Espere terminar" : "A instalação está no meio. Espere terminar") } }
+    onClosing: (e) => { if (noMeio) { e.accepted = false; recado.mostrar(tela === "preparando" ? "O pendrive está sendo preparado. Espere terminar" : "A instalação está no meio. Espere terminar"); return }
+        if (e.accepted && !podeFechar && escreveu && tela !== "pronto" && tela !== "prontoPen") { e.accepted = false; sairMesmo.aberta = true; sairMesmo.forceActiveFocus() } }
 
     // ── barra de cima
     Plataforma.MenuBar {
@@ -18,6 +19,15 @@ Moldura {
 
     // ── escolhas ──
     property string tela: "boas"
+    // "Instalar" fica no lugar de "Continuar": quem clica duas vezes não pode pular o resumo e dividir o disco. Uma tela que acabou de chegar
+    // não aceita clique, e as que começam algo sem volta (ou reiniciam) esperam mais, com o botão apagado
+    property bool chegou: true
+    function ehSemVolta(t) { return ["resumo", "senhaPen", "pronto", "prontoPen"].indexOf(t) >= 0 }
+    readonly property bool semVolta: ehSemVolta(tela)
+    onTelaChanged: { chegou = false; chegando.interval = ehSemVolta(tela) ? 1500 : 450; chegando.restart() }        // (semVolta ainda seria o da tela anterior)
+    Timer { id: chegando; onTriggered: jan.chegou = true }
+    property bool podeFechar: false
+    readonly property bool escreveu: [senhaDisco, senhaDisco2, senhaPen, senhaPen2, campoNome, senhaConta, senhaConta2].some((c) => c.texto !== "")
     property string inicio: "instalar"            // "instalar" | "pendrive" | "experimentar"
     readonly property bool fluxoPen: inicio === "pendrive"
     property real guardBytes: 0
@@ -858,14 +868,14 @@ Moldura {
         Row {
             anchors { right: parent.right; rightMargin: 28; verticalCenter: parent.verticalCenter }
             spacing: 8
-            BotaoInst { visible: jan.tela === "instalando" && !!Instalador.erro; texto: "Voltar ao resumo"; onClicado: jan.tela = "resumo" }
+            BotaoInst { visible: jan.tela === "instalando" && !!Instalador.erro; texto: "Voltar ao resumo"; onClicado: if (jan.chegou) jan.tela = "resumo" }
             BotaoInst { visible: jan.tela === "preparando" && !!Instalador.erro; texto: "Voltar"; onClicado: jan.tela = "senhaPen" }
             BotaoInst {
                 visible: jan.tela !== "instalando" && jan.tela !== "preparando"
                 tipo: "pri"; larguraMinima: jan.tela === "pronto" || jan.tela === "prontoPen" ? 130 : jan.tela === "senhaPen" ? 150 : 110
                 texto: jan.tela === "resumo" ? "Instalar" : jan.tela === "pronto" || jan.tela === "prontoPen" ? "Reiniciar agora"
                      : jan.tela === "senhaPen" ? "Guardar no pendrive" : "Continuar"
-                ativo: jan.podeSeguir
+                ativo: jan.podeSeguir && (jan.chegou || !jan.semVolta)
                 onClicado: jan.seguir()
             }
         }
@@ -882,6 +892,17 @@ Moldura {
     }
 
     Recado { id: recado; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 80; z: 50 }
+
+    sobre: [
+        Folha {
+            id: sairMesmo; largura: 390; onFora: aberta = false
+            Texto { width: parent.width; wrapMode: Text.WordWrap; alturaLinha: 22; tamanho: 16; peso: 700; text: "Sair do instalador?" }
+            Texto { width: parent.width; wrapMode: Text.WordWrap; tamanho: 13; alturaLinha: 19; cor: Tema.tx62; text: "Nada foi gravado no disco. O que você escreveu se perde" }
+            Row { anchors.right: parent.right; spacing: 8
+                Acao { implicitHeight: 30; secundario: true; texto: "Continuar aqui"; onClicado: sairMesmo.aberta = false }
+                Acao { implicitHeight: 30; texto: "Sair"; onClicado: { jan.podeFechar = true; jan.close() } } }
+        }
+    ]
 
     // ── navegação ──
     readonly property bool podeSeguir: {
@@ -902,6 +923,7 @@ Moldura {
         return false
     }
     function seguir() {
+        if (!chegou) return
         switch (tela) {
         case "boas":
             if (inicio === "experimentar") Instalador.sair()
@@ -932,6 +954,7 @@ Moldura {
         }
     }
     function voltar() {
+        if (!chegou) return
         const antes = { disco: "boas", como: "disco", senha: "como", codigo: "senha", conta: comCodigo ? "codigo" : "senha", resumo: "conta",
                         espaco: "boas", senhaPen: "espaco" }
         if (antes[tela]) tela = antes[tela]

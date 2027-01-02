@@ -19,5 +19,5 @@ Rectangle {
         font { family: Tema.fonte; pixelSize: 13; weight: 500 }
         color: a.secundario ? Tema.tx : "#FFFFFF"
     }
-    Toque { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: a.ativo; cursorShape: Qt.PointingHandCursor; onClicked: a.clicado() }
+    Toque { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: a.ativo; cursorShape: Qt.PointingHandCursor; onClicked: a.clicado(); onDoubleClicked: {} }        // (o segundo clique de um clique duplo não conta: dois cliques em "Apagar" apagavam dois)
 }

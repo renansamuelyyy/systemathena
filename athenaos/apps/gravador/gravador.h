@@ -53,6 +53,7 @@ public:
     Q_INVOKABLE void trocarVelocidade();
     Q_INVOKABLE bool renomear(const QString &caminho, const QString &nome);
     Q_INVOKABLE void apagar(const QString &caminho);
+    Q_INVOKABLE void desfazerApagar();
     Q_INVOKABLE void mostrarNoArquivos(const QString &caminho);
     Q_INVOKABLE void copiar(const QString &caminho);
     Q_INVOKABLE void enviarAoCelular(const QString &caminho);
@@ -67,6 +68,7 @@ Q_SIGNALS:
     void reproducaoMudou();
     void microfoneMudou();
     void aviso(const QString &texto);
+    void apagou(const QString &texto);       // com "Desfazer"
 
 private Q_SLOTS:
     void chegouNivel(float v);
@@ -85,6 +87,8 @@ private:
     QString m_pasta;
     QVariantList m_lista, m_picos;
     QString m_atual;
+    QList<std::pair<QString, QString>> m_apagadas;      // onde estava, onde ficou na Lixeira
+    qint64 m_apagouEm = 0;
     MidiaGravador *m_midia = nullptr;      // o som, da biblioteca carregada depois da janela
     QList<float> m_niveis;                 // um valor a cada 50 ms da gravação
     bool m_gravando = false;

@@ -324,9 +324,26 @@ void Gravador::apagar(const QString &caminho)
 {
     if (caminho == m_atual) { m_atual.clear(); if (m_midia) m_midia->setFonte(QString()); }
     QFile::remove(chaveCache(caminho));
-    if (!QFile::moveToTrash(caminho)) QFile::remove(caminho);
+    QString novo;
+    if (!QFile::moveToTrash(caminho, &novo)) { Q_EMIT aviso(QStringLiteral("Não deu para mandar para a Lixeira: a gravação continua aqui")); listar(); return; }
+    // apagou mais de uma em seguida: o aviso conta todas, e Desfazer traz todas
+    const qint64 agora = QDateTime::currentMSecsSinceEpoch(); if (agora - m_apagouEm > 7000) m_apagadas.clear();
+    m_apagouEm = agora; m_apagadas.append({caminho, novo});
+    Q_EMIT apagou(m_apagadas.size() == 1 ? QStringLiteral("Foi para a Lixeira") : QStringLiteral("%1 gravações foram para a Lixeira").arg(m_apagadas.size()));
     listar();
     if (m_atual.isEmpty() && !m_lista.isEmpty()) setAtual(m_lista.first().toMap().value(QStringLiteral("caminho")).toString());
+}
+
+void Gravador::desfazerApagar()
+{
+    const auto l = m_apagadas; m_apagadas.clear(); m_apagouEm = 0; QString ultima;
+    for (const auto &[antes, lixo] : l) {
+        QString para = antes; const QFileInfo f(antes);
+        for (int k = 2; QFileInfo::exists(para); ++k) para = f.absolutePath() + QLatin1Char('/') + f.completeBaseName() + QStringLiteral(" (%1).").arg(k) + f.suffix();
+        if (lixo.isEmpty() || !QFile::rename(lixo, para)) { Q_EMIT aviso(QStringLiteral("Não consegui trazer de volta. Procure na Lixeira")); continue; }
+        const QFileInfo t(lixo); QFile::remove(t.dir().absolutePath() + QStringLiteral("/../info/") + t.fileName() + QStringLiteral(".trashinfo")); ultima = para;
+    }
+    listar(); if (!ultima.isEmpty()) setAtual(ultima);
 }
 
 void Gravador::mostrarNoArquivos(const QString &caminho)

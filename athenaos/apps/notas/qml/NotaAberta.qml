@@ -191,7 +191,7 @@ Item {
                                 Rectangle {
                                     visible: mf.containsMouse || mm.containsMouse; anchors { right: parent.right; top: parent.top; margins: 12 } width: 32; height: 32; radius: 16; color: Qt.rgba(20 / 255, 20 / 255, 28 / 255, mm.containsMouse ? .75 : .55)
                                     Traco { anchors.centerIn: parent; nome: "x"; tamanho: 15; grossura: 2; cor: "#FFFFFF" }
-                                    MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: doc.tirarAnexo(marca.modelData.bloco) }
+                                    MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: doc.tirarAnexo(marca.modelData.bloco); onDoubleClicked: {} }
                                 }
                             }
                         }
@@ -217,7 +217,7 @@ Item {
                                 Rectangle { width: gr.esta && Voz.duracao > 0 ? parent.width * Math.min(1, Voz.posicao / Voz.duracao) : 0; height: 5; radius: 2.5; color: "#E8A600" }
                                 MouseArea { anchors { fill: parent; margins: -7 } onPressed: (m) => { if (gr.esta && Voz.duracao > 0) Voz.buscar(Voz.duracao * Math.max(0, Math.min(1, (m.x - 7) / parent.width))) } }
                             }
-                            Traco { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { if (gr.esta) Voz.parar(); doc.tirarAnexo(marca.modelData.bloco) } } }
+                            Traco { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } nome: "x"; tamanho: 13; cor: Tema.tx62; Toque { anchors { fill: parent; margins: -8 } cursorShape: Qt.PointingHandCursor; onClicked: { if (gr.esta) Voz.parar(); doc.tirarAnexo(marca.modelData.bloco) } onDoubleClicked: {} } }
                         } }
                     }
                 }

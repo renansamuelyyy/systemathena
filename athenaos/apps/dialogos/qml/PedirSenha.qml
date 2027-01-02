@@ -72,7 +72,7 @@ Window {
                     font { family: Tema.fonte; pixelSize: 15; weight: 500; letterSpacing: echoMode === TextInput.Password ? 1.8 : 0 } color: Tema.tx; selectionColor: Tema.destaque; selectedTextColor: "#FFFFFF"
                     onTextEdited: j.mexeu = true
                     onAccepted: j.mandar()
-                    Keys.onEscapePressed: j.sair()
+                    Keys.onEscapePressed: menu.visible ? menu.fechar() : j.sair()
                     Text { visible: !senha.text && !Senha.conferindo; anchors.verticalCenter: parent.verticalCenter; text: "Senha"; font { family: Tema.fonte; pixelSize: 14 } color: Tema.tx50 }
                 }
                 Item { id: olho; property bool aberto: false; width: 26; height: 26; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } visible: senha.text !== ""; Traco { anchors.centerIn: parent; nome: olho.aberto ? "olhonao" : "olho"; tamanho: 17; cor: Tema.tx62 } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { olho.aberto = !olho.aberto; senha.forceActiveFocus() } } }
@@ -84,5 +84,5 @@ Window {
         Menu { id: menu }
     }
     function sair() { Dialogo.responder({ ok: false }) }
-    Shortcut { sequences: ["Esc"]; onActivated: j.sair() }
+    Shortcut { sequences: ["Esc"]; onActivated: menu.visible ? menu.fechar() : j.sair() }
 }

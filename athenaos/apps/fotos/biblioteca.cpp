@@ -707,7 +707,9 @@ void Biblioteca::apagar(const QList<int> &ids)
         ++n;
     }
     lerApagadas();
-    m_ultimasApagadas.clear();
+    // apagou mais de uma em seguida: o aviso conta todas, e Desfazer traz todas
+    const qint64 agora = QDateTime::currentMSecsSinceEpoch(); if (agora - m_apagouEm > 7000) m_ultimasApagadas.clear();
+    m_apagouEm = agora; n += int(m_ultimasApagadas.size());
     for (const Apagada &a : std::as_const(m_apagadas)) if (foram.contains(foto(a.id).caminho)) m_ultimasApagadas << a.id;
     Q_EMIT desfazerMudou();
     m_indiceMudou = true; m_gravar.start();
@@ -716,7 +718,7 @@ void Biblioteca::apagar(const QList<int> &ids)
     if (falhou) Q_EMIT aviso(falhou == 1 ? QStringLiteral("Não consegui apagar 1 foto: sem permissão nessa pasta") : QStringLiteral("Não consegui apagar %1 fotos: sem permissão nessa pasta").arg(falhou), false);
     else if (n) Q_EMIT aviso(n == 1 ? QStringLiteral("Foi para Apagadas") : QStringLiteral("%1 foram para Apagadas").arg(n), !m_ultimasApagadas.isEmpty());
 }
-void Biblioteca::desfazerApagar() { const QList<int> l = m_ultimasApagadas; m_ultimasApagadas.clear(); Q_EMIT desfazerMudou(); restaurar(l); }
+void Biblioteca::desfazerApagar() { const QList<int> l = m_ultimasApagadas; m_ultimasApagadas.clear(); m_apagouEm = 0; Q_EMIT desfazerMudou(); restaurar(l); }
 
 void Biblioteca::restaurar(const QList<int> &ids)
 {

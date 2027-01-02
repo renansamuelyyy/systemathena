@@ -29,7 +29,7 @@ Item {
         Keys.onSpacePressed: b.agir()
         Rectangle { visible: pil.activeFocus; anchors { fill: parent; margins: -3 } radius: height / 2; color: "transparent"; border { width: 2; color: b.destaque ? "#FFFFFF" : Tema.destaque } }
         Texto { id: tx; anchors.centerIn: parent; text: b.andando ? b.frase() : b.e.instalado ? "Abrir" : b.e.erro ? "Tentar de novo" : "Instalar"; tamanho: b.alto ? 14 : 13; peso: 600; cor: b.destaque ? "#1C1F26" : b.cheio ? "#FFFFFF" : b.e.instalado ? Tema.tx : Tema.escuro ? "#8FB6FF" : "#1F5FD6" }
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.andando ? b.pediu() : b.agir() }
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.andando ? b.pediu() : b.agir(); onDoubleClicked: {} }
     }
     function frase() { return e.estado === "fila" ? "Na fila" : e.estado === "preparando" ? "Preparando" : e.estado === "instalando" ? "Instalando" : e.estado === "tirando" ? "Tirando" : e.estado === "parando" ? "Parando" : Math.round(e.parte * 100) + "%" }
 
